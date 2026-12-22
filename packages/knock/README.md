@@ -12,7 +12,7 @@ pnpm add @corsair-dev/knock
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `audiences.addMembers` | `knock.api.audiences.addMembers` | `write` | Add members. |
+| `audiences.addMembers` | `knock.api.audiences.addMembers` | `destructive` | Add members. |
 | `audiences.listMembers` | `knock.api.audiences.listMembers` | `read` | List members. |
 | `audiences.removeMembers` | `knock.api.audiences.removeMembers` | `destructive` | Remove members. |
 | `bulkOperations.getBulkOperation` | `knock.api.bulkOperations.getBulkOperation` | `read` | Get bulk operation. |
@@ -37,11 +37,11 @@ pnpm add @corsair-dev/knock
 | `messages.markUnseen` | `knock.api.messages.markUnseen` | `write` | Mark message as unseen. |
 | `messages.markUnseenBatch` | `knock.api.messages.markUnseenBatch` | `write` | Mark messages as unseen. |
 | `messages.unarchive` | `knock.api.messages.unarchive` | `write` | Unarchive message. |
-| `objects.addSubscriptions` | `knock.api.objects.addSubscriptions` | `write` | Add subscriptions. |
-| `objects.bulkAddSubscriptions` | `knock.api.objects.bulkAddSubscriptions` | `write` | Bulk add subscriptions. |
+| `objects.addSubscriptions` | `knock.api.objects.addSubscriptions` | `destructive` | Add subscriptions. |
+| `objects.bulkAddSubscriptions` | `knock.api.objects.bulkAddSubscriptions` | `destructive` | Bulk add subscriptions. |
 | `objects.bulkDelete` | `knock.api.objects.bulkDelete` | `destructive` | Bulk delete objects. |
 | `objects.bulkDeleteSubscriptions` | `knock.api.objects.bulkDeleteSubscriptions` | `destructive` | Bulk delete subscriptions. |
-| `objects.bulkSet` | `knock.api.objects.bulkSet` | `write` | Bulk set objects. |
+| `objects.bulkSet` | `knock.api.objects.bulkSet` | `destructive` | Bulk set objects. |
 | `objects.delete` | `knock.api.objects.delete` | `destructive` | Delete an object. |
 | `objects.deletePreferenceSet` | `knock.api.objects.deletePreferenceSet` | `destructive` | Delete object preference set. |
 | `objects.deleteSubscriptions` | `knock.api.objects.deleteSubscriptions` | `destructive` | Delete subscriptions. |
@@ -60,7 +60,7 @@ pnpm add @corsair-dev/knock
 | `schedules.list` | `knock.api.schedules.list` | `read` | List schedules. |
 | `schedules.update` | `knock.api.schedules.update` | `destructive` | Update schedules. |
 | `tenants.bulkDelete` | `knock.api.tenants.bulkDelete` | `destructive` | Bulk delete tenants. |
-| `tenants.bulkSet` | `knock.api.tenants.bulkSet` | `write` | Bulk set tenants. |
+| `tenants.bulkSet` | `knock.api.tenants.bulkSet` | `destructive` | Bulk set tenants. |
 | `tenants.delete` | `knock.api.tenants.delete` | `destructive` | Delete a tenant. |
 | `tenants.get` | `knock.api.tenants.get` | `read` | Get a tenant. |
 | `tenants.list` | `knock.api.tenants.list` | `read` | List tenants. |
@@ -82,13 +82,13 @@ pnpm add @corsair-dev/knock
 | `users.listPreferenceSets` | `knock.api.users.listPreferenceSets` | `read` | List user preference sets. |
 | `users.listSchedules` | `knock.api.users.listSchedules` | `read` | List user schedules. |
 | `users.listSubscriptions` | `knock.api.users.listSubscriptions` | `read` | List user subscriptions. |
-| `users.markGuideArchived` | `knock.api.users.markGuideArchived` | `write` | Mark guide as archived. |
-| `users.markGuideArchivedBatch` | `knock.api.users.markGuideArchivedBatch` | `write` | Mark guide as archived. |
-| `users.markGuideInteracted` | `knock.api.users.markGuideInteracted` | `write` | Mark guide as interacted. |
-| `users.markGuideInteractedBatch` | `knock.api.users.markGuideInteractedBatch` | `write` | Mark guide as interacted. |
-| `users.markGuideSeen` | `knock.api.users.markGuideSeen` | `write` | Mark guide as seen. |
-| `users.markGuideSeenBatch` | `knock.api.users.markGuideSeenBatch` | `write` | Mark guide as seen. |
-| `users.markGuideUnarchived` | `knock.api.users.markGuideUnarchived` | `write` | Mark guide as unarchived. |
+| `users.markGuideArchived` | `knock.api.users.markGuideArchived` | `destructive` | Mark guide as archived. |
+| `users.markGuideArchivedBatch` | `knock.api.users.markGuideArchivedBatch` | `destructive` | Mark guide as archived. |
+| `users.markGuideInteracted` | `knock.api.users.markGuideInteracted` | `destructive` | Mark guide as interacted. |
+| `users.markGuideInteractedBatch` | `knock.api.users.markGuideInteractedBatch` | `destructive` | Mark guide as interacted. |
+| `users.markGuideSeen` | `knock.api.users.markGuideSeen` | `destructive` | Mark guide as seen. |
+| `users.markGuideSeenBatch` | `knock.api.users.markGuideSeenBatch` | `destructive` | Mark guide as seen. |
+| `users.markGuideUnarchived` | `knock.api.users.markGuideUnarchived` | `destructive` | Mark guide as unarchived. |
 | `users.merge` | `knock.api.users.merge` | `destructive` | Merge users. |
 | `users.resetGuideEngagement` | `knock.api.users.resetGuideEngagement` | `destructive` | Reset guide engagement. |
 | `users.updatePreferenceSet` | `knock.api.users.updatePreferenceSet` | `write` | Update user preference set. |

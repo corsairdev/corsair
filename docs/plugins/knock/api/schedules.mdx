@@ -38,11 +38,11 @@ await corsair.knock.api.schedules.bulkCreate({
 {
   schedules: {
     actor?: string | Record<string, JsonValue>,
-    data?: Record<string, JsonValue>,
-    ending_at?: string,
+    data?: Record<string, JsonValue> | null,
+    ending_at?: string | null,
     recipient?: JsonValue,
     repeats?: Record<string, JsonValue>[],
-    scheduled_at?: string,
+    scheduled_at?: string | null,
     tenant?: JsonValue,
     workflow: string
   }[]
@@ -57,28 +57,28 @@ await corsair.knock.api.schedules.bulkCreate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `__typename` | `string` | Yes | — |
+| `__typename` | `string \| null` | No | — |
 | `completed_at` | `string \| null` | No | — |
 | `error_count` | `string \| number \| null` | No | — |
 | `error_items` | `object[] \| null` | No | — |
-| `estimated_total_rows` | `string \| number` | Yes | — |
+| `estimated_total_rows` | `string \| number \| null` | No | — |
 | `failed_at` | `string \| null` | No | — |
-| `id` | `string` | Yes | — |
-| `inserted_at` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `processed_rows` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `inserted_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `processed_rows` | `string \| number \| null` | No | — |
 | `progress_path` | `string \| null` | No | — |
 | `started_at` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
-| `success_count` | `string \| number` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `success_count` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="error_items full type">
 
 ```text
 {
-  id?: string | null
+  id?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -117,19 +117,19 @@ await corsair.knock.api.schedules.create({
 ```text
 {
   actor?: string | Record<string, JsonValue>,
-  data?: Record<string, JsonValue>,
-  ending_at?: string,
+  data?: Record<string, JsonValue> | null,
+  ending_at?: string | null,
   recipients: JsonValue[],
   repeats?: {
     __typename?: string,
-    day_of_month?: number,
-    days?: JsonValue[],
+    day_of_month?: number | null,
+    days?: JsonValue[] | null,
     frequency: daily | weekly | monthly | hourly,
-    hours?: number,
+    hours?: number | null,
     interval?: number,
-    minutes?: number
+    minutes?: number | null
   }[],
-  scheduled_at?: string,
+  scheduled_at?: string | null,
   tenant?: JsonValue,
   workflow: string
 }
@@ -139,7 +139,7 @@ await corsair.knock.api.schedules.create({
 
 
 
-**Output:** `object[]`
+**Output:** `object[] \| object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -149,7 +149,7 @@ await corsair.knock.api.schedules.create({
   __typename?: string | null,
   actor?: JsonValue | null,
   data?: Record<string, JsonValue> | null,
-  id?: string | null,
+  id?: string | number | null,
   inserted_at?: string | null,
   last_occurrence_at?: string | null,
   next_occurrence_at?: string | null,
@@ -158,7 +158,14 @@ await corsair.knock.api.schedules.create({
   tenant?: string | null,
   updated_at?: string | null,
   workflow?: string | null
-}[]
+}[] | {
+  successful: JsonValue[],
+  failures: {
+    id: string,
+    code: string,
+    parameter: string
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -193,7 +200,7 @@ await corsair.knock.api.schedules.delete({
 
 ```text
 {
-  schedule_ids: string[]
+  schedule_ids: (string | number)[]
 }
 ```
 </Accordion>
@@ -201,7 +208,7 @@ await corsair.knock.api.schedules.delete({
 
 
 
-**Output:** `object[]`
+**Output:** `object[] \| object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -211,7 +218,7 @@ await corsair.knock.api.schedules.delete({
   __typename?: string | null,
   actor?: JsonValue | null,
   data?: Record<string, JsonValue> | null,
-  id?: string | null,
+  id?: string | number | null,
   inserted_at?: string | null,
   last_occurrence_at?: string | null,
   next_occurrence_at?: string | null,
@@ -220,7 +227,14 @@ await corsair.knock.api.schedules.delete({
   tenant?: string | null,
   updated_at?: string | null,
   workflow?: string | null
-}[]
+}[] | {
+  successful: JsonValue[],
+  failures: {
+    id: string,
+    code: string,
+    parameter: string
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -257,16 +271,16 @@ await corsair.knock.api.schedules.list({ workflow: 'sample', page_size: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entries` | `object[]` | Yes | — |
-| `page_info` | `object` | Yes | — |
+| `entries` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="entries full type">
 
 ```text
 {
-  id?: string | null
-}[]
+  id?: string | number | null
+}[] | null
 ```
 </Accordion>
 
@@ -278,7 +292,7 @@ await corsair.knock.api.schedules.list({ workflow: 'sample', page_size: 1 });
   after?: string | null,
   before?: string | null,
   page_size?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -315,19 +329,19 @@ await corsair.knock.api.schedules.update({
 ```text
 {
   actor?: JsonValue | null,
-  data?: Record<string, JsonValue> | null,
-  ending_at?: string | null,
+  data?: Record<string, JsonValue> | null | null,
+  ending_at?: string | null | null,
   repeats?: {
     __typename?: string | null,
-    day_of_month?: number | null,
-    days?: JsonValue[] | null,
+    day_of_month?: number | null | null,
+    days?: JsonValue[] | null | null,
     frequency: daily | weekly | monthly | hourly,
-    hours?: number | null,
+    hours?: number | null | null,
     interval?: number | null,
-    minutes?: number | null
+    minutes?: number | null | null
   }[] | null,
-  schedule_ids: string[],
-  scheduled_at?: string | null,
+  schedule_ids: (string | number)[],
+  scheduled_at?: string | null | null,
   tenant?: JsonValue | null
 }
 ```
@@ -336,7 +350,7 @@ await corsair.knock.api.schedules.update({
 
 
 
-**Output:** `object[]`
+**Output:** `object[] \| object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -346,7 +360,7 @@ await corsair.knock.api.schedules.update({
   __typename?: string | null,
   actor?: JsonValue | null,
   data?: Record<string, JsonValue> | null,
-  id?: string | null,
+  id?: string | number | null,
   inserted_at?: string | null,
   last_occurrence_at?: string | null,
   next_occurrence_at?: string | null,
@@ -355,7 +369,14 @@ await corsair.knock.api.schedules.update({
   tenant?: string | null,
   updated_at?: string | null,
   workflow?: string | null
-}[]
+}[] | {
+  successful: JsonValue[],
+  failures: {
+    id: string,
+    code: string,
+    parameter: string
+  }[]
+}
 ```
 </Accordion>
 </AccordionGroup>
