@@ -116,6 +116,8 @@ Release the replacement first. Then, in one PR scoped to the old plugin:
 - `plugin-docs.yaml` `overviewNote`: a table mapping each operation to its new name, and the input or output shapes that change. Then run `pnpm generate:docs -- --plugin=<plugin>`: the generator opens the overview page with a warning that links `replacedBy` and puts the note under the intro. Don't edit `overview.mdx` by hand; the next regeneration overwrites it.
 - A test that maps every operation to one in the replacement and checks that the plugin id is unchanged (see `packages/cloudflareapikey/deprecation.test.ts`).
 
+When the vendor's service has shut down, also set `shutDownOn: 'YYYY-MM-DD'` in `plugin-docs.yaml` before you run `generate:docs`. Use it only once the date has passed. The docs warning and the npm message then say that calls fail, instead of that connections keep working. If the plugin was already deprecated, update the `description` in its `package.json` in the same PR: the deploy job that writes the npm message starts only when a `package.json` changes. `replacedBy` names the closest plugin even if it doesn't cover everything; the `overviewNote` table and the test say which operations have no replacement.
+
 Keep the plugin id, its auth types and its operations as they are, so existing connections keep working.
 
 After merge, these happen on their own:
