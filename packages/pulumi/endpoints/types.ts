@@ -2458,7 +2458,7 @@ export const pulumiEndpointInputSchemas = {
 		pageSize: z.number().int().optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'stacks.stackDeploymentsMetadata': z.strictObject({
+	'stacks.getDeploymentMetadata': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2669,7 +2669,7 @@ export const pulumiEndpointInputSchemas = {
 			operation: z.enum(['preview', 'update', 'refresh', 'destroy']),
 		}),
 	}),
-	'capabilities.capabilities': z.strictObject({}),
+	'capabilities.get': z.strictObject({}),
 	'changeGates.listGates': z.strictObject({
 		orgName: z.string().min(1),
 		entityType: z.string().optional(),
@@ -4184,7 +4184,7 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.get': modelAppStack,
 	'stacks.getActivity': modelGetStackActivityResponse,
 	'stacks.listDeployments': modelListDeploymentResponseV2,
-	'stacks.stackDeploymentsMetadata': modelStackDeploymentsMetadataResponse,
+	'stacks.getDeploymentMetadata': modelStackDeploymentsMetadataResponse,
 	'stacks.listScheduledDeployment': modelListScheduledActionsResponse,
 	'stacks.readScheduledDeployment': modelScheduledAction,
 	'stacks.listScheduledDeploymentHistory':
@@ -4226,7 +4226,7 @@ export const pulumiEndpointOutputSchemas = {
 		version: numeric,
 		consoleUrl: z.string(),
 	}),
-	'capabilities.capabilities': responseAppCapabilitiesResponse,
+	'capabilities.get': responseAppCapabilitiesResponse,
 	'changeGates.listGates': responseListChangeGatesResponse,
 	'changeGates.createGate': responseChangeGate,
 	'changeGates.deleteGate': z.null(),

@@ -53,7 +53,7 @@ export const endpoints = {
 		get: operation('stacks.get'),
 		getActivity: operation('stacks.getActivity'),
 		listDeployments: operation('stacks.listDeployments'),
-		stackDeploymentsMetadata: operation('stacks.stackDeploymentsMetadata'),
+		getDeploymentMetadata: operation('stacks.getDeploymentMetadata'),
 		listScheduledDeployment: operation('stacks.listScheduledDeployment'),
 		readScheduledDeployment: operation('stacks.readScheduledDeployment'),
 		listScheduledDeploymentHistory: operation(
@@ -266,7 +266,7 @@ export const endpoints = {
 		pauseOrgDeployments: operation('deployments.pauseOrgDeployments'),
 		resumeOrgDeployments: operation('deployments.resumeOrgDeployments'),
 	},
-	capabilities: { capabilities: operation('capabilities.capabilities') },
+	capabilities: { get: operation('capabilities.get') },
 	changeGates: {
 		listGates: operation('changeGates.listGates'),
 		createGate: operation('changeGates.createGate'),

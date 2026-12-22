@@ -67,7 +67,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.get` | read | Get stack. |
 | `stacks.getActivity` | read | Get stack activity. |
 | `stacks.listDeployments` | read | List stack deployments. |
-| `stacks.stackDeploymentsMetadata` | read | Stack deployments metadata. |
+| `stacks.getDeploymentMetadata` | read | Stack deployments metadata. |
 | `stacks.listScheduledDeployment` | read | List scheduled deployment. |
 | `stacks.readScheduledDeployment` | read | Read scheduled deployment. |
 | `stacks.listScheduledDeploymentHistory` | read | List scheduled deployment history. |
@@ -102,7 +102,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.getUpdateTimeline` | read | Get update timeline. |
 | `stacks.listUpstreamStackReferences` | read | List upstream stack references. |
 | `deployments.create` | destructive | Run a deployment with the stack’s saved settings. |
-| `capabilities.capabilities` | read | Capabilities for capabilities. |
+| `capabilities.get` | read | Capabilities for capabilities. |
 | `changeGates.listGates` | read | List gates for change gates. |
 | `changeGates.createGate` | destructive | Create gate for change gates. |
 | `changeGates.deleteGate` | destructive | Delete gate for change gates. |

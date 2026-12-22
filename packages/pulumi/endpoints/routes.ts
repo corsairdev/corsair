@@ -472,7 +472,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.stackDeploymentsMetadata': {
+	'stacks.getDeploymentMetadata': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/deployments/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -857,7 +857,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'capabilities.capabilities': {
+	'capabilities.get': {
 		path: '/api/capabilities',
 		method: 'GET',
 		riskLevel: 'read',
