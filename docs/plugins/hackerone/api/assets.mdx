@@ -1,7 +1,7 @@
 ---
 title: "HackerOne API: Assets"
 sidebarTitle: "Assets"
-description: "HackerOne API reference for Assets: 17 `hackerone.api.*` operations with input and output types."
+description: "HackerOne API reference for Assets: 21 `hackerone.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [HackerOne API reference](/plugins/hackerone/api), which lists every
 
 `assets.addToScope`
 
-Add asset to scope
+Add asset to scope.
 
 **Risk:** `destructive`
 
@@ -44,8 +44,8 @@ await corsair.hackerone.api.assets.addToScope({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -105,7 +105,7 @@ await corsair.hackerone.api.assets.addToScope({
 
 `assets.archive`
 
-Archive assets
+Archive assets.
 
 **Risk:** `destructive`
 
@@ -122,7 +122,7 @@ await corsair.hackerone.api.assets.archive({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -169,7 +169,7 @@ await corsair.hackerone.api.assets.archive({
 
 `assets.archiveScopes`
 
-Archive asset scopes
+Archive asset scopes.
 
 **Risk:** `destructive`
 
@@ -187,8 +187,8 @@ await corsair.hackerone.api.assets.archiveScopes({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -235,7 +235,7 @@ await corsair.hackerone.api.assets.archiveScopes({
 
 `assets.attachScreenshot`
 
-Attach screenshot to asset
+Attach screenshot to asset.
 
 **Risk:** `write`
 
@@ -253,7 +253,7 @@ await corsair.hackerone.api.assets.attachScreenshot({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -265,6 +265,14 @@ await corsair.hackerone.api.assets.attachScreenshot({
     fileName: string,
     contentType: string,
     contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
   },
   asset_id: number
 }
@@ -308,7 +316,7 @@ await corsair.hackerone.api.assets.attachScreenshot({
 
 `assets.create`
 
-Create asset
+Create asset.
 
 **Risk:** `write`
 
@@ -342,7 +350,7 @@ await corsair.hackerone.api.assets.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -411,9 +419,9 @@ await corsair.hackerone.api.assets.create({
 
 `assets.createPort`
 
-Create asset port
+Create asset port.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.hackerone.api.assets.createPort({
@@ -432,8 +440,8 @@ await corsair.hackerone.api.assets.createPort({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -482,7 +490,7 @@ await corsair.hackerone.api.assets.createPort({
 
 `assets.createTag`
 
-Create asset tag
+Create asset tag.
 
 **Risk:** `write`
 
@@ -502,7 +510,7 @@ await corsair.hackerone.api.assets.createTag({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -551,7 +559,7 @@ await corsair.hackerone.api.assets.createTag({
 
 `assets.createTagCategory`
 
-Create asset tag category
+Create asset tag category.
 
 **Risk:** `write`
 
@@ -571,7 +579,7 @@ await corsair.hackerone.api.assets.createTagCategory({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -622,11 +630,108 @@ await corsair.hackerone.api.assets.createTagCategory({
 
 ---
 
+## deletePort
+
+`assets.deletePort`
+
+Remove a port from the asset inventory.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.assets.deletePort({ organization_id: '101', asset_id: '101', id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disableScanner
+
+`assets.disableScanner`
+
+Disable the existing automatic scanning schedule for this asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.assets.disableScanner({
+	organization_id: '101',
+	asset_id: '101',
+	body: {
+		data: {
+			type: 'asset_scanner_profile',
+			attributes: { enabled: false },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    type: asset_scanner_profile,
+    attributes: {
+      enabled: false
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## get
 
 `assets.get`
 
-Get asset
+Get asset.
 
 **Risk:** `read`
 
@@ -638,8 +743,8 @@ await corsair.hackerone.api.assets.get({ organization_id: '101', asset_id: '101'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 
 
 
@@ -670,7 +775,7 @@ await corsair.hackerone.api.assets.get({ organization_id: '101', asset_id: '101'
 
 `assets.getImport`
 
-Retrieve an assets import
+Retrieve an assets import.
 
 **Risk:** `read`
 
@@ -682,8 +787,96 @@ await corsair.hackerone.api.assets.getImport({ organization_id: '101', asset_imp
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_import_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_import_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReachability
+
+`assets.getReachability`
+
+Read the last recorded reachability status without starting a check.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.assets.getReachability({ organization_id: '101', asset_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScannerSettings
+
+`assets.getScannerSettings`
+
+Read the scanner settings for an existing asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.assets.getScannerSettings({ organization_id: '101', asset_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 
 
 
@@ -714,7 +907,7 @@ await corsair.hackerone.api.assets.getImport({ organization_id: '101', asset_imp
 
 `assets.importCsv`
 
-Import assets with csv file
+Import assets with csv file.
 
 **Risk:** `destructive`
 
@@ -731,7 +924,7 @@ await corsair.hackerone.api.assets.importCsv({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -743,6 +936,14 @@ await corsair.hackerone.api.assets.importCsv({
     fileName: string,
     contentType: string,
     contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
   }
 }
 ```
@@ -778,7 +979,7 @@ await corsair.hackerone.api.assets.importCsv({
 
 `assets.list`
 
-Get all assets
+Get all assets.
 
 **Risk:** `read`
 
@@ -790,7 +991,7 @@ await corsair.hackerone.api.assets.list({ organization_id: '101', 'page[number]'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `filter[asset_tag_ids][]` | `number[]` | No | — |
 | `filter[asset_types][]` | `string[]` | No | — |
 | `filter[coverage]` | `string` | No | — |
@@ -833,7 +1034,7 @@ await corsair.hackerone.api.assets.list({ organization_id: '101', 'page[number]'
 
 `assets.listPorts`
 
-List asset ports
+List asset ports.
 
 **Risk:** `read`
 
@@ -845,8 +1046,8 @@ await corsair.hackerone.api.assets.listPorts({ organization_id: '101', asset_id:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 
 
 
@@ -878,7 +1079,7 @@ await corsair.hackerone.api.assets.listPorts({ organization_id: '101', asset_id:
 
 `assets.listTagCategories`
 
-Get all asset tag categories
+Get all asset tag categories.
 
 **Risk:** `read`
 
@@ -890,7 +1091,7 @@ await corsair.hackerone.api.assets.listTagCategories({ organization_id: '101', '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -924,7 +1125,7 @@ await corsair.hackerone.api.assets.listTagCategories({ organization_id: '101', '
 
 `assets.listTags`
 
-Get all asset tags
+Get all asset tags.
 
 **Risk:** `read`
 
@@ -936,7 +1137,7 @@ await corsair.hackerone.api.assets.listTags({ organization_id: '101', 'page[numb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -970,7 +1171,7 @@ await corsair.hackerone.api.assets.listTags({ organization_id: '101', 'page[numb
 
 `assets.update`
 
-Update asset
+Update asset.
 
 **Risk:** `write`
 
@@ -1003,8 +1204,8 @@ await corsair.hackerone.api.assets.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1071,7 +1272,7 @@ await corsair.hackerone.api.assets.update({
 
 `assets.updateScope`
 
-Update asset scope
+Update asset scope.
 
 **Risk:** `destructive`
 
@@ -1098,9 +1299,9 @@ await corsair.hackerone.api.assets.updateScope({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `asset_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

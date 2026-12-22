@@ -2,13 +2,13 @@ displayName: HackerOne
 domain: hackerone.com
 description: Manage HackerOne reports, triage, bounties, programs, assets, structured scope and attachments.
 category: security
-readmeAuthLine: API token from HackerOne organization settings.
+readmeAuthLine: automations-get-automation-run-logs.
 recommendedAuth: api_key
 connect:
   fields:
     api_key:
       required: true
-      label: API token from HackerOne organization settings
+      label: automations-get-automation-run-logs
     username:
       required: true
       label: API identifier issued with the token
@@ -20,17 +20,18 @@ connect:
 overviewNote: 'Create an API token for your organization and copy its API identifier into Username. The token needs permission
   to list programs. Use page[number] and page[size] for pagination. The reports list accepts filter[program][] as an array.
   Configure a different webhook secret per connection and store it as webhook_signature. The events.received notification
-  covers signed report and program events. The event header is unsigned, so fetch current status before acting. Use contentBase64,
-  fileName and contentType under body.file for uploads. Report actions can disclose information, send messages or spend money.
-  Check the program, recipient, amount and visibility before approving. Report filters accept custom field objects with id__eq
-  and value__eq.
+  covers signed report and program events. The event header is unsigned, so fetch current status before acting. Report actions
+  can disclose information, send messages or spend money. Check the program, recipient, amount and visibility before approving.
+  Report filters accept custom field objects with id__eq and value__eq. Campaigns can go live on their start date and multiply
+  bounty payments. Inbox replacement can affect access. Only run trusted automations. Attach files by URL or supply base64,
+  filename and contentType. File inputs accept a public URL, {url, filename, contentType} or {base64, filename, contentType}.
 
 
   See the [HackerOne API reference](https://api.hackerone.com/customer-resources/).'
 examples:
   read:
     path: programs.list
-    title: Get Your Programs
+    title: Get Your Programs.
     args:
       page[size]: 1
 apiExamples:
@@ -998,3 +999,76 @@ apiExamples:
   users.getById:
     args:
       id: '101'
+  programs.deleteScopeExclusion:
+    args:
+      program_id: '101'
+      id: '101'
+  reports.deleteAttachments:
+    args:
+      report_id: '101'
+  assets.deletePort:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      id: '101'
+  assets.getScannerSettings:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+  assets.disableScanner:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+      body:
+        data:
+          type: asset_scanner_profile
+          attributes:
+            enabled: false
+  assets.getReachability:
+    args:
+      organization_id: '101'
+      asset_id: '101'
+  automations.create:
+    args:
+      organization_id: '101'
+      body:
+        data:
+          type: automation
+          attributes:
+            title: string
+            code: string
+            template_identifier: string
+            config: {}
+            events:
+            - string
+            enabled: false
+            run_once_per_report: true
+  automations.update:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+      body:
+        data:
+          type: automation
+          attributes:
+            title: string
+            code: string
+            config: {}
+            events:
+            - string
+            enabled: false
+            run_once_per_report: true
+  automations.run:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+      body:
+        data:
+          type: automation-run
+          attributes:
+            activity_database_id: 0
+  automations.getRunLogs:
+    args:
+      organization_id: '101'
+      automation_id: '101'
+      run_id: '101'

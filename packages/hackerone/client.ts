@@ -1,6 +1,25 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { routes } from './endpoints/routes';
+
+async function filePart(input: unknown) {
+	const file =
+		input && typeof input === 'object' && 'contentBase64' in input
+			? {
+					base64: input.contentBase64,
+					filename: 'fileName' in input ? input.fileName : undefined,
+					contentType: 'contentType' in input ? input.contentType : undefined,
+				}
+			: input;
+	return resolveFileInput(FileInputSchema.parse(file), {
+		maxBytes: 80_000_000,
+	});
+}
 
 const multipart = new Set<string>([
 	'programs.uploadPolicyAttachments',
@@ -10,32 +29,26 @@ const multipart = new Set<string>([
 ]);
 const binaryDownloads = new Set<string>(['reports.generatePdf']);
 const binaryUploads = new Set<string>([]);
-function encodePayload(id: string, body: unknown, headers: Headers) {
+async function encodePayload(id: string, body: unknown, headers: Headers) {
 	if (body === undefined) return;
 	if (binaryUploads.has(id)) {
-		const file = body as { contentType: string; contentBase64: string };
+		const file = await filePart(body);
 		headers.set('Content-Type', file.contentType);
-		return Buffer.from(file.contentBase64, 'base64');
+
+		return Buffer.from(file.bytes);
 	}
 	if (!multipart.has(id)) return JSON.stringify(body);
+
 	headers.delete('Content-Type');
 	const form = new FormData();
 	for (const [key, input] of Object.entries(body as Record<string, unknown>)) {
 		if (input == null) continue;
+
 		for (const value of Array.isArray(input) ? input : [input]) {
-			if (value && typeof value === 'object' && 'contentBase64' in value) {
-				const file = value as {
-					contentType: string;
-					contentBase64: string;
-					fileName: string;
-				};
-				form.append(
-					key,
-					new Blob([Buffer.from(file.contentBase64, 'base64')], {
-						type: file.contentType,
-					}),
-					file.fileName,
-				);
+			if (value == null) continue;
+			if (['file', 'files', 'externalEvidence', 'favicon'].includes(key)) {
+				const file = await filePart(value);
+				form.append(key, file.file, file.filename);
 			} else
 				form.append(
 					key,
@@ -65,7 +78,7 @@ async function read(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > 128 * 1024 * 1024) {
 				await reader.cancel();
 				throw new Error('Response too large');
 			}
@@ -172,12 +185,13 @@ export async function send(
 	}
 
 	if (binaryDownloads.has(id)) headers.set('Accept', '*/*');
+	const payload = await encodePayload(id, body, headers);
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: encodePayload(id, body, headers),
+			body: payload,
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
@@ -213,16 +227,24 @@ export async function send(
 		);
 	}
 	try {
+		if (route.empty) {
+			const data = await read(response);
+			return data.length === 0 ? null : undefined;
+		}
 		const bytes = await read(response);
 		if (binaryDownloads.has(id))
-			return {
-				contentBase64: bytes.toString('base64'),
-				contentType:
-					response.headers.get('content-type') || 'application/octet-stream',
-			};
+			return bytes.length === 0
+				? undefined
+				: toFileOutput(bytes, response.headers.get('content-type'), {
+						text: false,
+						maxBytes: 96 * 1024 * 1024,
+						filename: id.split('.').pop(),
+					});
 		const text = bytes.toString('utf8');
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
 }

@@ -1,7 +1,7 @@
 ---
 title: "HackerOne API: Automations"
 sidebarTitle: "Automations"
-description: "HackerOne API reference for Automations: 4 `hackerone.api.*` operations with input and output types."
+description: "HackerOne API reference for Automations: 8 `hackerone.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,11 +9,93 @@ robots: "noindex"
 Part of the [HackerOne API reference](/plugins/hackerone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## create
+
+`automations.create`
+
+Create an organization automation. Enabled automations can run on matching events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.automations.create({
+	organization_id: '101',
+	body: {
+		data: {
+			type: 'automation',
+			attributes: {
+				title: 'string',
+				code: 'string',
+				template_identifier: 'string',
+				config: {},
+				events: ['string'],
+				enabled: false,
+				run_once_per_report: true,
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    type: string,
+    attributes: {
+      title: string,
+      code: string,
+      template_identifier: string,
+      config?: Record<string, any>,
+      events?: string[],
+      enabled?: boolean,
+      run_once_per_report?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## get
 
 `automations.get`
 
-Get automation
+Get automation.
 
 **Risk:** `read`
 
@@ -25,8 +107,8 @@ await corsair.hackerone.api.automations.get({ organization_id: '101', automation
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `automation_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
 
 
 
@@ -57,7 +139,7 @@ await corsair.hackerone.api.automations.get({ organization_id: '101', automation
 
 `automations.getRun`
 
-Get automation run
+Get automation run.
 
 **Risk:** `read`
 
@@ -69,9 +151,54 @@ await corsair.hackerone.api.automations.getRun({ organization_id: '101', automat
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `automation_id` | `string` | Yes | — |
-| `run_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
+| `run_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRunLogs
+
+`automations.getRunLogs`
+
+Read the execution log for one automation run.
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.automations.getRunLogs({ organization_id: '101', automation_id: '101', run_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
+| `run_id` | `string \| number` | Yes | — |
 
 
 
@@ -102,7 +229,7 @@ await corsair.hackerone.api.automations.getRun({ organization_id: '101', automat
 
 `automations.list`
 
-Get all automations
+Get all automations.
 
 **Risk:** `read`
 
@@ -114,7 +241,7 @@ await corsair.hackerone.api.automations.list({ organization_id: '101', 'page[num
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -148,7 +275,7 @@ await corsair.hackerone.api.automations.list({ organization_id: '101', 'page[num
 
 `automations.listRuns`
 
-Get all automation runs
+Get all automation runs.
 
 **Risk:** `read`
 
@@ -165,8 +292,8 @@ await corsair.hackerone.api.automations.listRuns({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `automation_id` | `string` | Yes | — |
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
 | `filter[status]` | `string` | No | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
@@ -189,6 +316,158 @@ await corsair.hackerone.api.automations.listRuns({
   type?: string | null,
   attributes?: Record<string, any> | null
 }[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`automations.run`
+
+Start an existing organization automation for an activity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.automations.run({
+	organization_id: '101',
+	automation_id: '101',
+	body: {
+		data: {
+			type: 'automation-run',
+			attributes: { activity_database_id: 0 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    type: string,
+    attributes?: {
+      activity_database_id?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Change an automation and its triggers for future events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.automations.update({
+	organization_id: '101',
+	automation_id: '101',
+	body: {
+		data: {
+			type: 'automation',
+			attributes: {
+				title: 'string',
+				code: 'string',
+				config: {},
+				events: ['string'],
+				enabled: false,
+				run_once_per_report: true,
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | — |
+| `automation_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    type: string,
+    attributes?: {
+      title?: string,
+      code?: string,
+      config?: Record<string, any>,
+      events?: string[],
+      enabled?: boolean,
+      run_once_per_report?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

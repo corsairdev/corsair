@@ -110,6 +110,7 @@ export const endpoints = {
 		sendMessagesToHackers: operation('programs.sendMessagesToHackers'),
 		getIntegrations: operation('programs.getIntegrations'),
 		getWeaknesses: operation('programs.getWeaknesses'),
+		deleteScopeExclusion: operation('programs.deleteScopeExclusion'),
 	},
 	reports: {
 		list: operation('reports.list'),
@@ -147,6 +148,7 @@ export const endpoints = {
 		updateWeakness: operation('reports.updateWeakness'),
 		create: operation('reports.create'),
 		updateReference: operation('reports.updateReference'),
+		deleteAttachments: operation('reports.deleteAttachments'),
 	},
 	activities: {
 		get: operation('activities.get'),
@@ -172,12 +174,20 @@ export const endpoints = {
 		list: operation('assets.list'),
 		create: operation('assets.create'),
 		archive: operation('assets.archive'),
+		deletePort: operation('assets.deletePort'),
+		getScannerSettings: operation('assets.getScannerSettings'),
+		disableScanner: operation('assets.disableScanner'),
+		getReachability: operation('assets.getReachability'),
 	},
 	automations: {
 		list: operation('automations.list'),
 		get: operation('automations.get'),
 		listRuns: operation('automations.listRuns'),
 		getRun: operation('automations.getRun'),
+		create: operation('automations.create'),
+		update: operation('automations.update'),
+		run: operation('automations.run'),
+		getRunLogs: operation('automations.getRunLogs'),
 	},
 	findings: {
 		listWorkboards: operation('findings.listWorkboards'),

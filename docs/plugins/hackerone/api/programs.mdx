@@ -1,7 +1,7 @@
 ---
 title: "HackerOne API: Programs"
 sidebarTitle: "Programs"
-description: "HackerOne API reference for Programs: 38 `hackerone.api.*` operations with input and output types."
+description: "HackerOne API reference for Programs: 39 `hackerone.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [HackerOne API reference](/plugins/hackerone/api), which lists every
 
 `programs.awardBounty`
 
-Award bounty
+Award the reporter a bounty from the program budget.
 
 **Risk:** `destructive`
 
@@ -41,7 +41,7 @@ await corsair.hackerone.api.programs.awardBounty({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -95,9 +95,9 @@ await corsair.hackerone.api.programs.awardBounty({
 
 `programs.createCampaign`
 
-Create campaign
+Schedule a campaign that can multiply bounty payments for eligible reports.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.hackerone.api.programs.createCampaign({
@@ -128,7 +128,7 @@ await corsair.hackerone.api.programs.createCampaign({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -146,11 +146,11 @@ await corsair.hackerone.api.programs.createCampaign({
       high: number,
       medium?: number,
       low?: number,
-      bounty_pool_limit?: number,
+      bounty_pool_limit?: number | null,
       start_date: string,
       end_date: string,
       structured_scope_ids?: number[],
-      bounty_table_row_id?: number
+      bounty_table_row_id?: number | null
     }
   }
 }
@@ -194,7 +194,7 @@ await corsair.hackerone.api.programs.createCampaign({
 
 `programs.createCveRequest`
 
-Create a cve request
+Create a cve request.
 
 **Risk:** `destructive`
 
@@ -231,7 +231,7 @@ await corsair.hackerone.api.programs.createCveRequest({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -307,7 +307,7 @@ await corsair.hackerone.api.programs.createCveRequest({
 
 `programs.createScopeExclusion`
 
-Create scope exclusion
+Create scope exclusion.
 
 **Risk:** `destructive`
 
@@ -327,7 +327,7 @@ await corsair.hackerone.api.programs.createScopeExclusion({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -372,11 +372,37 @@ await corsair.hackerone.api.programs.createScopeExclusion({
 
 ---
 
+## deleteScopeExclusion
+
+`programs.deleteScopeExclusion`
+
+Remove a scope exclusion from the program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hackerone.api.programs.deleteScopeExclusion({ program_id: '101', id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ## endCampaignPrematurely
 
 `programs.endCampaignPrematurely`
 
-End campaign prematurely
+End campaign prematurely.
 
 **Risk:** `destructive`
 
@@ -388,8 +414,8 @@ await corsair.hackerone.api.programs.endCampaignPrematurely({ program_id: '101',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -427,7 +453,7 @@ await corsair.hackerone.api.programs.endCampaignPrematurely({ program_id: '101',
 
 `programs.get`
 
-Get Program
+Get Program.
 
 **Risk:** `read`
 
@@ -439,7 +465,7 @@ await corsair.hackerone.api.programs.get({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -479,7 +505,7 @@ await corsair.hackerone.api.programs.get({ id: '101' });
 
 `programs.getAllowedReporterActivities`
 
-Get allowed reporter activities
+Get allowed reporter activities.
 
 **Risk:** `read`
 
@@ -496,8 +522,8 @@ await corsair.hackerone.api.programs.getAllowedReporterActivities({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `allowed_reporter_id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `allowed_reporter_id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -531,7 +557,7 @@ await corsair.hackerone.api.programs.getAllowedReporterActivities({
 
 `programs.getAllowedReportersHistory`
 
-Get allowed reporters history
+Get allowed reporters history.
 
 **Risk:** `read`
 
@@ -543,7 +569,7 @@ await corsair.hackerone.api.programs.getAllowedReportersHistory({ id: '101', 'pa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 | `sort` | `string` | No | — |
@@ -579,7 +605,7 @@ await corsair.hackerone.api.programs.getAllowedReportersHistory({ id: '101', 'pa
 
 `programs.getAllowedReporterUsernameHistory`
 
-Get allowed reporter username history
+Get allowed reporter username history.
 
 **Risk:** `read`
 
@@ -591,8 +617,8 @@ await corsair.hackerone.api.programs.getAllowedReporterUsernameHistory({ id: '10
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `allowed_reporter_id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `allowed_reporter_id` | `string \| number` | Yes | — |
 
 
 
@@ -623,7 +649,7 @@ await corsair.hackerone.api.programs.getAllowedReporterUsernameHistory({ id: '10
 
 `programs.getAuditLog`
 
-Get audit log
+Get audit log.
 
 **Risk:** `read`
 
@@ -635,7 +661,7 @@ await corsair.hackerone.api.programs.getAuditLog({ id: '101', 'page[number]': 1,
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -668,7 +694,7 @@ await corsair.hackerone.api.programs.getAuditLog({ id: '101', 'page[number]': 1,
 
 `programs.getBalance`
 
-Get your programs balance
+Get your programs balance.
 
 **Risk:** `read`
 
@@ -680,7 +706,7 @@ await corsair.hackerone.api.programs.getBalance({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -711,7 +737,7 @@ await corsair.hackerone.api.programs.getBalance({ id: '101' });
 
 `programs.getBountyTable`
 
-Get Bounty Table
+Get Bounty Table.
 
 **Risk:** `read`
 
@@ -723,7 +749,7 @@ await corsair.hackerone.api.programs.getBountyTable({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -763,7 +789,7 @@ await corsair.hackerone.api.programs.getBountyTable({ id: '101' });
 
 `programs.getCampaign`
 
-Get campaign
+Get campaign.
 
 **Risk:** `read`
 
@@ -775,8 +801,8 @@ await corsair.hackerone.api.programs.getCampaign({ program_id: '101', id: '101' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -814,7 +840,7 @@ await corsair.hackerone.api.programs.getCampaign({ program_id: '101', id: '101' 
 
 `programs.getHackerInvitations`
 
-Get hacker invitations
+Get hacker invitations.
 
 **Risk:** `read`
 
@@ -826,7 +852,7 @@ await corsair.hackerone.api.programs.getHackerInvitations({ id: '101', 'page[num
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -860,7 +886,7 @@ await corsair.hackerone.api.programs.getHackerInvitations({ id: '101', 'page[num
 
 `programs.getIntegrations`
 
-Get integrations
+Get integrations.
 
 **Risk:** `read`
 
@@ -872,7 +898,7 @@ await corsair.hackerone.api.programs.getIntegrations({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -904,7 +930,7 @@ await corsair.hackerone.api.programs.getIntegrations({ id: '101' });
 
 `programs.getPaymentTransactions`
 
-Get payment transactions
+Get payment transactions.
 
 **Risk:** `read`
 
@@ -916,7 +942,7 @@ await corsair.hackerone.api.programs.getPaymentTransactions({ id: '101', 'page[n
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `month` | `number` | No | — |
 | `year` | `number` | No | — |
 | `page[number]` | `number` | No | — |
@@ -938,7 +964,7 @@ await corsair.hackerone.api.programs.getPaymentTransactions({ id: '101', 'page[n
 
 `programs.getScopeExclusions`
 
-Get scope exclusions
+Get scope exclusions.
 
 **Risk:** `read`
 
@@ -950,7 +976,7 @@ await corsair.hackerone.api.programs.getScopeExclusions({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -982,7 +1008,7 @@ await corsair.hackerone.api.programs.getScopeExclusions({ id: '101' });
 
 `programs.getStructuredScopes`
 
-Get structured scopes
+Get structured scopes.
 
 **Risk:** `read`
 
@@ -994,7 +1020,7 @@ await corsair.hackerone.api.programs.getStructuredScopes({ id: '101', 'page[numb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1028,7 +1054,7 @@ await corsair.hackerone.api.programs.getStructuredScopes({ id: '101', 'page[numb
 
 `programs.getWeaknesses`
 
-Get weaknesses
+Get weaknesses.
 
 **Risk:** `read`
 
@@ -1040,7 +1066,7 @@ await corsair.hackerone.api.programs.getWeaknesses({ id: '101', 'page[number]': 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1074,7 +1100,7 @@ await corsair.hackerone.api.programs.getWeaknesses({ id: '101', 'page[number]': 
 
 `programs.inviteHackers`
 
-Invite hackers to program
+Invite hackers to program.
 
 **Risk:** `destructive`
 
@@ -1100,7 +1126,7 @@ await corsair.hackerone.api.programs.inviteHackers({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1152,7 +1178,7 @@ await corsair.hackerone.api.programs.inviteHackers({
 
 `programs.launchCampaign`
 
-Launch campaign
+Launch the campaign and apply its bounty rules to eligible reports.
 
 **Risk:** `destructive`
 
@@ -1164,8 +1190,8 @@ await corsair.hackerone.api.programs.launchCampaign({ program_id: '101', id: '10
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1203,7 +1229,7 @@ await corsair.hackerone.api.programs.launchCampaign({ program_id: '101', id: '10
 
 `programs.list`
 
-Get Your Programs
+Get Your Programs.
 
 **Risk:** `read`
 
@@ -1257,7 +1283,7 @@ await corsair.hackerone.api.programs.list({ 'page[number]': 1, 'page[size]': 1 }
 
 `programs.listAllowedReporters`
 
-Get Allowed Reporters
+Get Allowed Reporters.
 
 **Risk:** `read`
 
@@ -1269,7 +1295,7 @@ await corsair.hackerone.api.programs.listAllowedReporters({ id: '101', 'page[num
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1312,7 +1338,7 @@ await corsair.hackerone.api.programs.listAllowedReporters({ id: '101', 'page[num
 
 `programs.listCampaigns`
 
-Get All Campaigns
+Get All Campaigns.
 
 **Risk:** `read`
 
@@ -1324,7 +1350,7 @@ await corsair.hackerone.api.programs.listCampaigns({ id: '101', 'page[number]': 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1367,7 +1393,7 @@ await corsair.hackerone.api.programs.listCampaigns({ id: '101', 'page[number]': 
 
 `programs.listCommonResponses`
 
-Get Common Responses
+Get Common Responses.
 
 **Risk:** `read`
 
@@ -1379,7 +1405,7 @@ await corsair.hackerone.api.programs.listCommonResponses({ id: '101', 'page[numb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1413,7 +1439,7 @@ await corsair.hackerone.api.programs.listCommonResponses({ id: '101', 'page[numb
 
 `programs.listCveRequests`
 
-Get all cve requests
+Get all cve requests.
 
 **Risk:** `read`
 
@@ -1425,7 +1451,7 @@ await corsair.hackerone.api.programs.listCveRequests({ id: '101' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1463,7 +1489,7 @@ await corsair.hackerone.api.programs.listCveRequests({ id: '101' });
 
 `programs.listMembers`
 
-Get Program Members
+Get Program Members.
 
 **Risk:** `read`
 
@@ -1475,7 +1501,7 @@ await corsair.hackerone.api.programs.listMembers({ id: '101', 'page[number]': 1,
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `filter[exclude_system_users]` | `boolean` | No | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
@@ -1519,7 +1545,7 @@ await corsair.hackerone.api.programs.listMembers({ id: '101', 'page[number]': 1,
 
 `programs.listReporters`
 
-Get Reporters
+Get Reporters.
 
 **Risk:** `read`
 
@@ -1531,7 +1557,7 @@ await corsair.hackerone.api.programs.listReporters({ id: '101', 'page[number]': 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1574,7 +1600,7 @@ await corsair.hackerone.api.programs.listReporters({ id: '101', 'page[number]': 
 
 `programs.listSwag`
 
-Get Awarded Swag
+Get Awarded Swag.
 
 **Risk:** `read`
 
@@ -1586,7 +1612,7 @@ await corsair.hackerone.api.programs.listSwag({ id: '101', 'page[number]': 1, 'p
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1629,7 +1655,7 @@ await corsair.hackerone.api.programs.listSwag({ id: '101', 'page[number]': 1, 'p
 
 `programs.listThanks`
 
-Get Thanks to Hackers
+Get Thanks to Hackers.
 
 **Risk:** `read`
 
@@ -1641,7 +1667,7 @@ await corsair.hackerone.api.programs.listThanks({ id: '101', 'page[number]': 1, 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1684,7 +1710,7 @@ await corsair.hackerone.api.programs.listThanks({ id: '101', 'page[number]': 1, 
 
 `programs.listTriageReviews`
 
-Get Triage Reviews
+Get Triage Reviews.
 
 **Risk:** `read`
 
@@ -1696,7 +1722,7 @@ await corsair.hackerone.api.programs.listTriageReviews({ id: '101', 'page[number
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -1739,7 +1765,7 @@ await corsair.hackerone.api.programs.listTriageReviews({ id: '101', 'page[number
 
 `programs.markSwagAsSent`
 
-Mark swag as sent
+Mark swag as sent.
 
 **Risk:** `destructive`
 
@@ -1755,9 +1781,19 @@ await corsair.hackerone.api.programs.markSwagAsSent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
-| `body` | `Record<string, any>` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1788,7 +1824,7 @@ await corsair.hackerone.api.programs.markSwagAsSent({
 
 `programs.notifyExternalPlatform`
 
-Notify external platform
+Notify external platform.
 
 **Risk:** `destructive`
 
@@ -1812,7 +1848,7 @@ await corsair.hackerone.api.programs.notifyExternalPlatform({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1862,7 +1898,7 @@ await corsair.hackerone.api.programs.notifyExternalPlatform({
 
 `programs.sendMessagesToHackers`
 
-Send messages to hackers
+Send messages to hackers.
 
 **Risk:** `destructive`
 
@@ -1892,7 +1928,7 @@ await corsair.hackerone.api.programs.sendMessagesToHackers({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1955,9 +1991,9 @@ await corsair.hackerone.api.programs.sendMessagesToHackers({
 
 `programs.updateCampaign`
 
-Update campaign
+Change a campaign’s dates, researcher message or bounty multipliers.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.hackerone.api.programs.updateCampaign({
@@ -1986,8 +2022,8 @@ await corsair.hackerone.api.programs.updateCampaign({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2006,7 +2042,7 @@ await corsair.hackerone.api.programs.updateCampaign({
       start_date: string,
       end_date: string,
       structured_scope_ids?: number[],
-      bounty_table_row_id?: number
+      bounty_table_row_id?: number | null
     }
   }
 }
@@ -2050,7 +2086,7 @@ await corsair.hackerone.api.programs.updateCampaign({
 
 `programs.updatePolicy`
 
-Update policy
+Update policy.
 
 **Risk:** `destructive`
 
@@ -2070,7 +2106,7 @@ await corsair.hackerone.api.programs.updatePolicy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2118,7 +2154,7 @@ await corsair.hackerone.api.programs.updatePolicy({
 
 `programs.updateScopeExclusion`
 
-Update scope exclusion
+Update scope exclusion.
 
 **Risk:** `destructive`
 
@@ -2139,8 +2175,8 @@ await corsair.hackerone.api.programs.updateScopeExclusion({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `program_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `program_id` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2189,7 +2225,7 @@ await corsair.hackerone.api.programs.updateScopeExclusion({
 
 `programs.uploadPolicyAttachments`
 
-Upload policy attachments
+Upload policy attachments.
 
 **Risk:** `write`
 
@@ -2206,7 +2242,7 @@ await corsair.hackerone.api.programs.uploadPolicyAttachments({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2218,6 +2254,14 @@ await corsair.hackerone.api.programs.uploadPolicyAttachments({
     fileName: string,
     contentType: string,
     contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
   }
 }
 ```

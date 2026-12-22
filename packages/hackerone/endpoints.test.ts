@@ -107,7 +107,7 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id)) {
+		if (multipart.has(c.id) && init?.body instanceof FormData) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -121,6 +121,10 @@ it.each(cases)(
 					if (typeof v === 'string')
 						expect(v).toBe(
 							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else if (item && typeof item === 'object' && 'base64' in item)
+						expect(Buffer.from(await v.arrayBuffer()).toString('base64')).toBe(
+							item.base64,
 						);
 					else
 						expect({
@@ -297,6 +301,30 @@ it('gates targeted messages while retaining internal suggestions as writes', () 
 		'write',
 	);
 });
+it('requires approval for scheduled campaigns and inbox replacement', () => {
+	for (const k of [
+		'programs.createCampaign',
+		'programs.updateCampaign',
+		'reports.updateInboxes',
+	] as const)
+		expect(endpointMeta[k].riskLevel).toBe('destructive');
+});
+it('marks swag sent with the documented empty object and no caller body', async () => {
+	const c = cases.find((x) => x.id === 'programs.markSwagAsSent')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { program_id: '1', id: '2' });
+	expect(mock.mock.calls[0]?.[1]?.body).toBe('{}');
+});
+it.each([
+	'programs.deleteScopeExclusion',
+	'reports.deleteAttachments',
+	'assets.deletePort',
+] as const)('accepts an empty success on %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(id, c.args)).toBeNull();
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.list')!;
 	const wire = {
@@ -309,12 +337,19 @@ it('drops nested access credentials without changing numeric values', async () =
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
 
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'programs.deleteScopeExclusion')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find(
-		(x) => x.id === 'organizations.listEligibilitySettings',
-	)!;
+	const c = cases.find((x) => x.id === 'users.getByUsername')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, organization_id: 'x#?%' });
+	await call(c.id, { ...c.args, username: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

@@ -34,7 +34,10 @@ const page = z.looseObject({
 	links: z.record(z.string(), z.unknown()).nullish(),
 });
 const item = z.looseObject({ data: resource });
-const binaryFile = z.strictObject({
+
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+
+const inlineFile = z.strictObject({
 	fileName: z
 		.string()
 		.min(1)
@@ -47,10 +50,8 @@ const binaryFile = z.strictObject({
 		.max(32 * 1024 * 1024)
 		.base64(),
 });
-const download = z.object({
-	contentBase64: z.string().min(1),
-	contentType: z.string(),
-});
+const binaryFile = z.union([inlineFile, FileInputSchema]);
+const download = FileOutputSchema;
 
 const entity = z.looseObject({
 	id: z.union([z.string(), z.number()]).nullish(),
@@ -69,39 +70,39 @@ export const hackeroneEndpointInputSchemas = {
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.listEligibilitySettings': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.getEligibilitySetting': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.listInboxes': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.getGroup': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.listGroups': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.listMembers': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.getMember': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.listPrograms': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
@@ -110,48 +111,52 @@ export const hackeroneEndpointInputSchemas = {
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listAllowedReporters': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.getBountyTable': z.strictObject({ id: pathId }),
+	'programs.getBountyTable': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.listCampaigns': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listCommonResponses': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listMembers': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'filter[exclude_system_users]': z.boolean().optional(),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listReporters': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listSwag': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listThanks': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.listTriageReviews': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.get': z.strictObject({ id: pathId }),
+	'programs.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'reports.list': z.strictObject({
 		'filter[program][]': z.array(z.string().min(1)).optional(),
 		'filter[inbox_ids][]': z.array(z.number().int()).optional(),
@@ -205,8 +210,12 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'reports.get': z.strictObject({ id: pathId }),
-	'activities.get': z.strictObject({ id: pathId }),
+	'reports.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'activities.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'activities.query': z.strictObject({
 		handle: z.string().min(1),
 		report_id: z.number().int().optional(),
@@ -238,17 +247,17 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.getAuditLog': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.getPendingInvitations': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'organizations.invite': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -262,8 +271,8 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.updateGroup': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -278,7 +287,9 @@ export const hackeroneEndpointInputSchemas = {
 							.looseObject({
 								data: z.array(
 									z.looseObject({
-										id: z.number().int().optional(),
+										id: z
+											.union([z.number().int(), z.string().regex(/^\d+$/)])
+											.optional(),
 										type: z.string(),
 									}),
 								),
@@ -288,7 +299,9 @@ export const hackeroneEndpointInputSchemas = {
 							.looseObject({
 								data: z.array(
 									z.looseObject({
-										id: z.number().int().optional(),
+										id: z
+											.union([z.number().int(), z.string().regex(/^\d+$/)])
+											.optional(),
 										type: z.string(),
 									}),
 								),
@@ -298,7 +311,9 @@ export const hackeroneEndpointInputSchemas = {
 							.looseObject({
 								data: z.array(
 									z.looseObject({
-										id: z.number().int().optional(),
+										id: z
+											.union([z.number().int(), z.string().regex(/^\d+$/)])
+											.optional(),
 										type: z.string(),
 									}),
 								),
@@ -310,7 +325,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.createGroup': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -357,12 +372,12 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.removeMember': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.updateMember': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -375,7 +390,9 @@ export const hackeroneEndpointInputSchemas = {
 							.looseObject({
 								data: z.array(
 									z.looseObject({
-										id: z.number().int().optional(),
+										id: z
+											.union([z.number().int(), z.string().regex(/^\d+$/)])
+											.optional(),
 										type: z.string(),
 									}),
 								),
@@ -387,37 +404,39 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.getAllowedReporterActivities': z.strictObject({
-		id: pathId,
-		allowed_reporter_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		allowed_reporter_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.getAllowedReporterUsernameHistory': z.strictObject({
-		id: pathId,
-		allowed_reporter_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		allowed_reporter_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'programs.getAllowedReportersHistory': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 		sort: z.string().min(1).optional(),
 		order: z.string().min(1).optional(),
 	}),
 	'programs.getAuditLog': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.getBalance': z.strictObject({ id: pathId }),
+	'programs.getBalance': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.getPaymentTransactions': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		month: z.number().int().optional(),
 		year: z.number().int().optional(),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.awardBounty': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -434,7 +453,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.createCampaign': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -446,19 +465,22 @@ export const hackeroneEndpointInputSchemas = {
 					high: z.number(),
 					medium: z.number().optional(),
 					low: z.number().optional(),
-					bounty_pool_limit: z.number().int().optional(),
+					bounty_pool_limit: z.number().int().nullish(),
 					start_date: z.string(),
 					end_date: z.string(),
 					structured_scope_ids: z.array(z.number().int()).optional(),
-					bounty_table_row_id: z.number().int().optional(),
+					bounty_table_row_id: z.number().int().nullish(),
 				}),
 			}),
 		}),
 	}),
-	'programs.getCampaign': z.strictObject({ program_id: pathId, id: pathId }),
+	'programs.getCampaign': z.strictObject({
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.updateCampaign': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -471,18 +493,21 @@ export const hackeroneEndpointInputSchemas = {
 					start_date: z.string(),
 					end_date: z.string(),
 					structured_scope_ids: z.array(z.number().int()).optional(),
-					bounty_table_row_id: z.number().int().optional(),
+					bounty_table_row_id: z.number().int().nullish(),
 				}),
 			}),
 		}),
 	}),
-	'programs.launchCampaign': z.strictObject({ program_id: pathId, id: pathId }),
+	'programs.launchCampaign': z.strictObject({
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.endCampaignPrematurely': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'programs.createCveRequest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -517,14 +542,16 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'programs.listCveRequests': z.strictObject({ id: pathId }),
+	'programs.listCveRequests': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.getHackerInvitations': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.inviteHackers': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -539,7 +566,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.notifyExternalPlatform': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -552,11 +579,11 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.uploadPolicyAttachments': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ file: binaryFile }),
 	}),
 	'programs.updatePolicy': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -564,9 +591,11 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'programs.getScopeExclusions': z.strictObject({ id: pathId }),
+	'programs.getScopeExclusions': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.createScopeExclusion': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -578,8 +607,8 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.updateScopeExclusion': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -591,17 +620,17 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'programs.getStructuredScopes': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'programs.markSwagAsSent': z.strictObject({
-		program_id: pathId,
-		id: pathId,
-		body: z.record(z.string(), z.unknown()),
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.strictObject({}).default({}),
 	}),
 	'programs.sendMessagesToHackers': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -619,31 +648,33 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'programs.getIntegrations': z.strictObject({ id: pathId }),
+	'programs.getIntegrations': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.getWeaknesses': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'assets.importCsv': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ file: binaryFile }),
 	}),
 	'assets.getImport': z.strictObject({
-		organization_id: pathId,
-		asset_import_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_import_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'assets.attachScreenshot': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ file: binaryFile, asset_id: z.number().int() }),
 	}),
 	'assets.listTagCategories': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'assets.createTagCategory': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -652,12 +683,12 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.listTags': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'assets.createTag': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -669,12 +700,12 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.listPorts': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'assets.createPort': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -686,8 +717,8 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.addToScope': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -711,9 +742,9 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.updateScope': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -727,8 +758,8 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.archiveScopes': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -738,10 +769,13 @@ export const hackeroneEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'assets.get': z.strictObject({ organization_id: pathId, asset_id: pathId }),
+	'assets.get': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'assets.update': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -768,7 +802,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.list': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'filter[asset_tag_ids][]': z.array(z.number().int()).optional(),
 		'filter[asset_types][]': z.array(z.string().min(1)).optional(),
 		'filter[coverage]': z.string().min(1).optional(),
@@ -782,7 +816,7 @@ export const hackeroneEndpointInputSchemas = {
 		'page[size]': z.number().int().optional(),
 	}),
 	'assets.create': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -811,7 +845,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'assets.archive': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -822,61 +856,61 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'automations.list': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'automations.get': z.strictObject({
-		organization_id: pathId,
-		automation_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'automations.listRuns': z.strictObject({
-		organization_id: pathId,
-		automation_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
 		'filter[status]': z.string().min(1).optional(),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
 	'automations.getRun': z.strictObject({
-		organization_id: pathId,
-		automation_id: pathId,
-		run_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
+		run_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'findings.listWorkboards': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[size]': z.number().int().optional(),
 		'page[after]': z.string().min(1).optional(),
 	}),
 	'findings.createWorkboard': z.strictObject({
-		organization_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({ attributes: z.looseObject({ name: z.string() }) }),
 		}),
 	}),
 	'findings.getWorkboard': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'findings.updateWorkboard': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({ attributes: z.looseObject({ name: z.string() }) }),
 		}),
 	}),
 	'findings.deleteWorkboard': z.strictObject({
-		organization_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'findings.listViews': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[size]': z.number().int().optional(),
 		'page[after]': z.string().min(1).optional(),
 	}),
 	'findings.createView': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z.looseObject({
@@ -894,14 +928,14 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'findings.getView': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'findings.updateView': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z.looseObject({
@@ -918,19 +952,19 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'findings.deleteView': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
-		id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'findings.getViewReports': z.strictObject({
-		organization_id: pathId,
-		workboard_id: pathId,
-		view_id: pathId,
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		workboard_id: z.union([pathId, z.number().int().nonnegative()]),
+		view_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[size]': z.number().int().optional(),
 		'page[number]': z.number().int().optional(),
 	}),
 	'reports.createComment': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -943,10 +977,10 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateAssignee': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
-				id: z.number().int().optional(),
+				id: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 				type: z.string(),
 				attributes: z
 					.looseObject({ message: z.string().optional() })
@@ -958,7 +992,7 @@ export const hackeroneEndpointInputSchemas = {
 		body: z.strictObject({ file: binaryFile }),
 	}),
 	'reports.awardBounty': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				message: z.string(),
@@ -968,12 +1002,14 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.markAsIneligibleForBounty': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ data: z.looseObject({ type: z.string() }) }),
 	}),
-	'reports.listBountySuggestions': z.strictObject({ id: pathId }),
+	'reports.listBountySuggestions': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'reports.createBountySuggestion': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				message: z.string(),
@@ -983,11 +1019,11 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.closeComments': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ data: z.looseObject({ type: z.string() }) }),
 	}),
 	'reports.manageCustomFieldValues': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z.looseObject({
@@ -998,7 +1034,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateCves': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1007,7 +1043,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateDisclosureRequest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z.looseObject({
@@ -1018,7 +1054,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.cancelDisclosureRequest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z
@@ -1028,7 +1064,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateInboxes': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				organization_inbox_ids: z.array(z.number().int()),
@@ -1036,7 +1072,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.addParticipant': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1048,11 +1084,11 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.generatePdf': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		pdf_type: z.string().min(1).optional(),
 	}),
 	'reports.redactReport': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1064,16 +1100,18 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.escalateReport': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				attributes: z.looseObject({ integration_id: z.string() }),
 			}),
 		}),
 	}),
-	'reports.removeEscalation': z.strictObject({ id: pathId }),
+	'reports.removeEscalation': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'reports.updateTags': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1082,7 +1120,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.requestRetest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1096,7 +1134,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.approveRetest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1110,7 +1148,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.rejectRetest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1119,7 +1157,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.cancelRetest': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1130,18 +1168,18 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateSeverity': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
 				attributes: z.looseObject({
 					rating: z.string().optional(),
-					attack_vector: z.string().optional(),
+					attack_vector: z.string().nullish(),
 					attack_complexity: z.string().optional(),
 					attack_requirements: z.string().optional(),
 					privileges_required: z.string().optional(),
 					user_interaction: z.string().optional(),
-					scope: z.string().optional(),
+					scope: z.string().nullish(),
 					confidentiality: z.string().optional(),
 					integrity: z.string().optional(),
 					availability: z.string().optional(),
@@ -1159,7 +1197,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.changeState': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1173,7 +1211,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateStructuredScope': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1182,7 +1220,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.addSummary': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1191,11 +1229,11 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.awardSwag': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({ data: z.looseObject({ message: z.string() }) }),
 	}),
 	'reports.updateTitle': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1204,7 +1242,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.transferReport': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1216,7 +1254,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateWeakness': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1243,7 +1281,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.updateReference': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1255,7 +1293,92 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'users.getByUsername': z.strictObject({ username: pathId }),
-	'users.getById': z.strictObject({ id: pathId }),
+	'users.getById': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'programs.deleteScopeExclusion': z.strictObject({
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'reports.deleteAttachments': z.strictObject({
+		report_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'assets.deletePort': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'assets.getScannerSettings': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'assets.disableScanner': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.strictObject({
+			data: z.strictObject({
+				type: z.literal('asset_scanner_profile'),
+				attributes: z.strictObject({ enabled: z.literal(false) }),
+			}),
+		}),
+	}),
+	'assets.getReachability': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		asset_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'automations.create': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.looseObject({
+			data: z.looseObject({
+				type: z.string(),
+				attributes: z.looseObject({
+					title: z.string(),
+					code: z.string(),
+					template_identifier: z.string(),
+					config: z.record(z.string(), z.unknown()).optional(),
+					events: z.array(z.string()).optional(),
+					enabled: z.boolean().optional(),
+					run_once_per_report: z.boolean().optional(),
+				}),
+			}),
+		}),
+	}),
+	'automations.update': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.looseObject({
+			data: z.looseObject({
+				type: z.string(),
+				attributes: z
+					.looseObject({
+						title: z.string().optional(),
+						code: z.string().optional(),
+						config: z.record(z.string(), z.unknown()).optional(),
+						events: z.array(z.string()).optional(),
+						enabled: z.boolean().optional(),
+						run_once_per_report: z.boolean().optional(),
+					})
+					.optional(),
+			}),
+		}),
+	}),
+	'automations.run': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
+		body: z.looseObject({
+			data: z.looseObject({
+				type: z.string(),
+				attributes: z
+					.looseObject({ activity_database_id: z.number().int().optional() })
+					.optional(),
+			}),
+		}),
+	}),
+	'automations.getRunLogs': z.strictObject({
+		organization_id: z.union([pathId, z.number().int().nonnegative()]),
+		automation_id: z.union([pathId, z.number().int().nonnegative()]),
+		run_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 };
 export const hackeroneEndpointOutputSchemas = {
 	'organizations.list': page,
@@ -1392,4 +1515,14 @@ export const hackeroneEndpointOutputSchemas = {
 	'reports.updateReference': z.looseObject({ relationships: z.unknown() }),
 	'users.getByUsername': z.looseObject({ id: z.unknown() }),
 	'users.getById': z.looseObject({ id: z.unknown() }),
+	'programs.deleteScopeExclusion': z.null(),
+	'reports.deleteAttachments': z.null(),
+	'assets.deletePort': z.null(),
+	'assets.getScannerSettings': resultItem,
+	'assets.disableScanner': resultItem,
+	'assets.getReachability': resultItem,
+	'automations.create': resultItem,
+	'automations.update': resultItem,
+	'automations.run': resultItem,
+	'automations.getRunLogs': resultItem,
 };
