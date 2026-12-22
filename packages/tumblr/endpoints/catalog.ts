@@ -21,6 +21,8 @@ import {
 	requireBlockTarget,
 	required,
 	requireFollowTarget,
+	requireReaction,
+	requireRemovalNote,
 	requireUnblockTarget,
 	rows,
 	state,
@@ -40,6 +42,18 @@ const operations = {
 		},
 		envelope(obj),
 		{ query: ['fields'] },
+	),
+	'blogs.getAvatar': define(
+		'GET',
+		'/v2/blog/{blog-identifier}/avatar',
+		{
+			'blog-identifier': blog,
+			size: z
+				.union([16, 24, 30, 40, 48, 64, 96, 128, 512].map((n) => z.literal(n)))
+				.optional(),
+		},
+		envelope(z.looseObject({ avatar_url: text })),
+		{ suffix: 'size', redirects: true },
 	),
 	'blogs.listLikes': define(
 		'GET',
@@ -157,7 +171,7 @@ const operations = {
 				'npf',
 			],
 			check: exclusivePagination,
-			postType: true,
+			suffix: 'type',
 		},
 	),
 	'posts.listQueued': define(
@@ -243,6 +257,7 @@ const operations = {
 				'interactability_reblog',
 			],
 			oauth: true,
+			uploads: true,
 		},
 	),
 	'posts.reblog': define(
@@ -288,6 +303,7 @@ const operations = {
 				'exclude_trail_items',
 			],
 			oauth: true,
+			uploads: true,
 		},
 	),
 	'posts.update': define(
@@ -324,6 +340,7 @@ const operations = {
 				'interactability_reblog',
 			],
 			oauth: true,
+			uploads: true,
 		},
 	),
 	'posts.delete': define(
@@ -564,10 +581,143 @@ const operations = {
 		envelope(obj),
 		{ oauth: true },
 	),
+	'communities.update': define(
+		'PUT',
+		'/v2/communities/{community-handle}',
+		{
+			'community-handle': pathText,
+			title: required.optional(),
+			description: text.optional(),
+			handle: required.optional(),
+			privacy: z.union([z.literal(0), z.literal(1)]).optional(),
+			tags: z.array(required).optional(),
+			about: text.optional(),
+			guidelines: z.array(required).optional(),
+			invite_links_enabled: flag.optional(),
+			join_type: z.enum(['invite', 'free']).optional(),
+		},
+		envelope(obj),
+		{
+			body: [
+				'title',
+				'description',
+				'handle',
+				'privacy',
+				'tags',
+				'about',
+				'guidelines',
+				'invite_links_enabled',
+				'join_type',
+			],
+			oauth: true,
+		},
+	),
+	'communities.removeMember': define(
+		'DELETE',
+		'/v2/communities/{community-handle}/members/{blog-identifier}',
+		{
+			'community-handle': pathText,
+			'blog-identifier': blog,
+			reason: z.enum([
+				'community_guidelines',
+				'off_topic',
+				'spam',
+				'inappropriate_behavior',
+				'tumblr_guidelines',
+				'other',
+			]),
+			note: required.max(1000).optional(),
+			ban_user: flag.optional(),
+		},
+		envelope(obj),
+		{
+			body: ['reason', 'note', 'ban_user'],
+			oauth: true,
+			check: requireRemovalNote,
+		},
+	),
+	'communities.setMemberRole': define(
+		'PUT',
+		'/v2/communities/{community-handle}/members/{blog-identifier}',
+		{
+			'community-handle': pathText,
+			'blog-identifier': blog,
+			role: z.enum(['member', 'moderator', 'admin']),
+		},
+		envelope(obj),
+		{ body: ['role'], oauth: true },
+	),
+	'communities.createInvitation': define(
+		'PUT',
+		'/v2/communities/{community-handle}/invitations',
+		{
+			'community-handle': pathText,
+			recipient_blog: blog,
+			message: required.max(100).optional(),
+		},
+		envelope(obj),
+		{ body: ['recipient_blog', 'message'], oauth: true },
+	),
+	'communities.listInvitations': define(
+		'GET',
+		'/v2/communities/{community-handle}/invitations',
+		{ 'community-handle': pathText, before: pos.optional() },
+		envelope(obj),
+		{ query: ['before'], oauth: true },
+	),
+	'communities.getInvitation': define(
+		'GET',
+		'/v2/communities/{community-handle}/invitations/{blog-identifier}',
+		{ 'community-handle': pathText, 'blog-identifier': blog },
+		envelope(obj),
+		{ oauth: true },
+	),
+	'communities.cancelInvitation': define(
+		'DELETE',
+		'/v2/communities/{community-handle}/invitations/{blog-identifier}',
+		{
+			'community-handle': pathText,
+			'blog-identifier': blog,
+			do_not_invite: flag.optional(),
+		},
+		envelope(obj),
+		{ query: ['do_not_invite'], oauth: true },
+	),
+	'communities.regenerateInviteLink': define(
+		'POST',
+		'/v2/communities/{community-handle}/invite_hash',
+		{ 'community-handle': pathText },
+		envelope(obj),
+		{ oauth: true },
+	),
+	'communities.addReaction': define(
+		'PUT',
+		'/v2/communities/{community-handle}/posts/{post-id}/reactions',
+		{
+			'community-handle': pathText,
+			'post-id': postId,
+			slug: required.optional(),
+			grapheme: required.optional(),
+		},
+		envelope(obj),
+		{ body: ['slug', 'grapheme'], oauth: true, check: requireReaction },
+	),
+	'communities.removeReaction': define(
+		'DELETE',
+		'/v2/communities/{community-handle}/posts/{post-id}/reactions/{reaction-id}',
+		{
+			'community-handle': pathText,
+			'post-id': postId,
+			'reaction-id': pathText,
+		},
+		envelope(obj),
+		{ oauth: true },
+	),
 } as const;
 export const endpoints = {
 	blogs: {
 		get: operations['blogs.get'].endpoint,
+		getAvatar: operations['blogs.getAvatar'].endpoint,
 		listLikes: operations['blogs.listLikes'].endpoint,
 		listFollowing: operations['blogs.listFollowing'].endpoint,
 		listFollowers: operations['blogs.listFollowers'].endpoint,
@@ -626,12 +776,27 @@ export const endpoints = {
 		join: operations['communities.join'].endpoint,
 		mute: operations['communities.mute'].endpoint,
 		unmute: operations['communities.unmute'].endpoint,
+		update: operations['communities.update'].endpoint,
+		removeMember: operations['communities.removeMember'].endpoint,
+		setMemberRole: operations['communities.setMemberRole'].endpoint,
+		createInvitation: operations['communities.createInvitation'].endpoint,
+		listInvitations: operations['communities.listInvitations'].endpoint,
+		getInvitation: operations['communities.getInvitation'].endpoint,
+		cancelInvitation: operations['communities.cancelInvitation'].endpoint,
+		regenerateInviteLink:
+			operations['communities.regenerateInviteLink'].endpoint,
+		addReaction: operations['communities.addReaction'].endpoint,
+		removeReaction: operations['communities.removeReaction'].endpoint,
 	},
 } as const;
 export const endpointSchemas = {
 	'blogs.get': {
 		input: operations['blogs.get'].input,
 		output: operations['blogs.get'].output,
+	},
+	'blogs.getAvatar': {
+		input: operations['blogs.getAvatar'].input,
+		output: operations['blogs.getAvatar'].output,
 	},
 	'blogs.listLikes': {
 		input: operations['blogs.listLikes'].input,
@@ -817,11 +982,56 @@ export const endpointSchemas = {
 		input: operations['communities.unmute'].input,
 		output: operations['communities.unmute'].output,
 	},
+	'communities.update': {
+		input: operations['communities.update'].input,
+		output: operations['communities.update'].output,
+	},
+	'communities.removeMember': {
+		input: operations['communities.removeMember'].input,
+		output: operations['communities.removeMember'].output,
+	},
+	'communities.setMemberRole': {
+		input: operations['communities.setMemberRole'].input,
+		output: operations['communities.setMemberRole'].output,
+	},
+	'communities.createInvitation': {
+		input: operations['communities.createInvitation'].input,
+		output: operations['communities.createInvitation'].output,
+	},
+	'communities.listInvitations': {
+		input: operations['communities.listInvitations'].input,
+		output: operations['communities.listInvitations'].output,
+	},
+	'communities.getInvitation': {
+		input: operations['communities.getInvitation'].input,
+		output: operations['communities.getInvitation'].output,
+	},
+	'communities.cancelInvitation': {
+		input: operations['communities.cancelInvitation'].input,
+		output: operations['communities.cancelInvitation'].output,
+	},
+	'communities.regenerateInviteLink': {
+		input: operations['communities.regenerateInviteLink'].input,
+		output: operations['communities.regenerateInviteLink'].output,
+	},
+	'communities.addReaction': {
+		input: operations['communities.addReaction'].input,
+		output: operations['communities.addReaction'].output,
+	},
+	'communities.removeReaction': {
+		input: operations['communities.removeReaction'].input,
+		output: operations['communities.removeReaction'].output,
+	},
 } satisfies RequiredPluginEndpointSchemas<typeof endpoints>;
 export const meta = {
 	'blogs.get': {
 		riskLevel: 'read',
 		description: 'Read public blog metadata and its theme.',
+	},
+	'blogs.getAvatar': {
+		riskLevel: 'read',
+		description:
+			'Get the address of a blog’s avatar image, 64 pixels wide unless you pick a size.',
 	},
 	'blogs.listLikes': {
 		riskLevel: 'read',
@@ -891,7 +1101,7 @@ export const meta = {
 	'posts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a Tumblr post in Neue Post Format. The default state is published and publishing can notify followers.',
+			'Create a Tumblr post in Neue Post Format, with images or videos given as files or image links. The default state is published and publishing can notify followers. A post with an uploaded video reports the state transcoding until Tumblr has processed it.',
 	},
 	'posts.reblog': {
 		riskLevel: 'destructive',
@@ -901,7 +1111,7 @@ export const meta = {
 	'posts.update': {
 		riskLevel: 'destructive',
 		description:
-			'Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content.',
+			'Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content. Tumblr refuses some PNG files on an edit with error 8005; give that image as a link instead.',
 	},
 	'posts.delete': {
 		riskLevel: 'destructive',
@@ -1020,5 +1230,52 @@ export const meta = {
 	'communities.unmute': {
 		riskLevel: 'destructive',
 		description: 'Resume notifications from a community.',
+	},
+	'communities.update': {
+		riskLevel: 'destructive',
+		description:
+			'Edit a community. Changing the handle frees the old one and is possible once every 7 days.',
+	},
+	'communities.removeMember': {
+		riskLevel: 'destructive',
+		description:
+			'Remove a member from a community, or leave it with your own blog. Set ban_user to stop them rejoining.',
+	},
+	'communities.setMemberRole': {
+		riskLevel: 'destructive',
+		description: 'Make a community member a member, moderator or admin.',
+	},
+	'communities.createInvitation': {
+		riskLevel: 'destructive',
+		description:
+			'Invite a blog to a community, with an optional message. Admins only, up to 250 a day.',
+	},
+	'communities.listInvitations': {
+		riskLevel: 'read',
+		description: 'List a community’s pending invitations, 20 at a time.',
+	},
+	'communities.getInvitation': {
+		riskLevel: 'read',
+		description:
+			'Check whether one of your blogs has an invitation to a community, and who sent it.',
+	},
+	'communities.cancelInvitation': {
+		riskLevel: 'destructive',
+		description:
+			'Cancel a pending invitation, or decline one sent to you. Set do_not_invite to block future ones.',
+	},
+	'communities.regenerateInviteLink': {
+		riskLevel: 'destructive',
+		description:
+			'Make a new invite link for a community. The old link stops working.',
+	},
+	'communities.addReaction': {
+		riskLevel: 'destructive',
+		description:
+			'React to a community post with an emoji, by slug or by the character.',
+	},
+	'communities.removeReaction': {
+		riskLevel: 'destructive',
+		description: 'Remove your own reaction from a community post.',
 	},
 } as const;

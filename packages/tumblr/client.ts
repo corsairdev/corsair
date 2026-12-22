@@ -16,9 +16,17 @@ export async function requestTumblr(
 	path: string,
 	query: URLSearchParams,
 	authorization: string,
-	requestBody: Record<string, unknown> | undefined,
-	sent: Record<string, unknown>,
+	{
+		body,
+		sent,
+		redirects = false,
+	}: {
+		body?: Record<string, unknown> | FormData;
+		sent: Record<string, unknown>;
+		redirects?: boolean;
+	},
 ) {
+	const form = body instanceof FormData;
 	const url = new URL(path, origin);
 	const [scheme, token] = authorization.split(' ', 2);
 	if (!token || !/^[\x21-\x7e]+$/.test(token))
@@ -35,11 +43,12 @@ export async function requestTumblr(
 					Accept: 'application/json',
 					'User-Agent': 'Corsair-Tumblr/1.0',
 					...(isOauth ? { Authorization: authorization } : {}),
-					...(requestBody ? { 'Content-Type': 'application/json' } : {}),
+					// fetch writes a form's own type, with its boundary.
+					...(body && !form ? { 'Content-Type': 'application/json' } : {}),
 				},
-				body: requestBody ? JSON.stringify(requestBody) : undefined,
+				body: form ? body : body ? JSON.stringify(body) : undefined,
 				redirect: 'manual',
-				signal: AbortSignal.timeout(30_000),
+				signal: AbortSignal.timeout(form ? 120_000 : 30_000),
 			});
 		} catch {
 			if (attempt >= 3 || method !== 'GET')
@@ -54,8 +63,10 @@ export async function requestTumblr(
 		}
 		break;
 	}
+	const redirected = redirects && response.status === 302;
+	const accepted = response.ok || redirected;
 	const raw = await response.text().catch(() => {
-		if (response.ok && method === 'GET')
+		if (accepted && method === 'GET')
 			throw new Error('Unable to read the Tumblr response.');
 		return undefined;
 	});
@@ -67,7 +78,10 @@ export async function requestTumblr(
 			data = raw;
 		}
 	}
-	if (response.ok)
+	// A redirect is only an answer if it says where to.
+	if (redirected && data === undefined)
+		throw new Error('Unable to read the Tumblr response.');
+	if (accepted)
 		return { status: response.status, data: cleanTumblrOutput(data, [token]) };
 	const info = record(data);
 	const meta = record(info.meta);

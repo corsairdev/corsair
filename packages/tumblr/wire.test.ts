@@ -88,6 +88,46 @@ it.each(['', ' ', '-'])(
 	},
 );
 
+it('reads the avatar address from the redirect without following it', async () => {
+	const avatar_url = 'https://64.media.tumblr.com/mock/s128x128u_c1/mock.png';
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(
+			Response.json(
+				{ meta: { status: 302, msg: 'Found' }, response: { avatar_url } },
+				{ status: 302, headers: { Location: avatar_url } },
+			),
+		);
+	await expect(
+		api().blogs.getAvatar({ ...blog, size: 128 }),
+	).resolves.toHaveProperty('response.avatar_url', avatar_url);
+	expect(
+		wire('GET', '/v2/blog/staff.tumblr.com/avatar/128?api_key=mock-tumblr-key')
+			?.redirect,
+	).toBe('manual');
+});
+
+it.each([
+	['that breaks off', new Error('socket closed')],
+	['with no body', undefined],
+])('reports an avatar answer %s', async (_, failure) => {
+	const response = new Response(null, { status: 302 });
+	if (failure) jest.spyOn(response, 'text').mockRejectedValue(failure);
+	jest.mocked(fetch).mockResolvedValueOnce(response);
+	await expect(api().blogs.getAvatar(blog)).rejects.toThrow(
+		'Unable to read the Tumblr response.',
+	);
+});
+
+it('still treats a redirect as an error on every other route', async () => {
+	jest
+		.mocked(fetch)
+		.mockResolvedValueOnce(
+			Response.json({ meta: { status: 302, msg: 'Found' } }, { status: 302 }),
+		);
+	await expect(api().blogs.get(blog)).rejects.toMatchObject({ status: 302 });
+});
+
 describe('Tumblr user OAuth requests', () => {
 	const db = createTestDatabase();
 	const corsair = createCorsair({
@@ -166,6 +206,182 @@ describe('Tumblr user OAuth requests', () => {
 			layout,
 			state: 'draft',
 		});
+	});
+
+	it('uploads image and video files beside the post they belong to', async () => {
+		mocked({ meta, response: { id: '42', state: 'transcoding' } }, 201);
+		const video = new File(['mock video'], 'clip.mp4', { type: 'video/mp4' });
+		await getTenant().api.posts.create({
+			...blog,
+			state: 'draft',
+			content: [
+				{ type: 'text', text: 'Hello world!' },
+				{
+					type: 'image',
+					alt_text: 'A lake',
+					media: [
+						{ url: 'https://example.com/linked.jpg' },
+						{
+							file: {
+								base64: btoa('mock image'),
+								filename: 'lake.png',
+								contentType: 'image/png; charset=binary',
+							},
+							width: 320,
+							height: 200,
+						},
+					],
+				},
+				{ type: 'video', media: { file: video } },
+			],
+		});
+		const init = wire('POST', '/v2/blog/staff.tumblr.com/posts', 'mock-editor');
+		// fetch adds the type itself, with the boundary the body uses.
+		expect(new Headers(init?.headers).get('Content-Type')).toBeNull();
+		const form = init?.body as FormData;
+		expect([...form.keys()]).toEqual(['json', 'file-0', 'file-1']);
+		// Not a Blob: its filename makes Tumblr read the post itself as media.
+		const json = form.get('json');
+		expect(typeof json).toBe('string');
+		expect(JSON.parse(String(json))).toEqual({
+			state: 'draft',
+			content: [
+				{ type: 'text', text: 'Hello world!' },
+				{
+					type: 'image',
+					alt_text: 'A lake',
+					media: [
+						{ url: 'https://example.com/linked.jpg' },
+						{
+							type: 'image/png',
+							identifier: 'file-0',
+							width: 320,
+							height: 200,
+						},
+					],
+				},
+				{
+					type: 'video',
+					media: { type: 'video/mp4', identifier: 'file-1' },
+				},
+			],
+		});
+		const image = form.get('file-0') as File;
+		expect([image.name, image.type, await image.text()]).toEqual([
+			'lake.png',
+			'image/png',
+			'mock image',
+		]);
+		expect(await (form.get('file-1') as File).text()).toBe('mock video');
+	});
+
+	it.each([
+		['update', 'PUT', '/posts/42', { 'post-id': '42' }],
+		[
+			'reblog',
+			'POST',
+			'/posts',
+			{ parent_tumblelog_uuid: 't:abc', parent_post_id: '7', reblog_key: 'k' },
+		],
+	] as const)(
+		'uploads a file on %s and keeps its other fields',
+		async (verb, method, path, fields) => {
+			mocked({ meta, response: { id: '42' } });
+			const { posts } = getTenant().api;
+			await posts[verb]({
+				...blog,
+				...fields,
+				tags: 'one,two',
+				content: [
+					{
+						type: 'image',
+						media: [
+							{ file: new File(['mock'], 'a.gif', { type: 'image/gif' }) },
+						],
+					},
+				],
+			} as never);
+			const init = wire(
+				method,
+				`/v2/blog/staff.tumblr.com${path}`,
+				'mock-editor',
+			);
+			const form = init?.body as FormData;
+			const { 'post-id': _, ...sent } = fields as Record<string, string>;
+			expect(JSON.parse(String(form.get('json')))).toEqual({
+				...sent,
+				tags: 'one,two',
+				content: [
+					{
+						type: 'image',
+						media: [{ type: 'image/gif', identifier: 'file-0' }],
+					},
+				],
+			});
+			expect(await (form.get('file-0') as File).text()).toBe('mock');
+		},
+	);
+
+	it('holds all the files in a post to one limit', async () => {
+		const file = new File([new Uint8Array(60 * 1024 * 1024)], 'big.png', {
+			type: 'image/png',
+		});
+		await expect(
+			getTenant().api.posts.create({
+				...blog,
+				content: [{ type: 'image', media: [{ file }, { file }] }],
+			}),
+		).rejects.toThrow('The files in one post can be 100 MB together.');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['image', { base64: btoa('%PDF'), contentType: 'application/pdf' }],
+		['video', { base64: btoa('mock') }],
+	] as const)(
+		'refuses a file that is not the %s its block says, before sending anything',
+		async (type, file) => {
+			const media = type === 'image' ? [{ file }] : { file };
+			await expect(
+				getTenant().api.posts.create({
+					...blog,
+					content: [{ type, media } as never],
+				}),
+			).rejects.toThrow(`The ${type} file has the media type application/`);
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it('takes a link or a file for an image, never both', async () => {
+		await expect(
+			getTenant().api.posts.create({
+				...blog,
+				content: [
+					{
+						type: 'image',
+						media: [
+							{
+								url: 'https://example.com/a.png',
+								file: 'https://example.com/a.png',
+							} as never,
+						],
+					},
+				],
+			}),
+		).rejects.toThrow('Invalid Tumblr input. content:');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('asks for what Tumblr needs to remove a member or react', async () => {
+		const community = { 'community-handle': 'tumblr-staff' };
+		const { communities } = getTenant().api;
+		await expect(
+			communities.removeMember({ ...community, ...blog, reason: 'other' }),
+		).rejects.toThrow('Provide a note when the reason is other.');
+		await expect(
+			communities.addReaction({ ...community, 'post-id': '1' }),
+		).rejects.toThrow('Provide slug or grapheme.');
+		expect(fetch).not.toHaveBeenCalled();
 	});
 
 	it('deletes by a decimal ID without loss of precision', async () => {

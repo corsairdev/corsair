@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 export const blog = z
@@ -33,12 +34,24 @@ export const postType = z.enum([
 ]);
 export const filter = z.enum(['text', 'raw']).optional();
 export const state = z.enum(['published', 'queue', 'draft', 'private']);
-export const media = z.strictObject({
-	url,
+const mediaInfo = {
 	type: text.optional(),
 	width: z.int().positive().optional(),
 	height: z.int().positive().optional(),
-});
+};
+export const media = z.strictObject({ url, ...mediaInfo });
+/** An image or video: a link Tumblr copies, or a file sent with the post. */
+const uploadable = z.union([
+	media,
+	z.strictObject({
+		file: z
+			.union([FileInputSchema, z.instanceof(Blob)])
+			.describe(
+				'A file to upload: a public URL to it, or {base64, filename, contentType}. Videos must be sent this way.',
+			),
+		...mediaInfo,
+	}),
+]);
 const style = z.strictObject({
 	start: pos,
 	end: pos,
@@ -83,7 +96,7 @@ export const content = z.array(
 		}),
 		z.strictObject({
 			type: z.literal('image'),
-			media: z.array(media).min(1),
+			media: z.array(uploadable).min(1),
 			alt_text: text.optional(),
 			caption: text.optional(),
 			colors: z.record(z.string(), text).optional(),
@@ -99,7 +112,7 @@ export const content = z.array(
 		}),
 		z.strictObject({
 			type: z.literal('video'),
-			media: media.optional(),
+			media: uploadable.optional(),
 			url: url.optional(),
 			provider: text.optional(),
 			poster: z.array(media).optional(),
@@ -165,3 +178,9 @@ export const exclusivePagination = (values: Record<string, unknown>) =>
 	values.before !== undefined && values.offset !== undefined
 		? 'Use before or offset, not both.'
 		: undefined;
+export const requireRemovalNote = (values: Record<string, unknown>) =>
+	values.reason === 'other' && !values.note
+		? 'Provide a note when the reason is other.'
+		: undefined;
+export const requireReaction = (values: Record<string, unknown>) =>
+	!values.slug && !values.grapheme ? 'Provide slug or grapheme.' : undefined;
