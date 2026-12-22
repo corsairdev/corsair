@@ -1,3 +1,90 @@
+import { createHash } from 'node:crypto';
+
+type Grant = { value: string; expires: number };
+const tokens = new Map<string, Grant>();
+const pending = new Map<string, Promise<Grant>>();
+async function exchange(basic: string): Promise<Grant> {
+	const response = await fetch('https://auth.sinch.com/oauth2/token', {
+		method: 'POST',
+		headers: {
+			Authorization: basic,
+			'Content-Type': 'application/x-www-form-urlencoded',
+		},
+		redirect: 'manual',
+		credentials: 'omit',
+		body: 'grant_type=client_credentials',
+		signal: AbortSignal.timeout(15000),
+	});
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new ApiError(
+			{ method: 'POST', url: 'oauth' },
+			{
+				status: response.status,
+				ok: false,
+				statusText: 'Grant failed',
+				url: 'oauth',
+				body: undefined,
+			},
+			'Sinch authorization failed',
+			{ retryAfter: retryAfter(response) },
+		);
+	}
+	try {
+		const result = JSON.parse(await read(response));
+		if (
+			typeof result.access_token !== 'string' ||
+			!result.access_token ||
+			/[^\x21-\x7e]/.test(result.access_token)
+		)
+			throw new Error();
+		return {
+			value: result.access_token,
+			expires: Date.now() + Math.max(0, Number(result.expires_in) - 60) * 1000,
+		};
+	} catch {
+		throw new Error('Invalid Sinch authorization response');
+	}
+}
+async function acquire(account: string, basic: string) {
+	const saved = tokens.get(account);
+	if (saved && saved.expires > Date.now()) return saved;
+	const active = pending.get(account);
+	if (active) return active;
+	const job = exchange(basic)
+		.then((token) => {
+			if (tokens.size >= 128) tokens.delete(tokens.keys().next().value!);
+			tokens.set(account, token);
+			return token;
+		})
+		.finally(() => pending.delete(account));
+	pending.set(account, job);
+	return job;
+}
+async function authorized(url: string, init: RequestInit, basic?: string) {
+	if (!basic) return fetch(url, init);
+	const account = createHash('sha256').update(basic).digest('hex');
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const token = await acquire(account, basic);
+		const headers = new Headers(init.headers);
+		headers.set('Authorization', 'Bearer ' + token.value);
+		const response = await fetch(url, { ...init, headers });
+		if (response.status !== 401) return response;
+		if (tokens.get(account) === token) tokens.delete(account);
+		if (attempt === 1) return response;
+		await response.body?.cancel().catch(() => undefined);
+	}
+	throw new Error('Sinch authorization failed');
+}
+
+const serviceOrigins = {
+	sms: 'https://us.sms.api.sinch.com',
+	numbers: 'https://numbers.api.sinch.com',
+	fax: 'https://fax.api.sinch.com',
+	voice: 'https://calling.api.sinch.com',
+	verification: 'https://verification.api.sinch.com',
+} as const;
+
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
@@ -10,7 +97,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
+async function read(response: Response, binary = false) {
 	if (!response.body) return '';
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -26,22 +113,28 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts).toString(binary ? 'base64' : 'utf8');
 	} finally {
 		reader.releaseLock();
 	}
 }
 
 const privateField =
-	/^(?:.*(?:secret|password|passphrase|authorization|private[_-]?key|api[_-]?key|access[_-]?token|auth[_-]?token|signing[_-]?key|stream[_-]?key|recovery[_-]?code)|channel_credentials|client_credentials|secret_for_overridden_callback_urls|authentication|passwd|secure_key|ws_key|wstoken|auth_pass|credentials|streamKey|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+	/^(?:client_credentials|secret_for_overridden_callback_urls|channel_credentials|secret|access_token|authorization|credentials|password|pin|code_value|api_key|__proto__|constructor|prototype)$/i;
+const userMap =
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
+			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -54,31 +147,50 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Sinch path');
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const { key, clientId, projectId, region } = JSON.parse(resolved) as {
+	const {
+		projectAuth,
+		key,
+		clientId,
+		projectId,
+		region,
+		planId,
+		smsToken,
+		applicationId,
+		applicationSecret,
+	} = JSON.parse(resolved) as {
+		projectAuth?: string;
 		key: string;
 		clientId: string;
 		projectId: string;
 		region: string;
+		planId: string;
+		smsToken: string;
+		applicationId: string;
+		applicationSecret: string;
 	};
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
 	const regionName = region
 		.toLowerCase()
 		.replace(/^https?:\/\//, '')
 		.split('/')[0]
 		?.replace(/\.conversation\.api\.sinch\.com$/, '');
-	const project = projectId.includes('://')
-		? new URL(projectId).pathname.match(/\/projects?\/([a-z0-9_-]+)/i)?.[1]
+	const dashboard = projectId.includes('://') ? new URL(projectId) : undefined;
+	const project = dashboard
+		? (dashboard.pathname.match(/\/projects?\/([a-z0-9_-]+)/i)?.[1] ??
+			dashboard.searchParams.get('projectId'))
 		: projectId;
 	if (
 		!regionName ||
@@ -87,22 +199,49 @@ export async function send(
 		!/^[a-zA-Z0-9_-]+$/.test(project)
 	)
 		throw new Error('Invalid Sinch project or region');
+	if (route.scheme === 'application' && (!applicationId || !applicationSecret))
+		throw new Error('Set the application credentials');
+	if (
+		route.scheme === 'sms' &&
+		(/[^\x21-\x7e]/.test(smsToken) ||
+			!planId ||
+			!smsToken ||
+			!/^[-A-Za-z0-9_]+$/.test(planId))
+	)
+		throw new Error('Set the SMS service plan and bearer token');
 	const url = new URL(
-		'https://' +
-			regionName +
-			'.conversation.api.sinch.com/v1/projects/' +
-			project +
-			target,
+		(route.service === 'sms'
+			? 'https://' + regionName + '.sms.api.sinch.com'
+			: route.service === 'primary'
+				? 'https://' +
+					regionName +
+					'.conversation.api.sinch.com/v1/projects/' +
+					project
+				: serviceOrigins[route.service]) +
+			target.replace('~project~', project).replace('~plan~', planId),
 	);
-	headers.set(
-		'Authorization',
-		'Basic ' + Buffer.from(clientId + ':' + key).toString('base64'),
-	);
+	if (route.scheme === 'sms')
+		headers.set('Authorization', 'Bearer ' + smsToken);
+	else if (route.scheme === 'application')
+		headers.set(
+			'Authorization',
+			'Basic ' +
+				Buffer.from(applicationId + ':' + applicationSecret).toString('base64'),
+		);
+	else
+		headers.set(
+			'Authorization',
+			'Basic ' + Buffer.from(clientId + ':' + key).toString('base64'),
+		);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
+		if (k === 'update_mask' && Array.isArray(value)) {
+			url.searchParams.set(k, value.join(','));
+			continue;
+		}
 		for (const item of Array.isArray(value) ? value : [value])
 			url.searchParams.append(
 				k,
@@ -111,15 +250,22 @@ export async function send(
 	}
 	let response: Response;
 	try {
-		response = await fetch(url.toString(), {
-			method,
-			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
-			redirect: 'manual',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(60000),
-		});
-	} catch {
+		response = await authorized(
+			url.toString(),
+			{
+				method,
+				headers,
+				body: body === undefined ? undefined : JSON.stringify(body),
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(60000),
+			},
+			projectAuth === 'oauth' && route.scheme === 'basic'
+				? (headers.get('Authorization') ?? undefined)
+				: undefined,
+		);
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
 		throw new Error(
 			'Sinch connection failed.' +
 				(route.riskLevel === 'read'
@@ -150,7 +296,22 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
+		if (id === 'fax.download') {
+			const contentType = response.headers.get('content-type');
+			if (
+				!contentType ||
+				contentType.startsWith('text/plain') ||
+				contentType.includes('application/json')
+			)
+				return undefined;
+			const base64 = await read(response, true);
+			return base64 ? { base64, contentType } : undefined;
+		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
 	} catch {

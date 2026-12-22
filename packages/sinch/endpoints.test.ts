@@ -20,20 +20,38 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	service: string;
+	scheme: string;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
 
+const expectedOrigins = {
+	sms: 'https://us.sms.api.sinch.com',
+	numbers: 'https://numbers.api.sinch.com',
+	fax: 'https://fax.api.sinch.com',
+	voice: 'https://calling.api.sinch.com',
+	verification: 'https://verification.api.sinch.com',
+} as const;
+
 const clientId = randomBytes(12).toString('hex');
 const projectId = '01H8MBH185PVNAHSQBR0000000';
 const region = 'us';
+const planId = 'plan-1';
+const smsToken = randomBytes(12).toString('hex');
+const applicationId = 'app-1';
+const applicationSecret = randomBytes(12).toString('hex');
 const plugin = sinch({
 	key,
 	clientId,
 	projectId,
 	region,
+	planId,
+	smsToken,
+	applicationId,
+	applicationSecret,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).sinch.api;
@@ -60,7 +78,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -70,13 +91,22 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			c.id === 'fax.download'
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': 'application/pdf' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			'https://us.conversation.api.sinch.com/v1/projects/' + projectId + c.path,
+			(c.service === 'primary'
+				? 'https://us.conversation.api.sinch.com/v1/projects/' + projectId
+				: expectedOrigins[c.service as keyof typeof expectedOrigins]) +
+				c.path.replace('~project~', projectId).replace('~plan~', planId),
 		);
 		expect(init).toMatchObject({
 			method: c.method,
@@ -84,9 +114,19 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe(
-			'Basic ' + Buffer.from(clientId + ':' + key).toString('base64'),
-		);
+		if (c.scheme === 'sms')
+			expect(h.get('Authorization')).toBe('Bearer ' + smsToken);
+		else if (c.scheme === 'application')
+			expect(h.get('Authorization')).toBe(
+				'Basic ' +
+					Buffer.from(applicationId + ':' + applicationSecret).toString(
+						'base64',
+					),
+			);
+		else
+			expect(h.get('Authorization')).toBe(
+				'Basic ' + Buffer.from(clientId + ':' + key).toString('base64'),
+			);
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			c.args.body,
 		);
@@ -107,7 +147,7 @@ it.each(cases)(
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'apps.listApps') =>
+	const resolve = (s: object, keys?: object, op = 'apps.list') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -118,12 +158,20 @@ it('limits each credential fallback to an implicit default account', async () =>
 		get_client_id: async () => null,
 		get_project_id: async () => null,
 		get_region: async () => null,
+		get_plan_id: async () => null,
+		get_sms_token: async () => null,
+		get_application_id: async () => null,
+		get_application_secret: async () => null,
 	});
 	expect(JSON.parse(stored)).toEqual({
 		key: saved,
 		clientId,
 		projectId,
 		region,
+		planId,
+		smsToken,
+		applicationId,
+		applicationSecret,
 	});
 	for (const s of [
 		{},
@@ -161,8 +209,64 @@ it('rejects empty success bodies', async () => {
 const published: [Id, unknown][] = JSON.parse(
 	readFileSync(join(__dirname, 'response-examples.json'), 'utf8'),
 );
-it.each(published)('accepts the published %s response', (id, response) => {
-	expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+it.each(published)(
+	'accepts the published %s response',
+	async (id, response) => {
+		expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(response, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('encodes an update mask as a single comma-separated query value', async () => {
+	const c = cases.find((x) => x.id === 'contacts.update')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, { ...c.args, update_mask: ['display_name', 'metadata'] });
+	expect(
+		new URL(String(mock.mock.calls[0]?.[0])).searchParams.getAll('update_mask'),
+	).toEqual(['display_name,metadata']);
+});
+it('allows the documented empty display name', () => {
+	expect(
+		endpointSchemas['contacts.update'].input.safeParse({
+			contact_id: 'contact',
+			body: { display_name: '' },
+		}).success,
+	).toBe(true);
+});
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'apps.list')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { client_credentials: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply(
+			{ ...(c.response as object), ...content, client_credentials: key },
+			200,
+		),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'apps.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, app_id: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
+it('accepts an empty 200 on a no-content operation', async () => {
+	const c = cases.find((x) => x.status === 204)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(c.id, c.args)).toBeNull();
 });
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -178,9 +282,87 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.set_client_id(clientId);
 		await account.keys.set_project_id(projectId);
 		await account.keys.set_region(region);
+		await account.keys.set_plan_id(planId);
+		await account.keys.set_sms_token(smsToken);
+		await account.keys.set_application_id(applicationId);
+		await account.keys.set_application_secret(applicationSecret);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
-		expect(await account.api.apps.listApps({})).toBeDefined();
+		expect(await account.api.apps.list({})).toBeDefined();
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [
+			sinch({
+				key: bad,
+				clientId,
+				projectId,
+				region,
+				planId,
+				smsToken,
+				applicationId,
+				applicationSecret,
+			}),
+		],
+	}).sinch;
+	const error = await account.api.apps.list({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it.each([200, 401])(
+	'refreshes a rejected project token once, final status %i',
+	async (status) => {
+		const account = createCorsair({
+			plugins: [
+				sinch({
+					projectAuth: 'oauth',
+					key: randomBytes(20).toString('hex'),
+					clientId,
+					projectId,
+					region,
+				}),
+			],
+		}).sinch;
+		const grant = () =>
+			reply(
+				{ access_token: randomBytes(12).toString('hex'), expires_in: 3600 },
+				200,
+			);
+		mock
+			.mockResolvedValueOnce(grant())
+			.mockResolvedValueOnce(reply({}, 401))
+			.mockResolvedValueOnce(grant())
+			.mockResolvedValueOnce(reply({ apps: [] }, status));
+		const request = account.api.apps.list({});
+		if (status === 200) await expect(request).resolves.toEqual({ apps: [] });
+		else await expect(request).rejects.toMatchObject({ status: 401 });
+		expect(mock).toHaveBeenCalledTimes(4);
+		expect(mock.mock.calls[0]![0]).toBe('https://auth.sinch.com/oauth2/token');
+	},
+);
+it('shares concurrent cold grants', async () => {
+	const account = createCorsair({
+		plugins: [
+			sinch({
+				projectAuth: 'oauth',
+				key: randomBytes(20).toString('hex'),
+				clientId,
+				projectId,
+				region,
+			}),
+		],
+	}).sinch;
+	mock.mockImplementation(async (target) =>
+		String(target).includes('auth.sinch.com')
+			? reply({ access_token: key, expires_in: 3600 }, 200)
+			: reply({ apps: [] }, 200),
+	);
+	await Promise.all([account.api.apps.list({}), account.api.apps.list({})]);
+	expect(
+		mock.mock.calls.filter(([url]) => String(url).includes('auth.sinch.com')),
+	).toHaveLength(1);
 });

@@ -7,6 +7,10 @@ const key = process.env.SINCH_API_KEY?.trim();
 const clientId = process.env.SINCH_CLIENT_ID?.trim();
 const projectId = process.env.SINCH_PROJECT_ID?.trim();
 const region = process.env.SINCH_REGION?.trim();
+const planId = process.env.SINCH_PLAN_ID?.trim();
+const smsToken = process.env.SINCH_SMS_TOKEN?.trim();
+const applicationId = process.env.SINCH_APPLICATION_ID?.trim();
+const applicationSecret = process.env.SINCH_APPLICATION_SECRET?.trim();
 const enabled = key && clientId && projectId && region;
 if (!enabled)
 	process.stderr.write(
@@ -30,7 +34,8 @@ if (!enabled)
 			await account.keys.set_client_id(clientId);
 			await account.keys.set_project_id(projectId);
 			await account.keys.set_region(region);
-			expect(await account.api.apps.listApps({})).toBeDefined();
+
+			expect(await account.api.apps.list({})).toBeDefined();
 		} finally {
 			cleanup();
 		}

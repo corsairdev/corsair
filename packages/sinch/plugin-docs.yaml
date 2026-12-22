@@ -1,7 +1,7 @@
 displayName: Sinch
 domain: sinch.com
 category: chat
-description: "Send messages with Sinch Conversation API, manage conversations and contacts, inspect delivery and receive signed callbacks."
+description: "Manage Sinch conversations, SMS batches, contacts and numbers, initiate calls and verifications, send faxes and receive signed Conversation events."
 recommendedAuth: api_key
 readmeAuthLine: "In Sinch Build, open Settings and create an access key for the project."
 connect:
@@ -10,78 +10,282 @@ connect:
     client_id: {"required": true, "label": "Access key ID from Settings, Access keys"}
     project_id: {"required": true, "label": "Project ID from the Sinch dashboard", "example": "01H8MBH185PVNAHSQBR0000000"}
     region: {"required": true, "label": "Conversation app region (us, eu or br)", "example": "us"}
+    plan_id: {"needed_for": "SMS", "label": "SMS service plan ID from SMS, Service APIs", "example": "plan-1"}
+    sms_token: {"needed_for": "SMS", "label": "SMS bearer token from the same service plan"}
+    application_id: {"needed_for": "Voice and Verification", "label": "Voice or Verification application key from Applications", "example": "app-1"}
+    application_secret: {"needed_for": "Voice and Verification", "label": "Secret for that application from Applications"}
   check:
-    op: apps.listApps
+    op: apps.list
     args: {}
 overviewNote: |
-  In Sinch Build, open Settings and create an access key for the project. Set key to its secret and clientId to its ID. Copy projectId from the project overview and set region to us, eu or br to match the app. Use page_token for the next page when supplied. Connect lists project apps. Basic authentication uses the access key pair directly. Enable HMAC on the app callback. Save a unique webhook_signature per account. The plugin checks the SHA-256 HMAC over the raw body, nonce and timestamp within five minutes. Deduplicate by nonce before acting. Handlers receive the event type only. See the [API reference](https://developers.sinch.com/docs/conversation/api-reference/conversation).
+  In Sinch Build, open Settings and create an access key for the project. Set key to its secret and clientId to its ID. Copy projectId from the project overview and set region to us, eu or br to match the app. Use page_token for the next page when supplied. Connect lists project apps. Basic authentication uses the access key pair directly. For existing SMS plans set planId and smsToken. The region must match the SMS plan. For Voice or Verification supply the active application key as applicationId and its secret as applicationSecret. Numbers and Fax use the project access key. Use a separate connection when applications differ. Verify the outcome of outbound calls before retrying. For production use projectAuth set to oauth to exchange the project key pair for short-lived bearer tokens. Each process shares concurrent grants and refreshes a rejected grant once. Basic is the default for direct evaluation. Enable HMAC on the app callback. Save a unique webhook_signature per account. The plugin checks the SHA-256 HMAC over the raw body, nonce and timestamp within five minutes. Your application must deduplicate by nonce and account in persistent storage before acting. The verifier checks freshness but does not store prior deliveries. Handlers receive the event type, nonce and available resource IDs. See the [API reference](https://developers.sinch.com/docs/conversation/api-reference/conversation).
 examples:
   read:
-    path: apps.listApps
+    path: apps.list
     title: "List all apps for a given project."
     args: {}
 apiExamples:
-  apps.listApps:
+  apps.list:
     args: {}
-  messages.sendMessage:
+  messages.send:
     args: {"body": {"app_id": "01H8MBH185PVNAHSQBR0000001", "recipient": {"contact_id": "01H8MBH185PVNAHSQBR0000002"}, "message": {"text_message": {"text": "Your order is ready."}}}}
-  messages.updateMessageMetadata:
+  messages.updateMetadata:
     args: {"message_id": "123456789", "body": {"metadata": "sample"}}
-  messages.getMessage:
+  messages.get:
     args: {"message_id": "123456789"}
-  messages.listMessages:
+  messages.delete:
+    args: {"message_id": "123456789"}
+  messages.list:
     args: {"page_size": 1}
-  messages.listMessagesByChannelIdentity:
+  messages.listByChannelIdentity:
     args: {"body": {}}
-  apps.getApp:
+  apps.get:
     args: {"app_id": "123456789"}
-  webhooks.listWebhooks:
+  apps.delete:
+    args: {"app_id": "123456789"}
+  webhooks.list:
     args: {"app_id": "123456789"}
   consents.getConsents:
     args: {"app_id": "123456789", "list_type": "OPT_OUT_ALL", "page_size": 1}
   consents.getConsentsAuditRecords:
     args: {"app_id": "123456789", "identity": "123456789"}
-  capability.queryCapability:
-    args: {"body": {"app_id": "123456789", "recipient": {}}}
-  contacts.listContacts:
+  capability.query:
+    args: {"body": {"app_id": "123456789", "recipient": {"identified_by": {"channel_identities": [{"channel": "MESSENGER", "identity": "1234567890"}]}}}}
+  contacts.list:
     args: {"page_size": 1}
-  contacts.createContact:
+  contacts.create:
     args: {"body": {"channel_identities": [{"channel": "SMS", "identity": "123456789"}], "language": "AF"}}
-  contacts.getContact:
+  contacts.get:
     args: {"contact_id": "123456789"}
-  contacts.updateContact:
-    args: {"contact_id": "123456789", "body": {}}
-  contacts.mergeContact:
+  contacts.delete:
+    args: {"contact_id": "123456789"}
+  contacts.update:
+    args: {"contact_id": "123456789", "body": {"display_name": ""}}
+  contacts.merge:
     args: {"destination_id": "123456789", "body": {"source_id": "123456789"}}
   contacts.getChannelProfile:
-    args: {"body": {"app_id": "123456789", "recipient": {}, "channel": "MESSENGER"}}
+    args: {"body": {"app_id": "123456789", "recipient": {"identified_by": {"channel_identities": [{"channel": "MESSENGER", "identity": "1234567890"}]}}, "channel": "MESSENGER"}}
   contacts.listIdentityConflicts:
     args: {"page_size": 1}
-  conversations.listConversations:
+  conversations.list:
     args: {"page_size": 1}
-  conversations.createConversation:
+  conversations.create:
     args: {"body": {"app_id": "123456789", "contact_id": "123456789"}}
-  conversations.getConversation:
+  conversations.get:
     args: {"conversation_id": "123456789"}
-  conversations.updateConversation:
+  conversations.delete:
+    args: {"conversation_id": "123456789"}
+  conversations.update:
     args: {"conversation_id": "123456789", "body": {}}
-  conversations.listRecentConversations:
+  conversations.listRecent:
     args: {"app_id": "123456789", "page_size": 1}
   events.injectEvent:
     args: {"conversation_id": "123456789", "body": {"accept_time": "sample"}}
-  events.sendEvent:
-    args: {"body": {"app_id": "123456789", "event": {}, "recipient": {}}}
+  conversations.stopActiveConversation:
+    args: {"conversation_id": "123456789"}
+  conversations.injectMessage:
+    args: {"conversation_id": "123456789", "body": {"accept_time": "sample", "channel_identity": {"channel": "SMS", "identity": "123456789"}, "contact_id": "123456789", "direction": "TO_APP"}}
+  events.send:
+    args: {"body": {"app_id": "123456789", "event": {"composing_event": {}}, "recipient": {"identified_by": {"channel_identities": [{"channel": "MESSENGER", "identity": "1234567890"}]}}}}
   transcoding.transcodeMessage:
     args: {"body": {"app_id": "123456789", "app_message": {}, "channels": ["SMS"]}}
-  webhooks.createWebhook:
+  webhooks.create:
     args: {"body": {"app_id": "123456789", "target": "sample"}}
-  webhooks.getWebhook:
+  webhooks.get:
     args: {"webhook_id": "123456789"}
-  webhooks.updateWebhook:
+  webhooks.update:
     args: {"webhook_id": "123456789", "body": {"target": "sample"}}
+  webhooks.delete:
+    args: {"webhook_id": "123456789"}
   projectSettings.getSettings:
     args: {}
   projectSettings.createSettings:
     args: {"body": {}}
   projectSettings.updateSettings:
     args: {"body": {}}
+  projectSettings.deleteSettings:
+    args: {}
+  sms.retrieveGroup:
+    args: {"group_id": "123456789"}
+  sms.replaceGroup:
+    args: {"group_id": "123456789", "body": {}}
+  sms.updateGroup:
+    args: {"group_id": "123456789", "body": {}}
+  sms.deleteGroup:
+    args: {"group_id": "123456789"}
+  sms.getBatchMessage:
+    args: {"batch_id": "123456789"}
+  sms.replaceBatch:
+    args: {"batch_id": "123456789", "body": {"to": ["sample"], "body": "sample", "udh": "sample"}}
+  sms.updateBatchMessage:
+    args: {"batch_id": "123456789", "body": {"udh": "sample"}}
+  sms.cancelBatchMessage:
+    args: {"batch_id": "123456789"}
+  sms.listGroups:
+    args: {"page": 1, "page_size": 1}
+  sms.createGroup:
+    args: {"body": {}}
+  sms.listBatches:
+    args: {"page": 1, "page_size": 1}
+  sms.send:
+    args: {"body": {}}
+  sms.deliveryFeedback:
+    args: {"batch_id": "123456789", "body": {"recipients": ["sample"]}}
+  sms.preview:
+    args: {"body": {"to": ["sample"], "body": "sample", "udh": "sample"}}
+  sms.listInboundMessages:
+    args: {"page": 1, "page_size": 1}
+  sms.retrieveInboundMessage:
+    args: {"inbound_id": "123456789"}
+  sms.getMembers:
+    args: {"group_id": "123456789"}
+  sms.getDeliveryReports:
+    args: {"page": 1, "page_size": 1}
+  sms.getDeliveryReportByBatchId:
+    args: {"batch_id": "123456789"}
+  sms.getDeliveryReportByPhoneNumber:
+    args: {"batch_id": "123456789", "recipient_msisdn": "sample"}
+  numbers.listActiveNumbers:
+    args: {"pageSize": 1}
+  numbers.updateActiveNumber:
+    args: {"phoneNumber": "sample", "body": {}}
+  numbers.getActiveNumber:
+    args: {"phoneNumber": "sample"}
+  numbers.releaseNumber:
+    args: {"phoneNumber": "sample"}
+  numbers.listAvailableNumbers:
+    args: {"regionCode": "sample", "type": "LOCAL", "size": 1}
+  numbers.getAvailableNumber:
+    args: {"phoneNumber": "sample"}
+  numbers.lookupNumberRequirements:
+    args: {"body": {"regionCode": "sample", "numberType": "LOCAL"}}
+  numbers.createNumberOrder:
+    args: {"body": {"regionCode": "sample", "numberType": "LOCAL"}}
+  numbers.getNumberOrder:
+    args: {"numberOrderId": "123456789"}
+  numbers.updateNumberOrderRegistration:
+    args: {"numberOrderId": "123456789", "body": {}}
+  numbers.getNumberOrderRegistration:
+    args: {"numberOrderId": "123456789"}
+  numbers.submitNumberOrder:
+    args: {"numberOrderId": "123456789"}
+  numbers.listAvailableRegions:
+    args: {}
+  numbers.getCallbackConfiguration:
+    args: {}
+  numbers.updateCallbackConfiguration:
+    args: {"body": {}}
+  numbers.getEmergencyAddress:
+    args: {"phoneNumber": "sample"}
+  numbers.provisionEmergencyAddress:
+    args: {"phoneNumber": "sample", "body": {"displayName": "sample", "address": {"streetNumber": "sample", "streetInfo": "sample", "city": "sample", "state": "sample", "postalCode": "sample"}}}
+  numbers.deprovisionEmergencyAddress:
+    args: {"phoneNumber": "sample"}
+  numbers.validateEmergencyAddress:
+    args: {"phoneNumber": "sample", "body": {"displayName": "sample", "address": {"streetNumber": "sample", "streetInfo": "sample", "city": "sample", "state": "sample", "postalCode": "sample"}}}
+  fax.send:
+    args: {"body": {"to": "sample"}}
+  fax.getes:
+    args: {"pageSize": 1, "page": "sample"}
+  fax.getInfoPerId:
+    args: {"id": "123456789"}
+  fax.deleteContentById:
+    args: {"id": "123456789"}
+  fax.createService:
+    args: {"body": {}}
+  fax.listServices:
+    args: {"pageSize": 1, "page": "sample"}
+  fax.getService:
+    args: {"id": "123456789"}
+  fax.updateService:
+    args: {"id": "123456789", "body": {}}
+  fax.removeService:
+    args: {"id": "123456789"}
+  fax.addCoverPage:
+    args: {"id": "123456789", "body": {"file": {"fileContent": "sample", "fileType": "PDF"}, "name": "sample"}}
+  fax.listCoverPages:
+    args: {"id": "123456789"}
+  fax.deleteCoverPage:
+    args: {"id": "123456789", "coverPageId": "123456789"}
+  fax.getCoverPage:
+    args: {"id": "123456789", "coverPageId": "123456789"}
+  fax.listNumbersForService:
+    args: {"id": "123456789", "pageSize": 1, "page": "sample"}
+  fax.suspendNumber:
+    args: {"phoneNumber": "sample", "id": "123456789", "body": {}}
+  fax.getEmailsForNumber:
+    args: {"phoneNumber": "sample", "id": "123456789", "page": 1, "pageSize": 1}
+  fax.getEmailsForProject:
+    args: {"serviceId": "123456789", "page": 1, "pageSize": 1}
+  fax.createEmailForProject:
+    args: {"serviceId": "123456789", "body": {"email": "customer@example.org", "phoneNumbers": [{}]}}
+  fax.updateEmail:
+    args: {"serviceId": "123456789", "email": "customer@example.org", "body": {"phoneNumbers": [{}]}}
+  fax.deleteEmail:
+    args: {"serviceId": "123456789", "email": "customer@example.org"}
+  fax.getNumbersByEmail:
+    args: {"serviceId": "123456789", "email": "customer@example.org", "pageSize": 1, "page": "sample"}
+  fax.listDomains:
+    args: {"serviceId": "123456789"}
+  fax.createDomain:
+    args: {"serviceId": "123456789", "domainName": "sample"}
+  fax.getDomain:
+    args: {"serviceId": "123456789", "domainName": "sample"}
+  fax.deleteDomain:
+    args: {"serviceId": "123456789", "domainName": "sample"}
+  fax.verifyDomain:
+    args: {"serviceId": "123456789", "domainName": "sample"}
+  fax.listTemplates:
+    args: {"serviceId": "123456789", "domainName": "sample"}
+  fax.getTemplate:
+    args: {"serviceId": "123456789", "domainName": "sample", "templateName": "successful outbound fax"}
+  fax.updateTemplate:
+    args: {"serviceId": "123456789", "domainName": "sample", "templateName": "successful outbound fax", "body": {}}
+  fax.listBlockRules:
+    args: {"page": "sample", "pageSize": 1}
+  fax.createBlockRule:
+    args: {"body": {"numberPattern": "sample"}}
+  fax.getBlockRule:
+    args: {"id": "123456789"}
+  fax.updateBlockRule:
+    args: {"id": "123456789", "body": {}}
+  fax.patchUpdateFaxBlockRule:
+    args: {"id": "123456789", "body": {}}
+  fax.deleteBlockRule:
+    args: {"id": "123456789"}
+  voice.callouts:
+    args: {"body": {}}
+  voice.updateCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.getCallResult:
+    args: {"callId": "123456789"}
+  voice.manageCallWithCallLeg:
+    args: {"callId": "123456789", "callLeg": "caller", "body": {}}
+  voice.getConferenceInfo:
+    args: {"conferenceId": "123456789"}
+  voice.kickConferenceAll:
+    args: {"conferenceId": "123456789"}
+  voice.manageConferenceParticipant:
+    args: {"callId": "123456789", "conferenceId": "123456789", "body": {"command": "mute"}}
+  voice.kickConferenceParticipant:
+    args: {"callId": "123456789", "conferenceId": "123456789"}
+  voice.getNumbers:
+    args: {}
+  voice.updateNumbers:
+    args: {"body": {}}
+  voice.unassignNumber:
+    args: {"body": {}}
+  voice.getCallbackUrls:
+    args: {"applicationkey": "sample"}
+  voice.updateCallbackUrls:
+    args: {"applicationkey": "sample", "body": {}}
+  verification.startVerification:
+    args: {"body": {}}
+  verification.verificationStatusById:
+    args: {"id": "123456789"}
+  verification.verificationStatusByIdentity:
+    args: {"identityType": "number", "endpoint": "sample", "method": "sms"}
+  verification.verificationStatusByReference:
+    args: {"reference": "sample"}
+  fax.download:
+    args: {"id": "fax-123"}

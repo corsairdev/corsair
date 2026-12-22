@@ -33,18 +33,39 @@ export const events = {
 	record_notification: 'events.recordNotification',
 } as const;
 type Event = keyof typeof events;
+const ref = z
+	.string()
+	.regex(/^[a-z0-9_-]{1,150}$/i)
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
+	nonce: ref,
+	appId: ref,
+	messageId: ref,
+	conversationId: ref,
+	contactId: ref,
 });
-function parse(body: unknown) {
+function parse(body: unknown, nonce?: string) {
 	try {
-		const value = typeof body === 'string' ? JSON.parse(body) : body;
+		const x = typeof body === 'string' ? JSON.parse(body) : body;
 		const names = Object.keys(events).filter(
-			(k) => value?.[k] && typeof value[k] === 'object',
+			(k) => x?.[k] && typeof x[k] === 'object',
 		);
-		return names.length === 1
-			? eventSchema.safeParse({ event_type: names[0] }).data
-			: undefined;
+		const k = names[0];
+		if (!k || names.length !== 1) return;
+		const data = x[k];
+		return eventSchema.safeParse({
+			event_type: k,
+			nonce,
+			appId: x.app_id,
+			messageId:
+				data.message_id ??
+				data.message?.id ??
+				(k === 'message' ? data.id : undefined),
+			conversationId: data.conversation_id ?? data.conversation?.id,
+			contactId: data.contact_id ?? data.contact?.id,
+		}).data;
 	} catch {
 		return undefined;
 	}
@@ -108,7 +129,10 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Sinch signature',
 				};
-			const data = parse(request.rawBody ?? request.payload);
+			const data = parse(
+				request.rawBody ?? request.payload,
+				header(request.headers, 'x-sinch-webhook-signature-nonce'),
+			);
 			if (!data || data.event_type !== event)
 				return {
 					success: false,
@@ -174,14 +198,23 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: SinchContext, request: WebhookRequest) {
+							async before(ctx: SinchContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
-									const payload = parse(request.rawBody ?? request.payload);
+									const payload = parse(
+										request.rawBody ?? request.payload,
+										header(request.headers, 'x-sinch-webhook-signature-nonce'),
+									);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

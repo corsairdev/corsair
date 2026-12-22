@@ -23,15 +23,30 @@ import {
 } from './webhooks';
 
 export const sinchAuthConfig = {
-	api_key: { account: ['client_id', 'project_id', 'region'] },
+	api_key: {
+		account: [
+			'client_id',
+			'project_id',
+			'region',
+			'plan_id',
+			'sms_token',
+			'application_id',
+			'application_secret',
+		],
+	},
 } as const satisfies PluginAuthConfig;
 
 export type SinchPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	projectAuth?: 'oauth' | 'basic';
 	clientId?: string;
 	projectId?: string;
 	region?: string;
+	planId?: string;
+	smsToken?: string;
+	applicationId?: string;
+	applicationSecret?: string;
 	webhookSecret?: string;
 	hooks?: SinchPlugin<SinchPluginOptions>['hooks'];
 	webhookHooks?: SinchPlugin<SinchPluginOptions>['webhookHooks'];
@@ -135,7 +150,29 @@ export function sinch<const T extends SinchPluginOptions>(
 				(await storedValue(() => ctx.keys?.get_region?.())) ??
 				(fallback ? options.region?.trim() : undefined);
 			if (!region) throw new AuthMissingError('sinch', 'region');
-			return JSON.stringify({ key, clientId, projectId, region });
+			const planId =
+				(await storedValue(() => ctx.keys?.get_plan_id?.())) ??
+				(fallback ? options.planId?.trim() : undefined);
+			const smsToken =
+				(await storedValue(() => ctx.keys?.get_sms_token?.())) ??
+				(fallback ? options.smsToken?.trim() : undefined);
+			const applicationId =
+				(await storedValue(() => ctx.keys?.get_application_id?.())) ??
+				(fallback ? options.applicationId?.trim() : undefined);
+			const applicationSecret =
+				(await storedValue(() => ctx.keys?.get_application_secret?.())) ??
+				(fallback ? options.applicationSecret?.trim() : undefined);
+			return JSON.stringify({
+				projectAuth: options.projectAuth,
+				key,
+				clientId,
+				projectId,
+				region,
+				planId,
+				smsToken,
+				applicationId,
+				applicationSecret,
+			});
 		},
 	};
 }
