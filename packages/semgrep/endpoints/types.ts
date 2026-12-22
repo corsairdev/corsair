@@ -2529,19 +2529,24 @@ export const semgrepEndpointInputSchemas = {
 		includeGuidance: z.boolean().optional(),
 	}),
 };
+// Semgrep leaves the list out when there is nothing to return. A reply with other
+// fields and no list is still refused, so a changed format isn't read as "none".
+const listOrEmpty = (field: string) => (value: object) =>
+	Object.hasOwn(value, field) || Object.keys(value).length === 0;
 export const semgrepEndpointOutputSchemas = {
-	'deployments.list': z.union([
-		z.looseObject({
-			deployments: z.array(
-				z.looseObject({
-					id: numeric.nullish(),
-					slug: z.string().nullish(),
-					name: z.string().nullish(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'deployments.list': z
+		.looseObject({
+			deployments: z
+				.array(
+					z.looseObject({
+						id: numeric.nullish(),
+						slug: z.string().nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		})
+		.refine(listOrEmpty('deployments'), 'Missing collection'),
 	'projects.get': z.looseObject({
 		project: z
 			.looseObject({
@@ -2656,18 +2661,19 @@ export const semgrepEndpointOutputSchemas = {
 		limit: z.string().optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'findings.list': z.union([
-		z.looseObject({
-			findings: z.array(
-				z.looseObject({
-					id: z.union([z.string(), numeric]).nullish(),
-					severity: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'findings.list': z
+		.looseObject({
+			findings: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), numeric]).nullish(),
+						severity: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		})
+		.refine(listOrEmpty('findings'), 'Missing collection'),
 	'projects.addTags': z.looseObject({
 		project: z
 			.looseObject({
@@ -2747,41 +2753,44 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'secrets.list': z.union([
-		z.looseObject({
-			findings: z.array(
-				z.object({
-					id: numeric.or(z.string()).nullish(),
-					severity: z.string().nullish(),
-					status: z.string().nullish(),
-					type: z.string().nullish(),
-					confidence: z.string().nullish(),
-					validationState: z.string().nullish(),
-					findingPath: z.string().nullish(),
-					createdAt: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-					ref: z.string().nullish(),
-					refUrl: z.string().nullish(),
-					mode: z.string().nullish(),
-					findingPathUrl: z.string().nullish(),
-					reviewComments: z.array(z.record(z.string(), z.unknown())).nullish(),
-					externalTicket: z.record(z.string(), z.unknown()).nullish(),
-					historicalInfo: z.record(z.string(), z.unknown()).nullish(),
-					repository: z
-						.object({
-							name: z.string().nullish(),
-							url: z.string().nullish(),
-							scmType: z.string().nullish(),
-							visibility: z.string().nullish(),
-						})
-						.nullish(),
-				}),
-			),
+	'secrets.list': z
+		.looseObject({
+			findings: z
+				.array(
+					z.object({
+						id: numeric.or(z.string()).nullish(),
+						severity: z.string().nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+						confidence: z.string().nullish(),
+						validationState: z.string().nullish(),
+						findingPath: z.string().nullish(),
+						createdAt: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+						ref: z.string().nullish(),
+						refUrl: z.string().nullish(),
+						mode: z.string().nullish(),
+						findingPathUrl: z.string().nullish(),
+						reviewComments: z
+							.array(z.record(z.string(), z.unknown()))
+							.nullish(),
+						externalTicket: z.record(z.string(), z.unknown()).nullish(),
+						historicalInfo: z.record(z.string(), z.unknown()).nullish(),
+						repository: z
+							.object({
+								name: z.string().nullish(),
+								url: z.string().nullish(),
+								scmType: z.string().nullish(),
+								visibility: z.string().nullish(),
+							})
+							.nullish(),
+					}),
+				)
+				.optional(),
 			cursor: z.string().nullish(),
 			previous: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(listOrEmpty('findings'), 'Missing collection'),
 	'supplyChain.createSbomExport': z.looseObject({
 		taskToken: z.string().optional().nullable(),
 	}),
