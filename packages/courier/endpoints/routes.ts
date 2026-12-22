@@ -128,7 +128,7 @@ export const routes = {
 	'broadcasts.archive': {
 		method: 'DELETE',
 		path: '/broadcasts/{broadcastId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive Broadcast.',
 		empty: false,
 	},
@@ -349,7 +349,7 @@ export const routes = {
 		path: '/journeys/{templateId}/templates/{notificationId}/content',
 		riskLevel: 'destructive',
 		description:
-			'Replace the content of a Journey-scoped Notification Template.',
+			'Replace the content of a Journey-scoped Notification Template. This replaces existing translations.',
 		empty: false,
 	},
 	'journeys.invoke': {
@@ -573,7 +573,7 @@ export const routes = {
 	'previews.archiveDeviceSet': {
 		method: 'DELETE',
 		path: '/previews/device-sets/{deviceSetId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive Device Set.',
 		empty: false,
 	},
@@ -722,7 +722,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/notifications/{id}/content',
 		riskLevel: 'destructive',
-		description: 'Replace Notification Content.',
+		description:
+			'Replace Notification Content. This replaces existing translations.',
 		empty: false,
 	},
 	'notifications.getMetrics': {
@@ -865,7 +866,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/profiles/{user_id}',
 		riskLevel: 'destructive',
-		description: 'Replace a Profile.',
+		description:
+			'Replace the entire profile. Omitted fields are deleted. Stored Slack credentials are excluded from reads. Use profiles.mergeProfile to keep them.',
 		empty: false,
 	},
 	'profiles.mergeProfile': {
@@ -1058,7 +1060,8 @@ export const routes = {
 		method: 'GET',
 		path: '/users/{user_id}/preferences',
 		riskLevel: 'read',
-		description: "Get user's Preferences.",
+		description:
+			"Get user's Preferences. The API returns paging.cursor. Support for passing cursor back on this route is unconfirmed.",
 		empty: false,
 	},
 	'users.replacePreferences': {

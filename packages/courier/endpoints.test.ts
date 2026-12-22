@@ -196,26 +196,6 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'messages.list')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { secret: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply({ ...(c.response as object), ...content, secret: key }, 200),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'audiences.delete')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -361,4 +341,94 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+it.each(['broadcasts.archive', 'previews.archiveDeviceSet'] as const)(
+	'guards %s',
+	(id) => expect(endpointMeta[id].riskLevel).toBe('destructive'),
+);
+it('preserves journey headers and token references on replacement', async () => {
+	const nodes = [
+		{
+			type: 'fetch',
+			headers: { Authorization: '{{data.auth}}' },
+			query_params: { token: 'query' },
+		},
+		{
+			type: 'send',
+			message: {
+				data: customerFields,
+				to: { slack: { access_token: '{{data.slack_token}}' } },
+			},
+		},
+	];
+	const c = cases.find((x) => x.id === 'journeys.get')!;
+	mock
+		.mockResolvedValueOnce(reply({ ...(c.response as object), nodes }, 200))
+		.mockResolvedValueOnce(reply(c.response, 200));
+	const result = (await call(c.id, c.args)) as { nodes: object[] };
+	await call('journeys.replace', {
+		...c.args,
+		body: { name: 'Welcome', nodes: result.nodes },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).nodes).toEqual(nodes);
+});
+it('keeps custom profile keys and masks only Slack credentials', async () => {
+	const c = cases.find((x) => x.id === 'profiles.get')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{ profile: { ...customerFields, slack: { access_token: key } } },
+			200,
+		),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({ profile: customerFields });
+	expect(result).not.toHaveProperty('profile.slack.access_token');
+});
+it('names the publishing operation in a refusal', async () => {
+	await expect(
+		call('journeys.create', {
+			body: { name: 'Welcome', nodes: [], state: 'PUBLISHED' },
+		}),
+	).rejects.toThrow('journeys.createAndPublish');
+});
+it('allows customer topic fields named status', () => {
+	expect(
+		endpointSchemas['workspacePreferences.createTopic'].input.safeParse({
+			section_id: 's',
+			body: {
+				name: 'VIP',
+				default_status: 'OPTED_OUT',
+				topic_data: { status: 'vip' },
+			},
+		}).success,
+	).toBe(true);
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

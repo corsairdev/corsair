@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { z } from 'zod';
 
 function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
@@ -12,8 +13,12 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 				'data',
 				'properties',
 				'customData',
+				'topic_data',
 			].includes(k) &&
-			(names.test(k) || hasSensitiveSetting(v, names)),
+			((names.test(k) &&
+				!(k === 'state' && v === 'DRAFT') &&
+				!(k === 'enabled' && 'state' in value && value.state === 'DRAFT')) ||
+				hasSensitiveSetting(v, names)),
 	);
 }
 // An absent response payload is different from a collection with zero entries.
@@ -420,33 +425,36 @@ export const courierEndpointInputSchemas = {
 			z.string().min(1),
 			z.number().int().transform(String),
 		]),
-		body: z.strictObject({
-			notification: z.strictObject({
-				name: z.string().min(1),
-				tags: z.array(z.string().min(1)),
-				brand: z
-					.strictObject({
-						id: z.union([
-							z.string().min(1),
-							z.number().int().transform(String),
-						]),
-					})
-					.nullable(),
-				subscription: z
-					.strictObject({
-						topic_id: z.union([
-							z.string().min(1),
-							z.number().int().transform(String),
-						]),
-					})
-					.nullable(),
-				content: z.strictObject({
-					elements: z.array(z.json()),
-					version: z.enum(['2022-01-01']),
+		body: z.union([
+			z.strictObject({
+				notification: z.strictObject({
+					name: z.string().min(1),
+					tags: z.array(z.string().min(1)),
+					brand: z
+						.strictObject({
+							id: z.union([
+								z.string().min(1),
+								z.number().int().transform(String),
+							]),
+						})
+						.nullable(),
+					subscription: z
+						.strictObject({
+							topic_id: z.union([
+								z.string().min(1),
+								z.number().int().transform(String),
+							]),
+						})
+						.nullable(),
+					content: z.strictObject({
+						elements: z.array(z.json()),
+						version: z.enum(['2022-01-01']),
+					}),
 				}),
+				state: z.string().min(1).optional(),
 			}),
-			state: z.string().min(1).optional(),
-		}),
+			z.looseObject({ name: z.string(), content: z.json() }),
+		]),
 	}),
 	'journeys.archive': z.strictObject({
 		templateId: z.union([
@@ -1521,7 +1529,28 @@ export const courierEndpointInputSchemas = {
 			.string()
 			.regex(/^[\x21-\x7e]{1,128}$/)
 			.optional(),
-		body: z.strictObject({ message: z.record(z.string(), z.json()) }),
+		body: z.strictObject({
+			message: z.looseObject({
+				to: z.union([z.looseObject({}), z.array(z.looseObject({}))]),
+				template: z.string().optional(),
+				content: z.looseObject({}).optional(),
+				data: z.record(z.string(), z.json()).optional(),
+				routing: z
+					.looseObject({
+						method: z.string().optional(),
+						channels: z.array(z.json()).optional(),
+					})
+					.optional(),
+				channels: z.record(z.string(), z.json()).optional(),
+				providers: z.record(z.string(), z.json()).optional(),
+				metadata: z.looseObject({}).optional(),
+				context: z.looseObject({}).optional(),
+				brand: z.string().optional(),
+				delay: z.looseObject({}).optional(),
+				timeout: z.json().optional(),
+				preferences: z.looseObject({}).optional(),
+			}),
+		}),
 	}),
 	'users.addTenant': z.strictObject({
 		user_id: z.union([z.string().min(1), z.number().int().transform(String)]),
@@ -1626,6 +1655,7 @@ export const courierEndpointInputSchemas = {
 		}),
 	}),
 	'users.listPreferences': z.strictObject({
+		cursor: z.string().optional(),
 		user_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		tenant_id: z
 			.union([z.string().min(1), z.number().int().transform(String)])

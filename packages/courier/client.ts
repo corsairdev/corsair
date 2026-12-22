@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
@@ -46,31 +48,6 @@ async function readBytes(response: Response) {
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
-const privateField =
-	/^(?:apiKey|api_key|accessToken|access_token|secret|client_secret|token|authorization|privateKey|webhook_url|credentials|__proto__|constructor|prototype)$/i;
-const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					(typeof v !== 'object' && typeof v !== 'string'),
-			)
-			.map(([k, v]) => [
-				k,
-				userMap.test(k)
-					? v
-					: callbackField.test(k) && typeof v === 'string'
-						? callback(v, false)
-						: scrub(v),
-			]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	resolved: string,
@@ -80,7 +57,6 @@ export async function send(
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
-	checkCallbacks(args);
 	const fields = { ...args };
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
@@ -180,10 +156,10 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			return scrub(JSON.parse(data));
+			return project(id, JSON.parse(data));
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		return project(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
@@ -225,28 +201,36 @@ async function errorCode(response: Response) {
 	}
 }
 
-const callbackField = /^webhook_url$/i;
-function callback(value: unknown, writing: boolean) {
-	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
-	let u: URL;
-	try {
-		u = new URL(value);
-	} catch {
-		return value;
-	}
-	if (!u.password) return value;
-	if (writing) {
-		if (/^(?:\*|%2a){3}$/i.test(u.password))
-			throw new Error('Enter the real password for the callback URL.');
-		return value;
-	}
-	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
-}
-function checkCallbacks(value: unknown): void {
+// Only provider-owned paths carry credentials. A star selects each item of a documented array.
+const protectedFields: Readonly<Record<string, readonly string[]>> = {
+	'profiles.get': ['profile.slack.access_token'],
+};
+
+// Payloads vary by endpoint. Traverse only the fields named by that endpoint's schema.
+function visit(
+	value: unknown,
+	path: string[],
+	action: 'hide' | 'mask' | 'check',
+): void {
 	if (!value || typeof value !== 'object') return;
-	for (const [field, entry] of Object.entries(value)) {
-		if (userMap.test(field)) continue;
-		if (callbackField.test(field)) callback(entry, true);
-		else checkCallbacks(entry);
+	const [field, ...rest] = path;
+	if (!field) return;
+	if (field === '*') {
+		if (Array.isArray(value))
+			for (const item of value) visit(item, rest, action);
+		return;
 	}
+	if (!Object.hasOwn(value, field)) return;
+	const obj = value as Record<string, unknown>;
+	if (rest.length) {
+		visit(obj[field], rest, action);
+		return;
+	}
+	if (action === 'hide') Reflect.deleteProperty(obj, field);
+}
+function project(id: string, value: unknown) {
+	for (const path of protectedFields[id] ?? [])
+		visit(value, path.split('.'), 'hide');
+
+	return value;
 }

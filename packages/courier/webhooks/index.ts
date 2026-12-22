@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
@@ -24,10 +25,14 @@ type Event = keyof typeof events;
 const ref = z.string().min(1).max(512).optional().catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
-	eventId: ref,
+	tenantId: ref,
 	resourceId: ref,
 	status: ref,
-	submissionId: ref,
+	submissionId: z
+		.union([z.number(), z.string()])
+		.transform(String)
+		.optional()
+		.catch(undefined),
 	userId: ref,
 	topicId: ref,
 });
@@ -36,7 +41,7 @@ function parse(body: unknown) {
 		const x = typeof body === 'string' ? JSON.parse(body) : body;
 		return eventSchema.safeParse({
 			event_type: x?.type,
-			eventId: x?.id,
+			tenantId: x?.data?.tenant_id ?? x?.tenant_id,
 			status: x?.data?.status,
 			submissionId: x?.data?.submission_id,
 			userId: x?.data?.user_id,

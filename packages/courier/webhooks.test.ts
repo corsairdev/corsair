@@ -29,7 +29,12 @@ it.each(Object.entries(events))(
 						status: 'sent',
 						text: 'sensitive',
 					}
-				: { id: 'resource_01', text: 'sensitive' },
+				: {
+						id: 'resource_01',
+						submission_id: 1620095270807,
+						tenant_id: 'tenant',
+						text: 'sensitive',
+					},
 		});
 		const t = Math.floor(Date.now() / 1000);
 		const headers = {
@@ -65,6 +70,11 @@ it.each(Object.entries(events))(
 		const delivered = after.mock.calls[0]?.[1].data;
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({ resourceId: 'resource_01' });
+		if (!event.startsWith('audiences:'))
+			expect(delivered).toMatchObject({
+				submissionId: '1620095270807',
+				tenantId: 'tenant',
+			});
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );

@@ -24,6 +24,7 @@ if (!enabled)
 			}).courier;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
+			if (region) await account.keys.set_region(region);
 
 			expect(await account.api.messages.list({})).toBeDefined();
 		} finally {
