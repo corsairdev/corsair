@@ -10,6 +10,12 @@ import type {
 } from '../core/webhooks';
 import { isWebhookKeyMissing } from '../core/webhooks/bind';
 import {
+	accountsThatHandled,
+	forgetHandled,
+	rememberHandled,
+	sharedEventKey,
+} from './handled-events';
+import {
 	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
 	resolveAccountsFromWebhookLink,
@@ -230,7 +236,13 @@ async function resolveReceivers(
 
 type Receiver = { tenantId: string; accountId?: string };
 
-type Outcome = { result: WebhookFilterResult; retry: boolean };
+type Outcome = {
+	result: WebhookFilterResult;
+	/** Our side failed, so the sender should deliver again. */
+	retry: boolean;
+	/** The account can't handle webhooks at all until it gets a key. */
+	noKey?: boolean;
+};
 
 /** One answer for a delivery several accounts received. */
 function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
@@ -473,8 +485,9 @@ export async function processWebhook(
 					error,
 				);
 				return {
-					// Sending it again can't connect the account.
+					// Sending it again can't give the account a key.
 					retry: !isWebhookKeyMissing(error),
+					noKey: isWebhookKeyMissing(error),
 					result: {
 						plugin: pluginId,
 						action,
@@ -493,21 +506,59 @@ export async function processWebhook(
 
 		// No linked account: the tenant the URL names, or `default`.
 		if (receivers.length === 0) return (await run(matched)).result;
-		return combineOutcomes(
-			await Promise.all(
-				receivers.map(({ tenantId, accountId }) => {
-					const scoped = corsair.withTenant?.(
-						tenantId,
-						accountId ? { accounts: { [pluginId]: accountId } } : undefined,
-					)[pluginId];
-					return run(
-						(scoped?.webhooks &&
-							findMatchingWebhook(scoped.webhooks, rawRequest)) ||
-							matched,
-					);
-				}),
-			),
+		const database = tryGetCorsairInternal(corsair)?.database;
+		const accountIds = receivers.flatMap((r) => r.accountId ?? []);
+		// Named before any handler runs, while the body is as it arrived.
+		const eventKey =
+			// One account may be left of several that shared the event. A delivery
+			// that names its tenant is only ever for one.
+			database && !explicitTenantId && accountIds.length > 0
+				? sharedEventKey(pluginId, rawRequest)
+				: undefined;
+		const handled =
+			database && eventKey
+				? await accountsThatHandled(database, eventKey, accountIds)
+				: new Set<string>();
+
+		const accepted: WebhookFilterResult = {
+			plugin: pluginId,
+			action: matched.path.join('.'),
+			body: parsedBody,
+			response: { success: true },
+		};
+		// An account that is done says nothing about this delivery, which may be a
+		// forged copy. Only the accounts that run it decide the answer.
+		const left = receivers.filter(
+			({ accountId }) => !accountId || !handled.has(accountId),
 		);
+		if (left.length === 0) return accepted;
+
+		const outcomes = await Promise.all(
+			left.map(({ tenantId, accountId }) => {
+				const scoped = corsair.withTenant?.(
+					tenantId,
+					accountId ? { accounts: { [pluginId]: accountId } } : undefined,
+				)[pluginId];
+				return run(
+					(scoped?.webhooks &&
+						findMatchingWebhook(scoped.webhooks, rawRequest)) ||
+						matched,
+				);
+			}),
+		);
+		const done = left.flatMap(({ accountId }, i) =>
+			accountId && outcomes[i]?.result.response?.success ? accountId : [],
+		);
+
+		if (database && eventKey) {
+			if (outcomes.some((o) => o.retry)) {
+				await rememberHandled(database, eventKey, done);
+			} else if (handled.size > 0 && done.length > 0) {
+				await forgetHandled(database, eventKey, [...handled]);
+			}
+		}
+		if (handled.size > 0 && outcomes.every((o) => o.noKey)) return accepted;
+		return combineOutcomes(outcomes);
 	}
 
 	return {
