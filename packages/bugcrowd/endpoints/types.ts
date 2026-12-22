@@ -41,7 +41,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[target]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'organizations.listOrganizationMembers': z.strictObject({
+	'organizations.listMembers': z.strictObject({
 		id: pathId,
 		include: z.string().min(1).optional(),
 		'fields[organization_member]': z.string().min(1).optional(),
@@ -86,18 +86,18 @@ export const bugcrowdEndpointInputSchemas = {
 		id: pathId,
 		program_role_id: pathId,
 	}),
-	'organizations.getOrganizationMember': z.strictObject({
+	'organizations.getMember': z.strictObject({
 		id: pathId,
 		member_id: pathId,
 		'fields[organization_member]': z.string().min(1).optional(),
 		'fields[member_access_grant]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'organizations.deleteOrgMember': z.strictObject({
+	'organizations.deleteMember': z.strictObject({
 		id: pathId,
 		member_id: pathId,
 	}),
-	'organizations.updateOrganizationMemberRole': z.strictObject({
+	'organizations.updateMemberRole': z.strictObject({
 		id: pathId,
 		member_id: pathId,
 		body: z.strictObject({
@@ -128,7 +128,7 @@ export const bugcrowdEndpointInputSchemas = {
 		include: z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'teams.createTeam': z.strictObject({
+	'teams.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['team']),
@@ -162,8 +162,8 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[role]': z.string().min(1).optional(),
 		'fields[team_member]': z.string().min(1).optional(),
 	}),
-	'teams.deleteTeam': z.strictObject({ id: pathId }),
-	'teams.getTeamMember': z.strictObject({
+	'teams.delete': z.strictObject({ id: pathId }),
+	'teams.getMember': z.strictObject({
 		id: pathId,
 		member_id: pathId,
 		include: z.string().min(1).optional(),
@@ -172,8 +172,8 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
-	'teams.deleteTeamMember': z.strictObject({ id: pathId, member_id: pathId }),
-	'teams.listTeamMembers': z.strictObject({
+	'teams.deleteMember': z.strictObject({ id: pathId, member_id: pathId }),
+	'teams.listMembers': z.strictObject({
 		id: pathId,
 		include: z.string().min(1).optional(),
 		'fields[team_member]': z.string().min(1).optional(),
@@ -181,7 +181,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
-	'teams.createTeamMember': z.strictObject({
+	'teams.createMember': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -198,7 +198,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'teams.createTeamRole': z.strictObject({
+	'teams.createRole': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -217,7 +217,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'teams.deleteTeamRole': z.strictObject({ id: pathId, role_id: pathId }),
+	'teams.deleteRole': z.strictObject({ id: pathId, role_id: pathId }),
 	'authorizationLogs.list': z.strictObject({
 		'fields[authorization_log]': z.string().min(1).optional(),
 		'filter[organization_id]': z.string().min(1).optional(),
@@ -250,13 +250,13 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[target_group]': z.string().min(1).optional(),
 		'fields[target]': z.string().min(1).optional(),
 	}),
-	'engagements.indexEngagementBriefs': z.strictObject({
+	'engagements.listBriefs': z.strictObject({
 		engagement_id: pathId,
 		'fields[engagement_brief]': z.string().min(1).optional(),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
-	'engagementBriefs.getEngagementBrief': z.strictObject({
+	'engagementBriefs.get': z.strictObject({
 		id: pathId,
 		'fields[engagement_brief]': z.string().min(1).optional(),
 	}),
@@ -287,7 +287,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[engagement]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'submissions.getSubComments': z.strictObject({
+	'submissions.listComments': z.strictObject({
 		id: pathId,
 		include: z.string().min(1).optional(),
 		'fields[submission_comment]': z.string().min(1).optional(),
@@ -297,7 +297,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[offset]': z.number().int().nonnegative().optional(),
 		'filter[visibility_scope]': z.string().min(1).optional(),
 	}),
-	'submissions.getSubActivities': z.strictObject({
+	'submissions.listActivities': z.strictObject({
 		id: pathId,
 		include: z.string().min(1).optional(),
 		'fields[submission_activity]': z.string().min(1).optional(),
@@ -330,7 +330,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[event]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'submissions.updateSubmission': z.strictObject({
+	'submissions.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -405,7 +405,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'submissions.searchSubmissions': z.strictObject({
+	'submissions.search': z.strictObject({
 		body: z.strictObject({
 			filter: z
 				.strictObject({
@@ -836,7 +836,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'filter[vrt]': z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'submissions.createSubmission': z.strictObject({
+	'submissions.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['submission']),
@@ -892,7 +892,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'accessInvitations.listAccessInvitations': z.strictObject({
+	'accessInvitations.list': z.strictObject({
 		'fields[access_invitation]': z.string().min(1).optional(),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
@@ -902,7 +902,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[identity]': z.string().min(1).optional(),
 		'filter[grantee_email]': z.string().min(1).optional(),
 	}),
-	'accessInvitations.createAccessInvitation': z.strictObject({
+	'accessInvitations.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['access_invitation']),
@@ -944,17 +944,17 @@ export const bugcrowdEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'accessInvitations.deleteAccessInvitation': z.strictObject({ id: pathId }),
-	'programs.archiveProgramTarget': z.strictObject({
+	'accessInvitations.delete': z.strictObject({ id: pathId }),
+	'programs.archiveTarget': z.strictObject({
 		program_id: pathId,
 		id: pathId,
 		override_engagement_validation: z.string().min(1).optional(),
 	}),
-	'programs.unarchiveProgramTarget': z.strictObject({
+	'programs.unarchiveTarget': z.strictObject({
 		program_id: pathId,
 		id: pathId,
 	}),
-	'programs.updateProgramTarget': z.strictObject({
+	'programs.updateTarget': z.strictObject({
 		program_id: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -998,7 +998,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'programs.listProgramTargets': z.strictObject({
+	'programs.listTargets': z.strictObject({
 		program_id: pathId,
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
@@ -1009,7 +1009,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'filter[search]': z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'programs.createProgramTarget': z.strictObject({
+	'programs.createTarget': z.strictObject({
 		program_id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1048,7 +1048,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.createTargetGroup': z.strictObject({
+	'targetGroups.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target_group']),
@@ -1068,7 +1068,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.updateTargetGroup': z.strictObject({
+	'targetGroups.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1083,8 +1083,8 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.deleteTargetGroup': z.strictObject({ id: pathId }),
-	'targetGroups.createTargetGroupTarget': z.strictObject({
+	'targetGroups.delete': z.strictObject({ id: pathId }),
+	'targetGroups.createTarget': z.strictObject({
 		target_group_id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1110,7 +1110,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.updateTargetGroupTarget': z.strictObject({
+	'targetGroups.updateTarget': z.strictObject({
 		target_group_id: pathId,
 		target_id: pathId,
 		body: z.strictObject({
@@ -1141,16 +1141,16 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.deleteTargetGroupTarget': z.strictObject({
+	'targetGroups.deleteTarget': z.strictObject({
 		target_group_id: pathId,
 		target_id: pathId,
 	}),
-	'engagements.listEngagementTargets': z.strictObject({
+	'engagements.listTargets': z.strictObject({
 		engagement_id: pathId,
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
-	'targets.createTarget': z.strictObject({
+	'targets.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target']),
@@ -1193,7 +1193,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targets.listTargets': z.strictObject({
+	'targets.list': z.strictObject({
 		'fields[organization]': z.string().min(1).optional(),
 		'fields[target]': z.string().min(1).optional(),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
@@ -1201,12 +1201,12 @@ export const bugcrowdEndpointInputSchemas = {
 		'filter[organization_id]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'targets.getTarget': z.strictObject({
+	'targets.get': z.strictObject({
 		id: pathId,
 		'fields[target]': z.string().min(1).optional(),
 	}),
-	'targets.deleteTarget': z.strictObject({ id: pathId }),
-	'targets.updateTarget': z.strictObject({
+	'targets.delete': z.strictObject({ id: pathId }),
+	'targets.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1259,7 +1259,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[funding_pool]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
-	'monetaryRewards.updateMonetaryReward': z.strictObject({
+	'monetaryRewards.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1279,7 +1279,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'monetaryRewards.createMonetaryReward': z.strictObject({
+	'monetaryRewards.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['monetary_reward']),
@@ -1302,7 +1302,7 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'comments.createComment': z.strictObject({
+	'comments.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['comment']),
@@ -1330,62 +1330,62 @@ export const bugcrowdEndpointInputSchemas = {
 };
 export const bugcrowdEndpointOutputSchemas = {
 	'organizations.get': item,
-	'organizations.listOrganizationMembers': page,
+	'organizations.listMembers': page,
 	'organizations.listProgramRoles': page,
 	'organizations.createProgramRole': item,
 	'organizations.deleteProgramRole': z.null(),
-	'organizations.getOrganizationMember': item,
-	'organizations.deleteOrgMember': z.null(),
-	'organizations.updateOrganizationMemberRole': item,
+	'organizations.getMember': item,
+	'organizations.deleteMember': z.null(),
+	'organizations.updateMemberRole': item,
 	'organizations.list': page,
-	'teams.createTeam': item,
+	'teams.create': item,
 	'teams.list': page,
 	'teams.get': item,
-	'teams.deleteTeam': z.null(),
-	'teams.getTeamMember': item,
-	'teams.deleteTeamMember': z.null(),
-	'teams.listTeamMembers': page,
-	'teams.createTeamMember': item,
-	'teams.createTeamRole': item,
-	'teams.deleteTeamRole': z.null(),
+	'teams.delete': z.null(),
+	'teams.getMember': item,
+	'teams.deleteMember': z.null(),
+	'teams.listMembers': page,
+	'teams.createMember': item,
+	'teams.createRole': item,
+	'teams.deleteRole': z.null(),
 	'authorizationLogs.list': page,
 	'disclosureRequests.list': page,
 	'engagements.list': page,
 	'engagements.get': item,
-	'engagements.indexEngagementBriefs': page,
-	'engagementBriefs.getEngagementBrief': item,
+	'engagements.listBriefs': page,
+	'engagementBriefs.get': item,
 	'authenticationLogs.list': page,
 	'programs.list': page,
 	'programs.get': item,
-	'submissions.getSubComments': page,
-	'submissions.getSubActivities': page,
+	'submissions.listComments': page,
+	'submissions.listActivities': page,
 	'submissions.get': item,
-	'submissions.updateSubmission': item,
-	'submissions.searchSubmissions': page,
+	'submissions.update': item,
+	'submissions.search': page,
 	'submissions.list': page,
-	'submissions.createSubmission': item,
-	'accessInvitations.listAccessInvitations': page,
-	'accessInvitations.createAccessInvitation': item,
-	'accessInvitations.deleteAccessInvitation': z.null(),
-	'programs.archiveProgramTarget': z.null(),
-	'programs.unarchiveProgramTarget': z.null(),
-	'programs.updateProgramTarget': item,
-	'programs.listProgramTargets': page,
-	'programs.createProgramTarget': item,
-	'targetGroups.createTargetGroup': item,
-	'targetGroups.updateTargetGroup': item,
-	'targetGroups.deleteTargetGroup': z.null(),
-	'targetGroups.createTargetGroupTarget': item,
-	'targetGroups.updateTargetGroupTarget': item,
-	'targetGroups.deleteTargetGroupTarget': z.null(),
-	'engagements.listEngagementTargets': page,
-	'targets.createTarget': item,
-	'targets.listTargets': page,
-	'targets.getTarget': item,
-	'targets.deleteTarget': z.null(),
-	'targets.updateTarget': item,
+	'submissions.create': item,
+	'accessInvitations.list': page,
+	'accessInvitations.create': item,
+	'accessInvitations.delete': z.null(),
+	'programs.archiveTarget': z.null(),
+	'programs.unarchiveTarget': z.null(),
+	'programs.updateTarget': item,
+	'programs.listTargets': page,
+	'programs.createTarget': item,
+	'targetGroups.create': item,
+	'targetGroups.update': item,
+	'targetGroups.delete': z.null(),
+	'targetGroups.createTarget': item,
+	'targetGroups.updateTarget': item,
+	'targetGroups.deleteTarget': z.null(),
+	'engagements.listTargets': page,
+	'targets.create': item,
+	'targets.list': page,
+	'targets.get': item,
+	'targets.delete': z.null(),
+	'targets.update': item,
 	'monetaryRewards.get': item,
-	'monetaryRewards.updateMonetaryReward': item,
-	'monetaryRewards.createMonetaryReward': item,
-	'comments.createComment': item,
+	'monetaryRewards.update': item,
+	'monetaryRewards.create': item,
+	'comments.create': item,
 };

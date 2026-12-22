@@ -42,7 +42,8 @@ const credentialFields = new Set([
 	'password',
 	'signingsecret',
 	's3signedurl',
-	'claimticket',
+	'claimtickettoken',
+	'claimticketurl',
 ]);
 const ownedMaps = new Set([
 	'metadata',
@@ -51,6 +52,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);
@@ -120,20 +122,20 @@ export async function send(
 	if (
 		new Set<string>([
 			'organizations.createProgramRole',
-			'organizations.updateOrganizationMemberRole',
-			'teams.createTeam',
-			'teams.createTeamMember',
-			'teams.createTeamRole',
-			'submissions.updateSubmission',
-			'submissions.createSubmission',
-			'accessInvitations.createAccessInvitation',
-			'targetGroups.createTargetGroup',
-			'targetGroups.updateTargetGroup',
-			'targets.createTarget',
-			'targets.updateTarget',
-			'monetaryRewards.updateMonetaryReward',
-			'monetaryRewards.createMonetaryReward',
-			'comments.createComment',
+			'organizations.updateMemberRole',
+			'teams.create',
+			'teams.createMember',
+			'teams.createRole',
+			'submissions.update',
+			'submissions.create',
+			'accessInvitations.create',
+			'targetGroups.create',
+			'targetGroups.update',
+			'targets.create',
+			'targets.update',
+			'monetaryRewards.update',
+			'monetaryRewards.create',
+			'comments.create',
 		]).has(id)
 	)
 		headers.set('Content-Type', 'application/vnd.bugcrowd.v4+json');

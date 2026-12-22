@@ -6,7 +6,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.listOrganizationMembers': {
+	'organizations.listMembers': {
 		method: 'GET',
 		path: '/organizations/{id}/members',
 		description: 'Index org Members',
@@ -34,21 +34,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'organizations.getOrganizationMember': {
+	'organizations.getMember': {
 		method: 'GET',
 		path: '/organizations/{id}/members/{member_id}',
 		description: 'Fetch org Member',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.deleteOrgMember': {
+	'organizations.deleteMember': {
 		method: 'DELETE',
 		path: '/organizations/{id}/members/{member_id}',
 		description: 'Delete org member',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'organizations.updateOrganizationMemberRole': {
+	'organizations.updateMemberRole': {
 		method: 'PATCH',
 		path: '/organizations/{id}/members/{member_id}',
 		description: 'Update member role',
@@ -62,7 +62,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.createTeam': {
+	'teams.create': {
 		method: 'POST',
 		path: '/teams',
 		description: 'Create team',
@@ -83,49 +83,49 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.deleteTeam': {
+	'teams.delete': {
 		method: 'DELETE',
 		path: '/teams/{id}',
 		description: 'Delete team',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'teams.getTeamMember': {
+	'teams.getMember': {
 		method: 'GET',
 		path: '/teams/{id}/members/{member_id}',
 		description: 'Fetch team member',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.deleteTeamMember': {
+	'teams.deleteMember': {
 		method: 'DELETE',
 		path: '/teams/{id}/members/{member_id}',
 		description: 'Delete team member',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'teams.listTeamMembers': {
+	'teams.listMembers': {
 		method: 'GET',
 		path: '/teams/{id}/members',
 		description: 'Index team members',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.createTeamMember': {
+	'teams.createMember': {
 		method: 'POST',
 		path: '/teams/{id}/members',
 		description: 'Create team member',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'teams.createTeamRole': {
+	'teams.createRole': {
 		method: 'POST',
 		path: '/teams/{id}/roles',
 		description: 'Create team role',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'teams.deleteTeamRole': {
+	'teams.deleteRole': {
 		method: 'DELETE',
 		path: '/teams/{id}/roles/{role_id}',
 		description: 'Delete team role',
@@ -160,14 +160,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'engagements.indexEngagementBriefs': {
+	'engagements.listBriefs': {
 		method: 'GET',
 		path: '/engagements/{engagement_id}/engagement_briefs',
 		description: 'Index engagement briefs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'engagementBriefs.getEngagementBrief': {
+	'engagementBriefs.get': {
 		method: 'GET',
 		path: '/engagement_briefs/{id}',
 		description: 'Fetch engagement brief',
@@ -195,14 +195,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'submissions.getSubComments': {
+	'submissions.listComments': {
 		method: 'GET',
 		path: '/submissions/{id}/comments',
 		description: 'Fetch comments',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'submissions.getSubActivities': {
+	'submissions.listActivities': {
 		method: 'GET',
 		path: '/submissions/{id}/activities',
 		description: 'Fetch Activities',
@@ -216,14 +216,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'submissions.updateSubmission': {
+	'submissions.update': {
 		method: 'PATCH',
 		path: '/submissions/{id}',
 		description: 'Update submission',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'submissions.searchSubmissions': {
+	'submissions.search': {
 		method: 'POST',
 		path: '/submissions/search',
 		description: 'Search submissions',
@@ -237,151 +237,151 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'submissions.createSubmission': {
+	'submissions.create': {
 		method: 'POST',
 		path: '/submissions',
 		description: 'Create submission',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'accessInvitations.listAccessInvitations': {
+	'accessInvitations.list': {
 		method: 'GET',
 		path: '/access_invitations',
 		description: 'Index invitations',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'accessInvitations.createAccessInvitation': {
+	'accessInvitations.create': {
 		method: 'POST',
 		path: '/access_invitations',
 		description: 'Create access invite',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'accessInvitations.deleteAccessInvitation': {
+	'accessInvitations.delete': {
 		method: 'DELETE',
 		path: '/access_invitations/{id}',
 		description: 'Delete an invitation',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'programs.archiveProgramTarget': {
+	'programs.archiveTarget': {
 		method: 'PATCH',
 		path: '/programs/{program_id}/targets/{id}/archive',
 		description: 'Archive program target',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'programs.unarchiveProgramTarget': {
+	'programs.unarchiveTarget': {
 		method: 'PATCH',
 		path: '/programs/{program_id}/targets/{id}/unarchive',
 		description: 'Unarchive program target',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'programs.updateProgramTarget': {
+	'programs.updateTarget': {
 		method: 'PATCH',
 		path: '/programs/{program_id}/targets/{id}',
 		description: 'Update program target',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'programs.listProgramTargets': {
+	'programs.listTargets': {
 		method: 'GET',
 		path: '/programs/{program_id}/targets',
 		description: 'List program targets',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.createProgramTarget': {
+	'programs.createTarget': {
 		method: 'POST',
 		path: '/programs/{program_id}/targets',
 		description: 'Create program target',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'targetGroups.createTargetGroup': {
+	'targetGroups.create': {
 		method: 'POST',
 		path: '/target_groups',
 		description: 'Create target group',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'targetGroups.updateTargetGroup': {
+	'targetGroups.update': {
 		method: 'PATCH',
 		path: '/target_groups/{id}',
 		description: 'Update target group',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'targetGroups.deleteTargetGroup': {
+	'targetGroups.delete': {
 		method: 'DELETE',
 		path: '/target_groups/{id}',
 		description: 'Delete target group',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'targetGroups.createTargetGroupTarget': {
+	'targetGroups.createTarget': {
 		method: 'POST',
 		path: '/target_groups/{target_group_id}/targets',
 		description: 'Add target to target group',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'targetGroups.updateTargetGroupTarget': {
+	'targetGroups.updateTarget': {
 		method: 'PATCH',
 		path: '/target_groups/{target_group_id}/targets/{target_id}',
 		description: 'Update target in target group',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'targetGroups.deleteTargetGroupTarget': {
+	'targetGroups.deleteTarget': {
 		method: 'DELETE',
 		path: '/target_groups/{target_group_id}/targets/{target_id}',
 		description: 'Remove target from target group',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'engagements.listEngagementTargets': {
+	'engagements.listTargets': {
 		method: 'GET',
 		path: '/engagements/{engagement_id}/targets',
 		description: 'List engagement targets',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'targets.createTarget': {
+	'targets.create': {
 		method: 'POST',
 		path: '/targets',
 		description: 'Create organization target',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'targets.listTargets': {
+	'targets.list': {
 		method: 'GET',
 		path: '/targets',
 		description: 'Index organization targets',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'targets.getTarget': {
+	'targets.get': {
 		method: 'GET',
 		path: '/targets/{id}',
 		description: 'Show organization target',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'targets.deleteTarget': {
+	'targets.delete': {
 		method: 'DELETE',
 		path: '/targets/{id}',
 		description: 'Delete organization target',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'targets.updateTarget': {
+	'targets.update': {
 		method: 'PATCH',
 		path: '/targets/{id}',
 		description: 'Update organization target',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'monetaryRewards.get': {
@@ -391,21 +391,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monetaryRewards.updateMonetaryReward': {
+	'monetaryRewards.update': {
 		method: 'PATCH',
 		path: '/monetary_rewards/{id}',
 		description: 'Update reward',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monetaryRewards.createMonetaryReward': {
+	'monetaryRewards.create': {
 		method: 'POST',
 		path: '/monetary_rewards',
 		description: 'Create reward',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'comments.createComment': {
+	'comments.create': {
 		method: 'POST',
 		path: '/comments',
 		description: 'Create a comment',

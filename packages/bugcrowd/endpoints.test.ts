@@ -205,7 +205,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 it('keeps comment bodies and supports zero-limit role pages', async () => {
 	const data = [{ id: '1', type: 'comment', attributes: { body: 'Triaged' } }];
 	mock.mockResolvedValueOnce(Response.json({ data }));
-	expect(await api.submissions.getSubComments({ id: '1' })).toMatchObject({
+	expect(await api.submissions.listComments({ id: '1' })).toMatchObject({
 		data,
 	});
 	mock.mockResolvedValueOnce(Response.json({ data: [] }));
@@ -219,6 +219,22 @@ it('keeps comment bodies and supports zero-limit role pages', async () => {
 	).toBe('0');
 });
 
+it('preserves claim ticket references and removes credential strings', async () => {
+	const c = cases.find((c) => c.id === 'submissions.get')!;
+	const claim_ticket = { data: { type: 'claim_ticket', id: 'claim' } };
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: {
+				type: 'submission',
+				relationships: { claim_ticket },
+				claim_ticket_token: key,
+			},
+		}),
+	);
+	expect(await call(c.id, c.args)).toEqual({
+		data: { type: 'submission', relationships: { claim_ticket } },
+	});
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.get')!;
 	const wire = {
