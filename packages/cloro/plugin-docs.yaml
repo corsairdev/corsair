@@ -6,9 +6,9 @@ connect:
   check:
     op: utility.credits
 overviewNote: |
-  Create a key in the cloro dashboard and pass it as `key`. It is sent as a Bearer token.
+  Connect your own cloro account: create a key in the cloro dashboard and pass it as `key`. It is sent as a Bearer token, cloro bills your account, and every operation works.
 
-  With `authType: 'managed_pricing'`, monitor calls run on Corsair's cloro key and are billed in Corsair credits by what cloro charged. Do not pass `key` with managed pricing. `utility.credits` reads the balance of the account behind the key, so it is refused with managed pricing.
+  AI answers often take 10-60 seconds. When that is too long to wait, `tasks.create` runs the same call in the background at the same price, and `tasks.get` returns the answer for 24 hours. `tasks.createBatch` queues up to 500 at once.
 
   Every monitor result has `creditsCharged`, the credits cloro charged for the call (its `X-Credits-Charged` header). cloro charges only for answers it returns:
 
@@ -25,7 +25,7 @@ overviewNote: |
 
   Prices are cloro's, from https://cloro.com/docs/guides/providers.
 
-  `tasks.create` and `tasks.createBatch` run the same calls in the background at the same price; read each answer with `tasks.get` within 24 hours. The queue belongs to the cloro account behind the key, so `tasks` needs your own key and is refused with managed pricing.
+  With `authType: 'managed_pricing'`, calls run on Corsair's cloro key instead and are billed in Corsair credits by what cloro charged. Do not pass `key` with it. That account is shared, so what acts on all of it needs your own key: `utility.credits`, `tasks.createBatch`, `tasks.queueStatus`, `tasks.clearQueue`, and the `priority` and `idempotencyKey` of `tasks.create`.
 examples:
   read:
     path: monitor.chatgpt

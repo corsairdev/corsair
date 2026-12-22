@@ -40,7 +40,7 @@ export const errorHandlers = {
 			return status !== undefined && status >= 500;
 		},
 		handler: async (error: Error) => ({
-			// A task submission may have landed before the 5xx.
+			// A task submission or a queue clear may have landed before the 5xx.
 			maxRetries: error instanceof CloroAPIError && error.replayable ? 2 : 0,
 			headersRetryAfterMs:
 				error instanceof CloroAPIError ? error.retryAfter : undefined,

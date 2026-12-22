@@ -702,21 +702,50 @@ describe('tasks', () => {
 		expect(lastCall().url.pathname).toBe('/v1/async/queue');
 	});
 
-	// Corsair's key has one queue for every customer.
-	it.each(Object.entries(Tasks))(
-		'%s is refused under managed pricing',
-		async (_name, endpoint) => {
-			const ctx = {
-				...createContext(),
-				options: { authType: 'managed_pricing' },
-			};
+	it('with your own key, create takes a priority and an idempotency key', async () => {
+		respond(200, { success: true, task });
+		const input = { ...news, priority: 9, idempotencyKey: 'daily-1' };
 
-			await expect(
-				(endpoint as AnyEndpoint)(ctx, { ...news, tasks: [news], taskId }),
-			).rejects.toThrow(/managed_pricing/);
-			expect(fetchMock).not.toHaveBeenCalled();
-		},
-	);
+		await (Tasks.create as AnyEndpoint)(createContext(), input);
+
+		expect(lastCall().body).toEqual(input);
+	});
+
+	it('clearQueue is not sent again after a 5xx, which may have cleared it', async () => {
+		respond(502, { error: { code: 'BAD_GATEWAY' } });
+
+		const error = await (Tasks.clearQueue as AnyEndpoint)(
+			createContext(),
+			undefined,
+		).catch((e: Error) => e);
+
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(error as Error),
+		).resolves.toMatchObject({ maxRetries: 0 });
+	});
+
+	// Corsair's key has one queue for every customer.
+	it.each([
+		['createBatch', Tasks.createBatch, { tasks: [news] }],
+		['queueStatus', Tasks.queueStatus, {}],
+		['clearQueue', Tasks.clearQueue, {}],
+		['create with a priority', Tasks.create, { ...news, priority: 10 }],
+		[
+			'create with an idempotency key',
+			Tasks.create,
+			{ ...news, idempotencyKey: 'daily-1' },
+		],
+	])('%s is refused under managed pricing', async (_name, endpoint, input) => {
+		const ctx = {
+			...createContext(),
+			options: { authType: 'managed_pricing' },
+		};
+
+		await expect((endpoint as AnyEndpoint)(ctx, input)).rejects.toThrow(
+			/managed_pricing/,
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
 });
 
 describe('monitor.googleNews', () => {

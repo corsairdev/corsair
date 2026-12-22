@@ -30,8 +30,10 @@ import { CloroSchema } from './schema';
 
 export type CloroPluginOptions = {
 	/**
-	 * `managed_pricing` runs monitor calls on Corsair's cloro key, billed in
-	 * Corsair credits by the credits cloro charged (`creditsCharged`).
+	 * `api_key` (the default) calls cloro with your own account's key, and every
+	 * operation works. `managed_pricing` runs on Corsair's cloro key, billed in
+	 * Corsair credits by the credits cloro charged; operations on the whole
+	 * account (its balance and task queue) need your own key.
 	 */
 	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
@@ -188,17 +190,17 @@ const cloroEndpointMeta = {
 	'monitor.chatgpt': {
 		riskLevel: 'read',
 		description:
-			'Ask ChatGPT a prompt as a user in a given country and get the structured answer, sources, and shopping cards',
+			'Ask ChatGPT a prompt as a user in a given country and get the structured answer, sources, and shopping cards. Often takes 10-60 seconds; tasks.create runs it in the background',
 	},
 	'monitor.gemini': {
 		riskLevel: 'read',
 		description:
-			'Ask Google Gemini a prompt in a given country and get the structured answer and sources',
+			'Ask Google Gemini a prompt in a given country and get the structured answer and sources. Often takes 10-60 seconds; tasks.create runs it in the background',
 	},
 	'monitor.googleAiMode': {
 		riskLevel: 'read',
 		description:
-			'Ask Google AI Mode a prompt and get the structured answer, sources, places, and products',
+			'Ask Google AI Mode a prompt and get the structured answer, sources, places, and products. Often takes 10-60 seconds; tasks.create runs it in the background',
 	},
 	'monitor.googleSearch': {
 		riskLevel: 'read',
@@ -222,12 +224,12 @@ const cloroEndpointMeta = {
 	'monitor.bingAiMode': {
 		riskLevel: 'read',
 		description:
-			'Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads',
+			'Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads. Often takes 10-60 seconds; tasks.create runs it in the background',
 	},
 	'monitor.metaAi': {
 		riskLevel: 'read',
 		description:
-			'Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places',
+			'Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places. Often takes 10-60 seconds; tasks.create runs it in the background',
 	},
 	'utility.countries': {
 		riskLevel: 'read',
@@ -249,7 +251,7 @@ const cloroEndpointMeta = {
 	'tasks.create': {
 		riskLevel: 'write',
 		description:
-			'Queue one monitor call to run in the background; read the answer with tasks.get',
+			'Run one monitor call in the background, at the same price, for answers too slow to wait on; read it with tasks.get',
 		job: {
 			idPath: 'task.id',
 			status: {

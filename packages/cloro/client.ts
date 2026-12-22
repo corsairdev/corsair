@@ -75,7 +75,7 @@ type CloroRequestOptions = {
 	method?: 'GET' | 'POST' | 'DELETE';
 	body?: object;
 	query?: Record<string, string | undefined>;
-	/** False when a repeat could start, and charge for, the same work twice. */
+	/** False when a repeat could do more than the first call: queue the same work twice, or clear tasks added since. */
 	replayable?: boolean;
 };
 

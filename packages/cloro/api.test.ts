@@ -112,7 +112,7 @@ live('cloro live', () => {
 		expect(answer.result.text).toBeTruthy();
 	}, 300_000);
 
-	it('tasks: create, batch, get, queueStatus and clearQueue', async () => {
+	it('tasks: create, batch, get and queueStatus', async () => {
 		const news = {
 			taskType: 'GOOGLE_NEWS',
 			payload: { query: 'Stripe', country },
@@ -129,12 +129,21 @@ live('cloro live', () => {
 		expect(last.credits?.creditsCharged).toBe(3);
 		expect(last.response).toHaveProperty('newsResults');
 
-		const batch = await tasks.createBatch({ tasks: [news, news, news] });
-		expect(batch.summary).toMatchObject({ total: 3, succeeded: 3, failed: 0 });
+		const batch = await tasks.createBatch({ tasks: [news] });
+		expect(batch.summary).toMatchObject({ total: 1, succeeded: 1, failed: 0 });
 		expect((await tasks.queueStatus({})).concurrency?.max).toBeGreaterThan(0);
-		// Queued tasks aren't charged, so this also keeps the run cheap.
-		expect((await tasks.clearQueue({})).success).toBe(true);
 	}, 300_000);
+
+	// Removes every queued task of the account, not only this test's, so it
+	// needs its own opt-in and an account nothing else uses.
+	const itClears = process.env.CLORO_TEST_CLEAR_QUEUE === '1' ? it : it.skip;
+	itClears(
+		'tasks.clearQueue empties the account queue',
+		async () => {
+			expect((await tasks.clearQueue({})).success).toBe(true);
+		},
+		60_000,
+	);
 
 	it('says why a request was refused', async () => {
 		await expect(
