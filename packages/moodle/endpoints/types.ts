@@ -5,7 +5,16 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 	if (!value || typeof value !== 'object') return false;
 	return Object.entries(value).some(
 		([k, v]) =>
-			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+			v !== undefined &&
+			![
+				'meta',
+				'metadata',
+				'variables',
+				'data',
+				'properties',
+				'customData',
+			].includes(k) &&
+			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
 }
 export const moodleEndpointInputSchemas = {
@@ -769,6 +778,9 @@ export const moodleEndpointInputSchemas = {
 							.transform(Number),
 					]),
 					text: z.string().min(1),
+					format: z
+						.union([z.number().int(), z.enum(['text', 'html'])])
+						.optional(),
 					clientnoteid: z.string().min(1).optional(),
 				}),
 			)
