@@ -75,10 +75,12 @@ function server(raw: string) {
 	)
 		throw new Error('Invalid server URL');
 	const prefix = url.pathname.replace(/\/+$/, '');
-	const path = prefix.replace(
-		/\/(?:applications(?:\/[^/]+\/[^/]+)?|settings\/accounts\/[^/]+|user-info|login)$/,
-		'',
-	);
+	const path = /\/(applications|login|user-info)$/.test(prefix)
+		? prefix.slice(0, prefix.lastIndexOf('/'))
+		: prefix.replace(
+				/\/(?:applications(?:\/[^/]+\/[^/]+)?|settings\/accounts\/[^/]+|user-info|login)$/,
+				'',
+			);
 	return url.origin + path;
 }
 
