@@ -387,4 +387,5 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.listAuthzResourceServerScopeResources` | read | Get clients authz resource server scope resources. |
 | `clients.getAuthzResourceServerSettings` | read | Get clients authz resource server settings. |
 | `users.resetPassword` | destructive | Set a password for this user. Set temporary to require a change at the next login. |
-| `users.deleteCredential` | destructive | Delete a user credential by its credential ID. This can remove a sign-in method. |
+| `users.listCredentials` | read | List credential IDs, labels and types for users.deleteCredential. No secret material is returned. |
+| `users.deleteCredential` | destructive | Delete a credential using the ID from users.listCredentials. This can remove a sign-in method. |

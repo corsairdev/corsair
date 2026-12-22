@@ -4772,12 +4772,26 @@ export const routes = {
 		accept: 'application/json',
 		contentType: 'application/json',
 	},
+	'users.listCredentials': {
+		path: '/admin/realms/{realm}/users/{user-id}/credentials',
+		method: 'GET',
+		riskLevel: 'read',
+		description:
+			'List credential IDs, labels and types for users.deleteCredential. No secret material is returned.',
+		fixed: {},
+		status: 200,
+		form: false,
+		reply: 'json',
+		encoding: 'json',
+		accept: 'application/json',
+		contentType: null,
+	},
 	'users.deleteCredential': {
 		path: '/admin/realms/{realm}/users/{user-id}/credentials/{credentialId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
 		description:
-			'Delete a user credential by its credential ID. This can remove a sign-in method.',
+			'Delete a credential using the ID from users.listCredentials. This can remove a sign-in method.',
 		fixed: {},
 		status: 204,
 		form: false,

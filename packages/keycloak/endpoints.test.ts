@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { keycloak } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -157,7 +158,9 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	if (c.id === 'localization.getTranslation')
+		expect(await call(c.id, c.args)).toBe('<html>login</html>');
+	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -626,4 +629,53 @@ it('keeps customer-defined fields nested in an editable record', async () => {
 			customerAttributes: customerFields,
 		}),
 	).toMatchObject({ customerAttributes: customerFields });
+});
+
+it.each([
+	'groups.listRoleMappings',
+	'users.listRoleMappings',
+	'organizations.listGroupsRoleMappings',
+	'clients.listTestNodesAvailable',
+] as const)('accepts an empty %s result', async (id) => {
+	expect(await receive(id, {})).toEqual({});
+});
+it('only returns credential metadata and links it to deletion', async () => {
+	const value = await receive('users.listCredentials', [
+		{
+			id: 'credential',
+			type: 'otp',
+			secretData: key,
+			value: key,
+			credentialData: key,
+			salt: key,
+		},
+	]);
+	expect(value).toEqual([{ id: 'credential', type: 'otp' }]);
+});
+it('retains exact vault references when saving credentials', async () => {
+	const ref = '$' + '{vault.mail}';
+	const realm = (await receive('realms.get', {
+		smtpServer: { password: ref },
+	})) as object;
+	expect(await saveBody('realms.update', realm)).toMatchObject({
+		smtpServer: { password: ref },
+	});
+	const provider = (await receive('identityProviders.getInstances', {
+		config: { clientSecret: ref, password: ref + 'other' },
+	})) as object;
+	expect(
+		await saveBody('identityProviders.updateInstances', provider),
+	).toMatchObject({ config: { clientSecret: ref } });
+	expect(JSON.stringify(provider)).not.toContain('other');
+});
+it('returns empty and HTML translations and leaves locale keys alone', async () => {
+	expect(await receive('localization.getLocale', { error: 'Error' })).toEqual({
+		error: 'Error',
+	});
+	const c = fixture('localization.getTranslation');
+	for (const text of ['', '<html>Saved text</html>']) {
+		grant();
+		mock.mockResolvedValueOnce(new Response(text));
+		expect(await call(c.id, c.args)).toBe(text);
+	}
 });

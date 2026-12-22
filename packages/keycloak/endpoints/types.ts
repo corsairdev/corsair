@@ -1,3 +1,4 @@
+// Keycloak extensions can add attributes to admin representations.
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -2903,6 +2904,10 @@ export const keycloakEndpointInputSchemas = {
 			temporary: z.boolean(),
 		}),
 	}),
+	'users.listCredentials': z.strictObject({
+		realm: z.string().min(1),
+		'user-id': z.string().min(1),
+	}),
 	'users.deleteCredential': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.union([z.string().min(1), z.number().int()]),
@@ -2971,26 +2976,14 @@ export const keycloakEndpointOutputSchemas = {
 			(Array.isArray(value) || Object.keys(value).length > 0),
 		'Missing collection response',
 	),
-	'clients.listTestNodesAvailable': modelGlobalRequestResult.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'clients.listTestNodesAvailable': modelGlobalRequestResult,
 	'clients.listUserSessions': z.array(modelUserSessionRepresentation),
 	'defaultGroups.list': z.array(modelGroupRepresentation),
 	'groups.list': z.array(modelGroupRepresentation),
 	'groups.get': modelGroupRepresentation,
 	'groups.listChildren': z.array(modelGroupRepresentation),
 	'groups.listMembers': z.array(modelUserRepresentation),
-	'groups.listRoleMappings': modelMappingsRepresentation.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'groups.listRoleMappings': modelMappingsRepresentation,
 	'groups.getRoleMappingsClients': z.array(modelRoleRepresentation),
 	'groups.listRoleMappingsClientsAvailable': z.array(modelRoleRepresentation),
 	'groups.listRoleMappingsClientsComposite': z.array(modelRoleRepresentation),
@@ -3008,13 +3001,7 @@ export const keycloakEndpointOutputSchemas = {
 	'organizations.getGroups': modelGroupRepresentation,
 	'organizations.listGroupsChildren': z.array(modelGroupRepresentation),
 	'organizations.listGroupsMembers': z.array(modelMemberRepresentation),
-	'organizations.listGroupsRoleMappings': modelMappingsRepresentation.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'organizations.listGroupsRoleMappings': modelMappingsRepresentation,
 	'organizations.getGroupsRoleMappingsClients': z.array(
 		modelRoleRepresentation,
 	),
@@ -3054,13 +3041,7 @@ export const keycloakEndpointOutputSchemas = {
 	'users.listCount': numeric,
 	'users.get': modelUserRepresentation,
 	'users.listGroups': z.array(modelGroupRepresentation),
-	'users.listRoleMappings': modelMappingsRepresentation.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'users.listRoleMappings': modelMappingsRepresentation,
 	'users.getRoleMappingsClients': z.array(modelRoleRepresentation),
 	'users.listRoleMappingsClientsAvailable': z.array(modelRoleRepresentation),
 	'users.listRoleMappingsClientsComposite': z.array(modelRoleRepresentation),
@@ -3494,5 +3475,14 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.getAuthzResourceServerSettings':
 		responseResourceServerRepresentation,
 	'users.resetPassword': z.null(),
+	'users.listCredentials': z.array(
+		z.object({
+			id: z.string(),
+			type: z.string().optional(),
+			userLabel: z.string().nullish(),
+			createdDate: z.number().nullish(),
+			priority: z.number().nullish(),
+		}),
+	),
 	'users.deleteCredential': z.null(),
 };
