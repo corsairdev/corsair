@@ -271,3 +271,26 @@ it('preserves project and application segments and appends repeated filters', as
 		new URL(String(mock.mock.calls[1]![0])).searchParams.getAll('projects'),
 	).toEqual(['a', 'b']);
 });
+
+it('keeps Secret parent references without returning data', async () => {
+	const c = cases.find((v) => v.id === 'applications.resources')!;
+	const parentRefs = [{ kind: 'Certificate', namespace: 'prod', name: 'tls' }];
+	mock.mockResolvedValueOnce(
+		Response.json({
+			nodes: [
+				{
+					kind: 'Secret',
+					name: 'tls',
+					namespace: 'prod',
+					parentRefs,
+					data: { key },
+				},
+			],
+		}),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		nodes: [{ kind: 'Secret', name: 'tls', parentRefs }],
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});

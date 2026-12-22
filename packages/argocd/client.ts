@@ -237,6 +237,7 @@ function sanitize(value: unknown, depth = 0): unknown {
 					'version',
 					'health',
 					'status',
+					'parentRefs',
 				].includes(key),
 			),
 		);
