@@ -1,13 +1,32 @@
 import { z } from 'zod';
 
 export const duffelEndpointInputSchemas = {
-	'airlines.getAirlines': z.strictObject({
+	'offers.updateOfferPassengerById': z.strictObject({
+		offer_id: z.string().min(1),
+		offer_passenger_id: z.string().min(1),
+		body: z.strictObject({
+			data: z.strictObject({
+				family_name: z.string().min(1),
+				given_name: z.string().min(1),
+				loyalty_programme_accounts: z
+					.array(
+						z.strictObject({
+							account_number: z.string().min(1).optional(),
+							airline_iata_code: z.string().min(1).optional(),
+						}),
+					)
+					.optional(),
+			}),
+		}),
+	}),
+	'offers.getUpsellOffers': z.strictObject({ id: z.string().min(1) }),
+	'airlines.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
-	'airlines.getAirlineById': z.strictObject({ id: z.string().min(1) }),
-	'accommodation.getAccommodationSuggestions': z.strictObject({
+	'airlines.get': z.strictObject({ id: z.string().min(1) }),
+	'accommodation.suggest': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				accommodation_type_excludes: z
@@ -73,8 +92,8 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'accommodation.getAccommodation': z.strictObject({ id: z.string().min(1) }),
-	'accommodation.listAccommodation': z.strictObject({
+	'accommodation.get': z.strictObject({ id: z.string().min(1) }),
+	'accommodation.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
@@ -132,13 +151,13 @@ export const duffelEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'aircraft.getAircraft': z.strictObject({
+	'aircraft.list': z.strictObject({
 		limit: z.number().int().optional(),
 		before: z.string().min(1).optional(),
 		after: z.string().min(1).optional(),
 	}),
-	'aircraft.getAircraftById': z.strictObject({ id: z.string().min(1) }),
-	'airlineInitiatedChanges.updateAirlineInitiatedChanges': z.strictObject({
+	'aircraft.get': z.strictObject({ id: z.string().min(1) }),
+	'airlineInitiatedChanges.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -146,26 +165,24 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'airlineInitiatedChanges.getAirlineInitiatedChanges': z.strictObject({
+	'airlineInitiatedChanges.list': z.strictObject({
 		order_id: z.string().min(1).optional(),
 	}),
-	'airlineInitiatedChanges.acceptAirlineInitiatedChanges': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'airports.getAirports': z.strictObject({
+	'airlineInitiatedChanges.accept': z.strictObject({ id: z.string().min(1) }),
+	'airports.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		iata_country_code: z.string().min(1).optional(),
 	}),
-	'airports.getAirportById': z.strictObject({ id: z.string().min(1) }),
-	'bookings.listBookings': z.strictObject({
+	'airports.get': z.strictObject({ id: z.string().min(1) }),
+	'bookings.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		user_id: z.string().min(1).optional(),
 	}),
-	'bookings.createBooking': z.strictObject({
+	'bookings.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				accommodation_special_requests: z.string().min(1).optional(),
@@ -190,32 +207,30 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'bookings.cancelBooking': z.strictObject({ booking_id: z.string().min(1) }),
-	'bookings.getBooking': z.strictObject({ id: z.string().min(1) }),
-	'bookings.updateBooking': z.strictObject({
+	'bookings.cancel': z.strictObject({ booking_id: z.string().min(1) }),
+	'bookings.get': z.strictObject({ id: z.string().min(1) }),
+	'bookings.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({ users: z.array(z.string().min(1)) }),
 		}),
 	}),
-	'loyaltyProgrammes.getLoyaltyProgrammeById': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'loyaltyProgrammes.getLoyaltyProgrammes': z.strictObject({
+	'loyaltyProgrammes.get': z.strictObject({ id: z.string().min(1) }),
+	'loyaltyProgrammes.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
-	'offerRequests.getOfferRequestById': z.strictObject({
+	'offerRequests.get': z.strictObject({
 		id: z.string().min(1),
 		view: z.enum(['offers', 'itineraries']).optional(),
 	}),
-	'offerRequests.getOfferRequests': z.strictObject({
+	'offerRequests.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
-	'offerRequests.createOfferRequest': z.strictObject({
+	'offerRequests.create': z.strictObject({
 		return_offers: z.boolean().optional(),
 		supplier_timeout: z.number().int().optional(),
 		view: z.enum(['offers', 'itineraries']).optional(),
@@ -241,29 +256,11 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'offers.getOfferById': z.strictObject({
+	'offers.get': z.strictObject({
 		id: z.string().min(1),
 		return_available_services: z.boolean().optional(),
 	}),
-	'offers.updateOfferPassengerById': z.strictObject({
-		offer_id: z.string().min(1),
-		offer_passenger_id: z.string().min(1),
-		body: z.strictObject({
-			data: z.strictObject({
-				family_name: z.string().min(1),
-				given_name: z.string().min(1),
-				loyalty_programme_accounts: z
-					.array(
-						z.strictObject({
-							account_number: z.string().min(1).optional(),
-							airline_iata_code: z.string().min(1).optional(),
-						}),
-					)
-					.optional(),
-			}),
-		}),
-	}),
-	'offers.priceOffer': z.strictObject({
+	'offers.price': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -274,48 +271,45 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'offers.getUpsellOffers': z.strictObject({ id: z.string().min(1) }),
-	'offers.getOffers': z.strictObject({
+	'offers.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		offer_request_id: z.string().min(1),
-		sort: z.enum(['total_amount', 'total_duration']).optional(),
+		sort: z
+			.enum([
+				'total_amount',
+				'total_duration',
+				'-total_amount',
+				'-total_duration',
+			])
+			.optional(),
 		max_connections: z.number().int().optional(),
 	}),
-	'orderCancellations.getOrderCancellations': z.strictObject({
+	'orderCancellations.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		order_id: z.string().min(1).optional(),
 	}),
-	'orderCancellations.createOrderCancellation': z.strictObject({
+	'orderCancellations.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({ order_id: z.string().min(1) }),
 		}),
 	}),
-	'orderCancellations.getOrderCancellationById': z.strictObject({
-		id: z.string().min(1),
+	'orderCancellations.get': z.strictObject({ id: z.string().min(1) }),
+	'orderCancellations.confirm': z.strictObject({ id: z.string().min(1) }),
+	'orderChangeOffers.listForRequest': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		limit: z.number().int().optional(),
+		order_change_request_id: z.string().min(1),
+		sort: z.enum(['change_total_amount', 'total_duration']).optional(),
+		max_connections: z.number().int().optional(),
 	}),
-	'orderCancellations.confirmOrderCancellation': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'orderChangeOffers.getOrderChangeOffersByOrderChangeRequestId':
-		z.strictObject({
-			after: z.string().min(1).optional(),
-			before: z.string().min(1).optional(),
-			limit: z.number().int().optional(),
-			order_change_request_id: z.string().min(1),
-			sort: z.enum(['change_total_amount', 'total_duration']).optional(),
-			max_connections: z.number().int().optional(),
-		}),
-	'orderChangeOffers.getOrderChangeOfferById': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'orderChangeRequests.getOrderChangeRequestById': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'orderChangeRequests.createOrderChangeRequest': z.strictObject({
+	'orderChangeOffers.get': z.strictObject({ id: z.string().min(1) }),
+	'orderChangeRequests.get': z.strictObject({ id: z.string().min(1) }),
+	'orderChangeRequests.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				order_id: z.string().min(1),
@@ -329,8 +323,8 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orderChanges.getOrderChangeById': z.strictObject({ id: z.string().min(1) }),
-	'orderChanges.confirmOrderChange': z.strictObject({
+	'orderChanges.get': z.strictObject({ id: z.string().min(1) }),
+	'orderChanges.confirm': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -345,13 +339,13 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orderChanges.createOrderChange': z.strictObject({
+	'orderChanges.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({ selected_order_change_offer: z.string().min(1) }),
 		}),
 	}),
-	'orders.getOrderById': z.strictObject({ id: z.string().min(1) }),
-	'orders.updateOrderById': z.strictObject({
+	'orders.get': z.strictObject({ id: z.string().min(1) }),
+	'orders.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -360,7 +354,7 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.getOrders': z.strictObject({
+	'orders.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
@@ -400,7 +394,7 @@ export const duffelEndpointInputSchemas = {
 		requires_action: z.boolean().optional(),
 		user_id: z.string().min(1).optional(),
 	}),
-	'orders.createOrder': z.strictObject({
+	'orders.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				metadata: z.record(z.string(), z.json()).optional(),
@@ -443,7 +437,7 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.createOrderServices': z.strictObject({
+	'orders.addServices': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -460,7 +454,7 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.priceOrder': z.strictObject({
+	'orders.price': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -468,14 +462,14 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.getOrderAvailableServices': z.strictObject({ id: z.string().min(1) }),
-	'payments.getPayments': z.strictObject({
+	'orders.listAvailableServices': z.strictObject({ id: z.string().min(1) }),
+	'payments.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		order_id: z.string().min(1),
 	}),
-	'payments.createPayment': z.strictObject({
+	'payments.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				order_id: z.string().min(1),
@@ -488,26 +482,26 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'payments.getPaymentById': z.strictObject({ id: z.string().min(1) }),
-	'places.getPlaceSuggestions': z.strictObject({
+	'payments.get': z.strictObject({ id: z.string().min(1) }),
+	'places.suggest': z.strictObject({
 		query: z.string().min(1).optional(),
 		rad: z.string().min(1).optional(),
 		lat: z.string().min(1).optional(),
 		lng: z.string().min(1).optional(),
 	}),
-	'quotes.createQuote': z.strictObject({
+	'quotes.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({ rate_id: z.string().min(1) }),
 		}),
 	}),
-	'quotes.getQuote': z.strictObject({ id: z.string().min(1) }),
-	'seatMaps.getSeatMaps': z.strictObject({ offer_id: z.string().min(1) }),
-	'webhooks.getWebhook': z.strictObject({
+	'quotes.get': z.strictObject({ id: z.string().min(1) }),
+	'seatMaps.list': z.strictObject({ offer_id: z.string().min(1) }),
+	'webhooks.list': z.strictObject({
 		limit: z.number().int().optional(),
 		before: z.string().min(1).optional(),
 		after: z.string().min(1).optional(),
 	}),
-	'webhooks.createWebhook': z.strictObject({
+	'webhooks.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				events: z.array(z.string().min(1)),
@@ -515,7 +509,7 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'webhooks.updateWebhook': z.strictObject({
+	'webhooks.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -527,380 +521,8 @@ export const duffelEndpointInputSchemas = {
 	}),
 };
 export const duffelEndpointOutputSchemas = {
-	'airlines.getAirlines': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				id: z.string(),
-				iata_code: z.string().nullish(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airlines.getAirlineById': z.looseObject({
-		data: z.looseObject({
-			name: z.string().nullish(),
-			id: z.string(),
-			iata_code: z.string().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'accommodation.getAccommodationSuggestions': z.looseObject({
-		data: z.array(z.looseObject({})),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'accommodation.getAccommodation': z.looseObject({
-		data: z.looseObject({
-			type: z.string().nullish(),
-			name: z.string().nullish(),
-			id: z.string(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'accommodation.listAccommodation': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				type: z.string().nullish(),
-				name: z.string().nullish(),
-				id: z.string(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'aircraft.getAircraft': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				id: z.string(),
-				iata_code: z.string().nullish(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'aircraft.getAircraftById': z.looseObject({
-		data: z.looseObject({
-			name: z.string().nullish(),
-			id: z.string(),
-			iata_code: z.string().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airlineInitiatedChanges.updateAirlineInitiatedChanges': z.looseObject({
-		data: z.looseObject({
-			updated_at: z.string().nullish(),
-			order_id: z.string().nullish(),
-			id: z.string(),
-			created_at: z.string().nullish(),
-			available_actions: z.json().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airlineInitiatedChanges.getAirlineInitiatedChanges': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				updated_at: z.string().nullish(),
-				order_id: z.string().nullish(),
-				id: z.string(),
-				created_at: z.string().nullish(),
-				available_actions: z.json().nullish(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airlineInitiatedChanges.acceptAirlineInitiatedChanges': z.looseObject({
-		data: z.looseObject({
-			updated_at: z.string().nullish(),
-			order_id: z.string().nullish(),
-			id: z.string(),
-			created_at: z.string().nullish(),
-			available_actions: z.json().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airports.getAirports': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				id: z.string(),
-				iata_code: z.string().nullish(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'airports.getAirportById': z.looseObject({
-		data: z.looseObject({
-			name: z.string().nullish(),
-			id: z.string(),
-			iata_code: z.string().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'bookings.listBookings': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				status: z.string().nullish(),
-				metadata: z.json().nullish(),
-				id: z.string(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'bookings.createBooking': z.looseObject({
-		data: z.looseObject({
-			status: z.string().nullish(),
-			metadata: z.json().nullish(),
-			id: z.string(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'bookings.cancelBooking': z.looseObject({
-		data: z.looseObject({
-			status: z.string().nullish(),
-			metadata: z.json().nullish(),
-			id: z.string(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'bookings.getBooking': z.looseObject({
-		data: z.looseObject({
-			status: z.string().nullish(),
-			metadata: z.json().nullish(),
-			id: z.string(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'bookings.updateBooking': z.looseObject({
-		data: z.looseObject({
-			status: z.string().nullish(),
-			metadata: z.json().nullish(),
-			id: z.string(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'loyaltyProgrammes.getLoyaltyProgrammeById': z.looseObject({
-		data: z.looseObject({ name: z.string().nullish(), id: z.string() }),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'loyaltyProgrammes.getLoyaltyProgrammes': z.looseObject({
-		data: z.array(
-			z.looseObject({ name: z.string().nullish(), id: z.string() }),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'offerRequests.getOfferRequestById': z.looseObject({
-		data: z.looseObject({
-			slices: z.json().nullish(),
-			passengers: z.json().nullish(),
-			offers: z.json().nullish(),
-			live_mode: z.boolean().nullish(),
-			id: z.string(),
-			created_at: z.string().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'offerRequests.getOfferRequests': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				slices: z.json().nullish(),
-				passengers: z.json().nullish(),
-				live_mode: z.boolean().nullish(),
-				id: z.string(),
-				created_at: z.string().nullish(),
-			}),
-		),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'offerRequests.createOfferRequest': z.looseObject({
-		data: z.looseObject({
-			slices: z.json().nullish(),
-			passengers: z.json().nullish(),
-			offers: z.json().nullish(),
-			live_mode: z.boolean().nullish(),
-			id: z.string(),
-			created_at: z.string().nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'offers.getOfferById': z.looseObject({
-		data: z.looseObject({
-			updated_at: z.string().nullish(),
-			total_currency: z.string().nullish(),
-			total_amount: z.union([z.number(), z.string()]).nullish(),
-			slices: z.json().nullish(),
-			passengers: z.json().nullish(),
-			owner: z.json().nullish(),
-			live_mode: z.boolean().nullish(),
-			id: z.string(),
-			expires_at: z.string().nullish(),
-			created_at: z.string().nullish(),
-			conditions: z.json().nullish(),
-			base_amount: z.union([z.number(), z.string()]).nullish(),
-		}),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
 	'offers.updateOfferPassengerById': z.looseObject({
 		data: z.looseObject({ type: z.string().nullish(), id: z.string() }),
-		meta: z
-			.looseObject({
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				limit: z.union([z.number(), z.string()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'offers.priceOffer': z.looseObject({
-		data: z.looseObject({
-			updated_at: z.string().nullish(),
-			total_currency: z.string().nullish(),
-			total_amount: z.union([z.number(), z.string()]).nullish(),
-			slices: z.json().nullish(),
-			passengers: z.json().nullish(),
-			owner: z.json().nullish(),
-			live_mode: z.boolean().nullish(),
-			id: z.string(),
-			expires_at: z.string().nullish(),
-			created_at: z.string().nullish(),
-			conditions: z.json().nullish(),
-			base_amount: z.union([z.number(), z.string()]).nullish(),
-		}),
 		meta: z
 			.looseObject({
 				after: z.string().nullish(),
@@ -934,7 +556,379 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'offers.getOffers': z.looseObject({
+	'airlines.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				name: z.string().nullish(),
+				id: z.string(),
+				iata_code: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airlines.get': z.looseObject({
+		data: z.looseObject({
+			name: z.string().nullish(),
+			id: z.string(),
+			iata_code: z.string().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'accommodation.suggest': z.looseObject({
+		data: z.array(z.looseObject({})),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'accommodation.get': z.looseObject({
+		data: z.looseObject({
+			type: z.string().nullish(),
+			name: z.string().nullish(),
+			id: z.string(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'accommodation.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				type: z.string().nullish(),
+				name: z.string().nullish(),
+				id: z.string(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'aircraft.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				name: z.string().nullish(),
+				id: z.string(),
+				iata_code: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'aircraft.get': z.looseObject({
+		data: z.looseObject({
+			name: z.string().nullish(),
+			id: z.string(),
+			iata_code: z.string().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airlineInitiatedChanges.update': z.looseObject({
+		data: z.looseObject({
+			updated_at: z.string().nullish(),
+			order_id: z.string().nullish(),
+			id: z.string(),
+			created_at: z.string().nullish(),
+			available_actions: z.json().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airlineInitiatedChanges.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				updated_at: z.string().nullish(),
+				order_id: z.string().nullish(),
+				id: z.string(),
+				created_at: z.string().nullish(),
+				available_actions: z.json().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airlineInitiatedChanges.accept': z.looseObject({
+		data: z.looseObject({
+			updated_at: z.string().nullish(),
+			order_id: z.string().nullish(),
+			id: z.string(),
+			created_at: z.string().nullish(),
+			available_actions: z.json().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airports.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				name: z.string().nullish(),
+				id: z.string(),
+				iata_code: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'airports.get': z.looseObject({
+		data: z.looseObject({
+			name: z.string().nullish(),
+			id: z.string(),
+			iata_code: z.string().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'bookings.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				status: z.string().nullish(),
+				metadata: z.json().nullish(),
+				id: z.string(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'bookings.create': z.looseObject({
+		data: z.looseObject({
+			status: z.string().nullish(),
+			metadata: z.json().nullish(),
+			id: z.string(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'bookings.cancel': z.looseObject({
+		data: z.looseObject({
+			status: z.string().nullish(),
+			metadata: z.json().nullish(),
+			id: z.string(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'bookings.get': z.looseObject({
+		data: z.looseObject({
+			status: z.string().nullish(),
+			metadata: z.json().nullish(),
+			id: z.string(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'bookings.update': z.looseObject({
+		data: z.looseObject({
+			status: z.string().nullish(),
+			metadata: z.json().nullish(),
+			id: z.string(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'loyaltyProgrammes.get': z.looseObject({
+		data: z.looseObject({ name: z.string().nullish(), id: z.string() }),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'loyaltyProgrammes.list': z.looseObject({
+		data: z.array(
+			z.looseObject({ name: z.string().nullish(), id: z.string() }),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offerRequests.get': z.looseObject({
+		data: z.looseObject({
+			slices: z.json().nullish(),
+			passengers: z.json().nullish(),
+			offers: z.json().nullish(),
+			live_mode: z.boolean().nullish(),
+			id: z.string(),
+			created_at: z.string().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offerRequests.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				slices: z.json().nullish(),
+				passengers: z.json().nullish(),
+				live_mode: z.boolean().nullish(),
+				id: z.string(),
+				created_at: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offerRequests.create': z.looseObject({
+		data: z.looseObject({
+			slices: z.json().nullish(),
+			passengers: z.json().nullish(),
+			offers: z.json().nullish(),
+			live_mode: z.boolean().nullish(),
+			id: z.string(),
+			created_at: z.string().nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offers.get': z.looseObject({
+		data: z.looseObject({
+			updated_at: z.string().nullish(),
+			total_currency: z.string().nullish(),
+			total_amount: z.union([z.number(), z.string()]).nullish(),
+			slices: z.json().nullish(),
+			passengers: z.json().nullish(),
+			owner: z.json().nullish(),
+			live_mode: z.boolean().nullish(),
+			id: z.string(),
+			expires_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			conditions: z.json().nullish(),
+			base_amount: z.union([z.number(), z.string()]).nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offers.price': z.looseObject({
+		data: z.looseObject({
+			updated_at: z.string().nullish(),
+			total_currency: z.string().nullish(),
+			total_amount: z.union([z.number(), z.string()]).nullish(),
+			slices: z.json().nullish(),
+			passengers: z.json().nullish(),
+			owner: z.json().nullish(),
+			live_mode: z.boolean().nullish(),
+			id: z.string(),
+			expires_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			conditions: z.json().nullish(),
+			base_amount: z.union([z.number(), z.string()]).nullish(),
+		}),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'offers.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				total_currency: z.string().nullish(),
@@ -958,7 +952,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderCancellations.getOrderCancellations': z.looseObject({
+	'orderCancellations.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				refund_currency: z.string().nullish(),
@@ -978,7 +972,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderCancellations.createOrderCancellation': z.looseObject({
+	'orderCancellations.create': z.looseObject({
 		data: z.looseObject({
 			refund_currency: z.string().nullish(),
 			refund_amount: z.union([z.number(), z.string()]).nullish(),
@@ -996,7 +990,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderCancellations.getOrderCancellationById': z.looseObject({
+	'orderCancellations.get': z.looseObject({
 		data: z.looseObject({
 			refund_currency: z.string().nullish(),
 			refund_amount: z.union([z.number(), z.string()]).nullish(),
@@ -1014,7 +1008,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderCancellations.confirmOrderCancellation': z.looseObject({
+	'orderCancellations.confirm': z.looseObject({
 		data: z.looseObject({
 			refund_currency: z.string().nullish(),
 			refund_amount: z.union([z.number(), z.string()]).nullish(),
@@ -1032,29 +1026,27 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChangeOffers.getOrderChangeOffersByOrderChangeRequestId': z.looseObject(
-		{
-			data: z.array(
-				z.looseObject({
-					updated_at: z.string().nullish(),
-					slices: z.json().nullish(),
-					live_mode: z.boolean().nullish(),
-					id: z.string(),
-					expires_at: z.string().nullish(),
-					created_at: z.string().nullish(),
-					conditions: z.json().nullish(),
-				}),
-			),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		},
-	),
-	'orderChangeOffers.getOrderChangeOfferById': z.looseObject({
+	'orderChangeOffers.listForRequest': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				updated_at: z.string().nullish(),
+				slices: z.json().nullish(),
+				live_mode: z.boolean().nullish(),
+				id: z.string(),
+				expires_at: z.string().nullish(),
+				created_at: z.string().nullish(),
+				conditions: z.json().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				after: z.string().nullish(),
+				before: z.string().nullish(),
+				limit: z.union([z.number(), z.string()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'orderChangeOffers.get': z.looseObject({
 		data: z.looseObject({
 			updated_at: z.string().nullish(),
 			slices: z.json().nullish(),
@@ -1072,7 +1064,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChangeRequests.getOrderChangeRequestById': z.looseObject({
+	'orderChangeRequests.get': z.looseObject({
 		data: z.looseObject({
 			updated_at: z.string().nullish(),
 			slices: z.json().nullish(),
@@ -1089,7 +1081,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChangeRequests.createOrderChangeRequest': z.looseObject({
+	'orderChangeRequests.create': z.looseObject({
 		data: z.looseObject({
 			updated_at: z.string().nullish(),
 			slices: z.json().nullish(),
@@ -1106,7 +1098,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChanges.getOrderChangeById': z.looseObject({
+	'orderChanges.get': z.looseObject({
 		data: z.looseObject({
 			slices: z.json().nullish(),
 			order_id: z.string().nullish(),
@@ -1123,7 +1115,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChanges.confirmOrderChange': z.looseObject({
+	'orderChanges.confirm': z.looseObject({
 		data: z.looseObject({
 			slices: z.json().nullish(),
 			order_id: z.string().nullish(),
@@ -1140,7 +1132,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orderChanges.createOrderChange': z.looseObject({
+	'orderChanges.create': z.looseObject({
 		data: z.looseObject({
 			slices: z.json().nullish(),
 			order_id: z.string().nullish(),
@@ -1157,7 +1149,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.getOrderById': z.looseObject({
+	'orders.get': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			total_currency: z.string().nullish(),
@@ -1183,7 +1175,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.updateOrderById': z.looseObject({
+	'orders.update': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			total_currency: z.string().nullish(),
@@ -1209,7 +1201,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.getOrders': z.looseObject({
+	'orders.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				type: z.string().nullish(),
@@ -1237,7 +1229,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.createOrder': z.looseObject({
+	'orders.create': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			total_currency: z.string().nullish(),
@@ -1263,7 +1255,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.createOrderServices': z.looseObject({
+	'orders.addServices': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			total_currency: z.string().nullish(),
@@ -1289,7 +1281,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.priceOrder': z.looseObject({
+	'orders.price': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			total_currency: z.string().nullish(),
@@ -1315,7 +1307,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.getOrderAvailableServices': z.looseObject({
+	'orders.listAvailableServices': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				type: z.string().nullish(),
@@ -1332,7 +1324,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'payments.getPayments': z.looseObject({
+	'payments.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				type: z.string().nullish(),
@@ -1351,7 +1343,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'payments.createPayment': z.looseObject({
+	'payments.create': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -1368,7 +1360,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'payments.getPaymentById': z.looseObject({
+	'payments.get': z.looseObject({
 		data: z.looseObject({
 			type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -1385,7 +1377,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'places.getPlaceSuggestions': z.looseObject({
+	'places.suggest': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				type: z.string().nullish(),
@@ -1402,7 +1394,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'quotes.createQuote': z.looseObject({
+	'quotes.create': z.looseObject({
 		data: z.looseObject({
 			total_currency: z.string().nullish(),
 			total_amount: z.union([z.number(), z.string()]).nullish(),
@@ -1417,7 +1409,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'quotes.getQuote': z.looseObject({
+	'quotes.get': z.looseObject({
 		data: z.looseObject({
 			total_currency: z.string().nullish(),
 			total_amount: z.union([z.number(), z.string()]).nullish(),
@@ -1432,7 +1424,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'seatMaps.getSeatMaps': z.looseObject({
+	'seatMaps.list': z.looseObject({
 		data: z.array(z.looseObject({ id: z.string() })),
 		meta: z
 			.looseObject({
@@ -1442,7 +1434,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhooks.getWebhook': z.looseObject({
+	'webhooks.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				updated_at: z.string().nullish(),
@@ -1459,7 +1451,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhooks.createWebhook': z.looseObject({
+	'webhooks.create': z.looseObject({
 		data: z.looseObject({
 			updated_at: z.string().nullish(),
 			live_mode: z.boolean().nullish(),
@@ -1474,7 +1466,7 @@ export const duffelEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhooks.updateWebhook': z.looseObject({
+	'webhooks.update': z.looseObject({
 		data: z.looseObject({
 			updated_at: z.string().nullish(),
 			live_mode: z.boolean().nullish(),

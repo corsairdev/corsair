@@ -55,7 +55,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -99,7 +102,7 @@ it.each(cases)(
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'airlines.getAirlines') =>
+	const resolve = (s: object, keys?: object, op = 'airlines.list') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -140,6 +143,41 @@ it('rejects empty success bodies', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
+it('supports descending offer sort values', () => {
+	for (const sort of ['-total_amount', '-total_duration'])
+		expect(
+			endpointSchemas['offers.list'].input.safeParse({
+				offer_request_id: 'orq_123',
+				sort,
+			}).success,
+		).toBe(true);
+});
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'airlines.list')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { client_key: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, client_key: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'airlines.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, id: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -152,7 +190,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
-		expect(await account.api.airlines.getAirlines({ limit: 1 })).toBeDefined();
+		expect(await account.api.airlines.list({ limit: 1 })).toBeDefined();
 	} finally {
 		cleanup();
 	}
@@ -161,7 +199,7 @@ it('rejects a malformed credential without echoing it', async () => {
 	const bad = key + '\ninvalid';
 	const account = createCorsair({ plugins: [duffel({ key: bad })] }).duffel;
 	const error = await account.api.airlines
-		.getAirlines({ limit: 1 })
+		.list({ limit: 1 })
 		.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);

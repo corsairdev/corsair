@@ -167,14 +167,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: DuffelContext, request: WebhookRequest) {
+							async before(ctx: DuffelContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

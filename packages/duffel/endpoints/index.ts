@@ -48,118 +48,89 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	airlines: {
-		getAirlines: operation('airlines.getAirlines'),
-		getAirlineById: operation('airlines.getAirlineById'),
+		list: operation('airlines.list'),
+		get: operation('airlines.get'),
 	},
 	accommodation: {
-		getAccommodationSuggestions: operation(
-			'accommodation.getAccommodationSuggestions',
-		),
-		getAccommodation: operation('accommodation.getAccommodation'),
-		listAccommodation: operation('accommodation.listAccommodation'),
+		suggest: operation('accommodation.suggest'),
+		get: operation('accommodation.get'),
+		list: operation('accommodation.list'),
 	},
 	aircraft: {
-		getAircraft: operation('aircraft.getAircraft'),
-		getAircraftById: operation('aircraft.getAircraftById'),
+		list: operation('aircraft.list'),
+		get: operation('aircraft.get'),
 	},
 	airlineInitiatedChanges: {
-		updateAirlineInitiatedChanges: operation(
-			'airlineInitiatedChanges.updateAirlineInitiatedChanges',
-		),
-		getAirlineInitiatedChanges: operation(
-			'airlineInitiatedChanges.getAirlineInitiatedChanges',
-		),
-		acceptAirlineInitiatedChanges: operation(
-			'airlineInitiatedChanges.acceptAirlineInitiatedChanges',
-		),
+		update: operation('airlineInitiatedChanges.update'),
+		list: operation('airlineInitiatedChanges.list'),
+		accept: operation('airlineInitiatedChanges.accept'),
 	},
 	airports: {
-		getAirports: operation('airports.getAirports'),
-		getAirportById: operation('airports.getAirportById'),
+		list: operation('airports.list'),
+		get: operation('airports.get'),
 	},
 	bookings: {
-		listBookings: operation('bookings.listBookings'),
-		createBooking: operation('bookings.createBooking'),
-		cancelBooking: operation('bookings.cancelBooking'),
-		getBooking: operation('bookings.getBooking'),
-		updateBooking: operation('bookings.updateBooking'),
+		list: operation('bookings.list'),
+		create: operation('bookings.create'),
+		cancel: operation('bookings.cancel'),
+		get: operation('bookings.get'),
+		update: operation('bookings.update'),
 	},
 	loyaltyProgrammes: {
-		getLoyaltyProgrammeById: operation(
-			'loyaltyProgrammes.getLoyaltyProgrammeById',
-		),
-		getLoyaltyProgrammes: operation('loyaltyProgrammes.getLoyaltyProgrammes'),
+		get: operation('loyaltyProgrammes.get'),
+		list: operation('loyaltyProgrammes.list'),
 	},
 	offerRequests: {
-		getOfferRequestById: operation('offerRequests.getOfferRequestById'),
-		getOfferRequests: operation('offerRequests.getOfferRequests'),
-		createOfferRequest: operation('offerRequests.createOfferRequest'),
+		get: operation('offerRequests.get'),
+		list: operation('offerRequests.list'),
+		create: operation('offerRequests.create'),
 	},
 	offers: {
-		getOfferById: operation('offers.getOfferById'),
+		get: operation('offers.get'),
 		updateOfferPassengerById: operation('offers.updateOfferPassengerById'),
-		priceOffer: operation('offers.priceOffer'),
+		price: operation('offers.price'),
 		getUpsellOffers: operation('offers.getUpsellOffers'),
-		getOffers: operation('offers.getOffers'),
+		list: operation('offers.list'),
 	},
 	orderCancellations: {
-		getOrderCancellations: operation(
-			'orderCancellations.getOrderCancellations',
-		),
-		createOrderCancellation: operation(
-			'orderCancellations.createOrderCancellation',
-		),
-		getOrderCancellationById: operation(
-			'orderCancellations.getOrderCancellationById',
-		),
-		confirmOrderCancellation: operation(
-			'orderCancellations.confirmOrderCancellation',
-		),
+		list: operation('orderCancellations.list'),
+		create: operation('orderCancellations.create'),
+		get: operation('orderCancellations.get'),
+		confirm: operation('orderCancellations.confirm'),
 	},
 	orderChangeOffers: {
-		getOrderChangeOffersByOrderChangeRequestId: operation(
-			'orderChangeOffers.getOrderChangeOffersByOrderChangeRequestId',
-		),
-		getOrderChangeOfferById: operation(
-			'orderChangeOffers.getOrderChangeOfferById',
-		),
+		listForRequest: operation('orderChangeOffers.listForRequest'),
+		get: operation('orderChangeOffers.get'),
 	},
 	orderChangeRequests: {
-		getOrderChangeRequestById: operation(
-			'orderChangeRequests.getOrderChangeRequestById',
-		),
-		createOrderChangeRequest: operation(
-			'orderChangeRequests.createOrderChangeRequest',
-		),
+		get: operation('orderChangeRequests.get'),
+		create: operation('orderChangeRequests.create'),
 	},
 	orderChanges: {
-		getOrderChangeById: operation('orderChanges.getOrderChangeById'),
-		confirmOrderChange: operation('orderChanges.confirmOrderChange'),
-		createOrderChange: operation('orderChanges.createOrderChange'),
+		get: operation('orderChanges.get'),
+		confirm: operation('orderChanges.confirm'),
+		create: operation('orderChanges.create'),
 	},
 	orders: {
-		getOrderById: operation('orders.getOrderById'),
-		updateOrderById: operation('orders.updateOrderById'),
-		getOrders: operation('orders.getOrders'),
-		createOrder: operation('orders.createOrder'),
-		createOrderServices: operation('orders.createOrderServices'),
-		priceOrder: operation('orders.priceOrder'),
-		getOrderAvailableServices: operation('orders.getOrderAvailableServices'),
+		get: operation('orders.get'),
+		update: operation('orders.update'),
+		list: operation('orders.list'),
+		create: operation('orders.create'),
+		addServices: operation('orders.addServices'),
+		price: operation('orders.price'),
+		listAvailableServices: operation('orders.listAvailableServices'),
 	},
 	payments: {
-		getPayments: operation('payments.getPayments'),
-		createPayment: operation('payments.createPayment'),
-		getPaymentById: operation('payments.getPaymentById'),
+		list: operation('payments.list'),
+		create: operation('payments.create'),
+		get: operation('payments.get'),
 	},
-	places: { getPlaceSuggestions: operation('places.getPlaceSuggestions') },
-	quotes: {
-		createQuote: operation('quotes.createQuote'),
-		getQuote: operation('quotes.getQuote'),
-	},
-	seatMaps: { getSeatMaps: operation('seatMaps.getSeatMaps') },
+	places: { suggest: operation('places.suggest') },
+	quotes: { create: operation('quotes.create'), get: operation('quotes.get') },
+	seatMaps: { list: operation('seatMaps.list') },
 	webhooks: {
-		getWebhook: operation('webhooks.getWebhook'),
-		createWebhook: operation('webhooks.createWebhook'),
-		updateWebhook: operation('webhooks.updateWebhook'),
+		list: operation('webhooks.list'),
+		create: operation('webhooks.create'),
+		update: operation('webhooks.update'),
 	},
 };

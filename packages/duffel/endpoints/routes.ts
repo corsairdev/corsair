@@ -1,383 +1,383 @@
 export const routes = {
-	'airlines.getAirlines': {
+	'offers.updateOfferPassengerById': {
+		method: 'PATCH',
+		path: '/air/offers/{offer_id}/passengers/{offer_passenger_id}',
+		riskLevel: 'write',
+		description: 'Update a single offer passenger.',
+		empty: false,
+	},
+	'offers.getUpsellOffers': {
+		method: 'POST',
+		path: '/air/offers/{id}/upsell_offers',
+		riskLevel: 'read',
+		description: 'Get upsell offers for an offer.',
+		empty: false,
+	},
+	'airlines.list': {
 		method: 'GET',
 		path: '/air/airlines',
 		riskLevel: 'read',
 		description: 'List airlines.',
 		empty: false,
 	},
-	'airlines.getAirlineById': {
+	'airlines.get': {
 		method: 'GET',
 		path: '/air/airlines/{id}',
 		riskLevel: 'read',
 		description: 'Get a single airline.',
 		empty: false,
 	},
-	'accommodation.getAccommodationSuggestions': {
+	'accommodation.suggest': {
 		method: 'POST',
 		path: '/stays/accommodation/suggestions',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Search for accommodation suggestions.',
 		empty: false,
 	},
-	'accommodation.getAccommodation': {
+	'accommodation.get': {
 		method: 'GET',
 		path: '/stays/accommodation/{id}',
 		riskLevel: 'read',
 		description: 'Get accommodation.',
 		empty: false,
 	},
-	'accommodation.listAccommodation': {
+	'accommodation.list': {
 		method: 'GET',
 		path: '/stays/accommodation',
 		riskLevel: 'read',
 		description: 'List accommodation.',
 		empty: false,
 	},
-	'aircraft.getAircraft': {
+	'aircraft.list': {
 		method: 'GET',
 		path: '/air/aircraft',
 		riskLevel: 'read',
 		description: 'List aircraft.',
 		empty: false,
 	},
-	'aircraft.getAircraftById': {
+	'aircraft.get': {
 		method: 'GET',
 		path: '/air/aircraft/{id}',
 		riskLevel: 'read',
 		description: 'Get a single aircraft.',
 		empty: false,
 	},
-	'airlineInitiatedChanges.updateAirlineInitiatedChanges': {
+	'airlineInitiatedChanges.update': {
 		method: 'PATCH',
 		path: '/air/airline_initiated_changes/{id}',
 		riskLevel: 'destructive',
 		description: 'Update an airline-initiated change.',
 		empty: false,
 	},
-	'airlineInitiatedChanges.getAirlineInitiatedChanges': {
+	'airlineInitiatedChanges.list': {
 		method: 'GET',
 		path: '/air/airline_initiated_changes',
 		riskLevel: 'read',
 		description: 'List airline-initiated changes.',
 		empty: false,
 	},
-	'airlineInitiatedChanges.acceptAirlineInitiatedChanges': {
+	'airlineInitiatedChanges.accept': {
 		method: 'POST',
 		path: '/air/airline_initiated_changes/{id}/actions/accept',
 		riskLevel: 'destructive',
 		description: 'Accept the airline-initiated change.',
 		empty: false,
 	},
-	'airports.getAirports': {
+	'airports.list': {
 		method: 'GET',
 		path: '/air/airports',
 		riskLevel: 'read',
 		description: 'List airports.',
 		empty: false,
 	},
-	'airports.getAirportById': {
+	'airports.get': {
 		method: 'GET',
 		path: '/air/airports/{id}',
 		riskLevel: 'read',
 		description: 'Get a single airport.',
 		empty: false,
 	},
-	'bookings.listBookings': {
+	'bookings.list': {
 		method: 'GET',
 		path: '/stays/bookings',
 		riskLevel: 'read',
 		description: 'List bookings.',
 		empty: false,
 	},
-	'bookings.createBooking': {
+	'bookings.create': {
 		method: 'POST',
 		path: '/stays/bookings',
 		riskLevel: 'destructive',
 		description: 'Creating a booking.',
 		empty: false,
 	},
-	'bookings.cancelBooking': {
+	'bookings.cancel': {
 		method: 'POST',
 		path: '/stays/bookings/{booking_id}/actions/cancel',
 		riskLevel: 'destructive',
 		description: 'Cancel booking.',
 		empty: false,
 	},
-	'bookings.getBooking': {
+	'bookings.get': {
 		method: 'GET',
 		path: '/stays/bookings/{id}',
 		riskLevel: 'read',
 		description: 'Get booking.',
 		empty: false,
 	},
-	'bookings.updateBooking': {
+	'bookings.update': {
 		method: 'PATCH',
 		path: '/stays/bookings/{id}',
 		riskLevel: 'destructive',
 		description: 'Update booking.',
 		empty: false,
 	},
-	'loyaltyProgrammes.getLoyaltyProgrammeById': {
+	'loyaltyProgrammes.get': {
 		method: 'GET',
 		path: '/air/loyalty_programmes/{id}',
 		riskLevel: 'read',
 		description: 'Get a single loyalty programme.',
 		empty: false,
 	},
-	'loyaltyProgrammes.getLoyaltyProgrammes': {
+	'loyaltyProgrammes.list': {
 		method: 'GET',
 		path: '/air/loyalty_programmes',
 		riskLevel: 'read',
 		description: 'List loyalty programmes.',
 		empty: false,
 	},
-	'offerRequests.getOfferRequestById': {
+	'offerRequests.get': {
 		method: 'GET',
 		path: '/air/offer_requests/{id}',
 		riskLevel: 'read',
 		description: 'Get a single offer request.',
 		empty: false,
 	},
-	'offerRequests.getOfferRequests': {
+	'offerRequests.list': {
 		method: 'GET',
 		path: '/air/offer_requests',
 		riskLevel: 'read',
 		description: 'List offer requests.',
 		empty: false,
 	},
-	'offerRequests.createOfferRequest': {
+	'offerRequests.create': {
 		method: 'POST',
 		path: '/air/offer_requests',
 		riskLevel: 'destructive',
 		description: 'Create an offer request.',
 		empty: false,
 	},
-	'offers.getOfferById': {
+	'offers.get': {
 		method: 'GET',
 		path: '/air/offers/{id}',
 		riskLevel: 'read',
 		description: 'Get a single offer.',
 		empty: false,
 	},
-	'offers.updateOfferPassengerById': {
-		method: 'PATCH',
-		path: '/air/offers/{offer_id}/passengers/{offer_passenger_id}',
-		riskLevel: 'destructive',
-		description: 'Update a single offer passenger.',
-		empty: false,
-	},
-	'offers.priceOffer': {
+	'offers.price': {
 		method: 'POST',
 		path: '/air/offers/{id}/actions/price',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Price an offer with intended payment methods.',
 		empty: false,
 	},
-	'offers.getUpsellOffers': {
-		method: 'POST',
-		path: '/air/offers/{id}/upsell_offers',
-		riskLevel: 'destructive',
-		description: 'Get upsell offers for an offer.',
-		empty: false,
-	},
-	'offers.getOffers': {
+	'offers.list': {
 		method: 'GET',
 		path: '/air/offers',
 		riskLevel: 'read',
 		description: 'List offers.',
 		empty: false,
 	},
-	'orderCancellations.getOrderCancellations': {
+	'orderCancellations.list': {
 		method: 'GET',
 		path: '/air/order_cancellations',
 		riskLevel: 'read',
 		description: 'List order cancellations.',
 		empty: false,
 	},
-	'orderCancellations.createOrderCancellation': {
+	'orderCancellations.create': {
 		method: 'POST',
 		path: '/air/order_cancellations',
 		riskLevel: 'destructive',
 		description: 'Create a pending order cancellation.',
 		empty: false,
 	},
-	'orderCancellations.getOrderCancellationById': {
+	'orderCancellations.get': {
 		method: 'GET',
 		path: '/air/order_cancellations/{id}',
 		riskLevel: 'read',
 		description: 'Get a single order cancellation.',
 		empty: false,
 	},
-	'orderCancellations.confirmOrderCancellation': {
+	'orderCancellations.confirm': {
 		method: 'POST',
 		path: '/air/order_cancellations/{id}/actions/confirm',
 		riskLevel: 'destructive',
 		description: 'Confirm an order cancellation.',
 		empty: false,
 	},
-	'orderChangeOffers.getOrderChangeOffersByOrderChangeRequestId': {
+	'orderChangeOffers.listForRequest': {
 		method: 'GET',
 		path: '/air/order_change_offers',
 		riskLevel: 'read',
 		description: 'List order change offers.',
 		empty: false,
 	},
-	'orderChangeOffers.getOrderChangeOfferById': {
+	'orderChangeOffers.get': {
 		method: 'GET',
 		path: '/air/order_change_offers/{id}',
 		riskLevel: 'read',
 		description: 'Get a single order change offer.',
 		empty: false,
 	},
-	'orderChangeRequests.getOrderChangeRequestById': {
+	'orderChangeRequests.get': {
 		method: 'GET',
 		path: '/air/order_change_requests/{id}',
 		riskLevel: 'read',
 		description: 'Get a single order change request.',
 		empty: false,
 	},
-	'orderChangeRequests.createOrderChangeRequest': {
+	'orderChangeRequests.create': {
 		method: 'POST',
 		path: '/air/order_change_requests',
 		riskLevel: 'destructive',
 		description: 'Create an order change request.',
 		empty: false,
 	},
-	'orderChanges.getOrderChangeById': {
+	'orderChanges.get': {
 		method: 'GET',
 		path: '/air/order_changes/{id}',
 		riskLevel: 'read',
 		description: 'Get a single order change.',
 		empty: false,
 	},
-	'orderChanges.confirmOrderChange': {
+	'orderChanges.confirm': {
 		method: 'POST',
 		path: '/air/order_changes/{id}/actions/confirm',
 		riskLevel: 'destructive',
 		description: 'Confirm an order change.',
 		empty: false,
 	},
-	'orderChanges.createOrderChange': {
+	'orderChanges.create': {
 		method: 'POST',
 		path: '/air/order_changes',
 		riskLevel: 'destructive',
 		description: 'Create a pending order change.',
 		empty: false,
 	},
-	'orders.getOrderById': {
+	'orders.get': {
 		method: 'GET',
 		path: '/air/orders/{id}',
 		riskLevel: 'read',
 		description: 'Get a single order.',
 		empty: false,
 	},
-	'orders.updateOrderById': {
+	'orders.update': {
 		method: 'PATCH',
 		path: '/air/orders/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a single order.',
 		empty: false,
 	},
-	'orders.getOrders': {
+	'orders.list': {
 		method: 'GET',
 		path: '/air/orders',
 		riskLevel: 'read',
 		description: 'List orders.',
 		empty: false,
 	},
-	'orders.createOrder': {
+	'orders.create': {
 		method: 'POST',
 		path: '/air/orders',
 		riskLevel: 'destructive',
 		description: 'Create an order.',
 		empty: false,
 	},
-	'orders.createOrderServices': {
+	'orders.addServices': {
 		method: 'POST',
 		path: '/air/orders/{id}/services',
 		riskLevel: 'destructive',
 		description: 'Add a service to an order.',
 		empty: false,
 	},
-	'orders.priceOrder': {
+	'orders.price': {
 		method: 'POST',
 		path: '/air/orders/{id}/actions/price',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Price an order with an intended payment method.',
 		empty: false,
 	},
-	'orders.getOrderAvailableServices': {
+	'orders.listAvailableServices': {
 		method: 'GET',
 		path: '/air/orders/{id}/available_services',
 		riskLevel: 'read',
 		description: 'List available services for an order.',
 		empty: false,
 	},
-	'payments.getPayments': {
+	'payments.list': {
 		method: 'GET',
 		path: '/air/payments',
 		riskLevel: 'read',
 		description: 'List payments.',
 		empty: false,
 	},
-	'payments.createPayment': {
+	'payments.create': {
 		method: 'POST',
 		path: '/air/payments',
 		riskLevel: 'destructive',
 		description: 'Create a payment.',
 		empty: false,
 	},
-	'payments.getPaymentById': {
+	'payments.get': {
 		method: 'GET',
 		path: '/air/payments/{id}',
 		riskLevel: 'read',
 		description: 'Get a single payment.',
 		empty: false,
 	},
-	'places.getPlaceSuggestions': {
+	'places.suggest': {
 		method: 'GET',
 		path: '/places/suggestions',
 		riskLevel: 'read',
 		description: 'List Place suggestions.',
 		empty: false,
 	},
-	'quotes.createQuote': {
+	'quotes.create': {
 		method: 'POST',
 		path: '/stays/quotes',
 		riskLevel: 'destructive',
 		description: 'Create a quote for a rate.',
 		empty: false,
 	},
-	'quotes.getQuote': {
+	'quotes.get': {
 		method: 'GET',
 		path: '/stays/quotes/{id}',
 		riskLevel: 'read',
 		description: 'Get quote.',
 		empty: false,
 	},
-	'seatMaps.getSeatMaps': {
+	'seatMaps.list': {
 		method: 'GET',
 		path: '/air/seat_maps',
 		riskLevel: 'read',
 		description: 'Get seat maps.',
 		empty: false,
 	},
-	'webhooks.getWebhook': {
+	'webhooks.list': {
 		method: 'GET',
 		path: '/air/webhooks',
 		riskLevel: 'read',
 		description: 'List webhooks.',
 		empty: false,
 	},
-	'webhooks.createWebhook': {
+	'webhooks.create': {
 		method: 'POST',
 		path: '/air/webhooks',
 		riskLevel: 'destructive',
 		description: 'Create a webhook.',
 		empty: false,
 	},
-	'webhooks.updateWebhook': {
+	'webhooks.update': {
 		method: 'PATCH',
 		path: '/air/webhooks/{id}',
 		riskLevel: 'destructive',

@@ -23,9 +23,7 @@ if (!enabled)
 			}).duffel;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
-			expect(
-				await account.api.airlines.getAirlines({ limit: 1 }),
-			).toBeDefined();
+			expect(await account.api.airlines.list({ limit: 1 })).toBeDefined();
 		} finally {
 			cleanup();
 		}

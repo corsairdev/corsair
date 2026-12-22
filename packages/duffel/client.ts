@@ -35,13 +35,18 @@ async function read(response: Response) {
 const privateField =
 	/^(?:client_key|client_secret|access_token|token|secret|credit_code|card_number|security_code|password|private_key|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
 			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
@@ -60,7 +65,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Duffel path');
 		delete fields[name];
@@ -127,10 +132,14 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
 		const text = await read(response);
 		const value = JSON.parse(text);
-		if (id === 'webhooks.createWebhook') return value;
+		if (id === 'webhooks.create') return value;
 		return scrub(value);
 	} catch {
 		return undefined;
