@@ -141,6 +141,45 @@ describe('downloadPublicFile', () => {
 		expect(got.url).toBe('https://cdn.example.com/f.png');
 	});
 
+	it('stays on https when asked, for the URL and for a redirect', async () => {
+		const down = () =>
+			serving(
+				{ status: 302, headers: { location: 'http://cdn.example.com/f.mp4' } },
+				{ headers: { 'content-type': 'video/mp4' }, body: PDF },
+			);
+		const strict = down();
+		await expect(
+			downloadPublicFile(
+				'https://a.example.com/x',
+				{ httpsOnly: true },
+				strict.deps,
+			),
+		).rejects.toThrow(/stay on https/);
+		// Only the first hop was asked, and it was released.
+		expect(strict.asked).toHaveLength(1);
+		expect(strict.cancelled()).toBeGreaterThanOrEqual(1);
+
+		const plain = serving({ body: PDF });
+		for (const url of [
+			'http://a.example.com/x',
+			'\u0000http://a.example.com/x',
+			'ht\ntp://a.example.com/x',
+			' HTTP://a.example.com/x',
+		])
+			await expect(
+				downloadPublicFile(url, { httpsOnly: true }, plain.deps),
+			).rejects.toThrow(/stay on https/);
+		expect(plain.asked).toEqual([]);
+
+		// Without the option a redirect to http still works, as before.
+		const loose = await downloadPublicFile(
+			'https://a.example.com/x',
+			{},
+			down().deps,
+		);
+		expect(loose.url).toBe('http://cdn.example.com/f.mp4');
+	});
+
 	it("holds a download to the caller's size limit, declared or not", async () => {
 		const declared = serving({
 			headers: { 'content-length': '2000000' },

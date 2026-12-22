@@ -508,6 +508,12 @@ export type PublicDownload = {
 export type DownloadOptions = {
 	maxBytes?: number;
 	timeoutMs?: number;
+	/**
+	 * Refuse plain http, for the URL itself and for every redirect. For a private
+	 * file, such as a recording, whose bytes or signed link should not cross the
+	 * network unencrypted.
+	 */
+	httpsOnly?: boolean;
 };
 
 /**
@@ -558,7 +564,19 @@ export async function downloadPublicFile(
 	const transport = deps.transport ?? httpTransport;
 	const signal = AbortSignal.timeout(options.timeoutMs ?? DOWNLOAD_TIMEOUT_MS);
 
-	let current = await resolvePublicUrl(fileUrl, deps, signal);
+	const vet = async (url: string) => {
+		// The parsed protocol, not the text: the parser drops control characters
+		// and line breaks, so "\0http://" is plain http too.
+		if (
+			options.httpsOnly &&
+			URL.canParse(url) &&
+			new URL(url).protocol !== 'https:'
+		)
+			throw new UnsafeUrlError('The file URL must stay on https.');
+		return resolvePublicUrl(url, deps, signal);
+	};
+
+	let current = await vet(fileUrl);
 	for (let hop = 0; ; hop++) {
 		const response = await transport(current.url, current.addresses, signal);
 
@@ -574,11 +592,7 @@ export async function downloadPublicFile(
 					);
 				}
 				// Resolve relative to the hop that sent it, then vet the new host.
-				current = await resolvePublicUrl(
-					new URL(location, current.url).toString(),
-					deps,
-					signal,
-				);
+				current = await vet(new URL(location, current.url).toString());
 				continue;
 			}
 
