@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.octopusdeploy.api.users.current({});
 ```
 
-Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
+Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root or the dashboard link with its #/ path. Bare /app and /api paths are preserved as virtual directories.
 
 [API reference](https://octopus.com/docs/api-and-integration/api/how-to-create-an-api-key)
 

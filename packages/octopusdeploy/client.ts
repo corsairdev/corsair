@@ -74,7 +74,10 @@ function server(raw: string) {
 			))
 	)
 		throw new Error('Invalid server URL');
-	const path = url.pathname.replace(/\/+$/, '').replace(/\/(?:app|api)$/, '');
+	const prefix = url.pathname.replace(/\/+$/, '');
+	const path = url.hash.startsWith('#/')
+		? prefix.replace(/\/app$/, '')
+		: prefix;
 	return url.origin + path;
 }
 
@@ -293,7 +296,7 @@ export async function send(
 		if (acceptsEmpty.includes(id)) {
 			if (response.status === 204 || !response.body) return null;
 			const raw = await read(response);
-			return raw.trim() ? sanitize(decode(raw), 0, id) : null;
+			return raw.trim() ? sanitize(decode(raw), 0, id, key) : null;
 		}
 		const format = String(route.reply);
 		if (
@@ -331,7 +334,7 @@ export async function send(
 			return value;
 		}
 
-		return sanitize(decode(await read(response)), 0, id);
+		return sanitize(decode(await read(response)), 0, id, key);
 	} catch (error) {
 		if (error instanceof OversizeError || error instanceof ApiError)
 			throw error;
@@ -340,9 +343,15 @@ export async function send(
 }
 
 // Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
+function sanitize(
+	value: unknown,
+	depth = 0,
+	op = '',
+	credential?: string,
+): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
+	if (Array.isArray(value))
+		return value.map((v) => sanitize(v, depth + 1, op, credential));
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 
@@ -350,12 +359,14 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 		fields
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (k === 'Value' && Reflect.get(value, 'IsSensitive') === true)
+				if (
+					k === 'Value' &&
+					(Reflect.get(value, 'IsSensitive') === true || v === credential)
+				)
 					return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
-				if (k === 'Value' && Reflect.get(value, 'IsSensitive') === true)
-					return false;
+
 				return !/^(?:Password|ApiKey|Secret|AccessToken|PrivateKey|Passphrase|CertificateData|SecretKey|SharedSecret|AccessKey|ClientSecret|AuthenticationKey|SubscriptionPassword|SigningKey|SensitiveValue)$/i.test(
 					k,
 				);
@@ -374,7 +385,7 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 				typeof v === 'object' &&
 				!Array.isArray(v)
 					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
+					: sanitize(protectDestination(k, v, op), depth + 1, op, credential),
 			]),
 	);
 }

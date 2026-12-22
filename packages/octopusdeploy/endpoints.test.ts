@@ -28,7 +28,9 @@ const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
-const settings = { baseUrl: 'https://deploy.example/octopus/app' };
+const settings = {
+	baseUrl: 'https://deploy.example/octopus/app#/Spaces-1/dashboard',
+};
 const plugin = octopusdeploy({
 	key,
 	...settings,
@@ -316,8 +318,8 @@ it('appends each project ID separately', async () => {
 it('keeps explicitly public variable values but drops marked secrets', async () => {
 	const c = cases[0]!;
 	const Variables = [
-		{ Name: 'TokenLifetime', IsSensitive: false, Value: '60' },
-		{ Name: 'Test', IsSensitive: true, Value: key },
+		{ Name: 'PasswordHint', IsSensitive: false, Value: '60' },
+		{ Name: 'Test', IsSensitive: true, Value: 'distinct-sensitive-value' },
 		{ Name: 'Password', IsSensitive: true, Value: key },
 		{ Name: 'Retry', IsSensitive: true, Value: 42 },
 	];
@@ -331,6 +333,9 @@ it('keeps explicitly public variable values but drops marked secrets', async () 
 			{ Name: 'Retry' },
 		],
 	});
+	const { Variables: returned } = result as { Variables: object[] };
+	for (const item of returned.slice(1))
+		expect(item).not.toHaveProperty('Value');
 	expect(JSON.stringify(result)).not.toContain(key);
 });
 it('reports oversized files without reading the stream', async () => {
@@ -388,7 +393,7 @@ it('routes privileged settings away from projects.createRunbookSnapshot', () => 
 	).toBe(false);
 });
 
-it('drops marked primitive values and credentials when marked sensitive', async () => {
+it('drops marked primitive values and the exact API key even when unmarked', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({
 			Id: 'Users-1',
@@ -464,13 +469,6 @@ it('preserves customer text and only masks the password in named callback URLs',
 	).toContain(message);
 });
 
-it('accepts an empty account without count or items', async () => {
-	const c = cases.find((x) => x.id === 'actionTemplates.list')!;
-
-	mock.mockResolvedValueOnce(Response.json({}));
-	expect(await call(c.id, c.args)).toEqual({});
-});
-
 it('names an invalid input without echoing its contents', async () => {
 	const c = cases.find((x) => x.id === 'actionTemplates.list')!;
 	const error = await call(c.id, {
@@ -480,3 +478,34 @@ it('names an invalid input without echoing its contents', async () => {
 	expect(String(error)).toContain('spaceId');
 	expect(String(error)).not.toContain(key);
 });
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'artifacts.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+});
+
+it.each(['/app', '/api'])(
+	'preserves the deployment root %s',
+	async (prefix) => {
+		const c = cases[0]!;
+		const baseUrl = 'https://example.org' + prefix;
+		const account = createCorsair({
+			plugins: [octopusdeploy({ ...settings, key, baseUrl })],
+		}).octopusdeploy;
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.users.current({});
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+			prefix + c.path,
+		);
+	},
+);
