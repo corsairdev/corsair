@@ -9,16 +9,109 @@ robots: "noindex"
 Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteCartIdBalanceUnapply
+## addItem
 
-`carts.deleteCartIdBalanceUnapply`
+`carts.addItem`
 
-Remove store credit from cart.
+Add/update the specified cart item.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.carts.addItem({
+	quoteId: '123456789',
+	body: {
+		cartItem: { qty: 1, quote_id: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cartItem: {
+    item_id?: number,
+    sku?: string,
+    qty: number,
+    name?: string,
+    price?: number,
+    product_type?: string,
+    quote_id: string,
+    product_option?: {
+      extension_attributes?: Record<string, JsonValue>
+    },
+    extension_attributes?: {
+      discounts?: Record<string, JsonValue>[],
+      negotiable_quote_item?: Record<string, JsonValue>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string \| number \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `qty` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `price` | `string \| number \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `quote_id` | `string` | Yes | — |
+| `product_option` | `object \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_option full type">
+
+```text
+{
+  extension_attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  discounts?: Record<string, JsonValue>[] | null,
+  negotiable_quote_item?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applyBalance
+
+`carts.applyBalance`
+
+Apply store credit.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.carts.deleteCartIdBalanceUnapply({ cartId: 1 });
+await corsair.adobecommerce.api.carts.applyBalance({ cartId: 1 });
 ```
 
 **Input**
@@ -34,16 +127,16 @@ await corsair.adobecommerce.api.carts.deleteCartIdBalanceUnapply({ cartId: 1 });
 
 ---
 
-## deleteCartIdCoupons
+## applyCoupon
 
-`carts.deleteCartIdCoupons`
+`carts.applyCoupon`
 
-Deletes a coupon from a specified cart.
+Adds a coupon by code to a specified cart.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.deleteCartIdCoupons({ cartId: 1 });
+await corsair.adobecommerce.api.carts.applyCoupon({ cartId: 1, couponCode: 'sample' });
 ```
 
 **Input**
@@ -51,6 +144,7 @@ await corsair.adobecommerce.api.carts.deleteCartIdCoupons({ cartId: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cartId` | `number` | Yes | — |
+| `couponCode` | `string` | Yes | — |
 
 
 
@@ -59,16 +153,195 @@ await corsair.adobecommerce.api.carts.deleteCartIdCoupons({ cartId: 1 });
 
 ---
 
-## deleteCartIdItemsItemId
+## calculateTotals
 
-`carts.deleteCartIdItemsItemId`
+`carts.calculateTotals`
+
+Calculate quote totals based on address and shipping method.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.carts.calculateTotals({
+	cartId: 1,
+	body: {
+		addressInformation: {
+			address: {
+				region: 'sample',
+				region_id: 1,
+				region_code: 'sample',
+				country_id: '123456789',
+				street: ['sample'],
+				telephone: 'sample',
+				postcode: 'sample',
+				city: 'sample',
+				firstname: 'sample',
+				lastname: 'sample',
+				email: 'customer@example.org',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addressInformation: {
+    address: {
+      id?: number,
+      region: string,
+      region_id: number,
+      region_code: string,
+      country_id: string,
+      street: JsonValue[],
+      company?: string,
+      telephone: string,
+      fax?: string,
+      postcode: string,
+      city: string,
+      firstname: string,
+      lastname: string,
+      middlename?: string,
+      prefix?: string,
+      suffix?: string,
+      vat_id?: string,
+      customer_id?: number,
+      email: string,
+      same_as_billing?: number,
+      customer_address_id?: number,
+      save_in_address_book?: number,
+      extension_attributes?: Record<string, JsonValue>,
+      custom_attributes?: Record<string, JsonValue>[]
+    },
+    shipping_method_code?: string,
+    shipping_carrier_code?: string,
+    extension_attributes?: Record<string, JsonValue>,
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grand_total` | `string \| number \| null` | No | — |
+| `base_grand_total` | `string \| number \| null` | No | — |
+| `subtotal` | `string \| number \| null` | No | — |
+| `base_subtotal` | `string \| number \| null` | No | — |
+| `discount_amount` | `string \| number \| null` | No | — |
+| `base_discount_amount` | `string \| number \| null` | No | — |
+| `subtotal_with_discount` | `string \| number \| null` | No | — |
+| `base_subtotal_with_discount` | `string \| number \| null` | No | — |
+| `shipping_amount` | `string \| number \| null` | No | — |
+| `base_shipping_amount` | `string \| number \| null` | No | — |
+| `shipping_discount_amount` | `string \| number \| null` | No | — |
+| `base_shipping_discount_amount` | `string \| number \| null` | No | — |
+| `tax_amount` | `string \| number \| null` | No | — |
+| `base_tax_amount` | `string \| number \| null` | No | — |
+| `weee_tax_applied_amount` | `string \| number` | Yes | — |
+| `shipping_tax_amount` | `string \| number \| null` | No | — |
+| `base_shipping_tax_amount` | `string \| number \| null` | No | — |
+| `subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `base_subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `shipping_incl_tax` | `string \| number \| null` | No | — |
+| `base_shipping_incl_tax` | `string \| number \| null` | No | — |
+| `base_currency_code` | `string \| null` | No | — |
+| `quote_currency_code` | `string \| null` | No | — |
+| `coupon_code` | `string \| null` | No | — |
+| `items_qty` | `string \| number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `total_segments` | `object[]` | Yes | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_segments full type">
+
+```text
+{
+  title?: string | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  coupon_label?: string | null,
+  negotiable_quote_totals?: {
+    created_at?: string | null
+  } | null,
+  base_customer_balance_amount?: string | number | null,
+  customer_balance_amount?: string | number | null,
+  coupon_codes?: string[] | null,
+  coupons_labels?: string[] | null,
+  reward_points_balance?: string | number | null,
+  reward_currency_amount?: string | number | null,
+  base_reward_currency_amount?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`carts.create`
+
+Creates an empty cart and quote for a guest.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.carts.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string \| number`
+
+
+---
+
+## deleteItem
+
+`carts.deleteItem`
 
 Removes the specified item from the specified cart.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.carts.deleteCartIdItemsItemId({ cartId: 1, itemId: 1 });
+await corsair.adobecommerce.api.carts.deleteItem({ cartId: 1, itemId: 1 });
 ```
 
 **Input**
@@ -85,16 +358,181 @@ await corsair.adobecommerce.api.carts.deleteCartIdItemsItemId({ cartId: 1, itemI
 
 ---
 
-## getCartId
+## estimateShippingMethods
 
-`carts.getCartId`
+`carts.estimateShippingMethods`
+
+Estimate shipping by address and return list of available shipping methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.carts.estimateShippingMethods({
+	cartId: '123456789',
+	body: {
+		address: {
+			region: 'sample',
+			region_id: 1,
+			region_code: 'sample',
+			country_id: '123456789',
+			street: ['sample'],
+			telephone: 'sample',
+			postcode: 'sample',
+			city: 'sample',
+			firstname: 'sample',
+			lastname: 'sample',
+			email: 'customer@example.org',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    id?: number,
+    region: string,
+    region_id: number,
+    region_code: string,
+    country_id: string,
+    street: string[],
+    company?: string,
+    telephone: string,
+    fax?: string,
+    postcode: string,
+    city: string,
+    firstname: string,
+    lastname: string,
+    middlename?: string,
+    prefix?: string,
+    suffix?: string,
+    vat_id?: string,
+    customer_id?: number,
+    email: string,
+    same_as_billing?: number,
+    customer_address_id?: number,
+    save_in_address_book?: number,
+    extension_attributes?: {
+      discounts?: Record<string, JsonValue>[],
+      gift_registry_id?: number,
+      pickup_location_code?: string
+    },
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrier_code?: string | null,
+  method_code?: string | null,
+  carrier_title?: string | null,
+  method_title?: string | null,
+  amount?: string | number | null,
+  base_amount?: string | number | null,
+  available?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null,
+  error_message?: string | null,
+  price_excl_tax?: string | number | null,
+  price_incl_tax?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimateShippingMethodsByAddress
+
+`carts.estimateShippingMethodsByAddress`
+
+Estimate shipping.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.carts.estimateShippingMethodsByAddress({
+	cartId: 1,
+	body: { addressId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addressId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrier_code?: string | null,
+  method_code?: string | null,
+  carrier_title?: string | null,
+  method_title?: string | null,
+  amount?: string | number | null,
+  base_amount?: string | number | null,
+  available?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null,
+  error_message?: string | null,
+  price_excl_tax?: string | number | null,
+  price_incl_tax?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`carts.get`
 
 Enables an administrative user to return information for a specified cart.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartId({ cartId: 1 });
+await corsair.adobecommerce.api.carts.get({ cartId: 1 });
 ```
 
 **Input**
@@ -241,16 +679,16 @@ await corsair.adobecommerce.api.carts.getCartId({ cartId: 1 });
 
 ---
 
-## getCartIdBillingaddress
+## getBillingAddress
 
-`carts.getCartIdBillingaddress`
+`carts.getBillingAddress`
 
 Returns the billing address for a specified quote.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartIdBillingaddress({ cartId: 1 });
+await corsair.adobecommerce.api.carts.getBillingAddress({ cartId: 1 });
 ```
 
 **Input**
@@ -306,7 +744,8 @@ await corsair.adobecommerce.api.carts.getCartIdBillingaddress({ cartId: 1 });
 
 ```text
 {
-  value?: string | null
+  attribute_code?: string | null,
+  value?: JsonValue | null
 }[] | null
 ```
 </Accordion>
@@ -316,16 +755,16 @@ await corsair.adobecommerce.api.carts.getCartIdBillingaddress({ cartId: 1 });
 
 ---
 
-## getCartIdCoupons
+## getCoupon
 
-`carts.getCartIdCoupons`
+`carts.getCoupon`
 
 Returns information for a coupon in a specified cart.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartIdCoupons({ cartId: 1 });
+await corsair.adobecommerce.api.carts.getCoupon({ cartId: 1 });
 ```
 
 **Input**
@@ -341,16 +780,16 @@ await corsair.adobecommerce.api.carts.getCartIdCoupons({ cartId: 1 });
 
 ---
 
-## getCartIdGiftmessage
+## getGiftMessage
 
-`carts.getCartIdGiftmessage`
+`carts.getGiftMessage`
 
 Return the gift message for a specified order.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartIdGiftmessage({ cartId: 1 });
+await corsair.adobecommerce.api.carts.getGiftMessage({ cartId: 1 });
 ```
 
 **Input**
@@ -391,16 +830,16 @@ await corsair.adobecommerce.api.carts.getCartIdGiftmessage({ cartId: 1 });
 
 ---
 
-## getCartIdGiftmessageItemId
+## getItemGiftMessage
 
-`carts.getCartIdGiftmessageItemId`
+`carts.getItemGiftMessage`
 
 Return the gift message for a specified item in a specified shopping cart.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartIdGiftmessageItemId({ cartId: 1, itemId: 1 });
+await corsair.adobecommerce.api.carts.getItemGiftMessage({ cartId: 1, itemId: 1 });
 ```
 
 **Input**
@@ -442,108 +881,16 @@ await corsair.adobecommerce.api.carts.getCartIdGiftmessageItemId({ cartId: 1, it
 
 ---
 
-## getCartIdItems
+## getTotals
 
-`carts.getCartIdItems`
-
-Lists items that are assigned to a specified cart.
-
-**Risk:** `read`
-
-```ts
-await corsair.adobecommerce.api.carts.getCartIdItems({ cartId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  item_id?: string | number | null,
-  sku?: string | null,
-  qty?: string | number | null,
-  name?: string | null,
-  price?: string | number | null,
-  product_type?: string | null,
-  quote_id?: string | null,
-  product_option?: {
-  } | null,
-  extension_attributes?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getCartIdShippingmethods
-
-`carts.getCartIdShippingmethods`
-
-Lists applicable shipping methods for a specified quote.
-
-**Risk:** `read`
-
-```ts
-await corsair.adobecommerce.api.carts.getCartIdShippingmethods({ cartId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  carrier_code?: string | null,
-  method_code?: string | null,
-  carrier_title?: string | null,
-  method_title?: string | null,
-  amount?: string | number | null,
-  base_amount?: string | number | null,
-  available?: boolean | null,
-  extension_attributes?: Record<string, JsonValue> | null,
-  error_message?: string | null,
-  price_excl_tax?: string | number | null,
-  price_incl_tax?: string | number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getCartIdTotals
-
-`carts.getCartIdTotals`
+`carts.getTotals`
 
 Returns quote totals data for a specified cart.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getCartIdTotals({ cartId: 1 });
+await corsair.adobecommerce.api.carts.getTotals({ cartId: 1 });
 ```
 
 **Input**
@@ -631,16 +978,16 @@ await corsair.adobecommerce.api.carts.getCartIdTotals({ cartId: 1 });
 
 ---
 
-## getGetV2CartsCartIdCoupons
+## listCoupons
 
-`carts.getGetV2CartsCartIdCoupons`
+`carts.listCoupons`
 
 Returns information for all coupons in a specified cart.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getGetV2CartsCartIdCoupons({ cartId: 1 });
+await corsair.adobecommerce.api.carts.listCoupons({ cartId: 1 });
 ```
 
 **Input**
@@ -656,16 +1003,180 @@ await corsair.adobecommerce.api.carts.getGetV2CartsCartIdCoupons({ cartId: 1 });
 
 ---
 
-## getSearch
+## listItems
 
-`carts.getSearch`
+`carts.listItems`
+
+Lists items that are assigned to a specified cart.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.carts.listItems({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item_id?: string | number | null,
+  sku?: string | null,
+  qty?: string | number | null,
+  name?: string | null,
+  price?: string | number | null,
+  product_type?: string | null,
+  quote_id?: string | null,
+  product_option?: {
+  } | null,
+  extension_attributes?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShippingMethods
+
+`carts.listShippingMethods`
+
+Lists applicable shipping methods for a specified quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.carts.listShippingMethods({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrier_code?: string | null,
+  method_code?: string | null,
+  carrier_title?: string | null,
+  method_title?: string | null,
+  amount?: string | number | null,
+  base_amount?: string | number | null,
+  available?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null,
+  error_message?: string | null,
+  price_excl_tax?: string | number | null,
+  price_incl_tax?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## placeOrder
+
+`carts.placeOrder`
+
+Places an order for a specified cart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.carts.placeOrder({
+	cartId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  paymentMethod?: {
+    po_number?: string,
+    method: string,
+    additional_data?: string[],
+    extension_attributes?: {
+      agreement_ids?: JsonValue[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## removeCoupon
+
+`carts.removeCoupon`
+
+Deletes a coupon from a specified cart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.carts.removeCoupon({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## search
+
+`carts.search`
 
 Get search.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.carts.getSearch({});
+await corsair.adobecommerce.api.carts.search({ 'searchCriteria[pageSize]': 20 });
 ```
 
 **Input**
@@ -718,61 +1229,16 @@ await corsair.adobecommerce.api.carts.getSearch({});
 
 ---
 
-## postAll
+## setBillingAddress
 
-`carts.postAll`
-
-Creates an empty cart and quote for a guest.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.postAll({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `string \| number`
-
-
----
-
-## postCartIdBalanceApply
-
-`carts.postCartIdBalanceApply`
-
-Apply store credit.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.postCartIdBalanceApply({ cartId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## postCartIdBillingaddress
-
-`carts.postCartIdBillingaddress`
+`carts.setBillingAddress`
 
 Assigns a specified billing address to a specified cart.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.postCartIdBillingaddress({
+await corsair.adobecommerce.api.carts.setBillingAddress({
 	cartId: 1,
 	body: {
 		address: {
@@ -847,181 +1313,16 @@ await corsair.adobecommerce.api.carts.postCartIdBillingaddress({
 
 ---
 
-## postCartIdEstimateshippingmethods
+## setGiftMessage
 
-`carts.postCartIdEstimateshippingmethods`
-
-Estimate shipping by address and return list of available shipping methods.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.postCartIdEstimateshippingmethods({
-	cartId: '123456789',
-	body: {
-		address: {
-			region: 'sample',
-			region_id: 1,
-			region_code: 'sample',
-			country_id: '123456789',
-			street: ['sample'],
-			telephone: 'sample',
-			postcode: 'sample',
-			city: 'sample',
-			firstname: 'sample',
-			lastname: 'sample',
-			email: 'customer@example.org',
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  address: {
-    id?: number,
-    region: string,
-    region_id: number,
-    region_code: string,
-    country_id: string,
-    street: string[],
-    company?: string,
-    telephone: string,
-    fax?: string,
-    postcode: string,
-    city: string,
-    firstname: string,
-    lastname: string,
-    middlename?: string,
-    prefix?: string,
-    suffix?: string,
-    vat_id?: string,
-    customer_id?: number,
-    email: string,
-    same_as_billing?: number,
-    customer_address_id?: number,
-    save_in_address_book?: number,
-    extension_attributes?: {
-      discounts?: Record<string, JsonValue>[],
-      gift_registry_id?: number,
-      pickup_location_code?: string
-    },
-    custom_attributes?: Record<string, JsonValue>[]
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  carrier_code?: string | null,
-  method_code?: string | null,
-  carrier_title?: string | null,
-  method_title?: string | null,
-  amount?: string | number | null,
-  base_amount?: string | number | null,
-  available?: boolean | null,
-  extension_attributes?: Record<string, JsonValue> | null,
-  error_message?: string | null,
-  price_excl_tax?: string | number | null,
-  price_incl_tax?: string | number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postCartIdEstimateshippingmethodsbyaddressid
-
-`carts.postCartIdEstimateshippingmethodsbyaddressid`
-
-Estimate shipping.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.postCartIdEstimateshippingmethodsbyaddressid({
-	cartId: 1,
-	body: { addressId: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  addressId: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  carrier_code?: string | null,
-  method_code?: string | null,
-  carrier_title?: string | null,
-  method_title?: string | null,
-  amount?: string | number | null,
-  base_amount?: string | number | null,
-  available?: boolean | null,
-  extension_attributes?: Record<string, JsonValue> | null,
-  error_message?: string | null,
-  price_excl_tax?: string | number | null,
-  price_incl_tax?: string | number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## postCartIdGiftmessage
-
-`carts.postCartIdGiftmessage`
+`carts.setGiftMessage`
 
 Set the gift message for an entire order.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.postCartIdGiftmessage({
+await corsair.adobecommerce.api.carts.setGiftMessage({
 	cartId: 1,
 	body: {
 		giftMessage: { sender: 'sample', recipient: 'sample', message: 'sample' },
@@ -1067,16 +1368,16 @@ await corsair.adobecommerce.api.carts.postCartIdGiftmessage({
 
 ---
 
-## postCartIdGiftmessageItemId
+## setItemGiftMessage
 
-`carts.postCartIdGiftmessageItemId`
+`carts.setItemGiftMessage`
 
 Set the gift message for a specified item in a specified shopping cart.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.postCartIdGiftmessageItemId({
+await corsair.adobecommerce.api.carts.setItemGiftMessage({
 	cartId: 1,
 	itemId: 1,
 	body: {
@@ -1124,16 +1425,16 @@ await corsair.adobecommerce.api.carts.postCartIdGiftmessageItemId({
 
 ---
 
-## postCartIdShippinginformation
+## setShippingInformation
 
-`carts.postCartIdShippinginformation`
+`carts.setShippingInformation`
 
 Carts/&#123;cartId&#125;/shipping-information.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.postCartIdShippinginformation({
+await corsair.adobecommerce.api.carts.setShippingInformation({
 	cartId: 1,
 	body: {
 		addressInformation: {
@@ -1294,35 +1595,16 @@ await corsair.adobecommerce.api.carts.postCartIdShippinginformation({
 
 ---
 
-## postCartIdTotalsinformation
+## unapplyBalance
 
-`carts.postCartIdTotalsinformation`
+`carts.unapplyBalance`
 
-Calculate quote totals based on address and shipping method.
+Remove store credit from cart.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.carts.postCartIdTotalsinformation({
-	cartId: 1,
-	body: {
-		addressInformation: {
-			address: {
-				region: 'sample',
-				region_id: 1,
-				region_code: 'sample',
-				country_id: '123456789',
-				street: ['sample'],
-				telephone: 'sample',
-				postcode: 'sample',
-				city: 'sample',
-				firstname: 'sample',
-				lastname: 'sample',
-				email: 'customer@example.org',
-			},
-		},
-	},
-});
+await corsair.adobecommerce.api.carts.unapplyBalance({ cartId: 1 });
 ```
 
 **Input**
@@ -1330,232 +1612,24 @@ await corsair.adobecommerce.api.carts.postCartIdTotalsinformation({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cartId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  addressInformation: {
-    address: {
-      id?: number,
-      region: string,
-      region_id: number,
-      region_code: string,
-      country_id: string,
-      street: JsonValue[],
-      company?: string,
-      telephone: string,
-      fax?: string,
-      postcode: string,
-      city: string,
-      firstname: string,
-      lastname: string,
-      middlename?: string,
-      prefix?: string,
-      suffix?: string,
-      vat_id?: string,
-      customer_id?: number,
-      email: string,
-      same_as_billing?: number,
-      customer_address_id?: number,
-      save_in_address_book?: number,
-      extension_attributes?: Record<string, JsonValue>,
-      custom_attributes?: Record<string, JsonValue>[]
-    },
-    shipping_method_code?: string,
-    shipping_carrier_code?: string,
-    extension_attributes?: Record<string, JsonValue>,
-    custom_attributes?: Record<string, JsonValue>[]
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `grand_total` | `string \| number \| null` | No | — |
-| `base_grand_total` | `string \| number \| null` | No | — |
-| `subtotal` | `string \| number \| null` | No | — |
-| `base_subtotal` | `string \| number \| null` | No | — |
-| `discount_amount` | `string \| number \| null` | No | — |
-| `base_discount_amount` | `string \| number \| null` | No | — |
-| `subtotal_with_discount` | `string \| number \| null` | No | — |
-| `base_subtotal_with_discount` | `string \| number \| null` | No | — |
-| `shipping_amount` | `string \| number \| null` | No | — |
-| `base_shipping_amount` | `string \| number \| null` | No | — |
-| `shipping_discount_amount` | `string \| number \| null` | No | — |
-| `base_shipping_discount_amount` | `string \| number \| null` | No | — |
-| `tax_amount` | `string \| number \| null` | No | — |
-| `base_tax_amount` | `string \| number \| null` | No | — |
-| `weee_tax_applied_amount` | `string \| number` | Yes | — |
-| `shipping_tax_amount` | `string \| number \| null` | No | — |
-| `base_shipping_tax_amount` | `string \| number \| null` | No | — |
-| `subtotal_incl_tax` | `string \| number \| null` | No | — |
-| `base_subtotal_incl_tax` | `string \| number \| null` | No | — |
-| `shipping_incl_tax` | `string \| number \| null` | No | — |
-| `base_shipping_incl_tax` | `string \| number \| null` | No | — |
-| `base_currency_code` | `string \| null` | No | — |
-| `quote_currency_code` | `string \| null` | No | — |
-| `coupon_code` | `string \| null` | No | — |
-| `items_qty` | `string \| number \| null` | No | — |
-| `items` | `object[] \| null` | No | — |
-| `total_segments` | `object[]` | Yes | — |
-| `extension_attributes` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  name?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="total_segments full type">
-
-```text
-{
-  title?: string | null,
-  value?: string | number | null
-}[]
-```
-</Accordion>
-
-<Accordion title="extension_attributes full type">
-
-```text
-{
-  coupon_label?: string | null,
-  negotiable_quote_totals?: {
-    created_at?: string | null
-  } | null,
-  base_customer_balance_amount?: string | number | null,
-  customer_balance_amount?: string | number | null,
-  coupon_codes?: string[] | null,
-  coupons_labels?: string[] | null,
-  reward_points_balance?: string | number | null,
-  reward_currency_amount?: string | number | null,
-  base_reward_currency_amount?: string | number | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
+**Output:** `boolean`
 
 
 ---
 
-## postQuoteIdItems
+## update
 
-`carts.postQuoteIdItems`
-
-Add/update the specified cart item.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.postQuoteIdItems({
-	quoteId: '123456789',
-	body: {
-		cartItem: { qty: 1, quote_id: '123456789' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `quoteId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  cartItem: {
-    item_id?: number,
-    sku?: string,
-    qty: number,
-    name?: string,
-    price?: number,
-    product_type?: string,
-    quote_id: string,
-    product_option?: {
-      extension_attributes?: Record<string, JsonValue>
-    },
-    extension_attributes?: {
-      discounts?: Record<string, JsonValue>[],
-      negotiable_quote_item?: Record<string, JsonValue>
-    }
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `item_id` | `string \| number \| null` | No | — |
-| `sku` | `string \| null` | No | — |
-| `qty` | `string \| number` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `price` | `string \| number \| null` | No | — |
-| `product_type` | `string \| null` | No | — |
-| `quote_id` | `string` | Yes | — |
-| `product_option` | `object \| null` | No | — |
-| `extension_attributes` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="product_option full type">
-
-```text
-{
-  extension_attributes?: {
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="extension_attributes full type">
-
-```text
-{
-  discounts?: Record<string, JsonValue>[] | null,
-  negotiable_quote_item?: {
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## putCartId
-
-`carts.putCartId`
+`carts.update`
 
 Assigns a specified customer to a specified shopping cart.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.putCartId({
+await corsair.adobecommerce.api.carts.update({
 	cartId: 1,
 	body: { customerId: 1, storeId: 1 },
 });
@@ -1587,42 +1661,16 @@ await corsair.adobecommerce.api.carts.putCartId({
 
 ---
 
-## putCartIdCouponsCouponCode
+## updateItem
 
-`carts.putCartIdCouponsCouponCode`
-
-Adds a coupon by code to a specified cart.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.putCartIdCouponsCouponCode({ cartId: 1, couponCode: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-| `couponCode` | `string` | Yes | — |
-
-
-
-**Output:** `boolean`
-
-
----
-
-## putCartIdItemsItemId
-
-`carts.putCartIdItemsItemId`
+`carts.updateItem`
 
 Add/update the specified cart item.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.carts.putCartIdItemsItemId({
+await corsair.adobecommerce.api.carts.updateItem({
 	cartId: '123456789',
 	itemId: '123456789',
 	body: {
@@ -1704,53 +1752,6 @@ await corsair.adobecommerce.api.carts.putCartIdItemsItemId({
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-## putCartIdOrder
-
-`carts.putCartIdOrder`
-
-Places an order for a specified cart.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.carts.putCartIdOrder({
-	cartId: 1,
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `cartId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  paymentMethod?: {
-    po_number?: string,
-    method: string,
-    additional_data?: string[],
-    extension_attributes?: {
-      agreement_ids?: JsonValue[]
-    }
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `string \| number`
 
 
 ---

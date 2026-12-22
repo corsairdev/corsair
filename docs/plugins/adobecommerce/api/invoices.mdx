@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Invoices"
 sidebarTitle: "Invoices"
-description: "Adobe Commerce API reference for Invoices: 7 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Invoices: 8 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,58 +9,47 @@ robots: "noindex"
 Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getAll
+## addComment
 
-`invoices.getAll`
+`invoices.addComment`
 
-Get all.
+Performs persist operations for a specified invoice comment.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.invoices.getAll({});
+await corsair.adobecommerce.api.invoices.addComment({
+	body: {
+		entity: {
+			is_customer_notified: 1,
+			parent_id: 1,
+			comment: 'sample',
+			is_visible_on_front: 1,
+		},
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
-| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
-| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
-| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
-| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
-| `searchCriteria[pageSize]` | `number` | No | — |
-| `searchCriteria[currentPage]` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="items full type">
+<Accordion title="body full type">
 
 ```text
 {
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="search_criteria full type">
-
-```text
-{
-  filter_groups?: Record<string, JsonValue>[] | null,
-  sort_orders?: Record<string, JsonValue>[] | null,
-  page_size?: string | number | null,
-  current_page?: string | number | null
+  entity: {
+    is_customer_notified: number,
+    parent_id: number,
+    extension_attributes?: Record<string, JsonValue>,
+    comment: string,
+    is_visible_on_front: number,
+    created_at?: string,
+    entity_id?: number
+  }
 }
 ```
 </Accordion>
@@ -68,138 +57,32 @@ await corsair.adobecommerce.api.invoices.getAll({});
 
 
 
----
-
-## getId
-
-`invoices.getId`
-
-Loads a specified invoice.
-
-**Risk:** `read`
-
-```ts
-await corsair.adobecommerce.api.invoices.getId({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `base_currency_code` | `string \| null` | No | — |
-| `base_discount_amount` | `string \| number \| null` | No | — |
-| `base_grand_total` | `string \| number \| null` | No | — |
-| `base_discount_tax_compensation_amount` | `string \| number \| null` | No | — |
-| `base_shipping_amount` | `string \| number \| null` | No | — |
-| `base_shipping_discount_tax_compensation_amnt` | `string \| number \| null` | No | — |
-| `base_shipping_incl_tax` | `string \| number \| null` | No | — |
-| `base_shipping_tax_amount` | `string \| number \| null` | No | — |
-| `base_subtotal` | `string \| number \| null` | No | — |
-| `base_subtotal_incl_tax` | `string \| number \| null` | No | — |
-| `base_tax_amount` | `string \| number \| null` | No | — |
-| `base_total_refunded` | `string \| number \| null` | No | — |
-| `base_to_global_rate` | `string \| number \| null` | No | — |
-| `base_to_order_rate` | `string \| number \| null` | No | — |
-| `billing_address_id` | `string \| number \| null` | No | — |
-| `can_void_flag` | `string \| number \| null` | No | — |
+| `is_customer_notified` | `string \| number` | Yes | — |
+| `parent_id` | `string \| number` | Yes | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `comment` | `string` | Yes | — |
+| `is_visible_on_front` | `string \| number` | Yes | — |
 | `created_at` | `string \| null` | No | — |
-| `discount_amount` | `string \| number \| null` | No | — |
-| `discount_description` | `string \| null` | No | — |
-| `email_sent` | `string \| number \| null` | No | — |
 | `entity_id` | `string \| number \| null` | No | — |
-| `global_currency_code` | `string \| null` | No | — |
-| `grand_total` | `string \| number \| null` | No | — |
-| `discount_tax_compensation_amount` | `string \| number \| null` | No | — |
-| `increment_id` | `string \| null` | No | — |
-| `is_used_for_refund` | `string \| number \| null` | No | — |
-| `order_currency_code` | `string \| null` | No | — |
-| `order_id` | `string \| number` | Yes | — |
-| `shipping_address_id` | `string \| number \| null` | No | — |
-| `shipping_amount` | `string \| number \| null` | No | — |
-| `shipping_discount_tax_compensation_amount` | `string \| number \| null` | No | — |
-| `shipping_incl_tax` | `string \| number \| null` | No | — |
-| `shipping_tax_amount` | `string \| number \| null` | No | — |
-| `state` | `string \| number \| null` | No | — |
-| `store_currency_code` | `string \| null` | No | — |
-| `store_id` | `string \| number \| null` | No | — |
-| `store_to_base_rate` | `string \| number \| null` | No | — |
-| `store_to_order_rate` | `string \| number \| null` | No | — |
-| `subtotal` | `string \| number \| null` | No | — |
-| `subtotal_incl_tax` | `string \| number \| null` | No | — |
-| `tax_amount` | `string \| number \| null` | No | — |
-| `total_qty` | `string \| number` | Yes | — |
-| `transaction_id` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `items` | `object[]` | Yes | — |
-| `comments` | `object[] \| null` | No | — |
-| `extension_attributes` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  name?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="comments full type">
-
-```text
-{
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="extension_attributes full type">
-
-```text
-{
-  base_customer_balance_amount?: string | number | null,
-  customer_balance_amount?: string | number | null,
-  base_gift_cards_amount?: string | number | null,
-  gift_cards_amount?: string | number | null,
-  gw_base_price?: string | null,
-  gw_price?: string | null,
-  gw_items_base_price?: string | null,
-  gw_items_price?: string | null,
-  gw_card_base_price?: string | null,
-  gw_card_price?: string | null,
-  gw_base_tax_amount?: string | null,
-  gw_tax_amount?: string | null,
-  gw_items_base_tax_amount?: string | null,
-  gw_items_tax_amount?: string | null,
-  gw_card_base_tax_amount?: string | null,
-  gw_card_tax_amount?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
 ---
 
-## getIdComments
+## capture
 
-`invoices.getIdComments`
+`invoices.capture`
 
-Lists comments for a specified invoice.
+Sets invoice capture.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.invoices.getIdComments({ id: 1 });
+await corsair.adobecommerce.api.invoices.capture({ id: 1 });
 ```
 
 **Input**
@@ -210,51 +93,21 @@ await corsair.adobecommerce.api.invoices.getIdComments({ id: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="search_criteria full type">
-
-```text
-{
-  filter_groups?: Record<string, JsonValue>[] | null,
-  sort_orders?: Record<string, JsonValue>[] | null,
-  page_size?: string | number | null,
-  current_page?: string | number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
+**Output:** `string`
 
 
 ---
 
-## postAll
+## create
 
-`invoices.postAll`
+`invoices.create`
 
 Performs persist operations for a specified invoice.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.invoices.postAll({
+await corsair.adobecommerce.api.invoices.create({
 	body: {
 		entity: {
 			order_id: 1,
@@ -449,80 +302,16 @@ await corsair.adobecommerce.api.invoices.postAll({
 
 ---
 
-## postComments
+## get
 
-`invoices.postComments`
+`invoices.get`
 
-Performs persist operations for a specified invoice comment.
+Loads a specified invoice.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.invoices.postComments({
-	body: {
-		entity: {
-			is_customer_notified: 1,
-			parent_id: 1,
-			comment: 'sample',
-			is_visible_on_front: 1,
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  entity: {
-    is_customer_notified: number,
-    parent_id: number,
-    extension_attributes?: Record<string, JsonValue>,
-    comment: string,
-    is_visible_on_front: number,
-    created_at?: string,
-    entity_id?: number
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `is_customer_notified` | `string \| number` | Yes | — |
-| `parent_id` | `string \| number` | Yes | — |
-| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
-| `comment` | `string` | Yes | — |
-| `is_visible_on_front` | `string \| number` | Yes | — |
-| `created_at` | `string \| null` | No | — |
-| `entity_id` | `string \| number \| null` | No | — |
-
-
-
----
-
-## postIdCapture
-
-`invoices.postIdCapture`
-
-Sets invoice capture.
-
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.invoices.postIdCapture({ id: 1 });
+await corsair.adobecommerce.api.invoices.get({ id: 1 });
 ```
 
 **Input**
@@ -533,21 +322,292 @@ await corsair.adobecommerce.api.invoices.postIdCapture({ id: 1 });
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_currency_code` | `string \| null` | No | — |
+| `base_discount_amount` | `string \| number \| null` | No | — |
+| `base_grand_total` | `string \| number \| null` | No | — |
+| `base_discount_tax_compensation_amount` | `string \| number \| null` | No | — |
+| `base_shipping_amount` | `string \| number \| null` | No | — |
+| `base_shipping_discount_tax_compensation_amnt` | `string \| number \| null` | No | — |
+| `base_shipping_incl_tax` | `string \| number \| null` | No | — |
+| `base_shipping_tax_amount` | `string \| number \| null` | No | — |
+| `base_subtotal` | `string \| number \| null` | No | — |
+| `base_subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `base_tax_amount` | `string \| number \| null` | No | — |
+| `base_total_refunded` | `string \| number \| null` | No | — |
+| `base_to_global_rate` | `string \| number \| null` | No | — |
+| `base_to_order_rate` | `string \| number \| null` | No | — |
+| `billing_address_id` | `string \| number \| null` | No | — |
+| `can_void_flag` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `discount_amount` | `string \| number \| null` | No | — |
+| `discount_description` | `string \| null` | No | — |
+| `email_sent` | `string \| number \| null` | No | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `global_currency_code` | `string \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `discount_tax_compensation_amount` | `string \| number \| null` | No | — |
+| `increment_id` | `string \| null` | No | — |
+| `is_used_for_refund` | `string \| number \| null` | No | — |
+| `order_currency_code` | `string \| null` | No | — |
+| `order_id` | `string \| number` | Yes | — |
+| `shipping_address_id` | `string \| number \| null` | No | — |
+| `shipping_amount` | `string \| number \| null` | No | — |
+| `shipping_discount_tax_compensation_amount` | `string \| number \| null` | No | — |
+| `shipping_incl_tax` | `string \| number \| null` | No | — |
+| `shipping_tax_amount` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `store_currency_code` | `string \| null` | No | — |
+| `store_id` | `string \| number \| null` | No | — |
+| `store_to_base_rate` | `string \| number \| null` | No | — |
+| `store_to_order_rate` | `string \| number \| null` | No | — |
+| `subtotal` | `string \| number \| null` | No | — |
+| `subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `tax_amount` | `string \| number \| null` | No | — |
+| `total_qty` | `string \| number` | Yes | — |
+| `transaction_id` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `comments` | `object[] \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  base_customer_balance_amount?: string | number | null,
+  customer_balance_amount?: string | number | null,
+  base_gift_cards_amount?: string | number | null,
+  gift_cards_amount?: string | number | null,
+  gw_base_price?: string | null,
+  gw_price?: string | null,
+  gw_items_base_price?: string | null,
+  gw_items_price?: string | null,
+  gw_card_base_price?: string | null,
+  gw_card_price?: string | null,
+  gw_base_tax_amount?: string | null,
+  gw_tax_amount?: string | null,
+  gw_items_base_tax_amount?: string | null,
+  gw_items_tax_amount?: string | null,
+  gw_card_base_tax_amount?: string | null,
+  gw_card_tax_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
 
-## postIdVoid
+## list
 
-`invoices.postIdVoid`
+`invoices.list`
+
+Get all.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.invoices.list({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object` | Yes | — |
+| `total_count` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`invoices.listComments`
+
+Lists comments for a specified invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.invoices.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object` | Yes | — |
+| `total_count` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refundInvoice
+
+`invoices.refundInvoice`
+
+Create refund for invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.invoices.refundInvoice({
+	invoiceId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items?: {
+    extension_attributes?: Record<string, JsonValue>,
+    order_item_id: number,
+    qty: number
+  }[],
+  isOnline?: boolean,
+  notify?: boolean,
+  appendComment?: boolean,
+  comment?: {
+    extension_attributes?: Record<string, JsonValue>,
+    comment: string,
+    is_visible_on_front: number
+  },
+  arguments?: {
+    shipping_amount?: number,
+    adjustment_positive?: number,
+    adjustment_negative?: number,
+    extension_attributes?: {
+      return_to_stock_items?: JsonValue[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## void
+
+`invoices.void`
 
 Voids a specified invoice.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.invoices.postIdVoid({ id: 1 });
+await corsair.adobecommerce.api.invoices.void({ id: 1 });
 ```
 
 **Input**

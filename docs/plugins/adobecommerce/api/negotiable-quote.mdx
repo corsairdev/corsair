@@ -9,16 +9,118 @@ robots: "noindex"
 Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getAttachmentContent
+## createDraft
 
-`negotiableQuote.getAttachmentContent`
+`negotiableQuote.createDraft`
+
+Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.negotiableQuote.createDraft({
+	body: { customerId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## decline
+
+`negotiableQuote.decline`
+
+Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.negotiableQuote.decline({
+	body: { quoteId: 1, reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quoteId: number,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## duplicate
+
+`negotiableQuote.duplicate`
+
+Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.negotiableQuote.duplicate({ negotiableQuoteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `negotiableQuoteId` | `number` | Yes | — |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## getAttachment
+
+`negotiableQuote.getAttachment`
 
 Returns content for one or more files attached on the quote comment.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.negotiableQuote.getAttachmentContent({
+await corsair.adobecommerce.api.negotiableQuote.getAttachment({
 	attachmentIds: [1],
 });
 ```
@@ -50,16 +152,16 @@ await corsair.adobecommerce.api.negotiableQuote.getAttachmentContent({
 
 ---
 
-## getQuoteIdComments
+## listComments
 
-`negotiableQuote.getQuoteIdComments`
+`negotiableQuote.listComments`
 
 Returns comments for a specified negotiable quote.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.negotiableQuote.getQuoteIdComments({ quoteId: 1 });
+await corsair.adobecommerce.api.negotiableQuote.listComments({ quoteId: 1 });
 ```
 
 **Input**
@@ -95,118 +197,16 @@ await corsair.adobecommerce.api.negotiableQuote.getQuoteIdComments({ quoteId: 1 
 
 ---
 
-## postDecline
+## refreshPrices
 
-`negotiableQuote.postDecline`
-
-Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.negotiableQuote.postDecline({
-	body: { quoteId: 1, reason: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  quoteId: number,
-  reason: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `boolean`
-
-
----
-
-## postDraft
-
-`negotiableQuote.postDraft`
-
-Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.negotiableQuote.postDraft({
-	body: { customerId: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  customerId: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `string \| number`
-
-
----
-
-## postNegotiableQuoteIdDuplicate
-
-`negotiableQuote.postNegotiableQuoteIdDuplicate`
-
-Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.negotiableQuote.postNegotiableQuoteIdDuplicate({ negotiableQuoteId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `negotiableQuoteId` | `number` | Yes | — |
-
-
-
-**Output:** `string \| number`
-
-
----
-
-## postPricesUpdated
-
-`negotiableQuote.postPricesUpdated`
+`negotiableQuote.refreshPrices`
 
 Post prices updated.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.negotiableQuote.postPricesUpdated({
+await corsair.adobecommerce.api.negotiableQuote.refreshPrices({
 	body: {
 		quoteIds: [1],
 	},
@@ -237,16 +237,16 @@ await corsair.adobecommerce.api.negotiableQuote.postPricesUpdated({
 
 ---
 
-## postRequest
+## request
 
-`negotiableQuote.postRequest`
+`negotiableQuote.request`
 
 Post request.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.negotiableQuote.postRequest({
+await corsair.adobecommerce.api.negotiableQuote.request({
 	body: { quoteId: 1, quoteName: 'sample' },
 });
 ```
@@ -283,16 +283,56 @@ await corsair.adobecommerce.api.negotiableQuote.postRequest({
 
 ---
 
-## postSubmitToCustomer
+## setShippingMethod
 
-`negotiableQuote.postSubmitToCustomer`
+`negotiableQuote.setShippingMethod`
+
+Updates the shipping method on a negotiable quote.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.negotiableQuote.setShippingMethod({
+	quoteId: 1,
+	body: { shippingMethod: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shippingMethod: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## submitToCustomer
+
+`negotiableQuote.submitToCustomer`
 
 Submit the B2B quote to the customer. The quote status for the customer will be changed to 'Updated', and the customer can work with the quote.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.negotiableQuote.postSubmitToCustomer({
+await corsair.adobecommerce.api.negotiableQuote.submitToCustomer({
 	body: { quoteId: 1 },
 });
 ```
@@ -316,46 +356,6 @@ await corsair.adobecommerce.api.negotiableQuote.postSubmitToCustomer({
     name: string,
     extension_attributes?: Record<string, JsonValue>
   }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `boolean`
-
-
----
-
-## putQuoteIdShippingMethod
-
-`negotiableQuote.putQuoteIdShippingMethod`
-
-Updates the shipping method on a negotiable quote.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.negotiableQuote.putQuoteIdShippingMethod({
-	quoteId: 1,
-	body: { shippingMethod: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `quoteId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  shippingMethod: string
 }
 ```
 </Accordion>

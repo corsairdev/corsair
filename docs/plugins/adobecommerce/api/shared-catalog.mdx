@@ -9,16 +9,263 @@ robots: "noindex"
 Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteSharedCatalogId
+## assignCategories
 
-`sharedCatalog.deleteSharedCatalogId`
+`sharedCatalog.assignCategories`
+
+Add categories into the shared catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.assignCategories({
+	id: 1,
+	body: {
+		categories: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categories: {
+    id?: number,
+    parent_id?: number,
+    name?: string,
+    is_active?: boolean,
+    position?: number,
+    level?: number,
+    children?: string,
+    created_at?: string,
+    updated_at?: string,
+    path?: string,
+    available_sort_by?: JsonValue[],
+    include_in_menu?: boolean,
+    extension_attributes?: Record<string, JsonValue>,
+    custom_attributes?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## assignCompanies
+
+`sharedCatalog.assignCompanies`
+
+Assign companies to a shared catalog.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.assignCompanies({
+	sharedCatalogId: 1,
+	body: {
+		companies: [{
+			street: ['sample'],
+			customer_group_id: 1,
+			sales_representative_id: 1,
+			reject_reason: 'sample',
+			rejected_at: 'sample',
+			super_user_id: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharedCatalogId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companies: {
+    id?: number,
+    status?: number,
+    company_name?: string,
+    legal_name?: string,
+    company_email?: string,
+    vat_tax_id?: string,
+    reseller_id?: string,
+    comment?: string,
+    street: JsonValue[],
+    city?: string,
+    country_id?: string,
+    region?: string,
+    region_id?: string,
+    postcode?: string,
+    telephone?: string,
+    customer_group_id: number,
+    sales_representative_id: number,
+    reject_reason: string,
+    rejected_at: string,
+    super_user_id: number,
+    extension_attributes?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## assignProducts
+
+`sharedCatalog.assignProducts`
+
+Add products into the shared catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.assignProducts({
+	id: 1,
+	body: {
+		products: [{ sku: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: {
+    id?: number,
+    sku: string,
+    name?: string,
+    attribute_set_id?: number,
+    price?: number,
+    status?: number,
+    visibility?: number,
+    type_id?: string,
+    created_at?: string,
+    updated_at?: string,
+    weight?: number,
+    extension_attributes?: Record<string, JsonValue>,
+    product_links?: Record<string, JsonValue>[],
+    options?: Record<string, JsonValue>[],
+    media_gallery_entries?: Record<string, JsonValue>[],
+    tier_prices?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## create
+
+`sharedCatalog.create`
+
+Create or update Shared Catalog service.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.create({
+	body: {
+		sharedCatalog: {
+			name: 'sample',
+			description: 'sample',
+			customer_group_id: 1,
+			type: 1,
+			created_at: 'sample',
+			created_by: 1,
+			store_id: 1,
+			tax_class_id: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sharedCatalog: {
+    id?: number,
+    name: string,
+    description: string,
+    customer_group_id: number,
+    type: number,
+    created_at: string,
+    created_by: number,
+    store_id: number,
+    tax_class_id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## delete
+
+`sharedCatalog.delete`
 
 Delete a shared catalog by ID.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.deleteSharedCatalogId({ sharedCatalogId: 1 });
+await corsair.adobecommerce.api.sharedCatalog.delete({ sharedCatalogId: 1 });
 ```
 
 **Input**
@@ -34,16 +281,54 @@ await corsair.adobecommerce.api.sharedCatalog.deleteSharedCatalogId({ sharedCata
 
 ---
 
-## getAll
+## get
 
-`sharedCatalog.getAll`
+`sharedCatalog.get`
+
+Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.get({ sharedCatalogId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sharedCatalogId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `customer_group_id` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `created_by` | `string \| number` | Yes | — |
+| `store_id` | `string \| number` | Yes | — |
+| `tax_class_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`sharedCatalog.list`
 
 Return the list of shared catalogs and basic properties for each catalog.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.getAll({});
+await corsair.adobecommerce.api.sharedCatalog.list({ 'searchCriteria[pageSize]': 20 });
 ```
 
 **Input**
@@ -98,16 +383,16 @@ await corsair.adobecommerce.api.sharedCatalog.getAll({});
 
 ---
 
-## getIdCategories
+## listCategories
 
-`sharedCatalog.getIdCategories`
+`sharedCatalog.listCategories`
 
 Return the list of categories in the selected shared catalog.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.getIdCategories({ id: 1 });
+await corsair.adobecommerce.api.sharedCatalog.listCategories({ id: 1 });
 ```
 
 **Input**
@@ -123,79 +408,16 @@ await corsair.adobecommerce.api.sharedCatalog.getIdCategories({ id: 1 });
 
 ---
 
-## getIdProducts
+## listCompanies
 
-`sharedCatalog.getIdProducts`
-
-Return the list of product SKUs in the selected shared catalog.
-
-**Risk:** `read`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.getIdProducts({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output:** `string[]`
-
-
----
-
-## getSharedCatalogId
-
-`sharedCatalog.getSharedCatalogId`
-
-Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class.
-
-**Risk:** `read`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.getSharedCatalogId({ sharedCatalogId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sharedCatalogId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number \| null` | No | — |
-| `name` | `string` | Yes | — |
-| `description` | `string` | Yes | — |
-| `customer_group_id` | `string \| number` | Yes | — |
-| `type` | `string \| number` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `created_by` | `string \| number` | Yes | — |
-| `store_id` | `string \| number` | Yes | — |
-| `tax_class_id` | `string \| number` | Yes | — |
-
-
-
----
-
-## getSharedCatalogIdCompanies
-
-`sharedCatalog.getSharedCatalogIdCompanies`
+`sharedCatalog.listCompanies`
 
 Return the list of company IDs for the companies assigned to the selected catalog.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.getSharedCatalogIdCompanies({ sharedCatalogId: 1 });
+await corsair.adobecommerce.api.sharedCatalog.listCompanies({ sharedCatalogId: 1 });
 ```
 
 **Input**
@@ -211,80 +433,16 @@ await corsair.adobecommerce.api.sharedCatalog.getSharedCatalogIdCompanies({ shar
 
 ---
 
-## postAll
+## listProducts
 
-`sharedCatalog.postAll`
+`sharedCatalog.listProducts`
 
-Create or update Shared Catalog service.
+Return the list of product SKUs in the selected shared catalog.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.postAll({
-	body: {
-		sharedCatalog: {
-			name: 'sample',
-			description: 'sample',
-			customer_group_id: 1,
-			type: 1,
-			created_at: 'sample',
-			created_by: 1,
-			store_id: 1,
-			tax_class_id: 1,
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  sharedCatalog: {
-    id?: number,
-    name: string,
-    description: string,
-    customer_group_id: number,
-    type: number,
-    created_at: string,
-    created_by: number,
-    store_id: number,
-    tax_class_id: number
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `string \| number`
-
-
----
-
-## postIdAssignCategories
-
-`sharedCatalog.postIdAssignCategories`
-
-Add categories into the shared catalog.
-
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.postIdAssignCategories({
-	id: 1,
-	body: {
-		categories: [{}],
-	},
-});
+await corsair.adobecommerce.api.sharedCatalog.listProducts({ id: 1 });
 ```
 
 **Input**
@@ -292,111 +450,24 @@ await corsair.adobecommerce.api.sharedCatalog.postIdAssignCategories({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  categories: {
-    id?: number,
-    parent_id?: number,
-    name?: string,
-    is_active?: boolean,
-    position?: number,
-    level?: number,
-    children?: string,
-    created_at?: string,
-    updated_at?: string,
-    path?: string,
-    available_sort_by?: JsonValue[],
-    include_in_menu?: boolean,
-    extension_attributes?: Record<string, JsonValue>,
-    custom_attributes?: Record<string, JsonValue>[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
-**Output:** `boolean`
+**Output:** `string[]`
 
 
 ---
 
-## postIdAssignProducts
+## unassignCategories
 
-`sharedCatalog.postIdAssignProducts`
-
-Add products into the shared catalog.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.postIdAssignProducts({
-	id: 1,
-	body: {
-		products: [{ sku: 'sample' }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  products: {
-    id?: number,
-    sku: string,
-    name?: string,
-    attribute_set_id?: number,
-    price?: number,
-    status?: number,
-    visibility?: number,
-    type_id?: string,
-    created_at?: string,
-    updated_at?: string,
-    weight?: number,
-    extension_attributes?: Record<string, JsonValue>,
-    product_links?: Record<string, JsonValue>[],
-    options?: Record<string, JsonValue>[],
-    media_gallery_entries?: Record<string, JsonValue>[],
-    tier_prices?: Record<string, JsonValue>[],
-    custom_attributes?: Record<string, JsonValue>[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `boolean`
-
-
----
-
-## postIdUnassignCategories
-
-`sharedCatalog.postIdUnassignCategories`
+`sharedCatalog.unassignCategories`
 
 Remove the specified categories from the shared catalog.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.postIdUnassignCategories({
+await corsair.adobecommerce.api.sharedCatalog.unassignCategories({
 	id: 1,
 	body: {
 		categories: [{}],
@@ -444,147 +515,16 @@ await corsair.adobecommerce.api.sharedCatalog.postIdUnassignCategories({
 
 ---
 
-## postIdUnassignProducts
+## unassignCompanies
 
-`sharedCatalog.postIdUnassignProducts`
-
-Remove the specified products from the shared catalog.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.postIdUnassignProducts({
-	id: 1,
-	body: {
-		products: [{ sku: 'sample' }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  products: {
-    id?: number,
-    sku: string,
-    name?: string,
-    attribute_set_id?: number,
-    price?: number,
-    status?: number,
-    visibility?: number,
-    type_id?: string,
-    created_at?: string,
-    updated_at?: string,
-    weight?: number,
-    extension_attributes?: Record<string, JsonValue>,
-    product_links?: Record<string, JsonValue>[],
-    options?: Record<string, JsonValue>[],
-    media_gallery_entries?: Record<string, JsonValue>[],
-    tier_prices?: Record<string, JsonValue>[],
-    custom_attributes?: Record<string, JsonValue>[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `boolean`
-
-
----
-
-## postSharedCatalogIdAssignCompanies
-
-`sharedCatalog.postSharedCatalogIdAssignCompanies`
-
-Assign companies to a shared catalog.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.adobecommerce.api.sharedCatalog.postSharedCatalogIdAssignCompanies({
-	sharedCatalogId: 1,
-	body: {
-		companies: [{
-			street: ['sample'],
-			customer_group_id: 1,
-			sales_representative_id: 1,
-			reject_reason: 'sample',
-			rejected_at: 'sample',
-			super_user_id: 1,
-		}],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sharedCatalogId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  companies: {
-    id?: number,
-    status?: number,
-    company_name?: string,
-    legal_name?: string,
-    company_email?: string,
-    vat_tax_id?: string,
-    reseller_id?: string,
-    comment?: string,
-    street: JsonValue[],
-    city?: string,
-    country_id?: string,
-    region?: string,
-    region_id?: string,
-    postcode?: string,
-    telephone?: string,
-    customer_group_id: number,
-    sales_representative_id: number,
-    reject_reason: string,
-    rejected_at: string,
-    super_user_id: number,
-    extension_attributes?: Record<string, JsonValue>
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `boolean`
-
-
----
-
-## postSharedCatalogIdUnassignCompanies
-
-`sharedCatalog.postSharedCatalogIdUnassignCompanies`
+`sharedCatalog.unassignCompanies`
 
 Unassign companies from a shared catalog.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.postSharedCatalogIdUnassignCompanies({
+await corsair.adobecommerce.api.sharedCatalog.unassignCompanies({
 	sharedCatalogId: 1,
 	body: {
 		companies: [{
@@ -646,16 +586,76 @@ await corsair.adobecommerce.api.sharedCatalog.postSharedCatalogIdUnassignCompani
 
 ---
 
-## putId
+## unassignProducts
 
-`sharedCatalog.putId`
+`sharedCatalog.unassignProducts`
+
+Remove the specified products from the shared catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.sharedCatalog.unassignProducts({
+	id: 1,
+	body: {
+		products: [{ sku: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  products: {
+    id?: number,
+    sku: string,
+    name?: string,
+    attribute_set_id?: number,
+    price?: number,
+    status?: number,
+    visibility?: number,
+    type_id?: string,
+    created_at?: string,
+    updated_at?: string,
+    weight?: number,
+    extension_attributes?: Record<string, JsonValue>,
+    product_links?: Record<string, JsonValue>[],
+    options?: Record<string, JsonValue>[],
+    media_gallery_entries?: Record<string, JsonValue>[],
+    tier_prices?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`sharedCatalog.update`
 
 Create or update Shared Catalog service.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.adobecommerce.api.sharedCatalog.putId({
+await corsair.adobecommerce.api.sharedCatalog.update({
 	id: '123456789',
 	body: {
 		sharedCatalog: {

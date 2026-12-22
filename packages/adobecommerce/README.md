@@ -12,377 +12,377 @@ pnpm add @corsair-dev/adobecommerce
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `addresses.deleteAddressId` | `adobecommerce.api.addresses.deleteAddressId` | `destructive` | Delete customer address by ID. |
-| `attributeMetadata.getCustomer` | `adobecommerce.api.attributeMetadata.getCustomer` | `read` | Get all attribute metadata. |
-| `attributeMetadata.getCustomerAddress` | `adobecommerce.api.attributeMetadata.getCustomerAddress` | `read` | Get all attribute metadata. |
-| `attributeMetadata.getCustomerAddressAttributeAttributeCode` | `adobecommerce.api.attributeMetadata.getCustomerAddressAttributeAttributeCode` | `read` | Retrieve attribute metadata. |
-| `attributeMetadata.getCustomerAddressCustom` | `adobecommerce.api.attributeMetadata.getCustomerAddressCustom` | `read` | Get custom attributes metadata for the given data interface. |
-| `attributeMetadata.getCustomerAddressFormFormCode` | `adobecommerce.api.attributeMetadata.getCustomerAddressFormFormCode` | `read` | Retrieve all attributes filtered by form code. |
-| `attributeMetadata.getCustomerAttributeAttributeCode` | `adobecommerce.api.attributeMetadata.getCustomerAttributeAttributeCode` | `read` | Retrieve attribute metadata. |
-| `attributeMetadata.getCustomerCustom` | `adobecommerce.api.attributeMetadata.getCustomerCustom` | `read` | Get custom attributes metadata for the given data interface. |
-| `attributeMetadata.getCustomerFormFormCode` | `adobecommerce.api.attributeMetadata.getCustomerFormFormCode` | `read` | Retrieve all attributes filtered by form code. |
-| `bundleProducts.deleteSkuOptionsOptionId` | `adobecommerce.api.bundleProducts.deleteSkuOptionsOptionId` | `destructive` | Remove bundle option. |
-| `bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku` | `adobecommerce.api.bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku` | `destructive` | Remove product from Bundle product option. |
-| `bundleProducts.getOptionsTypes` | `adobecommerce.api.bundleProducts.getOptionsTypes` | `read` | Get all types for options for bundle products. |
-| `bundleProducts.getProductSkuChildren` | `adobecommerce.api.bundleProducts.getProductSkuChildren` | `read` | Get all children for Bundle product. |
-| `bundleProducts.getSkuOptionsAll` | `adobecommerce.api.bundleProducts.getSkuOptionsAll` | `read` | Get all options for bundle product. |
-| `bundleProducts.getSkuOptionsOptionId` | `adobecommerce.api.bundleProducts.getSkuOptionsOptionId` | `read` | Get option for bundle product. |
-| `bundleProducts.postOptionsAdd` | `adobecommerce.api.bundleProducts.postOptionsAdd` | `destructive` | Add new option for bundle product. |
-| `bundleProducts.postSkuLinksOptionId` | `adobecommerce.api.bundleProducts.postSkuLinksOptionId` | `destructive` | Add child product to specified Bundle option by product sku. |
-| `bundleProducts.putOptionsOptionId` | `adobecommerce.api.bundleProducts.putOptionsOptionId` | `destructive` | Add new option for bundle product. |
-| `bundleProducts.putSkuLinksId` | `adobecommerce.api.bundleProducts.putSkuLinksId` | `destructive` | Bundle-products/{sku}/links/{id}. |
-| `carts.deleteCartIdBalanceUnapply` | `adobecommerce.api.carts.deleteCartIdBalanceUnapply` | `destructive` | Remove store credit from cart. |
-| `carts.deleteCartIdCoupons` | `adobecommerce.api.carts.deleteCartIdCoupons` | `destructive` | Deletes a coupon from a specified cart. |
-| `carts.deleteCartIdItemsItemId` | `adobecommerce.api.carts.deleteCartIdItemsItemId` | `destructive` | Removes the specified item from the specified cart. |
-| `carts.getCartId` | `adobecommerce.api.carts.getCartId` | `read` | Enables an administrative user to return information for a specified cart. |
-| `carts.getCartIdBillingaddress` | `adobecommerce.api.carts.getCartIdBillingaddress` | `read` | Returns the billing address for a specified quote. |
-| `carts.getCartIdCoupons` | `adobecommerce.api.carts.getCartIdCoupons` | `read` | Returns information for a coupon in a specified cart. |
-| `carts.getCartIdGiftmessage` | `adobecommerce.api.carts.getCartIdGiftmessage` | `read` | Return the gift message for a specified order. |
-| `carts.getCartIdGiftmessageItemId` | `adobecommerce.api.carts.getCartIdGiftmessageItemId` | `read` | Return the gift message for a specified item in a specified shopping cart. |
-| `carts.getCartIdItems` | `adobecommerce.api.carts.getCartIdItems` | `read` | Lists items that are assigned to a specified cart. |
-| `carts.getCartIdShippingmethods` | `adobecommerce.api.carts.getCartIdShippingmethods` | `read` | Lists applicable shipping methods for a specified quote. |
-| `carts.getCartIdTotals` | `adobecommerce.api.carts.getCartIdTotals` | `read` | Returns quote totals data for a specified cart. |
-| `carts.getGetV2CartsCartIdCoupons` | `adobecommerce.api.carts.getGetV2CartsCartIdCoupons` | `read` | Returns information for all coupons in a specified cart. |
-| `carts.getSearch` | `adobecommerce.api.carts.getSearch` | `read` | Get search. |
-| `carts.postAll` | `adobecommerce.api.carts.postAll` | `destructive` | Creates an empty cart and quote for a guest. |
-| `carts.postCartIdBalanceApply` | `adobecommerce.api.carts.postCartIdBalanceApply` | `destructive` | Apply store credit. |
-| `carts.postCartIdBillingaddress` | `adobecommerce.api.carts.postCartIdBillingaddress` | `destructive` | Assigns a specified billing address to a specified cart. |
-| `carts.postCartIdEstimateshippingmethods` | `adobecommerce.api.carts.postCartIdEstimateshippingmethods` | `destructive` | Estimate shipping by address and return list of available shipping methods. |
-| `carts.postCartIdEstimateshippingmethodsbyaddressid` | `adobecommerce.api.carts.postCartIdEstimateshippingmethodsbyaddressid` | `destructive` | Estimate shipping. |
-| `carts.postCartIdGiftmessage` | `adobecommerce.api.carts.postCartIdGiftmessage` | `destructive` | Set the gift message for an entire order. |
-| `carts.postCartIdGiftmessageItemId` | `adobecommerce.api.carts.postCartIdGiftmessageItemId` | `destructive` | Set the gift message for a specified item in a specified shopping cart. |
-| `carts.postCartIdShippinginformation` | `adobecommerce.api.carts.postCartIdShippinginformation` | `destructive` | Carts/{cartId}/shipping-information. |
-| `carts.postCartIdTotalsinformation` | `adobecommerce.api.carts.postCartIdTotalsinformation` | `destructive` | Calculate quote totals based on address and shipping method. |
-| `carts.postQuoteIdItems` | `adobecommerce.api.carts.postQuoteIdItems` | `destructive` | Add/update the specified cart item. |
-| `carts.putCartId` | `adobecommerce.api.carts.putCartId` | `destructive` | Assigns a specified customer to a specified shopping cart. |
-| `carts.putCartIdCouponsCouponCode` | `adobecommerce.api.carts.putCartIdCouponsCouponCode` | `destructive` | Adds a coupon by code to a specified cart. |
-| `carts.putCartIdItemsItemId` | `adobecommerce.api.carts.putCartIdItemsItemId` | `destructive` | Add/update the specified cart item. |
-| `carts.putCartIdOrder` | `adobecommerce.api.carts.putCartIdOrder` | `destructive` | Places an order for a specified cart. |
-| `categories.deleteCategoryId` | `adobecommerce.api.categories.deleteCategoryId` | `destructive` | Delete category by identifier. |
-| `categories.deleteCategoryIdProductsSku` | `adobecommerce.api.categories.deleteCategoryIdProductsSku` | `destructive` | Remove the product assignment from the category by category id and sku. |
-| `categories.getAll` | `adobecommerce.api.categories.getAll` | `read` | Retrieve list of categories. |
-| `categories.getAttributes` | `adobecommerce.api.categories.getAttributes` | `read` | Retrieve all attributes for entity type. |
-| `categories.getAttributesAttributeCode` | `adobecommerce.api.categories.getAttributesAttributeCode` | `read` | Retrieve specific attribute. |
-| `categories.getAttributesAttributeCodeOptions` | `adobecommerce.api.categories.getAttributesAttributeCodeOptions` | `read` | Retrieve list of attribute options. |
-| `categories.getCategoryId` | `adobecommerce.api.categories.getCategoryId` | `read` | Get info about category by category id. |
-| `categories.getCategoryIdProducts` | `adobecommerce.api.categories.getCategoryIdProducts` | `read` | Get products assigned to category. |
-| `categories.getList` | `adobecommerce.api.categories.getList` | `read` | Get category list. |
-| `categories.postAll` | `adobecommerce.api.categories.postAll` | `write` | Create category service. |
-| `categories.postCategoryIdProducts` | `adobecommerce.api.categories.postCategoryIdProducts` | `destructive` | Assign a product to the required category. |
-| `categories.putCategoryIdMove` | `adobecommerce.api.categories.putCategoryIdMove` | `destructive` | Move category. |
-| `categories.putCategoryIdProducts` | `adobecommerce.api.categories.putCategoryIdProducts` | `destructive` | Assign a product to the required category. |
-| `categories.putId` | `adobecommerce.api.categories.putId` | `write` | Create category service. |
-| `cmsBlock.deleteBlockId` | `adobecommerce.api.cmsBlock.deleteBlockId` | `destructive` | Delete block by ID. |
-| `cmsBlock.getBlockId` | `adobecommerce.api.cmsBlock.getBlockId` | `read` | Retrieve block. |
-| `cmsBlock.getSearch` | `adobecommerce.api.cmsBlock.getSearch` | `read` | Retrieve blocks matching the specified criteria. |
-| `cmsBlock.postAll` | `adobecommerce.api.cmsBlock.postAll` | `write` | Save block. |
-| `cmsBlock.putId` | `adobecommerce.api.cmsBlock.putId` | `destructive` | Save block. |
-| `cmsPage.deletePageId` | `adobecommerce.api.cmsPage.deletePageId` | `destructive` | Delete page by ID. |
-| `cmsPage.getPageId` | `adobecommerce.api.cmsPage.getPageId` | `read` | Retrieve page. |
-| `cmsPage.getSearch` | `adobecommerce.api.cmsPage.getSearch` | `read` | Retrieve pages matching the specified criteria. |
-| `cmsPage.postAll` | `adobecommerce.api.cmsPage.postAll` | `write` | Save page. |
-| `cmsPage.putId` | `adobecommerce.api.cmsPage.putId` | `destructive` | Save page. |
-| `company.deleteCompanyId` | `adobecommerce.api.company.deleteCompanyId` | `destructive` | Delete a company. Customers belonging to a company are not deleted with this request. |
-| `company.deleteRoleRoleId` | `adobecommerce.api.company.deleteRoleRoleId` | `destructive` | Delete a role. |
-| `company.getAll` | `adobecommerce.api.company.getAll` | `read` | Returns the list of companies. The list is an array of objects, and detailed information about item attributes might not be included. |
-| `company.getCompanyId` | `adobecommerce.api.company.getCompanyId` | `read` | Returns company details. |
-| `company.getRelations` | `adobecommerce.api.company.getRelations` | `read` | Get existing company relation(s). |
-| `company.getRole` | `adobecommerce.api.company.getRole` | `read` | Returns the list of roles and permissions for a specified company. |
-| `company.getRoleRoleId` | `adobecommerce.api.company.getRoleRoleId` | `read` | Returns the list of permissions for a specified role. |
-| `company.getRoleRoleIdUsers` | `adobecommerce.api.company.getRoleRoleIdUsers` | `read` | View the list of company users assigned to a specified role. |
-| `company.postAll` | `adobecommerce.api.company.postAll` | `destructive` | Create or update a company account. |
-| `company.postRole` | `adobecommerce.api.company.postRole` | `destructive` | Create or update a role for a selected company. |
-| `company.putAssignRoles` | `adobecommerce.api.company.putAssignRoles` | `destructive` | Change a role for a company user. |
-| `company.putCompanyId` | `adobecommerce.api.company.putCompanyId` | `destructive` | Create or update a company account. |
-| `company.putRoleId` | `adobecommerce.api.company.putRoleId` | `destructive` | Create or update a role for a selected company. |
-| `companyCredits.getAll` | `adobecommerce.api.companyCredits.getAll` | `read` | Returns the list of credits for specified companies. |
-| `companyCredits.getCompanyCompanyId` | `adobecommerce.api.companyCredits.getCompanyCompanyId` | `read` | Returns data on the credit limit for a specified company. |
-| `companyCredits.getCreditId` | `adobecommerce.api.companyCredits.getCreditId` | `read` | Returns data on the credit limit for a specified credit limit ID. |
-| `companyCredits.getHistory` | `adobecommerce.api.companyCredits.getHistory` | `read` | Returns the credit history for one or more companies. |
-| `companyCredits.postCreditIdDecreaseBalance` | `adobecommerce.api.companyCredits.postCreditIdDecreaseBalance` | `destructive` | Post credit id decrease balance. |
-| `companyCredits.postCreditIdIncreaseBalance` | `adobecommerce.api.companyCredits.postCreditIdIncreaseBalance` | `destructive` | Post credit id increase balance. |
-| `companyCredits.putHistoryHistoryId` | `adobecommerce.api.companyCredits.putHistoryHistoryId` | `destructive` | Update the PO Number and/or comment for a Reimburse transaction. |
-| `companyCredits.putId` | `adobecommerce.api.companyCredits.putId` | `destructive` | Update the following company credit attributes: credit currency, credit limit and setting to exceed credit. |
-| `configurableProducts.deleteSkuChildrenChildSku` | `adobecommerce.api.configurableProducts.deleteSkuChildrenChildSku` | `destructive` | Remove configurable product option. |
-| `configurableProducts.deleteSkuOptionsId` | `adobecommerce.api.configurableProducts.deleteSkuOptionsId` | `destructive` | Remove option from configurable product. |
-| `configurableProducts.getSkuChildren` | `adobecommerce.api.configurableProducts.getSkuChildren` | `read` | Get all children for Configurable product. |
-| `configurableProducts.getSkuOptionsAll` | `adobecommerce.api.configurableProducts.getSkuOptionsAll` | `read` | Get all options for configurable product. |
-| `configurableProducts.getSkuOptionsId` | `adobecommerce.api.configurableProducts.getSkuOptionsId` | `read` | Get option for configurable product. |
-| `configurableProducts.postSkuChild` | `adobecommerce.api.configurableProducts.postSkuChild` | `destructive` | Configurable-products/{sku}/child. |
-| `configurableProducts.postSkuOptions` | `adobecommerce.api.configurableProducts.postSkuOptions` | `destructive` | Save option. |
-| `configurableProducts.putSkuOptionsId` | `adobecommerce.api.configurableProducts.putSkuOptionsId` | `destructive` | Save option. |
-| `configurableProducts.putVariation` | `adobecommerce.api.configurableProducts.putVariation` | `destructive` | Generate variation based on same product. |
-| `coupons.deleteCouponId` | `adobecommerce.api.coupons.deleteCouponId` | `destructive` | Delete coupon by coupon id. |
-| `coupons.getCouponId` | `adobecommerce.api.coupons.getCouponId` | `read` | Get coupon by coupon id. |
-| `coupons.getSearch` | `adobecommerce.api.coupons.getSearch` | `read` | Get search. |
-| `coupons.postAll` | `adobecommerce.api.coupons.postAll` | `destructive` | Save a coupon. |
-| `coupons.postDeleteByCodes` | `adobecommerce.api.coupons.postDeleteByCodes` | `destructive` | Delete coupon by coupon codes. |
-| `coupons.postDeleteByIds` | `adobecommerce.api.coupons.postDeleteByIds` | `destructive` | Delete coupon by coupon ids. |
-| `coupons.postGenerate` | `adobecommerce.api.coupons.postGenerate` | `destructive` | Generate coupon for a rule. |
-| `coupons.putCouponId` | `adobecommerce.api.coupons.putCouponId` | `destructive` | Save a coupon. |
-| `creditmemo.getId` | `adobecommerce.api.creditmemo.getId` | `read` | Loads a specified credit memo. |
-| `creditmemo.getIdComments` | `adobecommerce.api.creditmemo.getIdComments` | `read` | Lists comments for a specified credit memo. |
-| `creditmemo.postAll` | `adobecommerce.api.creditmemo.postAll` | `destructive` | Performs persist operations for a specified credit memo. |
-| `creditmemo.postIdComments` | `adobecommerce.api.creditmemo.postIdComments` | `destructive` | Performs persist operations for a specified entity. |
-| `creditmemo.postRefund` | `adobecommerce.api.creditmemo.postRefund` | `destructive` | Prepare creditmemo to refund and save it. |
-| `creditmemo.putId` | `adobecommerce.api.creditmemo.putId` | `destructive` | Cancels a specified credit memo. |
-| `creditmemos.getAll` | `adobecommerce.api.creditmemos.getAll` | `read` | Get all. |
-| `customerGroups.deleteId` | `adobecommerce.api.customerGroups.deleteId` | `destructive` | Delete customer group by ID. |
+| `addresses.delete` | `adobecommerce.api.addresses.delete` | `destructive` | Delete customer address by ID. |
+| `attributeMetadata.getAddressField` | `adobecommerce.api.attributeMetadata.getAddressField` | `read` | Retrieve attribute metadata. |
+| `attributeMetadata.getAddressForm` | `adobecommerce.api.attributeMetadata.getAddressForm` | `read` | Retrieve all attributes filtered by form code. |
+| `attributeMetadata.getCustomerField` | `adobecommerce.api.attributeMetadata.getCustomerField` | `read` | Retrieve attribute metadata. |
+| `attributeMetadata.getCustomerForm` | `adobecommerce.api.attributeMetadata.getCustomerForm` | `read` | Retrieve all attributes filtered by form code. |
+| `attributeMetadata.listAddressFields` | `adobecommerce.api.attributeMetadata.listAddressFields` | `read` | Get all attribute metadata. |
+| `attributeMetadata.listCustomAddressFields` | `adobecommerce.api.attributeMetadata.listCustomAddressFields` | `read` | Get custom attributes metadata for the given data interface. |
+| `attributeMetadata.listCustomCustomerFields` | `adobecommerce.api.attributeMetadata.listCustomCustomerFields` | `read` | Get custom attributes metadata for the given data interface. |
+| `attributeMetadata.listCustomerFields` | `adobecommerce.api.attributeMetadata.listCustomerFields` | `read` | Get all attribute metadata. |
+| `bundleProducts.addLink` | `adobecommerce.api.bundleProducts.addLink` | `write` | Add child product to specified Bundle option by product sku. |
+| `bundleProducts.addOption` | `adobecommerce.api.bundleProducts.addOption` | `write` | Add new option for bundle product. |
+| `bundleProducts.deleteOption` | `adobecommerce.api.bundleProducts.deleteOption` | `destructive` | Remove bundle option. |
+| `bundleProducts.getOption` | `adobecommerce.api.bundleProducts.getOption` | `read` | Get option for bundle product. |
+| `bundleProducts.listChildren` | `adobecommerce.api.bundleProducts.listChildren` | `read` | Get all children for Bundle product. |
+| `bundleProducts.listOptions` | `adobecommerce.api.bundleProducts.listOptions` | `read` | Get all options for bundle product. |
+| `bundleProducts.listOptionTypes` | `adobecommerce.api.bundleProducts.listOptionTypes` | `read` | Get all types for options for bundle products. |
+| `bundleProducts.removeChild` | `adobecommerce.api.bundleProducts.removeChild` | `destructive` | Remove product from Bundle product option. |
+| `bundleProducts.updateLink` | `adobecommerce.api.bundleProducts.updateLink` | `write` | Bundle-products/{sku}/links/{id}. |
+| `bundleProducts.updateOption` | `adobecommerce.api.bundleProducts.updateOption` | `write` | Add new option for bundle product. |
+| `carts.addItem` | `adobecommerce.api.carts.addItem` | `write` | Add/update the specified cart item. |
+| `carts.applyBalance` | `adobecommerce.api.carts.applyBalance` | `destructive` | Apply store credit. |
+| `carts.applyCoupon` | `adobecommerce.api.carts.applyCoupon` | `write` | Adds a coupon by code to a specified cart. |
+| `carts.calculateTotals` | `adobecommerce.api.carts.calculateTotals` | `read` | Calculate quote totals based on address and shipping method. |
+| `carts.create` | `adobecommerce.api.carts.create` | `write` | Creates an empty cart and quote for a guest. |
+| `carts.deleteItem` | `adobecommerce.api.carts.deleteItem` | `destructive` | Removes the specified item from the specified cart. |
+| `carts.estimateShippingMethods` | `adobecommerce.api.carts.estimateShippingMethods` | `read` | Estimate shipping by address and return list of available shipping methods. |
+| `carts.estimateShippingMethodsByAddress` | `adobecommerce.api.carts.estimateShippingMethodsByAddress` | `read` | Estimate shipping. |
+| `carts.get` | `adobecommerce.api.carts.get` | `read` | Enables an administrative user to return information for a specified cart. |
+| `carts.getBillingAddress` | `adobecommerce.api.carts.getBillingAddress` | `read` | Returns the billing address for a specified quote. |
+| `carts.getCoupon` | `adobecommerce.api.carts.getCoupon` | `read` | Returns information for a coupon in a specified cart. |
+| `carts.getGiftMessage` | `adobecommerce.api.carts.getGiftMessage` | `read` | Return the gift message for a specified order. |
+| `carts.getItemGiftMessage` | `adobecommerce.api.carts.getItemGiftMessage` | `read` | Return the gift message for a specified item in a specified shopping cart. |
+| `carts.getTotals` | `adobecommerce.api.carts.getTotals` | `read` | Returns quote totals data for a specified cart. |
+| `carts.listCoupons` | `adobecommerce.api.carts.listCoupons` | `read` | Returns information for all coupons in a specified cart. |
+| `carts.listItems` | `adobecommerce.api.carts.listItems` | `read` | Lists items that are assigned to a specified cart. |
+| `carts.listShippingMethods` | `adobecommerce.api.carts.listShippingMethods` | `read` | Lists applicable shipping methods for a specified quote. |
+| `carts.placeOrder` | `adobecommerce.api.carts.placeOrder` | `destructive` | Places an order for a specified cart. |
+| `carts.removeCoupon` | `adobecommerce.api.carts.removeCoupon` | `destructive` | Deletes a coupon from a specified cart. |
+| `carts.search` | `adobecommerce.api.carts.search` | `read` | Get search. |
+| `carts.setBillingAddress` | `adobecommerce.api.carts.setBillingAddress` | `write` | Assigns a specified billing address to a specified cart. |
+| `carts.setGiftMessage` | `adobecommerce.api.carts.setGiftMessage` | `write` | Set the gift message for an entire order. |
+| `carts.setItemGiftMessage` | `adobecommerce.api.carts.setItemGiftMessage` | `write` | Set the gift message for a specified item in a specified shopping cart. |
+| `carts.setShippingInformation` | `adobecommerce.api.carts.setShippingInformation` | `write` | Carts/{cartId}/shipping-information. |
+| `carts.unapplyBalance` | `adobecommerce.api.carts.unapplyBalance` | `destructive` | Remove store credit from cart. |
+| `carts.update` | `adobecommerce.api.carts.update` | `write` | Assigns a specified customer to a specified shopping cart. |
+| `carts.updateItem` | `adobecommerce.api.carts.updateItem` | `write` | Add/update the specified cart item. |
+| `categories.addProduct` | `adobecommerce.api.categories.addProduct` | `write` | Assign a product to the required category. |
+| `categories.create` | `adobecommerce.api.categories.create` | `write` | Create category service. |
+| `categories.delete` | `adobecommerce.api.categories.delete` | `destructive` | Delete category by identifier. |
+| `categories.get` | `adobecommerce.api.categories.get` | `read` | Get info about category by category id. |
+| `categories.getAttribute` | `adobecommerce.api.categories.getAttribute` | `read` | Retrieve specific attribute. |
+| `categories.getTree` | `adobecommerce.api.categories.getTree` | `read` | Retrieve list of categories. |
+| `categories.list` | `adobecommerce.api.categories.list` | `read` | Get category list. |
+| `categories.listAttributeOptions` | `adobecommerce.api.categories.listAttributeOptions` | `read` | Retrieve list of attribute options. |
+| `categories.listAttributes` | `adobecommerce.api.categories.listAttributes` | `read` | Retrieve all attributes for entity type. |
+| `categories.listProducts` | `adobecommerce.api.categories.listProducts` | `read` | Get products assigned to category. |
+| `categories.move` | `adobecommerce.api.categories.move` | `write` | Move category. |
+| `categories.removeProduct` | `adobecommerce.api.categories.removeProduct` | `destructive` | Remove the product assignment from the category by category id and sku. |
+| `categories.update` | `adobecommerce.api.categories.update` | `write` | Create category service. |
+| `categories.updateProduct` | `adobecommerce.api.categories.updateProduct` | `write` | Assign a product to the required category. |
+| `cmsBlocks.create` | `adobecommerce.api.cmsBlocks.create` | `write` | Save block. |
+| `cmsBlocks.delete` | `adobecommerce.api.cmsBlocks.delete` | `destructive` | Delete block by ID. |
+| `cmsBlocks.get` | `adobecommerce.api.cmsBlocks.get` | `read` | Retrieve block. |
+| `cmsBlocks.search` | `adobecommerce.api.cmsBlocks.search` | `read` | Retrieve blocks matching the specified criteria. |
+| `cmsBlocks.update` | `adobecommerce.api.cmsBlocks.update` | `write` | Save block. |
+| `cmsPages.create` | `adobecommerce.api.cmsPages.create` | `write` | Save page. |
+| `cmsPages.delete` | `adobecommerce.api.cmsPages.delete` | `destructive` | Delete page by ID. |
+| `cmsPages.get` | `adobecommerce.api.cmsPages.get` | `read` | Retrieve page. |
+| `cmsPages.search` | `adobecommerce.api.cmsPages.search` | `read` | Retrieve pages matching the specified criteria. |
+| `cmsPages.update` | `adobecommerce.api.cmsPages.update` | `write` | Save page. |
+| `companies.assignRoles` | `adobecommerce.api.companies.assignRoles` | `destructive` | Change a role for a company user. |
+| `companies.create` | `adobecommerce.api.companies.create` | `destructive` | Create or update a company account. |
+| `companies.createRole` | `adobecommerce.api.companies.createRole` | `destructive` | Create or update a role for a selected company. |
+| `companies.delete` | `adobecommerce.api.companies.delete` | `destructive` | Delete a company. Customers belonging to a company are not deleted with this request. |
+| `companies.deleteRole` | `adobecommerce.api.companies.deleteRole` | `destructive` | Delete a role. |
+| `companies.get` | `adobecommerce.api.companies.get` | `read` | Returns company details. |
+| `companies.getRole` | `adobecommerce.api.companies.getRole` | `read` | Returns the list of permissions for a specified role. |
+| `companies.list` | `adobecommerce.api.companies.list` | `read` | Returns the list of companies. The list is an array of objects, and detailed information about item attributes might not be included. |
+| `companies.listRelations` | `adobecommerce.api.companies.listRelations` | `read` | Get existing company relation(s). |
+| `companies.listRoles` | `adobecommerce.api.companies.listRoles` | `read` | Returns the list of roles and permissions for a specified company. |
+| `companies.listRoleUsers` | `adobecommerce.api.companies.listRoleUsers` | `read` | View the list of company users assigned to a specified role. |
+| `companies.update` | `adobecommerce.api.companies.update` | `destructive` | Create or update a company account. |
+| `companies.updateRole` | `adobecommerce.api.companies.updateRole` | `destructive` | Create or update a role for a selected company. |
+| `companyCredits.decreaseBalance` | `adobecommerce.api.companyCredits.decreaseBalance` | `destructive` | Post credit id decrease balance. |
+| `companyCredits.get` | `adobecommerce.api.companyCredits.get` | `read` | Returns data on the credit limit for a specified credit limit ID. |
+| `companyCredits.getForCompany` | `adobecommerce.api.companyCredits.getForCompany` | `read` | Returns data on the credit limit for a specified company. |
+| `companyCredits.increaseBalance` | `adobecommerce.api.companyCredits.increaseBalance` | `destructive` | Post credit id increase balance. |
+| `companyCredits.list` | `adobecommerce.api.companyCredits.list` | `read` | Returns the list of credits for specified companies. |
+| `companyCredits.listHistory` | `adobecommerce.api.companyCredits.listHistory` | `read` | Returns the credit history for one or more companies. |
+| `companyCredits.update` | `adobecommerce.api.companyCredits.update` | `destructive` | Update the following company credit attributes: credit currency, credit limit and setting to exceed credit. |
+| `companyCredits.updateHistory` | `adobecommerce.api.companyCredits.updateHistory` | `destructive` | Update the PO Number and/or comment for a Reimburse transaction. |
+| `configurableProducts.addChild` | `adobecommerce.api.configurableProducts.addChild` | `write` | Configurable-products/{sku}/child. |
+| `configurableProducts.addOption` | `adobecommerce.api.configurableProducts.addOption` | `write` | Save option. |
+| `configurableProducts.deleteOption` | `adobecommerce.api.configurableProducts.deleteOption` | `destructive` | Remove option from configurable product. |
+| `configurableProducts.generateVariation` | `adobecommerce.api.configurableProducts.generateVariation` | `write` | Generate variation based on same product. |
+| `configurableProducts.getOption` | `adobecommerce.api.configurableProducts.getOption` | `read` | Get option for configurable product. |
+| `configurableProducts.listChildren` | `adobecommerce.api.configurableProducts.listChildren` | `read` | Get all children for Configurable product. |
+| `configurableProducts.listOptions` | `adobecommerce.api.configurableProducts.listOptions` | `read` | Get all options for configurable product. |
+| `configurableProducts.removeChild` | `adobecommerce.api.configurableProducts.removeChild` | `destructive` | Remove configurable product option. |
+| `configurableProducts.updateOption` | `adobecommerce.api.configurableProducts.updateOption` | `write` | Save option. |
+| `coupons.create` | `adobecommerce.api.coupons.create` | `write` | Save a coupon. |
+| `coupons.delete` | `adobecommerce.api.coupons.delete` | `destructive` | Delete coupon by coupon id. |
+| `coupons.deleteByCodes` | `adobecommerce.api.coupons.deleteByCodes` | `destructive` | Delete coupon by coupon codes. |
+| `coupons.deleteByIds` | `adobecommerce.api.coupons.deleteByIds` | `destructive` | Delete coupon by coupon ids. |
+| `coupons.generate` | `adobecommerce.api.coupons.generate` | `write` | Generate coupon for a rule. |
+| `coupons.get` | `adobecommerce.api.coupons.get` | `read` | Get coupon by coupon id. |
+| `coupons.search` | `adobecommerce.api.coupons.search` | `read` | Get search. |
+| `coupons.update` | `adobecommerce.api.coupons.update` | `write` | Save a coupon. |
+| `creditMemos.addComment` | `adobecommerce.api.creditMemos.addComment` | `destructive` | Performs persist operations for a specified entity. |
+| `creditMemos.create` | `adobecommerce.api.creditMemos.create` | `destructive` | Performs persist operations for a specified credit memo. |
+| `creditMemos.get` | `adobecommerce.api.creditMemos.get` | `read` | Loads a specified credit memo. |
+| `creditMemos.list` | `adobecommerce.api.creditMemos.list` | `read` | Get all. |
+| `creditMemos.listComments` | `adobecommerce.api.creditMemos.listComments` | `read` | Lists comments for a specified credit memo. |
+| `creditMemos.refund` | `adobecommerce.api.creditMemos.refund` | `destructive` | Prepare creditmemo to refund and save it. |
+| `creditMemos.update` | `adobecommerce.api.creditMemos.update` | `destructive` | Cancels a specified credit memo. |
+| `customerGroups.create` | `adobecommerce.api.customerGroups.create` | `destructive` | Save customer group. |
+| `customerGroups.delete` | `adobecommerce.api.customerGroups.delete` | `destructive` | Delete customer group by ID. |
+| `customerGroups.get` | `adobecommerce.api.customerGroups.get` | `read` | Get customer group by group ID. |
 | `customerGroups.getDefault` | `adobecommerce.api.customerGroups.getDefault` | `read` | Get default customer group. |
-| `customerGroups.getDefaultStoreId` | `adobecommerce.api.customerGroups.getDefaultStoreId` | `read` | Get default customer group. |
-| `customerGroups.getId` | `adobecommerce.api.customerGroups.getId` | `read` | Get customer group by group ID. |
-| `customerGroups.getIdPermissions` | `adobecommerce.api.customerGroups.getIdPermissions` | `read` | Check if customer group can be deleted. |
-| `customerGroups.getSearch` | `adobecommerce.api.customerGroups.getSearch` | `read` | Get search. |
-| `customerGroups.postAll` | `adobecommerce.api.customerGroups.postAll` | `destructive` | Save customer group. |
-| `customerGroups.putDefaultId` | `adobecommerce.api.customerGroups.putDefaultId` | `destructive` | Set system default customer group. |
-| `customerGroups.putId` | `adobecommerce.api.customerGroups.putId` | `destructive` | Save customer group. |
-| `customers.deleteCustomerId` | `adobecommerce.api.customers.deleteCustomerId` | `destructive` | Delete customer by Customer ID. |
-| `customers.getAddressesAddressId` | `adobecommerce.api.customers.getAddressesAddressId` | `read` | Retrieve customer address. |
-| `customers.getCompanies` | `adobecommerce.api.customers.getCompanies` | `read` | Returns the list of company customer attributes. |
-| `customers.getCustomerId` | `adobecommerce.api.customers.getCustomerId` | `read` | Get customer by Customer ID. |
-| `customers.getCustomerIdBalanceWebsiteId` | `adobecommerce.api.customers.getCustomerIdBalanceWebsiteId` | `read` | Get customer store credit balance for a given website. |
-| `customers.getCustomerIdBillingAddress` | `adobecommerce.api.customers.getCustomerIdBillingAddress` | `read` | Retrieve default billing address for the given customerId. |
-| `customers.getCustomerIdCompanies` | `adobecommerce.api.customers.getCustomerIdCompanies` | `read` | Returns a list of companies the customer is assigned to. |
-| `customers.getCustomerIdCompaniesCompanyId` | `adobecommerce.api.customers.getCustomerIdCompaniesCompanyId` | `read` | Returns customer attributes for company by ID. |
-| `customers.getCustomerIdConfirm` | `adobecommerce.api.customers.getCustomerIdConfirm` | `read` | Gets the account confirmation status. |
-| `customers.getCustomerIdPermissionsReadonly` | `adobecommerce.api.customers.getCustomerIdPermissionsReadonly` | `read` | Check if customer can be deleted. |
-| `customers.getCustomerIdShippingAddress` | `adobecommerce.api.customers.getCustomerIdShippingAddress` | `read` | Retrieve default shipping address for the given customerId. |
-| `customers.getSearch` | `adobecommerce.api.customers.getSearch` | `read` | Get search. |
-| `customers.postActivate` | `adobecommerce.api.customers.postActivate` | `destructive` | Activate a customer account using a key that was sent in a confirmation email. |
-| `customers.postAll` | `adobecommerce.api.customers.postAll` | `destructive` | Create customer account. Perform necessary business operations like sending email. |
-| `customers.postConfirm` | `adobecommerce.api.customers.postConfirm` | `destructive` | Resend confirmation email. |
-| `customers.postCustomerIdCarts` | `adobecommerce.api.customers.postCustomerIdCarts` | `destructive` | Creates an empty cart and quote for a specified customer if customer does not have a cart yet. |
-| `customers.putCustomerId` | `adobecommerce.api.customers.putCustomerId` | `destructive` | Create or update a customer. |
-| `customers.putValidate` | `adobecommerce.api.customers.putValidate` | `destructive` | Validate customer data. |
-| `directory.getCountries` | `adobecommerce.api.directory.getCountries` | `read` | Get all countries and regions information for the store. |
-| `directory.getCountriesCountryId` | `adobecommerce.api.directory.getCountriesCountryId` | `read` | Get country and region information for the store. |
+| `customerGroups.getStoreDefault` | `adobecommerce.api.customerGroups.getStoreDefault` | `read` | Get default customer group. |
+| `customerGroups.listPermissions` | `adobecommerce.api.customerGroups.listPermissions` | `read` | Check if customer group can be deleted. |
+| `customerGroups.search` | `adobecommerce.api.customerGroups.search` | `read` | Get search. |
+| `customerGroups.setDefault` | `adobecommerce.api.customerGroups.setDefault` | `destructive` | Set system default customer group. |
+| `customerGroups.update` | `adobecommerce.api.customerGroups.update` | `destructive` | Save customer group. |
+| `customers.activate` | `adobecommerce.api.customers.activate` | `destructive` | Activate a customer account using a key that was sent in a confirmation email. |
+| `customers.confirm` | `adobecommerce.api.customers.confirm` | `destructive` | Resend confirmation email. |
+| `customers.create` | `adobecommerce.api.customers.create` | `destructive` | Create customer account. Perform necessary business operations like sending email. |
+| `customers.createCart` | `adobecommerce.api.customers.createCart` | `destructive` | Creates an empty cart and quote for a specified customer if customer does not have a cart yet. |
+| `customers.delete` | `adobecommerce.api.customers.delete` | `destructive` | Delete customer by Customer ID. |
+| `customers.get` | `adobecommerce.api.customers.get` | `read` | Get customer by Customer ID. |
+| `customers.getAddress` | `adobecommerce.api.customers.getAddress` | `read` | Retrieve customer address. |
+| `customers.getAssignedCompany` | `adobecommerce.api.customers.getAssignedCompany` | `read` | Returns customer attributes for company by ID. |
+| `customers.getBalance` | `adobecommerce.api.customers.getBalance` | `read` | Get customer store credit balance for a given website. |
+| `customers.getBillingAddress` | `adobecommerce.api.customers.getBillingAddress` | `read` | Retrieve default billing address for the given customerId. |
+| `customers.getConfirmationStatus` | `adobecommerce.api.customers.getConfirmationStatus` | `read` | Gets the account confirmation status. |
+| `customers.getReadOnlyPermissions` | `adobecommerce.api.customers.getReadOnlyPermissions` | `read` | Check if customer can be deleted. |
+| `customers.getShippingAddress` | `adobecommerce.api.customers.getShippingAddress` | `read` | Retrieve default shipping address for the given customerId. |
+| `customers.listAssignedCompanies` | `adobecommerce.api.customers.listAssignedCompanies` | `read` | Returns a list of companies the customer is assigned to. |
+| `customers.listCompanies` | `adobecommerce.api.customers.listCompanies` | `read` | Returns the list of company customer attributes. |
+| `customers.search` | `adobecommerce.api.customers.search` | `read` | Get search. |
+| `customers.update` | `adobecommerce.api.customers.update` | `destructive` | Create or update a customer. |
+| `customers.validate` | `adobecommerce.api.customers.validate` | `read` | Validate customer data. |
+| `directory.getCountry` | `adobecommerce.api.directory.getCountry` | `read` | Get country and region information for the store. |
 | `directory.getCurrency` | `adobecommerce.api.directory.getCurrency` | `read` | Get currency information for the store. |
-| `eav.deleteAttributesetsAttributeSetId` | `adobecommerce.api.eav.deleteAttributesetsAttributeSetId` | `destructive` | Remove attribute set by given ID. |
-| `eav.getAttributesetsAttributeSetId` | `adobecommerce.api.eav.getAttributesetsAttributeSetId` | `read` | Retrieve attribute set information based on given ID. |
-| `eav.getAttributesetsList` | `adobecommerce.api.eav.getAttributesetsList` | `read` | Get attributesets list. |
-| `eav.postAttributesets` | `adobecommerce.api.eav.postAttributesets` | `destructive` | Create attribute set from data. |
-| `eav.putAttributesetsAttributeSetId` | `adobecommerce.api.eav.putAttributesetsAttributeSetId` | `destructive` | Save attribute set data. |
-| `giftWrappings.deleteId` | `adobecommerce.api.giftWrappings.deleteId` | `destructive` | Delete gift wrapping. |
-| `giftWrappings.getAll` | `adobecommerce.api.giftWrappings.getAll` | `read` | Return list of gift wrapping data objects based on search criteria. |
-| `giftWrappings.getId` | `adobecommerce.api.giftWrappings.getId` | `read` | Return data object for specified wrapping ID and store. |
-| `giftWrappings.postAll` | `adobecommerce.api.giftWrappings.postAll` | `destructive` | Create/Update new gift wrapping with data object values. |
-| `giftWrappings.putWrappingId` | `adobecommerce.api.giftWrappings.putWrappingId` | `destructive` | Create/Update new gift wrapping with data object values. |
-| `hierarchy.getId` | `adobecommerce.api.hierarchy.getId` | `read` | Returns the list of teams and company users in the company structure. |
-| `inventory.getAreproductsalableforrequestedqty` | `adobecommerce.api.inventory.getAreproductsalableforrequestedqty` | `read` | Get whether products are salable in requested Qty for given set of SKUs in specified stock. |
-| `inventory.getAreproductssalable` | `adobecommerce.api.inventory.getAreproductssalable` | `read` | Get products salable status for given SKUs and given Stock. |
-| `inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode` | `adobecommerce.api.inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode` | `read` | Provides stock index export from inventory_stock_% table. |
-| `inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode` | `adobecommerce.api.inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode` | `read` | Export product stock data filtered by search criteria. |
-| `inventory.getGetdistance` | `adobecommerce.api.inventory.getGetdistance` | `read` | Get distance between two points. |
-| `inventory.getGetdistanceprovidercode` | `adobecommerce.api.inventory.getGetdistanceprovidercode` | `read` | Get Default distance provider code. |
-| `inventory.getGetlatlngfromaddress` | `adobecommerce.api.inventory.getGetlatlngfromaddress` | `read` | Get latitude and longitude object from address. |
-| `inventory.getGetlatslngsfromaddress` | `adobecommerce.api.inventory.getGetlatslngsfromaddress` | `read` | Get all available latitude and longitude objects from address. |
-| `inventory.getGetproductsalablequantitySkuStockId` | `adobecommerce.api.inventory.getGetproductsalablequantitySkuStockId` | `read` | Get Product Quantity for given SKU and Stock. |
-| `inventory.getGetsourcesassignedtostockorderedbypriorityStockId` | `adobecommerce.api.inventory.getGetsourcesassignedtostockorderedbypriorityStockId` | `read` | Get Sources assigned to Stock ordered by priority If Stock with given id doesn't exist then return an empty array. |
-| `inventory.getInstorepickupPickuplocations` | `adobecommerce.api.inventory.getInstorepickupPickuplocations` | `read` | Get Pickup Locations according to the results of filtration by Search Request. |
-| `inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty` | `adobecommerce.api.inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty` | `read` | Get is product salable for given SKU in a given Stock for a certain Qty. |
-| `inventory.getIsproductsalableSkuStockId` | `adobecommerce.api.inventory.getIsproductsalableSkuStockId` | `read` | Get is product in salable for given SKU in a given Stock. |
-| `inventory.getLowquantitynotificationSourceCodeSku` | `adobecommerce.api.inventory.getLowquantitynotificationSourceCodeSku` | `read` | Get the source item configuration. |
-| `inventory.getSourceitems` | `adobecommerce.api.inventory.getSourceitems` | `read` | Get sourceitems. |
-| `inventory.getSources` | `adobecommerce.api.inventory.getSources` | `read` | Find Sources by SearchCriteria SearchCriteria is not required because load all stocks is useful case. |
-| `inventory.getSourceselectionalgorithmlist` | `adobecommerce.api.inventory.getSourceselectionalgorithmlist` | `read` | Returns a list of registered Source Selection Algorithm (SSA) data interfaces available in the system. |
-| `inventory.getSourcesSourceCode` | `adobecommerce.api.inventory.getSourcesSourceCode` | `read` | Get sources source code. |
-| `inventory.getStockresolverTypeCode` | `adobecommerce.api.inventory.getStockresolverTypeCode` | `read` | Resolve Stock by Sales Channel type and code. |
-| `inventory.getStocks` | `adobecommerce.api.inventory.getStocks` | `read` | Find Stocks by given SearchCriteria SearchCriteria is not required because load all stocks is useful case. |
-| `inventory.getStocksourcelinks` | `adobecommerce.api.inventory.getStocksourcelinks` | `read` | Find StockSourceLink list by given SearchCriteria. |
-| `inventory.getStocksStockId` | `adobecommerce.api.inventory.getStocksStockId` | `read` | Get stocks stock id. |
-| `inventory.postBulkproductsourceassign` | `adobecommerce.api.inventory.postBulkproductsourceassign` | `destructive` | Run mass product to source assignment. |
-| `inventory.postBulkproductsourcetransfer` | `adobecommerce.api.inventory.postBulkproductsourcetransfer` | `destructive` | Run bulk inventory transfer. |
-| `inventory.postBulkproductsourceunassign` | `adobecommerce.api.inventory.postBulkproductsourceunassign` | `destructive` | Run mass product to source un-assignment. |
-| `inventory.postInstorepickupPickuplocations` | `adobecommerce.api.inventory.postInstorepickupPickuplocations` | `read` | Get Pickup Locations according to the results of filtration by Search Request. |
-| `inventory.postSourceselectionalgorithmresult` | `adobecommerce.api.inventory.postSourceselectionalgorithmresult` | `read` | Executes the source selection service using the provided inventory request and algorithm code. |
-| `inventory.postStocks` | `adobecommerce.api.inventory.postStocks` | `write` | Save Stock data. |
-| `inventory.putStocksStockId` | `adobecommerce.api.inventory.putStocksStockId` | `write` | Save Stock data. |
-| `invoice.postInvoiceIdRefund` | `adobecommerce.api.invoice.postInvoiceIdRefund` | `destructive` | Create refund for invoice. |
-| `invoices.getAll` | `adobecommerce.api.invoices.getAll` | `read` | Get all. |
-| `invoices.getId` | `adobecommerce.api.invoices.getId` | `read` | Loads a specified invoice. |
-| `invoices.getIdComments` | `adobecommerce.api.invoices.getIdComments` | `read` | Lists comments for a specified invoice. |
-| `invoices.postAll` | `adobecommerce.api.invoices.postAll` | `destructive` | Performs persist operations for a specified invoice. |
-| `invoices.postComments` | `adobecommerce.api.invoices.postComments` | `destructive` | Performs persist operations for a specified invoice comment. |
-| `invoices.postIdCapture` | `adobecommerce.api.invoices.postIdCapture` | `destructive` | Sets invoice capture. |
-| `invoices.postIdVoid` | `adobecommerce.api.invoices.postIdVoid` | `destructive` | Voids a specified invoice. |
-| `negotiableCarts.deleteCartIdCoupons` | `adobecommerce.api.negotiableCarts.deleteCartIdCoupons` | `destructive` | Deletes a coupon from a specified cart. |
-| `negotiableCarts.getCartIdBillingaddress` | `adobecommerce.api.negotiableCarts.getCartIdBillingaddress` | `read` | Returns the billing address for a specified quote. |
-| `negotiableCarts.getCartIdTotals` | `adobecommerce.api.negotiableCarts.getCartIdTotals` | `read` | Returns quote totals data for a specified cart. |
-| `negotiableCarts.postCartIdBillingaddress` | `adobecommerce.api.negotiableCarts.postCartIdBillingaddress` | `destructive` | Assigns a specified billing address to a specified cart. |
-| `negotiableCarts.postCartIdEstimateshippingmethods` | `adobecommerce.api.negotiableCarts.postCartIdEstimateshippingmethods` | `destructive` | Estimate shipping by address and return list of available shipping methods. |
-| `negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid` | `adobecommerce.api.negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid` | `destructive` | Estimate shipping. |
-| `negotiableCarts.postCartIdShippinginformation` | `adobecommerce.api.negotiableCarts.postCartIdShippinginformation` | `destructive` | Negotiable-carts/{cartId}/shipping-information. |
-| `negotiableCarts.putCartIdCouponsCouponCode` | `adobecommerce.api.negotiableCarts.putCartIdCouponsCouponCode` | `destructive` | Adds a coupon by code to a specified cart. |
-| `negotiableQuote.getAttachmentContent` | `adobecommerce.api.negotiableQuote.getAttachmentContent` | `read` | Returns content for one or more files attached on the quote comment. |
-| `negotiableQuote.getQuoteIdComments` | `adobecommerce.api.negotiableQuote.getQuoteIdComments` | `read` | Returns comments for a specified negotiable quote. |
-| `negotiableQuote.postDecline` | `adobecommerce.api.negotiableQuote.postDecline` | `destructive` | Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts. |
-| `negotiableQuote.postDraft` | `adobecommerce.api.negotiableQuote.postDraft` | `destructive` | Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status. |
-| `negotiableQuote.postNegotiableQuoteIdDuplicate` | `adobecommerce.api.negotiableQuote.postNegotiableQuoteIdDuplicate` | `destructive` | Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote. |
-| `negotiableQuote.postPricesUpdated` | `adobecommerce.api.negotiableQuote.postPricesUpdated` | `destructive` | Post prices updated. |
-| `negotiableQuote.postRequest` | `adobecommerce.api.negotiableQuote.postRequest` | `destructive` | Post request. |
-| `negotiableQuote.postSubmitToCustomer` | `adobecommerce.api.negotiableQuote.postSubmitToCustomer` | `destructive` | Submit the B2B quote to the customer. The quote status for the customer will be changed to 'Updated', and the customer can work with the quote. |
-| `negotiableQuote.putQuoteIdShippingMethod` | `adobecommerce.api.negotiableQuote.putQuoteIdShippingMethod` | `destructive` | Updates the shipping method on a negotiable quote. |
-| `negotiableQuoteTemplate.getAll` | `adobecommerce.api.negotiableQuoteTemplate.getAll` | `read` | Get list of quote templates. |
-| `negotiableQuoteTemplate.getReferenceDocumentLink` | `adobecommerce.api.negotiableQuoteTemplate.getReferenceDocumentLink` | `read` | Get list of reference document links. |
-| `negotiableQuoteTemplate.getReferenceDocumentLinkLinkId` | `adobecommerce.api.negotiableQuoteTemplate.getReferenceDocumentLinkLinkId` | `read` | Get reference document link by id. |
-| `negotiableQuoteTemplate.getTemplateId` | `adobecommerce.api.negotiableQuoteTemplate.getTemplateId` | `read` | Return the negotiable quote template for a specified quote ID. |
-| `negotiableQuoteTemplate.postDraft` | `adobecommerce.api.negotiableQuoteTemplate.postDraft` | `destructive` | Create a new empty B2B quote template with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status. |
-| `negotiableQuoteTemplate.postGenerateQuote` | `adobecommerce.api.negotiableQuoteTemplate.postGenerateQuote` | `destructive` | Generate quote from template. |
-| `negotiableQuoteTemplate.postRequest` | `adobecommerce.api.negotiableQuoteTemplate.postRequest` | `destructive` | Create a template for a quote. |
-| `order.postNotifyordersarereadyforpickup` | `adobecommerce.api.order.postNotifyordersarereadyforpickup` | `destructive` | Notify customer that the orders is ready for pickup. |
-| `order.postOrderIdInvoice` | `adobecommerce.api.order.postOrderIdInvoice` | `destructive` | Order/{orderId}/invoice. |
-| `order.postOrderIdRefund` | `adobecommerce.api.order.postOrderIdRefund` | `destructive` | Create offline refund for order. |
-| `order.postOrderIdShip` | `adobecommerce.api.order.postOrderIdShip` | `destructive` | Creates new Shipment for given Order. |
-| `orders.getAll` | `adobecommerce.api.orders.getAll` | `read` | Get all. |
-| `orders.getId` | `adobecommerce.api.orders.getId` | `read` | Loads a specified order. |
-| `orders.getIdComments` | `adobecommerce.api.orders.getIdComments` | `read` | Lists comments for a specified order. |
-| `orders.getIdStatuses` | `adobecommerce.api.orders.getIdStatuses` | `read` | Gets the status for a specified order. |
-| `orders.getItems` | `adobecommerce.api.orders.getItems` | `read` | Get items. |
-| `orders.getItemsId` | `adobecommerce.api.orders.getItemsId` | `read` | Loads a specified order item. |
-| `orders.postAll` | `adobecommerce.api.orders.postAll` | `destructive` | Performs persist operations for a specified order. |
-| `orders.postIdCancel` | `adobecommerce.api.orders.postIdCancel` | `destructive` | Cancels a specified order. |
-| `orders.postIdComments` | `adobecommerce.api.orders.postIdComments` | `destructive` | Adds a comment to a specified order. |
-| `orders.postIdHold` | `adobecommerce.api.orders.postIdHold` | `destructive` | Holds a specified order. |
-| `orders.postIdUnhold` | `adobecommerce.api.orders.postIdUnhold` | `destructive` | Releases a specified order from hold status. |
-| `orders.putCreate` | `adobecommerce.api.orders.putCreate` | `destructive` | Performs persist operations for a specified order. |
-| `orders.putParentId` | `adobecommerce.api.orders.putParentId` | `destructive` | Performs persist operations for a specified order address. |
-| `products.deleteAttributesAttributeCode` | `adobecommerce.api.products.deleteAttributesAttributeCode` | `destructive` | Delete Attribute by id. |
-| `products.deleteAttributesAttributeCodeOptionsOptionId` | `adobecommerce.api.products.deleteAttributesAttributeCodeOptionsOptionId` | `destructive` | Delete option from attribute. |
-| `products.deleteAttributesetsAttributeSetId` | `adobecommerce.api.products.deleteAttributesetsAttributeSetId` | `destructive` | Remove attribute set by given ID. |
-| `products.deleteAttributesetsAttributeSetIdAttributesAttributeCode` | `adobecommerce.api.products.deleteAttributesetsAttributeSetIdAttributesAttributeCode` | `destructive` | Remove attribute from attribute set. |
-| `products.deleteAttributesetsGroupsGroupId` | `adobecommerce.api.products.deleteAttributesetsGroupsGroupId` | `destructive` | Remove attribute group by id. |
-| `products.deleteSku` | `adobecommerce.api.products.deleteSku` | `destructive` | Products/{sku}. |
-| `products.deleteSkuGrouppricesCustomerGroupIdTiersQty` | `adobecommerce.api.products.deleteSkuGrouppricesCustomerGroupIdTiersQty` | `destructive` | Remove tier price from product. |
-| `products.deleteSkuLinksTypeLinkedProductSku` | `adobecommerce.api.products.deleteSkuLinksTypeLinkedProductSku` | `destructive` | Products/{sku}/links/{type}/{linkedProductSku}. |
-| `products.deleteSkuOptionsOptionId` | `adobecommerce.api.products.deleteSkuOptionsOptionId` | `destructive` | Products/{sku}/options/{optionId}. |
-| `products.deleteSkuWebsitesWebsiteId` | `adobecommerce.api.products.deleteSkuWebsitesWebsiteId` | `destructive` | Remove the website assignment from the product by product sku. |
-| `products.getAttributes` | `adobecommerce.api.products.getAttributes` | `read` | Retrieve all attributes for entity type. |
-| `products.getAttributesAttributeCode` | `adobecommerce.api.products.getAttributesAttributeCode` | `read` | Retrieve specific attribute. |
-| `products.getAttributesAttributeCodeIsfilterable` | `adobecommerce.api.products.getAttributesAttributeCodeIsfilterable` | `read` | Retrieve 'is_filterable' property for specific attribute as integer. |
-| `products.getAttributesAttributeCodeOptions` | `adobecommerce.api.products.getAttributesAttributeCodeOptions` | `read` | Retrieve list of attribute options. |
-| `products.getAttributesetsAttributeSetId` | `adobecommerce.api.products.getAttributesetsAttributeSetId` | `read` | Retrieve attribute set information based on given ID. |
-| `products.getAttributesetsAttributeSetIdAttributes` | `adobecommerce.api.products.getAttributesetsAttributeSetIdAttributes` | `read` | Retrieve related attributes based on given attribute set ID. |
-| `products.getAttributesetsGroupsList` | `adobecommerce.api.products.getAttributesetsGroupsList` | `read` | Retrieve list of attribute groups. |
-| `products.getAttributesetsSetsList` | `adobecommerce.api.products.getAttributesetsSetsList` | `read` | Retrieve list of Attribute Sets. |
-| `products.getAttributesTypes` | `adobecommerce.api.products.getAttributesTypes` | `read` | Retrieve list of product attribute types. |
-| `products.getLinksTypeAttributes` | `adobecommerce.api.products.getLinksTypeAttributes` | `read` | Provide a list of the product link type attributes. |
-| `products.getLinksTypes` | `adobecommerce.api.products.getLinksTypes` | `read` | Retrieve information about available product link types. |
-| `products.getOptionsTypes` | `adobecommerce.api.products.getOptionsTypes` | `read` | Get custom option types. |
-| `products.getSku` | `adobecommerce.api.products.getSku` | `read` | Get info about product by product SKU. |
-| `products.getSkuGrouppricesCustomerGroupIdTiers` | `adobecommerce.api.products.getSkuGrouppricesCustomerGroupIdTiers` | `read` | Get tier price of product. |
-| `products.getSkuLinksType` | `adobecommerce.api.products.getSkuLinksType` | `read` | Provide the list of links for a specific product. |
-| `products.getSkuOptions` | `adobecommerce.api.products.getSkuOptions` | `read` | Get the list of custom options for a specific product. |
-| `products.getSkuOptionsOptionId` | `adobecommerce.api.products.getSkuOptionsOptionId` | `read` | Get custom option for a specific product. |
-| `products.getTypes` | `adobecommerce.api.products.getTypes` | `read` | Retrieve available product types. |
+| `directory.listCountries` | `adobecommerce.api.directory.listCountries` | `read` | Get all countries and regions information for the store. |
+| `eav.createAttributeSet` | `adobecommerce.api.eav.createAttributeSet` | `write` | Create attribute set from data. |
+| `eav.deleteAttributeSet` | `adobecommerce.api.eav.deleteAttributeSet` | `destructive` | Remove attribute set by given ID. |
+| `eav.getAttributeSet` | `adobecommerce.api.eav.getAttributeSet` | `read` | Retrieve attribute set information based on given ID. |
+| `eav.listAttributeSets` | `adobecommerce.api.eav.listAttributeSets` | `read` | Get attributesets list. |
+| `eav.updateAttributeSet` | `adobecommerce.api.eav.updateAttributeSet` | `write` | Save attribute set data. |
+| `giftWrappings.create` | `adobecommerce.api.giftWrappings.create` | `write` | Create/Update new gift wrapping with data object values. |
+| `giftWrappings.delete` | `adobecommerce.api.giftWrappings.delete` | `destructive` | Delete gift wrapping. |
+| `giftWrappings.get` | `adobecommerce.api.giftWrappings.get` | `read` | Return data object for specified wrapping ID and store. |
+| `giftWrappings.list` | `adobecommerce.api.giftWrappings.list` | `read` | Return list of gift wrapping data objects based on search criteria. |
+| `giftWrappings.update` | `adobecommerce.api.giftWrappings.update` | `write` | Create/Update new gift wrapping with data object values. |
+| `hierarchy.get` | `adobecommerce.api.hierarchy.get` | `read` | Returns the list of teams and company users in the company structure. |
+| `inventory.assignSources` | `adobecommerce.api.inventory.assignSources` | `write` | Run mass product to source assignment. |
+| `inventory.checkProduct` | `adobecommerce.api.inventory.checkProduct` | `read` | Get is product in salable for given SKU in a given Stock. |
+| `inventory.checkRequestedQuantities` | `adobecommerce.api.inventory.checkRequestedQuantities` | `read` | Get whether products are salable in requested Qty for given set of SKUs in specified stock. |
+| `inventory.checkRequestedQuantity` | `adobecommerce.api.inventory.checkRequestedQuantity` | `read` | Get is product salable for given SKU in a given Stock for a certain Qty. |
+| `inventory.checkSalability` | `adobecommerce.api.inventory.checkSalability` | `read` | Get products salable status for given SKUs and given Stock. |
+| `inventory.createStock` | `adobecommerce.api.inventory.createStock` | `write` | Save Stock data. |
+| `inventory.exportSalableQuantity` | `adobecommerce.api.inventory.exportSalableQuantity` | `read` | Export product stock data filtered by search criteria. |
+| `inventory.geocodeAddress` | `adobecommerce.api.inventory.geocodeAddress` | `read` | Get latitude and longitude object from address. |
+| `inventory.geocodeAddresses` | `adobecommerce.api.inventory.geocodeAddresses` | `read` | Get all available latitude and longitude objects from address. |
+| `inventory.getDistance` | `adobecommerce.api.inventory.getDistance` | `read` | Get distance between two points. |
+| `inventory.getDistanceProvider` | `adobecommerce.api.inventory.getDistanceProvider` | `read` | Get Default distance provider code. |
+| `inventory.getLowStockThreshold` | `adobecommerce.api.inventory.getLowStockThreshold` | `read` | Get the source item configuration. |
+| `inventory.getSalableQuantity` | `adobecommerce.api.inventory.getSalableQuantity` | `read` | Get Product Quantity for given SKU and Stock. |
+| `inventory.getSource` | `adobecommerce.api.inventory.getSource` | `read` | Get sources source code. |
+| `inventory.getStock` | `adobecommerce.api.inventory.getStock` | `read` | Get stocks stock id. |
+| `inventory.getStockIndex` | `adobecommerce.api.inventory.getStockIndex` | `read` | Provides stock index export from inventory_stock_% table. |
+| `inventory.listPickupLocations` | `adobecommerce.api.inventory.listPickupLocations` | `read` | Get Pickup Locations according to the results of filtration by Search Request. |
+| `inventory.listSelectionAlgorithms` | `adobecommerce.api.inventory.listSelectionAlgorithms` | `read` | Returns a list of registered Source Selection Algorithm (SSA) data interfaces available in the system. |
+| `inventory.listSourceItems` | `adobecommerce.api.inventory.listSourceItems` | `read` | Get sourceitems. |
+| `inventory.listSourceLinks` | `adobecommerce.api.inventory.listSourceLinks` | `read` | Find StockSourceLink list by given SearchCriteria. |
+| `inventory.listSources` | `adobecommerce.api.inventory.listSources` | `read` | Find Sources by SearchCriteria SearchCriteria is not required because load all stocks is useful case. |
+| `inventory.listSourcesByPriority` | `adobecommerce.api.inventory.listSourcesByPriority` | `read` | Get Sources assigned to Stock ordered by priority If Stock with given id doesn't exist then return an empty array. |
+| `inventory.listStocks` | `adobecommerce.api.inventory.listStocks` | `read` | Find Stocks by given SearchCriteria SearchCriteria is not required because load all stocks is useful case. |
+| `inventory.resolveStock` | `adobecommerce.api.inventory.resolveStock` | `read` | Resolve Stock by Sales Channel type and code. |
+| `inventory.searchPickupLocations` | `adobecommerce.api.inventory.searchPickupLocations` | `read` | Get Pickup Locations according to the results of filtration by Search Request. |
+| `inventory.selectSources` | `adobecommerce.api.inventory.selectSources` | `read` | Executes the source selection service using the provided inventory request and algorithm code. |
+| `inventory.transferSources` | `adobecommerce.api.inventory.transferSources` | `destructive` | Run bulk inventory transfer. |
+| `inventory.unassignSources` | `adobecommerce.api.inventory.unassignSources` | `write` | Run mass product to source un-assignment. |
+| `inventory.updateStock` | `adobecommerce.api.inventory.updateStock` | `write` | Save Stock data. |
+| `invoices.addComment` | `adobecommerce.api.invoices.addComment` | `destructive` | Performs persist operations for a specified invoice comment. |
+| `invoices.capture` | `adobecommerce.api.invoices.capture` | `destructive` | Sets invoice capture. |
+| `invoices.create` | `adobecommerce.api.invoices.create` | `destructive` | Performs persist operations for a specified invoice. |
+| `invoices.get` | `adobecommerce.api.invoices.get` | `read` | Loads a specified invoice. |
+| `invoices.list` | `adobecommerce.api.invoices.list` | `read` | Get all. |
+| `invoices.listComments` | `adobecommerce.api.invoices.listComments` | `read` | Lists comments for a specified invoice. |
+| `invoices.refundInvoice` | `adobecommerce.api.invoices.refundInvoice` | `destructive` | Create refund for invoice. |
+| `invoices.void` | `adobecommerce.api.invoices.void` | `destructive` | Voids a specified invoice. |
+| `negotiableCarts.applyCoupon` | `adobecommerce.api.negotiableCarts.applyCoupon` | `write` | Adds a coupon by code to a specified cart. |
+| `negotiableCarts.estimateShippingMethods` | `adobecommerce.api.negotiableCarts.estimateShippingMethods` | `read` | Estimate shipping by address and return list of available shipping methods. |
+| `negotiableCarts.estimateShippingMethodsByAddress` | `adobecommerce.api.negotiableCarts.estimateShippingMethodsByAddress` | `read` | Estimate shipping. |
+| `negotiableCarts.getBillingAddress` | `adobecommerce.api.negotiableCarts.getBillingAddress` | `read` | Returns the billing address for a specified quote. |
+| `negotiableCarts.getTotals` | `adobecommerce.api.negotiableCarts.getTotals` | `read` | Returns quote totals data for a specified cart. |
+| `negotiableCarts.removeCoupon` | `adobecommerce.api.negotiableCarts.removeCoupon` | `destructive` | Deletes a coupon from a specified cart. |
+| `negotiableCarts.setBillingAddress` | `adobecommerce.api.negotiableCarts.setBillingAddress` | `write` | Assigns a specified billing address to a specified cart. |
+| `negotiableCarts.setShippingInformation` | `adobecommerce.api.negotiableCarts.setShippingInformation` | `write` | Negotiable-carts/{cartId}/shipping-information. |
+| `negotiableQuote.createDraft` | `adobecommerce.api.negotiableQuote.createDraft` | `write` | Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status. |
+| `negotiableQuote.decline` | `adobecommerce.api.negotiableQuote.decline` | `destructive` | Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts. |
+| `negotiableQuote.duplicate` | `adobecommerce.api.negotiableQuote.duplicate` | `write` | Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote. |
+| `negotiableQuote.getAttachment` | `adobecommerce.api.negotiableQuote.getAttachment` | `read` | Returns content for one or more files attached on the quote comment. |
+| `negotiableQuote.listComments` | `adobecommerce.api.negotiableQuote.listComments` | `read` | Returns comments for a specified negotiable quote. |
+| `negotiableQuote.refreshPrices` | `adobecommerce.api.negotiableQuote.refreshPrices` | `destructive` | Post prices updated. |
+| `negotiableQuote.request` | `adobecommerce.api.negotiableQuote.request` | `destructive` | Post request. |
+| `negotiableQuote.setShippingMethod` | `adobecommerce.api.negotiableQuote.setShippingMethod` | `write` | Updates the shipping method on a negotiable quote. |
+| `negotiableQuote.submitToCustomer` | `adobecommerce.api.negotiableQuote.submitToCustomer` | `destructive` | Submit the B2B quote to the customer. The quote status for the customer will be changed to 'Updated', and the customer can work with the quote. |
+| `negotiableQuoteTemplate.createDraft` | `adobecommerce.api.negotiableQuoteTemplate.createDraft` | `write` | Create a new empty B2B quote template with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status. |
+| `negotiableQuoteTemplate.generateQuote` | `adobecommerce.api.negotiableQuoteTemplate.generateQuote` | `destructive` | Generate quote from template. |
+| `negotiableQuoteTemplate.get` | `adobecommerce.api.negotiableQuoteTemplate.get` | `read` | Return the negotiable quote template for a specified quote ID. |
+| `negotiableQuoteTemplate.getReferenceLink` | `adobecommerce.api.negotiableQuoteTemplate.getReferenceLink` | `read` | Get reference document link by id. |
+| `negotiableQuoteTemplate.list` | `adobecommerce.api.negotiableQuoteTemplate.list` | `read` | Get list of quote templates. |
+| `negotiableQuoteTemplate.listReferenceLinks` | `adobecommerce.api.negotiableQuoteTemplate.listReferenceLinks` | `read` | Get list of reference document links. |
+| `negotiableQuoteTemplate.request` | `adobecommerce.api.negotiableQuoteTemplate.request` | `destructive` | Create a template for a quote. |
+| `orders.addComment` | `adobecommerce.api.orders.addComment` | `destructive` | Adds a comment to a specified order. |
+| `orders.cancel` | `adobecommerce.api.orders.cancel` | `destructive` | Cancels a specified order. |
+| `orders.create` | `adobecommerce.api.orders.create` | `destructive` | Performs persist operations for a specified order. |
+| `orders.createInvoice` | `adobecommerce.api.orders.createInvoice` | `destructive` | Order/{orderId}/invoice. |
+| `orders.get` | `adobecommerce.api.orders.get` | `read` | Loads a specified order. |
+| `orders.getItem` | `adobecommerce.api.orders.getItem` | `read` | Loads a specified order item. |
+| `orders.hold` | `adobecommerce.api.orders.hold` | `destructive` | Holds a specified order. |
+| `orders.list` | `adobecommerce.api.orders.list` | `read` | Get all. |
+| `orders.listComments` | `adobecommerce.api.orders.listComments` | `read` | Lists comments for a specified order. |
+| `orders.listItems` | `adobecommerce.api.orders.listItems` | `read` | Get items. |
+| `orders.listStatuses` | `adobecommerce.api.orders.listStatuses` | `read` | Gets the status for a specified order. |
+| `orders.notifyReadyForPickup` | `adobecommerce.api.orders.notifyReadyForPickup` | `destructive` | Notify customer that the orders is ready for pickup. |
+| `orders.place` | `adobecommerce.api.orders.place` | `destructive` | Performs persist operations for a specified order. |
+| `orders.refund` | `adobecommerce.api.orders.refund` | `destructive` | Create offline refund for order. |
+| `orders.ship` | `adobecommerce.api.orders.ship` | `destructive` | Creates new Shipment for given Order. |
+| `orders.unhold` | `adobecommerce.api.orders.unhold` | `destructive` | Releases a specified order from hold status. |
+| `orders.update` | `adobecommerce.api.orders.update` | `destructive` | Performs persist operations for a specified order address. |
+| `products.addAttributeOption` | `adobecommerce.api.products.addAttributeOption` | `write` | Add option to attribute. |
+| `products.addLinks` | `adobecommerce.api.products.addLinks` | `write` | Assign a product link to another product. |
+| `products.addWebsite` | `adobecommerce.api.products.addWebsite` | `write` | Assign a product to the website. |
+| `products.assignAttribute` | `adobecommerce.api.products.assignAttribute` | `write` | Assign attribute to attribute set. |
+| `products.create` | `adobecommerce.api.products.create` | `write` | Create product. |
+| `products.createAttribute` | `adobecommerce.api.products.createAttribute` | `write` | Save attribute data. |
+| `products.createAttributeGroup` | `adobecommerce.api.products.createAttributeGroup` | `write` | Save attribute group. |
+| `products.createAttributeSet` | `adobecommerce.api.products.createAttributeSet` | `write` | Create attribute set from data. |
+| `products.createOption` | `adobecommerce.api.products.createOption` | `write` | Save Custom Option. |
+| `products.delete` | `adobecommerce.api.products.delete` | `destructive` | Products/{sku}. |
+| `products.deleteAttribute` | `adobecommerce.api.products.deleteAttribute` | `destructive` | Delete Attribute by id. |
+| `products.deleteAttributeGroup` | `adobecommerce.api.products.deleteAttributeGroup` | `destructive` | Remove attribute group by id. |
+| `products.deleteAttributeOption` | `adobecommerce.api.products.deleteAttributeOption` | `destructive` | Delete option from attribute. |
+| `products.deleteAttributeSet` | `adobecommerce.api.products.deleteAttributeSet` | `destructive` | Remove attribute set by given ID. |
+| `products.deleteCosts` | `adobecommerce.api.products.deleteCosts` | `destructive` | Delete product cost. In case of at least one of skus is not found exception will be thrown. If error occurred during the delete exception will be thrown. |
+| `products.deleteLink` | `adobecommerce.api.products.deleteLink` | `destructive` | Products/{sku}/links/{type}/{linkedProductSku}. |
+| `products.deleteOption` | `adobecommerce.api.products.deleteOption` | `destructive` | Products/{sku}/options/{optionId}. |
+| `products.deleteSpecialPrices` | `adobecommerce.api.products.deleteSpecialPrices` | `destructive` | Post specialpricedelete. |
+| `products.deleteTierPrice` | `adobecommerce.api.products.deleteTierPrice` | `destructive` | Remove tier price from product. |
+| `products.deleteTierPrices` | `adobecommerce.api.products.deleteTierPrices` | `destructive` | Post tierpricesdelete. |
+| `products.get` | `adobecommerce.api.products.get` | `read` | Get info about product by product SKU. |
+| `products.getAttribute` | `adobecommerce.api.products.getAttribute` | `read` | Retrieve specific attribute. |
+| `products.getAttributeSet` | `adobecommerce.api.products.getAttributeSet` | `read` | Retrieve attribute set information based on given ID. |
+| `products.getBasePrices` | `adobecommerce.api.products.getBasePrices` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
+| `products.getCosts` | `adobecommerce.api.products.getCosts` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
+| `products.getFilterability` | `adobecommerce.api.products.getFilterability` | `read` | Retrieve 'is_filterable' property for specific attribute as integer. |
+| `products.getOption` | `adobecommerce.api.products.getOption` | `read` | Get custom option for a specific product. |
+| `products.getSpecialPrices` | `adobecommerce.api.products.getSpecialPrices` | `read` | Return product's special price. In case of at least one of skus is not found exception will be thrown. |
+| `products.getTierPrices` | `adobecommerce.api.products.getTierPrices` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
 | `products.list` | `adobecommerce.api.products.list` | `read` | Get product list. |
-| `products.postAll` | `adobecommerce.api.products.postAll` | `write` | Create product. |
-| `products.postAttributes` | `adobecommerce.api.products.postAttributes` | `write` | Save attribute data. |
-| `products.postAttributesAttributeCodeOptions` | `adobecommerce.api.products.postAttributesAttributeCodeOptions` | `destructive` | Add option to attribute. |
-| `products.postAttributesets` | `adobecommerce.api.products.postAttributesets` | `write` | Create attribute set from data. |
-| `products.postAttributesetsAttributes` | `adobecommerce.api.products.postAttributesetsAttributes` | `destructive` | Assign attribute to attribute set. |
-| `products.postAttributesetsGroups` | `adobecommerce.api.products.postAttributesetsGroups` | `destructive` | Save attribute group. |
-| `products.postBaseprices` | `adobecommerce.api.products.postBaseprices` | `destructive` | Post baseprices. |
-| `products.postBasepricesinformation` | `adobecommerce.api.products.postBasepricesinformation` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
-| `products.postCost` | `adobecommerce.api.products.postCost` | `destructive` | Post cost. |
-| `products.postCostdelete` | `adobecommerce.api.products.postCostdelete` | `destructive` | Delete product cost. In case of at least one of skus is not found exception will be thrown. If error occurred during the delete exception will be thrown. |
-| `products.postCostinformation` | `adobecommerce.api.products.postCostinformation` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
-| `products.postOptions` | `adobecommerce.api.products.postOptions` | `write` | Save Custom Option. |
-| `products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice` | `adobecommerce.api.products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice` | `destructive` | Create tier price for product. |
-| `products.postSkuLinks` | `adobecommerce.api.products.postSkuLinks` | `destructive` | Assign a product link to another product. |
-| `products.postSkuWebsites` | `adobecommerce.api.products.postSkuWebsites` | `destructive` | Assign a product to the website. |
-| `products.postSpecialprice` | `adobecommerce.api.products.postSpecialprice` | `destructive` | Post specialprice. |
-| `products.postSpecialpricedelete` | `adobecommerce.api.products.postSpecialpricedelete` | `destructive` | Post specialpricedelete. |
-| `products.postSpecialpriceinformation` | `adobecommerce.api.products.postSpecialpriceinformation` | `read` | Return product's special price. In case of at least one of skus is not found exception will be thrown. |
-| `products.postTierprices` | `adobecommerce.api.products.postTierprices` | `destructive` | Post tierprices. |
-| `products.postTierpricesdelete` | `adobecommerce.api.products.postTierpricesdelete` | `destructive` | Post tierpricesdelete. |
-| `products.postTierpricesinformation` | `adobecommerce.api.products.postTierpricesinformation` | `read` | Return product prices. In case of at least one of skus is not found exception will be thrown. |
-| `products.putAttributesAttributeCode` | `adobecommerce.api.products.putAttributesAttributeCode` | `destructive` | Save attribute data. |
-| `products.putAttributesAttributeCodeIsfilterableIsFilterable` | `adobecommerce.api.products.putAttributesAttributeCodeIsfilterableIsFilterable` | `destructive` | Set 'is_filterable' property for specific attribute as integer. |
-| `products.putAttributesAttributeCodeOptionsOptionId` | `adobecommerce.api.products.putAttributesAttributeCodeOptionsOptionId` | `destructive` | Update attribute option. |
-| `products.putAttributesetsAttributeSetId` | `adobecommerce.api.products.putAttributesetsAttributeSetId` | `destructive` | Save attribute set data. |
-| `products.putAttributesetsAttributeSetIdGroups` | `adobecommerce.api.products.putAttributesetsAttributeSetIdGroups` | `destructive` | Save attribute group. |
-| `products.putOptionsOptionId` | `adobecommerce.api.products.putOptionsOptionId` | `destructive` | Save Custom Option. |
-| `products.putProductSkuStockItemsItemId` | `adobecommerce.api.products.putProductSkuStockItemsItemId` | `destructive` | Products/{productSku}/stockItems/{itemId}. |
-| `products.putSku` | `adobecommerce.api.products.putSku` | `write` | Create product. |
-| `products.putSkuLinks` | `adobecommerce.api.products.putSkuLinks` | `destructive` | Save product link. |
-| `products.putSkuWebsites` | `adobecommerce.api.products.putSkuWebsites` | `destructive` | Assign a product to the website. |
-| `products.putTierprices` | `adobecommerce.api.products.putTierprices` | `destructive` | Put tierprices. |
-| `productsRenderInfo.getAll` | `adobecommerce.api.productsRenderInfo.getAll` | `read` | Collect and retrieve the list of product render info. This info contains raw prices and formatted prices, product name, stock status, store_id, etc. |
-| `purchaseOrderCarts.getCartIdTotals` | `adobecommerce.api.purchaseOrderCarts.getCartIdTotals` | `read` | Returns quote totals data for a specified cart. |
-| `purchaseOrderCarts.postCartIdBillingaddress` | `adobecommerce.api.purchaseOrderCarts.postCartIdBillingaddress` | `destructive` | Assigns a specified billing address to a specified cart. |
-| `purchaseOrderCarts.postCartIdEstimateshippingmethods` | `adobecommerce.api.purchaseOrderCarts.postCartIdEstimateshippingmethods` | `destructive` | Estimate shipping by address and return list of available shipping methods. |
-| `purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid` | `adobecommerce.api.purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid` | `destructive` | Estimate shipping. |
-| `requisitionLists.postRequisitionLists` | `adobecommerce.api.requisitionLists.postRequisitionLists` | `destructive` | Save Requisition List. |
-| `returns.deleteId` | `adobecommerce.api.returns.deleteId` | `destructive` | Delete RMA. |
-| `returns.deleteIdTrackingnumbersTrackId` | `adobecommerce.api.returns.deleteIdTrackingnumbersTrackId` | `destructive` | Remove track by id. |
-| `returns.getAll` | `adobecommerce.api.returns.getAll` | `read` | Return list of rma data objects based on search criteria. |
-| `returns.getId` | `adobecommerce.api.returns.getId` | `read` | Return data object for specified RMA id. |
-| `returns.getIdComments` | `adobecommerce.api.returns.getIdComments` | `read` | Comments list. |
-| `returns.getIdLabels` | `adobecommerce.api.returns.getIdLabels` | `read` | Get shipping label int the PDF format. |
-| `returns.getIdTrackingnumbers` | `adobecommerce.api.returns.getIdTrackingnumbers` | `read` | Get track list. |
-| `returns.postAll` | `adobecommerce.api.returns.postAll` | `destructive` | Save RMA. |
-| `returns.postIdComments` | `adobecommerce.api.returns.postIdComments` | `destructive` | Add comment. |
-| `returns.postIdTrackingnumbers` | `adobecommerce.api.returns.postIdTrackingnumbers` | `destructive` | Add track. |
-| `returns.putId` | `adobecommerce.api.returns.putId` | `destructive` | Save RMA. |
-| `returnsAttributeMetadata.getAll` | `adobecommerce.api.returnsAttributeMetadata.getAll` | `read` | Get all attribute metadata. |
-| `returnsAttributeMetadata.getAttributeCode` | `adobecommerce.api.returnsAttributeMetadata.getAttributeCode` | `read` | Retrieve attribute metadata. |
-| `returnsAttributeMetadata.getCustom` | `adobecommerce.api.returnsAttributeMetadata.getCustom` | `read` | Get custom attribute metadata for the given Data object's attribute set. |
-| `returnsAttributeMetadata.getFormFormCode` | `adobecommerce.api.returnsAttributeMetadata.getFormFormCode` | `read` | Retrieve all attributes filtered by form code. |
-| `salesRules.deleteRuleId` | `adobecommerce.api.salesRules.deleteRuleId` | `destructive` | Delete rule by ID. |
-| `salesRules.getRuleId` | `adobecommerce.api.salesRules.getRuleId` | `read` | Get rule by ID. |
-| `salesRules.getSearch` | `adobecommerce.api.salesRules.getSearch` | `read` | Get search. |
-| `salesRules.postAll` | `adobecommerce.api.salesRules.postAll` | `destructive` | Save sales rule. |
-| `salesRules.putRuleId` | `adobecommerce.api.salesRules.putRuleId` | `destructive` | Save sales rule. |
-| `search.getAll` | `adobecommerce.api.search.getAll` | `read` | Make Full Text Search and return found Documents. |
-| `sharedCatalog.deleteSharedCatalogId` | `adobecommerce.api.sharedCatalog.deleteSharedCatalogId` | `destructive` | Delete a shared catalog by ID. |
-| `sharedCatalog.getAll` | `adobecommerce.api.sharedCatalog.getAll` | `read` | Return the list of shared catalogs and basic properties for each catalog. |
-| `sharedCatalog.getIdCategories` | `adobecommerce.api.sharedCatalog.getIdCategories` | `read` | Return the list of categories in the selected shared catalog. |
-| `sharedCatalog.getIdProducts` | `adobecommerce.api.sharedCatalog.getIdProducts` | `read` | Return the list of product SKUs in the selected shared catalog. |
-| `sharedCatalog.getSharedCatalogId` | `adobecommerce.api.sharedCatalog.getSharedCatalogId` | `read` | Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class. |
-| `sharedCatalog.getSharedCatalogIdCompanies` | `adobecommerce.api.sharedCatalog.getSharedCatalogIdCompanies` | `read` | Return the list of company IDs for the companies assigned to the selected catalog. |
-| `sharedCatalog.postAll` | `adobecommerce.api.sharedCatalog.postAll` | `destructive` | Create or update Shared Catalog service. |
-| `sharedCatalog.postIdAssignCategories` | `adobecommerce.api.sharedCatalog.postIdAssignCategories` | `destructive` | Add categories into the shared catalog. |
-| `sharedCatalog.postIdAssignProducts` | `adobecommerce.api.sharedCatalog.postIdAssignProducts` | `destructive` | Add products into the shared catalog. |
-| `sharedCatalog.postIdUnassignCategories` | `adobecommerce.api.sharedCatalog.postIdUnassignCategories` | `destructive` | Remove the specified categories from the shared catalog. |
-| `sharedCatalog.postIdUnassignProducts` | `adobecommerce.api.sharedCatalog.postIdUnassignProducts` | `destructive` | Remove the specified products from the shared catalog. |
-| `sharedCatalog.postSharedCatalogIdAssignCompanies` | `adobecommerce.api.sharedCatalog.postSharedCatalogIdAssignCompanies` | `destructive` | Assign companies to a shared catalog. |
-| `sharedCatalog.postSharedCatalogIdUnassignCompanies` | `adobecommerce.api.sharedCatalog.postSharedCatalogIdUnassignCompanies` | `destructive` | Unassign companies from a shared catalog. |
-| `sharedCatalog.putId` | `adobecommerce.api.sharedCatalog.putId` | `destructive` | Create or update Shared Catalog service. |
-| `shipment.deleteTrackId` | `adobecommerce.api.shipment.deleteTrackId` | `destructive` | Deletes a specified shipment track by ID. |
-| `shipment.getId` | `adobecommerce.api.shipment.getId` | `read` | Loads a specified shipment. |
-| `shipment.getIdComments` | `adobecommerce.api.shipment.getIdComments` | `read` | Lists comments for a specified shipment. |
-| `shipment.getIdLabel` | `adobecommerce.api.shipment.getIdLabel` | `read` | Gets a specified shipment label. |
-| `shipment.postAll` | `adobecommerce.api.shipment.postAll` | `destructive` | Performs persist operations for a specified shipment. |
-| `shipment.postIdComments` | `adobecommerce.api.shipment.postIdComments` | `destructive` | Performs persist operations for a specified shipment comment. |
-| `shipment.postTrack` | `adobecommerce.api.shipment.postTrack` | `destructive` | Performs persist operations for a specified shipment track. |
-| `shipments.getAll` | `adobecommerce.api.shipments.getAll` | `read` | Get all. |
-| `stockItems.getLowStock` | `adobecommerce.api.stockItems.getLowStock` | `read` | Retrieves a list of SKU's with low inventory qty. |
-| `stockItems.getProductSku` | `adobecommerce.api.stockItems.getProductSku` | `read` | StockItems/{productSku}. |
-| `stockStatuses.getProductSku` | `adobecommerce.api.stockStatuses.getProductSku` | `read` | StockStatuses/{productSku}. |
-| `store.getStoreConfigs` | `adobecommerce.api.store.getStoreConfigs` | `read` | Store/storeConfigs. |
-| `store.getStoreGroups` | `adobecommerce.api.store.getStoreGroups` | `read` | Retrieve list of all groups. |
-| `store.getStoreViews` | `adobecommerce.api.store.getStoreViews` | `read` | Retrieve list of all stores. |
-| `store.getWebsites` | `adobecommerce.api.store.getWebsites` | `read` | Retrieve list of all websites. |
-| `taxClasses.deleteTaxClassId` | `adobecommerce.api.taxClasses.deleteTaxClassId` | `destructive` | Delete a tax class with the given tax class id. |
-| `taxClasses.getSearch` | `adobecommerce.api.taxClasses.getSearch` | `read` | Get search. |
-| `taxClasses.getTaxClassId` | `adobecommerce.api.taxClasses.getTaxClassId` | `read` | Get a tax class with the given tax class id. |
-| `taxClasses.postAll` | `adobecommerce.api.taxClasses.postAll` | `destructive` | Create a Tax Class. |
-| `taxClasses.putClassId` | `adobecommerce.api.taxClasses.putClassId` | `destructive` | Create a Tax Class. |
-| `taxRates.deleteRateId` | `adobecommerce.api.taxRates.deleteRateId` | `destructive` | Delete tax rate. |
-| `taxRates.getRateId` | `adobecommerce.api.taxRates.getRateId` | `read` | Get tax rate. |
-| `taxRates.getSearch` | `adobecommerce.api.taxRates.getSearch` | `read` | Get search. |
-| `taxRates.postAll` | `adobecommerce.api.taxRates.postAll` | `destructive` | Create or update tax rate. |
-| `taxRates.putAll` | `adobecommerce.api.taxRates.putAll` | `destructive` | Create or update tax rate. |
-| `taxRules.deleteRuleId` | `adobecommerce.api.taxRules.deleteRuleId` | `destructive` | Delete TaxRule. |
-| `taxRules.getRuleId` | `adobecommerce.api.taxRules.getRuleId` | `read` | Get TaxRule. |
-| `taxRules.getSearch` | `adobecommerce.api.taxRules.getSearch` | `read` | Get search. |
-| `taxRules.postAll` | `adobecommerce.api.taxRules.postAll` | `destructive` | Save TaxRule. |
-| `taxRules.putAll` | `adobecommerce.api.taxRules.putAll` | `destructive` | Save TaxRule. |
-| `team.getAll` | `adobecommerce.api.team.getAll` | `read` | Returns the list of teams for the specified search criteria (team name or description). |
-| `team.getTeamId` | `adobecommerce.api.team.getTeamId` | `read` | Returns data for a team in the company, by entity id. |
-| `team.putTeamId` | `adobecommerce.api.team.putTeamId` | `destructive` | Update a team in the company structure. |
-| `transactions.getAll` | `adobecommerce.api.transactions.getAll` | `read` | Get all. |
-| `transactions.getId` | `adobecommerce.api.transactions.getId` | `read` | Loads a specified transaction. |
+| `products.listAttributeGroups` | `adobecommerce.api.products.listAttributeGroups` | `read` | Retrieve list of attribute groups. |
+| `products.listAttributeOptions` | `adobecommerce.api.products.listAttributeOptions` | `read` | Retrieve list of attribute options. |
+| `products.listAttributes` | `adobecommerce.api.products.listAttributes` | `read` | Retrieve all attributes for entity type. |
+| `products.listAttributeSets` | `adobecommerce.api.products.listAttributeSets` | `read` | Retrieve list of Attribute Sets. |
+| `products.listAttributeTypes` | `adobecommerce.api.products.listAttributeTypes` | `read` | Retrieve list of product attribute types. |
+| `products.listLinkAttributes` | `adobecommerce.api.products.listLinkAttributes` | `read` | Provide a list of the product link type attributes. |
+| `products.listLinks` | `adobecommerce.api.products.listLinks` | `read` | Provide the list of links for a specific product. |
+| `products.listLinkTypes` | `adobecommerce.api.products.listLinkTypes` | `read` | Retrieve information about available product link types. |
+| `products.listOptions` | `adobecommerce.api.products.listOptions` | `read` | Get the list of custom options for a specific product. |
+| `products.listOptionTypes` | `adobecommerce.api.products.listOptionTypes` | `read` | Get custom option types. |
+| `products.listSetAttributes` | `adobecommerce.api.products.listSetAttributes` | `read` | Retrieve related attributes based on given attribute set ID. |
+| `products.listTierPrices` | `adobecommerce.api.products.listTierPrices` | `read` | Get tier price of product. |
+| `products.listTypes` | `adobecommerce.api.products.listTypes` | `read` | Retrieve available product types. |
+| `products.removeAttributeFromSet` | `adobecommerce.api.products.removeAttributeFromSet` | `destructive` | Remove attribute from attribute set. |
+| `products.removeWebsite` | `adobecommerce.api.products.removeWebsite` | `destructive` | Remove the website assignment from the product by product sku. |
+| `products.replaceLinks` | `adobecommerce.api.products.replaceLinks` | `destructive` | Save product link. |
+| `products.replaceTierPrices` | `adobecommerce.api.products.replaceTierPrices` | `destructive` | Put tierprices. |
+| `products.replaceWebsites` | `adobecommerce.api.products.replaceWebsites` | `destructive` | Assign a product to the website. |
+| `products.setBasePrices` | `adobecommerce.api.products.setBasePrices` | `destructive` | Post baseprices. |
+| `products.setCosts` | `adobecommerce.api.products.setCosts` | `write` | Post cost. |
+| `products.setFilterability` | `adobecommerce.api.products.setFilterability` | `write` | Set 'is_filterable' property for specific attribute as integer. |
+| `products.setSpecialPrices` | `adobecommerce.api.products.setSpecialPrices` | `destructive` | Post specialprice. |
+| `products.setTierPrice` | `adobecommerce.api.products.setTierPrice` | `destructive` | Create tier price for product. |
+| `products.setTierPrices` | `adobecommerce.api.products.setTierPrices` | `destructive` | Post tierprices. |
+| `products.update` | `adobecommerce.api.products.update` | `write` | Create product. |
+| `products.updateAttribute` | `adobecommerce.api.products.updateAttribute` | `write` | Save attribute data. |
+| `products.updateAttributeGroup` | `adobecommerce.api.products.updateAttributeGroup` | `write` | Save attribute group. |
+| `products.updateAttributeOption` | `adobecommerce.api.products.updateAttributeOption` | `write` | Update attribute option. |
+| `products.updateAttributeSet` | `adobecommerce.api.products.updateAttributeSet` | `write` | Save attribute set data. |
+| `products.updateOption` | `adobecommerce.api.products.updateOption` | `write` | Save Custom Option. |
+| `products.updateStockItem` | `adobecommerce.api.products.updateStockItem` | `destructive` | Products/{productSku}/stockItems/{itemId}. |
+| `productsRenderInfo.list` | `adobecommerce.api.productsRenderInfo.list` | `read` | Collect and retrieve the list of product render info. This info contains raw prices and formatted prices, product name, stock status, store_id, etc. |
+| `purchaseOrderCarts.estimateShippingMethods` | `adobecommerce.api.purchaseOrderCarts.estimateShippingMethods` | `read` | Estimate shipping by address and return list of available shipping methods. |
+| `purchaseOrderCarts.estimateShippingMethodsByAddress` | `adobecommerce.api.purchaseOrderCarts.estimateShippingMethodsByAddress` | `read` | Estimate shipping. |
+| `purchaseOrderCarts.getTotals` | `adobecommerce.api.purchaseOrderCarts.getTotals` | `read` | Returns quote totals data for a specified cart. |
+| `purchaseOrderCarts.setBillingAddress` | `adobecommerce.api.purchaseOrderCarts.setBillingAddress` | `write` | Assigns a specified billing address to a specified cart. |
+| `requisitionLists.create` | `adobecommerce.api.requisitionLists.create` | `write` | Save Requisition List. |
+| `returns.addComment` | `adobecommerce.api.returns.addComment` | `destructive` | Add comment. |
+| `returns.addTrackingNumber` | `adobecommerce.api.returns.addTrackingNumber` | `destructive` | Add track. |
+| `returns.create` | `adobecommerce.api.returns.create` | `destructive` | Save RMA. |
+| `returns.delete` | `adobecommerce.api.returns.delete` | `destructive` | Delete RMA. |
+| `returns.deleteTrackingNumber` | `adobecommerce.api.returns.deleteTrackingNumber` | `destructive` | Remove track by id. |
+| `returns.get` | `adobecommerce.api.returns.get` | `read` | Return data object for specified RMA id. |
+| `returns.list` | `adobecommerce.api.returns.list` | `read` | Return list of rma data objects based on search criteria. |
+| `returns.listComments` | `adobecommerce.api.returns.listComments` | `read` | Comments list. |
+| `returns.listLabels` | `adobecommerce.api.returns.listLabels` | `read` | Get shipping label int the PDF format. |
+| `returns.listTrackingNumbers` | `adobecommerce.api.returns.listTrackingNumbers` | `read` | Get track list. |
+| `returns.update` | `adobecommerce.api.returns.update` | `destructive` | Save RMA. |
+| `returnsAttributeMetadata.get` | `adobecommerce.api.returnsAttributeMetadata.get` | `read` | Retrieve attribute metadata. |
+| `returnsAttributeMetadata.getForm` | `adobecommerce.api.returnsAttributeMetadata.getForm` | `read` | Retrieve all attributes filtered by form code. |
+| `returnsAttributeMetadata.list` | `adobecommerce.api.returnsAttributeMetadata.list` | `read` | Get all attribute metadata. |
+| `returnsAttributeMetadata.listCustomFields` | `adobecommerce.api.returnsAttributeMetadata.listCustomFields` | `read` | Get custom attribute metadata for the given Data object's attribute set. |
+| `salesRules.create` | `adobecommerce.api.salesRules.create` | `destructive` | Save sales rule. |
+| `salesRules.delete` | `adobecommerce.api.salesRules.delete` | `destructive` | Delete rule by ID. |
+| `salesRules.get` | `adobecommerce.api.salesRules.get` | `read` | Get rule by ID. |
+| `salesRules.search` | `adobecommerce.api.salesRules.search` | `read` | Get search. |
+| `salesRules.update` | `adobecommerce.api.salesRules.update` | `destructive` | Save sales rule. |
+| `search.query` | `adobecommerce.api.search.query` | `read` | Make Full Text Search and return found Documents. |
+| `sharedCatalog.assignCategories` | `adobecommerce.api.sharedCatalog.assignCategories` | `write` | Add categories into the shared catalog. |
+| `sharedCatalog.assignCompanies` | `adobecommerce.api.sharedCatalog.assignCompanies` | `destructive` | Assign companies to a shared catalog. |
+| `sharedCatalog.assignProducts` | `adobecommerce.api.sharedCatalog.assignProducts` | `write` | Add products into the shared catalog. |
+| `sharedCatalog.create` | `adobecommerce.api.sharedCatalog.create` | `write` | Create or update Shared Catalog service. |
+| `sharedCatalog.delete` | `adobecommerce.api.sharedCatalog.delete` | `destructive` | Delete a shared catalog by ID. |
+| `sharedCatalog.get` | `adobecommerce.api.sharedCatalog.get` | `read` | Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class. |
+| `sharedCatalog.list` | `adobecommerce.api.sharedCatalog.list` | `read` | Return the list of shared catalogs and basic properties for each catalog. |
+| `sharedCatalog.listCategories` | `adobecommerce.api.sharedCatalog.listCategories` | `read` | Return the list of categories in the selected shared catalog. |
+| `sharedCatalog.listCompanies` | `adobecommerce.api.sharedCatalog.listCompanies` | `read` | Return the list of company IDs for the companies assigned to the selected catalog. |
+| `sharedCatalog.listProducts` | `adobecommerce.api.sharedCatalog.listProducts` | `read` | Return the list of product SKUs in the selected shared catalog. |
+| `sharedCatalog.unassignCategories` | `adobecommerce.api.sharedCatalog.unassignCategories` | `write` | Remove the specified categories from the shared catalog. |
+| `sharedCatalog.unassignCompanies` | `adobecommerce.api.sharedCatalog.unassignCompanies` | `destructive` | Unassign companies from a shared catalog. |
+| `sharedCatalog.unassignProducts` | `adobecommerce.api.sharedCatalog.unassignProducts` | `write` | Remove the specified products from the shared catalog. |
+| `sharedCatalog.update` | `adobecommerce.api.sharedCatalog.update` | `write` | Create or update Shared Catalog service. |
+| `shipments.addComment` | `adobecommerce.api.shipments.addComment` | `destructive` | Performs persist operations for a specified shipment comment. |
+| `shipments.addTracking` | `adobecommerce.api.shipments.addTracking` | `destructive` | Performs persist operations for a specified shipment track. |
+| `shipments.create` | `adobecommerce.api.shipments.create` | `destructive` | Performs persist operations for a specified shipment. |
+| `shipments.deleteTracking` | `adobecommerce.api.shipments.deleteTracking` | `destructive` | Deletes a specified shipment track by ID. |
+| `shipments.get` | `adobecommerce.api.shipments.get` | `read` | Loads a specified shipment. |
+| `shipments.getLabel` | `adobecommerce.api.shipments.getLabel` | `read` | Gets a specified shipment label. |
+| `shipments.list` | `adobecommerce.api.shipments.list` | `read` | Get all. |
+| `shipments.listComments` | `adobecommerce.api.shipments.listComments` | `read` | Lists comments for a specified shipment. |
+| `stockItems.get` | `adobecommerce.api.stockItems.get` | `read` | StockItems/{productSku}. |
+| `stockItems.listLowStock` | `adobecommerce.api.stockItems.listLowStock` | `read` | Retrieves a list of SKU's with low inventory qty. |
+| `stockStatuses.get` | `adobecommerce.api.stockStatuses.get` | `read` | StockStatuses/{productSku}. |
+| `store.listConfigs` | `adobecommerce.api.store.listConfigs` | `read` | Store/storeConfigs. |
+| `store.listGroups` | `adobecommerce.api.store.listGroups` | `read` | Retrieve list of all groups. |
+| `store.listViews` | `adobecommerce.api.store.listViews` | `read` | Retrieve list of all stores. |
+| `store.listWebsites` | `adobecommerce.api.store.listWebsites` | `read` | Retrieve list of all websites. |
+| `taxClasses.create` | `adobecommerce.api.taxClasses.create` | `destructive` | Create a Tax Class. |
+| `taxClasses.delete` | `adobecommerce.api.taxClasses.delete` | `destructive` | Delete a tax class with the given tax class id. |
+| `taxClasses.get` | `adobecommerce.api.taxClasses.get` | `read` | Get a tax class with the given tax class id. |
+| `taxClasses.search` | `adobecommerce.api.taxClasses.search` | `read` | Get search. |
+| `taxClasses.update` | `adobecommerce.api.taxClasses.update` | `destructive` | Create a Tax Class. |
+| `taxRates.create` | `adobecommerce.api.taxRates.create` | `destructive` | Create or update tax rate. |
+| `taxRates.delete` | `adobecommerce.api.taxRates.delete` | `destructive` | Delete tax rate. |
+| `taxRates.get` | `adobecommerce.api.taxRates.get` | `read` | Get tax rate. |
+| `taxRates.search` | `adobecommerce.api.taxRates.search` | `read` | Get search. |
+| `taxRates.update` | `adobecommerce.api.taxRates.update` | `destructive` | Create or update tax rate. |
+| `taxRules.create` | `adobecommerce.api.taxRules.create` | `destructive` | Save TaxRule. |
+| `taxRules.delete` | `adobecommerce.api.taxRules.delete` | `destructive` | Delete TaxRule. |
+| `taxRules.get` | `adobecommerce.api.taxRules.get` | `read` | Get TaxRule. |
+| `taxRules.search` | `adobecommerce.api.taxRules.search` | `read` | Get search. |
+| `taxRules.update` | `adobecommerce.api.taxRules.update` | `destructive` | Save TaxRule. |
+| `team.get` | `adobecommerce.api.team.get` | `read` | Returns data for a team in the company, by entity id. |
+| `team.list` | `adobecommerce.api.team.list` | `read` | Returns the list of teams for the specified search criteria (team name or description). |
+| `team.update` | `adobecommerce.api.team.update` | `destructive` | Update a team in the company structure. |
+| `transactions.get` | `adobecommerce.api.transactions.get` | `read` | Loads a specified transaction. |
+| `transactions.list` | `adobecommerce.api.transactions.list` | `read` | Get all. |
 
 ## Auth
 
