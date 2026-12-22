@@ -457,6 +457,7 @@ export const BaseProviders = [
 	'dreamstudio',
 	'dribbble',
 	'dripcel',
+	'dromo',
 	'dropbox',
 	'dropboxsign',
 	'dropcontact',
@@ -788,6 +789,7 @@ export const BaseProviders = [
 	'itglue',
 	'jamf',
 	'jazzhr',
+	'jenkins',
 	'jfrog',
 	'jibble',
 	'jigsawstack',
@@ -884,6 +886,7 @@ export const BaseProviders = [
 	'litescrape',
 	'litmos',
 	'livechat',
+	'livekit',
 	'livesession',
 	'livestorm',
 	'llamacloud',
@@ -1646,6 +1649,7 @@ export const BaseProviders = [
 	'writer',
 	'wufoo',
 	'xai',
+	'xata',
 	'xendit',
 	'xero',
 	'xquik',
@@ -2145,6 +2149,7 @@ export const ProviderDisplayNames = {
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
 	dripcel: 'Dripcel',
+	dromo: 'Dromo',
 	dropbox: 'Dropbox',
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
@@ -2476,6 +2481,7 @@ export const ProviderDisplayNames = {
 	itglue: 'IT Glue',
 	jamf: 'Jamf Pro',
 	jazzhr: 'JazzHR',
+	jenkins: 'Jenkins',
 	jfrog: 'JFrog',
 	jibble: 'Jibble',
 	jigsawstack: 'JigsawStack',
@@ -2572,6 +2578,7 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	litmos: 'Litmos',
 	livechat: 'LiveChat',
+	livekit: 'LiveKit',
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
 	llamacloud: 'LlamaCloud',
@@ -3334,6 +3341,7 @@ export const ProviderDisplayNames = {
 	writer: 'Writer',
 	wufoo: 'Wufoo',
 	xai: 'xAI',
+	xata: 'Xata',
 	xendit: 'Xendit',
 	xero: 'Xero',
 	xquik: 'XQuik',
@@ -3840,6 +3848,7 @@ export type AllProviders =
 	| 'dreamstudio'
 	| 'dribbble'
 	| 'dripcel'
+	| 'dromo'
 	| 'dropbox'
 	| 'dropboxsign'
 	| 'dropcontact'
@@ -4171,6 +4180,7 @@ export type AllProviders =
 	| 'itglue'
 	| 'jamf'
 	| 'jazzhr'
+	| 'jenkins'
 	| 'jfrog'
 	| 'jibble'
 	| 'jigsawstack'
@@ -4267,6 +4277,7 @@ export type AllProviders =
 	| 'litescrape'
 	| 'litmos'
 	| 'livechat'
+	| 'livekit'
 	| 'livesession'
 	| 'livestorm'
 	| 'llamacloud'
@@ -5029,6 +5040,7 @@ export type AllProviders =
 	| 'writer'
 	| 'wufoo'
 	| 'xai'
+	| 'xata'
 	| 'xendit'
 	| 'xero'
 	| 'xquik'

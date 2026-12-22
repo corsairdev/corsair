@@ -1,0 +1,2007 @@
+---
+title: "Jenkins API reference"
+sidebarTitle: "API"
+description: "API reference for the Jenkins plugin in Corsair: every `jenkins.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### current
+
+`account.current`
+
+Verify the authenticated Jenkins user.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.account.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `authenticated` | `true` | Yes | — |
+| `anonymous` | `false` | Yes | — |
+
+
+
+---
+
+## Agents
+
+### configure
+
+`agents.configure`
+
+Replace the entire configuration. Supply the full XML from your own trusted copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.configure({ name: 'linux', body: '<slave><name>linux</name></slave>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`agents.create`
+
+Register an agent with Jenkins form JSON.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.create({ name: 'runner', type: 'hudson.slaves.DumbSlave', json: '{"name":"runner","numExecutors":"1","remoteFS":"/work","launcher":{"stapler-class":"hudson.slaves.JNLPLauncher"}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `json` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### disconnect
+
+`agents.disconnect`
+
+Disconnect a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.disconnect({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`agents.get`
+
+Check whether an agent is online.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.agents.get({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `offline` | `boolean \| null` | No | — |
+| `temporarilyOffline` | `boolean \| null` | No | — |
+| `idle` | `boolean \| null` | No | — |
+| `numExecutors` | `number \| null` | No | — |
+
+
+
+---
+
+### launch
+
+`agents.launch`
+
+Launch a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.launch({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`agents.list`
+
+List agents and executor counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.agents.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `computer` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="computer full type">
+
+```text
+{
+  displayName: string,
+  offline?: boolean | null,
+  temporarilyOffline?: boolean | null,
+  idle?: boolean | null,
+  numExecutors?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`agents.remove`
+
+Remove a Jenkins agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.remove({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### toggleOffline
+
+`agents.toggleOffline`
+
+Flip the temporary offline state. Pass offlineMessage to explain the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.agents.toggleOffline({ name: 'linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `offlineMessage` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Builds
+
+### artifacts
+
+`builds.artifacts`
+
+List archived artifacts for a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.artifacts({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+{
+  fileName: string,
+  relativePath: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### console
+
+`builds.console`
+
+Read the console log as a text file. Jenkins controls which secrets it masks in the log.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.console({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### download
+
+`builds.download`
+
+Download a build artifact up to 256 MiB. Returns a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.download({ jobPath: 'platform/test job', number: 5, filePath: 'report.txt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+| `filePath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`builds.get`
+
+Read parameters, causes and commits for a freestyle or Pipeline build.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.get({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastBuild
+
+`builds.lastBuild`
+
+Get the last build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastCompletedBuild
+
+`builds.lastCompletedBuild`
+
+Get the last completed build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastCompletedBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastFailedBuild
+
+`builds.lastFailedBuild`
+
+Get the last failed build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastFailedBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### lastSuccessfulBuild
+
+`builds.lastSuccessfulBuild`
+
+Get the last successful build for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.lastSuccessfulBuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number` | Yes | — |
+| `building` | `boolean \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `estimatedDuration` | `number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `queueId` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`builds.list`
+
+List recent builds for a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.builds.list({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builds` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="builds full type">
+
+```text
+{
+  number: number,
+  building?: boolean | null,
+  duration?: number | null,
+  estimatedDuration?: number | null,
+  result?: string | null,
+  timestamp?: number | null,
+  url?: string | null,
+  queueId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rebuild
+
+`builds.rebuild`
+
+Queue a parameterized build using the current default values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.rebuild({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  queueId: number
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### remove
+
+`builds.remove`
+
+Remove a build by number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.remove({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### stop
+
+`builds.stop`
+
+Stop a build by number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.builds.stop({ jobPath: 'platform/test job', number: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `number` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Controller
+
+### cancelQuietDown
+
+`controller.cancelQuietDown`
+
+Resume build scheduling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.controller.cancelQuietDown({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### quietDown
+
+`controller.quietDown`
+
+Suspend new build starts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.controller.quietDown({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### status
+
+`controller.status`
+
+Read the controller scheduling state.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.controller.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quietingDown` | `boolean` | Yes | — |
+| `numExecutors` | `number \| null` | No | — |
+| `mode` | `string \| null` | No | — |
+
+
+
+---
+
+## Credentials
+
+### list
+
+`credentials.list`
+
+List IDs and types in the system credentials domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.credentials.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credentials` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  id: string,
+  typeName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### configure
+
+`folders.configure`
+
+Replace the entire configuration. Supply the full XML from your own trusted copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.configure({ jobPath: 'platform/test job', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### copy
+
+`folders.copy`
+
+Copy an existing folder to a new top-level item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.copy({ name: 'Checks', mode: 'copy', from: 'platform/tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `mode` | `copy` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### create
+
+`folders.create`
+
+Create an empty folder by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.folders.create({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createFromXml
+
+`folders.createFromXml`
+
+Create from a complete XML definition. Use folders.create to create an empty item by name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.createFromXml({ name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolder
+
+`folders.createInFolder`
+
+Create an empty folder by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.folders.createInFolder({ jobPath: 'platform/test job', name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolderFromXml
+
+`folders.createInFolderFromXml`
+
+Create from a complete XML definition. Use folders.createInFolder to create an empty item by name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.createInFolderFromXml({ jobPath: 'platform/test job', name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### remove
+
+`folders.remove`
+
+Delete a folder and its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.folders.remove({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### rename
+
+`folders.rename`
+
+Rename a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.folders.rename({ jobPath: 'platform/test job', newName: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Jobs
+
+### build
+
+`jobs.build`
+
+Start an unparameterized job or scan a multibranch project. A redirect can mean Jenkins refused the build. Check queue.list and builds.list before retrying. For parameters use jobs.buildWithParameters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.build({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  queueId: number
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### buildWithParameters
+
+`jobs.buildWithParameters`
+
+Queue a parameterized build and return its queue ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.buildWithParameters({
+	jobPath: 'platform/test job',
+	body: { BRANCH: 'main' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `Record<string, string>` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  queueId: number
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### children
+
+`jobs.children`
+
+List jobs in a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.children({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### configure
+
+`jobs.configure`
+
+Replace the entire configuration. Supply the full XML from your own trusted copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.configure({ jobPath: 'platform/test job', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### copy
+
+`jobs.copy`
+
+Copy an existing job to a new top-level item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.copy({ name: 'Checks', mode: 'copy', from: 'platform/tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `mode` | `copy` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### create
+
+`jobs.create`
+
+Create a top-level job from Jenkins XML.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.create({ name: 'Checks', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolder
+
+`jobs.createInFolder`
+
+Create a child job under an existing folder.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.createInFolder({ jobPath: 'platform/test job', name: 'Checks', body: '<project><description>Integration tests</description></project>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disable
+
+`jobs.disable`
+
+Disable scheduling for a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.disable({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### enable
+
+`jobs.enable`
+
+Enable scheduling for a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.enable({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Read job status, the next build number and parameter definitions, including names and choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.get({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `buildable` | `boolean \| null` | No | — |
+| `inQueue` | `boolean \| null` | No | — |
+| `nextBuildNumber` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List top-level jobs and folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.jobs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`jobs.remove`
+
+Delete a job and its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.jobs.remove({ jobPath: 'platform/test job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### rename
+
+`jobs.rename`
+
+Rename a job.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.jobs.rename({ jobPath: 'platform/test job', newName: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobPath` | `string` | Yes | — |
+| `newName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+## Plugins
+
+### install
+
+`plugins.install`
+
+Install the plugins requested in the XML document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.plugins.install({ body: '<jenkins><install plugin="git@latest"/></jenkins>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`plugins.list`
+
+List installed plugins and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.plugins.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugins` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plugins full type">
+
+```text
+{
+  shortName: string,
+  version?: string | null,
+  active?: boolean | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Queue
+
+### cancel
+
+`queue.cancel`
+
+Cancel an item that has not started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.queue.cancel({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`queue.get`
+
+Find the build assigned to a queue item.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.queue.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `blocked` | `boolean \| null` | No | — |
+| `stuck` | `boolean \| null` | No | — |
+| `buildable` | `boolean \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+| `inQueueSince` | `number \| null` | No | — |
+| `task` | `object \| null` | No | — |
+| `executable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="executable full type">
+
+```text
+{
+  number: number,
+  building?: boolean | null,
+  duration?: number | null,
+  estimatedDuration?: number | null,
+  result?: string | null,
+  timestamp?: number | null,
+  url?: string | null,
+  queueId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`queue.list`
+
+List queued tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.queue.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  blocked?: boolean | null,
+  stuck?: boolean | null,
+  buildable?: boolean | null,
+  cancelled?: boolean | null,
+  inQueueSince?: number | null,
+  task?: {
+    name: string,
+    url?: string | null,
+    color?: string | null,
+    fullName?: string | null,
+    buildable?: boolean | null,
+    inQueue?: boolean | null,
+    nextBuildNumber?: number | null
+  } | null,
+  executable?: {
+    number: number,
+    building?: boolean | null,
+    duration?: number | null,
+    estimatedDuration?: number | null,
+    result?: string | null,
+    timestamp?: number | null,
+    url?: string | null,
+    queueId?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Views
+
+### addJob
+
+`views.addJob`
+
+Add job to view.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.views.addJob({ view: 'Checks', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### configure
+
+`views.configure`
+
+Replace the entire configuration. Supply the full XML from your own trusted copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.configure({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### create
+
+`views.create`
+
+Create an empty list view by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.views.create({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createFromXml
+
+`views.createFromXml`
+
+Create from a complete XML definition. Use views.create to create an empty item by name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.createFromXml({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### jobs
+
+`views.jobs`
+
+List jobs in a dashboard view.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.views.jobs({ name: 'All' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  name: string,
+  url?: string | null,
+  color?: string | null,
+  fullName?: string | null,
+  buildable?: boolean | null,
+  inQueue?: boolean | null,
+  nextBuildNumber?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`views.list`
+
+List dashboard views.
+
+**Risk:** `read`
+
+```ts
+await corsair.jenkins.api.views.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  name: string,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`views.remove`
+
+Delete a view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jenkins.api.views.remove({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirected` | `true` | Yes | — |
+
+
+
+---
+
+### removeJob
+
+`views.removeJob`
+
+Remove job from view.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.views.removeJob({ view: 'Checks', name: 'test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
