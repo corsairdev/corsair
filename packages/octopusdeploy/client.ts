@@ -376,7 +376,16 @@ function sanitize(
 				k,
 				['Properties', 'FormValues', 'CustomFields', 'Metadata'].includes(k)
 					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op, credential),
+					: sanitize(
+							/^(subscriptions|webhooks|projects|feeds|repositories|gitCredentials|accounts)\./.test(
+								op,
+							)
+								? protectDestination(k, v, op)
+								: v,
+							depth + 1,
+							op,
+							credential,
+						),
 			]),
 	);
 }

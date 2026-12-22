@@ -1,7 +1,7 @@
 ---
 title: "Octopus Deploy API: Releases"
 sidebarTitle: "Releases"
-description: "Octopus Deploy API reference for Releases: 12 `octopusdeploy.api.*` operations with input and output types."
+description: "Octopus Deploy API reference for Releases: 13 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which li
 
 `releases.create`
 
-Create a Release.
+Create a release. Supply VersionControlReference for projects that store their configuration in Git.
 
 **Risk:** `destructive`
 
@@ -36,14 +36,20 @@ await corsair.octopusdeploy.api.releases.create({
 
 ```text
 {
-  ProjectId: string,
+  Assembled?: string,
+  ChannelId?: string | number,
+  CustomFields?: Record<string, JsonValue>,
+  IgnoreChannelRules?: boolean,
+  ProjectId: string | number,
+  ReleaseNotes?: string,
+  SelectedGitResources?: Record<string, JsonValue>[],
+  SelectedPackages?: Record<string, JsonValue>[],
+  SpaceId?: string | number,
   Version: string,
-  ChannelId?: string,
-  SelectedPackages?: {
-    ActionName: string,
-    PackageReferenceName: string,
-    Version: string
-  }[]
+  VersionControlReference?: {
+    GitRef?: string,
+    GitCommit?: string
+  }
 }
 ```
 </Accordion>
@@ -384,6 +390,42 @@ await corsair.octopusdeploy.api.releases.list({ spaceId: 'Spaces-1', skip: 0, ta
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## resolveDefect
+
+`releases.resolveDefect`
+
+Resolve a release defect so the release can advance again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.releases.resolveDefect({ spaceId: 'Spaces-1', releaseId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `releaseId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `Status` | `string \| null` | No | — |
 
 
 
