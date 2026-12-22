@@ -66,13 +66,31 @@ export const events = {
 	'workflow.unarchived': 'events.workflowUnarchived',
 } as const;
 type Event = keyof typeof events;
+const opaque = z
+	.string()
+	.regex(/^[A-Za-z0-9_-]{1,150}$/)
+	.optional();
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
+	messageId: opaque,
+	workflowRunId: opaque,
+	eventId: opaque,
 });
 function parse(body: unknown) {
 	try {
-		const data = typeof body === 'string' ? JSON.parse(body) : body;
-		return eventSchema.safeParse({ event_type: data?.type }).data;
+		const x = typeof body === 'string' ? JSON.parse(body) : body;
+		return eventSchema.safeParse({
+			event_type: x?.type,
+			eventId: x?.id,
+			messageId:
+				x?.data?.message_id ??
+				x?.data?.message?.id ??
+				(x?.type?.startsWith('message.') ? x?.data?.id : undefined),
+			workflowRunId:
+				x?.data?.workflow_run_id ??
+				x?.data?.workflow_run?.id ??
+				(x?.type?.startsWith('workflow_run.') ? x?.data?.id : undefined),
+		}).data;
 	} catch {
 		return undefined;
 	}
@@ -223,14 +241,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: KnockContext, request: WebhookRequest) {
+							async before(ctx: KnockContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

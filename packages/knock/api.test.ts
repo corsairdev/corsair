@@ -23,7 +23,7 @@ if (!enabled)
 			}).knock;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
-			expect(await account.api.users.listUsers({ page_size: 1 })).toBeDefined();
+			expect(await account.api.users.list({ page_size: 1 })).toBeDefined();
 		} finally {
 			cleanup();
 		}

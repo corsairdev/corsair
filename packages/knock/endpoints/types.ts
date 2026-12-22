@@ -1,306 +1,6 @@
 import { z } from 'zod';
 
 export const knockEndpointInputSchemas = {
-	'users.listUsers': z.strictObject({
-		include: z.array(z.enum(['preferences'])).optional(),
-		order: z.enum(['asc', 'desc']).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'objects.deleteObject': z.strictObject({
-		collection: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'objects.getObject': z.strictObject({
-		collection: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'objects.setObject': z.strictObject({
-		collection: z.string().min(1),
-		id: z.string().min(1),
-		body: z.looseObject({
-			channel_data: z.record(z.string(), z.json()).optional(),
-			locale: z.string().min(1).optional(),
-			name: z.string().min(1).optional(),
-			preferences: z.record(z.string(), z.json()).optional(),
-			timezone: z.string().min(1).optional(),
-		}),
-	}),
-	'users.markUserGuideAsInteractedBatch': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			metadata: z.record(z.string(), z.json()).optional(),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'users.listSubscriptionsForUser': z.strictObject({
-		user_id: z.string().min(1),
-		include: z.array(z.enum(['preferences'])).optional(),
-		'objects[]': z.array(z.json()).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'workflows.cancelWorkflowBatch': z.strictObject({
-		key: z.string().min(1),
-		body: z.strictObject({
-			cancellation_key: z.string().min(1),
-			recipients: z.array(z.json()).optional(),
-		}),
-	}),
-	'users.markUserGuideAsUnarchived': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			guide_key: z.string().min(1),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'users.markUserGuideAsArchivedBatch': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			is_final: z.boolean().optional(),
-			tenant: z.string().min(1).optional(),
-			unthrottled: z.boolean().optional(),
-		}),
-	}),
-	'messages.listMessages': z.strictObject({
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		tenant: z.string().min(1).optional(),
-		channel_id: z.string().min(1).optional(),
-		status: z
-			.array(
-				z.enum([
-					'queued',
-					'sent',
-					'delivered',
-					'delivery_attempted',
-					'undelivered',
-					'not_sent',
-					'bounced',
-				]),
-			)
-			.optional(),
-		engagement_status: z
-			.array(
-				z.enum([
-					'seen',
-					'unseen',
-					'read',
-					'unread',
-					'archived',
-					'unarchived',
-					'link_clicked',
-					'interacted',
-				]),
-			)
-			.optional(),
-		message_ids: z.array(z.string().min(1)).optional(),
-		workflow_categories: z.array(z.string().min(1)).optional(),
-		source: z.string().min(1).optional(),
-		workflow_run_id: z.string().min(1).optional(),
-		workflow_recipient_run_id: z.string().min(1).optional(),
-		trigger_data: z.string().min(1).optional(),
-		'inserted_at.gt': z.string().min(1).optional(),
-		'inserted_at.gte': z.string().min(1).optional(),
-		'inserted_at.lt': z.string().min(1).optional(),
-		'inserted_at.lte': z.string().min(1).optional(),
-	}),
-	'messages.markMessageInteracted': z.strictObject({
-		message_id: z.string().min(1),
-		body: z
-			.strictObject({ metadata: z.record(z.string(), z.json()).optional() })
-			.optional(),
-	}),
-	'messages.listMessageEvents': z.strictObject({
-		message_id: z.string().min(1),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'users.listMessagesForUser': z.strictObject({
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		tenant: z.string().min(1).optional(),
-		channel_id: z.string().min(1).optional(),
-		status: z
-			.array(
-				z.enum([
-					'queued',
-					'sent',
-					'delivered',
-					'delivery_attempted',
-					'undelivered',
-					'not_sent',
-					'bounced',
-				]),
-			)
-			.optional(),
-		engagement_status: z
-			.array(
-				z.enum([
-					'seen',
-					'unseen',
-					'read',
-					'unread',
-					'archived',
-					'unarchived',
-					'link_clicked',
-					'interacted',
-				]),
-			)
-			.optional(),
-		message_ids: z.array(z.string().min(1)).optional(),
-		workflow_categories: z.array(z.string().min(1)).optional(),
-		source: z.string().min(1).optional(),
-		workflow_run_id: z.string().min(1).optional(),
-		workflow_recipient_run_id: z.string().min(1).optional(),
-		trigger_data: z.string().min(1).optional(),
-		'inserted_at.gt': z.string().min(1).optional(),
-		'inserted_at.gte': z.string().min(1).optional(),
-		'inserted_at.lt': z.string().min(1).optional(),
-		'inserted_at.lte': z.string().min(1).optional(),
-		user_id: z.string().min(1),
-	}),
-	'objects.bulkDeleteObjects': z.strictObject({
-		collection: z.string().min(1),
-		body: z.strictObject({ object_ids: z.array(z.string().min(1)) }),
-	}),
-	'users.listUserGuides': z.strictObject({
-		user_id: z.string().min(1),
-		channel_id: z.string().min(1),
-		tenant: z.string().min(1).optional(),
-		data: z.string().min(1).optional(),
-		type: z.string().min(1).optional(),
-	}),
-	'users.listUserSchedules': z.strictObject({
-		user_id: z.string().min(1),
-		workflow: z.string().min(1).optional(),
-		tenant: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'messages.getMessageContents': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'users.getUserInAppFeedSettings': z.strictObject({
-		user_id: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'users.resetUserGuideEngagement': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			guide_key: z.string().min(1),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'objects.listObjectPreferenceSets': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-	}),
-	'messages.listMessageActivities': z.strictObject({
-		message_id: z.string().min(1),
-		trigger_data: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'tenants.listTenants': z.strictObject({
-		tenant_id: z.string().min(1).optional(),
-		name: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'objects.listMessagesForObject': z.strictObject({
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		tenant: z.string().min(1).optional(),
-		channel_id: z.string().min(1).optional(),
-		status: z
-			.array(
-				z.enum([
-					'queued',
-					'sent',
-					'delivered',
-					'delivery_attempted',
-					'undelivered',
-					'not_sent',
-					'bounced',
-				]),
-			)
-			.optional(),
-		engagement_status: z
-			.array(
-				z.enum([
-					'seen',
-					'unseen',
-					'read',
-					'unread',
-					'archived',
-					'unarchived',
-					'link_clicked',
-					'interacted',
-				]),
-			)
-			.optional(),
-		message_ids: z.array(z.string().min(1)).optional(),
-		workflow_categories: z.array(z.string().min(1)).optional(),
-		source: z.string().min(1).optional(),
-		workflow_run_id: z.string().min(1).optional(),
-		workflow_recipient_run_id: z.string().min(1).optional(),
-		trigger_data: z.string().min(1).optional(),
-		'inserted_at.gt': z.string().min(1).optional(),
-		'inserted_at.gte': z.string().min(1).optional(),
-		'inserted_at.lt': z.string().min(1).optional(),
-		'inserted_at.lte': z.string().min(1).optional(),
-		collection: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'messages.batchMarkMessagesAsArchived': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'users.listUserInAppFeedItems': z.strictObject({
-		user_id: z.string().min(1),
-		id: z.string().min(1),
-		status: z.enum(['unread', 'read', 'unseen', 'seen', 'all']).optional(),
-		source: z.string().min(1).optional(),
-		tenant: z.string().min(1).optional(),
-		has_tenant: z.boolean().optional(),
-		workflow_categories: z.array(z.string().min(1)).optional(),
-		archived: z.enum(['exclude', 'include', 'only']).optional(),
-		trigger_data: z.string().min(1).optional(),
-		locale: z.string().min(1).optional(),
-		exclude: z.string().min(1).optional(),
-		mode: z.enum(['compact', 'rich']).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		'inserted_at.gt': z.string().min(1).optional(),
-		'inserted_at.gte': z.string().min(1).optional(),
-		'inserted_at.lt': z.string().min(1).optional(),
-		'inserted_at.lte': z.string().min(1).optional(),
-	}),
-	'messages.batchMarkMessagesAsUnarchived': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'users.mergeUser': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({ from_user_id: z.string().min(1) }),
-	}),
 	'objects.bulkDeleteSubscriptions': z.strictObject({
 		collection: z.string().min(1),
 		body: z.strictObject({
@@ -312,411 +12,9 @@ export const knockEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'objects.listObjects': z.strictObject({
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		collection: z.string().min(1),
-		include: z.array(z.enum(['preferences'])).optional(),
-	}),
-	'workflowRecipientRuns.getWorkflowRecipientRun': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'messages.markMessageUnseenBatch': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'messages.markMessageSeen': z.strictObject({ message_id: z.string().min(1) }),
-	'users.bulkDeleteUsers': z.strictObject({
-		body: z.strictObject({ user_ids: z.array(z.string().min(1)) }),
-	}),
-	'users.bulkIdentifyUsers': z.strictObject({
-		body: z.strictObject({
-			users: z.array(
-				z.looseObject({
-					avatar: z.string().min(1).optional(),
-					channel_data: z.record(z.string(), z.json()).optional(),
-					created_at: z.string().min(1).optional(),
-					email: z.string().min(1).optional(),
-					id: z.string().min(1),
-					locale: z.string().min(1).optional(),
-					name: z.string().min(1).optional(),
-					phone_number: z.string().min(1).optional(),
-					preferences: z.record(z.string(), z.json()).optional(),
-					timezone: z.string().min(1).optional(),
-				}),
-			),
-		}),
-	}),
-	'tenants.bulkSetTenants': z.strictObject({
-		body: z.strictObject({ tenants: z.array(z.json()) }),
-	}),
-	'audiences.removeAudienceMembers': z.strictObject({
-		key: z.string().min(1),
-		body: z.strictObject({
-			members: z.array(
-				z.strictObject({
-					tenant: z.string().min(1).optional(),
-					user: z.record(z.string(), z.json()),
-				}),
-			),
-		}),
-	}),
-	'audiences.listAudienceMembers': z.strictObject({
-		key: z.string().min(1),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'audiences.addAudienceMembers': z.strictObject({
-		key: z.string().min(1),
-		create_audience: z.boolean().optional(),
-		body: z.strictObject({
-			members: z.array(
-				z.strictObject({
-					tenant: z.string().min(1).optional(),
-					user: z.record(z.string(), z.json()),
-				}),
-			),
-		}),
-	}),
-	'messages.unarchiveMessageBatch': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'messages.archiveMessage': z.strictObject({ message_id: z.string().min(1) }),
-	'workflows.triggerWorkflow': z.strictObject({
-		key: z.string().min(1),
-		body: z.strictObject({
-			actor: z.json().optional(),
-			cancellation_key: z.string().min(1).optional(),
-			data: z.record(z.string(), z.json()).optional(),
-			recipients: z.array(z.json()),
-			settings: z
-				.strictObject({
-					sandbox_mode: z.boolean().optional(),
-					skip_delay: z.boolean().optional(),
-				})
-				.optional(),
-			tenant: z.json().optional(),
-		}),
-	}),
-	'users.markUserGuideAsArchived': z.strictObject({
-		user_id: z.string().min(1),
-		message_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			is_final: z.boolean().optional(),
-			tenant: z.string().min(1).optional(),
-			unthrottled: z.boolean().optional(),
-		}),
-	}),
-	'tenants.bulkDeleteTenants': z.strictObject({
-		tenant_ids: z.array(z.string().min(1)),
-	}),
-	'messages.markMessageUnreadBatch': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'users.deleteUser': z.strictObject({ user_id: z.string().min(1) }),
-	'users.getUser': z.strictObject({ user_id: z.string().min(1) }),
-	'users.identifyUser': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.looseObject({
-			avatar: z.string().min(1).optional(),
-			channel_data: z.record(z.string(), z.json()).optional(),
-			created_at: z.string().min(1).optional(),
-			email: z.string().min(1).optional(),
-			locale: z.string().min(1).optional(),
-			name: z.string().min(1).optional(),
-			phone_number: z.string().min(1).optional(),
-			preferences: z.record(z.string(), z.json()).optional(),
-			timezone: z.string().min(1).optional(),
-		}),
-	}),
-	'messages.batchMarkMessagesAsInteracted': z.strictObject({
-		body: z.strictObject({
-			message_ids: z.array(z.string().min(1)),
-			metadata: z.record(z.string(), z.json()).optional(),
-		}),
-	}),
-	'tenants.deleteTenant': z.strictObject({ id: z.string().min(1) }),
-	'tenants.getTenant': z.strictObject({
-		id: z.string().min(1),
-		resolve_full_preference_settings: z.boolean().optional(),
-	}),
-	'tenants.setTenant': z.strictObject({
-		id: z.string().min(1),
-		resolve_full_preference_settings: z.boolean().optional(),
-		body: z.looseObject({
-			channel_data: z.json().optional(),
-			name: z.string().min(1).optional(),
-			settings: z
-				.strictObject({
-					branding: z
-						.strictObject({
-							icon_url: z.string().min(1).optional(),
-							logo_url: z.string().min(1).optional(),
-							primary_color: z.string().min(1).optional(),
-							primary_color_contrast: z.string().min(1).optional(),
-						})
-						.optional(),
-					preference_set: z.json().optional(),
-				})
-				.optional(),
-		}),
-	}),
-	'users.markUserGuideAsSeenBatch': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			content: z.record(z.string(), z.json()),
-			data: z.record(z.string(), z.json()).optional(),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'messages.markMessageUnseen': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'objects.deleteSubscriptionsForObject': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		body: z.strictObject({ recipients: z.array(z.json()) }),
-	}),
-	'objects.listSubscriptionsForObject': z.strictObject({
-		mode: z.enum(['recipient', 'object']).optional(),
-		include: z.array(z.enum(['preferences'])).optional(),
-		'recipients[]': z.array(z.json()).optional(),
-		'objects[]': z
-			.array(
-				z.strictObject({
-					collection: z.string().min(1).optional(),
-					id: z.string().min(1).optional(),
-				}),
-			)
-			.optional(),
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'objects.addSubscriptionsForObject': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		body: z.strictObject({
-			properties: z.record(z.string(), z.json()).optional(),
-			recipients: z.array(z.json()),
-		}),
-	}),
-	'messages.markMessageUnread': z.strictObject({
-		message_id: z.string().min(1),
-	}),
-	'messages.markMessageRead': z.strictObject({ message_id: z.string().min(1) }),
 	'users.getPreferenceCenterConfig': z.strictObject({
 		user_id: z.string().min(1),
 	}),
-	'schedules.deleteSchedules': z.strictObject({
-		body: z.strictObject({ schedule_ids: z.array(z.string().min(1)) }),
-	}),
-	'schedules.listSchedules': z.strictObject({
-		workflow: z.string().min(1),
-		'recipients[]': z.array(z.json()).optional(),
-		tenant: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'schedules.createSchedules': z.strictObject({
-		body: z.strictObject({
-			actor: z.record(z.string(), z.json()).optional(),
-			data: z.record(z.string(), z.json()).optional(),
-			ending_at: z.string().min(1).optional(),
-			recipients: z.array(z.json()),
-			repeats: z
-				.array(
-					z.strictObject({
-						__typename: z.string().min(1).optional(),
-						day_of_month: z.number().int().optional(),
-						days: z.array(z.json()).optional(),
-						frequency: z.enum(['daily', 'weekly', 'monthly', 'hourly']),
-						hours: z.number().int().optional(),
-						interval: z.number().int().optional(),
-						minutes: z.number().int().optional(),
-					}),
-				)
-				.optional(),
-			scheduled_at: z.string().min(1).optional(),
-			tenant: z.json().optional(),
-			workflow: z.string().min(1),
-		}),
-	}),
-	'schedules.updateSchedules': z.strictObject({
-		body: z.strictObject({
-			actor: z.json().optional(),
-			data: z.record(z.string(), z.json()).optional(),
-			ending_at: z.string().min(1).optional(),
-			repeats: z
-				.array(
-					z.strictObject({
-						__typename: z.string().min(1).optional(),
-						day_of_month: z.number().int().optional(),
-						days: z.array(z.json()).optional(),
-						frequency: z.enum(['daily', 'weekly', 'monthly', 'hourly']),
-						hours: z.number().int().optional(),
-						interval: z.number().int().optional(),
-						minutes: z.number().int().optional(),
-					}),
-				)
-				.optional(),
-			schedule_ids: z.array(z.string().min(1)),
-			scheduled_at: z.string().min(1).optional(),
-			tenant: z.json().optional(),
-		}),
-	}),
-	'objects.deleteObjectPreferenceSet': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'objects.getObjectPreferenceSet': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'objects.updateObjectPreferenceSet': z.strictObject({
-		object_id: z.string().min(1),
-		collection: z.string().min(1),
-		id: z.string().min(1),
-		body: z.strictObject({
-			__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
-			categories: z.json().optional(),
-			channel_types: z.json().optional(),
-			channels: z.json().optional(),
-			commercial_subscribed: z.json().optional(),
-			workflows: z.json().optional(),
-		}),
-	}),
-	'users.markUserGuideAsSeen': z.strictObject({
-		user_id: z.string().min(1),
-		message_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			content: z.record(z.string(), z.json()),
-			data: z.record(z.string(), z.json()).optional(),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'objects.bulkSetObjects': z.strictObject({
-		collection: z.string().min(1),
-		body: z.strictObject({
-			objects: z.array(
-				z.looseObject({
-					channel_data: z.json().optional(),
-					created_at: z.string().min(1).optional(),
-					id: z.string().min(1),
-					name: z.string().min(1).optional(),
-					preferences: z.json().optional(),
-				}),
-			),
-		}),
-	}),
-	'messages.batchMarkMessagesAsUnseen': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'objects.listObjectSchedules': z.strictObject({
-		id: z.string().min(1),
-		collection: z.string().min(1),
-		tenant: z.string().min(1).optional(),
-		workflow: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-	}),
-	'schedules.bulkCreateSchedules': z.strictObject({
-		body: z.strictObject({
-			schedules: z.array(
-				z.strictObject({
-					actor: z.record(z.string(), z.json()).optional(),
-					data: z.record(z.string(), z.json()).optional(),
-					ending_at: z.string().min(1).optional(),
-					recipient: z.json().optional(),
-					repeats: z.array(z.record(z.string(), z.json())).optional(),
-					scheduled_at: z.string().min(1).optional(),
-					tenant: z.json().optional(),
-					workflow: z.string().min(1),
-				}),
-			),
-		}),
-	}),
-	'messages.batchMarkMessagesAsUnread': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'workflowRecipientRuns.listWorkflowRecipientRuns': z.strictObject({
-		after: z.string().min(1).optional(),
-		before: z.string().min(1).optional(),
-		page_size: z.number().int().optional(),
-		workflow: z.string().min(1).optional(),
-		status: z
-			.array(
-				z.enum([
-					'queued',
-					'processing',
-					'paused',
-					'completed',
-					'cancelled',
-					'exited',
-				]),
-			)
-			.optional(),
-		tenant: z.string().min(1).optional(),
-		has_errors: z.boolean().optional(),
-		recipient: z.json().optional(),
-		starting_at: z.string().min(1).optional(),
-		ending_at: z.string().min(1).optional(),
-	}),
-	'messages.batchMarkMessagesAsSeen': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'users.bulkSetUserPreferences': z.strictObject({
-		body: z.strictObject({
-			preferences: z.strictObject({
-				__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
-				categories: z.json().optional(),
-				channel_types: z.json().optional(),
-				channels: z.json().optional(),
-				commercial_subscribed: z.json().optional(),
-				id: z.string().min(1).optional(),
-				workflows: z.json().optional(),
-			}),
-			user_ids: z.array(z.string().min(1)),
-		}),
-	}),
-	'messages.batchMarkMessagesAsRead': z.strictObject({
-		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
-	}),
-	'messages.batchGetMessageContents': z.strictObject({
-		message_ids: z.array(z.string().min(1)),
-	}),
-	'users.markUserGuideAsInteracted': z.strictObject({
-		user_id: z.string().min(1),
-		message_id: z.string().min(1),
-		body: z.strictObject({
-			channel_id: z.string().min(1),
-			guide_id: z.string().min(1),
-			guide_key: z.string().min(1),
-			guide_step_ref: z.string().min(1),
-			metadata: z.record(z.string(), z.json()).optional(),
-			tenant: z.string().min(1).optional(),
-		}),
-	}),
-	'messages.getMessage': z.strictObject({ message_id: z.string().min(1) }),
 	'channels.bulkUpdateMessagesForChannel': z.strictObject({
 		channel_id: z.string().min(1),
 		action: z.enum([
@@ -765,34 +63,7 @@ export const knockEndpointInputSchemas = {
 			workflows: z.array(z.string().min(1)).optional(),
 		}),
 	}),
-	'messages.unarchiveMessage': z.strictObject({
-		message_id: z.string().min(1),
-	}),
 	'bulkOperations.getBulkOperation': z.strictObject({ id: z.string().min(1) }),
-	'users.listUserPreferenceSets': z.strictObject({
-		user_id: z.string().min(1),
-	}),
-	'users.deleteUserPreferenceSet': z.strictObject({
-		user_id: z.string().min(1),
-		id: z.string().min(1),
-	}),
-	'users.getUserPreferenceSet': z.strictObject({
-		user_id: z.string().min(1),
-		id: z.string().min(1),
-		tenant: z.string().min(1).optional(),
-	}),
-	'users.updateUserPreferenceSet': z.strictObject({
-		user_id: z.string().min(1),
-		id: z.string().min(1),
-		body: z.strictObject({
-			__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
-			categories: z.json().optional(),
-			channel_types: z.json().optional(),
-			channels: z.json().optional(),
-			commercial_subscribed: z.json().optional(),
-			workflows: z.json().optional(),
-		}),
-	}),
 	'objects.bulkAddSubscriptions': z.strictObject({
 		collection: z.string().min(1),
 		body: z.strictObject({
@@ -805,9 +76,817 @@ export const knockEndpointInputSchemas = {
 			),
 		}),
 	}),
+	'users.list': z.strictObject({
+		include: z.array(z.enum(['preferences'])).optional(),
+		order: z.enum(['asc', 'desc']).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'objects.delete': z.strictObject({
+		collection: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'objects.get': z.strictObject({
+		collection: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'objects.set': z.strictObject({
+		collection: z.string().min(1),
+		id: z.string().min(1),
+		body: z.looseObject({
+			channel_data: z.record(z.string(), z.json()).optional(),
+			locale: z.string().min(1).optional(),
+			name: z.string().min(1).optional(),
+			preferences: z.record(z.string(), z.json()).optional(),
+			timezone: z.string().min(1).optional(),
+		}),
+	}),
+	'users.markGuideInteractedBatch': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			metadata: z.record(z.string(), z.json()).optional(),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'users.listSubscriptions': z.strictObject({
+		user_id: z.string().min(1),
+		include: z.array(z.enum(['preferences'])).optional(),
+		'objects[]': z.array(z.json()).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'workflows.cancel': z.strictObject({
+		key: z.string().min(1),
+		body: z.strictObject({
+			cancellation_key: z.string().min(1),
+			recipients: z.array(z.json()).optional(),
+		}),
+	}),
+	'users.markGuideUnarchived': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			guide_key: z.string().min(1),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'users.markGuideArchivedBatch': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			is_final: z.boolean().optional(),
+			tenant: z.string().min(1).optional(),
+			unthrottled: z.boolean().optional(),
+		}),
+	}),
+	'messages.list': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		tenant: z.string().min(1).optional(),
+		channel_id: z.string().min(1).optional(),
+		status: z
+			.array(
+				z.enum([
+					'queued',
+					'sent',
+					'delivered',
+					'delivery_attempted',
+					'undelivered',
+					'not_sent',
+					'bounced',
+				]),
+			)
+			.optional(),
+		engagement_status: z
+			.array(
+				z.enum([
+					'seen',
+					'unseen',
+					'read',
+					'unread',
+					'archived',
+					'unarchived',
+					'link_clicked',
+					'interacted',
+				]),
+			)
+			.optional(),
+		message_ids: z.array(z.string().min(1)).optional(),
+		workflow_categories: z.array(z.string().min(1)).optional(),
+		source: z.string().min(1).optional(),
+		workflow_run_id: z.string().min(1).optional(),
+		workflow_recipient_run_id: z.string().min(1).optional(),
+		trigger_data: z.string().min(1).optional(),
+		'inserted_at.gt': z.string().min(1).optional(),
+		'inserted_at.gte': z.string().min(1).optional(),
+		'inserted_at.lt': z.string().min(1).optional(),
+		'inserted_at.lte': z.string().min(1).optional(),
+	}),
+	'messages.markInteracted': z.strictObject({
+		message_id: z.string().min(1),
+		body: z
+			.strictObject({ metadata: z.record(z.string(), z.json()).optional() })
+			.optional(),
+	}),
+	'messages.listEvents': z.strictObject({
+		message_id: z.string().min(1),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'users.listMessages': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		tenant: z.string().min(1).optional(),
+		channel_id: z.string().min(1).optional(),
+		status: z
+			.array(
+				z.enum([
+					'queued',
+					'sent',
+					'delivered',
+					'delivery_attempted',
+					'undelivered',
+					'not_sent',
+					'bounced',
+				]),
+			)
+			.optional(),
+		engagement_status: z
+			.array(
+				z.enum([
+					'seen',
+					'unseen',
+					'read',
+					'unread',
+					'archived',
+					'unarchived',
+					'link_clicked',
+					'interacted',
+				]),
+			)
+			.optional(),
+		message_ids: z.array(z.string().min(1)).optional(),
+		workflow_categories: z.array(z.string().min(1)).optional(),
+		source: z.string().min(1).optional(),
+		workflow_run_id: z.string().min(1).optional(),
+		workflow_recipient_run_id: z.string().min(1).optional(),
+		trigger_data: z.string().min(1).optional(),
+		'inserted_at.gt': z.string().min(1).optional(),
+		'inserted_at.gte': z.string().min(1).optional(),
+		'inserted_at.lt': z.string().min(1).optional(),
+		'inserted_at.lte': z.string().min(1).optional(),
+		user_id: z.string().min(1),
+	}),
+	'objects.bulkDelete': z.strictObject({
+		collection: z.string().min(1),
+		body: z.strictObject({ object_ids: z.array(z.string().min(1)) }),
+	}),
+	'users.listGuides': z.strictObject({
+		user_id: z.string().min(1),
+		channel_id: z.string().min(1),
+		tenant: z.string().min(1).optional(),
+		data: z.string().min(1).optional(),
+		type: z.string().min(1).optional(),
+	}),
+	'users.listSchedules': z.strictObject({
+		user_id: z.string().min(1),
+		workflow: z.string().min(1).optional(),
+		tenant: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'messages.getContents': z.strictObject({ message_id: z.string().min(1) }),
+	'users.getInAppFeedSettings': z.strictObject({
+		user_id: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'users.resetGuideEngagement': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			guide_key: z.string().min(1),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'objects.listPreferenceSets': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+	}),
+	'messages.listActivities': z.strictObject({
+		message_id: z.string().min(1),
+		trigger_data: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'tenants.list': z.strictObject({
+		tenant_id: z.string().min(1).optional(),
+		name: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'objects.listMessages': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		tenant: z.string().min(1).optional(),
+		channel_id: z.string().min(1).optional(),
+		status: z
+			.array(
+				z.enum([
+					'queued',
+					'sent',
+					'delivered',
+					'delivery_attempted',
+					'undelivered',
+					'not_sent',
+					'bounced',
+				]),
+			)
+			.optional(),
+		engagement_status: z
+			.array(
+				z.enum([
+					'seen',
+					'unseen',
+					'read',
+					'unread',
+					'archived',
+					'unarchived',
+					'link_clicked',
+					'interacted',
+				]),
+			)
+			.optional(),
+		message_ids: z.array(z.string().min(1)).optional(),
+		workflow_categories: z.array(z.string().min(1)).optional(),
+		source: z.string().min(1).optional(),
+		workflow_run_id: z.string().min(1).optional(),
+		workflow_recipient_run_id: z.string().min(1).optional(),
+		trigger_data: z.string().min(1).optional(),
+		'inserted_at.gt': z.string().min(1).optional(),
+		'inserted_at.gte': z.string().min(1).optional(),
+		'inserted_at.lt': z.string().min(1).optional(),
+		'inserted_at.lte': z.string().min(1).optional(),
+		collection: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'messages.markArchivedBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'users.listInAppFeedItems': z.strictObject({
+		user_id: z.string().min(1),
+		id: z.string().min(1),
+		status: z.enum(['unread', 'read', 'unseen', 'seen', 'all']).optional(),
+		source: z.string().min(1).optional(),
+		tenant: z.string().min(1).optional(),
+		has_tenant: z.boolean().optional(),
+		workflow_categories: z.array(z.string().min(1)).optional(),
+		archived: z.enum(['exclude', 'include', 'only']).optional(),
+		trigger_data: z.string().min(1).optional(),
+		locale: z.string().min(1).optional(),
+		exclude: z.string().min(1).optional(),
+		mode: z.enum(['compact', 'rich']).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		'inserted_at.gt': z.string().min(1).optional(),
+		'inserted_at.gte': z.string().min(1).optional(),
+		'inserted_at.lt': z.string().min(1).optional(),
+		'inserted_at.lte': z.string().min(1).optional(),
+	}),
+	'messages.markUnarchivedBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'users.merge': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({ from_user_id: z.string().min(1) }),
+	}),
+	'objects.list': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		collection: z.string().min(1),
+		include: z.array(z.enum(['preferences'])).optional(),
+	}),
+	'workflowRecipientRuns.get': z.strictObject({ id: z.string().min(1) }),
+	'messages.markUnseenViaDelete': z.strictObject({
+		message_id: z.string().min(1),
+	}),
+	'messages.markSeen': z.strictObject({ message_id: z.string().min(1) }),
+	'users.bulkDelete': z.strictObject({
+		body: z.strictObject({ user_ids: z.array(z.string().min(1)) }),
+	}),
+	'users.bulkIdentify': z.strictObject({
+		body: z.strictObject({
+			users: z.array(
+				z.looseObject({
+					avatar: z.string().min(1).optional(),
+					channel_data: z.record(z.string(), z.json()).optional(),
+					created_at: z.string().min(1).optional(),
+					email: z.string().min(1).optional(),
+					id: z.string().min(1),
+					locale: z.string().min(1).optional(),
+					name: z.string().min(1).optional(),
+					phone_number: z.string().min(1).optional(),
+					preferences: z.record(z.string(), z.json()).optional(),
+					timezone: z.string().min(1).optional(),
+				}),
+			),
+		}),
+	}),
+	'tenants.bulkSet': z.strictObject({
+		body: z.strictObject({ tenants: z.array(z.json()) }),
+	}),
+	'audiences.removeMembers': z.strictObject({
+		key: z.string().min(1),
+		body: z.strictObject({
+			members: z.array(
+				z.strictObject({
+					tenant: z.string().min(1).optional(),
+					user: z.record(z.string(), z.json()),
+				}),
+			),
+		}),
+	}),
+	'audiences.listMembers': z.strictObject({
+		key: z.string().min(1),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'audiences.addMembers': z.strictObject({
+		key: z.string().min(1),
+		create_audience: z.boolean().optional(),
+		body: z.strictObject({
+			members: z.array(
+				z.strictObject({
+					tenant: z.string().min(1).optional(),
+					user: z.record(z.string(), z.json()),
+				}),
+			),
+		}),
+	}),
+	'messages.unarchiveViaDelete': z.strictObject({
+		message_id: z.string().min(1),
+	}),
+	'messages.archive': z.strictObject({ message_id: z.string().min(1) }),
+	'workflows.trigger': z.strictObject({
+		key: z.string().min(1),
+		body: z.strictObject({
+			actor: z.json().optional(),
+			cancellation_key: z.string().min(1).optional(),
+			data: z.record(z.string(), z.json()).optional(),
+			recipients: z.array(z.json()),
+			settings: z
+				.strictObject({
+					sandbox_mode: z.boolean().optional(),
+					skip_delay: z.boolean().optional(),
+				})
+				.optional(),
+			tenant: z.json().optional(),
+		}),
+	}),
+	'users.markGuideArchived': z.strictObject({
+		user_id: z.string().min(1),
+		message_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			is_final: z.boolean().optional(),
+			tenant: z.string().min(1).optional(),
+			unthrottled: z.boolean().optional(),
+		}),
+	}),
+	'tenants.bulkDelete': z.strictObject({
+		tenant_ids: z.array(z.string().min(1)),
+	}),
+	'messages.markUnreadViaDelete': z.strictObject({
+		message_id: z.string().min(1),
+	}),
+	'users.delete': z.strictObject({ user_id: z.string().min(1) }),
+	'users.get': z.strictObject({ user_id: z.string().min(1) }),
+	'users.identify': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.looseObject({
+			avatar: z.string().min(1).optional(),
+			channel_data: z.record(z.string(), z.json()).optional(),
+			created_at: z.string().min(1).optional(),
+			email: z.string().min(1).optional(),
+			locale: z.string().min(1).optional(),
+			name: z.string().min(1).optional(),
+			phone_number: z.string().min(1).optional(),
+			preferences: z.record(z.string(), z.json()).optional(),
+			timezone: z.string().min(1).optional(),
+		}),
+	}),
+	'messages.markInteractedBatch': z.strictObject({
+		body: z.strictObject({
+			message_ids: z.array(z.string().min(1)),
+			metadata: z.record(z.string(), z.json()).optional(),
+		}),
+	}),
+	'tenants.delete': z.strictObject({ id: z.string().min(1) }),
+	'tenants.get': z.strictObject({
+		id: z.string().min(1),
+		resolve_full_preference_settings: z.boolean().optional(),
+	}),
+	'tenants.set': z.strictObject({
+		id: z.string().min(1),
+		resolve_full_preference_settings: z.boolean().optional(),
+		body: z.looseObject({
+			channel_data: z.json().optional(),
+			name: z.string().min(1).optional(),
+			settings: z
+				.strictObject({
+					branding: z
+						.strictObject({
+							icon_url: z.string().min(1).optional(),
+							logo_url: z.string().min(1).optional(),
+							primary_color: z.string().min(1).optional(),
+							primary_color_contrast: z.string().min(1).optional(),
+						})
+						.optional(),
+					preference_set: z.json().optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'users.markGuideSeenBatch': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			content: z.record(z.string(), z.json()),
+			data: z.record(z.string(), z.json()).optional(),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'messages.markUnseen': z.strictObject({ message_id: z.string().min(1) }),
+	'objects.deleteSubscriptions': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		body: z.strictObject({ recipients: z.array(z.json()) }),
+	}),
+	'objects.listSubscriptions': z.strictObject({
+		mode: z.enum(['recipient', 'object']).optional(),
+		include: z.array(z.enum(['preferences'])).optional(),
+		'recipients[]': z.array(z.json()).optional(),
+		'objects[]': z
+			.array(
+				z.strictObject({
+					collection: z.string().min(1).optional(),
+					id: z.string().min(1).optional(),
+				}),
+			)
+			.optional(),
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'objects.addSubscriptions': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		body: z.strictObject({
+			properties: z.record(z.string(), z.json()).optional(),
+			recipients: z.array(z.json()),
+		}),
+	}),
+	'messages.markUnread': z.strictObject({ message_id: z.string().min(1) }),
+	'messages.markRead': z.strictObject({ message_id: z.string().min(1) }),
+	'schedules.delete': z.strictObject({
+		body: z.strictObject({ schedule_ids: z.array(z.string().min(1)) }),
+	}),
+	'schedules.list': z.strictObject({
+		workflow: z.string().min(1),
+		'recipients[]': z.array(z.json()).optional(),
+		tenant: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'schedules.create': z.strictObject({
+		body: z.strictObject({
+			actor: z
+				.union([z.string().min(1), z.record(z.string(), z.json())])
+				.optional(),
+			data: z.record(z.string(), z.json()).optional(),
+			ending_at: z.string().min(1).optional(),
+			recipients: z.array(z.json()),
+			repeats: z
+				.array(
+					z.strictObject({
+						__typename: z.string().min(1).optional(),
+						day_of_month: z.number().int().optional(),
+						days: z.array(z.json()).optional(),
+						frequency: z.enum(['daily', 'weekly', 'monthly', 'hourly']),
+						hours: z.number().int().optional(),
+						interval: z.number().int().optional(),
+						minutes: z.number().int().optional(),
+					}),
+				)
+				.optional(),
+			scheduled_at: z.string().min(1).optional(),
+			tenant: z.json().optional(),
+			workflow: z.string().min(1),
+		}),
+	}),
+	'schedules.update': z.strictObject({
+		body: z.strictObject({
+			actor: z.json().optional(),
+			data: z.record(z.string(), z.json()).optional(),
+			ending_at: z.string().min(1).optional(),
+			repeats: z
+				.array(
+					z.strictObject({
+						__typename: z.string().min(1).optional(),
+						day_of_month: z.number().int().optional(),
+						days: z.array(z.json()).optional(),
+						frequency: z.enum(['daily', 'weekly', 'monthly', 'hourly']),
+						hours: z.number().int().optional(),
+						interval: z.number().int().optional(),
+						minutes: z.number().int().optional(),
+					}),
+				)
+				.optional(),
+			schedule_ids: z.array(z.string().min(1)),
+			scheduled_at: z.string().min(1).optional(),
+			tenant: z.json().optional(),
+		}),
+	}),
+	'objects.deletePreferenceSet': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'objects.getPreferenceSet': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'objects.updatePreferenceSet': z.strictObject({
+		object_id: z.string().min(1),
+		collection: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({
+			__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
+			categories: z.json().optional(),
+			channel_types: z.json().optional(),
+			channels: z.json().optional(),
+			commercial_subscribed: z.json().optional(),
+			workflows: z.json().optional(),
+		}),
+	}),
+	'users.markGuideSeen': z.strictObject({
+		user_id: z.string().min(1),
+		message_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			content: z.record(z.string(), z.json()),
+			data: z.record(z.string(), z.json()).optional(),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'objects.bulkSet': z.strictObject({
+		collection: z.string().min(1),
+		body: z.strictObject({
+			objects: z.array(
+				z.looseObject({
+					channel_data: z.json().optional(),
+					created_at: z.string().min(1).optional(),
+					id: z.string().min(1),
+					name: z.string().min(1).optional(),
+					preferences: z.json().optional(),
+				}),
+			),
+		}),
+	}),
+	'messages.markUnseenBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'objects.listSchedules': z.strictObject({
+		id: z.string().min(1),
+		collection: z.string().min(1),
+		tenant: z.string().min(1).optional(),
+		workflow: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+	}),
+	'schedules.bulkCreate': z.strictObject({
+		body: z.strictObject({
+			schedules: z.array(
+				z.strictObject({
+					actor: z
+						.union([z.string().min(1), z.record(z.string(), z.json())])
+						.optional(),
+					data: z.record(z.string(), z.json()).optional(),
+					ending_at: z.string().min(1).optional(),
+					recipient: z.json().optional(),
+					repeats: z.array(z.record(z.string(), z.json())).optional(),
+					scheduled_at: z.string().min(1).optional(),
+					tenant: z.json().optional(),
+					workflow: z.string().min(1),
+				}),
+			),
+		}),
+	}),
+	'messages.markUnreadBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'workflowRecipientRuns.list': z.strictObject({
+		after: z.string().min(1).optional(),
+		before: z.string().min(1).optional(),
+		page_size: z.number().int().optional(),
+		workflow: z.string().min(1).optional(),
+		status: z
+			.array(
+				z.enum([
+					'queued',
+					'processing',
+					'paused',
+					'completed',
+					'cancelled',
+					'exited',
+				]),
+			)
+			.optional(),
+		tenant: z.string().min(1).optional(),
+		has_errors: z.boolean().optional(),
+		recipient: z.json().optional(),
+		starting_at: z.string().min(1).optional(),
+		ending_at: z.string().min(1).optional(),
+	}),
+	'messages.markSeenBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'users.bulkSetPreferences': z.strictObject({
+		body: z.strictObject({
+			preferences: z.strictObject({
+				__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
+				categories: z.json().optional(),
+				channel_types: z.json().optional(),
+				channels: z.json().optional(),
+				commercial_subscribed: z.json().optional(),
+				id: z.string().min(1).optional(),
+				workflows: z.json().optional(),
+			}),
+			user_ids: z.array(z.string().min(1)),
+		}),
+	}),
+	'messages.markReadBatch': z.strictObject({
+		body: z.strictObject({ message_ids: z.array(z.string().min(1)) }),
+	}),
+	'messages.batchGetContents': z.strictObject({
+		message_ids: z.array(z.string().min(1)),
+	}),
+	'users.markGuideInteracted': z.strictObject({
+		user_id: z.string().min(1),
+		message_id: z.string().min(1),
+		body: z.strictObject({
+			channel_id: z.string().min(1),
+			guide_id: z.string().min(1),
+			guide_key: z.string().min(1),
+			guide_step_ref: z.string().min(1),
+			metadata: z.record(z.string(), z.json()).optional(),
+			tenant: z.string().min(1).optional(),
+		}),
+	}),
+	'messages.get': z.strictObject({ message_id: z.string().min(1) }),
+	'messages.unarchive': z.strictObject({ message_id: z.string().min(1) }),
+	'users.listPreferenceSets': z.strictObject({ user_id: z.string().min(1) }),
+	'users.deletePreferenceSet': z.strictObject({
+		user_id: z.string().min(1),
+		id: z.string().min(1),
+	}),
+	'users.getPreferenceSet': z.strictObject({
+		user_id: z.string().min(1),
+		id: z.string().min(1),
+		tenant: z.string().min(1).optional(),
+	}),
+	'users.updatePreferenceSet': z.strictObject({
+		user_id: z.string().min(1),
+		id: z.string().min(1),
+		body: z.strictObject({
+			__persistence_strategy__: z.enum(['merge', 'replace']).optional(),
+			categories: z.json().optional(),
+			channel_types: z.json().optional(),
+			channels: z.json().optional(),
+			commercial_subscribed: z.json().optional(),
+			workflows: z.json().optional(),
+		}),
+	}),
 };
 export const knockEndpointOutputSchemas = {
-	'users.listUsers': z.looseObject({
+	'objects.bulkDeleteSubscriptions': z.looseObject({
+		__typename: z.string(),
+		completed_at: z.string().nullish(),
+		error_count: z.union([z.string(), z.number()]).nullish(),
+		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		estimated_total_rows: z.union([z.string(), z.number()]),
+		failed_at: z.string().nullish(),
+		id: z.string(),
+		inserted_at: z.string(),
+		name: z.string(),
+		processed_rows: z.union([z.string(), z.number()]),
+		progress_path: z.string().nullish(),
+		started_at: z.string().nullish(),
+		status: z.string(),
+		success_count: z.union([z.string(), z.number()]),
+		updated_at: z.string(),
+	}),
+	'users.getPreferenceCenterConfig': z.looseObject({
+		account_name: z.string().nullable(),
+		branding: z.looseObject({
+			dark: z.looseObject({}).nullish(),
+			icon_url: z.string().nullish(),
+			logo_url: z.string().nullish(),
+			primary_color: z.string().nullish(),
+			primary_color_contrast: z.string().nullish(),
+		}),
+		config: z.looseObject({
+			body: z.string().nullish(),
+			rows: z.array(z.record(z.string(), z.json())).nullish(),
+			show_account_name: z.boolean().nullish(),
+			title: z.string().nullish(),
+		}),
+		enabled: z.boolean(),
+		knock_branding_required: z.boolean().nullish(),
+		user_email: z.string().nullable(),
+	}),
+	'channels.bulkUpdateMessagesForChannel': z.looseObject({
+		__typename: z.string(),
+		completed_at: z.string().nullish(),
+		error_count: z.union([z.string(), z.number()]).nullish(),
+		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		estimated_total_rows: z.union([z.string(), z.number()]),
+		failed_at: z.string().nullish(),
+		id: z.string(),
+		inserted_at: z.string(),
+		name: z.string(),
+		processed_rows: z.union([z.string(), z.number()]),
+		progress_path: z.string().nullish(),
+		started_at: z.string().nullish(),
+		status: z.string(),
+		success_count: z.union([z.string(), z.number()]),
+		updated_at: z.string(),
+	}),
+	'bulkOperations.getBulkOperation': z.looseObject({
+		__typename: z.string(),
+		completed_at: z.string().nullish(),
+		error_count: z.union([z.string(), z.number()]).nullish(),
+		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		estimated_total_rows: z.union([z.string(), z.number()]),
+		failed_at: z.string().nullish(),
+		id: z.string(),
+		inserted_at: z.string(),
+		name: z.string(),
+		processed_rows: z.union([z.string(), z.number()]),
+		progress_path: z.string().nullish(),
+		started_at: z.string().nullish(),
+		status: z.string(),
+		success_count: z.union([z.string(), z.number()]),
+		updated_at: z.string(),
+	}),
+	'objects.bulkAddSubscriptions': z.looseObject({
+		__typename: z.string(),
+		completed_at: z.string().nullish(),
+		error_count: z.union([z.string(), z.number()]).nullish(),
+		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		estimated_total_rows: z.union([z.string(), z.number()]),
+		failed_at: z.string().nullish(),
+		id: z.string(),
+		inserted_at: z.string(),
+		name: z.string(),
+		processed_rows: z.union([z.string(), z.number()]),
+		progress_path: z.string().nullish(),
+		started_at: z.string().nullish(),
+		status: z.string(),
+		success_count: z.union([z.string(), z.number()]),
+		updated_at: z.string(),
+	}),
+	'users.list': z.looseObject({
 		entries: z
 			.array(
 				z.looseObject({
@@ -826,8 +905,8 @@ export const knockEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'objects.deleteObject': z.null(),
-	'objects.getObject': z.looseObject({
+	'objects.delete': z.null(),
+	'objects.get': z.looseObject({
 		__typename: z.string(),
 		collection: z.string(),
 		created_at: z.string().nullish(),
@@ -835,7 +914,7 @@ export const knockEndpointOutputSchemas = {
 		properties: z.record(z.string(), z.json()).nullish(),
 		updated_at: z.string(),
 	}),
-	'objects.setObject': z.looseObject({
+	'objects.set': z.looseObject({
 		__typename: z.string(),
 		collection: z.string(),
 		created_at: z.string().nullish(),
@@ -843,8 +922,8 @@ export const knockEndpointOutputSchemas = {
 		properties: z.record(z.string(), z.json()).nullish(),
 		updated_at: z.string(),
 	}),
-	'users.markUserGuideAsInteractedBatch': z.looseObject({ status: z.string() }),
-	'users.listSubscriptionsForUser': z.looseObject({
+	'users.markGuideInteractedBatch': z.looseObject({ status: z.string() }),
+	'users.listSubscriptions': z.looseObject({
 		entries: z.array(z.looseObject({})),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -853,10 +932,10 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'workflows.cancelWorkflowBatch': z.null(),
-	'users.markUserGuideAsUnarchived': z.looseObject({ status: z.string() }),
-	'users.markUserGuideAsArchivedBatch': z.looseObject({ status: z.string() }),
-	'messages.listMessages': z.looseObject({
+	'workflows.cancel': z.null(),
+	'users.markGuideUnarchived': z.looseObject({ status: z.string() }),
+	'users.markGuideArchivedBatch': z.looseObject({ status: z.string() }),
+	'messages.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				channel: z.record(z.string(), z.json()).nullish(),
@@ -871,7 +950,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'messages.markMessageInteracted': z.looseObject({
+	'messages.markInteracted': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -924,7 +1003,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'messages.listMessageEvents': z.looseObject({
+	'messages.listEvents': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -935,7 +1014,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'users.listMessagesForUser': z.looseObject({
+	'users.listMessages': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				channel: z.record(z.string(), z.json()).nullish(),
@@ -950,7 +1029,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'objects.bulkDeleteObjects': z.looseObject({
+	'objects.bulkDelete': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -967,7 +1046,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'users.listUserGuides': z.looseObject({
+	'users.listGuides': z.looseObject({
 		entries: z.array(
 			z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -977,7 +1056,7 @@ export const knockEndpointOutputSchemas = {
 			z.looseObject({ message: z.string().nullish() }),
 		),
 	}),
-	'users.listUserSchedules': z.looseObject({
+	'users.listSchedules': z.looseObject({
 		entries: z.array(z.looseObject({ id: z.string().nullish() })),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -986,17 +1065,17 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'messages.getMessageContents': z.looseObject({
+	'messages.getContents': z.looseObject({
 		__typename: z.string(),
 		data: z.record(z.string(), z.json()),
 		inserted_at: z.string(),
 		message_id: z.string(),
 	}),
-	'users.getUserInAppFeedSettings': z.looseObject({
+	'users.getInAppFeedSettings': z.looseObject({
 		features: z.looseObject({ branding_required: z.boolean().nullish() }),
 	}),
-	'users.resetUserGuideEngagement': z.looseObject({ status: z.string() }),
-	'objects.listObjectPreferenceSets': z.array(
+	'users.resetGuideEngagement': z.looseObject({ status: z.string() }),
+	'objects.listPreferenceSets': z.array(
 		z.looseObject({
 			categories: z.json().nullish(),
 			channel_types: z.json().nullish(),
@@ -1006,7 +1085,7 @@ export const knockEndpointOutputSchemas = {
 			workflows: z.json().nullish(),
 		}),
 	),
-	'messages.listMessageActivities': z.looseObject({
+	'messages.listActivities': z.looseObject({
 		items: z.array(z.looseObject({ id: z.string().nullish() })),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -1015,7 +1094,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'tenants.listTenants': z.looseObject({
+	'tenants.list': z.looseObject({
 		entries: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -1026,7 +1105,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'objects.listMessagesForObject': z.looseObject({
+	'objects.listMessages': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				channel: z.record(z.string(), z.json()).nullish(),
@@ -1041,7 +1120,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'messages.batchMarkMessagesAsArchived': z.array(
+	'messages.markArchivedBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -1077,7 +1156,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'users.listUserInAppFeedItems': z.looseObject({
+	'users.listInAppFeedItems': z.looseObject({
 		entries: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z.looseObject({
 			__typename: z.string().nullish(),
@@ -1093,7 +1172,7 @@ export const knockEndpointOutputSchemas = {
 		}),
 		vars: z.record(z.string(), z.json()),
 	}),
-	'messages.batchMarkMessagesAsUnarchived': z.array(
+	'messages.markUnarchivedBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -1129,7 +1208,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'users.mergeUser': z.looseObject({
+	'users.merge': z.looseObject({
 		__typename: z.string(),
 		avatar: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -1140,24 +1219,7 @@ export const knockEndpointOutputSchemas = {
 		timezone: z.string().nullish(),
 		updated_at: z.string(),
 	}),
-	'objects.bulkDeleteSubscriptions': z.looseObject({
-		__typename: z.string(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]),
-		failed_at: z.string().nullish(),
-		id: z.string(),
-		inserted_at: z.string(),
-		name: z.string(),
-		processed_rows: z.union([z.string(), z.number()]),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]),
-		updated_at: z.string(),
-	}),
-	'objects.listObjects': z.looseObject({
+	'objects.list': z.looseObject({
 		entries: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -1171,7 +1233,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'workflowRecipientRuns.getWorkflowRecipientRun': z.looseObject({
+	'workflowRecipientRuns.get': z.looseObject({
 		events: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -1193,7 +1255,7 @@ export const knockEndpointOutputSchemas = {
 		workflow: z.string(),
 		workflow_run_id: z.string(),
 	}),
-	'messages.markMessageUnseenBatch': z.looseObject({
+	'messages.markUnseenViaDelete': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1246,7 +1308,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'messages.markMessageSeen': z.looseObject({
+	'messages.markSeen': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1299,7 +1361,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'users.bulkDeleteUsers': z.looseObject({
+	'users.bulkDelete': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1316,7 +1378,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'users.bulkIdentifyUsers': z.looseObject({
+	'users.bulkIdentify': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1333,7 +1395,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'tenants.bulkSetTenants': z.looseObject({
+	'tenants.bulkSet': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1350,8 +1412,8 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'audiences.removeAudienceMembers': z.null(),
-	'audiences.listAudienceMembers': z.looseObject({
+	'audiences.removeMembers': z.null(),
+	'audiences.listMembers': z.looseObject({
 		entries: z.array(z.looseObject({})),
 		page_info: z.looseObject({
 			limit: z.union([z.string(), z.number()]).nullish(),
@@ -1362,8 +1424,8 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'audiences.addAudienceMembers': z.null(),
-	'messages.unarchiveMessageBatch': z.looseObject({
+	'audiences.addMembers': z.null(),
+	'messages.unarchiveViaDelete': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1416,7 +1478,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'messages.archiveMessage': z.looseObject({
+	'messages.archive': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1469,9 +1531,9 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'workflows.triggerWorkflow': z.looseObject({ workflow_run_id: z.string() }),
-	'users.markUserGuideAsArchived': z.looseObject({ status: z.string() }),
-	'tenants.bulkDeleteTenants': z.looseObject({
+	'workflows.trigger': z.looseObject({ workflow_run_id: z.string() }),
+	'users.markGuideArchived': z.looseObject({ status: z.string() }),
+	'tenants.bulkDelete': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1488,7 +1550,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'messages.markMessageUnreadBatch': z.looseObject({
+	'messages.markUnreadViaDelete': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1541,8 +1603,8 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'users.deleteUser': z.null(),
-	'users.getUser': z.looseObject({
+	'users.delete': z.null(),
+	'users.get': z.looseObject({
 		__typename: z.string(),
 		avatar: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -1553,7 +1615,7 @@ export const knockEndpointOutputSchemas = {
 		timezone: z.string().nullish(),
 		updated_at: z.string(),
 	}),
-	'users.identifyUser': z.looseObject({
+	'users.identify': z.looseObject({
 		__typename: z.string(),
 		avatar: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -1564,7 +1626,7 @@ export const knockEndpointOutputSchemas = {
 		timezone: z.string().nullish(),
 		updated_at: z.string(),
 	}),
-	'messages.batchMarkMessagesAsInteracted': z.array(
+	'messages.markInteractedBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -1600,8 +1662,8 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'tenants.deleteTenant': z.null(),
-	'tenants.getTenant': z.looseObject({
+	'tenants.delete': z.null(),
+	'tenants.get': z.looseObject({
 		__typename: z.string(),
 		id: z.string(),
 		name: z.string().nullish(),
@@ -1612,9 +1674,9 @@ export const knockEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'tenants.setTenant': z.record(z.string(), z.json()),
-	'users.markUserGuideAsSeenBatch': z.looseObject({ status: z.string() }),
-	'messages.markMessageUnseen': z.looseObject({
+	'tenants.set': z.record(z.string(), z.json()),
+	'users.markGuideSeenBatch': z.looseObject({ status: z.string() }),
+	'messages.markUnseen': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1667,7 +1729,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'objects.deleteSubscriptionsForObject': z.array(
+	'objects.deleteSubscriptions': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			inserted_at: z.string().nullish(),
@@ -1682,7 +1744,7 @@ export const knockEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'objects.listSubscriptionsForObject': z.looseObject({
+	'objects.listSubscriptions': z.looseObject({
 		entries: z.array(z.looseObject({})),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -1691,7 +1753,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'objects.addSubscriptionsForObject': z.array(
+	'objects.addSubscriptions': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			inserted_at: z.string().nullish(),
@@ -1706,7 +1768,7 @@ export const knockEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'messages.markMessageUnread': z.looseObject({
+	'messages.markUnread': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1759,7 +1821,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'messages.markMessageRead': z.looseObject({
+	'messages.markRead': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -1812,26 +1874,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'users.getPreferenceCenterConfig': z.looseObject({
-		account_name: z.string().nullable(),
-		branding: z.looseObject({
-			dark: z.looseObject({}).nullish(),
-			icon_url: z.string().nullish(),
-			logo_url: z.string().nullish(),
-			primary_color: z.string().nullish(),
-			primary_color_contrast: z.string().nullish(),
-		}),
-		config: z.looseObject({
-			body: z.string().nullish(),
-			rows: z.array(z.record(z.string(), z.json())).nullish(),
-			show_account_name: z.boolean().nullish(),
-			title: z.string().nullish(),
-		}),
-		enabled: z.boolean(),
-		knock_branding_required: z.boolean().nullish(),
-		user_email: z.string().nullable(),
-	}),
-	'schedules.deleteSchedules': z.array(
+	'schedules.delete': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actor: z.json().nullish(),
@@ -1847,7 +1890,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'schedules.listSchedules': z.looseObject({
+	'schedules.list': z.looseObject({
 		entries: z.array(z.looseObject({ id: z.string().nullish() })),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -1856,7 +1899,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'schedules.createSchedules': z.array(
+	'schedules.create': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actor: z.json().nullish(),
@@ -1872,7 +1915,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'schedules.updateSchedules': z.array(
+	'schedules.update': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actor: z.json().nullish(),
@@ -1888,8 +1931,8 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'objects.deleteObjectPreferenceSet': z.null(),
-	'objects.getObjectPreferenceSet': z.looseObject({
+	'objects.deletePreferenceSet': z.null(),
+	'objects.getPreferenceSet': z.looseObject({
 		categories: z.json().nullish(),
 		channel_types: z.json().nullish(),
 		channels: z.json().nullish(),
@@ -1897,7 +1940,7 @@ export const knockEndpointOutputSchemas = {
 		id: z.string(),
 		workflows: z.json().nullish(),
 	}),
-	'objects.updateObjectPreferenceSet': z.looseObject({
+	'objects.updatePreferenceSet': z.looseObject({
 		categories: z.json().nullish(),
 		channel_types: z.json().nullish(),
 		channels: z.json().nullish(),
@@ -1905,8 +1948,8 @@ export const knockEndpointOutputSchemas = {
 		id: z.string(),
 		workflows: z.json().nullish(),
 	}),
-	'users.markUserGuideAsSeen': z.looseObject({ status: z.string() }),
-	'objects.bulkSetObjects': z.looseObject({
+	'users.markGuideSeen': z.looseObject({ status: z.string() }),
+	'objects.bulkSet': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1923,7 +1966,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'messages.batchMarkMessagesAsUnseen': z.array(
+	'messages.markUnseenBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -1959,7 +2002,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'objects.listObjectSchedules': z.looseObject({
+	'objects.listSchedules': z.looseObject({
 		entries: z.array(z.looseObject({ id: z.string().nullish() })),
 		page_info: z.looseObject({
 			__typename: z.string().nullish(),
@@ -1968,7 +2011,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'schedules.bulkCreateSchedules': z.looseObject({
+	'schedules.bulkCreate': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -1985,7 +2028,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'messages.batchMarkMessagesAsUnread': z.array(
+	'messages.markUnreadBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -2021,7 +2064,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'workflowRecipientRuns.listWorkflowRecipientRuns': z.looseObject({
+	'workflowRecipientRuns.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -2032,7 +2075,7 @@ export const knockEndpointOutputSchemas = {
 			page_size: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'messages.batchMarkMessagesAsSeen': z.array(
+	'messages.markSeenBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -2068,7 +2111,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'users.bulkSetUserPreferences': z.looseObject({
+	'users.bulkSetPreferences': z.looseObject({
 		__typename: z.string(),
 		completed_at: z.string().nullish(),
 		error_count: z.union([z.string(), z.number()]).nullish(),
@@ -2085,7 +2128,7 @@ export const knockEndpointOutputSchemas = {
 		success_count: z.union([z.string(), z.number()]),
 		updated_at: z.string(),
 	}),
-	'messages.batchMarkMessagesAsRead': z.array(
+	'messages.markReadBatch': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			actors: z.array(z.json()).nullish(),
@@ -2121,7 +2164,7 @@ export const knockEndpointOutputSchemas = {
 			workflow: z.string().nullish(),
 		}),
 	),
-	'messages.batchGetMessageContents': z.array(
+	'messages.batchGetContents': z.array(
 		z.looseObject({
 			__typename: z.string().nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
@@ -2129,8 +2172,8 @@ export const knockEndpointOutputSchemas = {
 			message_id: z.string().nullish(),
 		}),
 	),
-	'users.markUserGuideAsInteracted': z.looseObject({ status: z.string() }),
-	'messages.getMessage': z.looseObject({
+	'users.markGuideInteracted': z.looseObject({ status: z.string() }),
+	'messages.get': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -2183,24 +2226,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'channels.bulkUpdateMessagesForChannel': z.looseObject({
-		__typename: z.string(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]),
-		failed_at: z.string().nullish(),
-		id: z.string(),
-		inserted_at: z.string(),
-		name: z.string(),
-		processed_rows: z.union([z.string(), z.number()]),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]),
-		updated_at: z.string(),
-	}),
-	'messages.unarchiveMessage': z.looseObject({
+	'messages.unarchive': z.looseObject({
 		__typename: z.string(),
 		actors: z.array(z.json()).nullish(),
 		archived_at: z.string().nullish(),
@@ -2253,24 +2279,7 @@ export const knockEndpointOutputSchemas = {
 		updated_at: z.string(),
 		workflow: z.string().nullish(),
 	}),
-	'bulkOperations.getBulkOperation': z.looseObject({
-		__typename: z.string(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]),
-		failed_at: z.string().nullish(),
-		id: z.string(),
-		inserted_at: z.string(),
-		name: z.string(),
-		processed_rows: z.union([z.string(), z.number()]),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]),
-		updated_at: z.string(),
-	}),
-	'users.listUserPreferenceSets': z.array(
+	'users.listPreferenceSets': z.array(
 		z.looseObject({
 			categories: z.json().nullish(),
 			channel_types: z.json().nullish(),
@@ -2280,8 +2289,8 @@ export const knockEndpointOutputSchemas = {
 			workflows: z.json().nullish(),
 		}),
 	),
-	'users.deleteUserPreferenceSet': z.null(),
-	'users.getUserPreferenceSet': z.looseObject({
+	'users.deletePreferenceSet': z.null(),
+	'users.getPreferenceSet': z.looseObject({
 		categories: z.json().nullish(),
 		channel_types: z.json().nullish(),
 		channels: z.json().nullish(),
@@ -2289,29 +2298,12 @@ export const knockEndpointOutputSchemas = {
 		id: z.string(),
 		workflows: z.json().nullish(),
 	}),
-	'users.updateUserPreferenceSet': z.looseObject({
+	'users.updatePreferenceSet': z.looseObject({
 		categories: z.json().nullish(),
 		channel_types: z.json().nullish(),
 		channels: z.json().nullish(),
 		commercial_subscribed: z.json().nullish(),
 		id: z.string(),
 		workflows: z.json().nullish(),
-	}),
-	'objects.bulkAddSubscriptions': z.looseObject({
-		__typename: z.string(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]),
-		failed_at: z.string().nullish(),
-		id: z.string(),
-		inserted_at: z.string(),
-		name: z.string(),
-		processed_rows: z.union([z.string(), z.number()]),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]),
-		updated_at: z.string(),
 	}),
 };
