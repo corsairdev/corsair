@@ -1,6 +1,7 @@
 displayName: Mimecast
 domain: mimecast.com
-description: Read Mimecast account details, audit events, groups, email queue summaries and awareness training reports.
+description: Manage Mimecast held mail, senders, URL protection, remediation, directory groups, users and policies. Search
+  archived messages and read message parts.
 category: security
 readmeAuthLine: Client secret from your Mimecast API 2.0 application.
 recommendedAuth: api_key
@@ -14,21 +15,26 @@ connect:
       label: Client ID from the same API 2.0 application
       example: test-app
   check:
-    op: account.getAccount
+    op: account.get
     args: {}
 overviewNote: 'In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast
   API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional
   reports require their own read permissions. For paginated results, pass meta.pagination.next as body.meta.pagination.pageToken.
+  Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before
+  releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment
+  downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations require access to
+  that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before
+  submitting a change.
 
 
   See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).'
 examples:
   read:
-    path: account.getAccount
+    path: account.get
     title: Get account in Mimecast
     args: {}
 apiExamples:
-  account.getAccount:
+  account.get:
     args: {}
   account.getDashboardNotifications:
     args:
@@ -38,7 +44,7 @@ apiExamples:
         meta:
           pagination:
             pageSize: 1
-  audit.getAuditEvents:
+  audit.getEvents:
     args:
       body:
         data:
@@ -65,22 +71,6 @@ apiExamples:
         meta:
           pagination:
             pageSize: 1
-  domain.getInternalDomain:
-    args:
-      body:
-        data:
-        - domain: example
-        meta:
-          pagination:
-            pageSize: 1
-  domain.getPendingDomain:
-    args:
-      body:
-        data:
-        - domain: example
-        meta:
-          pagination:
-            pageSize: 1
   domain.getProvisionStatus:
     args:
       body:
@@ -94,14 +84,6 @@ apiExamples:
       body:
         data:
         - {}
-        meta:
-          pagination:
-            pageSize: 1
-  directory.getGroupMembers:
-    args:
-      body:
-        data:
-        - id: example
         meta:
           pagination:
             pageSize: 1
@@ -151,7 +133,7 @@ apiExamples:
             pageSize: 1
   company.getSafeScoreSummary:
     args: {}
-  campaign.getCampaign:
+  campaign.get:
     args:
       body:
         data:
@@ -159,11 +141,11 @@ apiExamples:
         meta:
           pagination:
             pageSize: 1
-  queue.getQueue:
+  queue.get:
     args: {}
   user.getTrainingDetails:
     args: {}
-  email.getEmailQueues:
+  email.getQueues:
     args:
       body:
         data:
@@ -200,3 +182,1289 @@ apiExamples:
         meta:
           pagination:
             pageSize: 1
+  gateway.findProcessingMessages:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  gateway.findHeldMessages:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  gateway.reject:
+    args:
+      body:
+        data:
+        - ids:
+          - {}
+        meta:
+          pagination:
+            pageSize: 1
+  gateway.release:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  managedsender.permitOrBlockSender:
+    args:
+      body:
+        data:
+        - sender: example
+          to: example
+        meta:
+          pagination:
+            pageSize: 1
+  messageFinder.getMessageInfo:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  messageFinder.search:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.decodeUrl:
+    args:
+      body:
+        data:
+        - url: example
+        meta:
+          pagination:
+            pageSize: 1
+  file.upload:
+    args:
+      body:
+        fileName: report.txt
+        contentBase64: dGVzdA==
+        contentType: text/plain
+  gateway.downloadFile:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  email.send:
+    args:
+      body:
+        data:
+        - subject: example
+          to:
+          - emailAddress: example
+        meta:
+          pagination:
+            pageSize: 1
+  email.getGatewayDetails:
+    args: {}
+  email.updateGatewayDetails:
+    args:
+      body: {}
+  email.updateProtectionMode:
+    args:
+      body:
+        mode: gateway
+  email.getOutboundIpAddresses:
+    args: {}
+  email.updateOutboundIpAddresses:
+    args:
+      body: {}
+  email.deleteOutboundIpAddresses:
+    args: {}
+  email.createManagedSendersInternalAddressesBulkDelete:
+    args: {}
+  email.createManagedSendersRecipientsBulkDelete:
+    args:
+      RECIPIENT_EMAIL: example
+      recipient_email: example
+      body: {}
+  email.createManagedSendersSendersBulkDelete:
+    args:
+      body: {}
+  journaling.listServices:
+    args: {}
+  journaling.createServices:
+    args:
+      body:
+        description: example
+        smtpJournalingConnection:
+          emailAddress: example
+        pop3JournalingConnection:
+          emailAddress: example
+          mailbox: example
+          password: example
+          host: example
+  journaling.getService:
+    args:
+      journaling_id: 1
+  journaling.updateServices:
+    args:
+      journaling_id: 1
+      body: {}
+  journaling.deleteServices:
+    args:
+      journaling_id: 1
+  policy.createAddressAlterationSet:
+    args:
+      body:
+        data:
+        - description: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.createAddressAlterationDefinition:
+    args:
+      body:
+        data:
+        - addressAlterations:
+          - addressType: all
+            newAddress: example
+            originalAddress: example
+            routing: all
+        meta:
+          pagination:
+            pageSize: 1
+  policy.createAddressAlterationPolicy:
+    args:
+      body:
+        data:
+        - addressAlterationSetId: example
+          policy: {}
+        meta:
+          pagination:
+            pageSize: 1
+  policy.deleteAddressAlterationDefinition:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.deleteAddressAlterationPolicy:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.getAddressAlterationSet:
+    args:
+      body:
+        data:
+        - folderId: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.getAddressAlterationDefinition:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  policy.getAddressAlterationPolicy:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.updateAddressAlterationPolicy:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.createUrlAllowlistPolicyWithTargets:
+    args:
+      body:
+        data:
+        - description: example
+          policies:
+          - {}
+          urls:
+          - action: allow
+            type: url
+            value: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.deleteUrlAllowlistPolicyWithTargets:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.getUrlAllowlistPolicyWithTargets:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  policy.updateUrlAllowlistPolicyWithTargets:
+    args:
+      body:
+        data:
+        - id: example
+          policies:
+          - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.createManagedUrl:
+    args:
+      body:
+        data:
+        - action: block
+          url: example
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.deleteManagedUrl:
+    args:
+      body: {}
+  ttp.listManagedUrls:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  policyManagement.listGreylistingPolicies:
+    args:
+      pageSize: 1
+  policyManagement.createGreylistingPolicies:
+    args:
+      body:
+        description: example
+        option: no_action
+        from: {}
+        to: {}
+  policyManagement.getGreylistingPolicies:
+    args:
+      policy_id: example
+  policyManagement.updateGreylistingPolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteGreylistingPolicies:
+    args:
+      policy_id: example
+  policyManagement.listDeliveryRoutePolicies:
+    args:
+      pageSize: 1
+  policyManagement.createDeliveryRoutePolicies:
+    args:
+      body:
+        description: example
+        fromPart: envelope_from
+        from: {}
+        to: {}
+  policyManagement.getDeliveryRoutePolicies:
+    args:
+      policy_id: example
+  policyManagement.updateDeliveryRoutePolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteDeliveryRoutePolicies:
+    args:
+      policy_id: example
+  policyManagement.verifyDeliveryRoute:
+    args:
+      body:
+        hostname: example
+        port: 1
+  policyManagement.listDeliveryRouteDefinitions:
+    args:
+      pageSize: 1
+  policyManagement.createDeliveryRouteDefinitions:
+    args:
+      body:
+        description: example
+        hostname: example
+        port: 1
+  policyManagement.getDeliveryRouteDefinitions:
+    args:
+      definition_id: example
+  policyManagement.updateDeliveryRouteDefinitions:
+    args:
+      definition_id: example
+      body: {}
+  policyManagement.deleteDeliveryRouteDefinitions:
+    args:
+      definition_id: example
+  policyManagement.listAntiSpoofingPolicies:
+    args:
+      pageSize: 1
+  policyManagement.createAntiSpoofingPolicies:
+    args:
+      body:
+        description: example
+        option: no_action
+        fromPart: envelope_from
+        from: {}
+        to: {}
+  policyManagement.getAntiSpoofingPolicies:
+    args:
+      policy_id: example
+  policyManagement.updateAntiSpoofingPolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteAntiSpoofingPolicies:
+    args:
+      policy_id: example
+  policyManagement.listAntiSpoofingBypassPolicies:
+    args:
+      pageSize: 1
+  policyManagement.createAntiSpoofingBypassPolicies:
+    args:
+      body:
+        description: example
+        option: disable_bypass
+        from: {}
+        to: {}
+        spfDomains:
+        - example
+  policyManagement.getAntiSpoofingBypassPolicies:
+    args:
+      policy_id: example
+  policyManagement.updateAntiSpoofingBypassPolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteAntiSpoofingBypassPolicies:
+    args:
+      policy_id: example
+  policyManagement.listDnsAuthenticationOutboundDefinitions:
+    args:
+      pageSize: 1
+  policyManagement.createDnsAuthenticationOutboundDefinitions:
+    args:
+      body:
+        description: example
+        domain: example
+  policyManagement.getDnsAuthenticationOutboundDefinitions:
+    args:
+      definition_id: example
+  policyManagement.updateDnsAuthenticationOutboundDefinitions:
+    args:
+      definition_id: example
+      body: {}
+  policyManagement.deleteDnsAuthenticationOutboundDefinitions:
+    args:
+      definition_id: example
+  policyManagement.verifyOutboundDnsAuthentication:
+    args:
+      definition_id: example
+  policyManagement.listDnsAuthenticationOutboundPolicies:
+    args:
+      pageSize: 1
+  policyManagement.createDnsAuthenticationOutboundPolicies:
+    args:
+      body:
+        description: example
+        fromPart: envelope_from
+        from: {}
+        to: {}
+  policyManagement.getDnsAuthenticationOutboundPolicies:
+    args:
+      policy_id: example
+  policyManagement.updateDnsAuthenticationOutboundPolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteDnsAuthenticationOutboundPolicies:
+    args:
+      policy_id: example
+  policyManagement.listBlockedSendersPolicies:
+    args:
+      pageSize: 1
+  policyManagement.createBlockedSendersPolicies:
+    args:
+      body:
+        description: example
+        option: no_action
+        fromPart: envelope_from
+        from: {}
+        to: {}
+  policyManagement.getBlockedSendersPolicies:
+    args:
+      policy_id: example
+  policyManagement.updateBlockedSendersPolicies:
+    args:
+      policy_id: example
+      body: {}
+  policyManagement.deleteBlockedSendersPolicies:
+    args:
+      policy_id: example
+  archive.getMessageDetail:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  archive.getMessageList:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  archive.search:
+    args:
+      body:
+        data:
+        - query: example
+        meta:
+          pagination:
+            pageSize: 1
+  archive.getMessagePart:
+    args:
+      body:
+        data:
+        - context: DELIVERED
+          id: example
+          type: HTML
+        meta:
+          pagination:
+            pageSize: 1
+  archive.getFile:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  dataretention.addMessagesToSmartTag:
+    args:
+      smartTagId: example
+      body:
+        messageIds:
+        - example
+  dataretention.updateMessageVisibility:
+    args:
+      body:
+        visible: true
+        messageIds:
+        - example
+  dataretention.searchMessagesInSmartTag:
+    args:
+      smartTagId: example
+      pageSize: example
+      body: {}
+  dataretention.getSmartTags:
+    args:
+      pageSize: example
+  dataretention.updateRetentionAdjustment:
+    args:
+      body:
+        messageIds:
+        - example
+        retainDays: 1
+  byoThreatIntelligence.createBatch:
+    args:
+      body:
+        data:
+        - hashList:
+          - hash: example
+          operationType: BLOCK
+        meta:
+          pagination:
+            pageSize: 1
+  byoThreatIntelligence.deleteBatch:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.createRemediation:
+    args:
+      body:
+        data:
+        - reason: example
+          searchBy: hash
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.searchHash:
+    args:
+      body:
+        data:
+        - hashes:
+          - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.getFeed:
+    args:
+      body: {}
+  attribute.findAttributeTypes:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  user.addDelegateUser:
+    args:
+      body:
+        data:
+        - delegateAddress: example
+          primaryAddress: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.addToPurgeList:
+    args:
+      body:
+        data:
+        - emailAddresses:
+          - {}
+        meta:
+          pagination:
+            pageSize: 1
+  user.getAttributes:
+    args:
+      body:
+        data:
+        - emailAddress: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.getMostUsedContacts:
+    args: {}
+  user.importUsers:
+    args: {}
+  user.removeAlias:
+    args:
+      body:
+        data:
+        - alias: example
+          aliasFor: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.removeDelegateUser:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.removeFromPurgeList:
+    args:
+      body:
+        data:
+        - emailAddresses:
+          - {}
+        meta:
+          pagination:
+            pageSize: 1
+  user.updateAlias:
+    args:
+      body:
+        data:
+        - alias: example
+          aliasFor: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.updateAttributes:
+    args:
+      body:
+        data:
+        - attributes:
+          - {}
+          emailAddress: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.update:
+    args:
+      body:
+        data:
+        - emailAddress: example
+        meta:
+          pagination:
+            pageSize: 1
+  user.getUsers:
+    args:
+      pageSize: 1
+  user.createUsers:
+    args:
+      body:
+        emailAddress: example
+  authz.listRoles:
+    args:
+      pageSize: 1
+  authz.createRoles:
+    args:
+      body:
+        name: example
+        description: example
+  authz.getRolesExport:
+    args: {}
+  authz.getRolesTemplate:
+    args: {}
+  authz.getRole:
+    args:
+      id: example
+  authz.updateRoles:
+    args:
+      id: example
+      body: {}
+  authz.deleteRoles:
+    args:
+      id: example
+  authz.createRolesCopy:
+    args:
+      id: example
+      body:
+        name: example
+        description: example
+  authz.listRolesPrincipals:
+    args:
+      id: example
+      pageSize: 1
+  authz.createRolesPrincipals:
+    args:
+      id: example
+      body:
+      - example
+  authz.deleteRolesPrincipals:
+    args:
+      id: example
+      body:
+      - example
+  authz.getRolesPrincipalsExport:
+    args:
+      id: example
+  authz.getPrincipals:
+    args:
+      pageSize: 1
+  authz.createPrincipals:
+    args:
+      body:
+      - example
+  authz.getPrincipalsExport:
+    args: {}
+  directory.getAttributeTypes:
+    args:
+      pageSize: 1
+  directory.listGroups:
+    args: {}
+  directory.createGroups:
+    args:
+      body: {}
+  directory.getGroup:
+    args:
+      groupId: example
+  directory.updateGroups:
+    args:
+      groupId: example
+      body: {}
+  directory.deleteGroups:
+    args:
+      groupId: example
+  directory.getGroupsChildren:
+    args:
+      groupId: example
+      pageSize: 1
+  directory.listGroupMembers:
+    args:
+      groupId: example
+  directory.addGroupMembers:
+    args:
+      groupId: example
+      body: {}
+  directory.deleteGroupMembers:
+    args:
+      groupId: example
+      body: {}
+  account.getEmergencyContact:
+    args: {}
+  account.updateEmergencyContact:
+    args:
+      body: {}
+  identity.get:
+    args: {}
+  archive.getArchivedMessageSearchLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  archive.getSearchLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  archive.getViewLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  dlp.getLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.getAttachmentLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.getImpersonationLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  ttp.getUrlLogs:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  domain.verify:
+    args:
+      body:
+        data:
+        - domain: example
+        meta:
+          pagination:
+            pageSize: 1
+  domain.listExternalDomains:
+    args:
+      pageSize: 1
+  domain.getExternalDomains:
+    args:
+      domain_id: example
+  domain.listPendingDomains:
+    args:
+      pageSize: 1
+  domain.createPendingDomains:
+    args:
+      body: {}
+  domain.getPendingDomains:
+    args:
+      domain_id: example
+  domain.deletePendingDomains:
+    args:
+      domain_id: example
+  domain.verifyPending:
+    args:
+      body: {}
+  domain.listInternalDomains:
+    args:
+      pageSize: 1
+  domain.getInternalDomains:
+    args:
+      domain_id: example
+  domain.updateInternalDomains:
+    args:
+      domain_id: example
+      body:
+        inboundType: any
+  domain.getInternalDomainsM365Lookup:
+    args:
+      integration_id: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  domain.verifyInternal:
+    args:
+      body: {}
+  awarenessTraining.getCompanyWatchlistDetails:
+    args:
+      body:
+        data:
+        - {}
+        meta:
+          pagination:
+            pageSize: 1
+  awarenessTraining.getCompanyWatchlistSummary:
+    args: {}
+  awarenessTraining.getCampaignUserData:
+    args:
+      body:
+        data:
+        - id: example
+        meta:
+          pagination:
+            pageSize: 1
+  security.remediateEvent:
+    args:
+      eventId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+      body:
+        reason: example
+        actionType: MANUAL_DELETE
+  security.getRemediationStatus:
+    args:
+      eventId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  security.bulkRemediation:
+    args:
+      body:
+        reason: example
+        actionType: MANUAL_DELETE
+        processingIds:
+        - example
+  security.getBulkRemediationStatusByBatchId:
+    args:
+      batchId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  siem.getEventsCg:
+    args:
+      pageSize: 1
+  siem.getBatchEventsCg:
+    args:
+      pageSize: 1
+  threats.getGatewayDetectionStats:
+    args:
+      timestampRangeStartsAt: example
+      type: spam
+  threats.getUrlClickStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getAttachmentScanStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getImpersonationStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getPhishingStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getSuspiciousStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getUnwantedStats:
+    args:
+      timestampRangeStartsAt: example
+  threats.getStatsBySender:
+    args:
+      timestampRangeStartsAt: example
+      pageSize: 1
+      limit: 1
+  threats.getStatsByRecipient:
+    args:
+      timestampRangeStartsAt: example
+      pageSize: 1
+      limit: 1
+  threats.listEvents:
+    args:
+      timestampRangeStartsAt: example
+      pageSize: 1
+      limit: 1
+  threats.getDetails:
+    args:
+      id: example
+      source: EMAIL
+      pageSize: 1
+  threatReporting.retrieveThreatAnalysis:
+    args:
+      threatAnalysisId: example
+  threatReporting.listThreatReports:
+    args:
+      pageSize: example
+      offset: example
+      reportedMessageAggregateId: example
+  threatReporting.listReportedEmails:
+    args:
+      pageSize: example
+      offset: example
+  threatReporting.retrieveReportedEmail:
+    args:
+      reportedMessageAggregateId: example
+  threatReporting.listSubscriptions:
+    args: {}
+  threatReporting.createSubscriptions:
+    args:
+      body: {}
+  threatReporting.deleteSubscriptions:
+    args:
+      subscriptionId: example
+  threatReporting.renewSubscriptions:
+    args:
+      subscriptionId: example
+      body: {}
+  siem.getEventsCi:
+    args:
+      pageSize: 1
+  siem.getBatchEventsCi:
+    args:
+      pageSize: 1
+  humanRisk.getOrganizationData:
+    args: {}
+  humanRisk.getOrganizationBehaviors:
+    args: {}
+  humanRisk.getOrganizationAttacks:
+    args: {}
+  humanRisk.searchIndividuals:
+    args:
+      pageSize: 1
+      body: {}
+  humanRisk.getIndividualsRiskProfiles:
+    args:
+      pageSize: 1
+      body:
+        ids:
+        - example
+  humanRisk.getDepartments:
+    args:
+      pageSize: 1
+  humanRisk.getLocations:
+    args:
+      pageSize: 1
+  email.getPolicy:
+    args:
+      policyId: f22fb456-a0ff-4d67-9d31-eb35bfd2beb5
+  email.updatePolicy:
+    args:
+      policyId: example
+      body: {}
+  email.deletePolicy:
+    args:
+      policyId: example
+  email.createPolicy:
+    args:
+      body:
+        name: example
+        protectionMode: ACTIVE
+        targets: {}
+  email.getDefaultPolicy:
+    args: {}
+  email.updateDefaultPolicy:
+    args:
+      body: {}
+  connector.listConnectors:
+    args:
+      pageSize: 1
+  connector.createConnectors:
+    args:
+      body: {}
+  connector.getConnector:
+    args:
+      CONNECTOR_ID: example
+      connector_id: example
+  connector.updateConnectors:
+    args:
+      CONNECTOR_ID: example
+      connector_id: example
+      body: {}
+  connector.deleteConnectors:
+    args:
+      CONNECTOR_ID: example
+      connector_id: example
+  role.listRoles:
+    args:
+      pageSize: 1
+  gateway.getStatistics:
+    args: {}
+  dmarcTasks.createTask:
+    args:
+      body:
+        title: example
+        type: dns
+  dmarcTasks.getAllTasks:
+    args:
+      pageSize: 1
+  dmarcTasks.deleteTasks:
+    args:
+      ids:
+      - example
+  dmarcTasks.getTask:
+    args:
+      id: example
+  dmarcTasks.updateTask:
+    args:
+      id: example
+      body: {}
+  dmarcTasks.getTaskSummary:
+    args: {}
+  dmarcDomains.createDomains:
+    args:
+      body:
+        items:
+        - example
+  dmarcDomains.getDomains:
+    args:
+      pageSize: 1
+  dmarcDomains.deleteDomain:
+    args:
+      id:
+      - example
+  dmarcDomains.getDomain:
+    args:
+      id: example
+  dmarcDomains.getDomainStatistics:
+    args: {}
+  dmarcDomains.getDomainsVendorConfig:
+    args:
+      sourceId: example
+  dmarcDomainGroups.createDomainGroups:
+    args:
+      body:
+        name: example
+        type: static
+  dmarcDomainGroups.listDomainGroups:
+    args:
+      pageSize: 1
+  dmarcDomainGroups.deleteDomainGroups:
+    args:
+      id:
+      - example
+  dmarcDomainGroups.updateDomainGroups:
+    args:
+      id: example
+      body:
+        name: example
+        type: static
+  dmarcDomainGroups.getDomainGroup:
+    args:
+      id: example
+  dmarcDomainGroups.addToDomainGroups:
+    args:
+      id: example
+      domainId:
+      - example
+  dmarcDomainGroups.removeFromDomainGroups:
+    args:
+      id: example
+      domainId:
+      - example
+  dmarcDetectedDomains.listAutoDetectedDomains:
+    args:
+      pageSize: 1
+  dmarcDetectedDomains.updateAutoDetectedDomains:
+    args:
+      body:
+        ids:
+        - example
+        status: pending
+  dmarcEvents.getEvents:
+    args:
+      pageSize: 1
+  dmarcIssues.getIssues:
+    args:
+      pageSize: 1
+  dmarcIssues.deleteIssues:
+    args:
+      ids:
+      - example
+  dmarcDns.getDkimCheck:
+    args:
+      selector: example
+      domain: example
+  dmarcDns.getDmarcCheck:
+    args:
+      domain: example
+  dmarcDns.getSpfCheck:
+    args:
+      domain: example
+  dmarcDns.getBimiCheck:
+    args:
+      domain: example
+  dmarcNotifications.createNotifications:
+    args:
+      type: dmarcSummary
+      body:
+        email:
+        - example
+  dmarcNotifications.listNotifications:
+    args:
+      pageSize: 1
+  dmarcNotifications.deleteNotifications:
+    args:
+      ids:
+      - example
+  dmarcNotifications.getNotifications:
+    args:
+      id: example
+  dmarcNotifications.updateNotifications:
+    args:
+      id: example
+      body:
+        email:
+        - example
+  dmarcCompliance.getDnsSuggestions:
+    args:
+      pageSize: 1
+  dmarcCompliance.getStatistics:
+    args: {}
+  dmarcCompliance.getDmarcPolicyChanges:
+    args: {}
+  dmarcCompliance.getDomainsForEnforcement:
+    args: {}
+  dmarcReportMetadata.getReportMetadata:
+    args:
+      id:
+      - example
+  dmarcReports.queryReports:
+    args:
+      id: example
+      pageSize: 1
+      body:
+        timestampRangeStartsAt: example
+        timestampRangeEndsAt: example
+  dmarcReports.getResult:
+    args:
+      id: example
+      handle: example
+      pageSize: 1
+  dmarcReports.downloadForensicReport:
+    args:
+      path: example
+  dmarcSources.getSources:
+    args:
+      pageSize: 1
+  dmarcSources.getVendors:
+    args:
+      pageSize: 1
+  dmarcSources.getVendor:
+    args:
+      id: example
+  dmarcSources.createVendors:
+    args:
+      body:
+        ids:
+        - example
+  dmarcSources.deleteVendor:
+    args:
+      id:
+      - example
+  dmarcSources.getComplianceActions:
+    args: {}
+  dmarcSources.getComplianceStatistics:
+    args: {}
+  dmarcUsers.getAllUserDetails:
+    args:
+      pageSize: 1
+  dmarcUsers.createUser:
+    args:
+      body:
+        userEmail: example
+  dmarcUsers.getUserDetails:
+    args:
+      idOrEmail: example
+  dmarcUsers.getCurrentUser:
+    args: {}
+  dmarcUsers.updateUser:
+    args:
+      id: example
+      body: {}
+  dmarcUsers.deleteUser:
+    args:
+      id: example
+  dmarcDelegatedDomains.getStatistics:
+    args: {}
+  dmarcDelegatedDomains.createDomain:
+    args:
+      body:
+        items:
+        - example
+  dmarcDelegatedDomains.getDomains:
+    args:
+      pageSize: 1
+  dmarcDelegatedDomains.deleteDomain:
+    args:
+      id:
+      - example
+  dmarcPresets.createDmarcPolicyPreset:
+    args:
+      body:
+        version: example
+        policy: none
+        name: example
+  dmarcPresets.getDmarcPolicyPreset:
+    args:
+      pageSize: 1
+  dmarcPresets.delete:
+    args:
+      id:
+      - example
+  dmarcPresets.updateDmarcPolicyPreset:
+    args:
+      presetId: example
+      body:
+        version: example
+        policy: none
+        name: example
+  dmarcDelegatedDomains.createDmarcDefinition:
+    args:
+      domainId: example
+      body:
+        dmarcPolicyPresetId: example
+  dmarcDelegatedDomains.getDmarcDefinition:
+    args:
+      domainId: example
+  dmarcDelegatedDomains.deleteDmarcDefinition:
+    args:
+      domainId: example
+  dmarcDelegatedDomains.updateSpfDefinition:
+    args:
+      domainId: example
+      body:
+        version: example
+        allQualifier: -all
+  dmarcDelegatedDomains.getSpfDefinition:
+    args:
+      domainId: example
+  dmarcDelegatedDomains.deleteSpfDefinition:
+    args:
+      domainId: example
+  dmarcDelegatedDomains.getSpfDefinitionDetails:
+    args:
+      domainId: example

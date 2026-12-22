@@ -1,18 +1,18 @@
 ---
 title: "Mimecast plugin"
 sidebarTitle: "Overview"
-description: "Read Mimecast account details, audit events, groups, email queue summaries and awareness training reports."
+description: "Manage Mimecast held mail, senders, URL protection, remediation, directory groups, users and policies. Search archived messages and read message parts."
 ---
 
 Use **Mimecast** through Corsair: one client, typed API calls.
 
-In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional reports require their own read permissions. For paginated results, pass meta.pagination.next as body.meta.pagination.pageToken.
+In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional reports require their own read permissions. For paginated results, pass meta.pagination.next as body.meta.pagination.pageToken. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before submitting a change.
 
 See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).
 
 **What you get:**
 
-- 28 typed API operations
+- 304 typed API operations
 
 ## Setup
 
@@ -106,7 +106,17 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.mimecast.api.account.getAccount({});
+await tenant.mimecast.api.account.get({});
+```
+
+
+**`account.updateEmergencyContact`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mimecast.api.account.updateEmergencyContact({
+	body: {},
+});
 ```
 
 

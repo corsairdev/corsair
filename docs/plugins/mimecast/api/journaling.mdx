@@ -1,0 +1,294 @@
+---
+title: "Mimecast API: Journaling"
+sidebarTitle: "Journaling"
+description: "Mimecast API reference for Journaling: 5 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createServices
+
+`journaling.createServices`
+
+Post services in Mimecast
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.journaling.createServices({
+	body: {
+		description: 'example',
+		smtpJournalingConnection: { emailAddress: 'example' },
+		pop3JournalingConnection: {
+			emailAddress: 'example',
+			mailbox: 'example',
+			password: 'example',
+			host: 'example',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description: string,
+  enabled?: boolean,
+  messageFormat?: standard_eml | exchange_env,
+  removeJournalHeaders?: boolean,
+  journalNonInternalAddresses?: boolean,
+  journalUnknownInternalAddresses?: boolean,
+  smtpJournalingConnection: {
+    emailAddress: string,
+    ipRanges?: string[],
+    usesAuthentication?: boolean,
+    password?: string,
+    usesTls?: boolean,
+    prefersClearText?: boolean,
+    extendedDeduplication?: boolean,
+    deliveryWaitAttempts?: number,
+    inactivityTimeout?: number,
+    processInitialDelay?: number
+  },
+  pop3JournalingConnection: {
+    emailAddress: string,
+    mailbox: string,
+    password: string,
+    host: string,
+    port?: number,
+    usesPOP3S?: boolean,
+    encryptionIsRelaxed?: boolean,
+    detailedLoggingIsEnabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteServices
+
+`journaling.deleteServices`
+
+Delete services by id in Mimecast
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.journaling.deleteServices({ journaling_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journaling_id` | `number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getService
+
+`journaling.getService`
+
+Get services by id in Mimecast
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.journaling.getService({ journaling_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journaling_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `messageFormat` | `string \| null` | No | — |
+| `queueSize` | `number \| string \| null` | No | — |
+| `removeJournalHeaders` | `boolean \| null` | No | — |
+| `transferProtocol` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `journalNonInternalAddresses` | `boolean \| null` | No | — |
+| `journalUnknownInternalAddresses` | `boolean \| null` | No | — |
+| `pop3JournalingConnection` | `object \| null` | No | — |
+| `smtpJournalingConnection` | `object \| null` | No | — |
+| `statusInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pop3JournalingConnection full type">
+
+```text
+{
+  emailAddress?: string | null,
+  mailbox?: string | null,
+  host?: string | null,
+  port?: number | string | null,
+  usesPOP3S?: boolean | null,
+  encryptionIsRelaxed?: boolean | null,
+  detailedLoggingIsEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="smtpJournalingConnection full type">
+
+```text
+{
+  emailAddress?: string | null,
+  ipRanges?: string[] | null,
+  usesAuthentication?: boolean | null,
+  usesTls?: boolean | null,
+  prefersClearText?: boolean | null,
+  extendedDeduplication?: boolean | null,
+  deliveryWaitAttempts?: number | string | null,
+  inactivityTimeout?: number | string | null,
+  processInitialDelay?: number | string | null,
+  hostnames?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  lastReceivedDateTime?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listServices
+
+`journaling.listServices`
+
+Get services in Mimecast
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.journaling.listServices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## updateServices
+
+`journaling.updateServices`
+
+Patch services by id in Mimecast
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.journaling.updateServices({
+	journaling_id: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journaling_id` | `number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  enabled?: boolean,
+  messageFormat?: standard_eml | exchange_env,
+  removeJournalHeaders?: boolean,
+  journalNonInternalAddresses?: boolean,
+  journalUnknownInternalAddresses?: boolean,
+  transferProtocol?: pop3 | smtp,
+  smtpJournalingConnection?: {
+    emailAddress?: string,
+    ipRanges?: string[],
+    useAuthentication?: boolean,
+    password?: string,
+    useTls?: boolean,
+    preferClearText?: boolean,
+    extendedDeduplication?: boolean,
+    deliveryWaitAttempts?: number,
+    inactivityTimeout?: number,
+    processInitialDelay?: number
+  },
+  pop3JournalingConnection?: {
+    emailAddress?: string,
+    mailbox?: string,
+    password?: string,
+    host?: string,
+    port?: number,
+    usePop3?: boolean,
+    relaxedEncryption?: boolean,
+    detailedLogging?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

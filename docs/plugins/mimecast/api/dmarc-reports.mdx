@@ -1,0 +1,186 @@
+---
+title: "Mimecast API: Dmarc Reports"
+sidebarTitle: "Dmarc Reports"
+description: "Mimecast API reference for Dmarc Reports: 3 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadForensicReport
+
+`dmarcReports.downloadForensicReport`
+
+Download Forensic Report
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcReports.downloadForensicReport({ path: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+---
+
+## getResult
+
+`dmarcReports.getResult`
+
+Get paginated report results
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcReports.getResult({ id: 'example', handle: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `handle` | `string` | Yes | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  handle: string,
+  pageSize: number | string,
+  nextPage?: string | null,
+  previousPage?: string | null,
+  orderBy?: string[] | null,
+  totalCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryReports
+
+`dmarcReports.queryReports`
+
+Query report data
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcReports.queryReports({
+	id: 'example',
+	pageSize: 1,
+	body: { timestampRangeStartsAt: 'example', timestampRangeEndsAt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `domainGroupIds` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timestampRangeStartsAt: string,
+  timestampRangeEndsAt: string,
+  projections?: string[],
+  searchClause?: {
+    operator?: and | or,
+    negate?: boolean,
+    simpleSearchClauses?: {
+      field?: string,
+      filterCondition?: equals | not equals | like | not like | in | not in | between | not between | starts with | ends with | less than | less than equals | greater than | greater than equals,
+      values?: string[],
+      caseSensitiveMatch?: boolean
+    }[],
+    compoundSearchClauses?: {
+      operator?: and | or,
+      negate?: boolean,
+      simpleSearchClauses?: {
+        field?: string,
+        filterCondition?: equals | not equals | like | not like | in | not in | between | not between | starts with | ends with | less than | less than equals | greater than | greater than equals,
+        values?: any[],
+        caseSensitiveMatch?: boolean
+      }[],
+      compoundSearchClauses?: {
+        operator?: and | or,
+        negate?: boolean,
+        simpleSearchClauses?: any[],
+        compoundSearchClauses?: any[]
+      }[]
+    }[]
+  },
+  orderBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  handle: string,
+  pageSize: number | string,
+  nextPage?: string | null,
+  previousPage?: string | null,
+  orderBy?: string[] | null,
+  totalCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -19,6 +19,15 @@ type Case = {
 	status: number;
 	risk: string;
 };
+
+const multipart = new Set<string>([]);
+const binaryDownloads = new Set<string>([
+	'authz.getRolesExport',
+	'authz.getRolesPrincipalsExport',
+	'authz.getPrincipalsExport',
+	'dmarcReports.downloadForensicReport',
+]);
+const binaryUploads = new Set<string>(['file.upload']);
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -63,7 +72,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => transport.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -73,7 +85,13 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			binaryDownloads.has(c.id)
+				? new Response('test', {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -103,20 +121,70 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
+		if (multipart.has(c.id)) {
+			const form = init?.body;
+			if (!(form instanceof FormData))
+				throw new Error('Missing multipart body');
+			const expected = c.args.body as Record<string, unknown>;
+			for (const [name, input] of Object.entries(expected)) {
+				const values = form.getAll(name);
+				const items = Array.isArray(input) ? input : [input];
+				expect(values).toHaveLength(items.length);
+				for (const [idx, v] of values.entries()) {
+					const item = items[idx];
+					if (typeof v === 'string')
+						expect(v).toBe(
+							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else
+						expect({
+							fileName: v.name,
+							contentType: v.type,
+							contentBase64: Buffer.from(await v.arrayBuffer()).toString(
+								'base64',
+							),
+						}).toEqual(item);
+				}
+			}
+		} else if (binaryUploads.has(c.id)) {
+			expect(Buffer.isBuffer(init?.body)).toBe(true);
+			expect(String(init?.body)).toBe('test');
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + token);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(
+			new Response(binaryDownloads.has(c.id) ? '' : 'invalid JSON'),
+		);
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
 );
+// Verify all successful JSON examples supplied in the published specification.
+const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
+	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
+);
+for (const [id, samples] of Object.entries(examples)) {
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
+			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
+				true,
+			);
+		}
+	});
+}
+
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'account.getAccount') =>
+	const resolve = (s: object, keys?: object, op = 'account.get') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -142,7 +210,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 
 	expect(mock).not.toHaveBeenCalled();
 });
-it.each([301, 401, 403, 429, 500])(
+it.each([301, 403, 429, 500])(
 	'preserves HTTP %i, hides echoed credentials and does not replay the request',
 	async (status) => {
 		const c = cases.find((x) => x.risk === 'destructive') ?? cases[0]!;
@@ -165,6 +233,14 @@ it('rejects empty success bodies and malformed input before a second request', a
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
+it('rejects invalid path segments before sending credentials', async () => {
+	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
+	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
+		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 
 it('checks the saved connection with the same read as the live suite', async () => {
@@ -180,7 +256,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
 		await account.keys.set_client_id('test-app');
-		const result = await account.api.account.getAccount({});
+		const result = await account.api.account.get({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
@@ -191,9 +267,55 @@ it('rejects a 200 response with an embedded failure and never returns its conten
 	mock.mockResolvedValueOnce(
 		Response.json({ data: [], fail: [{ errors: [{ message: key }] }] }),
 	);
-	const failure = await api.account.getAccount({}).catch((e: unknown) => e);
+	const failure = await api.account.get({}).catch((e: unknown) => e);
 	expect(failure).toBeInstanceOf(Error);
 	expect(String(failure)).not.toContain(key);
+});
+
+it('relays the provider failure code alone', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: [],
+			fail: [{ errors: [{ code: 'err_permissions', message: key }] }],
+		}),
+	);
+	const failure = await api.account.get({}).catch((e: unknown) => e);
+	expect(String(failure)).toContain('err_permissions');
+	expect(String(failure)).not.toContain(key);
+});
+
+import { errorHandlers } from './error-handlers';
+
+it('retries throttled POST reads but never resends a held message release', async () => {
+	for (const id of ['account.get', 'gateway.release'] as const) {
+		const error = new ApiError(
+			{ method: 'POST', url: id },
+			{
+				status: 429,
+				ok: false,
+				statusText: 'Rate limit',
+				url: id,
+				body: undefined,
+			},
+			'Throttled',
+			{ retryAfter: 2000 },
+		);
+		expect((await errorHandlers.RATE_LIMIT.handler(error)).maxRetries).toBe(
+			id === 'account.get' ? 3 : 0,
+		);
+	}
+});
+it('removes customer support credentials but keeps the account name', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: [{ accountName: 'Acme', passphrase: key, supportCode: key }],
+			fail: [],
+		}),
+	);
+	expect(await api.account.get({})).toEqual({
+		data: [{ accountName: 'Acme' }],
+		fail: [],
+	});
 });
 
 it('posts an encoded client grant once and rejects application failures', async () => {
@@ -205,7 +327,7 @@ it('posts an encoded client grant once and rejects application failures', async 
 		mock.mockResolvedValueOnce(
 			Response.json({ data: [], fail: [{ errors: [{ message: key }] }] }),
 		);
-		await expect(account.api.account.getAccount({})).rejects.toThrow(
+		await expect(account.api.account.get({})).rejects.toThrow(
 			'Invalid or empty',
 		);
 	}
@@ -222,4 +344,51 @@ it('posts an encoded client grant once and rejects application failures', async 
 		client_secret: key,
 		grant_type: 'client_credentials',
 	});
+});
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'email.updateGatewayDetails')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find(
+		(x) => x.id === 'email.createManagedSendersRecipientsBulkDelete',
+	)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, recipient_email: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [mimecast({ key: invalid, clientId: 'test-app' })],
+	}).mimecast;
+	const error = await client.api.account.get({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('retries a rejected grant once, then lets a second 401 through', async () => {
+	const client = createCorsair({
+		plugins: [mimecast({ key, clientId: 'retry' })],
+	}).mimecast;
+	const get = () => client.api.account.get({});
+	const ok = () => Response.json({ data: [], fail: [] });
+	const refused = () => new Response(null, { status: 401 });
+	issuer.mockClear();
+	mock.mockResolvedValueOnce(ok()).mockResolvedValueOnce(ok());
+	await Promise.all([get(), get()]);
+	expect(issuer).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(refused()).mockResolvedValueOnce(ok());
+	await get();
+	expect(issuer).toHaveBeenCalledTimes(2);
+	mock.mockResolvedValueOnce(refused()).mockResolvedValueOnce(refused());
+	await expect(get()).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(6);
+	expect(issuer).toHaveBeenCalledTimes(3);
 });

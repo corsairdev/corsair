@@ -7,7 +7,7 @@ const key = process.env.MIMECAST_CLIENT_ID && process.env.MIMECAST_API_KEY;
 
 if (!key)
 	process.stderr.write(
-		'Skipping Mimecast live tests. Set MIMECAST_API_KEY to enable them.\n',
+		'Skipping Mimecast live tests. Set MIMECAST_API_KEY and MIMECAST_CLIENT_ID to enable them.\n',
 	);
 
 (key ? describe : describe.skip)('Mimecast live API', () => {
@@ -25,7 +25,7 @@ if (!key)
 			await account.keys.set_api_key(key);
 			if (process.env.MIMECAST_CLIENT_ID)
 				await account.keys.set_client_id(process.env.MIMECAST_CLIENT_ID!);
-			const result = await account.api.account.getAccount({});
+			const result = await account.api.account.get({});
 			expect(result).toBeDefined();
 		} finally {
 			cleanup();
