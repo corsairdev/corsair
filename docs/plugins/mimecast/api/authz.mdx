@@ -1,0 +1,651 @@
+---
+title: "Mimecast API: Authz"
+sidebarTitle: "Authz"
+description: "Mimecast API reference for Authz: 15 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRoles
+
+`authz.createRoles`
+
+Creates a new custom role in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.createRoles({
+	body: { name: 'example', description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description: string,
+  securitySettings?: {
+    manageApplicationRoles: boolean,
+    manageApplicationAndProtectedRoles: boolean
+  },
+  accessRights?: {
+    permissions: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createRolesCopy
+
+`authz.createRolesCopy`
+
+Copy an existing role to create a new custom role with a new name and description.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.createRolesCopy({
+	id: 'example',
+	body: { name: 'example', description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## createRolesPrincipals
+
+`authz.createRolesPrincipals`
+
+Assign one or more principals to a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.createRolesPrincipals({
+	id: 'example',
+	body: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string[]` | Yes | — |
+| `failed` | `string[][]` | Yes | — |
+
+
+
+---
+
+## deleteRoles
+
+`authz.deleteRoles`
+
+Deletes a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.deleteRoles({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRolesPrincipals
+
+`authz.deleteRolesPrincipals`
+
+Remove one or more principals from a role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.deleteRolesPrincipals({
+	id: 'example',
+	body: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string[]` | Yes | — |
+| `failed` | `string[][]` | Yes | — |
+
+
+
+---
+
+## getPrincipals
+
+`authz.getPrincipals`
+
+List principals (administrators) in the account with their role details.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getPrincipals({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `name` | `string` | No | — |
+| `nameExact` | `string` | No | — |
+| `email` | `string` | No | — |
+| `emailExact` | `string` | No | — |
+| `operator` | `and \| or` | No | — |
+| `active` | `boolean` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principals` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | string | null,
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrincipalsExport
+
+`authz.getPrincipalsExport`
+
+Export all administrators for the account as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getPrincipalsExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv` | No | — |
+| `header` | `boolean` | No | — |
+| `charset` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRole
+
+`authz.getRole`
+
+Fetch a role by its id, including security settings and access rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getRole({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `isSystem` | `boolean \| null` | No | — |
+| `isCustomRole` | `boolean \| null` | No | — |
+| `isProtected` | `boolean \| null` | No | — |
+| `isManageable` | `boolean \| null` | No | — |
+| `principalsCount` | `number \| string \| null` | No | — |
+| `lastModified` | `string \| null` | No | — |
+| `securitySettings` | `object \| null` | No | — |
+| `accessRights` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="securitySettings full type">
+
+```text
+{
+  manageApplicationRoles: boolean,
+  manageApplicationAndProtectedRoles: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="accessRights full type">
+
+```text
+{
+  permissions: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRolesExport
+
+`authz.getRolesExport`
+
+Export all roles for the account as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getRolesExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `csv` | No | — |
+| `header` | `boolean` | No | — |
+| `charset` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRolesForPrincipals
+
+`authz.getRolesForPrincipals`
+
+Fetch the roles for one or more principals in one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getRolesForPrincipals({
+	body: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principals` | `Record<string, any>[]` | Yes | — |
+| `failed` | `string[][]` | Yes | — |
+
+
+
+---
+
+## getRolesPrincipalsExport
+
+`authz.getRolesPrincipalsExport`
+
+Export principals assigned to a role as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getRolesPrincipalsExport({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `format` | `csv` | No | — |
+| `header` | `boolean` | No | — |
+| `charset` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRolesTemplate
+
+`authz.getRolesTemplate`
+
+Retrieve a template for creating new roles, including available permissions for the account grouped for UI rendering.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.getRolesTemplate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## listRoles
+
+`authz.listRoles`
+
+List roles in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.listRoles({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `name` | `string` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | string | null,
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRolesPrincipals
+
+`authz.listRolesPrincipals`
+
+List principals assigned to a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.authz.listRolesPrincipals({ id: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `name` | `string` | No | — |
+| `nameExact` | `string` | No | — |
+| `email` | `string` | No | — |
+| `emailExact` | `string` | No | — |
+| `operator` | `and \| or` | No | — |
+| `fields` | `string[]` | No | — |
+| `orderBy` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `principals` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | string | null,
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoles
+
+`authz.updateRoles`
+
+Updates an existing custom (unlocked) role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.authz.updateRoles({
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  securitySettings?: {
+    manageApplicationRoles: boolean,
+    manageApplicationAndProtectedRoles: boolean
+  },
+  accessRights?: {
+    permissions: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
