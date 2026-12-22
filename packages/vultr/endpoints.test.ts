@@ -178,7 +178,13 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -441,10 +447,10 @@ it.each([
 	'users.listCurrentRoles',
 	'users.listCurrentPolicies',
 	'users.listGroups',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -476,4 +482,171 @@ it('round-trips customer text that contains a reset link and a verification code
 	expect(value).toBe(content);
 	await call(save.id, { ...save.args, body: { data: value } });
 	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).data).toBe(content);
+});
+
+it('rejects an eleventh ticket file before preparing any attachments', async () => {
+	const file = { filename: 'a.txt', file: { base64: 'SGk=' } };
+	const body = {
+		subject: 'request',
+		description: 'details',
+		attachments: Array(10).fill(file),
+	};
+	expect(
+		endpointSchemas['tickets.create'].input.safeParse({ body }).success,
+	).toBe(true);
+	await expect(
+		call('tickets.create', {
+			body: { ...body, attachments: Array(11).fill(file) },
+		}),
+	).rejects.toThrow('attachments');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps the API key identifier without exposing the credential', async () => {
+	const c = cases.find((x) => x.id === 'users.getApiKey')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ api_key: { id: 'key-id', api_key: key } }),
+	);
+	expect(await call(c.id, c.args)).toEqual({ api_key: { id: 'key-id' } });
+});
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['cdns.listPullZones', 'pull_zones'],
+	['cdns.listPushZones', 'push_zones'],
+	['vpcs.list', 'vpcs'],
+	['vpcs.listAttachments', 'attachments'],
+	['vpcs.listNatGateways', 'nat_gateways'],
+	['vpcs.listNatGatewayFirewallRules', 'firewall_rules'],
+	['vpcs.listNatGatewayPortForwardingRules', 'port_forwarding_rules'],
+	['vpcs.listNatGatewayVirtualIps', 'virtual_ips'],
+	['vpcs.listNatGatewayDnsOverrides', 'dns_overrides'],
+	['users.listIpAllowlist', 'ip_whitelist'],
+	['users.list', 'users'],
+	['sshKeys.list', 'ssh_keys'],
+	['snapshots.list', 'snapshots'],
+	['reservedIps.list', 'reserved_ips'],
+	['os.list', 'os'],
+	['applications.list', 'applications'],
+	['applications.listVariables', 'variables'],
+	['account.listBgpPrefixes', 'prefixes'],
+	['account.listCustomSubscriptions', 'custom_subscriptions'],
+	['backups.list', 'backups'],
+	['blocks.list', 'blocks'],
+	['blocks.listSnapshots', 'snapshots'],
+	['firewalls.listGroups', 'firewall_groups'],
+	['firewalls.listRules', 'firewall_rules'],
+	['iso.list', 'isos'],
+	['iso.listPublic', 'public_isos'],
+	['objectStorage.list', 'object_storages'],
+	['objectStorage.listClusters', 'clusters'],
+	['objectStorage.listTiers', 'tiers'],
+	['objectStorage.listClusterTiers', 'tiers'],
+	['domains.list', 'domains'],
+	['domains.listRecords', 'records'],
+	['regions.list', 'regions'],
+	['loadBalancers.list', 'load_balancers'],
+	['loadBalancers.listForwardingRules', 'forwarding_rules'],
+	['loadBalancers.listGlobalRegions', 'global_regions'],
+	['plans.list', 'plans'],
+	['bareMetals.list', 'bare_metals'],
+	['bareMetals.listReverseIpv6', 'reverse_ipv6s'],
+	['instances.list', 'instances'],
+	['instances.listVpcs', 'vpcs'],
+	['instances.listIpv6Reverse', 'reverse_ipv6s'],
+	['bareMetals.listVpcs', 'vpcs'],
+	['loadBalancers.listFirewallRules', 'firewall_rules'],
+	['kubernetes.listClusters', 'vke_clusters'],
+	['kubernetes.listNodes', 'worker_nodes'],
+	['kubernetes.listUpgrades', 'available_upgrades'],
+	['kubernetes.listApplications', 'apps'],
+	['kubernetes.listClusterApplications', 'app_deployments'],
+	['kubernetes.listNodePools', 'node_pools'],
+	['kubernetes.listNodePoolLabels', 'labels'],
+	['kubernetes.listNodePoolTaints', 'taints'],
+	['kubernetes.listNodePoolNodes', 'worker_nodes'],
+	['kubernetes.listVersions', 'versions'],
+	['billing.listHistory', 'billing_history'],
+	['billing.listInvoices', 'billing_invoices'],
+	['billing.listInvoiceItems', 'invoice_items'],
+	['databases.listPlans', 'plans'],
+	['databases.list', 'databases'],
+	['databases.listUsers', 'users'],
+	['databases.listSchemas', 'dbs'],
+	['databases.listTopics', 'topics'],
+	['databases.listQuotas', 'quotas'],
+	['databases.listAvailableConnectors', 'available_connectors'],
+	['databases.listConnectors', 'connectors'],
+	['databases.listMaintenanceUpdates', 'available_updates'],
+	['databases.listAlerts', 'alerts'],
+	['databases.listConnectionPools', 'connection_pools'],
+	['databases.listAdvancedOptions', 'available_options'],
+	['databases.listAdvancedOptionsPgbouncer', 'available_options'],
+	['databases.listAdvancedOptionsKafkaRest', 'available_options'],
+	['databases.listAdvancedOptionsSchemaRegistry', 'available_options'],
+	['databases.listAdvancedOptionsKafkaConnect', 'available_options'],
+	['databases.listAvailableVersions', 'available_versions'],
+	['tickets.list', 'tickets'],
+	['tickets.listReplies', 'replies'],
+	['vfs.listRegions', 'regions'],
+	['vfs.list', 'vfs'],
+	['vfs.listAttachments', 'attachments'],
+	['policies.list', 'policies'],
+	['policies.listGroups', 'policy_group_relationships'],
+	['policies.listUsers', 'policy_user_relationships'],
+	['roles.list', 'roles'],
+	['roles.listGroups', 'role_group_relationships'],
+	['roles.listUsers', 'role_user_relationships'],
+	['roles.listPolicies', 'role_policy_relationships'],
+	['groups.list', 'groups'],
+	['groups.listMembers', 'members'],
+	['groups.listRoles', 'role_group_relationships'],
+	['groups.listPolicies', 'policy_group_relationships'],
+	['users.listCurrentGroups', 'groups'],
+	['users.listCurrentRoles', 'roles'],
+	['users.listCurrentPolicies', 'policies'],
+	['users.listGroups', 'groups'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);
+
+it('omits database URLs with embedded passwords', async () => {
+	const item = cases.find((x) => x.id === 'databases.get')!;
+	const raw = structuredClone(item.response) as {
+		database: Record<string, unknown>;
+	};
+	raw.database.kafka_rest_uri = 'https://user:' + key + '@example.org/path';
+	raw.database.schema_registry_uri = 'https://example.org';
+	mock.mockResolvedValueOnce(Response.json(raw));
+	const result = await call(item.id, item.args);
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(result).toMatchObject({
+		database: { schema_registry_uri: 'https://example.org' },
+	});
 });

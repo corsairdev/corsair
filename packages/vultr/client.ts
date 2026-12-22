@@ -63,8 +63,21 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|access_key|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
+	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|access_key|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+// These two Kafka endpoints can be ordinary service addresses or include database credentials.
+function exposesPassword(key: string, value: unknown) {
+	if (
+		typeof value !== 'string' ||
+		(key !== 'kafka_rest_uri' && key !== 'schema_registry_uri')
+	)
+		return false;
+	try {
+		return new URL(value).password.length > 0;
+	} catch {
+		return false;
+	}
+}
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
@@ -73,7 +86,7 @@ function scrub(value: unknown, depth = 0): unknown {
 		Object.entries(value)
 			.filter(
 				([k, v]) =>
-					!privateField.test(k) ||
+					(!privateField.test(k) && !exposesPassword(k, v)) ||
 					v === null ||
 					typeof v === 'number' ||
 					typeof v === 'boolean',
@@ -219,6 +232,22 @@ export async function send(
 		}
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
+		// The outer API key envelope contains resource IDs. Only its inner api_key is secret.
+		if (decoded && typeof decoded === 'object') {
+			if (
+				id === 'users.listApiKeys' &&
+				'api_keys' in decoded &&
+				Array.isArray(decoded.api_keys)
+			)
+				return { api_keys: scrub(decoded.api_keys) };
+			if (
+				id === 'users.getApiKey' &&
+				'api_key' in decoded &&
+				decoded.api_key &&
+				typeof decoded.api_key === 'object'
+			)
+				return { api_key: scrub(decoded.api_key) };
+		}
 		const safe = scrub(decoded);
 		if (
 			id === 'tickets.getReplyAttachment' &&

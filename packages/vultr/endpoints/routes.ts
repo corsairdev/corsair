@@ -1258,7 +1258,7 @@ export const routes = {
 	},
 	'bareMetals.listReverseIpv6': {
 		method: 'GET',
-		path: '/bare-metals/{baremetal-id}/ipv4/reverse/default',
+		path: '/bare-metals/{baremetal-id}/ipv6/reverse',
 		description: 'List the reverse IPv6 information for a Bare Metal Instance.',
 		riskLevel: 'read',
 		empty: false,

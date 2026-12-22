@@ -16,6 +16,22 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const vultrEndpointInputSchemas = {
 	'cdns.listPullZones': z.strictObject({}),
 	'cdns.createPullZone': z.strictObject({
@@ -2180,6 +2196,7 @@ export const vultrEndpointInputSchemas = {
 						file: FileInputSchema,
 					}),
 				)
+				.max(10)
 				.optional(),
 		}),
 	}),
@@ -2453,7 +2470,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'pull_zones'),
+			'Expected pull_zones collection',
+		),
 	'cdns.createPullZone': z.looseObject({
 		pull_zone: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2541,7 +2561,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'push_zones'),
+			'Expected push_zones collection',
+		),
 	'cdns.createPushZone': z.looseObject({
 		push_zone: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2632,7 +2655,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'vpcs'),
+			'Expected vpcs collection',
+		),
 	'vpcs.create': z.looseObject({
 		vpc: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2660,7 +2686,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'attachments'),
+			'Expected attachments collection',
+		),
 	'vpcs.listNatGateways': z
 		.looseObject({
 			nat_gateways: z.array(
@@ -2676,7 +2705,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'nat_gateways'),
+			'Expected nat_gateways collection',
+		),
 	'vpcs.createNatGateway': z.looseObject({
 		nat_gateway: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2732,7 +2764,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'firewall_rules'),
+			'Expected firewall_rules collection',
+		),
 	'vpcs.createNatGatewayFirewallRule': z.looseObject({
 		firewall_rule: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2783,7 +2818,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'port_forwarding_rules'),
+			'Expected port_forwarding_rules collection',
+		),
 	'vpcs.createNatGatewayPortForwardingRule': z.looseObject({
 		port_forwarding_rule: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2842,7 +2881,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'virtual_ips'),
+			'Expected virtual_ips collection',
+		),
 	'vpcs.createNatGatewayVirtualIp': z.looseObject({
 		virtual_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2905,7 +2947,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'dns_overrides'),
+			'Expected dns_overrides collection',
+		),
 	'vpcs.createNatGatewayDnsOverride': z.looseObject({
 		dns_override: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2975,11 +3020,30 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'ip_whitelist'),
+			'Expected ip_whitelist collection',
+		),
 	'users.addIpAllowlistEntry': z.null(),
 	'users.removeIpAllowlistEntry': z.null(),
-	'users.listApiKeys': z.record(z.string(), z.json()),
-	'users.getApiKey': z.record(z.string(), z.json()),
+	'users.listApiKeys': z.looseObject({
+		api_keys: z.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+				expire: z.boolean().nullish(),
+				date_expire: z.string().nullish(),
+			}),
+		),
+	}),
+	'users.getApiKey': z.looseObject({
+		api_key: z.looseObject({
+			id: z.union([z.string(), z.number()]),
+			name: z.string().nullish(),
+			expire: z.boolean().nullish(),
+			date_expire: z.string().nullish(),
+		}),
+	}),
 	'users.deleteApiKey': z.null(),
 	'users.list': z
 		.looseObject({
@@ -2991,7 +3055,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'users'),
+			'Expected users collection',
+		),
 	'users.create': z.looseObject({
 		user: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3034,7 +3101,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'ssh_keys'),
+			'Expected ssh_keys collection',
+		),
 	'sshKeys.create': z.looseObject({
 		ssh_key: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3073,7 +3143,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'snapshots'),
+			'Expected snapshots collection',
+		),
 	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3138,7 +3211,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'reserved_ips'),
+			'Expected reserved_ips collection',
+		),
 	'reservedIps.create': z.looseObject({
 		reserved_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3163,10 +3239,12 @@ export const vultrEndpointOutputSchemas = {
 			instance_id: z.union([z.string(), z.number()]).nullish(),
 		}),
 	}),
-	'reservedIps.getReverseDns': z.union([
-		z.looseObject({ ipv4: z.string().nullish() }),
-		z.looseObject({ ipv6: z.array(z.json()).nullish() }),
-	]),
+	'reservedIps.getReverseDns': z
+		.union([
+			z.looseObject({ ipv4: z.string().nullish() }),
+			z.looseObject({ ipv6: z.array(z.json()).nullish() }),
+		])
+		.refine(hasResult, 'Missing response fields'),
 	'reservedIps.setReverseDnsIpv4': z.null(),
 	'reservedIps.setReverseDnsIpv6': z.null(),
 	'reservedIps.deleteReverseDnsIpv6': z.null(),
@@ -3185,7 +3263,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'os'),
+			'Expected os collection',
+		),
 	'applications.list': z
 		.looseObject({
 			applications: z.array(
@@ -3202,12 +3283,18 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'applications'),
+			'Expected applications collection',
+		),
 	'applications.listVariables': z
 		.looseObject({
 			variables: z.array(z.looseObject({ name: z.string().nullish() })),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'variables'),
+			'Expected variables collection',
+		),
 	'account.get': z.looseObject({
 		account: z.looseObject({
 			name: z.string().nullish(),
@@ -3223,9 +3310,11 @@ export const vultrEndpointOutputSchemas = {
 		asn: numeric,
 		enabled: z.boolean().nullish(),
 	}),
-	'account.setUpBgp': z.looseObject({
-		ticket_reference: z.string().nullish(),
-	}),
+	'account.setUpBgp': z
+		.looseObject({
+			ticket_reference: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'account.listBgpPrefixes': z
 		.looseObject({
 			prefixes: z.array(z.looseObject({})),
@@ -3236,10 +3325,15 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'account.addBgpPrefixes': z.looseObject({
-		ticket_reference: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'prefixes'),
+			'Expected prefixes collection',
+		),
+	'account.addBgpPrefixes': z
+		.looseObject({
+			ticket_reference: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'account.getBandwidth': z.looseObject({
 		bandwidth: z.looseObject({
 			previous_month: z.looseObject({}).nullish(),
@@ -3264,7 +3358,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'custom_subscriptions'),
+			'Expected custom_subscriptions collection',
+		),
 	'account.getCustomSubscription': z.looseObject({
 		custom_subscription: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3293,7 +3391,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'backups'),
+			'Expected backups collection',
+		),
 	'blocks.list': z
 		.looseObject({
 			blocks: z.array(
@@ -3310,7 +3411,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'blocks'),
+			'Expected blocks collection',
+		),
 	'blocks.create': z.looseObject({
 		block: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3373,7 +3477,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'snapshots'),
+			'Expected snapshots collection',
+		),
 	'blocks.createSnapshot': z.union([
 		z.looseObject({
 			block: z.looseObject({
@@ -3448,7 +3555,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'firewall_groups'),
+			'Expected firewall_groups collection',
+		),
 	'firewalls.createGroup': z.looseObject({
 		firewall_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3488,7 +3599,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'firewall_rules'),
+			'Expected firewall_rules collection',
+		),
 	'firewalls.createRule': z.looseObject({
 		firewall_rule: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3533,7 +3647,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'isos'),
+			'Expected isos collection',
+		),
 	'iso.create': z.looseObject({
 		iso: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3575,7 +3692,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'public_isos'),
+			'Expected public_isos collection',
+		),
 	'objectStorage.list': z
 		.looseObject({
 			object_storages: z.array(
@@ -3592,7 +3712,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'object_storages'),
+			'Expected object_storages collection',
+		),
 	'objectStorage.create': z.looseObject({
 		object_storage: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3636,21 +3760,30 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'clusters'),
+			'Expected clusters collection',
+		),
 	'objectStorage.listTiers': z
 		.looseObject({
 			tiers: z.array(
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'tiers'),
+			'Expected tiers collection',
+		),
 	'objectStorage.listClusterTiers': z
 		.looseObject({
 			tiers: z.array(
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'tiers'),
+			'Expected tiers collection',
+		),
 	'blocks.getCloneStatus': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
@@ -3680,7 +3813,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'domains'),
+			'Expected domains collection',
+		),
 	'domains.create': z.looseObject({
 		domain: z.looseObject({
 			domain: z.string().nullish(),
@@ -3731,7 +3867,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'records'),
+			'Expected records collection',
+		),
 	'domains.getRecord': z.looseObject({
 		record: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3756,13 +3895,16 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'regions'),
+			'Expected regions collection',
+		),
 	'regions.listAvailablePlans': z
 		.looseObject({
 			available_plans: z.array(z.string()),
 			available_vpc_only_plans: z.array(z.string()).nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'loadBalancers.list': z
 		.looseObject({
 			load_balancers: z.array(
@@ -3779,7 +3921,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'load_balancers'),
+			'Expected load_balancers collection',
+		),
 	'loadBalancers.create': z.looseObject({
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3856,7 +4001,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'forwarding_rules'),
+			'Expected forwarding_rules collection',
+		),
 	'loadBalancers.createForwardingRules': z.null(),
 	'loadBalancers.getForwardingRule': z.looseObject({
 		forwarding_rule: z.looseObject({
@@ -3885,7 +4034,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'global_regions'),
+			'Expected global_regions collection',
+		),
 	'loadBalancers.createGlobalRegion': z.null(),
 	'loadBalancers.deleteGlobalRegion': z.null(),
 	'plans.list': z
@@ -3904,7 +4056,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'plans'),
+			'Expected plans collection',
+		),
 	'plans.listBareMetal': z.union([
 		z.looseObject({
 			plans: z.array(
@@ -3951,7 +4106,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'bare_metals'),
+			'Expected bare_metals collection',
+		),
 	'bareMetals.create': z.union([
 		z.looseObject({
 			baremetal: z.looseObject({
@@ -4116,7 +4274,10 @@ export const vultrEndpointOutputSchemas = {
 		.looseObject({
 			reverse_ipv6s: z.array(z.looseObject({ ip: z.string().nullish() })),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'reverse_ipv6s'),
+			'Expected reverse_ipv6s collection',
+		),
 	'bareMetals.deleteReverseIpv6': z.null(),
 	'bareMetals.start': z.null(),
 	'bareMetals.reboot': z.null(),
@@ -4177,7 +4338,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'instances'),
+			'Expected instances collection',
+		),
 	'instances.create': z.looseObject({
 		instance: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4357,7 +4521,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'vpcs'),
+			'Expected vpcs collection',
+		),
 	'instances.getIsoStatus': z.looseObject({
 		iso_status: z.looseObject({
 			iso_id: z.union([z.string(), z.number()]).nullish(),
@@ -4403,7 +4570,9 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instances.createIpv4': z.record(z.string(), z.json()),
+	'instances.createIpv4': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
 	'instances.getIpv6': z.looseObject({
 		ipv6s: z.array(
 			z.looseObject({ ip: z.string().nullish(), type: z.string().nullish() }),
@@ -4420,7 +4589,10 @@ export const vultrEndpointOutputSchemas = {
 		.looseObject({
 			reverse_ipv6s: z.array(z.looseObject({ ip: z.string().nullish() })),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'reverse_ipv6s'),
+			'Expected reverse_ipv6s collection',
+		),
 	'instances.createReverseIpv4': z.null(),
 	'backups.get': z.looseObject({
 		backup: z.looseObject({
@@ -4446,7 +4618,7 @@ export const vultrEndpointOutputSchemas = {
 				plans_available: z.array(z.json()).nullish(),
 			}),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'instances.getJob': z.looseObject({
 		job: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4465,7 +4637,7 @@ export const vultrEndpointOutputSchemas = {
 				os: z.array(z.json()).nullish(),
 			}),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'bareMetals.attachVpc': z.null(),
 	'bareMetals.detachVpc': z.null(),
 	'bareMetals.listVpcs': z
@@ -4474,7 +4646,10 @@ export const vultrEndpointOutputSchemas = {
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'vpcs'),
+			'Expected vpcs collection',
+		),
 	'loadBalancers.listFirewallRules': z
 		.looseObject({
 			firewall_rules: z.array(
@@ -4487,7 +4662,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'firewall_rules'),
+			'Expected firewall_rules collection',
+		),
 	'loadBalancers.createFirewallRule': z.null(),
 	'loadBalancers.getFirewallRule': z.looseObject({
 		firewall_rule: z.looseObject({
@@ -4528,7 +4706,10 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'vke_clusters'),
+			'Expected vke_clusters collection',
+		),
 	'kubernetes.getCluster': z.looseObject({
 		vke_cluster: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4558,7 +4739,7 @@ export const vultrEndpointOutputSchemas = {
 				load_balancer: z.array(z.json()).nullish(),
 			}),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'kubernetes.listNodes': z
 		.looseObject({
 			worker_nodes: z.array(
@@ -4570,12 +4751,19 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'worker_nodes'),
+			'Expected worker_nodes collection',
+		),
 	'kubernetes.listUpgrades': z
 		.looseObject({
 			available_upgrades: z.array(z.string()),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_upgrades'),
+			'Expected available_upgrades collection',
+		),
 	'kubernetes.listApplications': z
 		.looseObject({
 			apps: z.array(
@@ -4585,7 +4773,10 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'apps'),
+			'Expected apps collection',
+		),
 	'kubernetes.installApplication': z.looseObject({
 		app_deployment: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4609,7 +4800,11 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'app_deployments'),
+			'Expected app_deployments collection',
+		),
 	'kubernetes.getClusterApplication': z.looseObject({
 		app_deployment: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4656,7 +4851,10 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'node_pools'),
+			'Expected node_pools collection',
+		),
 	'kubernetes.getNodePool': z.looseObject({
 		node_pool: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4776,14 +4974,20 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'worker_nodes'),
+			'Expected worker_nodes collection',
+		),
 	'kubernetes.deleteNodePoolInstance': z.null(),
 	'kubernetes.recycleNodePoolInstance': z.null(),
 	'kubernetes.listVersions': z
 		.looseObject({
 			versions: z.array(z.string()),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'versions'),
+			'Expected versions collection',
+		),
 	'billing.listHistory': z
 		.looseObject({
 			billing_history: z.array(
@@ -4799,7 +5003,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'billing_history'),
+			'Expected billing_history collection',
+		),
 	'billing.listInvoices': z
 		.looseObject({
 			billing_invoices: z.array(
@@ -4812,7 +5020,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'billing_invoices'),
+			'Expected billing_invoices collection',
+		),
 	'billing.getInvoice': z.looseObject({
 		billing_invoice: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4832,7 +5044,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'invoice_items'),
+			'Expected invoice_items collection',
+		),
 	'billing.getPendingCharges': z.looseObject({
 		pending_charges: z.array(
 			z.looseObject({
@@ -4850,11 +5065,16 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
-	'databases.listAvailableServices': z.union([
-		z.looseObject({ databases: z.array(z.looseObject({})) }),
-		z.record(z.string(), z.array(z.string())),
-	]),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'plans'),
+			'Expected plans collection',
+		),
+	'databases.listAvailableServices': z
+		.union([
+			z.looseObject({ databases: z.array(z.looseObject({})) }),
+			z.record(z.string(), z.array(z.string())),
+		])
+		.refine(hasResult, 'Missing response fields'),
 	'databases.list': z
 		.looseObject({
 			databases: z.array(
@@ -4866,7 +5086,10 @@ export const vultrEndpointOutputSchemas = {
 			),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'databases'),
+			'Expected databases collection',
+		),
 	'databases.create': z.looseObject({
 		database: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -5036,7 +5259,10 @@ export const vultrEndpointOutputSchemas = {
 			users: z.array(z.looseObject({})),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'users'),
+			'Expected users collection',
+		),
 	'databases.createUser': z.looseObject({
 		user: z.looseObject({
 			username: z.string().nullish(),
@@ -5079,7 +5305,10 @@ export const vultrEndpointOutputSchemas = {
 			dbs: z.array(z.looseObject({ name: z.string().nullish() })),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'dbs'),
+			'Expected dbs collection',
+		),
 	'databases.createSchema': z.looseObject({
 		db: z.looseObject({ name: z.string().nullish() }),
 	}),
@@ -5092,7 +5321,10 @@ export const vultrEndpointOutputSchemas = {
 			topics: z.array(z.looseObject({ name: z.string().nullish() })),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'topics'),
+			'Expected topics collection',
+		),
 	'databases.createTopic': z.looseObject({
 		topic: z.looseObject({
 			name: z.string().nullish(),
@@ -5126,7 +5358,10 @@ export const vultrEndpointOutputSchemas = {
 			quotas: z.array(z.looseObject({})),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'quotas'),
+			'Expected quotas collection',
+		),
 	'databases.createQuota': z.looseObject({
 		quota: z.looseObject({
 			client_id: z.union([z.string(), z.number()]).nullish(),
@@ -5161,7 +5396,11 @@ export const vultrEndpointOutputSchemas = {
 				z.looseObject({ type: z.string().nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_connectors'),
+			'Expected available_connectors collection',
+		),
 	'databases.getConnectorConfigurationSchema': z.looseObject({
 		configuration_schema: z.array(
 			z.looseObject({ name: z.string().nullish(), type: z.string().nullish() }),
@@ -5172,7 +5411,10 @@ export const vultrEndpointOutputSchemas = {
 			connectors: z.array(z.looseObject({ name: z.string().nullish() })),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'connectors'),
+			'Expected connectors collection',
+		),
 	'databases.createConnector': z.looseObject({
 		connector: z.looseObject({
 			name: z.string().nullish(),
@@ -5215,32 +5457,43 @@ export const vultrEndpointOutputSchemas = {
 		.looseObject({
 			available_updates: z.array(z.string()),
 		})
-		.partial(),
-	'databases.startMaintenanceUpdates': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'databases.listAlerts': z.union([
-		z.looseObject({
-			alerts: z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				message_id: z.union([z.string(), z.number()]).nullish(),
-				timestamp: z.string().nullish(),
-				message_type: z.string().nullish(),
-				description: z.string().nullish(),
-				recommendation: z.string().nullish(),
-				maintenance_scheduled: z.string().nullish(),
-				resource_type: z.string().nullish(),
-				table_count: numeric.nullish(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_updates'),
+			'Expected available_updates collection',
+		),
+	'databases.startMaintenanceUpdates': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'databases.listAlerts': z
+		.union([
+			z.looseObject({
+				alerts: z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					message_id: z.union([z.string(), z.number()]).nullish(),
+					timestamp: z.string().nullish(),
+					message_type: z.string().nullish(),
+					description: z.string().nullish(),
+					recommendation: z.string().nullish(),
+					maintenance_scheduled: z.string().nullish(),
+					resource_type: z.string().nullish(),
+					table_count: numeric.nullish(),
+				}),
+				meta: z
+					.looseObject({
+						total: numeric.nullish(),
+						links: z.looseObject({}).nullish(),
+					})
+					.nullish(),
 			}),
-			meta: z
-				.looseObject({
-					total: numeric.nullish(),
-					links: z.looseObject({}).nullish(),
-				})
-				.nullish(),
-		}),
-		z.looseObject({ alerts: z.array(z.looseObject({})) }),
-	]),
+			z.looseObject({ alerts: z.array(z.looseObject({})) }),
+		])
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'alerts'),
+			'Expected alerts collection',
+		),
 	'databases.acknowledgeAlert': z.null(),
 	'databases.getMigrationStatus': z.looseObject({
 		migration: z.looseObject({
@@ -5435,7 +5688,11 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'connection_pools'),
+			'Expected connection_pools collection',
+		),
 	'databases.createConnectionPool': z.looseObject({
 		connection_pool: z.looseObject({
 			name: z.string().nullish(),
@@ -5471,13 +5728,19 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			configured_options: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
-	'databases.updateAdvancedOptions': z.looseObject({
-		available_options: z
-			.array(z.union([z.string(), z.looseObject({})]))
-			.nullish(),
-		configured_options: z.record(z.string(), z.json()).nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_options'),
+			'Expected available_options collection',
+		),
+	'databases.updateAdvancedOptions': z
+		.looseObject({
+			available_options: z
+				.array(z.union([z.string(), z.looseObject({})]))
+				.nullish(),
+			configured_options: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listAdvancedOptionsPgbouncer': z
 		.looseObject({
 			available_options: z
@@ -5485,13 +5748,19 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			configured_options: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
-	'databases.updateAdvancedOptionsPgbouncer': z.looseObject({
-		available_options: z
-			.array(z.union([z.string(), z.looseObject({})]))
-			.nullish(),
-		configured_options: z.record(z.string(), z.json()).nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_options'),
+			'Expected available_options collection',
+		),
+	'databases.updateAdvancedOptionsPgbouncer': z
+		.looseObject({
+			available_options: z
+				.array(z.union([z.string(), z.looseObject({})]))
+				.nullish(),
+			configured_options: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listAdvancedOptionsKafkaRest': z
 		.looseObject({
 			available_options: z
@@ -5499,13 +5768,19 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			configured_options: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
-	'databases.updateAdvancedOptionsKafkaRest': z.looseObject({
-		available_options: z
-			.array(z.union([z.string(), z.looseObject({})]))
-			.nullish(),
-		configured_options: z.record(z.string(), z.json()).nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_options'),
+			'Expected available_options collection',
+		),
+	'databases.updateAdvancedOptionsKafkaRest': z
+		.looseObject({
+			available_options: z
+				.array(z.union([z.string(), z.looseObject({})]))
+				.nullish(),
+			configured_options: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listAdvancedOptionsSchemaRegistry': z
 		.looseObject({
 			available_options: z
@@ -5513,13 +5788,19 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			configured_options: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
-	'databases.updateAdvancedOptionsSchemaRegistry': z.looseObject({
-		available_options: z
-			.array(z.union([z.string(), z.looseObject({})]))
-			.nullish(),
-		configured_options: z.record(z.string(), z.json()).nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_options'),
+			'Expected available_options collection',
+		),
+	'databases.updateAdvancedOptionsSchemaRegistry': z
+		.looseObject({
+			available_options: z
+				.array(z.union([z.string(), z.looseObject({})]))
+				.nullish(),
+			configured_options: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listAdvancedOptionsKafkaConnect': z
 		.looseObject({
 			available_options: z
@@ -5527,21 +5808,33 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 			configured_options: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
-	'databases.updateAdvancedOptionsKafkaConnect': z.looseObject({
-		available_options: z
-			.array(z.union([z.string(), z.looseObject({})]))
-			.nullish(),
-		configured_options: z.record(z.string(), z.json()).nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_options'),
+			'Expected available_options collection',
+		),
+	'databases.updateAdvancedOptionsKafkaConnect': z
+		.looseObject({
+			available_options: z
+				.array(z.union([z.string(), z.looseObject({})]))
+				.nullish(),
+			configured_options: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listAvailableVersions': z
 		.looseObject({
 			available_versions: z.array(z.string()),
 		})
-		.partial(),
-	'databases.startVersionUpgrade': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'available_versions'),
+			'Expected available_versions collection',
+		),
+	'databases.startVersionUpgrade': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'tickets.list': z
 		.looseObject({
 			tickets: z.array(z.looseObject({ status: z.string().nullish() })),
@@ -5552,13 +5845,18 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'tickets'),
+			'Expected tickets collection',
+		),
 	'tickets.create': z.looseObject({
 		ticket: z.array(z.looseObject({ status: z.string().nullish() })),
 	}),
-	'tickets.requestSmtpPortUnblock': z.looseObject({
-		reference: z.string().nullish(),
-	}),
+	'tickets.requestSmtpPortUnblock': z
+		.looseObject({
+			reference: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'tickets.listSeverityOptions': z
 		.looseObject({
 			severity: z.array(z.looseObject({ value: z.string().nullish() })),
@@ -5566,7 +5864,7 @@ export const vultrEndpointOutputSchemas = {
 				.array(z.looseObject({ value: z.string().nullish() }))
 				.nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'tickets.get': z.union([
 		z.looseObject({
 			ticket: z.looseObject({
@@ -5587,9 +5885,11 @@ export const vultrEndpointOutputSchemas = {
 	]),
 	'tickets.close': z.null(),
 	'tickets.resolve': z.null(),
-	'tickets.requestTaxExemption': z.looseObject({
-		reference: z.string().nullish(),
-	}),
+	'tickets.requestTaxExemption': z
+		.looseObject({
+			reference: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'tickets.listReplies': z
 		.looseObject({
 			replies: z.array(z.looseObject({})),
@@ -5600,7 +5900,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'replies'),
+			'Expected replies collection',
+		),
 	'tickets.rateReply': z.null(),
 	'tickets.getReplyAttachment': z.looseObject({
 		attachment: z.array(
@@ -5616,7 +5919,10 @@ export const vultrEndpointOutputSchemas = {
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'regions'),
+			'Expected regions collection',
+		),
 	'vfs.list': z
 		.looseObject({
 			vfs: z.array(
@@ -5627,7 +5933,10 @@ export const vultrEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'vfs'),
+			'Expected vfs collection',
+		),
 	'vfs.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string().nullish(),
@@ -5687,21 +5996,28 @@ export const vultrEndpointOutputSchemas = {
 		.looseObject({
 			attachments: z.array(z.looseObject({ state: z.string().nullish() })),
 		})
-		.partial(),
-	'vfs.createAttachment': z.looseObject({
-		state: z.string().nullish(),
-		vfs_id: z.union([z.string(), z.number()]).nullish(),
-		target_id: z.union([z.string(), z.number()]).nullish(),
-		target_label: z.string().nullish(),
-		mount_tag: numeric.nullish(),
-	}),
-	'vfs.getAttachment': z.looseObject({
-		state: z.string().nullish(),
-		vfs_id: z.union([z.string(), z.number()]).nullish(),
-		target_id: z.union([z.string(), z.number()]).nullish(),
-		target_label: z.string().nullish(),
-		mount_tag: numeric.nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'attachments'),
+			'Expected attachments collection',
+		),
+	'vfs.createAttachment': z
+		.looseObject({
+			state: z.string().nullish(),
+			vfs_id: z.union([z.string(), z.number()]).nullish(),
+			target_id: z.union([z.string(), z.number()]).nullish(),
+			target_label: z.string().nullish(),
+			mount_tag: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'vfs.getAttachment': z
+		.looseObject({
+			state: z.string().nullish(),
+			vfs_id: z.union([z.string(), z.number()]).nullish(),
+			target_id: z.union([z.string(), z.number()]).nullish(),
+			target_label: z.string().nullish(),
+			mount_tag: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'vfs.deleteAttachment': z.null(),
 	'policies.list': z
 		.looseObject({
@@ -5718,7 +6034,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'policies'),
+			'Expected policies collection',
+		),
 	'policies.create': z.looseObject({
 		policy: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -5774,7 +6093,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'policy_group_relationships'),
+			'Expected policy_group_relationships collection',
+		),
 	'policies.attachGroup': z.looseObject({
 		policy_group_relationship: z.looseObject({
 			group_id: z.union([z.string(), z.number()]).nullish(),
@@ -5797,7 +6121,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'policy_user_relationships'),
+			'Expected policy_user_relationships collection',
+		),
 	'policies.attachUser': z.looseObject({
 		policy_user_relationship: z.looseObject({
 			user_id: z.union([z.string(), z.number()]).nullish(),
@@ -5824,7 +6153,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'roles'),
+			'Expected roles collection',
+		),
 	'roles.create': z.looseObject({
 		role: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -5880,7 +6212,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'role_group_relationships'),
+			'Expected role_group_relationships collection',
+		),
 	'roles.assignGroup': z.looseObject({
 		role_group_relationship: z.looseObject({
 			group_id: z.union([z.string(), z.number()]).nullish(),
@@ -5904,7 +6241,11 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'role_user_relationships'),
+			'Expected role_user_relationships collection',
+		),
 	'roles.assignUser': z.looseObject({
 		role_user_relationship: z.looseObject({
 			user_id: z.union([z.string(), z.number()]).nullish(),
@@ -5927,7 +6268,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'role_policy_relationships'),
+			'Expected role_policy_relationships collection',
+		),
 	'roles.assignPolicy': z.looseObject({
 		role_policy_relationship: z.looseObject({
 			policy_id: z.union([z.string(), z.number()]).nullish(),
@@ -5956,7 +6302,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'groups'),
+			'Expected groups collection',
+		),
 	'groups.create': z.looseObject({
 		group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -6006,7 +6355,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'members'),
+			'Expected members collection',
+		),
 	'groups.addMember': z.looseObject({
 		group_member: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -6057,7 +6409,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'role_group_relationships'),
+			'Expected role_group_relationships collection',
+		),
 	'groups.listPolicies': z
 		.looseObject({
 			policy_group_relationships: z.array(z.looseObject({})),
@@ -6068,7 +6425,12 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) ||
+				hasCollection(value, 'policy_group_relationships'),
+			'Expected policy_group_relationships collection',
+		),
 	'users.listCurrentGroups': z
 		.looseObject({
 			groups: z.array(
@@ -6084,7 +6446,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'groups'),
+			'Expected groups collection',
+		),
 	'users.listCurrentRoles': z
 		.looseObject({
 			roles: z.array(z.looseObject({})),
@@ -6095,7 +6460,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'roles'),
+			'Expected roles collection',
+		),
 	'users.listCurrentPolicies': z
 		.looseObject({
 			policies: z.array(z.looseObject({})),
@@ -6106,7 +6474,10 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'policies'),
+			'Expected policies collection',
+		),
 	'users.listGroups': z
 		.looseObject({
 			groups: z.array(
@@ -6122,5 +6493,8 @@ export const vultrEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'groups'),
+			'Expected groups collection',
+		),
 };
