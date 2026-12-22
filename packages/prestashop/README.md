@@ -254,12 +254,12 @@ pnpm add @corsair-dev/prestashop
 | `products.replaceWithStatus` | `prestashop.api.products.replaceWithStatus` | `destructive` | Replace a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `products.update` | `prestashop.api.products.update` | `write` | Update a product. Supply the writable fields from the shop schema. Use products.updateWithStatus to change live settings. |
 | `products.updateWithStatus` | `prestashop.api.products.updateWithStatus` | `destructive` | Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
-| `productSuppliers.create` | `prestashop.api.productSuppliers.create` | `write` | Create a product suppliers. Supply the writable fields from the shop schema. |
-| `productSuppliers.get` | `prestashop.api.productSuppliers.get` | `read` | Read a single product suppliers by ID. |
+| `productSuppliers.create` | `prestashop.api.productSuppliers.create` | `write` | Create a product supplier. Supply the writable fields from the shop schema. |
+| `productSuppliers.get` | `prestashop.api.productSuppliers.get` | `read` | Read a single product supplier by ID. |
 | `productSuppliers.list` | `prestashop.api.productSuppliers.list` | `read` | List product suppliers by page or ID range. |
-| `productSuppliers.remove` | `prestashop.api.productSuppliers.remove` | `destructive` | Delete a product suppliers. |
-| `productSuppliers.replace` | `prestashop.api.productSuppliers.replace` | `write` | Replace a product suppliers. Supply the writable fields from the shop schema. |
-| `productSuppliers.update` | `prestashop.api.productSuppliers.update` | `write` | Update a product suppliers. Supply the writable fields from the shop schema. |
+| `productSuppliers.remove` | `prestashop.api.productSuppliers.remove` | `destructive` | Delete a product supplier. |
+| `productSuppliers.replace` | `prestashop.api.productSuppliers.replace` | `write` | Replace a product supplier. Supply the writable fields from the shop schema. |
+| `productSuppliers.update` | `prestashop.api.productSuppliers.update` | `write` | Update a product supplier. Supply the writable fields from the shop schema. |
 | `shopGroups.create` | `prestashop.api.shopGroups.create` | `destructive` | Create a shop group. Supply the writable fields from the shop schema. |
 | `shopGroups.get` | `prestashop.api.shopGroups.get` | `read` | Read a single shop group by ID. |
 | `shopGroups.list` | `prestashop.api.shopGroups.list` | `read` | List shop groups by page or ID range. |
