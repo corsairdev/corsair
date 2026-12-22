@@ -1935,11 +1935,9 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'numbers.getCallbackConfiguration': z.looseObject({
 		projectId: z.union([z.string(), z.number()]).nullish(),
-		hmacSecret: z.string().nullish(),
 	}),
 	'numbers.updateCallbackConfiguration': z.looseObject({
 		projectId: z.union([z.string(), z.number()]).nullish(),
-		hmacSecret: z.string().nullish(),
 	}),
 	'fax.createService': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),

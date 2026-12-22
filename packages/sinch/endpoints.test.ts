@@ -416,3 +416,18 @@ it('omits signed links and one-time codes in vendor text', async () => {
 		/privatevalue|642398/,
 	);
 });
+it('omits callback HMAC secrets and keeps public fields', async () => {
+	const c = cases.find((x) => x.id === 'numbers.getCallbackConfiguration')!;
+	mock.mockResolvedValueOnce(reply({ projectId, hmacSecret: key }, 200));
+	expect(await call(c.id, c.args)).toEqual({ projectId });
+});
+it('returns a PDF above the default inline threshold when there is no host sink', async () => {
+	const bytes = new Uint8Array(710000);
+	bytes[0] = 255;
+	mock.mockResolvedValueOnce(
+		new Response(bytes, { headers: { 'Content-Type': 'application/pdf' } }),
+	);
+	const file = await api.fax.download({ id: '1' });
+	expect(file.byteLength).toBe(bytes.length);
+	expect(file.contentBase64).toBe(Buffer.from(bytes).toString('base64'));
+});
