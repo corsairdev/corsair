@@ -165,6 +165,15 @@ it('accepts null brand, subscription, routing and alias references', () => {
 	))
 		expect(endpointSchemas[c.id].input.safeParse(c.args).success).toBe(true);
 });
+it('allows a template data key that is also a publication setting', () => {
+	expect(
+		endpointSchemas['notifications.putElement'].input.safeParse({
+			id: 'n',
+			elementId: 'e',
+			body: { type: 'text', data: { status: 'paid' } },
+		}).success,
+	).toBe(true);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'messages.list')!;
 	const content = {

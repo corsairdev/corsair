@@ -4,7 +4,16 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 	if (!value || typeof value !== 'object') return false;
 	return Object.entries(value).some(
 		([k, v]) =>
-			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+			v !== undefined &&
+			![
+				'meta',
+				'metadata',
+				'variables',
+				'data',
+				'properties',
+				'customData',
+			].includes(k) &&
+			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
 }
 export const courierEndpointInputSchemas = {
