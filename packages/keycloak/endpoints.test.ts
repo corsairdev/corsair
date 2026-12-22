@@ -617,3 +617,13 @@ it('encodes the issuer realm and never echoes the new password on failure', asyn
 	expect(String(err)).not.toContain(key);
 	expect(JSON.stringify(err)).not.toContain(key);
 });
+
+it('keeps customer-defined fields nested in an editable record', async () => {
+	const c = fixture('clients.get');
+	expect(
+		await receive(c.id, {
+			...(c.response as object),
+			customerAttributes: customerFields,
+		}),
+	).toMatchObject({ customerAttributes: customerFields });
+});

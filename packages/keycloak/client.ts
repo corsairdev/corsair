@@ -463,7 +463,7 @@ function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
 		return value.map((x) => sanitize(x, depth + 1, op, parent));
 	if (!value || typeof value !== 'object') return value;
 	const client =
-		op.startsWith('clients.') ||
+		(parent === '' && op.startsWith('clients.')) ||
 		parent === 'clients' ||
 		Object.hasOwn(value, 'clientId');
 	return Object.fromEntries(
@@ -483,7 +483,7 @@ function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
 				)
 					return false;
 				if (
-					(op.startsWith('users.') || parent === 'users') &&
+					((op.startsWith('users.') && parent === '') || parent === 'users') &&
 					name === 'credentials'
 				)
 					return false;

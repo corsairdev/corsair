@@ -203,7 +203,6 @@ export const endpoints = {
 	clients: {
 		list: operation('clients.list'),
 		get: operation('clients.get'),
-		listAvailableClientScopes: operation('clients.listAvailableClientScopes'),
 		listDefaultClientScopes: operation('clients.listDefaultClientScopes'),
 		listEvaluateScopesGenerateExampleSamlResponse: operation(
 			'clients.listEvaluateScopesGenerateExampleSamlResponse',
@@ -569,7 +568,6 @@ export const endpoints = {
 		),
 		updateExecuteActionsEmail: operation('users.updateExecuteActionsEmail'),
 		getFederatedIdentity: operation('users.getFederatedIdentity'),
-		getFederatedIdentityLinks: operation('users.getFederatedIdentityLinks'),
 		createFederatedIdentity: operation('users.createFederatedIdentity'),
 		removeFederatedIdentity: operation('users.removeFederatedIdentity'),
 		getGroupsCount: operation('users.getGroupsCount'),

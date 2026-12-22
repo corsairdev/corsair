@@ -42,12 +42,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clientScopes.listScopeMappingsRealmComposite` | read | The method is really to show a comprehensive total view of realm-level roles associated with the client. |
 | `clients.list` | read | If a client can’t be retrieved from the storage due to a problem with the underlying storage, it is silently removed from the returned list. |
 | `clients.get` | read | Get representation of the client. |
-| `clients.listAvailableClientScopes` | read | Get summaries of client scopes that can be assigned to this client. |
-| `clients.listDefaultClientScopes` | read |Read the client scope representation. |
+| `clients.listDefaultClientScopes` | read | Get default client scopes. |
 | `clients.listEvaluateScopesGenerateExampleSamlResponse` | read | Create JSON with an example SAML response as payload. |
 | `clients.listEvaluateScopesScopeMappingsGranted` | read | This contains scope mappings, which this client has directly, as well as scope mappings, which are granted to all client scopes, which are linked with this client. |
 | `clients.listEvaluateScopesScopeMappingsNotGranted` | read | Get roles, which this client doesn't have scope for and can't have them in the accessToken issued for him. |
-| `clients.listOptionalClientScopes` | read |Read the client scope representation. |
+| `clients.listOptionalClientScopes` | read | Get optional client scopes. |
 | `clients.listRoles` | read | Get all roles for the realm or client. |
 | `clients.getRoles` | read | Get a role by name. |
 | `clients.listRolesComposites` | read | Get composites of the role. |
@@ -335,7 +334,6 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `users.updateDisableCredentialTypes` | destructive | Disable all credentials for a user of a specific type. |
 | `users.updateExecuteActionsEmail` | destructive | An email contains a link the user can click to perform a set of required actions. |
 | `users.getFederatedIdentity` | read | Get social logins associated with the user. |
-| `users.getFederatedIdentityLinks` | read | Returns the identity providers the user is currently linked to, or the enabled identity providers available for the user to link to, avoiding the need to separately fetch and cross-reference the full list of identity providers in the realm. |
 | `users.createFederatedIdentity` | destructive | Add a social login provider to the user. |
 | `users.removeFederatedIdentity` | destructive | Remove a social login provider from user. |
 | `users.getGroupsCount` | read | Get users groups count. |

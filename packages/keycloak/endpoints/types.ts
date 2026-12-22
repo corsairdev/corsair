@@ -1038,10 +1038,6 @@ export const keycloakEndpointInputSchemas = {
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
-	'clients.listAvailableClientScopes': z.strictObject({
-		realm: z.string().min(1),
-		'client-uuid': z.string().min(1),
-	}),
 	'clients.listDefaultClientScopes': z.strictObject({
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
@@ -2512,14 +2508,6 @@ export const keycloakEndpointInputSchemas = {
 		realm: z.string().min(1),
 		'user-id': z.union([z.string().min(1), z.number().int()]),
 	}),
-	'users.getFederatedIdentityLinks': z.strictObject({
-		realm: z.string().min(1),
-		'user-id': z.union([z.string().min(1), z.number().int()]),
-		first: z.number().int().optional(),
-		linked: z.boolean().optional(),
-		max: z.number().int().optional(),
-		search: z.string().optional(),
-	}),
 	'users.createFederatedIdentity': z.strictObject({
 		realm: z.string().min(1),
 		'user-id': z.union([z.string().min(1), z.number().int()]),
@@ -2947,7 +2935,6 @@ export const keycloakEndpointOutputSchemas = {
 	),
 	'clients.list': z.array(modelClientRepresentation),
 	'clients.get': modelClientRepresentation,
-	'clients.listAvailableClientScopes': z.array(modelClientScopeRepresentation),
 	'clients.listDefaultClientScopes': z.array(modelClientScopeRepresentation),
 	'clients.listEvaluateScopesGenerateExampleSamlResponse':
 		modelSamlExampleResponse.refine(
@@ -3404,7 +3391,6 @@ export const keycloakEndpointOutputSchemas = {
 	'users.updateDisableCredentialTypes': z.null(),
 	'users.updateExecuteActionsEmail': z.null(),
 	'users.getFederatedIdentity': z.array(jsonObject),
-	'users.getFederatedIdentityLinks': z.array(jsonObject),
 	'users.createFederatedIdentity': z.null(),
 	'users.removeFederatedIdentity': z.null(),
 	'users.getGroupsCount': jsonObject,
