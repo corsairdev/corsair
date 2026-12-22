@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.sumologic.api.account.status({});
 ```
 
-The account status check reads your plan. Select the scopes you want to grant when registering the client. Use the token from a list response as the next page token. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
+The account status check reads your plan. Select the scopes you want to grant when registering the client. For paginated collections such as scheduledViews.list, pass the response’s next string as token on the following request. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://help.sumologic.com/docs/api/about-apis/getting-started/)
 

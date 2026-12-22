@@ -4021,36 +4021,108 @@ export const sumologicEndpointOutputSchemas = {
 	'apps.getAsyncInstallAppStatus': modelAsyncInstallAppJobStatus,
 	'apps.getAsyncUninstallAppStatus': modelAsyncUninstallAppJobStatus,
 	'apps.getAsyncUpgradeAppStatus': modelAsyncUpgradeAppJobStatus,
-	'apps.list': modelListAppsV2Response,
+	'apps.list': modelListAppsV2Response.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'apps') != null,
+		'Missing apps list',
+	),
 	'apps.getDetails': modelGetAppDetailsResponse,
 	'apps.getNotificationSubscriptionStatus': modelSubscriptionStatusResponse,
-	'scheduledViews.list': modelListScheduledViewsResponse,
+	'scheduledViews.list': modelListScheduledViewsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'scheduledViews.get': modelScheduledView,
 	'scheduledViews.getQuota': modelScheduledViewsQuotaUsage,
 	'lookupTables.get': modelLookupTable,
 	'lookupTables.requestJobStatus': modelLookupAsyncJobStatus,
-	'partitions.list': modelListPartitionsResponse,
+	'partitions.list': modelListPartitionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'partitions.get': modelPartition,
 	'partitions.getQuota': modelPartitionsQuotaUsage,
 	'logsDataForwarding.getRulesAndBuckets': modelGetRulesAndBucketsResult,
 	'logsDataForwarding.getDataForwardingRule': modelRuleAndBucketDetail,
-	'logSearches.list': modelPaginatedLogSearches,
+	'logSearches.list': modelPaginatedLogSearches.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'logSearches.getLogSearch': modelLogSearch,
-	'extractionRules.list': modelListExtractionRulesResponse,
+	'extractionRules.list': modelListExtractionRulesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'extractionRules.get': modelExtractionRule,
-	'dynamicParsingRules.list': modelListDynamicRulesResponse,
+	'dynamicParsingRules.list': modelListDynamicRulesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'dynamicParsingRules.get': modelDynamicRule,
-	'fields.listCustomFields': modelListCustomFieldsResponse,
+	'fields.listCustomFields': modelListCustomFieldsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'fields.getCustomField': modelCustomField,
-	'fields.listDroppedFields': modelListDroppedFieldsResponse,
-	'fields.listBuiltInFields': modelListBuiltinFieldsResponse,
+	'fields.listDroppedFields': modelListDroppedFieldsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'fields.listBuiltInFields': modelListBuiltinFieldsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'fields.getBuiltInField': modelBuiltinField,
 	'fields.getQuota': modelFieldQuotaUsage,
-	'ingestBudgets.list': modelListIngestBudgetsResponseV2,
+	'ingestBudgets.list': modelListIngestBudgetsResponseV2.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'ingestBudgets.get': modelIngestBudgetV2,
-	'users.list': modelListUserModelsResponse,
+	'users.list': modelListUserModelsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'users.get': modelUserModel,
-	'roles.list': modelListRoleModelsResponseV2,
+	'roles.list': modelListRoleModelsResponseV2.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'roles.get': modelGetRoleDefinitionV2,
 	'account.getOwner': z.string(),
 	'account.getSubdomain': modelSubdomainDefinitionResponse,
@@ -4066,14 +4138,38 @@ export const sumologicEndpointOutputSchemas = {
 	'policies.getDataDeletionPolicy': modelDataDeletionPolicy,
 	'policies.getTimestampFormatPolicy': modelTimestampFormatPolicy,
 	'policies.getOAuthCimdPolicy': modelOAuthCimdPolicy,
-	'healthEvents.listAllHealthEvents': modelListHealthEventResponse,
-	'archive.listJobsCountPerSource': modelListArchiveJobsCount,
-	'dashboards.list': modelPaginatedDashboards,
+	'healthEvents.listAllHealthEvents': modelListHealthEventResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'archive.listJobsCountPerSource': modelListArchiveJobsCount.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'dashboards.list': modelPaginatedDashboards.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dashboards.get': modelDashboard,
 	'dashboards.getAsyncReportGenerationStatus': modelAsyncJobStatus,
 	'dashboards.getMigrationStatus': modelAsyncJobStatus,
 	'dashboards.getMigrationResult': modelDashboardMigrationResult,
-	'dashboards.listReportSchedules': modelPaginatedReportSchedules,
+	'dashboards.listReportSchedules': modelPaginatedReportSchedules.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dashboards.getReportSchedule': modelReportSchedule,
 	'monitors.getUsageInfo': z.array(modelMonitorUsage),
 	'monitors.getPlaybooks': z.array(modelMonitorPlaybook),
@@ -4129,7 +4225,13 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'apps.subscribeToAppNotification': z.null(),
 	'apps.unsubscribeFromAppNotification': z.null(),
-	'connections.list': responseListConnectionsResponse,
+	'connections.list': responseListConnectionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'connections.create': z.union([
 		responseConnection,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4293,7 +4395,13 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'dashboards.updateReportSchedule': responseReportSchedule,
 	'dashboards.deleteReportSchedule': z.null(),
-	'metricsSearches.list': responsePaginatedMetricsSearches,
+	'metricsSearches.list': responsePaginatedMetricsSearches.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'metricsSearches.create': responseMetricsSearchResponse,
 	'metricsSearches.get': responseMetricsSearchResponse,
 	'metricsSearches.update': responseMetricsSearchResponse,
@@ -4309,7 +4417,14 @@ export const sumologicEndpointOutputSchemas = {
 	'tracing.pauseSpanQuery': z.null(),
 	'tracing.resumeSpanQuery': z.null(),
 	'tracing.getSpanQueryFields': responseSpanQueryFieldsResponse,
-	'pipelines.listDataPipelineMetrics': responsePipelineMetricsListResponse,
+	'pipelines.listDataPipelineMetrics':
+		responsePipelineMetricsListResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'multiAccountManagement.getContentSyncJobDetails':
 		responseContentSyncResponse,
 	'multiAccountManagement.contentSync': z.union([
@@ -4386,7 +4501,14 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'logsDataForwarding.updateDataForwardingRule': responseDataForwardingRule,
 	'logsDataForwarding.deleteDataForwardingRule': z.null(),
-	'dataDeletionRules.listDeletionRules': responseListDeletionRulesResponse,
+	'dataDeletionRules.listDeletionRules':
+		responseListDeletionRulesResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'dataDeletionRules.create': z.union([
 		responseDeletionRuleDefinition,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4397,7 +4519,13 @@ export const sumologicEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'dataDeletionRules.delete': z.null(),
-	'dataMaskingRules.list': responseListDataMaskingRulesResponse,
+	'dataMaskingRules.list': responseListDataMaskingRulesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'dataMaskingRules.create': z.union([
 		responseDataMaskingRule,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4430,7 +4558,13 @@ export const sumologicEndpointOutputSchemas = {
 	'plan.getPendingUpdateRequest': responsePendingUpdateRequest,
 	'plan.deletePendingUpdateRequest': z.null(),
 	'organizations.getChildUsages': responseChildUsageDetailsResponse,
-	'serviceAllowlist.listAllowlistedCidrs': responseCidrList,
+	'serviceAllowlist.listAllowlistedCidrs': responseCidrList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'serviceAllowlist.addAllowlistedCidrs': z.union([
 		responseCidrList,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4440,8 +4574,20 @@ export const sumologicEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'serviceAllowlist.enableAllowlisting': z.null(),
-	'serviceAllowlist.getAllowlistingStatus': responseAllowlistingStatus,
-	'archive.listJobsBySourceId': responseListArchiveJobsResponse,
+	'serviceAllowlist.getAllowlistingStatus': responseAllowlistingStatus.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'archive.listJobsBySourceId': responseListArchiveJobsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'archive.createJob': z.union([
 		responseArchiveJob,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4480,7 +4626,13 @@ export const sumologicEndpointOutputSchemas = {
 	'parsers.getByPath': responseParsersLibraryBaseResponse,
 	'system.parsersLock': responseParsersLibraryBaseResponse,
 	'system.parsersUnlock': responseParsersLibraryBaseResponse,
-	'serviceAccounts.list': responseListServiceAccountModelsResponse,
+	'serviceAccounts.list': responseListServiceAccountModelsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'serviceAccounts.create': z.union([
 		responseServiceAccountModel,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4488,7 +4640,13 @@ export const sumologicEndpointOutputSchemas = {
 	'serviceAccounts.get': responseServiceAccountModel,
 	'serviceAccounts.update': responseServiceAccountModel,
 	'serviceAccounts.delete': z.null(),
-	'scim.listScimUsers': responseListSCIMUserModelsResponse,
+	'scim.listScimUsers': responseListSCIMUserModelsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'scim.createScimUser': z.union([
 		responseSCIMUserModel,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4504,7 +4662,13 @@ export const sumologicEndpointOutputSchemas = {
 	]),
 	'threatIntel.removeIndicators': z.null(),
 	'threatIntel.dataSourcePropertiesUpdate': z.null(),
-	'threatIndicators.listIndicators': responseIndicatorListResponse,
+	'threatIndicators.listIndicators': responseIndicatorListResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'threatIndicators.bulkDeleteIndicators': z.union([
 		responseBulkDeleteResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4557,7 +4721,13 @@ export const sumologicEndpointOutputSchemas = {
 	'budgets.delete': z.null(),
 	'budgets.getUsages': responseScanBudgetUsageList,
 	'budgets.getUsage': responseScanBudgetUsage,
-	'pipelines.listDataPipelines': responsePipelineListResponse,
+	'pipelines.listDataPipelines': responsePipelineListResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'pipelines.createDataPipeline': responsePipelineDetails,
 	'pipelines.validateDataPipeline': responsePipelineValidateResponse,
 	'pipelines.getDataPipeline': responsePipelineDetails,
@@ -4575,12 +4745,24 @@ export const sumologicEndpointOutputSchemas = {
 	'pipelines.discardDraftPipeline': responsePipelineListResponse,
 	'pipelines.updateMetadata': responsePipelineDetails,
 	'pipelines.sampleTestDataPipeline': responsePipelineSampleTestResponse,
-	'macros.list': responsePaginatedMacros,
+	'macros.list': responsePaginatedMacros.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'macros.create': responseMacro,
 	'macros.get': responseMacro,
 	'macros.editMacro': responseMacro,
 	'macros.delete': z.null(),
-	'featureSettings.list': responseFeatureSettingsResponse,
+	'featureSettings.list': responseFeatureSettingsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'featureSettings.update': responseFeatureSettingsResponse,
 	'mutingSchedules.readByIds': jsonObject,
 	'mutingSchedules.create': responseMutingSchedulesLibraryBaseResponse,

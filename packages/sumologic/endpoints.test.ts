@@ -426,3 +426,15 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it('sends the continuation value from the previous response unchanged', async () => {
+	const c = cases.find((x) => x.id === 'scheduledViews.list')!;
+	const marker = 'page+A/B==';
+	mock.mockResolvedValueOnce(Response.json({ data: [], next: marker }));
+	const previous = (await call(c.id, c.args)) as { next: string };
+	mock.mockResolvedValueOnce(reply(c));
+	await call(c.id, { ...c.args, token: previous.next });
+	expect(
+		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.get('token'),
+	).toBe(marker);
+});
