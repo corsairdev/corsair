@@ -214,6 +214,7 @@ export async function send(
 		return undefined;
 	}
 }
+// Error payloads vary across SignalWire services. Narrow the untrusted code here so provider messages cannot enter errors.
 function fixedCode(value: unknown): string | undefined {
 	return (typeof value === 'string' || typeof value === 'number') &&
 		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
