@@ -1,0 +1,137 @@
+---
+title: "Mimecast plugin"
+sidebarTitle: "Overview"
+description: "Manage Mimecast held mail, senders, URL protection, remediation, directory groups, users and policies. Search archived messages and read message parts."
+---
+
+Use **Mimecast** through Corsair: one client, typed API calls.
+
+In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional reports require their own read permissions. For older /api routes pass meta.pagination.next as body.meta.pagination.pageToken. Directory and role lists take pageToken from meta.nextPage and accept pageSize. SIEM uses nextPage at the top level. Threat reporting uses offset. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment downloads return short-lived URLs. DMARC Analyzer operations require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before submitting a change. Check fail for IDs and error codes on partially successful batches. Do not resubmit messages that already succeeded. CSV uploads must end with a newline. File inputs accept a public URL, &#123;url, filename, contentType&#125; or &#123;base64, filename, contentType&#125;.
+
+See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).
+
+**What you get:**
+
+- 304 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mimecast better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mimecast better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mimecast better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mimecast better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mimecast } from '@corsair-dev/mimecast';
+
+export const corsair = createCorsair({
+	plugins: [
+		mimecast({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Mimecast credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+mimecast({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mimecast',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the summary details for an account in Mimecast.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mimecast.api.account.get({});
+```
+
+
+**`account.updateEmergencyContact`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mimecast.api.account.updateEmergencyContact({
+	body: {},
+});
+```
+
+
+See the full list on the [API](/plugins/mimecast/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mimecast/api">
+    Every `mimecast.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

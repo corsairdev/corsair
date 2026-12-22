@@ -698,9 +698,11 @@ export const BaseProviders = [
 	'harvest',
 	'harvestapi',
 	'hashnode',
+	'haveibeenpwned',
 	'headout',
 	'healthchecks',
 	'heap',
+	'helicone',
 	'helixdb',
 	'helpdesk',
 	'helpscout',
@@ -860,6 +862,7 @@ export const BaseProviders = [
 	'leiga',
 	'lemlist',
 	'lemonsqueezy',
+	'leonardo',
 	'letta',
 	'lever',
 	'lexoffice',
@@ -969,6 +972,7 @@ export const BaseProviders = [
 	'microsofttodo',
 	'millionphones',
 	'millionverifier',
+	'mimecast',
 	'mindbody',
 	'minerstat',
 	'minimax',
@@ -1409,6 +1413,7 @@ export const BaseProviders = [
 	'sproutsocial',
 	'square',
 	'squarespace',
+	'stability',
 	'stackai',
 	'stackby',
 	'stackexchange',
@@ -2381,9 +2386,11 @@ export const ProviderDisplayNames = {
 	harvest: 'Harvest',
 	harvestapi: 'HarvestAPI',
 	hashnode: 'Hashnode',
+	haveibeenpwned: 'Have I Been Pwned',
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
 	heap: 'Heap',
+	helicone: 'Helicone',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
@@ -2543,6 +2550,7 @@ export const ProviderDisplayNames = {
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
 	lemonsqueezy: 'Lemon Squeezy',
+	leonardo: 'Leonardo.Ai',
 	letta: 'Letta',
 	lever: 'Lever',
 	lexoffice: 'Lexoffice',
@@ -2652,6 +2660,7 @@ export const ProviderDisplayNames = {
 	microsofttodo: 'Microsoft To Do',
 	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
+	mimecast: 'Mimecast',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -3092,6 +3101,7 @@ export const ProviderDisplayNames = {
 	sproutsocial: 'Sprout Social',
 	square: 'Square',
 	squarespace: 'Squarespace',
+	stability: 'Stability AI',
 	stackai: 'StackAI',
 	stackby: 'Stackby',
 	stackexchange: 'Stack Exchange',
@@ -4071,9 +4081,11 @@ export type AllProviders =
 	| 'harvest'
 	| 'harvestapi'
 	| 'hashnode'
+	| 'haveibeenpwned'
 	| 'headout'
 	| 'healthchecks'
 	| 'heap'
+	| 'helicone'
 	| 'helixdb'
 	| 'helpdesk'
 	| 'helpscout'
@@ -4233,6 +4245,7 @@ export type AllProviders =
 	| 'leiga'
 	| 'lemlist'
 	| 'lemonsqueezy'
+	| 'leonardo'
 	| 'letta'
 	| 'lever'
 	| 'lexoffice'
@@ -4342,6 +4355,7 @@ export type AllProviders =
 	| 'microsofttodo'
 	| 'millionphones'
 	| 'millionverifier'
+	| 'mimecast'
 	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
@@ -4782,6 +4796,7 @@ export type AllProviders =
 	| 'sproutsocial'
 	| 'square'
 	| 'squarespace'
+	| 'stability'
 	| 'stackai'
 	| 'stackby'
 	| 'stackexchange'

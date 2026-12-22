@@ -1,0 +1,364 @@
+---
+title: "Helicone API: Datasets"
+sidebarTitle: "Datasets"
+description: "Helicone API reference for Datasets: 7 `helicone.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Helicone API reference](/plugins/helicone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`datasets.add`
+
+Create a dataset for comparing requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.datasets.add({
+	body: {
+		datasetName: 'example',
+		requestIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  datasetName: string,
+  requestIds: string[],
+  meta?: {
+    promptVersionId?: string,
+    inputRecordsIds?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  datasetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countDatasetRows
+
+`datasets.countDatasetRows`
+
+Count matching rows in the dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.datasets.countDatasetRows({ datasetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## delete
+
+`datasets.delete`
+
+Delete a dataset and its saved rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helicone.api.datasets.delete({ datasetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## mutateDataset
+
+`datasets.mutateDataset`
+
+Change the membership of an existing dataset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helicone.api.datasets.mutateDataset({
+	datasetId: 'example',
+	body: {
+		addRequests: ['example'],
+		removeRequests: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addRequests: string[],
+  removeRequests: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## query
+
+`datasets.query`
+
+Find datasets available to this organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.datasets.query({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  datasetIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at: string | null,
+  dataset_type: string,
+  id: string,
+  meta: string | number | string | boolean | Record<string, any> | (string | number | string | boolean | Record<string, any> | any[])[] | null,
+  name: string | null,
+  organization: string,
+  requests_count: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryRows
+
+`datasets.queryRows`
+
+Find matching rows in the selected dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.datasets.queryRows({
+	datasetId: 'example',
+	body: { limit: 1, offset: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  origin_request_id: string,
+  dataset_id: string,
+  created_at: string,
+  signed_url: {
+    data: string,
+    error: null
+  } | {
+    data: null,
+    error: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRequest
+
+`datasets.updateRequest`
+
+Edit a request saved in a dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.datasets.updateRequest({
+	datasetId: 'example',
+	requestId: 'example',
+	body: { responseBody: 'example', requestBody: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetId` | `string \| number` | Yes | — |
+| `requestId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestBody: JsonValue,
+  responseBody: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
