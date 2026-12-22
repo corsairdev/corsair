@@ -1,4 +1,5 @@
 import { routes } from './endpoints/routes';
+
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
 	resolveFileInput: jest.fn(async () => ({

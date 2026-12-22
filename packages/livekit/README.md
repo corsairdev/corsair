@@ -46,7 +46,7 @@ pnpm add @corsair-dev/livekit
 | `sip.createDispatchRule` | `livekit.api.sip.createDispatchRule` | `destructive` | Choose which room should receive calls from an inbound trunk. |
 | `sip.createInboundTrunk` | `livekit.api.sip.createInboundTrunk` | `destructive` | Configure phone numbers and authentication for incoming SIP calls. |
 | `sip.createOutboundTrunk` | `livekit.api.sip.createOutboundTrunk` | `destructive` | Configure a SIP gateway and caller numbers for outbound calls. |
-| `sip.createParticipant` | `livekit.api.sip.createParticipant` | `destructive` | Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again. |
+| `sip.createParticipant` | `livekit.api.sip.createParticipant` | `destructive` | Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again. Set ringingTimeout and maxCallDuration as durations such as 30s. |
 | `sip.deleteDispatchRule` | `livekit.api.sip.deleteDispatchRule` | `destructive` | Remove an incoming call routing rule by ID. |
 | `sip.deleteTrunk` | `livekit.api.sip.deleteTrunk` | `destructive` | Remove a SIP gateway or inbound trunk by ID. |
 | `sip.getInboundTrunk` | `livekit.api.sip.getInboundTrunk` | `read` | Read inbound SIP routing and allowed callers without the trunk password. |
@@ -55,7 +55,7 @@ pnpm add @corsair-dev/livekit
 | `sip.listInboundTrunk` | `livekit.api.sip.listInboundTrunk` | `read` | List configured inbound trunks. Pass page.afterId to continue. |
 | `sip.listOutboundTrunk` | `livekit.api.sip.listOutboundTrunk` | `read` | List configured outbound trunks. Pass page.afterId to continue. |
 | `sip.transferParticipant` | `livekit.api.sip.transferParticipant` | `destructive` | Transfer a connected SIP participant to a phone number or SIP address. |
-| `sip.updateDispatchRule` | `livekit.api.sip.updateDispatchRule` | `destructive` | Change how incoming calls are assigned to rooms. |
+| `sip.updateDispatchRule` | `livekit.api.sip.updateDispatchRule` | `destructive` | Change how incoming calls are assigned to rooms. A read omits the PIN. Use update for partial changes or supply the PIN again when replacing the rule. |
 | `sip.updateInboundTrunk` | `livekit.api.sip.updateInboundTrunk` | `destructive` | Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again. |
 | `sip.updateOutboundTrunk` | `livekit.api.sip.updateOutboundTrunk` | `destructive` | Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again. |
 | `tracks.mute` | `livekit.api.tracks.mute` | `write` | Mute or unmute a published track. |
