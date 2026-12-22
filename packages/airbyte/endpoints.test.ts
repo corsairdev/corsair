@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { airbyte } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -275,6 +276,7 @@ it('ignores browser query and hash while preserving a real context path', async 
 		'/api',
 		'/api/public',
 		'/organization/sample/workspaces',
+		'/settings/applications',
 	]) {
 		const base = 'https://example.org/tools';
 		const account = createCorsair({
@@ -555,3 +557,78 @@ it('requires a job id', () =>
 	expect(endpointSchemas['jobs.create'].output.safeParse({}).success).toBe(
 		false,
 	));
+
+it.each([
+	['sources.get', 'sources.update'],
+	['destinations.get', 'destinations.update'],
+] as const)(
+	'can edit %s settings without resending a mask',
+	async (get, update) => {
+		const config = {
+			host: 'original',
+			credentials: { ssh_key: '**********', region: 'us', password: key },
+			other: [{ credentials_json: '**********', name: 'entry' }],
+		};
+		const saved = (await receive(get, {
+			...(fixture(get).response as object),
+			configuration: config,
+		})) as { configuration: object };
+		expect(saved.configuration).toEqual({
+			host: 'original',
+			credentials: { region: 'us' },
+			other: [{ name: 'entry' }],
+		});
+		const body = await saveBody(update, {
+			configuration: { ...saved.configuration, host: 'changed' },
+		});
+		expect(body.configuration).toEqual({
+			...saved.configuration,
+			host: 'changed',
+		});
+	},
+);
+it.each([
+	'sources.create',
+	'sources.update',
+	'destinations.create',
+	'destinations.update',
+] as const)(
+	'refuses a stored secret mask on %s before authentication',
+	async (id) => {
+		const c = fixture(id);
+		const body = {
+			...(c.args.body as object),
+			configuration: { auth: [{ personal_access_token: '**********' }] },
+		};
+		await expect(call(id, { ...c.args, body })).rejects.toThrow(
+			/leave the field out/i,
+		);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('keeps both published job identifier variants', async () => {
+	expect(
+		await receive('jobs.create', {
+			id: 1234,
+			status: 'running',
+			jobType: 'sync',
+		}),
+	).toMatchObject({ id: 1234 });
+});
+it('masks a notification password and refuses to replay it', async () => {
+	const notifications = {
+		onSyncFailure: {
+			webhook: { url: 'https://user:password@example.org/hook' },
+		},
+	};
+	const result = (await receive('workspaces.get', { notifications })) as {
+		notifications: object;
+	};
+	expect(result.notifications).toMatchObject({
+		onSyncFailure: { webhook: { url: 'https://user:***@example.org/hook' } },
+	});
+	const c = fixture('workspaces.update');
+	await expect(
+		call(c.id, { ...c.args, body: { notifications: result.notifications } }),
+	).rejects.toThrow(/real webhook password/i);
+});

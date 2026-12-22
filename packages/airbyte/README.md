@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.airbyte.api.workspaces.list({"limit": 1, "offset": 0});
 ```
 
-Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-lived access token. Use limit and offset for pagination. Find a connection ID before calling jobs.create. A sync may incur charges. A reset can clear destination data. Check jobs.list before retrying. Connector settings are write-only. Updates, deletions and job starts can change or remove destination data. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action.
+Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-lived access token. Use limit and offset for pagination. Find a connection ID before calling jobs.create. A sync may incur charges. A reset can clear destination data. Check jobs.list before retrying. Reads return connector settings without masked credentials. Send only changed settings on updates. Updates, deletions and job starts can change or remove destination data. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action.
 
 [API reference](https://reference.airbyte.com/reference/getting-started)
 
@@ -73,12 +73,12 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `workspaces.getDestinationDefinition` | read | Get destination definition details. |
 | `workspaces.updateDestinationDefinition` | destructive | Update destination definition details. |
 | `workspaces.deleteDestinationDefinition` | destructive | Delete a destination definition. |
-| `sources.create` | write | Creates a source given a name, workspace id, and a json blob containing the configuration for the source. |
-| `sources.update` | destructive | Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields. |
+| `sources.create` | write | Create a connector with its real settings. A masked secret cannot be saved. |
+| `sources.update` | destructive | Send only the settings to change. Leave secrets out to keep them. |
 | `sources.delete` | destructive | Delete a Source. |
-| `destinations.create` | write | Creates a destination given a name, workspace id, and a json blob containing the configuration for the source. |
+| `destinations.create` | write | Create a connector with its real settings. A masked secret cannot be saved. |
 | `destinations.delete` | destructive | Delete a Destination. |
-| `destinations.update` | destructive | Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields. |
+| `destinations.update` | destructive | Send only the settings to change. Leave secrets out to keep them. |
 | `connections.create` | destructive | Create a connection. |
 | `connections.update` | destructive | Update Connection details. |
 | `connections.delete` | destructive | Delete a Connection. |

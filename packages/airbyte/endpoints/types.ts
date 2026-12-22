@@ -1,3 +1,4 @@
+// Connector manifests and settings have connector-specific fields.
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
@@ -1106,13 +1107,7 @@ export const airbyteEndpointOutputSchemas = {
 					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
 			'Missing required collection',
 		),
-	'connections.get': modelConnectionResponse.refine(
-		(v) =>
-			v === null ||
-			(typeof v === 'object' &&
-				['tags'].every((name) => Array.isArray(Reflect.get(v, name)))),
-		'Missing required collection',
-	),
+	'connections.get': modelConnectionResponse,
 	'workspaces.get': modelWorkspaceResponse,
 	'permissions.get': modelPermissionResponse,
 	'permissions.list': modelPermissionsResponse
@@ -1222,11 +1217,9 @@ export const airbyteEndpointOutputSchemas = {
 			'Missing required collection',
 		),
 	'tags.get': modelTagResponse,
-	'jobs.create': modelJobResponse.refine(
-		(v) =>
-			v != null && typeof v === 'object' && Reflect.get(v, 'jobId') != null,
-		'Missing job or run identifier',
-	),
+	'jobs.create': modelJobResponse
+		.extend({ id: numeric.optional() })
+		.refine((v) => v.jobId != null || v.id != null, 'Missing job identifier'),
 	'jobs.cancel': modelJobResponse,
 	'regions.create': z.union([
 		responseRegionResponse,

@@ -75,7 +75,7 @@ function server(raw: string) {
 	const path = /\/v1$/.test(trimmed)
 		? trimmed
 		: trimmed.replace(
-				/\/(?:workspaces|organization|login)(?:\/.*)?$|\/api(?:\/public)?$/,
+				/\/(?:workspaces|organization|login|settings\/applications)(?:\/.*)?$|\/api(?:\/public)?$/,
 				'',
 			);
 	return (
@@ -170,6 +170,23 @@ async function exchange(
 	}
 }
 
+// Connector settings have vendor-specific shapes. Inspect unknown children without interpreting manifest templates.
+function hasMask(value: unknown): boolean {
+	if (value === '**********') return true;
+	return (
+		!!value && typeof value === 'object' && Object.values(value).some(hasMask)
+	);
+}
+function maskedWebhook(value: unknown): boolean {
+	if (!value || typeof value !== 'object') return false;
+	const target = Reflect.get(value, 'webhook')?.url;
+	return (
+		(typeof target === 'string' &&
+			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(target)) ||
+		Object.values(value).some(maskedWebhook)
+	);
+}
+
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -183,6 +200,20 @@ export async function send(
 		baseUrl,
 	}: { scope: string; key: string; clientId: string; baseUrl: string } =
 		JSON.parse(resolved);
+	if (args.body && typeof args.body === 'object') {
+		if (
+			/^(sources|destinations)\.(create|update)$/.test(id) &&
+			hasMask(Reflect.get(args.body, 'configuration'))
+		)
+			throw new Error(
+				'Enter a real secret or leave the field out to keep the saved secret.',
+			);
+		if (
+			id.startsWith('workspaces.') &&
+			maskedWebhook(Reflect.get(args.body, 'notifications'))
+		)
+			throw new Error('Enter the real webhook password before saving.');
+	}
 	const { token, fingerprint } = await exchange(
 		server(baseUrl) + '/applications/token',
 		clientId,
@@ -276,28 +307,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -392,14 +409,24 @@ export async function send(
 	}
 }
 
-function sanitize(value: unknown, depth = 0, op = '', config = false): unknown {
+function sanitize(
+	value: unknown,
+	depth = 0,
+	op = '',
+	config = false,
+	notification = false,
+	webhook = false,
+): unknown {
 	if (depth > 50) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value))
-		return value.map((x) => sanitize(x, depth + 1, op, config));
+		return value
+			.filter((v) => !config || v !== '**********')
+			.map((x) => sanitize(x, depth + 1, op, config, notification, webhook));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => {
+			.filter(([name, item]) => {
+				if (config && item === '**********') return false;
 				if (
 					config &&
 					/^(?:client_?secret|access_?token|refresh_?token|password|secret|api_?key|private_?key|token|auth_?token|secret_?access_?key|connection_?string|kube_?config|connection_?uri|database_?url)$/i.test(
@@ -414,16 +441,24 @@ function sanitize(value: unknown, depth = 0, op = '', config = false): unknown {
 			})
 			.map(([name, item]) => [
 				name,
-				name === 'manifest'
-					? item
-					: sanitize(
-							item,
-							depth + 1,
-							op,
-							config ||
-								(/^(sources|destinations)\./.test(op) &&
-									['configuration', 'connectionConfiguration'].includes(name)),
-						),
+				webhook && name === 'url' && typeof item === 'string'
+					? item.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@')
+					: name === 'manifest' && !config
+						? item
+						: sanitize(
+								item,
+								depth + 1,
+								op,
+								config ||
+									(/^(sources|destinations)\./.test(op) &&
+										['configuration', 'connectionConfiguration'].includes(
+											name,
+										)),
+								notification ||
+									(op.startsWith('workspaces.') &&
+										['notifications', 'notificationSettings'].includes(name)),
+								notification && name === 'webhook',
+							),
 			]),
 	);
 }

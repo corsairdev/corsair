@@ -619,7 +619,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'write',
 		description:
-			'Creates a source given a name, workspace id, and a json blob containing the configuration for the source.',
+			'Create a connector with its real settings. A masked secret cannot be saved.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -633,7 +633,7 @@ export const routes = {
 		method: 'PATCH',
 		riskLevel: 'destructive',
 		description:
-			'Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields.',
+			'Send only the settings to change. Leave secrets out to keep them.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -660,7 +660,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'write',
 		description:
-			'Creates a destination given a name, workspace id, and a json blob containing the configuration for the source.',
+			'Create a connector with its real settings. A masked secret cannot be saved.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -687,7 +687,7 @@ export const routes = {
 		method: 'PATCH',
 		riskLevel: 'destructive',
 		description:
-			'Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields.',
+			'Send only the settings to change. Leave secrets out to keep them.',
 		fixed: {},
 		status: 200,
 		form: false,
