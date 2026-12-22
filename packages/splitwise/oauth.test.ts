@@ -1,6 +1,9 @@
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { makeSplitwiseRequest } from './client';
 import { splitwise } from './index';
+import { captureError } from './test-helpers';
 
 type AuthType = 'api_key' | 'managed' | 'oauth_2';
 
@@ -81,6 +84,83 @@ describe.each(['managed', 'oauth_2'] as const)('%s', (authType) => {
 			await expect(buildKey(plugin, ctx)).rejects.toBeInstanceOf(
 				AuthMissingError,
 			);
+		}
+	});
+});
+
+describe('a sign-in Splitwise refuses, through createCorsair', () => {
+	const refused = () =>
+		Response.json(
+			{ error: 'Invalid API Request: you are not logged in' },
+			{ status: 401 },
+		);
+
+	async function connect(authType: AuthType) {
+		const testDb = createTestDatabase();
+		await createIntegrationAndAccount(testDb.db, 'splitwise', 'default');
+		const corsair = createCorsair({
+			plugins: [splitwise({ authType })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			hub: {
+				apiUrl: 'https://hub.test',
+				projectApiKey: 'test-project',
+				signingSecret: 'test-secret',
+			},
+		});
+		// The account keys of each sign-in type differ, so the union has no
+		// common setter to call.
+		const keys = corsair.splitwise.keys as unknown as Record<
+			string,
+			(value: string) => Promise<void>
+		>;
+		await corsair.keys.splitwise.issue_new_dek();
+		await corsair.splitwise.keys.issue_new_dek();
+		await (authType === 'api_key'
+			? keys.set_api_key!('stored-key')
+			: keys.set_access_token!('access'));
+		const toSplitwise: string[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+			// Core also asks Hub for a connect link. Only Splitwise calls count.
+			if (!String(url).startsWith('https://secure.splitwise.com/'))
+				return Response.json({}, { status: 404 });
+			toSplitwise.push(String(url));
+			return refused();
+		});
+		return { api: corsair.splitwise.api, toSplitwise, testDb };
+	}
+
+	it.each(['managed', 'oauth_2'] as const)(
+		'asks for a new sign-in on a write and a read, each sent once (%s)',
+		async (authType) => {
+			const { api, toSplitwise, testDb } = await connect(authType);
+			try {
+				for (const run of [
+					() => api.comments.create({ expense_id: 1, content: 'hi' }),
+					() => api.groups.list({}),
+				]) {
+					toSplitwise.length = 0;
+					const error = await captureError(run());
+					expect(error).toBeInstanceOf(AuthMissingError);
+					expect(error).toMatchObject({ authType, reason: 'revoked' });
+					expect(toSplitwise).toHaveLength(1);
+				}
+			} finally {
+				testDb.cleanup();
+			}
+		},
+	);
+
+	it('keeps the ApiError for a refused personal key', async () => {
+		const { api, testDb } = await connect('api_key');
+		try {
+			const error = await captureError(
+				api.comments.create({ expense_id: 1, content: 'hi' }),
+			);
+			expect(error).toBeInstanceOf(ApiError);
+			expect(error).toMatchObject({ status: 401 });
+		} finally {
+			testDb.cleanup();
 		}
 	});
 });
