@@ -46,17 +46,18 @@ await corsair.line.api.bot.closeCoupon({ couponId: '123456789' });
 
 Create a new coupon. Define coupon details such as type, title, and validity period.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.line.api.bot.createCoupon({
 	body: {
-		acquisitionCondition: { type: 'sample' },
+		acquisitionCondition: { type: 'normal' },
 		maxUseCountPerTicket: 1,
-		startTimestamp: 1,
-		title: 'sample',
+		startTimestamp: 1893456000000,
+		title: 'Welcome discount',
 		visibility: 'UNLISTED',
 		timezone: 'ETC_GMT_MINUS_12',
+		endTimestamp: 1896134400000,
 	},
 });
 ```
@@ -104,38 +105,6 @@ await corsair.line.api.bot.createCoupon({
 |------|------|----------|-------------|
 | `requestId` | `string` | No | — |
 | `couponId` | `string` | Yes | — |
-
-
-
----
-
-### getBotInfo
-
-`bot.getBotInfo`
-
-Get bot info.
-
-**Risk:** `read`
-
-```ts
-await corsair.line.api.bot.getBotInfo({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string` | No | — |
-| `userId` | `string` | Yes | — |
-| `basicId` | `string` | Yes | — |
-| `premiumId` | `string \| null` | No | — |
-| `displayName` | `string` | Yes | — |
-| `pictureUrl` | `string \| null` | No | — |
-| `chatMode` | `string` | Yes | — |
-| `markAsReadMode` | `string` | Yes | — |
 
 
 
@@ -370,6 +339,38 @@ await corsair.line.api.bot.getGroupSummary({ groupId: '123456789' });
 | `groupId` | `string` | Yes | — |
 | `groupName` | `string` | Yes | — |
 | `pictureUrl` | `string \| null` | No | — |
+
+
+
+---
+
+### getInfo
+
+`bot.getInfo`
+
+Get bot info.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.bot.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `userId` | `string` | Yes | — |
+| `basicId` | `string` | Yes | — |
+| `premiumId` | `string \| null` | No | — |
+| `displayName` | `string` | Yes | — |
+| `pictureUrl` | `string \| null` | No | — |
+| `chatMode` | `string` | Yes | — |
+| `markAsReadMode` | `string` | Yes | — |
 
 
 
@@ -758,7 +759,7 @@ await corsair.line.api.bot.listCoupon({ limit: 1 });
 
 Mark messages from users as read by token.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.line.api.bot.markMessagesAsReadByToken({
@@ -795,54 +796,6 @@ await corsair.line.api.bot.markMessagesAsReadByToken({
 
 ---
 
-### richMenuBatch
-
-`bot.richMenuBatch`
-
-You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.line.api.bot.richMenuBatch({
-	body: {
-		operations: [{ type: 'sample' }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  operations: {
-    type: string
-  }[],
-  resumeRequestKey?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string` | No | — |
-
-
-
----
-
 ### setWebhookEndpoint
 
 `bot.setWebhookEndpoint`
@@ -853,7 +806,7 @@ Set webhook endpoint URL.
 
 ```ts
 await corsair.line.api.bot.setWebhookEndpoint({
-	body: { endpoint: 'sample' },
+	body: { endpoint: 'https://example.org/line/events' },
 });
 ```
 
@@ -1108,7 +1061,7 @@ await corsair.line.api.files.transcoding({ messageId: '12345' });
 
 Upload PNG or JPEG artwork for a rich menu.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.line.api.files.uploadRichMenu({
@@ -1150,6 +1103,54 @@ await corsair.line.api.files.uploadRichMenu({
 
 ## Menus
 
+### applyBatch
+
+`menus.applyBatch`
+
+You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.menus.applyBatch({
+	body: {
+		operations: [{ type: 'link', from: 'richmenu-0123456789abcdef0123456789abcdef', to: 'richmenu-abcdef0123456789abcdef0123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  operations: {
+    type: string
+  }[],
+  resumeRequestKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
 ### cancelDefaultRichMenu
 
 `menus.cancelDefaultRichMenu`
@@ -1185,7 +1186,21 @@ Create rich menu.
 
 ```ts
 await corsair.line.api.menus.createRichMenu({
-	body: {},
+	body: {
+		name: 'Opening hours',
+		size: { width: 2500, height: 843 },
+		selected: false,
+		chatBarText: 'Hours',
+		areas: [{
+			bounds: {
+				x: 0,
+				y: 0,
+				width: 2500,
+				height: 843,
+			},
+			action: { type: 'message', text: 'Opening hours' },
+		}],
+	},
 });
 ```
 
@@ -1823,7 +1838,7 @@ Validate a request body of the Replace or unlink the linked rich menus in batche
 ```ts
 await corsair.line.api.menus.validateRichMenuBatchRequest({
 	body: {
-		operations: [{ type: 'sample' }],
+		operations: [{ type: 'link', from: 'richmenu-0123456789abcdef0123456789abcdef', to: 'richmenu-abcdef0123456789abcdef0123456789' }],
 	},
 });
 ```
@@ -1870,7 +1885,21 @@ Validate rich menu object.
 
 ```ts
 await corsair.line.api.menus.validateRichMenuObject({
-	body: {},
+	body: {
+		name: 'Opening hours',
+		size: { width: 2500, height: 843 },
+		selected: false,
+		chatBarText: 'Hours',
+		areas: [{
+			bounds: {
+				x: 0,
+				y: 0,
+				width: 2500,
+				height: 843,
+			},
+			action: { type: 'message', text: 'Opening hours' },
+		}],
+	},
 });
 ```
 
@@ -2244,7 +2273,7 @@ await corsair.line.api.messages.getNumberOfSentReplyMessages({ date: '20261201' 
 
 Mark messages from users as read.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.line.api.messages.markMessagesAsRead({
@@ -2391,16 +2420,16 @@ await corsair.line.api.messages.narrowcast({
 
 ---
 
-### pushMessage
+### push
 
-`messages.pushMessage`
+`messages.push`
 
 Sends a message to a user, group chat, or multi-person chat at any time.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.line.api.messages.pushMessage({
+await corsair.line.api.messages.push({
 	body: {
 		messages: [{ type: 'text', text: 'Your order is ready.' }],
 		to: 'U0123456789abcdef0123456789abcdef',
@@ -2456,19 +2485,19 @@ await corsair.line.api.messages.pushMessage({
 
 ---
 
-### replyMessage
+### reply
 
-`messages.replyMessage`
+`messages.reply`
 
 Send reply message.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.line.api.messages.replyMessage({
+await corsair.line.api.messages.reply({
 	body: {
 		replyToken: 'sample',
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```
@@ -2531,7 +2560,7 @@ Validate message objects of a broadcast message.
 ```ts
 await corsair.line.api.messages.validateBroadcast({
 	body: {
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```
@@ -2580,7 +2609,7 @@ Validate message objects of a multicast message.
 ```ts
 await corsair.line.api.messages.validateMulticast({
 	body: {
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```
@@ -2629,7 +2658,7 @@ Validate message objects of a narrowcast message.
 ```ts
 await corsair.line.api.messages.validateNarrowcast({
 	body: {
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```
@@ -2678,7 +2707,7 @@ Validate message objects of a push message.
 ```ts
 await corsair.line.api.messages.validatePush({
 	body: {
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```
@@ -2727,7 +2756,7 @@ Validate message objects of a reply message.
 ```ts
 await corsair.line.api.messages.validateReply({
 	body: {
-		messages: [{ type: 'sample' }],
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
 	},
 });
 ```

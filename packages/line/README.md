@@ -13,14 +13,14 @@ pnpm add @corsair-dev/line
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `bot.closeCoupon` | `line.api.bot.closeCoupon` | `destructive` | Close coupon. |
-| `bot.createCoupon` | `line.api.bot.createCoupon` | `destructive` | Create a new coupon. Define coupon details such as type, title, and validity period. |
-| `bot.getBotInfo` | `line.api.bot.getBotInfo` | `read` | Get bot info. |
+| `bot.createCoupon` | `line.api.bot.createCoupon` | `write` | Create a new coupon. Define coupon details such as type, title, and validity period. |
 | `bot.getCouponDetail` | `line.api.bot.getCouponDetail` | `read` | Get coupon detail. |
 | `bot.getFollowers` | `line.api.bot.getFollowers` | `read` | Get a list of users who added your LINE Official Account as a friend. |
 | `bot.getGroupMemberCount` | `line.api.bot.getGroupMemberCount` | `read` | Get number of users in a group chat. |
 | `bot.getGroupMemberProfile` | `line.api.bot.getGroupMemberProfile` | `read` | Get group chat member profile. |
 | `bot.getGroupMembersIds` | `line.api.bot.getGroupMembersIds` | `read` | Get group chat member user IDs. |
 | `bot.getGroupSummary` | `line.api.bot.getGroupSummary` | `read` | Get group chat summary. |
+| `bot.getInfo` | `line.api.bot.getInfo` | `read` | Get bot info. |
 | `bot.getJoinedMembershipUsers` | `line.api.bot.getJoinedMembershipUsers` | `read` | Get a list of user IDs who joined the membership. |
 | `bot.getMembershipList` | `line.api.bot.getMembershipList` | `read` | Get a list of memberships. |
 | `bot.getMembershipSubscription` | `line.api.bot.getMembershipSubscription` | `read` | Get a user's membership subscription. |
@@ -32,8 +32,7 @@ pnpm add @corsair-dev/line
 | `bot.leaveGroup` | `line.api.bot.leaveGroup` | `destructive` | Leave group chat. |
 | `bot.leaveRoom` | `line.api.bot.leaveRoom` | `destructive` | Leave multi-person chat. |
 | `bot.listCoupon` | `line.api.bot.listCoupon` | `read` | Get a paginated list of coupons. |
-| `bot.markMessagesAsReadByToken` | `line.api.bot.markMessagesAsReadByToken` | `destructive` | Mark messages from users as read by token. |
-| `bot.richMenuBatch` | `line.api.bot.richMenuBatch` | `destructive` | You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user. |
+| `bot.markMessagesAsReadByToken` | `line.api.bot.markMessagesAsReadByToken` | `write` | Mark messages from users as read by token. |
 | `bot.setWebhookEndpoint` | `line.api.bot.setWebhookEndpoint` | `destructive` | Set webhook endpoint URL. |
 | `bot.showLoadingAnimation` | `line.api.bot.showLoadingAnimation` | `destructive` | Display a loading animation in one-on-one chats between users and LINE Official Accounts. |
 | `bot.testWebhookEndpoint` | `line.api.bot.testWebhookEndpoint` | `destructive` | Test webhook endpoint. |
@@ -41,7 +40,8 @@ pnpm add @corsair-dev/line
 | `files.preview` | `line.api.files.preview` | `read` | Download preview as base64 and return the media type. |
 | `files.richMenuImage` | `line.api.files.richMenuImage` | `read` | Download rich menu image as base64 and return the media type. |
 | `files.transcoding` | `line.api.files.transcoding` | `read` | Check media preparation status. |
-| `files.uploadRichMenu` | `line.api.files.uploadRichMenu` | `destructive` | Upload PNG or JPEG artwork for a rich menu. |
+| `files.uploadRichMenu` | `line.api.files.uploadRichMenu` | `write` | Upload PNG or JPEG artwork for a rich menu. |
+| `menus.applyBatch` | `line.api.menus.applyBatch` | `destructive` | You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user. |
 | `menus.cancelDefaultRichMenu` | `line.api.menus.cancelDefaultRichMenu` | `destructive` | Cancel default rich menu. |
 | `menus.createRichMenu` | `line.api.menus.createRichMenu` | `write` | Create rich menu. |
 | `menus.createRichMenuAlias` | `line.api.menus.createRichMenuAlias` | `write` | Create rich menu alias. |
@@ -72,11 +72,11 @@ pnpm add @corsair-dev/line
 | `messages.getNumberOfSentMulticastMessages` | `line.api.messages.getNumberOfSentMulticastMessages` | `read` | Get number of sent multicast messages. |
 | `messages.getNumberOfSentPushMessages` | `line.api.messages.getNumberOfSentPushMessages` | `read` | Get number of sent push messages. |
 | `messages.getNumberOfSentReplyMessages` | `line.api.messages.getNumberOfSentReplyMessages` | `read` | Get number of sent reply messages. |
-| `messages.markMessagesAsRead` | `line.api.messages.markMessagesAsRead` | `destructive` | Mark messages from users as read. |
+| `messages.markMessagesAsRead` | `line.api.messages.markMessagesAsRead` | `write` | Mark messages from users as read. |
 | `messages.multicast` | `line.api.messages.multicast` | `destructive` | An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. |
 | `messages.narrowcast` | `line.api.messages.narrowcast` | `destructive` | Send narrowcast message. |
-| `messages.pushMessage` | `line.api.messages.pushMessage` | `destructive` | Sends a message to a user, group chat, or multi-person chat at any time. |
-| `messages.replyMessage` | `line.api.messages.replyMessage` | `destructive` | Send reply message. |
+| `messages.push` | `line.api.messages.push` | `destructive` | Sends a message to a user, group chat, or multi-person chat at any time. |
+| `messages.reply` | `line.api.messages.reply` | `destructive` | Send reply message. |
 | `messages.validateBroadcast` | `line.api.messages.validateBroadcast` | `read` | Validate message objects of a broadcast message. |
 | `messages.validateMulticast` | `line.api.messages.validateMulticast` | `read` | Validate message objects of a multicast message. |
 | `messages.validateNarrowcast` | `line.api.messages.validateNarrowcast` | `read` | Validate message objects of a narrowcast message. |
