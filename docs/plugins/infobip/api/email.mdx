@@ -1,7 +1,7 @@
 ---
 title: "Infobip API: Email"
 sidebarTitle: "Email"
-description: "Infobip API reference for Email: 46 `infobip.api.*` operations with input and output types."
+description: "Infobip API reference for Email: 50 `infobip.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -281,6 +281,79 @@ await corsair.infobip.api.email.createIpPool({
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | — |
 | `name` | `string \| null` | No | — |
+
+
+
+---
+
+## createTemplate
+
+`email.createTemplate`
+
+Create email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.infobip.api.email.createTemplate({
+	body: { name: 'Receipt', subject: 'Your order', html: '<p>Your order is ready</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  from?: string,
+  replyTo?: string,
+  subject?: string,
+  preheader?: string,
+  html: string,
+  attachments?: string,
+  landingPage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `preheader` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `isHtmlEditable` | `boolean \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
+| `imagePreviewUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1587,6 +1660,81 @@ await corsair.infobip.api.email.removeIpPoolFromDomain({ domainId: 1, poolId: '1
 
 ---
 
+## replaceTemplate
+
+`email.replaceTemplate`
+
+Update email template.
+
+**Risk:** `write`
+
+```ts
+await corsair.infobip.api.email.replaceTemplate({
+	templateId: 1,
+	body: { name: 'Receipt', subject: 'Your order', html: '<p>Your order is ready</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  from?: string,
+  replyTo?: string,
+  subject?: string,
+  preheader?: string,
+  html: string,
+  attachments?: string,
+  landingPage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `preheader` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `isHtmlEditable` | `boolean \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
+| `imagePreviewUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## requestValidations
 
 `email.requestValidations`
@@ -1834,6 +1982,118 @@ await corsair.infobip.api.email.sendMimeEmail({
 
 ---
 
+## sendMultipart
+
+`email.sendMultipart`
+
+Send fully featured email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.email.sendMultipart({
+	body: {
+		from: 'orders@example.org',
+		to: ['customer@example.org'],
+		subject: 'Receipt',
+		text: 'Your order is ready.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to: string[],
+  cc?: string[],
+  bcc?: string[],
+  subject?: string,
+  text?: string,
+  html?: string,
+  ampHtml?: string,
+  templateId?: number | string,
+  attachment?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[],
+  inlineImage?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[],
+  intermediateReport?: boolean,
+  notifyUrl?: string,
+  notifyContentType?: string,
+  callbackData?: string,
+  track?: boolean,
+  trackClicks?: boolean,
+  trackOpens?: boolean,
+  trackingPixelPosition?: string,
+  trackingUrl?: string,
+  bulkId?: string | number,
+  messageId?: string | number,
+  campaignReferenceId?: string | number,
+  replyTo?: string,
+  defaultPlaceholders?: string,
+  preserveRecipients?: boolean,
+  sendAt?: string,
+  landingPagePlaceholders?: string,
+  landingPageId?: string | number,
+  templateLanguageVersion?: string,
+  clientPriority?: string,
+  applicationId?: string | number,
+  entityId?: string | number,
+  headers?: string,
+  ipPoolId?: string | number,
+  skipPassiveStorage?: boolean,
+  skipActiveStorage?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkId` | `string \| number \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  status?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## updateDomainPoolPriority
 
 `email.updateDomainPoolPriority`
@@ -1963,6 +2223,81 @@ await corsair.infobip.api.email.updateScheduledEmailStatuses({
 |------|------|----------|-------------|
 | `bulkId` | `string \| number \| null` | No | — |
 | `status` | `string` | Yes | — |
+
+
+
+---
+
+## updateTemplate
+
+`email.updateTemplate`
+
+Patch email template.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.email.updateTemplate({
+	templateId: 1,
+	body: { name: 'Receipt', subject: 'Your order', html: '<p>Your order is ready</p>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  from?: string,
+  replyTo?: string,
+  subject?: string,
+  preheader?: string,
+  html: string,
+  attachments?: string,
+  landingPage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `preheader` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `isHtmlEditable` | `boolean \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
+| `imagePreviewUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

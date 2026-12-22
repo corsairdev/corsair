@@ -18,6 +18,7 @@ pnpm add @corsair-dev/infobip
 | `email.assignPoolToDomain` | `infobip.api.email.assignPoolToDomain` | `destructive` | Assign IP pool to domain. |
 | `email.commissionIp` | `infobip.api.email.commissionIp` | `destructive` | Commission IP. |
 | `email.createIpPool` | `infobip.api.email.createIpPool` | `destructive` | Create IP pool. |
+| `email.createTemplate` | `infobip.api.email.createTemplate` | `write` | Create email template. |
 | `email.decommissionIp` | `infobip.api.email.decommissionIp` | `destructive` | Decommission IP. |
 | `email.deleteDomain` | `infobip.api.email.deleteDomain` | `destructive` | Delete domain. |
 | `email.deleteEmailTemplate` | `infobip.api.email.deleteEmailTemplate` | `destructive` | Delete email template. |
@@ -47,13 +48,16 @@ pnpm add @corsair-dev/infobip
 | `email.getValidations` | `infobip.api.email.getValidations` | `read` | Get email validations. |
 | `email.removeIpFromPool` | `infobip.api.email.removeIpFromPool` | `destructive` | Unassign IP from pool. |
 | `email.removeIpPoolFromDomain` | `infobip.api.email.removeIpPoolFromDomain` | `destructive` | Unassign IP pool from domain. |
+| `email.replaceTemplate` | `infobip.api.email.replaceTemplate` | `write` | Update email template. |
 | `email.requestValidations` | `infobip.api.email.requestValidations` | `destructive` | Validate email addresses. |
 | `email.rescheduleEmails` | `infobip.api.email.rescheduleEmails` | `destructive` | Reschedule messages. |
 | `email.sendEmail` | `infobip.api.email.sendEmail` | `destructive` | Send email messages. |
 | `email.sendMimeEmail` | `infobip.api.email.sendMimeEmail` | `destructive` | Send MIME email. |
+| `email.sendMultipart` | `infobip.api.email.sendMultipart` | `destructive` | Send fully featured email. |
 | `email.updateDomainPoolPriority` | `infobip.api.email.updateDomainPoolPriority` | `destructive` | Update IP pool sending priority. |
 | `email.updateIpPool` | `infobip.api.email.updateIpPool` | `destructive` | Update IP pool. |
 | `email.updateScheduledEmailStatuses` | `infobip.api.email.updateScheduledEmailStatuses` | `destructive` | Update scheduled message statuses. |
+| `email.updateTemplate` | `infobip.api.email.updateTemplate` | `destructive` | Patch email template. |
 | `email.updateTrackingEvents` | `infobip.api.email.updateTrackingEvents` | `destructive` | Update domain tracking events. |
 | `email.uploadContent` | `infobip.api.email.uploadContent` | `write` | Upload binary content for inline use in an email. This does not send a message. |
 | `email.validateEmailAddresses` | `infobip.api.email.validateEmailAddresses` | `read` | Validate email address. |
@@ -62,7 +66,7 @@ pnpm add @corsair-dev/infobip
 | `forms.getForm` | `infobip.api.forms.getForm` | `read` | Get form. |
 | `forms.getForms` | `infobip.api.forms.getForms` | `read` | Get forms. |
 | `forms.getParticipantReport` | `infobip.api.forms.getParticipantReport` | `read` | Get a report on participants added to flow. |
-| `forms.incrementViewCount` | `infobip.api.forms.incrementViewCount` | `write` | Increment form view count. |
+| `forms.incrementViewCount` | `infobip.api.forms.incrementViewCount` | `write` | Use this method to increase the view counter of a specific form. |
 | `forms.removePeopleFromFlow` | `infobip.api.forms.removePeopleFromFlow` | `destructive` | Remove person from flow. |
 | `forms.submitFormData` | `infobip.api.forms.submitFormData` | `destructive` | Submit form data. |
 | `messages.getDeliveryReports` | `infobip.api.messages.getDeliveryReports` | `destructive` | Get delivery reports. |
@@ -74,10 +78,11 @@ pnpm add @corsair-dev/infobip
 | `mms.getOutboundMessageDeliveryReports` | `infobip.api.mms.getOutboundMessageDeliveryReports` | `destructive` | Get MMS delivery reports. |
 | `mms.getOutboundMessageLogs` | `infobip.api.mms.getOutboundMessageLogs` | `read` | Get MMS message logs. |
 | `mms.sendMessages` | `infobip.api.mms.sendMessages` | `destructive` | Send MMS messages. |
+| `numbers.addCampaignNumbers` | `infobip.api.numbers.addCampaignNumbers` | `destructive` | Add Numbers to Registered Campaign. |
 | `numbers.brandAuthVerification` | `infobip.api.numbers.brandAuthVerification` | `destructive` | Request Brand Authentication+ Verification. |
 | `numbers.cancelNumber` | `infobip.api.numbers.cancelNumber` | `destructive` | Cancel number. |
-| `numbers.createBrand` | `infobip.api.numbers.createBrand` | `write` | Create Brand. |
-| `numbers.createCampaign` | `infobip.api.numbers.createCampaign` | `write` | Create Campaign. |
+| `numbers.createBrand` | `infobip.api.numbers.createBrand` | `write` | Creates a brand within the Infobip platform. |
+| `numbers.createCampaign` | `infobip.api.numbers.createCampaign` | `write` | Creates a campaign within the Infobip platform. |
 | `numbers.createCnam` | `infobip.api.numbers.createCnam` | `destructive` | Create CNAM. |
 | `numbers.createEmergencyService` | `infobip.api.numbers.createEmergencyService` | `destructive` | Create Emergency Service Address. |
 | `numbers.createTollFreeCampaign` | `infobip.api.numbers.createTollFreeCampaign` | `destructive` | Create Toll Free Campaign. |
@@ -109,32 +114,33 @@ pnpm add @corsair-dev/infobip
 | `numbers.purchaseNumber` | `infobip.api.numbers.purchaseNumber` | `destructive` | Purchase number. |
 | `numbers.registerBrand` | `infobip.api.numbers.registerBrand` | `destructive` | Register Brand. |
 | `numbers.registerCampaign` | `infobip.api.numbers.registerCampaign` | `destructive` | Submit Campaign. |
+| `numbers.removeCampaignNumbers` | `infobip.api.numbers.removeCampaignNumbers` | `destructive` | Remove Numbers from Registered Campaign. |
 | `numbers.resendMailBrandAuth` | `infobip.api.numbers.resendMailBrandAuth` | `destructive` | Resend 2FA Email For Brand Authentication. |
 | `numbers.submitBrandAppeal` | `infobip.api.numbers.submitBrandAppeal` | `destructive` | Submit Brand Identity Appeal. |
-| `numbers.updateBrand` | `infobip.api.numbers.updateBrand` | `write` | Update Brand. |
-| `numbers.updateBrandVet` | `infobip.api.numbers.updateBrandVet` | `write` | Update Brand Vet. |
-| `numbers.updateCampaign` | `infobip.api.numbers.updateCampaign` | `write` | Update Campaign. |
+| `numbers.updateBrand` | `infobip.api.numbers.updateBrand` | `destructive` | Change brand details and submit the update for processing on registered brands. |
+| `numbers.updateBrandVet` | `infobip.api.numbers.updateBrandVet` | `destructive` | Upgrade an existing brand vet. The vetting provider can charge for the upgrade. |
+| `numbers.updateCampaign` | `infobip.api.numbers.updateCampaign` | `write` | Updates a campaign that has not yet been registered within the Infobip platform or has been rejected by Infobip. |
 | `numbers.updateCnam` | `infobip.api.numbers.updateCnam` | `destructive` | Update CNAM. |
 | `numbers.updateEmergencyService` | `infobip.api.numbers.updateEmergencyService` | `destructive` | Update Emergency Service Address. |
 | `numbers.updateOwnedNumber` | `infobip.api.numbers.updateOwnedNumber` | `destructive` | Update owned number. |
 | `numbers.updateVoiceSetupOnNumber` | `infobip.api.numbers.updateVoiceSetupOnNumber` | `destructive` | Update voice setup on number. |
 | `numbers.validateEmergencyService` | `infobip.api.numbers.validateEmergencyService` | `read` | Validate Emergency Service Address. |
 | `numbers.vetBrand` | `infobip.api.numbers.vetBrand` | `destructive` | Vet Brand. |
-| `people.addPersonContactInformation` | `infobip.api.people.addPersonContactInformation` | `write` | Add contact information to person. |
+| `people.addPersonContactInformation` | `infobip.api.people.addPersonContactInformation` | `write` | Use this method to add emails and mobile phones to a particular person. |
 | `people.addTagToPeopleBatch` | `infobip.api.people.addTagToPeopleBatch` | `write` | Add tag to people batch. |
-| `people.appendItemToCustomAttribute` | `infobip.api.people.appendItemToCustomAttribute` | `write` | Append item to custom attribute. |
-| `people.appendListItems` | `infobip.api.people.appendListItems` | `write` | Append items. |
+| `people.appendItemToCustomAttribute` | `infobip.api.people.appendItemToCustomAttribute` | `write` | Custom attributes with `LIST_OF_OBJECTS` type contain an array of items as a value. |
+| `people.appendListItems` | `infobip.api.people.appendListItems` | `write` | Adds new items to a list attribute and returns all items of the updated list. |
 | `people.batchAddPersonsToCompany` | `infobip.api.people.batchAddPersonsToCompany` | `write` | Add persons to company batch. |
 | `people.batchRemovePersonsFromCompany` | `infobip.api.people.batchRemovePersonsFromCompany` | `write` | Remove persons from company batch. |
-| `people.create` | `infobip.api.people.create` | `write` | Create a new person. |
+| `people.create` | `infobip.api.people.create` | `write` | Use this method to create a new person. |
 | `people.createCompanies` | `infobip.api.people.createCompanies` | `write` | Batch companies create. |
-| `people.createCompany` | `infobip.api.people.createCompany` | `write` | Create a new company. |
-| `people.createCustomAttribute` | `infobip.api.people.createCustomAttribute` | `write` | Create a custom attribute. |
-| `people.createEventDefinition` | `infobip.api.people.createEventDefinition` | `write` | Create Event Definition. |
+| `people.createCompany` | `infobip.api.people.createCompany` | `write` | Use this method to create a new company. |
+| `people.createCustomAttribute` | `infobip.api.people.createCustomAttribute` | `write` | Create a new custom attribute by using this method. |
+| `people.createEventDefinition` | `infobip.api.people.createEventDefinition` | `write` | Create a new custom event definition either from scratch or from a template. |
 | `people.createEventsExportRequest` | `infobip.api.people.createEventsExportRequest` | `destructive` | Submit event export request. |
 | `people.createPeople` | `infobip.api.people.createPeople` | `write` | Batch people create. |
-| `people.createSegment` | `infobip.api.people.createSegment` | `write` | Create a segment. |
-| `people.createTag` | `infobip.api.people.createTag` | `write` | Create a new tag. |
+| `people.createSegment` | `infobip.api.people.createSegment` | `write` | Use this method to create a segment. |
+| `people.createTag` | `infobip.api.people.createTag` | `write` | Use this method to create a new tag. |
 | `people.deleteCompanies` | `infobip.api.people.deleteCompanies` | `destructive` | Batch companies delete. |
 | `people.deleteCompany` | `infobip.api.people.deleteCompany` | `destructive` | Delete a company. |
 | `people.deleteCustomAttribute` | `infobip.api.people.deleteCustomAttribute` | `destructive` | Delete a custom attribute. |
@@ -171,19 +177,19 @@ pnpm add @corsair-dev/infobip
 | `people.updateCompanies` | `infobip.api.people.updateCompanies` | `write` | Batch companies update. |
 | `people.updateCompany` | `infobip.api.people.updateCompany` | `write` | Partial company update. Use people.updateCompanyWithSettings to change live settings. |
 | `people.updateCompanyWithSettings` | `infobip.api.people.updateCompanyWithSettings` | `destructive` | Partial company update. Allows changes to replaceDomains, replaceTags. |
-| `people.updateEventDefinition` | `infobip.api.people.updateEventDefinition` | `write` | Update Event Definition. |
-| `people.updateList` | `infobip.api.people.updateList` | `write` | Update a list. |
-| `people.updateListItem` | `infobip.api.people.updateListItem` | `write` | Update an item. |
+| `people.updateEventDefinition` | `infobip.api.people.updateEventDefinition` | `write` | Update an existing custom event definition by adding new fields or modifying the title and description. |
+| `people.updateList` | `infobip.api.people.updateList` | `write` | Updates the fields of list items passed in the request. |
+| `people.updateListItem` | `infobip.api.people.updateListItem` | `write` | Updates the fields of a list item that are passed in the request. |
 | `people.updatePeople` | `infobip.api.people.updatePeople` | `write` | Batch people update. |
 | `people.updatePerson` | `infobip.api.people.updatePerson` | `write` | Partial person update. |
-| `people.updatePersonRecord` | `infobip.api.people.updatePersonRecord` | `write` | Update a person. |
-| `people.updateSegment` | `infobip.api.people.updateSegment` | `write` | Update a segment. |
+| `people.updatePersonRecord` | `infobip.api.people.updatePersonRecord` | `destructive` | Replace a person’s contact details, tags and profile. Omitted attributes and tags are cleared. |
+| `people.updateSegment` | `infobip.api.people.updateSegment` | `destructive` | Replace the segment rules. Omitted rules are removed. |
 | `people.upsertPersonsFull` | `infobip.api.people.upsertPersonsFull` | `destructive` | Batch full people upsert. |
-| `people.upsertPersonsPartial` | `infobip.api.people.upsertPersonsPartial` | `write` | Batch partial people upsert. |
+| `people.upsertPersonsPartial` | `infobip.api.people.upsertPersonsPartial` | `write` | Use this method to create or partially update person profiles by matching on identifiers such as external ID, email, or phone. |
 | `rcs.addTestNumber` | `infobip.api.rcs.addTestNumber` | `destructive` | Add RCS test number. |
 | `rcs.checkDestinations` | `infobip.api.rcs.checkDestinations` | `read` | Check RCS capability. |
 | `rcs.createSender` | `infobip.api.rcs.createSender` | `destructive` | Create an RCS sender. |
-| `rcs.createTemplate` | `infobip.api.rcs.createTemplate` | `write` | Create an RCS template. |
+| `rcs.createTemplate` | `infobip.api.rcs.createTemplate` | `write` | Create an RCS template for a specified sender. |
 | `rcs.deleteTemplate` | `infobip.api.rcs.deleteTemplate` | `destructive` | Delete an RCS template. |
 | `rcs.getAvailableProviders` | `infobip.api.rcs.getAvailableProviders` | `read` | Get RCS available providers. |
 | `rcs.getOutboundMessageDeliveryReports` | `infobip.api.rcs.getOutboundMessageDeliveryReports` | `destructive` | Get RCS delivery reports. |
@@ -239,8 +245,8 @@ pnpm add @corsair-dev/infobip
 | `subscriptions.uploadCertificate` | `infobip.api.subscriptions.uploadCertificate` | `destructive` | Upload certificate. |
 | `twoFactor.createApplication` | `infobip.api.twoFactor.createApplication` | `write` | Create 2FA application. Use twoFactor.createApplicationWithSettings to change live settings. |
 | `twoFactor.createApplicationWithSettings` | `infobip.api.twoFactor.createApplicationWithSettings` | `destructive` | Create 2FA application. Allows changes to enabled. |
-| `twoFactor.createEmailMessageTemplate` | `infobip.api.twoFactor.createEmailMessageTemplate` | `write` | Create 2FA Email message template. |
-| `twoFactor.createMessageTemplate` | `infobip.api.twoFactor.createMessageTemplate` | `write` | Create 2FA SMS or Voice message template. |
+| `twoFactor.createEmailMessageTemplate` | `infobip.api.twoFactor.createEmailMessageTemplate` | `write` | Once you have your 2FA application, create one or more Email message templates where your PIN will be dynamically included when you send the PIN message over Email. |
+| `twoFactor.createMessageTemplate` | `infobip.api.twoFactor.createMessageTemplate` | `write` | Once you have your 2FA application, create one or more message templates where your PIN will be dynamically included when you send the PIN message over SMS or Voice. |
 | `twoFactor.getApplication` | `infobip.api.twoFactor.getApplication` | `read` | Get 2FA application. |
 | `twoFactor.getApplications` | `infobip.api.twoFactor.getApplications` | `read` | Get all 2FA applications. |
 | `twoFactor.getMessageTemplate` | `infobip.api.twoFactor.getMessageTemplate` | `read` | Get 2FA message template. |
@@ -254,9 +260,10 @@ pnpm add @corsair-dev/infobip
 | `twoFactor.sendPinCodeOverVoice` | `infobip.api.twoFactor.sendPinCodeOverVoice` | `destructive` | Send 2FA PIN code over Voice. |
 | `twoFactor.updateApplication` | `infobip.api.twoFactor.updateApplication` | `write` | Update 2FA application. Use twoFactor.updateApplicationWithSettings to change live settings. |
 | `twoFactor.updateApplicationWithSettings` | `infobip.api.twoFactor.updateApplicationWithSettings` | `destructive` | Update 2FA application. Allows changes to enabled. |
-| `twoFactor.updateEmailMessageTemplate` | `infobip.api.twoFactor.updateEmailMessageTemplate` | `write` | Update 2FA Email message template. |
-| `twoFactor.updateMessageTemplate` | `infobip.api.twoFactor.updateMessageTemplate` | `write` | Update 2FA SMS or Voice message template. |
-| `viber.createTemplate` | `infobip.api.viber.createTemplate` | `write` | Create Viber template. |
+| `twoFactor.updateEmailMessageTemplate` | `infobip.api.twoFactor.updateEmailMessageTemplate` | `write` | Change configuration options for your existing 2FA application Email message template. |
+| `twoFactor.updateMessageTemplate` | `infobip.api.twoFactor.updateMessageTemplate` | `write` | Change configuration options for your existing 2FA application SMS or Voice message template. |
+| `twoFactor.verifyPin` | `infobip.api.twoFactor.verifyPin` | `destructive` | Check a PIN supplied by the recipient. A failed attempt can count against the attempt limit. |
+| `viber.createTemplate` | `infobip.api.viber.createTemplate` | `write` | Create a new Viber template for a given sender. |
 | `viber.deleteTemplate` | `infobip.api.viber.deleteTemplate` | `destructive` | Delete Viber template. |
 | `viber.getOutboundBotMessageDeliveryReports` | `infobip.api.viber.getOutboundBotMessageDeliveryReports` | `destructive` | Get Viber Bot delivery reports. |
 | `viber.getOutboundBotMessageLogs` | `infobip.api.viber.getOutboundBotMessageLogs` | `read` | Get outbound Viber bot message logs. |
@@ -266,7 +273,7 @@ pnpm add @corsair-dev/infobip
 | `viber.getTemplates` | `infobip.api.viber.getTemplates` | `read` | Get Viber templates. |
 | `viber.sendBotMessage` | `infobip.api.viber.sendBotMessage` | `destructive` | Send a Viber Bot message. |
 | `viber.sendMessages` | `infobip.api.viber.sendMessages` | `destructive` | Send Viber messages. |
-| `viber.updateTemplateName` | `infobip.api.viber.updateTemplateName` | `write` | Update Viber template name. |
+| `viber.updateTemplateName` | `infobip.api.viber.updateTemplateName` | `write` | Update the human-readable name of a Viber template. |
 | `voice.addExistingConferenceCall` | `infobip.api.voice.addExistingConferenceCall` | `destructive` | Add existing call. |
 | `voice.addNewConferenceCall` | `infobip.api.voice.addNewConferenceCall` | `destructive` | Add new call. |
 | `voice.answerCall` | `infobip.api.voice.answerCall` | `destructive` | Answer. |
@@ -353,7 +360,7 @@ pnpm add @corsair-dev/infobip
 | `whatsapp.addSender` | `infobip.api.whatsapp.addSender` | `destructive` | Add WhatsApp sender. |
 | `whatsapp.confirmIdentity` | `infobip.api.whatsapp.confirmIdentity` | `destructive` | Confirm identity. |
 | `whatsapp.createFlow` | `infobip.api.whatsapp.createFlow` | `write` | Create WhatsApp Flow. |
-| `whatsapp.createTemplate` | `infobip.api.whatsapp.createTemplate` | `write` | Create WhatsApp Template. |
+| `whatsapp.createTemplate` | `infobip.api.whatsapp.createTemplate` | `write` | Create a WhatsApp template. |
 | `whatsapp.deleteFlow` | `infobip.api.whatsapp.deleteFlow` | `destructive` | Delete WhatsApp Flow. |
 | `whatsapp.deleteIdentity` | `infobip.api.whatsapp.deleteIdentity` | `destructive` | Delete identity. |
 | `whatsapp.deleteMedia` | `infobip.api.whatsapp.deleteMedia` | `destructive` | Delete media. |
@@ -361,7 +368,7 @@ pnpm add @corsair-dev/infobip
 | `whatsapp.deprecateFlow` | `infobip.api.whatsapp.deprecateFlow` | `destructive` | Deprecate WhatsApp Flow. |
 | `whatsapp.disableVoice` | `infobip.api.whatsapp.disableVoice` | `destructive` | Disable WhatsApp Voice. |
 | `whatsapp.downloadMedia` | `infobip.api.whatsapp.downloadMedia` | `read` | Download WhatsApp media. A CDN redirect is refused to protect the API key. |
-| `whatsapp.editTemplate` | `infobip.api.whatsapp.editTemplate` | `write` | Edit WhatsApp Template. |
+| `whatsapp.editTemplate` | `infobip.api.whatsapp.editTemplate` | `destructive` | Submit changes to a WhatsApp template. The template cannot be sent until approved again. |
 | `whatsapp.enableVoice` | `infobip.api.whatsapp.enableVoice` | `destructive` | Enable WhatsApp Voice. |
 | `whatsapp.generateFlow` | `infobip.api.whatsapp.generateFlow` | `destructive` | Generate WhatsApp Flow. |
 | `whatsapp.getAccountTemplates` | `infobip.api.whatsapp.getAccountTemplates` | `read` | Get account WhatsApp templates. |
