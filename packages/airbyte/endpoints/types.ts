@@ -966,122 +966,252 @@ export const airbyteEndpointInputSchemas = {
 	}),
 };
 export const airbyteEndpointOutputSchemas = {
-	'workspaces.list': modelWorkspacesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'jobs.list': modelJobsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'workspaces.list': modelWorkspacesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'jobs.list': modelJobsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'jobs.get': modelJobResponse,
-	'regions.list': modelRegionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'regions.list': modelRegionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'regions.get': modelRegionResponse,
-	'dataplanes.list': modelDataplanesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'dataplanes.list': modelDataplanesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'dataplanes.get': modelDataplaneResponse,
-	'connectorDefinitions.list': modelConnectorDefinitionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'sources.list': modelSourcesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'connectorDefinitions.list': modelConnectorDefinitionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'sources.list': modelSourcesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'sources.get': modelSourceResponse,
-	'destinations.list': modelDestinationsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'destinations.list': modelDestinationsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'destinations.get': modelDestinationResponse,
-	'connections.list': modelConnectionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
+	'connections.list': modelConnectionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'connections.get': modelConnectionResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['tags'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'connections.get': modelConnectionResponse,
 	'workspaces.get': modelWorkspaceResponse,
 	'permissions.get': modelPermissionResponse,
-	'permissions.list': modelPermissionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'organizations.listForUser': modelOrganizationsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'users.listWithinAnOrganization': modelUsersResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'groups.list': modelGroupsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'permissions.list': modelPermissionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listForUser': modelOrganizationsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'users.listWithinAnOrganization': modelUsersResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'groups.list': modelGroupsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'groups.get': modelGroupResponse,
-	'groups.listMembers': modelGroupMembersResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'groups.listPermissions': modelGroupPermissionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
-	'tags.list': modelTagsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'groups.listMembers': modelGroupMembersResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'groups.listPermissions': modelGroupPermissionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'tags.list': modelTagsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'tags.get': modelTagResponse,
-	'jobs.create': modelJobResponse,
+	'jobs.create': modelJobResponse.refine(
+		(v) =>
+			v != null && typeof v === 'object' && Reflect.get(v, 'jobId') != null,
+		'Missing job or run identifier',
+	),
 	'jobs.cancel': modelJobResponse,
 	'regions.create': z.union([
 		responseRegionResponse,
@@ -1092,13 +1222,21 @@ export const airbyteEndpointOutputSchemas = {
 	'dataplanes.update': responseDataplaneResponse,
 	'dataplanes.delete': responseDataplaneResponse,
 	'workspaces.listDeclarativeSourceDefinitions':
-		responseDeclarativeSourceDefinitionsResponse.refine(
-			(value) =>
-				value !== null &&
-				typeof value === 'object' &&
-				Reflect.get(value, 'data') != null,
-			'Missing data list',
-		),
+		responseDeclarativeSourceDefinitionsResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					Reflect.get(value, 'data') != null,
+				'Missing data list',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
 	'workspaces.createDeclarativeSourceDefinition': z.union([
 		responseDeclarativeSourceDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1109,13 +1247,21 @@ export const airbyteEndpointOutputSchemas = {
 		responseDeclarativeSourceDefinitionResponse,
 	'workspaces.deleteDeclarativeSourceDefinition':
 		responseDeclarativeSourceDefinitionResponse,
-	'workspaces.listSourceDefinitions': responseDefinitionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'workspaces.listSourceDefinitions': responseDefinitionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'workspaces.createSourceDefinition': z.union([
 		responseDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1123,13 +1269,21 @@ export const airbyteEndpointOutputSchemas = {
 	'workspaces.getSourceDefinition': responseDefinitionResponse,
 	'workspaces.updateSourceDefinition': responseDefinitionResponse,
 	'workspaces.deleteSourceDefinition': responseDefinitionResponse,
-	'workspaces.listDestinationDefinitions': responseDefinitionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'data') != null,
-		'Missing data list',
-	),
+	'workspaces.listDestinationDefinitions': responseDefinitionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'workspaces.createDestinationDefinition': z.union([
 		responseDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1182,13 +1336,23 @@ export const airbyteEndpointOutputSchemas = {
 	'tags.create': responseTagResponse,
 	'tags.delete': z.null(),
 	'tags.update': responseTagResponse,
-	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['organizations'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'regions.changeAvailability': responseRegionResponse,
 	'workspaces.createWithNotifications': z.union([
 		responseWorkspaceResponse,

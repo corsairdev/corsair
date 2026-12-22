@@ -10,6 +10,8 @@ import { airbyte } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -94,6 +96,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -264,7 +268,14 @@ it('reads through a temporary stored account and fills missing default fields in
 
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/workspaces/demo']) {
+	for (const suffix of [
+		'',
+		'/workspaces/demo',
+		'/login',
+		'/api',
+		'/api/public',
+		'/organization/sample/workspaces',
+	]) {
 		const base = 'https://example.org/tools';
 		const account = createCorsair({
 			plugins: [
@@ -290,28 +301,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		configuration: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-	grant();
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
+
 it('shares a single in-flight exchange across parallel calls', async () => {
 	const c = cases[0]!;
 	grant();
@@ -383,7 +373,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -402,10 +392,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		webhook: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'workspaces.create')!;
 	const body = { ...(save.args.body as object), name: item.description };
@@ -464,3 +451,107 @@ it('keeps the required permission type alongside exactly one documented scope', 
 	).toBe(false);
 	expect(accepts({ organizationId: id })).toBe(false);
 });
+
+it.each([
+	'workspaces.list',
+	'jobs.list',
+	'regions.list',
+	'dataplanes.list',
+	'connectorDefinitions.list',
+	'sources.list',
+	'destinations.list',
+	'connections.list',
+	'connections.get',
+	'permissions.list',
+	'organizations.listForUser',
+	'users.listWithinAnOrganization',
+	'groups.list',
+	'groups.listMembers',
+	'groups.listPermissions',
+	'tags.list',
+	'workspaces.listDeclarativeSourceDefinitions',
+	'workspaces.listSourceDefinitions',
+	'workspaces.listDestinationDefinitions',
+	'embedded.listOrganizationsByUser',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+const requests: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)(
+	'$id accepts the provider request example',
+	({ id, body }) => {
+		const sample = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({ ...sample.args, body }),
+		).toBeDefined();
+	},
+);
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	grant();
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+	grant();
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('round trips a declarative connector without editing authentication templates', async () => {
+	const manifest = {
+		...customerFields,
+		password: '{{ config.password }}',
+		client_secret: '{{ config.client_secret }}',
+		refresh_token: '{{ config.refresh_token }}',
+	};
+	const value = (await receive('workspaces.getDeclarativeSourceDefinition', {
+		id: 'demo',
+		manifest,
+	})) as { manifest: object };
+	expect(value.manifest).toEqual(manifest);
+	expect(
+		await saveBody('workspaces.updateDeclarativeSourceDefinition', {
+			manifest: value.manifest,
+		}),
+	).toEqual({ manifest });
+});
+it.each(['sources.get', 'destinations.get'] as const)(
+	'returns ordinary configuration fields on %s',
+	async (id) => {
+		const value = await receive(id, {
+			...(fixture(id).response as object),
+			configuration: {
+				host: 'internal',
+				database: 'reports',
+				credentials: { password: key, region: 'us' },
+			},
+		});
+		expect(value).toMatchObject({
+			configuration: {
+				host: 'internal',
+				database: 'reports',
+				credentials: { region: 'us' },
+			},
+		});
+		expect(JSON.stringify(value)).not.toContain(key);
+	},
+);
+it('requires a job id', () =>
+	expect(endpointSchemas['jobs.create'].output.safeParse({}).success).toBe(
+		false,
+	));

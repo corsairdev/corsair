@@ -35,9 +35,9 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `dataplanes.get` | read | Get a dataplane. |
 | `connectorDefinitions.list` | read | List connector definitions. |
 | `sources.list` | read | List sources. |
-| `sources.get` | read | Get Source details. |
+| `sources.get` | read | Read the connector and its settings. Airbyte masks secrets. The plugin also removes known credential fields from configuration. |
 | `destinations.list` | read | List destinations. |
-| `destinations.get` | read | Get Destination details. |
+| `destinations.get` | read | Read the connector and its settings. Airbyte masks secrets. The plugin also removes known credential fields from configuration. |
 | `connections.list` | read | List connections. |
 | `connections.get` | read | Get Connection details. |
 | `workspaces.get` | read | Get Workspace details. |
@@ -74,11 +74,11 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `workspaces.updateDestinationDefinition` | destructive | Update destination definition details. |
 | `workspaces.deleteDestinationDefinition` | destructive | Delete a destination definition. |
 | `sources.create` | write | Creates a source given a name, workspace id, and a json blob containing the configuration for the source. |
-| `sources.update` | destructive | Update a Source. |
+| `sources.update` | destructive | Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields. |
 | `sources.delete` | destructive | Delete a Source. |
 | `destinations.create` | write | Creates a destination given a name, workspace id, and a json blob containing the configuration for the source. |
 | `destinations.delete` | destructive | Delete a Destination. |
-| `destinations.update` | destructive | Update a Destination. |
+| `destinations.update` | destructive | Update the connector. Supply complete configuration separately when replacing settings, since reads omit credential fields. |
 | `connections.create` | destructive | Create a connection. |
 | `connections.update` | destructive | Update Connection details. |
 | `connections.delete` | destructive | Delete a Connection. |
@@ -93,7 +93,7 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `permissions.create` | destructive | Create a permission. |
 | `organizations.createOrUpdateOrganizationOAuthCredentials` | destructive | Create/update a set of OAuth credentials to override the Airbyte-provided OAuth credentials used for source/destination OAuth. |
 | `organizations.deleteOAuthCredentials` | destructive | Delete a set of OAuth credentials that overrides the Airbyte-provided OAuth credentials used for source/destination OAuth. |
-| `groups.create` | destructive | Create a new group within an organization. |
+| `groups.create` | write | Create a new group within an organization. |
 | `groups.update` | destructive | Update an existing group. |
 | `groups.delete` | destructive | Delete a group and remove all associated memberships. |
 | `groups.addMember` | destructive | Add a user to a group. |
