@@ -20,6 +20,11 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (
+				issue?.code === 'custom' &&
+				/^Use [A-Za-z0-9.]+ for /.test(issue.message)
+			)
+				throw new Error(issue.message);
 			const path =
 				issue?.path.map(String).join('.') ||
 				(issue?.code === 'invalid_union'
@@ -66,9 +71,7 @@ export const endpoints = {
 		list: operation('accommodation.list'),
 	},
 	accommodationLoyaltyProgrammes: {
-		listLoyaltyProgrammes: operation(
-			'accommodationLoyaltyProgrammes.listLoyaltyProgrammes',
-		),
+		list: operation('accommodationLoyaltyProgrammes.list'),
 	},
 	accommodationReviews: { list: operation('accommodationReviews.list') },
 	aircraft: {
@@ -127,8 +130,8 @@ export const endpoints = {
 	customerUsers: {
 		get: operation('customerUsers.get'),
 		update: operation('customerUsers.update'),
-		listCustomerUser: operation('customerUsers.listCustomerUser'),
 		create: operation('customerUsers.create'),
+		list: operation('customerUsers.list'),
 	},
 	loyaltyProgrammes: {
 		get: operation('loyaltyProgrammes.get'),
@@ -136,10 +139,10 @@ export const endpoints = {
 	},
 	negotiatedRates: {
 		deleteNegotiatedRate: operation('negotiatedRates.deleteNegotiatedRate'),
-		getNegotiatedRate: operation('negotiatedRates.getNegotiatedRate'),
 		updateNegotiatedRate: operation('negotiatedRates.updateNegotiatedRate'),
 		list: operation('negotiatedRates.list'),
 		create: operation('negotiatedRates.create'),
+		get: operation('negotiatedRates.get'),
 	},
 	offerRequests: {
 		get: operation('offerRequests.get'),
@@ -183,11 +186,9 @@ export const endpoints = {
 		updateUsers: operation('orders.updateUsers'),
 	},
 	partialOfferRequests: {
-		getPartialOfferRequestFaresById: operation(
-			'partialOfferRequests.getPartialOfferRequestFaresById',
-		),
 		create: operation('partialOfferRequests.create'),
 		get: operation('partialOfferRequests.get'),
+		getFares: operation('partialOfferRequests.getFares'),
 	},
 	payments: {
 		list: operation('payments.list'),
@@ -200,15 +201,15 @@ export const endpoints = {
 	searchResult: { fetchAllRates: operation('searchResult.fetchAllRates') },
 	seatMaps: { list: operation('seatMaps.list') },
 	webhookDeliveries: {
-		getWebhookDelivery: operation('webhookDeliveries.getWebhookDelivery'),
 		getWebhookDeliveryById: operation(
 			'webhookDeliveries.getWebhookDeliveryById',
 		),
+		list: operation('webhookDeliveries.list'),
 	},
 	webhookEvents: {
 		get: operation('webhookEvents.get'),
-		getWebhookEvent: operation('webhookEvents.getWebhookEvent'),
 		redeliver: operation('webhookEvents.redeliver'),
+		list: operation('webhookEvents.list'),
 	},
 	webhooks: {
 		list: operation('webhooks.list'),

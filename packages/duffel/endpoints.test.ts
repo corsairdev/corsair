@@ -81,6 +81,10 @@ it.each(cases)(
 		});
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			['POST', 'PATCH', 'PUT'].includes(c.method) ? 'application/json' : null,
+		);
 		expect(h.get('Duffel-Version')).toBe('v2');
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			c.args.body,
@@ -169,19 +173,22 @@ it('uses bracketed dates and descending sorts', async () => {
 		}).success,
 	).toBe(true);
 });
-it.each([
-	'partialOfferRequests.get',
-	'partialOfferRequests.getPartialOfferRequestFaresById',
-] as const)('repeats the selection for each slice on %s', async (id) => {
-	const c = cases.find((x) => x.id === id)!;
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(id, {
-		id: 'prq_1',
-		'selected_partial_offer[]': ['off_1', 'off_2'],
-	});
-	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
-	expect(query.getAll('selected_partial_offer[]')).toEqual(['off_1', 'off_2']);
-});
+it.each(['partialOfferRequests.get', 'partialOfferRequests.getFares'] as const)(
+	'repeats the selection for each slice on %s',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(id, {
+			id: 'prq_1',
+			'selected_partial_offer[]': ['off_1', 'off_2'],
+		});
+		const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+		expect(query.getAll('selected_partial_offer[]')).toEqual([
+			'off_1',
+			'off_2',
+		]);
+	},
+);
 it('rejects missing response objects unless the API documents an empty success', () => {
 	const allowed = new Set<string>([]);
 	for (const { id } of cases)
@@ -374,3 +381,14 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
 });
+it.each([500, 502, 503, 504])(
+	'warns before retrying an uncertain booking after %i',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'orders.create')!;
+		mock.mockResolvedValueOnce(
+			reply({ errors: [{ code: 'airline_error' }] }, status),
+		);
+		const error = String(await call(c.id, c.args).catch((e: unknown) => e));
+		expect(error.includes('Check the outcome')).toBe(status !== 503);
+	},
+);

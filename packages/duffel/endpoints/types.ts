@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { z } from 'zod';
 
 // An absent response payload is different from a collection with zero entries.
@@ -10,24 +11,41 @@ function hasPayload(value: unknown) {
 	);
 }
 
+const hotel = z.looseObject({
+	id: z.string().optional(),
+	name: z.string().optional(),
+	rooms: z
+		.array(
+			z.looseObject({
+				name: z.string().optional(),
+				rates: z
+					.array(
+						z.looseObject({
+							id: z.string(),
+							total_amount: z.string().optional(),
+							total_currency: z.string().optional(),
+						}),
+					)
+					.optional(),
+			}),
+		)
+		.optional(),
+});
+const stay = z.looseObject({
+	id: z.string(),
+	accommodation: hotel,
+	check_in_date: z.string().optional(),
+	check_out_date: z.string().optional(),
+});
+
 export const duffelEndpointInputSchemas = {
-	'accommodationLoyaltyProgrammes.listLoyaltyProgrammes': z.strictObject({}),
 	'brands.getBrand': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'cities.getCityById': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'customerUsers.listCustomerUser': z.strictObject({
-		limit: z.number().int().optional(),
-		before: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		email: z.string().min(1).optional(),
-	}),
 	'negotiatedRates.deleteNegotiatedRate': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-	}),
-	'negotiatedRates.getNegotiatedRate': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'negotiatedRates.updateNegotiatedRate': z.strictObject({
@@ -69,10 +87,6 @@ export const duffelEndpointInputSchemas = {
 	}),
 	'offers.getUpsellOffers': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-	}),
-	'partialOfferRequests.getPartialOfferRequestFaresById': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-		'selected_partial_offer[]': z.array(z.string().min(1)).min(1),
 	}),
 	'search.staysSearch': z.strictObject({
 		body: z.strictObject({
@@ -174,37 +188,8 @@ export const duffelEndpointInputSchemas = {
 			z.number().int().transform(String),
 		]),
 	}),
-	'webhookDeliveries.getWebhookDelivery': z.strictObject({
-		limit: z.number().int().optional(),
-		before: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		created_at: z
-			.strictObject({
-				after: z.string().min(1).optional(),
-				before: z.string().min(1).optional(),
-			})
-			.optional(),
-		type: z.string().min(1).optional(),
-		delivery_success: z.boolean().optional(),
-		endpoint_id: z
-			.union([z.string().min(1), z.number().int().transform(String)])
-			.optional(),
-	}),
 	'webhookDeliveries.getWebhookDeliveryById': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-	}),
-	'webhookEvents.getWebhookEvent': z.strictObject({
-		limit: z.number().int().optional(),
-		before: z.string().min(1).optional(),
-		after: z.string().min(1).optional(),
-		created_at: z
-			.strictObject({
-				after: z.string().min(1).optional(),
-				before: z.string().min(1).optional(),
-			})
-			.optional(),
-		type: z.string().min(1).optional(),
-		delivery_success: z.boolean().optional(),
 	}),
 	'airlines.list': z.strictObject({
 		after: z.string().min(1).optional(),
@@ -1158,20 +1143,51 @@ export const duffelEndpointInputSchemas = {
 	'webhooks.delete': z.strictObject({ id: z.string().min(1) }),
 	'webhooks.ping': z.strictObject({ id: z.string().min(1) }),
 	'webhookEvents.redeliver': z.strictObject({ id: z.string().min(1) }),
+	'webhookDeliveries.list': z.strictObject({
+		limit: z.number().int().optional(),
+		before: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		created_at: z
+			.strictObject({
+				after: z.string().min(1).optional(),
+				before: z.string().min(1).optional(),
+			})
+			.optional(),
+		type: z.string().min(1).optional(),
+		delivery_success: z.boolean().optional(),
+		endpoint_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+	}),
+	'webhookEvents.list': z.strictObject({
+		limit: z.number().int().optional(),
+		before: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		created_at: z
+			.strictObject({
+				after: z.string().min(1).optional(),
+				before: z.string().min(1).optional(),
+			})
+			.optional(),
+		type: z.string().min(1).optional(),
+		delivery_success: z.boolean().optional(),
+	}),
+	'customerUsers.list': z.strictObject({
+		limit: z.number().int().optional(),
+		before: z.string().min(1).optional(),
+		after: z.string().min(1).optional(),
+		email: z.string().min(1).optional(),
+	}),
+	'negotiatedRates.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'accommodationLoyaltyProgrammes.list': z.strictObject({}),
+	'partialOfferRequests.getFares': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		'selected_partial_offer[]': z.array(z.string().min(1)).min(1),
+	}),
 };
 export const duffelEndpointOutputSchemas = {
-	'accommodationLoyaltyProgrammes.listLoyaltyProgrammes': z
-		.looseObject({
-			data: z.array(z.looseObject({ name: z.string().nullish() })),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
 	'brands.getBrand': z
 		.looseObject({
 			data: z.looseObject({ name: z.string().nullish(), id: z.string() }),
@@ -1200,37 +1216,7 @@ export const duffelEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine(hasPayload),
-	'customerUsers.listCustomerUser': z
-		.looseObject({
-			data: z.array(
-				z.looseObject({
-					live_mode: z.boolean().nullish(),
-					id: z.string(),
-					created_at: z.string().nullish(),
-				}),
-			),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
 	'negotiatedRates.deleteNegotiatedRate': z
-		.looseObject({
-			data: z.looseObject({ live_mode: z.boolean().nullish(), id: z.string() }),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
-	'negotiatedRates.getNegotiatedRate': z
 		.looseObject({
 			data: z.looseObject({ live_mode: z.boolean().nullish(), id: z.string() }),
 			meta: z
@@ -1293,68 +1279,10 @@ export const duffelEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine(hasPayload),
-	'partialOfferRequests.getPartialOfferRequestFaresById': z
-		.looseObject({
-			data: z.looseObject({
-				slices: z.json().nullish(),
-				passengers: z.json().nullish(),
-				offers: z.json().nullish(),
-				live_mode: z.boolean().nullish(),
-				id: z.string(),
-				created_at: z.string().nullish(),
-			}),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
-	'search.staysSearch': z
-		.looseObject({
-			data: z.looseObject({ created_at: z.string().nullish() }),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
-	'searchResult.fetchAllRates': z
-		.looseObject({
-			data: z.looseObject({ id: z.string(), expires_at: z.string().nullish() }),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
-	'webhookDeliveries.getWebhookDelivery': z
-		.looseObject({
-			data: z.array(
-				z.looseObject({
-					type: z.string().nullish(),
-					live_mode: z.boolean().nullish(),
-					id: z.string(),
-					created_at: z.string().nullish(),
-				}),
-			),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
+	'search.staysSearch': z.looseObject({
+		data: z.looseObject({ results: z.array(stay) }),
+	}),
+	'searchResult.fetchAllRates': z.looseObject({ data: stay }),
 	'webhookDeliveries.getWebhookDeliveryById': z
 		.looseObject({
 			data: z.looseObject({
@@ -1363,25 +1291,6 @@ export const duffelEndpointOutputSchemas = {
 				id: z.string(),
 				created_at: z.string().nullish(),
 			}),
-			meta: z
-				.looseObject({
-					after: z.string().nullish(),
-					before: z.string().nullish(),
-					limit: z.union([z.number(), z.string()]).nullish(),
-				})
-				.nullish(),
-		})
-		.refine(hasPayload),
-	'webhookEvents.getWebhookEvent': z
-		.looseObject({
-			data: z.array(
-				z.looseObject({
-					type: z.string().nullish(),
-					live_mode: z.boolean().nullish(),
-					id: z.string(),
-					created_at: z.string().nullish(),
-				}),
-			),
 			meta: z
 				.looseObject({
 					after: z.string().nullish(),
@@ -2929,4 +2838,103 @@ export const duffelEndpointOutputSchemas = {
 	'webhooks.delete': z.looseObject({}).nullable().refine(hasPayload),
 	'webhooks.ping': z.looseObject({}).nullable().refine(hasPayload),
 	'webhookEvents.redeliver': z.looseObject({}).nullable().refine(hasPayload),
+	'webhookDeliveries.list': z
+		.looseObject({
+			data: z.array(
+				z.looseObject({
+					type: z.string().nullish(),
+					live_mode: z.boolean().nullish(),
+					id: z.string(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'webhookEvents.list': z
+		.looseObject({
+			data: z.array(
+				z.looseObject({
+					type: z.string().nullish(),
+					live_mode: z.boolean().nullish(),
+					id: z.string(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customerUsers.list': z
+		.looseObject({
+			data: z.array(
+				z.looseObject({
+					live_mode: z.boolean().nullish(),
+					id: z.string(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'negotiatedRates.get': z
+		.looseObject({
+			data: z.looseObject({ live_mode: z.boolean().nullish(), id: z.string() }),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'accommodationLoyaltyProgrammes.list': z
+		.looseObject({
+			data: z.array(z.looseObject({ name: z.string().nullish() })),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'partialOfferRequests.getFares': z
+		.looseObject({
+			data: z.looseObject({
+				slices: z.json().nullish(),
+				passengers: z.json().nullish(),
+				offers: z.json().nullish(),
+				live_mode: z.boolean().nullish(),
+				id: z.string(),
+				created_at: z.string().nullish(),
+			}),
+			meta: z
+				.looseObject({
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					limit: z.union([z.number(), z.string()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
 };

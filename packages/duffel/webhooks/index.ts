@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,

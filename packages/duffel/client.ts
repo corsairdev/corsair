@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
@@ -98,7 +100,8 @@ export async function send(
 	headers.set('Accept-Encoding', 'gzip');
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	if (method === 'POST' || method === 'PATCH' || method === 'PUT')
+		headers.set('Content-Type', 'application/json');
 	for (const [k, v] of Object.entries(fields)) {
 		if (v === undefined || v === null) continue;
 		if (Array.isArray(v)) {
@@ -144,7 +147,9 @@ export async function send(
 				response.status +
 				')' +
 				(code ? ' ' + code : '') +
-				(route.riskLevel !== 'read' && response.status === 500
+				(route.riskLevel !== 'read' &&
+				response.status >= 500 &&
+				response.status !== 503
 					? '. Check the outcome before retrying.'
 					: ''),
 			{ retryAfter: retryAfter(response) },

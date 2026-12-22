@@ -1,11 +1,4 @@
 export const routes = {
-	'accommodationLoyaltyProgrammes.listLoyaltyProgrammes': {
-		method: 'GET',
-		path: '/stays/loyalty_programmes',
-		riskLevel: 'read',
-		description: 'List loyalty programmes.',
-		empty: false,
-	},
 	'brands.getBrand': {
 		method: 'GET',
 		path: '/stays/brands/{id}',
@@ -20,25 +13,11 @@ export const routes = {
 		description: 'Get a single city.',
 		empty: false,
 	},
-	'customerUsers.listCustomerUser': {
-		method: 'GET',
-		path: '/identity/customer/users',
-		riskLevel: 'read',
-		description: 'List customer users.',
-		empty: false,
-	},
 	'negotiatedRates.deleteNegotiatedRate': {
 		method: 'DELETE',
 		path: '/stays/negotiated_rates/{id}',
 		riskLevel: 'destructive',
 		description: 'Delete a negotiated rate.',
-		empty: false,
-	},
-	'negotiatedRates.getNegotiatedRate': {
-		method: 'GET',
-		path: '/stays/negotiated_rates/{id}',
-		riskLevel: 'read',
-		description: 'Get a negotiated rate.',
 		empty: false,
 	},
 	'negotiatedRates.updateNegotiatedRate': {
@@ -62,14 +41,6 @@ export const routes = {
 		description: 'Get upsell offers for an offer.',
 		empty: false,
 	},
-	'partialOfferRequests.getPartialOfferRequestFaresById': {
-		method: 'GET',
-		path: '/air/partial_offer_requests/{id}/fares',
-		riskLevel: 'read',
-		description:
-			'Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order.',
-		empty: false,
-	},
 	'search.staysSearch': {
 		method: 'POST',
 		path: '/stays/search',
@@ -86,25 +57,11 @@ export const routes = {
 			'Fetch all rates for a Stays search result. Use a rate ID to create a quote.',
 		empty: false,
 	},
-	'webhookDeliveries.getWebhookDelivery': {
-		method: 'GET',
-		path: '/air/webhooks/deliveries',
-		riskLevel: 'read',
-		description: 'List webhook deliveries.',
-		empty: false,
-	},
 	'webhookDeliveries.getWebhookDeliveryById': {
 		method: 'GET',
 		path: '/air/webhooks/deliveries/{id}',
 		riskLevel: 'read',
 		description: 'Get a single webhook delivery.',
-		empty: false,
-	},
-	'webhookEvents.getWebhookEvent': {
-		method: 'GET',
-		path: '/air/webhooks/events',
-		riskLevel: 'read',
-		description: 'List webhook events.',
 		empty: false,
 	},
 	'airlines.list': {
@@ -709,5 +666,48 @@ export const routes = {
 		description:
 			'Send an event to the webhook again. This may trigger another action.',
 		empty: true,
+	},
+	'webhookDeliveries.list': {
+		method: 'GET',
+		path: '/air/webhooks/deliveries',
+		riskLevel: 'read',
+		description: 'List webhook deliveries.',
+		empty: false,
+	},
+	'webhookEvents.list': {
+		method: 'GET',
+		path: '/air/webhooks/events',
+		riskLevel: 'read',
+		description: 'List webhook events.',
+		empty: false,
+	},
+	'customerUsers.list': {
+		method: 'GET',
+		path: '/identity/customer/users',
+		riskLevel: 'read',
+		description: 'List customer users.',
+		empty: false,
+	},
+	'negotiatedRates.get': {
+		method: 'GET',
+		path: '/stays/negotiated_rates/{id}',
+		riskLevel: 'read',
+		description: 'Get a negotiated rate.',
+		empty: false,
+	},
+	'accommodationLoyaltyProgrammes.list': {
+		method: 'GET',
+		path: '/stays/loyalty_programmes',
+		riskLevel: 'read',
+		description: 'List loyalty programmes.',
+		empty: false,
+	},
+	'partialOfferRequests.getFares': {
+		method: 'GET',
+		path: '/air/partial_offer_requests/{id}/fares',
+		riskLevel: 'read',
+		description:
+			'Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order.',
+		empty: false,
 	},
 } as const;
