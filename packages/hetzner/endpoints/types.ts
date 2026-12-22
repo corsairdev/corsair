@@ -15,6 +15,14 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
 export const hetznerEndpointInputSchemas = {
 	'actions.list': z.strictObject({ id: z.array(z.number().int()) }),
 	'actions.get': z.strictObject({
@@ -46,8 +54,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		type: z.array(z.enum(['uploaded', 'managed'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'certificates.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
@@ -73,8 +81,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'certificates.getAction': z.strictObject({
 		id: z.union([
@@ -151,8 +159,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'certificates.retry': z.strictObject({
 		id: z.union([
@@ -182,8 +190,8 @@ export const hetznerEndpointInputSchemas = {
 			.optional(),
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'firewalls.create': z.strictObject({
 		body: z.strictObject({
@@ -247,8 +255,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'firewalls.getAction': z.strictObject({
 		id: z.union([
@@ -325,8 +333,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'firewalls.applyToResources': z.strictObject({
 		id: z.union([
@@ -426,8 +434,8 @@ export const hetznerEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'floatingIps.create': z.strictObject({
 		body: z.strictObject({
@@ -463,8 +471,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'floatingIps.getAction': z.strictObject({
 		id: z.union([
@@ -542,8 +550,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'floatingIps.assign': z.strictObject({
 		id: z.union([
@@ -613,8 +621,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		architecture: z.enum(['x86', 'arm']).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'images.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
@@ -640,8 +648,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'images.getAction': z.strictObject({
 		id: z.union([
@@ -719,8 +727,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'images.changeProtection': z.strictObject({
 		id: z.union([
@@ -737,8 +745,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		architecture: z.enum(['x86', 'arm']).optional(),
 		include_architecture_wildcard: z.boolean().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		sort: z
 			.array(
 				z.enum(['id', 'id:asc', 'id:desc', 'name', 'name:asc', 'name:desc']),
@@ -781,8 +789,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		name: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'loadBalancerTypes.get': z.strictObject({
 		id: z.union([
@@ -812,8 +820,8 @@ export const hetznerEndpointInputSchemas = {
 			.optional(),
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'loadBalancers.create': z.strictObject({
 		body: z.strictObject({
@@ -944,8 +952,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'loadBalancers.getAction': z.strictObject({
 		id: z.union([
@@ -1022,8 +1030,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'loadBalancers.addService': z.strictObject({
 		id: z.union([
@@ -1291,8 +1299,8 @@ export const hetznerEndpointInputSchemas = {
 				z.enum(['id', 'id:asc', 'id:desc', 'name', 'name:asc', 'name:desc']),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'locations.get': z.strictObject({
 		id: z.union([
@@ -1322,8 +1330,8 @@ export const hetznerEndpointInputSchemas = {
 			.optional(),
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'networks.create': z.strictObject({
 		body: z.strictObject({
@@ -1356,8 +1364,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'networks.getAction': z.strictObject({
 		id: z.union([
@@ -1435,8 +1443,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'networks.addRoute': z.strictObject({
 		id: z.union([
@@ -1546,8 +1554,8 @@ export const hetznerEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'placementGroups.list': z.strictObject({
 		sort: z
@@ -1568,8 +1576,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		type: z.array(z.enum(['spread'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'placementGroups.create': z.strictObject({
 		body: z.strictObject({
@@ -1617,8 +1625,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		ip: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		sort: z
 			.array(
 				z.enum([
@@ -1672,8 +1680,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'primaryIps.getAction': z.strictObject({
 		id: z.union([
@@ -1716,8 +1724,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'primaryIps.get': z.strictObject({
 		id: z.union([
@@ -1805,8 +1813,8 @@ export const hetznerEndpointInputSchemas = {
 	}),
 	'serverTypes.list': z.strictObject({
 		name: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		sort: z
 			.array(
 				z.enum(['id', 'id:asc', 'id:desc', 'name', 'name:asc', 'name:desc']),
@@ -1856,8 +1864,8 @@ export const hetznerEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'servers.create': z.strictObject({
 		body: z.strictObject({
@@ -1910,8 +1918,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'servers.getAction': z.strictObject({
 		id: z.union([
@@ -1988,8 +1996,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'servers.addToPlacementGroup': z.strictObject({
 		id: z.union([
@@ -2245,8 +2253,8 @@ export const hetznerEndpointInputSchemas = {
 		name: z.string().optional(),
 		fingerprint: z.string().optional(),
 		label_selector: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'sshKeys.create': z.strictObject({
 		body: z.strictObject({
@@ -2308,8 +2316,8 @@ export const hetznerEndpointInputSchemas = {
 			.optional(),
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'volumes.create': z.strictObject({
 		body: z.strictObject({
@@ -2355,8 +2363,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'volumes.getAction': z.strictObject({
 		id: z.union([
@@ -2433,8 +2441,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'volumes.attach': z.strictObject({
 		id: z.union([
@@ -2508,8 +2516,8 @@ export const hetznerEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'zones.create': z.strictObject({
 		body: z.strictObject({
@@ -2593,8 +2601,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'zones.getAction': z.strictObject({
 		id: z.union([
@@ -2630,8 +2638,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 		status: z.array(z.enum(['running', 'success', 'error'])).optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'zones.changePrimaryNameservers': z.strictObject({
 		id_or_name: pathId,
@@ -2701,8 +2709,8 @@ export const hetznerEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'zones.createRrset': z.strictObject({
 		id_or_name: pathId,
@@ -2840,7 +2848,10 @@ export const hetznerEndpointOutputSchemas = {
 				z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'actions.get': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2869,7 +2880,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'certificates'),
+			'Expected certificates collection',
+		),
 	'certificates.listActions': z
 		.looseObject({
 			actions: z.array(
@@ -2879,7 +2893,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'certificates.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2934,7 +2951,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'certificates.retry': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2961,7 +2981,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'firewalls'),
+			'Expected firewalls collection',
+		),
 	'firewalls.create': z.looseObject({
 		firewall: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2986,7 +3009,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'firewalls.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3029,7 +3055,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'firewalls.applyToResources': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
@@ -3061,7 +3090,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'floating_ips'),
+			'Expected floating_ips collection',
+		),
 	'floatingIps.create': z.looseObject({
 		floating_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3101,7 +3133,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'floatingIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3160,7 +3195,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'floatingIps.assign': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3225,7 +3263,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'images'),
+			'Expected images collection',
+		),
 	'images.listActions': z
 		.looseObject({
 			actions: z.array(
@@ -3235,7 +3276,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'images.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3306,7 +3350,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'images.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3332,7 +3379,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'isos'),
+			'Expected isos collection',
+		),
 	'isos.get': z.looseObject({
 		iso: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3352,7 +3402,11 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'load_balancer_types'),
+			'Expected load_balancer_types collection',
+		),
 	'loadBalancerTypes.get': z.looseObject({
 		load_balancer_type: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3380,7 +3434,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'load_balancers'),
+			'Expected load_balancers collection',
+		),
 	'loadBalancers.create': z.looseObject({
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3425,7 +3482,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'loadBalancers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3505,7 +3565,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'loadBalancers.addService': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3679,7 +3742,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'locations'),
+			'Expected locations collection',
+		),
 	'locations.get': z.looseObject({
 		location: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3706,7 +3772,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'networks'),
+			'Expected networks collection',
+		),
 	'networks.create': z.looseObject({
 		network: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3731,7 +3800,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'networks.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3784,7 +3856,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'networks.addRoute': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3871,7 +3946,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'members'),
+			'Expected members collection',
+		),
 	'placementGroups.list': z
 		.looseObject({
 			placement_groups: z.array(
@@ -3887,7 +3965,11 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'placement_groups'),
+			'Expected placement_groups collection',
+		),
 	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3961,7 +4043,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'primary_ips'),
+			'Expected primary_ips collection',
+		),
 	'primaryIps.create': z.looseObject({
 		primary_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4002,7 +4087,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'primaryIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4024,7 +4112,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'primaryIps.get': z.looseObject({
 		primary_ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4121,7 +4212,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'server_types'),
+			'Expected server_types collection',
+		),
 	'serverTypes.get': z.looseObject({
 		server_type: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4154,7 +4248,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'servers'),
+			'Expected servers collection',
+		),
 	'servers.create': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4234,7 +4331,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'servers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4374,7 +4474,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'servers.addToPlacementGroup': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4661,7 +4764,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'ssh_keys'),
+			'Expected ssh_keys collection',
+		),
 	'sshKeys.create': z.looseObject({
 		ssh_key: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4708,7 +4814,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'volumes'),
+			'Expected volumes collection',
+		),
 	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4755,7 +4864,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'volumes.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4818,7 +4930,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'volumes.attach': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4874,7 +4989,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'zones'),
+			'Expected zones collection',
+		),
 	'zones.create': z.looseObject({
 		zone: z.union([
 			z.looseObject({
@@ -4963,7 +5081,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'zones.getAction': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4985,7 +5106,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'zones.changePrimaryNameservers': z.looseObject({
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -5048,7 +5172,10 @@ export const hetznerEndpointOutputSchemas = {
 				.looseObject({ pagination: z.looseObject({}).nullish() })
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'rrsets'),
+			'Expected rrsets collection',
+		),
 	'zones.createRrset': z.looseObject({
 		rrset: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),

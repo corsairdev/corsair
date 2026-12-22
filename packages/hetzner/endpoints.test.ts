@@ -162,7 +162,14 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key, tsig_key: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+				tsig_key: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -351,10 +358,10 @@ it.each([
 	'zones.listActions',
 	'zones.listActionsForZone',
 	'zones.listRrsets',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -413,3 +420,75 @@ it('names a missing server type before making the request', async () => {
 	).rejects.toThrow('body.server_type');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['actions.list', 'actions'],
+	['certificates.list', 'certificates'],
+	['certificates.listActions', 'actions'],
+	['certificates.listActionsForCertificate', 'actions'],
+	['firewalls.list', 'firewalls'],
+	['firewalls.listActions', 'actions'],
+	['firewalls.listActionsForFirewall', 'actions'],
+	['floatingIps.list', 'floating_ips'],
+	['floatingIps.listActions', 'actions'],
+	['floatingIps.listActionsForIp', 'actions'],
+	['images.list', 'images'],
+	['images.listActions', 'actions'],
+	['images.listActionsForImage', 'actions'],
+	['isos.list', 'isos'],
+	['loadBalancerTypes.list', 'load_balancer_types'],
+	['loadBalancers.list', 'load_balancers'],
+	['loadBalancers.listActions', 'actions'],
+	['loadBalancers.listActionsForBalancer', 'actions'],
+	['locations.list', 'locations'],
+	['networks.list', 'networks'],
+	['networks.listActions', 'actions'],
+	['networks.listActionsForNetwork', 'actions'],
+	['networks.listMembers', 'members'],
+	['placementGroups.list', 'placement_groups'],
+	['primaryIps.list', 'primary_ips'],
+	['primaryIps.listActions', 'actions'],
+	['primaryIps.listActionsForIp', 'actions'],
+	['serverTypes.list', 'server_types'],
+	['servers.list', 'servers'],
+	['servers.listActions', 'actions'],
+	['servers.listActionsForServer', 'actions'],
+	['sshKeys.list', 'ssh_keys'],
+	['volumes.list', 'volumes'],
+	['volumes.listActions', 'actions'],
+	['volumes.listActionsForVolume', 'actions'],
+	['zones.list', 'zones'],
+	['zones.listActions', 'actions'],
+	['zones.listActionsForZone', 'actions'],
+	['zones.listRrsets', 'rrsets'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);
