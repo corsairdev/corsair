@@ -223,3 +223,14 @@ it.each(examples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('marks CDN purges destructive and hides Kafka access keys', async () => {
+	expect(endpointMeta['cdns.purgePullZone'].riskLevel).toBe('destructive');
+	const c = cases.find((x) => x.id === 'databases.get')!;
+	const data = structuredClone(c.response) as {
+		database: Record<string, unknown>;
+	};
+	data.database.access_key = key;
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});

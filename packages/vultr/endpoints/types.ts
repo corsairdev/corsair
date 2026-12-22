@@ -15,8 +15,8 @@ const numeric = z.union([
 ]);
 
 export const vultrEndpointInputSchemas = {
-	'cdns.listPullzones': z.strictObject({}),
-	'cdns.createPullzone': z.strictObject({
+	'cdns.listPullZones': z.strictObject({}),
+	'cdns.createPullZone': z.strictObject({
 		body: z.strictObject({
 			label: z.string(),
 			origin_scheme: z.enum(['http', 'https']),
@@ -30,8 +30,8 @@ export const vultrEndpointInputSchemas = {
 			block_bad_bots: z.boolean().optional(),
 		}),
 	}),
-	'cdns.getPullzone': z.strictObject({ 'pullzone-id': pathId }),
-	'cdns.updatePullzone': z.strictObject({
+	'cdns.getPullZone': z.strictObject({ 'pullzone-id': pathId }),
+	'cdns.updatePullZone': z.strictObject({
 		'pullzone-id': pathId,
 		body: z
 			.strictObject({
@@ -47,11 +47,11 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'cdns.deletePullzone': z.strictObject({ 'pullzone-id': pathId }),
-	'cdns.purgePullzone': z.strictObject({ 'pullzone-id': pathId }),
-	'cdns.getPullzoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
-	'cdns.listPushzones': z.strictObject({}),
-	'cdns.createPushzone': z.strictObject({
+	'cdns.deletePullZone': z.strictObject({ 'pullzone-id': pathId }),
+	'cdns.purgePullZone': z.strictObject({ 'pullzone-id': pathId }),
+	'cdns.getPullZoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
+	'cdns.listPushZones': z.strictObject({}),
+	'cdns.createPushZone': z.strictObject({
 		body: z.strictObject({
 			label: z.string(),
 			vanity_domain: z.string().optional(),
@@ -63,8 +63,8 @@ export const vultrEndpointInputSchemas = {
 			block_bad_bots: z.boolean().optional(),
 		}),
 	}),
-	'cdns.getPushzone': z.strictObject({ 'pushzone-id': pathId }),
-	'cdns.updatePushzone': z.strictObject({
+	'cdns.getPushZone': z.strictObject({ 'pushzone-id': pathId }),
+	'cdns.updatePushZone': z.strictObject({
 		'pushzone-id': pathId,
 		body: z
 			.strictObject({
@@ -80,19 +80,19 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'cdns.deletePushzone': z.strictObject({ 'pushzone-id': pathId }),
-	'cdns.getPushzoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
-	'vpcs.getVpc': z.strictObject({ 'vpc-id': pathId }),
-	'vpcs.deleteVpc': z.strictObject({ 'vpc-id': pathId }),
-	'vpcs.updateVpc': z.strictObject({
+	'cdns.deletePushZone': z.strictObject({ 'pushzone-id': pathId }),
+	'cdns.getPushZoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
+	'vpcs.get': z.strictObject({ 'vpc-id': pathId }),
+	'vpcs.delete': z.strictObject({ 'vpc-id': pathId }),
+	'vpcs.update': z.strictObject({
 		'vpc-id': pathId,
 		body: z.strictObject({ description: z.string() }),
 	}),
-	'vpcs.listVpcs': z.strictObject({
+	'vpcs.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'vpcs.createVpc': z.strictObject({
+	'vpcs.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			description: z.string().optional(),
@@ -100,7 +100,7 @@ export const vultrEndpointInputSchemas = {
 			v4_subnet_mask: z.number().int().optional(),
 		}),
 	}),
-	'vpcs.listVpcAttachments': z.strictObject({
+	'vpcs.listAttachments': z.strictObject({
 		'vpc-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
@@ -330,9 +330,9 @@ export const vultrEndpointInputSchemas = {
 		'dns-override-id': pathId,
 		'record-id': pathId,
 	}),
-	'users.getUser': z.strictObject({ 'user-id': pathId }),
-	'users.deleteUser': z.strictObject({ 'user-id': pathId }),
-	'users.updateUser': z.strictObject({
+	'users.get': z.strictObject({ 'user-id': pathId }),
+	'users.delete': z.strictObject({ 'user-id': pathId }),
+	'users.update': z.strictObject({
 		'user-id': pathId,
 		body: z
 			.strictObject({
@@ -346,34 +346,34 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'users.getUserIpWhitelistEntry': z.strictObject({
+	'users.getIpAllowlistEntry': z.strictObject({
 		'user-id': pathId,
 		subnet: z.string(),
 		subnet_size: z.number().int(),
 	}),
-	'users.listUserIpWhitelist': z.strictObject({ 'user-id': pathId }),
-	'users.addUserIpWhitelist': z.strictObject({
+	'users.listIpAllowlist': z.strictObject({ 'user-id': pathId }),
+	'users.addIpAllowlistEntry': z.strictObject({
 		'user-id': pathId,
 		body: z.strictObject({ subnet: z.string(), subnet_size: z.number().int() }),
 	}),
-	'users.removeUserIpWhitelist': z.strictObject({
+	'users.removeIpAllowlistEntry': z.strictObject({
 		'user-id': pathId,
 		body: z.strictObject({ subnet: z.string(), subnet_size: z.number().int() }),
 	}),
-	'users.listUserApiKeys': z.strictObject({ 'user-id': pathId }),
-	'users.getUserApiKey': z.strictObject({
+	'users.listApiKeys': z.strictObject({ 'user-id': pathId }),
+	'users.getApiKey': z.strictObject({
 		'user-id': pathId,
 		'apikey-id': pathId,
 	}),
-	'users.deleteUserApiKey': z.strictObject({
+	'users.deleteApiKey': z.strictObject({
 		'user-id': pathId,
 		'apikey-id': pathId,
 	}),
-	'users.listUsers': z.strictObject({
+	'users.list': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'users.createUser': z.strictObject({
+	'users.create': z.strictObject({
 		body: z.strictObject({
 			email: z.string(),
 			name: z.string().optional(),
@@ -385,8 +385,8 @@ export const vultrEndpointInputSchemas = {
 			service_user: z.boolean().optional(),
 		}),
 	}),
-	'sshKeys.getSshKey': z.strictObject({ 'ssh-key-id': pathId }),
-	'sshKeys.updateSshKey': z.strictObject({
+	'sshKeys.get': z.strictObject({ 'ssh-key-id': pathId }),
+	'sshKeys.update': z.strictObject({
 		'ssh-key-id': pathId,
 		body: z
 			.strictObject({
@@ -395,75 +395,75 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'sshKeys.deleteSshKey': z.strictObject({ 'ssh-key-id': pathId }),
-	'sshKeys.listSshKeys': z.strictObject({
+	'sshKeys.delete': z.strictObject({ 'ssh-key-id': pathId }),
+	'sshKeys.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 		'instance-id': z.string().optional(),
 	}),
-	'sshKeys.createSshKey': z.strictObject({
+	'sshKeys.create': z.strictObject({
 		body: z.strictObject({ name: z.string(), ssh_key: z.string() }),
 	}),
-	'snapshots.deleteSnapshot': z.strictObject({ 'snapshot-id': pathId }),
-	'snapshots.getSnapshot': z.strictObject({ 'snapshot-id': pathId }),
-	'snapshots.putSnapshotsSnapshotId': z.strictObject({
+	'snapshots.delete': z.strictObject({ 'snapshot-id': pathId }),
+	'snapshots.get': z.strictObject({ 'snapshot-id': pathId }),
+	'snapshots.update': z.strictObject({
 		'snapshot-id': pathId,
 		body: z.strictObject({ description: z.string() }),
 	}),
-	'snapshots.listSnapshots': z.strictObject({
+	'snapshots.list': z.strictObject({
 		description: z.string().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'snapshots.createSnapshot': z.strictObject({
+	'snapshots.create': z.strictObject({
 		body: z.strictObject({
 			instance_id: z.string(),
 			description: z.string().optional(),
 		}),
 	}),
-	'snapshots.createSnapshotCreateFromUrl': z.strictObject({
+	'snapshots.importFromUrl': z.strictObject({
 		body: z.strictObject({
 			url: z.string(),
 			description: z.string().optional(),
 			uefi: z.boolean().optional(),
 		}),
 	}),
-	'reservedIps.getReservedIp': z.strictObject({ 'reserved-ip': pathId }),
-	'reservedIps.deleteReservedIp': z.strictObject({ 'reserved-ip': pathId }),
-	'reservedIps.patchReservedIpsReservedIp': z.strictObject({
+	'reservedIps.get': z.strictObject({ 'reserved-ip': pathId }),
+	'reservedIps.delete': z.strictObject({ 'reserved-ip': pathId }),
+	'reservedIps.update': z.strictObject({
 		'reserved-ip': pathId,
 		body: z.strictObject({ label: z.string() }),
 	}),
-	'reservedIps.listReservedIps': z.strictObject({
+	'reservedIps.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'reservedIps.createReservedIp': z.strictObject({
+	'reservedIps.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			ip_type: z.string(),
 			label: z.string().optional(),
 		}),
 	}),
-	'reservedIps.attachReservedIp': z.strictObject({
+	'reservedIps.attach': z.strictObject({
 		'reserved-ip': pathId,
 		body: z.strictObject({ instance_id: z.string() }),
 	}),
-	'reservedIps.detachReservedIp': z.strictObject({ 'reserved-ip': pathId }),
-	'reservedIps.convertReservedIp': z.strictObject({
+	'reservedIps.detach': z.strictObject({ 'reserved-ip': pathId }),
+	'reservedIps.convert': z.strictObject({
 		body: z.strictObject({
 			ip_address: z.string(),
 			label: z.string().optional(),
 		}),
 	}),
-	'reservedIps.getReservedIpReverseDns': z.strictObject({
+	'reservedIps.getReverseDns': z.strictObject({
 		'reserved-ip': pathId,
 	}),
-	'reservedIps.createReservedIpReverseDnsIpv4': z.strictObject({
+	'reservedIps.setReverseDnsIpv4': z.strictObject({
 		'reserved-ip': pathId,
 		body: z.strictObject({ v4: z.string() }),
 	}),
-	'reservedIps.createReservedIpReverseDnsIpv6': z.strictObject({
+	'reservedIps.setReverseDnsIpv6': z.strictObject({
 		'reserved-ip': pathId,
 		body: z
 			.strictObject({
@@ -478,23 +478,23 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'reservedIps.deleteReservedIpv6ReverseDns': z.strictObject({
+	'reservedIps.deleteReverseDnsIpv6': z.strictObject({
 		'reserved-ip': pathId,
 		ipv6: pathId,
 	}),
-	'os.listOs': z.strictObject({
+	'os.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'applications.listApplications': z.strictObject({
+	'applications.list': z.strictObject({
 		type: z.string().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'applications.listAppVariables': z.strictObject({ 'image-id': pathId }),
+	'applications.listVariables': z.strictObject({ 'image-id': pathId }),
 	'account.get': z.strictObject({}),
-	'account.getAccountBgp': z.strictObject({}),
-	'account.createAccountBgpSetup': z.strictObject({
+	'account.getBgp': z.strictObject({}),
+	'account.setUpBgp': z.strictObject({
 		body: z.strictObject({
 			prefixes: z.array(z.string()),
 			asn: z.number().int().optional(),
@@ -504,27 +504,27 @@ export const vultrEndpointInputSchemas = {
 			usecase: z.string(),
 		}),
 	}),
-	'account.bgpPrefixList': z.strictObject({}),
-	'account.createAccountBgpPrefixes': z.strictObject({
+	'account.listBgpPrefixes': z.strictObject({}),
+	'account.addBgpPrefixes': z.strictObject({
 		body: z.strictObject({ prefixes: z.array(z.string()) }),
 	}),
-	'account.getAccountBandwidth': z.strictObject({}),
+	'account.getBandwidth': z.strictObject({}),
 	'account.listCustomSubscriptions': z.strictObject({
 		label: z.string().optional(),
 		region: z.string().optional(),
 	}),
 	'account.getCustomSubscription': z.strictObject({ 'custom-id': pathId }),
-	'backups.listBackups': z.strictObject({
+	'backups.list': z.strictObject({
 		instance_id: z.string().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'blocks.listBlocks': z.strictObject({
+	'blocks.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 		'instance-id': z.string().optional(),
 	}),
-	'blocks.createBlock': z.strictObject({
+	'blocks.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			size_gb: z.number().int(),
@@ -535,8 +535,8 @@ export const vultrEndpointInputSchemas = {
 			boot_plan: z.string().optional(),
 		}),
 	}),
-	'blocks.getBlock': z.strictObject({ 'block-id': pathId }),
-	'blocks.updateBlock': z.strictObject({
+	'blocks.get': z.strictObject({ 'block-id': pathId }),
+	'blocks.update': z.strictObject({
 		'block-id': pathId,
 		body: z
 			.strictObject({
@@ -545,52 +545,52 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'blocks.deleteBlock': z.strictObject({ 'block-id': pathId }),
-	'blocks.attachBlock': z.strictObject({
+	'blocks.delete': z.strictObject({ 'block-id': pathId }),
+	'blocks.attach': z.strictObject({
 		'block-id': pathId,
 		body: z.strictObject({
 			instance_id: z.string(),
 			live: z.boolean().optional(),
 		}),
 	}),
-	'blocks.detachBlock': z.strictObject({
+	'blocks.detach': z.strictObject({
 		'block-id': pathId,
 		body: z.strictObject({ live: z.boolean().optional() }).optional(),
 	}),
-	'blocks.listBlockSnapshots': z.strictObject({
+	'blocks.listSnapshots': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'blocks.createBlockSnapshot': z.strictObject({
+	'blocks.createSnapshot': z.strictObject({
 		body: z.strictObject({ block_id: z.string(), description: z.string() }),
 	}),
-	'blocks.getBlockSnapshot': z.strictObject({ 'snapshot-id': pathId }),
-	'blocks.updateBlockSnapshot': z.strictObject({
+	'blocks.getSnapshot': z.strictObject({ 'snapshot-id': pathId }),
+	'blocks.updateSnapshot': z.strictObject({
 		'snapshot-id': pathId,
 		body: z.strictObject({ description: z.string().optional() }).optional(),
 	}),
-	'blocks.deleteBlockSnapshot': z.strictObject({ 'snapshot-id': pathId }),
-	'firewalls.listFirewallGroups': z.strictObject({
+	'blocks.deleteSnapshot': z.strictObject({ 'snapshot-id': pathId }),
+	'firewalls.listGroups': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'firewalls.createFirewallGroup': z.strictObject({
+	'firewalls.createGroup': z.strictObject({
 		body: z.strictObject({ description: z.string().optional() }).optional(),
 	}),
-	'firewalls.getFirewallGroup': z.strictObject({ 'firewall-group-id': pathId }),
-	'firewalls.updateFirewallGroup': z.strictObject({
+	'firewalls.getGroup': z.strictObject({ 'firewall-group-id': pathId }),
+	'firewalls.updateGroup': z.strictObject({
 		'firewall-group-id': pathId,
 		body: z.strictObject({ description: z.string() }),
 	}),
-	'firewalls.deleteFirewallGroup': z.strictObject({
+	'firewalls.deleteGroup': z.strictObject({
 		'firewall-group-id': pathId,
 	}),
-	'firewalls.listFirewallGroupRules': z.strictObject({
+	'firewalls.listRules': z.strictObject({
 		'firewall-group-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'firewalls.postFirewallsFirewallGroupIdRules': z.strictObject({
+	'firewalls.createRule': z.strictObject({
 		'firewall-group-id': pathId,
 		body: z.strictObject({
 			ip_type: z.string(),
@@ -602,91 +602,91 @@ export const vultrEndpointInputSchemas = {
 			notes: z.string().optional(),
 		}),
 	}),
-	'firewalls.deleteFirewallGroupRule': z.strictObject({
+	'firewalls.deleteRule': z.strictObject({
 		'firewall-group-id': pathId,
 		'firewall-rule-id': pathId,
 	}),
-	'firewalls.getFirewallGroupRule': z.strictObject({
+	'firewalls.getRule': z.strictObject({
 		'firewall-group-id': pathId,
 		'firewall-rule-id': pathId,
 	}),
-	'iso.listIsos': z.strictObject({
+	'iso.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'iso.createIso': z.strictObject({
+	'iso.create': z.strictObject({
 		body: z.strictObject({
 			url: z.string(),
 			description: z.string().optional(),
 		}),
 	}),
-	'iso.isoGet': z.strictObject({ 'iso-id': pathId }),
-	'iso.isoEdit': z.strictObject({
+	'iso.get': z.strictObject({ 'iso-id': pathId }),
+	'iso.update': z.strictObject({
 		'iso-id': pathId,
 		body: z.strictObject({ description: z.string() }),
 	}),
-	'iso.deleteIso': z.strictObject({ 'iso-id': pathId }),
-	'isoPublic.listPublicIsos': z.strictObject({
+	'iso.delete': z.strictObject({ 'iso-id': pathId }),
+	'iso.listPublic': z.strictObject({
 		cursor: z.string().optional(),
 		per_page: z.number().int().positive().optional(),
 	}),
-	'objectStorage.listObjectStorages': z.strictObject({
+	'objectStorage.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'objectStorage.createObjectStorage': z.strictObject({
+	'objectStorage.create': z.strictObject({
 		body: z.strictObject({
 			cluster_id: z.number().int(),
 			tier_id: z.number().int(),
 			label: z.string().optional(),
 		}),
 	}),
-	'objectStorage.getObjectStorage': z.strictObject({
+	'objectStorage.get': z.strictObject({
 		'object-storage-id': pathId,
 	}),
-	'objectStorage.deleteObjectStorage': z.strictObject({
+	'objectStorage.delete': z.strictObject({
 		'object-storage-id': pathId,
 	}),
-	'objectStorage.updateObjectStorage': z.strictObject({
+	'objectStorage.update': z.strictObject({
 		'object-storage-id': pathId,
 		body: z.strictObject({ label: z.string() }),
 	}),
-	'objectStorage.deleteObjectStorageBucket': z.strictObject({
+	'objectStorage.deleteBucket': z.strictObject({
 		'object-storage-id': pathId,
 		'bucket-name': pathId,
 	}),
-	'objectStorage.deleteObjectStorageBucketLifecyclePolicy': z.strictObject({
+	'objectStorage.deleteLifecyclePolicy': z.strictObject({
 		'object-storage-id': pathId,
 		'bucket-name': pathId,
 	}),
-	'objectStorage.listObjectStorageClusters': z.strictObject({
+	'objectStorage.listClusters': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'objectStorage.listObjectStorageTiers': z.strictObject({}),
-	'objectStorage.listObjectStorageClusterTiers': z.strictObject({
+	'objectStorage.listTiers': z.strictObject({}),
+	'objectStorage.listClusterTiers': z.strictObject({
 		'cluster-id': pathId,
 	}),
-	'blocks.getBlockStorageCloneStatus': z.strictObject({ 'clone-id': pathId }),
-	'domains.listDnsDomains': z.strictObject({
+	'blocks.getCloneStatus': z.strictObject({ 'clone-id': pathId }),
+	'domains.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'domains.createDnsDomain': z.strictObject({
+	'domains.create': z.strictObject({
 		body: z.strictObject({
 			domain: z.string(),
 			ip: z.string().optional(),
 			dns_sec: z.string().optional(),
 		}),
 	}),
-	'domains.getDnsDomain': z.strictObject({ 'dns-domain': pathId }),
-	'domains.deleteDnsDomain': z.strictObject({ 'dns-domain': pathId }),
-	'domains.updateDnsDomain': z.strictObject({
+	'domains.get': z.strictObject({ 'dns-domain': pathId }),
+	'domains.delete': z.strictObject({ 'dns-domain': pathId }),
+	'domains.update': z.strictObject({
 		'dns-domain': pathId,
 		body: z.strictObject({ dns_sec: z.string() }),
 	}),
-	'domains.getDnsDomainSoa': z.strictObject({ 'dns-domain': pathId }),
-	'domains.updateDnsDomainSoa': z.strictObject({
+	'domains.getSoa': z.strictObject({ 'dns-domain': pathId }),
+	'domains.updateSoa': z.strictObject({
 		'dns-domain': pathId,
 		body: z
 			.strictObject({
@@ -695,8 +695,8 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'domains.getDnsDomainDnssec': z.strictObject({ 'dns-domain': pathId }),
-	'domains.createDnsDomainRecord': z.strictObject({
+	'domains.getDnssec': z.strictObject({ 'dns-domain': pathId }),
+	'domains.createRecord': z.strictObject({
 		'dns-domain': pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -706,18 +706,18 @@ export const vultrEndpointInputSchemas = {
 			priority: z.number().int().optional(),
 		}),
 	}),
-	'domains.listDnsDomainRecords': z.strictObject({
+	'domains.listRecords': z.strictObject({
 		'dns-domain': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 		name: z.string().optional(),
 		type: z.string().optional(),
 	}),
-	'domains.getDnsDomainRecord': z.strictObject({
+	'domains.getRecord': z.strictObject({
 		'dns-domain': pathId,
 		'record-id': pathId,
 	}),
-	'domains.updateDnsDomainRecord': z.strictObject({
+	'domains.updateRecord': z.strictObject({
 		'dns-domain': pathId,
 		'record-id': pathId,
 		body: z
@@ -729,23 +729,23 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'domains.deleteDnsDomainRecord': z.strictObject({
+	'domains.deleteRecord': z.strictObject({
 		'dns-domain': pathId,
 		'record-id': pathId,
 	}),
-	'regions.listRegions': z.strictObject({
+	'regions.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'regions.listAvailablePlansRegion': z.strictObject({
+	'regions.listAvailablePlans': z.strictObject({
 		'region-id': pathId,
 		type: z.string().optional(),
 	}),
-	'loadBalancers.listLoadBalancers': z.strictObject({
+	'loadBalancers.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'loadBalancers.createLoadBalancer': z.strictObject({
+	'loadBalancers.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			balancing_algorithm: z.string().optional(),
@@ -818,10 +818,10 @@ export const vultrEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancer': z.strictObject({
+	'loadBalancers.get': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.updateLoadBalancer': z.strictObject({
+	'loadBalancers.update': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z
 			.strictObject({
@@ -896,19 +896,19 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'loadBalancers.deleteLoadBalancer': z.strictObject({
+	'loadBalancers.delete': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.deleteLoadBalancerSsl': z.strictObject({
+	'loadBalancers.deleteSsl': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.deleteLoadBalancerAutoSsl': z.strictObject({
+	'loadBalancers.deleteAutoSsl': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.listLoadBalancerForwardingRules': z.strictObject({
+	'loadBalancers.listForwardingRules': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.createLoadBalancerForwardingRules': z.strictObject({
+	'loadBalancers.createForwardingRules': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z.strictObject({
 			frontend_protocol: z.string(),
@@ -917,63 +917,63 @@ export const vultrEndpointInputSchemas = {
 			backend_port: z.number().int(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancerForwardingRule': z.strictObject({
+	'loadBalancers.getForwardingRule': z.strictObject({
 		'load-balancer-id': pathId,
 		'forwarding-rule-id': pathId,
 	}),
-	'loadBalancers.deleteLoadBalancerForwardingRule': z.strictObject({
+	'loadBalancers.deleteForwardingRule': z.strictObject({
 		'load-balancer-id': pathId,
 		'forwarding-rule-id': pathId,
 	}),
-	'loadBalancers.getLoadBalancerReverseDns': z.strictObject({
+	'loadBalancers.getReverseDns': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.createLoadBalancerReverseDnsIpv4': z.strictObject({
+	'loadBalancers.createReverseDnsIpv4': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z.strictObject({ v4: z.string() }),
 	}),
-	'loadBalancers.createLoadBalancerReverseDnsIpv6': z.strictObject({
+	'loadBalancers.createReverseDnsIpv6': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z.strictObject({
 			v6: z.array(z.strictObject({ domain: z.string(), ip: z.string() })),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancerReverseDns': z.strictObject({
+	'loadBalancers.deleteReverseDns': z.strictObject({
 		'load-balancer-id': pathId,
 		ipv6: pathId,
 	}),
-	'loadBalancers.listLoadBalancerGlobalRegions': z.strictObject({
+	'loadBalancers.listGlobalRegions': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.createLoadBalancerGlobalRegion': z.strictObject({
+	'loadBalancers.createGlobalRegion': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z.strictObject({
 			region_id: z.string(),
 			vpc_id: z.string().optional(),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancerGlobalRegion': z.strictObject({
+	'loadBalancers.deleteGlobalRegion': z.strictObject({
 		'load-balancer-id': pathId,
 		'region-code': pathId,
 	}),
-	'plans.listPlans': z.strictObject({
+	'plans.list': z.strictObject({
 		type: z.string().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 		os: z.string().optional(),
 	}),
-	'plansMetal.listMetalPlans': z.strictObject({
+	'plans.listBareMetal': z.strictObject({
 		per_page: z.string().optional(),
 		cursor: z.string().optional(),
 	}),
-	'bareMetals.listBaremetals': z.strictObject({
+	'bareMetals.list': z.strictObject({
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 		label: z.string().optional(),
 		main_ip: z.string().optional(),
 		region: z.string().optional(),
 	}),
-	'bareMetals.createBaremetal': z.strictObject({
+	'bareMetals.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			plan: z.string().optional(),
@@ -1000,8 +1000,8 @@ export const vultrEndpointInputSchemas = {
 			app_variables: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'bareMetals.getBaremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.updateBaremetal': z.strictObject({
+	'bareMetals.get': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.update': z.strictObject({
 		'baremetal-id': pathId,
 		body: z
 			.strictObject({
@@ -1018,49 +1018,49 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'bareMetals.deleteBaremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.getIpv4Baremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.getIpv6Baremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.createBaremetalReverseIpv4': z.strictObject({
+	'bareMetals.delete': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.getIpv4': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.getIpv6': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.setReverseIpv4': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ ip: z.string(), reverse: z.string() }),
 	}),
-	'bareMetals.createBaremetalReverseIpv6': z.strictObject({
+	'bareMetals.setReverseIpv6': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ ip: z.string(), reverse: z.string() }),
 	}),
-	'bareMetals.postBaremetalInstanceIdIpv4ReverseDefault': z.strictObject({
+	'bareMetals.resetReverseIpv4': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ ip: z.string() }),
 	}),
-	'bareMetals.listBaremetalReverseIpv6': z.strictObject({
+	'bareMetals.listReverseIpv6': z.strictObject({
 		'baremetal-id': pathId,
 	}),
-	'bareMetals.deleteBaremetalReverseIpv6': z.strictObject({
+	'bareMetals.deleteReverseIpv6': z.strictObject({
 		'baremetal-id': pathId,
 		ipv6: pathId,
 	}),
-	'bareMetals.startBaremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.rebootBaremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.reinstallBaremetal': z.strictObject({
+	'bareMetals.start': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.reboot': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.reinstall': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ hostname: z.string().optional() }).optional(),
 	}),
-	'bareMetals.haltBaremetal': z.strictObject({ 'baremetal-id': pathId }),
-	'bareMetals.getBandwidthBaremetal': z.strictObject({
+	'bareMetals.halt': z.strictObject({ 'baremetal-id': pathId }),
+	'bareMetals.getBandwidth': z.strictObject({
 		'baremetal-id': pathId,
 	}),
-	'bareMetals.haltBaremetals': z.strictObject({
+	'bareMetals.haltMany': z.strictObject({
 		body: z
 			.strictObject({ baremetal_ids: z.array(z.string()).optional() })
 			.optional(),
 	}),
-	'bareMetals.rebootBareMetals': z.strictObject({
+	'bareMetals.rebootMany': z.strictObject({
 		body: z
 			.strictObject({ baremetal_ids: z.array(z.string()).optional() })
 			.optional(),
 	}),
-	'bareMetals.startBareMetals': z.strictObject({
+	'bareMetals.startMany': z.strictObject({
 		body: z
 			.strictObject({ baremetal_ids: z.array(z.string()).optional() })
 			.optional(),
@@ -1110,8 +1110,8 @@ export const vultrEndpointInputSchemas = {
 			app_variables: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'instances.getInstance': z.strictObject({ 'instance-id': pathId }),
-	'instances.updateInstance': z.strictObject({
+	'instances.get': z.strictObject({ 'instance-id': pathId }),
+	'instances.update': z.strictObject({
 		'instance-id': pathId,
 		body: z
 			.strictObject({
@@ -1139,25 +1139,25 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'instances.deleteInstance': z.strictObject({ 'instance-id': pathId }),
-	'instances.haltInstances': z.strictObject({
+	'instances.delete': z.strictObject({ 'instance-id': pathId }),
+	'instances.haltMany': z.strictObject({
 		body: z
 			.strictObject({ instance_ids: z.array(z.string()).optional() })
 			.optional(),
 	}),
-	'instances.rebootInstances': z.strictObject({
+	'instances.rebootMany': z.strictObject({
 		body: z
 			.strictObject({ instance_ids: z.array(z.string()).optional() })
 			.optional(),
 	}),
-	'instances.startInstances': z.strictObject({
+	'instances.startMany': z.strictObject({
 		body: z
 			.strictObject({ instance_ids: z.array(z.string()).optional() })
 			.optional(),
 	}),
-	'instances.startInstance': z.strictObject({ 'instance-id': pathId }),
-	'instances.rebootInstance': z.strictObject({ 'instance-id': pathId }),
-	'instances.reinstallInstance': z.strictObject({
+	'instances.start': z.strictObject({ 'instance-id': pathId }),
+	'instances.reboot': z.strictObject({ 'instance-id': pathId }),
+	'instances.reinstall': z.strictObject({
 		'instance-id': pathId,
 		body: z
 			.strictObject({
@@ -1166,34 +1166,34 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'instances.getInstanceBandwidth': z.strictObject({
+	'instances.getBandwidth': z.strictObject({
 		'instance-id': pathId,
 		date_range: z.number().int().optional(),
 	}),
-	'instances.getInstanceNeighbors': z.strictObject({ 'instance-id': pathId }),
-	'instances.listInstanceVpcs': z.strictObject({
+	'instances.getNeighbors': z.strictObject({ 'instance-id': pathId }),
+	'instances.listVpcs': z.strictObject({
 		'instance-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'instances.getInstanceIsoStatus': z.strictObject({ 'instance-id': pathId }),
-	'instances.attachInstanceIso': z.strictObject({
+	'instances.getIsoStatus': z.strictObject({ 'instance-id': pathId }),
+	'instances.attachIso': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ iso_id: z.string().optional() }).optional(),
 	}),
-	'instances.detachInstanceIso': z.strictObject({ 'instance-id': pathId }),
-	'instances.attachInstanceVpc': z.strictObject({
+	'instances.detachIso': z.strictObject({ 'instance-id': pathId }),
+	'instances.attachVpc': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ vpc_id: z.string().optional() }).optional(),
 	}),
-	'instances.detachInstanceVpc': z.strictObject({
+	'instances.detachVpc': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ vpc_id: z.string().optional() }).optional(),
 	}),
-	'instances.getInstanceBackupSchedule': z.strictObject({
+	'instances.getBackupSchedule': z.strictObject({
 		'instance-id': pathId,
 	}),
-	'instances.restoreInstance': z.strictObject({
+	'instances.restore': z.strictObject({
 		'instance-id': pathId,
 		body: z
 			.strictObject({
@@ -1202,64 +1202,64 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'instances.getInstanceIpv4': z.strictObject({
+	'instances.getIpv4': z.strictObject({
 		'instance-id': pathId,
 		public_network: z.boolean().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'instances.createInstanceIpv4': z.strictObject({
+	'instances.createIpv4': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ reboot: z.boolean().optional() }).optional(),
 	}),
-	'instances.getInstanceIpv6': z.strictObject({ 'instance-id': pathId }),
-	'instances.createInstanceReverseIpv6': z.strictObject({
+	'instances.getIpv6': z.strictObject({ 'instance-id': pathId }),
+	'instances.createReverseIpv6': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ ip: z.string(), reverse: z.string() }),
 	}),
-	'instances.listInstanceIpv6Reverse': z.strictObject({
+	'instances.listIpv6Reverse': z.strictObject({
 		'instance-id': pathId,
 	}),
-	'instances.createInstanceReverseIpv4': z.strictObject({
+	'instances.createReverseIpv4': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ ip: z.string(), reverse: z.string() }),
 	}),
-	'backups.getBackup': z.strictObject({ 'backup-id': pathId }),
-	'instances.haltInstance': z.strictObject({ 'instance-id': pathId }),
-	'instances.postInstancesInstanceIdIpv4ReverseDefault': z.strictObject({
+	'backups.get': z.strictObject({ 'backup-id': pathId }),
+	'instances.halt': z.strictObject({ 'instance-id': pathId }),
+	'instances.resetReverseIpv4': z.strictObject({
 		'instance-id': pathId,
 		body: z.strictObject({ ip: z.string() }),
 	}),
-	'instances.deleteInstanceIpv4': z.strictObject({
+	'instances.deleteIpv4': z.strictObject({
 		'instance-id': pathId,
 		ipv4: pathId,
 	}),
-	'instances.deleteInstanceReverseIpv6': z.strictObject({
+	'instances.deleteReverseIpv6': z.strictObject({
 		'instance-id': pathId,
 		ipv6: pathId,
 	}),
-	'instances.getInstanceUpgrades': z.strictObject({
+	'instances.listUpgrades': z.strictObject({
 		'instance-id': pathId,
 		type: z.string().optional(),
 	}),
-	'instances.getInstanceJob': z.strictObject({ 'job-id': pathId }),
-	'bareMetals.getBareMetalsUpgrades': z.strictObject({
+	'instances.getJob': z.strictObject({ 'job-id': pathId }),
+	'bareMetals.listUpgrades': z.strictObject({
 		'baremetal-id': pathId,
 		type: z.string().optional(),
 	}),
-	'bareMetals.attachBaremetalsVpcs': z.strictObject({
+	'bareMetals.attachVpc': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ vpc_id: z.string().optional() }).optional(),
 	}),
-	'bareMetals.detachBaremetalVpcs': z.strictObject({
+	'bareMetals.detachVpc': z.strictObject({
 		'baremetal-id': pathId,
 		body: z.strictObject({ vpc_id: z.string().optional() }).optional(),
 	}),
-	'bareMetals.listBaremetalVpcs': z.strictObject({ 'baremetal-id': pathId }),
-	'loadBalancers.listLoadbalancerFirewallRules': z.strictObject({
+	'bareMetals.listVpcs': z.strictObject({ 'baremetal-id': pathId }),
+	'loadBalancers.listFirewallRules': z.strictObject({
 		'load-balancer-id': pathId,
 	}),
-	'loadBalancers.createLoadbalancerFirewallRules': z.strictObject({
+	'loadBalancers.createFirewallRule': z.strictObject({
 		'load-balancer-id': pathId,
 		body: z.strictObject({
 			firewall_rules: z.array(
@@ -1271,15 +1271,15 @@ export const vultrEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'loadBalancers.getLoadbalancerFirewallRule': z.strictObject({
+	'loadBalancers.getFirewallRule': z.strictObject({
 		'load-balancer-id': pathId,
 		'firewall-rule-id': pathId,
 	}),
-	'loadBalancers.deleteLoadbalancerFirewallRule': z.strictObject({
+	'loadBalancers.deleteFirewallRule': z.strictObject({
 		'load-balancer-id': pathId,
 		'firewall-rule-id': pathId,
 	}),
-	'kubernetes.createKubernetesCluster': z.strictObject({
+	'kubernetes.createCluster': z.strictObject({
 		body: z.strictObject({
 			label: z.string().optional(),
 			region: z.string(),
@@ -1312,9 +1312,9 @@ export const vultrEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'kubernetes.listKubernetesClusters': z.strictObject({}),
-	'kubernetes.getKubernetesClusters': z.strictObject({ 'vke-id': pathId }),
-	'kubernetes.updateKubernetesCluster': z.strictObject({
+	'kubernetes.listClusters': z.strictObject({}),
+	'kubernetes.getCluster': z.strictObject({ 'vke-id': pathId }),
+	'kubernetes.updateCluster': z.strictObject({
 		'vke-id': pathId,
 		body: z
 			.strictObject({
@@ -1331,20 +1331,19 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'kubernetes.deleteKubernetesCluster': z.strictObject({ 'vke-id': pathId }),
-	'kubernetes.deleteKubernetesClusterVkeIdDeleteWithLinkedResources':
-		z.strictObject({ 'vke-id': pathId }),
-	'kubernetes.getKubernetesResources': z.strictObject({ 'vke-id': pathId }),
-	'kubernetes.listKubernetesNodes': z.strictObject({
+	'kubernetes.deleteCluster': z.strictObject({ 'vke-id': pathId }),
+	'kubernetes.deleteClusterAndResources': z.strictObject({ 'vke-id': pathId }),
+	'kubernetes.listResources': z.strictObject({ 'vke-id': pathId }),
+	'kubernetes.listNodes': z.strictObject({
 		'vke-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'kubernetes.getKubernetesAvailableUpgrades': z.strictObject({
+	'kubernetes.listUpgrades': z.strictObject({
 		'vke-id': pathId,
 	}),
-	'kubernetes.listKubernetesApplications': z.strictObject({}),
-	'kubernetes.createKubernetesClusterApplication': z.strictObject({
+	'kubernetes.listApplications': z.strictObject({}),
+	'kubernetes.installApplication': z.strictObject({
 		'vke-id': pathId,
 		body: z.strictObject({
 			id: z.string(),
@@ -1352,22 +1351,22 @@ export const vultrEndpointInputSchemas = {
 			config: z.string().optional(),
 		}),
 	}),
-	'kubernetes.listKubernetesClusterApplications': z.strictObject({
+	'kubernetes.listClusterApplications': z.strictObject({
 		'vke-id': pathId,
 	}),
-	'kubernetes.getKubernetesClusterApplication': z.strictObject({
-		'vke-id': pathId,
-		'application-id': pathId,
-	}),
-	'kubernetes.deleteKubernetesClusterApplication': z.strictObject({
+	'kubernetes.getClusterApplication': z.strictObject({
 		'vke-id': pathId,
 		'application-id': pathId,
 	}),
-	'kubernetes.upgradeKubernetesClusterApplication': z.strictObject({
+	'kubernetes.deleteApplication': z.strictObject({
 		'vke-id': pathId,
 		'application-id': pathId,
 	}),
-	'kubernetes.createNodepools': z.strictObject({
+	'kubernetes.upgradeApplication': z.strictObject({
+		'vke-id': pathId,
+		'application-id': pathId,
+	}),
+	'kubernetes.createNodePool': z.strictObject({
 		'vke-id': pathId,
 		body: z.strictObject({
 			node_quantity: z.number().int(),
@@ -1392,12 +1391,12 @@ export const vultrEndpointInputSchemas = {
 			allow_forced_replacement: z.boolean().optional(),
 		}),
 	}),
-	'kubernetes.getNodepools': z.strictObject({ 'vke-id': pathId }),
-	'kubernetes.getNodepool': z.strictObject({
+	'kubernetes.listNodePools': z.strictObject({ 'vke-id': pathId }),
+	'kubernetes.getNodePool': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 	}),
-	'kubernetes.updateNodepool': z.strictObject({
+	'kubernetes.updateNodePool': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		body: z
@@ -1422,15 +1421,15 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'kubernetes.deleteNodepool': z.strictObject({
+	'kubernetes.deleteNodePool': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 	}),
-	'kubernetes.listNodepoolLabels': z.strictObject({
+	'kubernetes.listNodePoolLabels': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 	}),
-	'kubernetes.createNodepoolLabel': z.strictObject({
+	'kubernetes.createNodePoolLabel': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		body: z
@@ -1440,21 +1439,21 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'kubernetes.readNodepoolLabel': z.strictObject({
+	'kubernetes.getNodePoolLabel': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'label-id': pathId,
 	}),
-	'kubernetes.deleteNodepoolLabel': z.strictObject({
+	'kubernetes.deleteNodePoolLabel': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'label-id': pathId,
 	}),
-	'kubernetes.listNodepoolTaints': z.strictObject({
+	'kubernetes.listNodePoolTaints': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 	}),
-	'kubernetes.createNodepoolTaint': z.strictObject({
+	'kubernetes.createNodePoolTaint': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		body: z
@@ -1465,34 +1464,34 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'kubernetes.readNodepoolTaint': z.strictObject({
+	'kubernetes.getNodePoolTaint': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'taint-id': pathId,
 	}),
-	'kubernetes.deleteNodepoolTaint': z.strictObject({
+	'kubernetes.deleteNodePoolTaint': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'taint-id': pathId,
 	}),
-	'kubernetes.listNodepoolNodes': z.strictObject({
+	'kubernetes.listNodePoolNodes': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'kubernetes.deleteNodepoolInstance': z.strictObject({
+	'kubernetes.deleteNodePoolInstance': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'node-id': pathId,
 	}),
-	'kubernetes.recycleNodepoolInstance': z.strictObject({
+	'kubernetes.recycleNodePoolInstance': z.strictObject({
 		'vke-id': pathId,
 		'nodepool-id': pathId,
 		'node-id': pathId,
 	}),
-	'kubernetes.getKubernetesVersions': z.strictObject({}),
-	'billing.listBillingHistory': z.strictObject({
+	'kubernetes.listVersions': z.strictObject({}),
+	'billing.listHistory': z.strictObject({
 		cursor: z.string().optional(),
 		per_page: z.number().int().positive().optional(),
 	}),
@@ -1501,20 +1500,20 @@ export const vultrEndpointInputSchemas = {
 		per_page: z.number().int().positive().optional(),
 	}),
 	'billing.getInvoice': z.strictObject({ 'invoice-id': pathId }),
-	'billing.getInvoiceItems': z.strictObject({ 'invoice-id': pathId }),
-	'billing.pendingCharges': z.strictObject({}),
-	'databases.listDatabasePlans': z.strictObject({
+	'billing.listInvoiceItems': z.strictObject({ 'invoice-id': pathId }),
+	'billing.getPendingCharges': z.strictObject({}),
+	'databases.listPlans': z.strictObject({
 		engine: z.string().optional(),
 		nodes: z.number().int().optional(),
 		region: z.string().optional(),
 	}),
-	'databases.availableServices': z.strictObject({}),
-	'databases.listDatabases': z.strictObject({
+	'databases.listAvailableServices': z.strictObject({}),
+	'databases.list': z.strictObject({
 		label: z.string().optional(),
 		tag: z.string().optional(),
 		region: z.string().optional(),
 	}),
-	'databases.createDatabase': z.strictObject({
+	'databases.create': z.strictObject({
 		body: z.strictObject({
 			database_engine: z.string(),
 			database_engine_version: z.string(),
@@ -1542,8 +1541,8 @@ export const vultrEndpointInputSchemas = {
 			kafka_private_access: z.boolean().optional(),
 		}),
 	}),
-	'databases.getDatabase': z.strictObject({ 'database-id': pathId }),
-	'databases.updateDatabase': z.strictObject({
+	'databases.get': z.strictObject({ 'database-id': pathId }),
+	'databases.update': z.strictObject({
 		'database-id': pathId,
 		body: z
 			.strictObject({
@@ -1573,10 +1572,10 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'databases.deleteDatabase': z.strictObject({ 'database-id': pathId }),
-	'databases.getDatabaseUsage': z.strictObject({ 'database-id': pathId }),
-	'databases.listDatabaseUsers': z.strictObject({ 'database-id': pathId }),
-	'databases.createDatabaseUser': z.strictObject({
+	'databases.delete': z.strictObject({ 'database-id': pathId }),
+	'databases.getUsage': z.strictObject({ 'database-id': pathId }),
+	'databases.listUsers': z.strictObject({ 'database-id': pathId }),
+	'databases.createUser': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			username: z.string(),
@@ -1585,20 +1584,20 @@ export const vultrEndpointInputSchemas = {
 			permission: z.string().optional(),
 		}),
 	}),
-	'databases.getDatabaseUser': z.strictObject({
+	'databases.getUser': z.strictObject({
 		'database-id': pathId,
 		username: pathId,
 	}),
-	'databases.updateDatabaseUser': z.strictObject({
+	'databases.updateUser': z.strictObject({
 		'database-id': pathId,
 		username: pathId,
 		body: z.strictObject({ password: z.string() }),
 	}),
-	'databases.deleteDatabaseUser': z.strictObject({
+	'databases.deleteUser': z.strictObject({
 		'database-id': pathId,
 		username: pathId,
 	}),
-	'databases.setDatabaseUserAcl': z.strictObject({
+	'databases.setUserAcl': z.strictObject({
 		'database-id': pathId,
 		username: pathId,
 		body: z
@@ -1617,21 +1616,21 @@ export const vultrEndpointInputSchemas = {
 			])
 			.optional(),
 	}),
-	'databases.listDatabaseDbs': z.strictObject({ 'database-id': pathId }),
-	'databases.createDatabaseDb': z.strictObject({
+	'databases.listSchemas': z.strictObject({ 'database-id': pathId }),
+	'databases.createSchema': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({ name: z.string() }),
 	}),
-	'databases.getDatabaseDb': z.strictObject({
+	'databases.getSchema': z.strictObject({
 		'database-id': pathId,
 		'db-name': pathId,
 	}),
-	'databases.deleteDatabaseDb': z.strictObject({
+	'databases.deleteSchema': z.strictObject({
 		'database-id': pathId,
 		'db-name': pathId,
 	}),
-	'databases.listDatabaseTopics': z.strictObject({ 'database-id': pathId }),
-	'databases.createDatabaseTopic': z.strictObject({
+	'databases.listTopics': z.strictObject({ 'database-id': pathId }),
+	'databases.createTopic': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -1641,11 +1640,11 @@ export const vultrEndpointInputSchemas = {
 			retention_bytes: z.number().int(),
 		}),
 	}),
-	'databases.getDatabaseTopic': z.strictObject({
+	'databases.getTopic': z.strictObject({
 		'database-id': pathId,
 		'topic-name': pathId,
 	}),
-	'databases.updateDatabaseTopic': z.strictObject({
+	'databases.updateTopic': z.strictObject({
 		'database-id': pathId,
 		'topic-name': pathId,
 		body: z
@@ -1657,12 +1656,12 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'databases.deleteDatabaseTopic': z.strictObject({
+	'databases.deleteTopic': z.strictObject({
 		'database-id': pathId,
 		'topic-name': pathId,
 	}),
-	'databases.listDatabaseQuotas': z.strictObject({ 'database-id': pathId }),
-	'databases.createDatabaseQuota': z.strictObject({
+	'databases.listQuotas': z.strictObject({ 'database-id': pathId }),
+	'databases.createQuota': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			client_id: z.string(),
@@ -1672,12 +1671,12 @@ export const vultrEndpointInputSchemas = {
 			request_percentage: z.number().int(),
 		}),
 	}),
-	'databases.getDatabaseQuota': z.strictObject({
+	'databases.getQuota': z.strictObject({
 		'database-id': pathId,
 		'client-id': pathId,
 		username: pathId,
 	}),
-	'databases.updateDatabaseQuota': z.strictObject({
+	'databases.updateQuota': z.strictObject({
 		'database-id': pathId,
 		'client-id': pathId,
 		username: pathId,
@@ -1687,20 +1686,20 @@ export const vultrEndpointInputSchemas = {
 			request_percentage: z.number().int(),
 		}),
 	}),
-	'databases.deleteDatabaseQuota': z.strictObject({
+	'databases.deleteQuota': z.strictObject({
 		'database-id': pathId,
 		'client-id': pathId,
 		username: pathId,
 	}),
-	'databases.listDatabaseAvailableConnectors': z.strictObject({
+	'databases.listAvailableConnectors': z.strictObject({
 		'database-id': pathId,
 	}),
-	'databases.getDatabaseConnectorConfigurationSchema': z.strictObject({
+	'databases.getConnectorConfigurationSchema': z.strictObject({
 		'database-id': pathId,
 		'connector-class': pathId,
 	}),
-	'databases.listDatabaseConnectors': z.strictObject({ 'database-id': pathId }),
-	'databases.createDatabaseConnector': z.strictObject({
+	'databases.listConnectors': z.strictObject({ 'database-id': pathId }),
+	'databases.createConnector': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -1709,11 +1708,11 @@ export const vultrEndpointInputSchemas = {
 			config: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'databases.getDatabaseConnector': z.strictObject({
+	'databases.getConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.updateDatabaseConnector': z.strictObject({
+	'databases.updateConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 		body: z
@@ -1723,27 +1722,27 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'databases.deleteDatabaseConnector': z.strictObject({
+	'databases.deleteConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.getDatabaseConnectorStatus': z.strictObject({
+	'databases.getConnectorStatus': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.restartDatabaseConnector': z.strictObject({
+	'databases.restartConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.pauseDatabaseConnector': z.strictObject({
+	'databases.pauseConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.resumeDatabaseConnector': z.strictObject({
+	'databases.resumeConnector': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 	}),
-	'databases.restartDatabaseConnectorTask': z.strictObject({
+	'databases.restartConnectorTask': z.strictObject({
 		'database-id': pathId,
 		'connector-name': pathId,
 		'task-id': pathId,
@@ -1752,7 +1751,7 @@ export const vultrEndpointInputSchemas = {
 	'databases.startMaintenanceUpdates': z.strictObject({
 		'database-id': pathId,
 	}),
-	'databases.listServiceAlerts': z.strictObject({
+	'databases.listAlerts': z.strictObject({
 		'database-id': pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
@@ -1761,12 +1760,12 @@ export const vultrEndpointInputSchemas = {
 			acknowledged: z.enum(['include']).optional(),
 		}),
 	}),
-	'databases.acknowledgeServiceAlert': z.strictObject({
+	'databases.acknowledgeAlert': z.strictObject({
 		'database-id': pathId,
 		'alert-id': pathId,
 	}),
-	'databases.viewMigrationStatus': z.strictObject({ 'database-id': pathId }),
-	'databases.databaseStartMigration': z.strictObject({
+	'databases.getMigrationStatus': z.strictObject({ 'database-id': pathId }),
+	'databases.startMigration': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			host: z.string(),
@@ -1778,18 +1777,18 @@ export const vultrEndpointInputSchemas = {
 			ssl: z.boolean(),
 		}),
 	}),
-	'databases.databaseDetachMigration': z.strictObject({
+	'databases.detachMigration': z.strictObject({
 		'database-id': pathId,
 	}),
-	'databases.databaseAddReadReplica': z.strictObject({
+	'databases.addReadReplica': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({ region: z.string(), label: z.string() }),
 	}),
-	'databases.databasePromoteReadReplica': z.strictObject({
+	'databases.promoteReadReplica': z.strictObject({
 		'database-id': pathId,
 	}),
-	'databases.getBackupInformation': z.strictObject({ 'database-id': pathId }),
-	'databases.databaseRestoreFromBackup': z.strictObject({
+	'databases.getBackupInfo': z.strictObject({ 'database-id': pathId }),
+	'databases.restoreFromBackup': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			label: z.string(),
@@ -1798,7 +1797,7 @@ export const vultrEndpointInputSchemas = {
 			time: z.string().optional(),
 		}),
 	}),
-	'databases.databaseFork': z.strictObject({
+	'databases.fork': z.strictObject({
 		'database-id': pathId,
 		body: z.strictObject({
 			label: z.string(),
@@ -2079,14 +2078,14 @@ export const vultrEndpointInputSchemas = {
 		'database-id': pathId,
 		body: z.strictObject({ version: z.string() }),
 	}),
-	'tickets.listTickets': z.strictObject({
+	'tickets.list': z.strictObject({
 		subject: z.string().optional(),
 		sub_uuid: z.string().optional(),
 		sub_status: z.string().optional(),
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'tickets.createTicket': z.strictObject({
+	'tickets.create': z.strictObject({
 		body: z.strictObject({
 			subject: z.string(),
 			description: z.string(),
@@ -2107,11 +2106,11 @@ export const vultrEndpointInputSchemas = {
 			signature: z.string(),
 		}),
 	}),
-	'tickets.getTicketsSeverityOptions': z.strictObject({}),
-	'tickets.getTicket': z.strictObject({ reference: pathId }),
-	'tickets.closeTicket': z.strictObject({ reference: pathId }),
-	'tickets.resolveTicket': z.strictObject({ reference: pathId }),
-	'tickets.createTaxExemptionRequest': z.strictObject({
+	'tickets.listSeverityOptions': z.strictObject({}),
+	'tickets.get': z.strictObject({ reference: pathId }),
+	'tickets.close': z.strictObject({ reference: pathId }),
+	'tickets.resolve': z.strictObject({ reference: pathId }),
+	'tickets.requestTaxExemption': z.strictObject({
 		body: z.strictObject({
 			tax_id: z.string(),
 			signature: z.string(),
@@ -2120,24 +2119,24 @@ export const vultrEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'tickets.listTicketReplies': z.strictObject({
+	'tickets.listReplies': z.strictObject({
 		reference: pathId,
 		per_page: z.number().int().optional(),
 		cursor: z.string().optional(),
 	}),
-	'tickets.reviewTicketReply': z.strictObject({
+	'tickets.rateReply': z.strictObject({
 		reference: pathId,
 		'ticket-reply-index': pathId,
 		body: z.strictObject({ comment: z.string(), rating: z.number() }),
 	}),
-	'tickets.getTicketReplyAttachment': z.strictObject({
+	'tickets.getReplyAttachment': z.strictObject({
 		reference: pathId,
 		'ticket-reply-index': pathId,
 		'ticket-attachment-index': pathId,
 	}),
 	'vfs.listRegions': z.strictObject({}),
-	'vfs.listVFS': z.strictObject({}),
-	'vfs.createVFS': z.strictObject({
+	'vfs.list': z.strictObject({}),
+	'vfs.create': z.strictObject({
 		body: z.strictObject({
 			region: z.string(),
 			label: z.string(),
@@ -2146,8 +2145,8 @@ export const vultrEndpointInputSchemas = {
 			tags: z.array(z.string()).optional(),
 		}),
 	}),
-	'vfs.getVFS': z.strictObject({ vfs_id: pathId }),
-	'vfs.updateVFS': z.strictObject({
+	'vfs.get': z.strictObject({ vfs_id: pathId }),
+	'vfs.update': z.strictObject({
 		vfs_id: pathId,
 		body: z
 			.strictObject({
@@ -2156,16 +2155,16 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'vfs.deleteVFS': z.strictObject({ vfs_id: pathId }),
-	'vfs.listVFSAttachments': z.strictObject({ vfs_id: pathId }),
-	'vfs.createVFSAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
-	'vfs.getVFSAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
-	'vfs.deleteVFSAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
-	'policies.listIamPolicies': z.strictObject({
+	'vfs.delete': z.strictObject({ vfs_id: pathId }),
+	'vfs.listAttachments': z.strictObject({ vfs_id: pathId }),
+	'vfs.createAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
+	'vfs.getAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
+	'vfs.deleteAttachment': z.strictObject({ vfs_id: pathId, vps_id: pathId }),
+	'policies.list': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'policies.createIamPolicy': z.strictObject({
+	'policies.create': z.strictObject({
 		body: z
 			.strictObject({
 				name: z.string().optional(),
@@ -2175,8 +2174,8 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'policies.getIamPolicy': z.strictObject({ id: pathId }),
-	'policies.updateIamPolicy': z.strictObject({
+	'policies.get': z.strictObject({ id: pathId }),
+	'policies.update': z.strictObject({
 		id: pathId,
 		body: z
 			.strictObject({
@@ -2186,39 +2185,39 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'policies.deleteIamPolicy': z.strictObject({ id: pathId }),
-	'policies.restoreIamPolicy': z.strictObject({ id: pathId }),
-	'policies.listIamPolicyGroups': z.strictObject({
+	'policies.delete': z.strictObject({ id: pathId }),
+	'policies.restore': z.strictObject({ id: pathId }),
+	'policies.listGroups': z.strictObject({
 		policy_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'policies.attachIamGroupToPolicy': z.strictObject({
+	'policies.attachGroup': z.strictObject({
 		policy_id: pathId,
 		group_id: pathId,
 	}),
-	'policies.detachIamGroupFromPolicy': z.strictObject({
+	'policies.detachGroup': z.strictObject({
 		policy_id: pathId,
 		group_id: pathId,
 	}),
-	'policies.listIamPolicyUsers': z.strictObject({
+	'policies.listUsers': z.strictObject({
 		policy_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'policies.attachIamUserToPolicy': z.strictObject({
+	'policies.attachUser': z.strictObject({
 		policy_id: pathId,
 		user_id: pathId,
 	}),
-	'policies.detachIamUserFromPolicy': z.strictObject({
+	'policies.detachUser': z.strictObject({
 		policy_id: pathId,
 		user_id: pathId,
 	}),
-	'roles.listIamRoles': z.strictObject({
+	'roles.list': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'roles.createIamRole': z.strictObject({
+	'roles.create': z.strictObject({
 		body: z
 			.strictObject({
 				name: z.string().optional(),
@@ -2228,8 +2227,8 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'roles.getIamRole': z.strictObject({ id: pathId }),
-	'roles.updateIamRole': z.strictObject({
+	'roles.get': z.strictObject({ id: pathId }),
+	'roles.update': z.strictObject({
 		id: pathId,
 		body: z
 			.strictObject({
@@ -2240,52 +2239,52 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'roles.deleteIamRole': z.strictObject({ id: pathId }),
-	'roles.restoreIamRole': z.strictObject({ id: pathId }),
-	'roles.listIamRoleGroups': z.strictObject({
+	'roles.delete': z.strictObject({ id: pathId }),
+	'roles.restore': z.strictObject({ id: pathId }),
+	'roles.listGroups': z.strictObject({
 		role_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'roles.assignIamGroupToRole': z.strictObject({
+	'roles.assignGroup': z.strictObject({
 		role_id: pathId,
 		group_id: pathId,
 	}),
-	'roles.removeIamGroupFromRole': z.strictObject({
+	'roles.removeGroup': z.strictObject({
 		role_id: pathId,
 		group_id: pathId,
 	}),
-	'roles.listIamRoleUsers': z.strictObject({
+	'roles.listUsers': z.strictObject({
 		role_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'roles.assignIamUserToRole': z.strictObject({
+	'roles.assignUser': z.strictObject({
 		role_id: pathId,
 		user_id: pathId,
 	}),
-	'roles.removeIamUserFromRole': z.strictObject({
+	'roles.removeUser': z.strictObject({
 		role_id: pathId,
 		user_id: pathId,
 	}),
-	'roles.listIamRolePolicies': z.strictObject({
+	'roles.listPolicies': z.strictObject({
 		role_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'roles.assignIamPolicyToRole': z.strictObject({
+	'roles.assignPolicy': z.strictObject({
 		role_id: pathId,
 		policy_id: pathId,
 	}),
-	'roles.removeIamPolicyFromRole': z.strictObject({
+	'roles.removePolicy': z.strictObject({
 		role_id: pathId,
 		policy_id: pathId,
 	}),
-	'groups.listIamGroups': z.strictObject({
+	'groups.list': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'groups.createIamGroup': z.strictObject({
+	'groups.create': z.strictObject({
 		body: z
 			.strictObject({
 				display_name: z.string().optional(),
@@ -2293,11 +2292,11 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'groups.getIamGroup': z.strictObject({
+	'groups.get': z.strictObject({
 		id: pathId,
 		show_last_activity: z.boolean().optional(),
 	}),
-	'groups.updateIamGroup': z.strictObject({
+	'groups.update': z.strictObject({
 		id: pathId,
 		body: z
 			.strictObject({
@@ -2306,55 +2305,55 @@ export const vultrEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'groups.deleteIamGroup': z.strictObject({ id: pathId }),
-	'groups.listIamGroupMembers': z.strictObject({
+	'groups.delete': z.strictObject({ id: pathId }),
+	'groups.listMembers': z.strictObject({
 		group_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'groups.addIamGroupMember': z.strictObject({
+	'groups.addMember': z.strictObject({
 		group_id: pathId,
 		body: z.strictObject({ display_name: z.string().optional() }).optional(),
 	}),
-	'groups.getIamGroupMember': z.strictObject({ group_id: pathId, id: pathId }),
-	'groups.removeIamGroupMember': z.strictObject({
+	'groups.getMember': z.strictObject({ group_id: pathId, id: pathId }),
+	'groups.removeMember': z.strictObject({
 		group_id: pathId,
 		id: pathId,
 	}),
-	'groups.restoreIamGroupMember': z.strictObject({
+	'groups.restoreMember': z.strictObject({
 		group_id: pathId,
 		id: pathId,
 	}),
-	'groups.listIamGroupRoles': z.strictObject({
+	'groups.listRoles': z.strictObject({
 		id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'groups.listIamGroupPolicies': z.strictObject({
+	'groups.listPolicies': z.strictObject({
 		id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'users.listIamCurrentUserGroups': z.strictObject({
+	'users.listCurrentGroups': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'users.listIamCurrentUserRoles': z.strictObject({
+	'users.listCurrentRoles': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'users.listIamCurrentUserPolicies': z.strictObject({
+	'users.listCurrentPolicies': z.strictObject({
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
-	'users.listIamUserGroups': z.strictObject({
+	'users.listGroups': z.strictObject({
 		user_id: pathId,
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
 };
 export const vultrEndpointOutputSchemas = {
-	'cdns.listPullzones': z.looseObject({
+	'cdns.listPullZones': z.looseObject({
 		pull_zones: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -2365,7 +2364,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'cdns.createPullzone': z.looseObject({
+	'cdns.createPullZone': z.looseObject({
 		pull_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2388,7 +2387,7 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.getPullzone': z.looseObject({
+	'cdns.getPullZone': z.looseObject({
 		pull_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2411,7 +2410,7 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.updatePullzone': z.looseObject({
+	'cdns.updatePullZone': z.looseObject({
 		pull_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2434,10 +2433,10 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.deletePullzone': z.null(),
-	'cdns.purgePullzone': z.array(z.json()),
-	'cdns.getPullzoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
-	'cdns.listPushzones': z.looseObject({
+	'cdns.deletePullZone': z.null(),
+	'cdns.purgePullZone': z.array(z.json()),
+	'cdns.getPullZoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
+	'cdns.listPushZones': z.looseObject({
 		push_zones: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -2448,7 +2447,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'cdns.createPushzone': z.looseObject({
+	'cdns.createPushZone': z.looseObject({
 		push_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2468,7 +2467,7 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.getPushzone': z.looseObject({
+	'cdns.getPushZone': z.looseObject({
 		push_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2488,7 +2487,7 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.updatePushzone': z.looseObject({
+	'cdns.updatePushZone': z.looseObject({
 		push_zone: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2508,9 +2507,9 @@ export const vultrEndpointOutputSchemas = {
 			regions: z.array(z.json()).nullish(),
 		}),
 	}),
-	'cdns.deletePushzone': z.null(),
-	'cdns.getPushzoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
-	'vpcs.getVpc': z.looseObject({
+	'cdns.deletePushZone': z.null(),
+	'cdns.getPushZoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
+	'vpcs.get': z.looseObject({
 		vpc: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -2521,9 +2520,9 @@ export const vultrEndpointOutputSchemas = {
 			internet: z.looseObject({}).nullish(),
 		}),
 	}),
-	'vpcs.deleteVpc': z.null(),
-	'vpcs.updateVpc': z.null(),
-	'vpcs.listVpcs': z.looseObject({
+	'vpcs.delete': z.null(),
+	'vpcs.update': z.null(),
+	'vpcs.list': z.looseObject({
 		vpcs: z.array(
 			z.looseObject({ id: z.string().nullish(), region: z.string().nullish() }),
 		),
@@ -2534,7 +2533,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'vpcs.createVpc': z.looseObject({
+	'vpcs.create': z.looseObject({
 		vpc: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -2545,7 +2544,7 @@ export const vultrEndpointOutputSchemas = {
 			internet: z.looseObject({}).nullish(),
 		}),
 	}),
-	'vpcs.listVpcAttachments': z.looseObject({
+	'vpcs.listAttachments': z.looseObject({
 		attachments: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -2817,7 +2816,7 @@ export const vultrEndpointOutputSchemas = {
 		}),
 	}),
 	'vpcs.deleteNatGatewayDnsOverrideRecord': z.null(),
-	'users.getUser': z.looseObject({
+	'users.get': z.looseObject({
 		user: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2834,9 +2833,9 @@ export const vultrEndpointOutputSchemas = {
 			last_activity: z.string().nullish(),
 		}),
 	}),
-	'users.deleteUser': z.null(),
-	'users.updateUser': z.null(),
-	'users.getUserIpWhitelistEntry': z.looseObject({
+	'users.delete': z.null(),
+	'users.update': z.null(),
+	'users.getIpAllowlistEntry': z.looseObject({
 		ip_whitelist_entry: z.looseObject({
 			subnet: z.string().nullish(),
 			subnet_size: numeric.nullish(),
@@ -2844,7 +2843,7 @@ export const vultrEndpointOutputSchemas = {
 			ip_type: z.string().nullish(),
 		}),
 	}),
-	'users.listUserIpWhitelist': z.looseObject({
+	'users.listIpAllowlist': z.looseObject({
 		ip_whitelist: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -2853,12 +2852,12 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.addUserIpWhitelist': z.null(),
-	'users.removeUserIpWhitelist': z.null(),
-	'users.listUserApiKeys': z.record(z.string(), z.json()),
-	'users.getUserApiKey': z.record(z.string(), z.json()),
-	'users.deleteUserApiKey': z.null(),
-	'users.listUsers': z.looseObject({
+	'users.addIpAllowlistEntry': z.null(),
+	'users.removeIpAllowlistEntry': z.null(),
+	'users.listApiKeys': z.record(z.string(), z.json()),
+	'users.getApiKey': z.record(z.string(), z.json()),
+	'users.deleteApiKey': z.null(),
+	'users.list': z.looseObject({
 		users: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -2867,7 +2866,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.createUser': z.looseObject({
+	'users.create': z.looseObject({
 		user: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2884,7 +2883,7 @@ export const vultrEndpointOutputSchemas = {
 			last_activity: z.string().nullish(),
 		}),
 	}),
-	'sshKeys.getSshKey': z.looseObject({
+	'sshKeys.get': z.looseObject({
 		ssh_key: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2892,9 +2891,9 @@ export const vultrEndpointOutputSchemas = {
 			ssh_key: z.string().nullish(),
 		}),
 	}),
-	'sshKeys.updateSshKey': z.null(),
-	'sshKeys.deleteSshKey': z.null(),
-	'sshKeys.listSshKeys': z.looseObject({
+	'sshKeys.update': z.null(),
+	'sshKeys.delete': z.null(),
+	'sshKeys.list': z.looseObject({
 		ssh_keys: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -2905,7 +2904,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'sshKeys.createSshKey': z.looseObject({
+	'sshKeys.create': z.looseObject({
 		ssh_key: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2913,8 +2912,8 @@ export const vultrEndpointOutputSchemas = {
 			ssh_key: z.string().nullish(),
 		}),
 	}),
-	'snapshots.deleteSnapshot': z.null(),
-	'snapshots.getSnapshot': z.looseObject({
+	'snapshots.delete': z.null(),
+	'snapshots.get': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2927,8 +2926,8 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'snapshots.putSnapshotsSnapshotId': z.null(),
-	'snapshots.listSnapshots': z.looseObject({
+	'snapshots.update': z.null(),
+	'snapshots.list': z.looseObject({
 		snapshots: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -2939,7 +2938,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'snapshots.createSnapshot': z.looseObject({
+	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2952,7 +2951,7 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'snapshots.createSnapshotCreateFromUrl': z.looseObject({
+	'snapshots.importFromUrl': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -2965,7 +2964,7 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'reservedIps.getReservedIp': z.looseObject({
+	'reservedIps.get': z.looseObject({
 		reserved_ip: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -2976,8 +2975,8 @@ export const vultrEndpointOutputSchemas = {
 			instance_id: z.string().nullish(),
 		}),
 	}),
-	'reservedIps.deleteReservedIp': z.null(),
-	'reservedIps.patchReservedIpsReservedIp': z.looseObject({
+	'reservedIps.delete': z.null(),
+	'reservedIps.update': z.looseObject({
 		reserved_ip: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -2988,7 +2987,7 @@ export const vultrEndpointOutputSchemas = {
 			instance_id: z.string().nullish(),
 		}),
 	}),
-	'reservedIps.listReservedIps': z.looseObject({
+	'reservedIps.list': z.looseObject({
 		reserved_ips: z.array(
 			z.looseObject({ id: z.string().nullish(), region: z.string().nullish() }),
 		),
@@ -2999,7 +2998,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'reservedIps.createReservedIp': z.looseObject({
+	'reservedIps.create': z.looseObject({
 		reserved_ip: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -3010,9 +3009,9 @@ export const vultrEndpointOutputSchemas = {
 			instance_id: z.string().nullish(),
 		}),
 	}),
-	'reservedIps.attachReservedIp': z.null(),
-	'reservedIps.detachReservedIp': z.null(),
-	'reservedIps.convertReservedIp': z.looseObject({
+	'reservedIps.attach': z.null(),
+	'reservedIps.detach': z.null(),
+	'reservedIps.convert': z.looseObject({
 		reserved_ip: z.looseObject({
 			id: z.string().nullish(),
 			region: z.string().nullish(),
@@ -3023,14 +3022,14 @@ export const vultrEndpointOutputSchemas = {
 			instance_id: z.string().nullish(),
 		}),
 	}),
-	'reservedIps.getReservedIpReverseDns': z.union([
+	'reservedIps.getReverseDns': z.union([
 		z.looseObject({ ipv4: z.string().nullish() }),
 		z.looseObject({ ipv6: z.array(z.json()).nullish() }),
 	]),
-	'reservedIps.createReservedIpReverseDnsIpv4': z.null(),
-	'reservedIps.createReservedIpReverseDnsIpv6': z.null(),
-	'reservedIps.deleteReservedIpv6ReverseDns': z.null(),
-	'os.listOs': z.looseObject({
+	'reservedIps.setReverseDnsIpv4': z.null(),
+	'reservedIps.setReverseDnsIpv6': z.null(),
+	'reservedIps.deleteReverseDnsIpv6': z.null(),
+	'os.list': z.looseObject({
 		os: z.array(
 			z.looseObject({ id: numeric.nullish(), name: z.string().nullish() }),
 		),
@@ -3041,7 +3040,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.listApplications': z.looseObject({
+	'applications.list': z.looseObject({
 		applications: z.array(
 			z.looseObject({
 				id: numeric.nullish(),
@@ -3056,7 +3055,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.listAppVariables': z.looseObject({
+	'applications.listVariables': z.looseObject({
 		variables: z.array(z.looseObject({ name: z.string().nullish() })),
 	}),
 	'account.get': z.looseObject({
@@ -3070,14 +3069,14 @@ export const vultrEndpointOutputSchemas = {
 			last_payment_amount: numeric.nullish(),
 		}),
 	}),
-	'account.getAccountBgp': z.looseObject({
+	'account.getBgp': z.looseObject({
 		asn: numeric,
 		enabled: z.boolean().nullish(),
 	}),
-	'account.createAccountBgpSetup': z.looseObject({
+	'account.setUpBgp': z.looseObject({
 		ticket_reference: z.string(),
 	}),
-	'account.bgpPrefixList': z.looseObject({
+	'account.listBgpPrefixes': z.looseObject({
 		prefixes: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -3086,10 +3085,10 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'account.createAccountBgpPrefixes': z.looseObject({
+	'account.addBgpPrefixes': z.looseObject({
 		ticket_reference: z.string(),
 	}),
-	'account.getAccountBandwidth': z.looseObject({
+	'account.getBandwidth': z.looseObject({
 		bandwidth: z.looseObject({
 			previous_month: z.looseObject({}).nullish(),
 			current_month_to_date: z.looseObject({}).nullish(),
@@ -3125,7 +3124,7 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'backups.listBackups': z.looseObject({
+	'backups.list': z.looseObject({
 		backups: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -3136,7 +3135,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'blocks.listBlocks': z.looseObject({
+	'blocks.list': z.looseObject({
 		blocks: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3151,7 +3150,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'blocks.createBlock': z.looseObject({
+	'blocks.create': z.looseObject({
 		block: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3172,7 +3171,7 @@ export const vultrEndpointOutputSchemas = {
 			bootable: z.boolean().nullish(),
 		}),
 	}),
-	'blocks.getBlock': z.looseObject({
+	'blocks.get': z.looseObject({
 		block: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3193,11 +3192,11 @@ export const vultrEndpointOutputSchemas = {
 			bootable: z.boolean().nullish(),
 		}),
 	}),
-	'blocks.updateBlock': z.null(),
-	'blocks.deleteBlock': z.null(),
-	'blocks.attachBlock': z.null(),
-	'blocks.detachBlock': z.null(),
-	'blocks.listBlockSnapshots': z.looseObject({
+	'blocks.update': z.null(),
+	'blocks.delete': z.null(),
+	'blocks.attach': z.null(),
+	'blocks.detach': z.null(),
+	'blocks.listSnapshots': z.looseObject({
 		snapshots: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3212,7 +3211,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'blocks.createBlockSnapshot': z.union([
+	'blocks.createSnapshot': z.union([
 		z.looseObject({
 			block: z.looseObject({
 				id: z.string().nullish(),
@@ -3242,7 +3241,7 @@ export const vultrEndpointOutputSchemas = {
 			block_type: z.string().nullish(),
 		}),
 	]),
-	'blocks.getBlockSnapshot': z.union([
+	'blocks.getSnapshot': z.union([
 		z.looseObject({
 			snapshot: z.looseObject({
 				id: z.string().nullish(),
@@ -3272,9 +3271,9 @@ export const vultrEndpointOutputSchemas = {
 			block_type: z.string().nullish(),
 		}),
 	]),
-	'blocks.updateBlockSnapshot': z.null(),
-	'blocks.deleteBlockSnapshot': z.null(),
-	'firewalls.listFirewallGroups': z.looseObject({
+	'blocks.updateSnapshot': z.null(),
+	'blocks.deleteSnapshot': z.null(),
+	'firewalls.listGroups': z.looseObject({
 		firewall_groups: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -3283,7 +3282,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'firewalls.createFirewallGroup': z.looseObject({
+	'firewalls.createGroup': z.looseObject({
 		firewall_group: z.looseObject({
 			id: z.string().nullish(),
 			description: z.string().nullish(),
@@ -3294,7 +3293,7 @@ export const vultrEndpointOutputSchemas = {
 			max_rule_count: numeric.nullish(),
 		}),
 	}),
-	'firewalls.getFirewallGroup': z.looseObject({
+	'firewalls.getGroup': z.looseObject({
 		firewall_group: z.looseObject({
 			id: z.string().nullish(),
 			description: z.string().nullish(),
@@ -3305,9 +3304,9 @@ export const vultrEndpointOutputSchemas = {
 			max_rule_count: numeric.nullish(),
 		}),
 	}),
-	'firewalls.updateFirewallGroup': z.null(),
-	'firewalls.deleteFirewallGroup': z.null(),
-	'firewalls.listFirewallGroupRules': z.looseObject({
+	'firewalls.updateGroup': z.null(),
+	'firewalls.deleteGroup': z.null(),
+	'firewalls.listRules': z.looseObject({
 		firewall_rules: z.array(
 			z.looseObject({ id: numeric.nullish(), type: z.string().nullish() }),
 		),
@@ -3318,7 +3317,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'firewalls.postFirewallsFirewallGroupIdRules': z.looseObject({
+	'firewalls.createRule': z.looseObject({
 		firewall_rule: z.looseObject({
 			id: numeric.nullish(),
 			type: z.string().nullish(),
@@ -3332,8 +3331,8 @@ export const vultrEndpointOutputSchemas = {
 			notes: z.string().nullish(),
 		}),
 	}),
-	'firewalls.deleteFirewallGroupRule': z.null(),
-	'firewalls.getFirewallGroupRule': z.looseObject({
+	'firewalls.deleteRule': z.null(),
+	'firewalls.getRule': z.looseObject({
 		firewall_rule: z.looseObject({
 			id: numeric.nullish(),
 			type: z.string().nullish(),
@@ -3347,7 +3346,7 @@ export const vultrEndpointOutputSchemas = {
 			notes: z.string().nullish(),
 		}),
 	}),
-	'iso.listIsos': z.looseObject({
+	'iso.list': z.looseObject({
 		isos: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -3358,7 +3357,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'iso.createIso': z.looseObject({
+	'iso.create': z.looseObject({
 		iso: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3370,7 +3369,7 @@ export const vultrEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	}),
-	'iso.isoGet': z.looseObject({
+	'iso.get': z.looseObject({
 		iso: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3382,9 +3381,9 @@ export const vultrEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	}),
-	'iso.isoEdit': z.null(),
-	'iso.deleteIso': z.null(),
-	'isoPublic.listPublicIsos': z.looseObject({
+	'iso.update': z.null(),
+	'iso.delete': z.null(),
+	'iso.listPublic': z.looseObject({
 		public_isos: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -3395,7 +3394,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'objectStorage.listObjectStorages': z.looseObject({
+	'objectStorage.list': z.looseObject({
 		object_storages: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3410,7 +3409,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'objectStorage.createObjectStorage': z.looseObject({
+	'objectStorage.create': z.looseObject({
 		object_storage: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3422,7 +3421,7 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'objectStorage.getObjectStorage': z.looseObject({
+	'objectStorage.get': z.looseObject({
 		object_storage: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3434,11 +3433,11 @@ export const vultrEndpointOutputSchemas = {
 			pending_charges: numeric.nullish(),
 		}),
 	}),
-	'objectStorage.deleteObjectStorage': z.null(),
-	'objectStorage.updateObjectStorage': z.null(),
-	'objectStorage.deleteObjectStorageBucket': z.null(),
-	'objectStorage.deleteObjectStorageBucketLifecyclePolicy': z.null(),
-	'objectStorage.listObjectStorageClusters': z.looseObject({
+	'objectStorage.delete': z.null(),
+	'objectStorage.update': z.null(),
+	'objectStorage.deleteBucket': z.null(),
+	'objectStorage.deleteLifecyclePolicy': z.null(),
+	'objectStorage.listClusters': z.looseObject({
 		clusters: z.array(
 			z.looseObject({ id: numeric.nullish(), region: z.string().nullish() }),
 		),
@@ -3449,13 +3448,13 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'objectStorage.listObjectStorageTiers': z.looseObject({
+	'objectStorage.listTiers': z.looseObject({
 		tiers: z.array(z.looseObject({ id: numeric.nullish() })),
 	}),
-	'objectStorage.listObjectStorageClusterTiers': z.looseObject({
+	'objectStorage.listClusterTiers': z.looseObject({
 		tiers: z.array(z.looseObject({ id: numeric.nullish() })),
 	}),
-	'blocks.getBlockStorageCloneStatus': z.looseObject({
+	'blocks.getCloneStatus': z.looseObject({
 		id: z.string(),
 		state: z.string().nullish(),
 		count: numeric.nullish(),
@@ -3474,7 +3473,7 @@ export const vultrEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'domains.listDnsDomains': z.looseObject({
+	'domains.list': z.looseObject({
 		domains: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -3483,31 +3482,31 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domains.createDnsDomain': z.looseObject({
+	'domains.create': z.looseObject({
 		domain: z.looseObject({
 			domain: z.string().nullish(),
 			date_created: z.string().nullish(),
 			dns_sec: z.string().nullish(),
 		}),
 	}),
-	'domains.getDnsDomain': z.looseObject({
+	'domains.get': z.looseObject({
 		domain: z.looseObject({
 			domain: z.string().nullish(),
 			date_created: z.string().nullish(),
 			dns_sec: z.string().nullish(),
 		}),
 	}),
-	'domains.deleteDnsDomain': z.null(),
-	'domains.updateDnsDomain': z.null(),
-	'domains.getDnsDomainSoa': z.looseObject({
+	'domains.delete': z.null(),
+	'domains.update': z.null(),
+	'domains.getSoa': z.looseObject({
 		dns_soa: z.looseObject({
 			nsprimary: z.string().nullish(),
 			email: z.string().nullish(),
 		}),
 	}),
-	'domains.updateDnsDomainSoa': z.null(),
-	'domains.getDnsDomainDnssec': z.looseObject({ dns_sec: z.array(z.string()) }),
-	'domains.createDnsDomainRecord': z.looseObject({
+	'domains.updateSoa': z.null(),
+	'domains.getDnssec': z.looseObject({ dns_sec: z.array(z.string()) }),
+	'domains.createRecord': z.looseObject({
 		record: z.looseObject({
 			id: z.string().nullish(),
 			type: z.string().nullish(),
@@ -3517,7 +3516,7 @@ export const vultrEndpointOutputSchemas = {
 			ttl: numeric.nullish(),
 		}),
 	}),
-	'domains.listDnsDomainRecords': z.looseObject({
+	'domains.listRecords': z.looseObject({
 		records: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3532,7 +3531,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domains.getDnsDomainRecord': z.looseObject({
+	'domains.getRecord': z.looseObject({
 		record: z.looseObject({
 			id: z.string().nullish(),
 			type: z.string().nullish(),
@@ -3542,9 +3541,9 @@ export const vultrEndpointOutputSchemas = {
 			ttl: numeric.nullish(),
 		}),
 	}),
-	'domains.updateDnsDomainRecord': z.null(),
-	'domains.deleteDnsDomainRecord': z.null(),
-	'regions.listRegions': z.looseObject({
+	'domains.updateRecord': z.null(),
+	'domains.deleteRecord': z.null(),
+	'regions.list': z.looseObject({
 		regions: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -3553,11 +3552,11 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'regions.listAvailablePlansRegion': z.looseObject({
+	'regions.listAvailablePlans': z.looseObject({
 		available_plans: z.array(z.string()),
 		available_vpc_only_plans: z.array(z.string()).nullish(),
 	}),
-	'loadBalancers.listLoadBalancers': z.looseObject({
+	'loadBalancers.list': z.looseObject({
 		load_balancers: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3572,7 +3571,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.createLoadBalancer': z.looseObject({
+	'loadBalancers.create': z.looseObject({
 		load_balancer: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3602,7 +3601,7 @@ export const vultrEndpointOutputSchemas = {
 			cname: z.string().nullish(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancer': z.looseObject({
+	'loadBalancers.get': z.looseObject({
 		load_balancer: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -3632,11 +3631,11 @@ export const vultrEndpointOutputSchemas = {
 			cname: z.string().nullish(),
 		}),
 	}),
-	'loadBalancers.updateLoadBalancer': z.null(),
-	'loadBalancers.deleteLoadBalancer': z.null(),
-	'loadBalancers.deleteLoadBalancerSsl': z.null(),
-	'loadBalancers.deleteLoadBalancerAutoSsl': z.null(),
-	'loadBalancers.listLoadBalancerForwardingRules': z.looseObject({
+	'loadBalancers.update': z.null(),
+	'loadBalancers.delete': z.null(),
+	'loadBalancers.deleteSsl': z.null(),
+	'loadBalancers.deleteAutoSsl': z.null(),
+	'loadBalancers.listForwardingRules': z.looseObject({
 		forwarding_rules: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -3645,8 +3644,8 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.createLoadBalancerForwardingRules': z.null(),
-	'loadBalancers.getLoadBalancerForwardingRule': z.looseObject({
+	'loadBalancers.createForwardingRules': z.null(),
+	'loadBalancers.getForwardingRule': z.looseObject({
 		forwarding_rule: z.looseObject({
 			id: z.string().nullish(),
 			frontend_protocol: z.string().nullish(),
@@ -3655,15 +3654,15 @@ export const vultrEndpointOutputSchemas = {
 			backend_port: numeric.nullish(),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancerForwardingRule': z.null(),
-	'loadBalancers.getLoadBalancerReverseDns': z.looseObject({
+	'loadBalancers.deleteForwardingRule': z.null(),
+	'loadBalancers.getReverseDns': z.looseObject({
 		ipv4: z.array(z.string()),
 		ipv6: z.array(z.looseObject({ ip: z.string().nullish() })).nullish(),
 	}),
-	'loadBalancers.createLoadBalancerReverseDnsIpv4': z.null(),
-	'loadBalancers.createLoadBalancerReverseDnsIpv6': z.null(),
-	'loadBalancers.deleteLoadBalancerReverseDns': z.null(),
-	'loadBalancers.listLoadBalancerGlobalRegions': z.looseObject({
+	'loadBalancers.createReverseDnsIpv4': z.null(),
+	'loadBalancers.createReverseDnsIpv6': z.null(),
+	'loadBalancers.deleteReverseDns': z.null(),
+	'loadBalancers.listGlobalRegions': z.looseObject({
 		global_regions: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -3672,9 +3671,9 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.createLoadBalancerGlobalRegion': z.null(),
-	'loadBalancers.deleteLoadBalancerGlobalRegion': z.null(),
-	'plans.listPlans': z.looseObject({
+	'loadBalancers.createGlobalRegion': z.null(),
+	'loadBalancers.deleteGlobalRegion': z.null(),
+	'plans.list': z.looseObject({
 		plans: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3689,7 +3688,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'plansMetal.listMetalPlans': z.union([
+	'plans.listBareMetal': z.union([
 		z.looseObject({
 			plans: z.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -3713,7 +3712,7 @@ export const vultrEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	]),
-	'bareMetals.listBaremetals': z.looseObject({
+	'bareMetals.list': z.looseObject({
 		bare_metals: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -3728,7 +3727,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'bareMetals.createBaremetal': z.union([
+	'bareMetals.create': z.union([
 		z.looseObject({
 			baremetal: z.looseObject({
 				id: z.string().nullish(),
@@ -3792,7 +3791,7 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		}),
 	]),
-	'bareMetals.getBaremetal': z.looseObject({
+	'bareMetals.get': z.looseObject({
 		bare_metal: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -3831,7 +3830,7 @@ export const vultrEndpointOutputSchemas = {
 			preemptible_date_terminate: z.string().nullish(),
 		}),
 	}),
-	'bareMetals.updateBaremetal': z.looseObject({
+	'bareMetals.update': z.looseObject({
 		bare_metal: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -3862,8 +3861,8 @@ export const vultrEndpointOutputSchemas = {
 			vserial: z.string().nullish(),
 		}),
 	}),
-	'bareMetals.deleteBaremetal': z.null(),
-	'bareMetals.getIpv4Baremetal': z.looseObject({
+	'bareMetals.delete': z.null(),
+	'bareMetals.getIpv4': z.looseObject({
 		ipv4s: z.array(
 			z.looseObject({ ip: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -3874,7 +3873,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'bareMetals.getIpv6Baremetal': z.looseObject({
+	'bareMetals.getIpv6': z.looseObject({
 		ipv6s: z.array(
 			z.looseObject({ ip: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -3885,16 +3884,16 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'bareMetals.createBaremetalReverseIpv4': z.null(),
-	'bareMetals.createBaremetalReverseIpv6': z.null(),
-	'bareMetals.postBaremetalInstanceIdIpv4ReverseDefault': z.null(),
-	'bareMetals.listBaremetalReverseIpv6': z.looseObject({
+	'bareMetals.setReverseIpv4': z.null(),
+	'bareMetals.setReverseIpv6': z.null(),
+	'bareMetals.resetReverseIpv4': z.null(),
+	'bareMetals.listReverseIpv6': z.looseObject({
 		reverse_ipv6s: z.array(z.looseObject({ ip: z.string().nullish() })),
 	}),
-	'bareMetals.deleteBaremetalReverseIpv6': z.null(),
-	'bareMetals.startBaremetal': z.null(),
-	'bareMetals.rebootBaremetal': z.null(),
-	'bareMetals.reinstallBaremetal': z.looseObject({
+	'bareMetals.deleteReverseIpv6': z.null(),
+	'bareMetals.start': z.null(),
+	'bareMetals.reboot': z.null(),
+	'bareMetals.reinstall': z.looseObject({
 		bare_metal: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -3925,16 +3924,16 @@ export const vultrEndpointOutputSchemas = {
 			vserial: z.string().nullish(),
 		}),
 	}),
-	'bareMetals.haltBaremetal': z.null(),
-	'bareMetals.getBandwidthBaremetal': z.looseObject({
+	'bareMetals.halt': z.null(),
+	'bareMetals.getBandwidth': z.looseObject({
 		bandwidth: z.looseObject({
 			'2020-10-10': z.looseObject({}).nullish(),
 			'2020-10-11': z.looseObject({}).nullish(),
 		}),
 	}),
-	'bareMetals.haltBaremetals': z.null(),
-	'bareMetals.rebootBareMetals': z.null(),
-	'bareMetals.startBareMetals': z.null(),
+	'bareMetals.haltMany': z.null(),
+	'bareMetals.rebootMany': z.null(),
+	'bareMetals.startMany': z.null(),
 	'instances.list': z.looseObject({
 		instances: z.array(
 			z.looseObject({
@@ -3986,7 +3985,7 @@ export const vultrEndpointOutputSchemas = {
 			vke_cluster_id: z.string().nullish(),
 		}),
 	}),
-	'instances.getInstance': z.looseObject({
+	'instances.get': z.looseObject({
 		instance: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -4030,7 +4029,7 @@ export const vultrEndpointOutputSchemas = {
 			preemptible_date_terminate: z.string().nullish(),
 		}),
 	}),
-	'instances.updateInstance': z.looseObject({
+	'instances.update': z.looseObject({
 		instance: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -4066,13 +4065,13 @@ export const vultrEndpointOutputSchemas = {
 			vke_cluster_id: z.string().nullish(),
 		}),
 	}),
-	'instances.deleteInstance': z.null(),
-	'instances.haltInstances': z.null(),
-	'instances.rebootInstances': z.null(),
-	'instances.startInstances': z.null(),
-	'instances.startInstance': z.null(),
-	'instances.rebootInstance': z.null(),
-	'instances.reinstallInstance': z.looseObject({
+	'instances.delete': z.null(),
+	'instances.haltMany': z.null(),
+	'instances.rebootMany': z.null(),
+	'instances.startMany': z.null(),
+	'instances.start': z.null(),
+	'instances.reboot': z.null(),
+	'instances.reinstall': z.looseObject({
 		instance: z.looseObject({
 			id: z.string().nullish(),
 			os: z.string().nullish(),
@@ -4108,16 +4107,16 @@ export const vultrEndpointOutputSchemas = {
 			vke_cluster_id: z.string().nullish(),
 		}),
 	}),
-	'instances.getInstanceBandwidth': z.looseObject({
+	'instances.getBandwidth': z.looseObject({
 		bandwidth: z.looseObject({
 			'2020-10-10': z.looseObject({}).nullish(),
 			'2020-10-11': z.looseObject({}).nullish(),
 		}),
 	}),
-	'instances.getInstanceNeighbors': z.looseObject({
+	'instances.getNeighbors': z.looseObject({
 		neighbors: z.array(z.string()),
 	}),
-	'instances.listInstanceVpcs': z.looseObject({
+	'instances.listVpcs': z.looseObject({
 		vpcs: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -4126,24 +4125,24 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instances.getInstanceIsoStatus': z.looseObject({
+	'instances.getIsoStatus': z.looseObject({
 		iso_status: z.looseObject({
 			iso_id: z.string().nullish(),
 			state: z.string().nullish(),
 		}),
 	}),
-	'instances.attachInstanceIso': z.looseObject({
+	'instances.attachIso': z.looseObject({
 		iso_status: z.looseObject({
 			state: z.string().nullish(),
 			iso_id: z.string().nullish(),
 		}),
 	}),
-	'instances.detachInstanceIso': z.looseObject({
+	'instances.detachIso': z.looseObject({
 		iso_status: z.looseObject({ state: z.string().nullish() }),
 	}),
-	'instances.attachInstanceVpc': z.null(),
-	'instances.detachInstanceVpc': z.null(),
-	'instances.getInstanceBackupSchedule': z.looseObject({
+	'instances.attachVpc': z.null(),
+	'instances.detachVpc': z.null(),
+	'instances.getBackupSchedule': z.looseObject({
 		backup_schedule: z.looseObject({
 			enabled: z.boolean().nullish(),
 			type: z.string().nullish(),
@@ -4153,14 +4152,14 @@ export const vultrEndpointOutputSchemas = {
 			dom: numeric.nullish(),
 		}),
 	}),
-	'instances.restoreInstance': z.looseObject({
+	'instances.restore': z.looseObject({
 		status: z.looseObject({
 			restore_type: z.string().nullish(),
 			restore_id: z.string().nullish(),
 			status: z.string().nullish(),
 		}),
 	}),
-	'instances.getInstanceIpv4': z.looseObject({
+	'instances.getIpv4': z.looseObject({
 		ipv4s: z.array(
 			z.looseObject({ ip: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -4171,8 +4170,8 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instances.createInstanceIpv4': z.record(z.string(), z.json()),
-	'instances.getInstanceIpv6': z.looseObject({
+	'instances.createIpv4': z.record(z.string(), z.json()),
+	'instances.getIpv6': z.looseObject({
 		ipv6s: z.array(
 			z.looseObject({ ip: z.string().nullish(), type: z.string().nullish() }),
 		),
@@ -4183,12 +4182,12 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instances.createInstanceReverseIpv6': z.null(),
-	'instances.listInstanceIpv6Reverse': z.looseObject({
+	'instances.createReverseIpv6': z.null(),
+	'instances.listIpv6Reverse': z.looseObject({
 		reverse_ipv6s: z.array(z.looseObject({ ip: z.string().nullish() })),
 	}),
-	'instances.createInstanceReverseIpv4': z.null(),
-	'backups.getBackup': z.looseObject({
+	'instances.createReverseIpv4': z.null(),
+	'backups.get': z.looseObject({
 		backup: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -4199,11 +4198,11 @@ export const vultrEndpointOutputSchemas = {
 			app_id: numeric.nullish(),
 		}),
 	}),
-	'instances.haltInstance': z.null(),
-	'instances.postInstancesInstanceIdIpv4ReverseDefault': z.null(),
-	'instances.deleteInstanceIpv4': z.null(),
-	'instances.deleteInstanceReverseIpv6': z.null(),
-	'instances.getInstanceUpgrades': z.looseObject({
+	'instances.halt': z.null(),
+	'instances.resetReverseIpv4': z.null(),
+	'instances.deleteIpv4': z.null(),
+	'instances.deleteReverseIpv6': z.null(),
+	'instances.listUpgrades': z.looseObject({
 		upgrades: z.looseObject({
 			applications: z.array(z.json()).nullish(),
 			os: z.array(z.json()).nullish(),
@@ -4211,7 +4210,7 @@ export const vultrEndpointOutputSchemas = {
 			plans_available: z.array(z.json()).nullish(),
 		}),
 	}),
-	'instances.getInstanceJob': z.looseObject({
+	'instances.getJob': z.looseObject({
 		job: z.looseObject({
 			id: z.string().nullish(),
 			vps_id: z.string().nullish(),
@@ -4222,18 +4221,18 @@ export const vultrEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	}),
-	'bareMetals.getBareMetalsUpgrades': z.looseObject({
+	'bareMetals.listUpgrades': z.looseObject({
 		upgrades: z.looseObject({
 			applications: z.array(z.json()).nullish(),
 			os: z.array(z.json()).nullish(),
 		}),
 	}),
-	'bareMetals.attachBaremetalsVpcs': z.null(),
-	'bareMetals.detachBaremetalVpcs': z.null(),
-	'bareMetals.listBaremetalVpcs': z.looseObject({
+	'bareMetals.attachVpc': z.null(),
+	'bareMetals.detachVpc': z.null(),
+	'bareMetals.listVpcs': z.looseObject({
 		vpcs: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
-	'loadBalancers.listLoadbalancerFirewallRules': z.looseObject({
+	'loadBalancers.listFirewallRules': z.looseObject({
 		firewall_rules: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -4242,8 +4241,8 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.createLoadbalancerFirewallRules': z.null(),
-	'loadBalancers.getLoadbalancerFirewallRule': z.looseObject({
+	'loadBalancers.createFirewallRule': z.null(),
+	'loadBalancers.getFirewallRule': z.looseObject({
 		firewall_rule: z.looseObject({
 			id: z.string().nullish(),
 			port: numeric.nullish(),
@@ -4251,8 +4250,8 @@ export const vultrEndpointOutputSchemas = {
 			ip_type: z.string().nullish(),
 		}),
 	}),
-	'loadBalancers.deleteLoadbalancerFirewallRule': z.null(),
-	'kubernetes.createKubernetesCluster': z.looseObject({
+	'loadBalancers.deleteFirewallRule': z.null(),
+	'kubernetes.createCluster': z.looseObject({
 		vke_cluster: z.looseObject({
 			id: z.string().nullish(),
 			firewall_group_id: z.string().nullish(),
@@ -4271,7 +4270,7 @@ export const vultrEndpointOutputSchemas = {
 			vpcs: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.listKubernetesClusters': z.looseObject({
+	'kubernetes.listClusters': z.looseObject({
 		vke_clusters: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -4281,7 +4280,7 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'kubernetes.getKubernetesClusters': z.looseObject({
+	'kubernetes.getCluster': z.looseObject({
 		vke_cluster: z.looseObject({
 			id: z.string().nullish(),
 			firewall_group_id: z.string().nullish(),
@@ -4300,16 +4299,16 @@ export const vultrEndpointOutputSchemas = {
 			vpcs: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.updateKubernetesCluster': z.null(),
-	'kubernetes.deleteKubernetesCluster': z.null(),
-	'kubernetes.deleteKubernetesClusterVkeIdDeleteWithLinkedResources': z.null(),
-	'kubernetes.getKubernetesResources': z.looseObject({
+	'kubernetes.updateCluster': z.null(),
+	'kubernetes.deleteCluster': z.null(),
+	'kubernetes.deleteClusterAndResources': z.null(),
+	'kubernetes.listResources': z.looseObject({
 		resources: z.looseObject({
 			block_storage: z.array(z.json()).nullish(),
 			load_balancer: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.listKubernetesNodes': z.looseObject({
+	'kubernetes.listNodes': z.looseObject({
 		worker_nodes: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -4319,15 +4318,15 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'kubernetes.getKubernetesAvailableUpgrades': z.looseObject({
+	'kubernetes.listUpgrades': z.looseObject({
 		available_upgrades: z.array(z.string()),
 	}),
-	'kubernetes.listKubernetesApplications': z.looseObject({
+	'kubernetes.listApplications': z.looseObject({
 		apps: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'kubernetes.createKubernetesClusterApplication': z.looseObject({
+	'kubernetes.installApplication': z.looseObject({
 		app_deployment: z.looseObject({
 			id: z.string().nullish(),
 			app_id: z.string().nullish(),
@@ -4341,12 +4340,12 @@ export const vultrEndpointOutputSchemas = {
 			date_updated: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.listKubernetesClusterApplications': z.looseObject({
+	'kubernetes.listClusterApplications': z.looseObject({
 		app_deployments: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
 	}),
-	'kubernetes.getKubernetesClusterApplication': z.looseObject({
+	'kubernetes.getClusterApplication': z.looseObject({
 		app_deployment: z.looseObject({
 			id: z.string().nullish(),
 			app_id: z.string().nullish(),
@@ -4360,9 +4359,9 @@ export const vultrEndpointOutputSchemas = {
 			date_updated: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.deleteKubernetesClusterApplication': z.null(),
-	'kubernetes.upgradeKubernetesClusterApplication': z.null(),
-	'kubernetes.createNodepools': z.looseObject({
+	'kubernetes.deleteApplication': z.null(),
+	'kubernetes.upgradeApplication': z.null(),
+	'kubernetes.createNodePool': z.looseObject({
 		node_pool: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -4382,7 +4381,7 @@ export const vultrEndpointOutputSchemas = {
 			taints: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.getNodepools': z.looseObject({
+	'kubernetes.listNodePools': z.looseObject({
 		node_pools: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -4391,7 +4390,7 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'kubernetes.getNodepool': z.looseObject({
+	'kubernetes.getNodePool': z.looseObject({
 		node_pool: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -4411,7 +4410,7 @@ export const vultrEndpointOutputSchemas = {
 			taints: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.updateNodepool': z.looseObject({
+	'kubernetes.updateNodePool': z.looseObject({
 		node_pool: z.looseObject({
 			id: z.string().nullish(),
 			date_created: z.string().nullish(),
@@ -4431,38 +4430,42 @@ export const vultrEndpointOutputSchemas = {
 			taints: z.array(z.json()).nullish(),
 		}),
 	}),
-	'kubernetes.deleteNodepool': z.null(),
-	'kubernetes.listNodepoolLabels': z.looseObject({
-		labels: z.looseObject({
-			id: z.string().nullish(),
-			key: z.string().nullish(),
-			value: z.string().nullish(),
-		}),
+	'kubernetes.deleteNodePool': z.null(),
+	'kubernetes.listNodePoolLabels': z.looseObject({
+		labels: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				key: z.string().nullish(),
+				value: z.string().nullish(),
+			}),
+		),
 	}),
-	'kubernetes.createNodepoolLabel': z.looseObject({
+	'kubernetes.createNodePoolLabel': z.looseObject({
 		label: z.looseObject({
 			id: z.string().nullish(),
 			key: z.string().nullish(),
 			value: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.readNodepoolLabel': z.looseObject({
+	'kubernetes.getNodePoolLabel': z.looseObject({
 		label: z.looseObject({
 			id: z.string().nullish(),
 			key: z.string().nullish(),
 			value: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.deleteNodepoolLabel': z.null(),
-	'kubernetes.listNodepoolTaints': z.looseObject({
-		taints: z.looseObject({
-			id: z.string().nullish(),
-			key: z.string().nullish(),
-			value: z.string().nullish(),
-			effect: z.string().nullish(),
-		}),
+	'kubernetes.deleteNodePoolLabel': z.null(),
+	'kubernetes.listNodePoolTaints': z.looseObject({
+		taints: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				key: z.string().nullish(),
+				value: z.string().nullish(),
+				effect: z.string().nullish(),
+			}),
+		),
 	}),
-	'kubernetes.createNodepoolTaint': z.looseObject({
+	'kubernetes.createNodePoolTaint': z.looseObject({
 		taint: z.looseObject({
 			id: z.string().nullish(),
 			key: z.string().nullish(),
@@ -4470,7 +4473,7 @@ export const vultrEndpointOutputSchemas = {
 			effect: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.readNodepoolTaint': z.looseObject({
+	'kubernetes.getNodePoolTaint': z.looseObject({
 		taint: z.looseObject({
 			id: z.string().nullish(),
 			key: z.string().nullish(),
@@ -4478,8 +4481,8 @@ export const vultrEndpointOutputSchemas = {
 			effect: z.string().nullish(),
 		}),
 	}),
-	'kubernetes.deleteNodepoolTaint': z.null(),
-	'kubernetes.listNodepoolNodes': z.looseObject({
+	'kubernetes.deleteNodePoolTaint': z.null(),
+	'kubernetes.listNodePoolNodes': z.looseObject({
 		worker_nodes: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -4489,12 +4492,12 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'kubernetes.deleteNodepoolInstance': z.null(),
-	'kubernetes.recycleNodepoolInstance': z.null(),
-	'kubernetes.getKubernetesVersions': z.looseObject({
+	'kubernetes.deleteNodePoolInstance': z.null(),
+	'kubernetes.recycleNodePoolInstance': z.null(),
+	'kubernetes.listVersions': z.looseObject({
 		versions: z.array(z.string()),
 	}),
-	'billing.listBillingHistory': z.looseObject({
+	'billing.listHistory': z.looseObject({
 		billing_history: z.array(
 			z.looseObject({ id: numeric.nullish(), type: z.string().nullish() }),
 		),
@@ -4523,7 +4526,7 @@ export const vultrEndpointOutputSchemas = {
 			balance: numeric.nullish(),
 		}),
 	}),
-	'billing.getInvoiceItems': z.looseObject({
+	'billing.listInvoiceItems': z.looseObject({
 		invoice_items: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -4532,21 +4535,21 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'billing.pendingCharges': z.looseObject({
+	'billing.getPendingCharges': z.looseObject({
 		pending_charges: z.array(
 			z.looseObject({ id: numeric.nullish(), type: z.string().nullish() }),
 		),
 	}),
-	'databases.listDatabasePlans': z.looseObject({
+	'databases.listPlans': z.looseObject({
 		plans: z.array(
 			z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
 		),
 	}),
-	'databases.availableServices': z.union([
+	'databases.listAvailableServices': z.union([
 		z.looseObject({ databases: z.array(z.looseObject({})) }),
 		z.record(z.string(), z.array(z.string())),
 	]),
-	'databases.listDatabases': z.looseObject({
+	'databases.list': z.looseObject({
 		databases: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -4556,7 +4559,7 @@ export const vultrEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabase': z.looseObject({
+	'databases.create': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -4608,7 +4611,7 @@ export const vultrEndpointOutputSchemas = {
 			read_replicas: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.getDatabase': z.looseObject({
+	'databases.get': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -4660,7 +4663,7 @@ export const vultrEndpointOutputSchemas = {
 			read_replicas: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.updateDatabase': z.looseObject({
+	'databases.update': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -4712,19 +4715,19 @@ export const vultrEndpointOutputSchemas = {
 			read_replicas: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.deleteDatabase': z.null(),
-	'databases.getDatabaseUsage': z.looseObject({
+	'databases.delete': z.null(),
+	'databases.getUsage': z.looseObject({
 		usage: z.looseObject({
 			disk: z.looseObject({}).nullish(),
 			memory: z.looseObject({}).nullish(),
 			cpu: z.looseObject({}).nullish(),
 		}),
 	}),
-	'databases.listDatabaseUsers': z.looseObject({
+	'databases.listUsers': z.looseObject({
 		users: z.array(z.looseObject({})),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabaseUser': z.looseObject({
+	'databases.createUser': z.looseObject({
 		user: z.looseObject({
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
@@ -4733,7 +4736,7 @@ export const vultrEndpointOutputSchemas = {
 			access_cert: z.string().nullish(),
 		}),
 	}),
-	'databases.getDatabaseUser': z.looseObject({
+	'databases.getUser': z.looseObject({
 		user: z.looseObject({
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
@@ -4742,7 +4745,7 @@ export const vultrEndpointOutputSchemas = {
 			access_cert: z.string().nullish(),
 		}),
 	}),
-	'databases.updateDatabaseUser': z.looseObject({
+	'databases.updateUser': z.looseObject({
 		user: z.looseObject({
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
@@ -4751,8 +4754,8 @@ export const vultrEndpointOutputSchemas = {
 			access_cert: z.string().nullish(),
 		}),
 	}),
-	'databases.deleteDatabaseUser': z.null(),
-	'databases.setDatabaseUserAcl': z.looseObject({
+	'databases.deleteUser': z.null(),
+	'databases.setUserAcl': z.looseObject({
 		user: z.looseObject({
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
@@ -4761,22 +4764,22 @@ export const vultrEndpointOutputSchemas = {
 			access_cert: z.string().nullish(),
 		}),
 	}),
-	'databases.listDatabaseDbs': z.looseObject({
+	'databases.listSchemas': z.looseObject({
 		dbs: z.array(z.looseObject({ name: z.string().nullish() })),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabaseDb': z.looseObject({
+	'databases.createSchema': z.looseObject({
 		db: z.looseObject({ name: z.string().nullish() }),
 	}),
-	'databases.getDatabaseDb': z.looseObject({
+	'databases.getSchema': z.looseObject({
 		db: z.looseObject({ name: z.string().nullish() }),
 	}),
-	'databases.deleteDatabaseDb': z.null(),
-	'databases.listDatabaseTopics': z.looseObject({
+	'databases.deleteSchema': z.null(),
+	'databases.listTopics': z.looseObject({
 		topics: z.array(z.looseObject({ name: z.string().nullish() })),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabaseTopic': z.looseObject({
+	'databases.createTopic': z.looseObject({
 		topic: z.looseObject({
 			name: z.string().nullish(),
 			partitions: numeric.nullish(),
@@ -4785,7 +4788,7 @@ export const vultrEndpointOutputSchemas = {
 			retention_bytes: numeric.nullish(),
 		}),
 	}),
-	'databases.getDatabaseTopic': z.looseObject({
+	'databases.getTopic': z.looseObject({
 		topic: z.looseObject({
 			name: z.string().nullish(),
 			partitions: numeric.nullish(),
@@ -4794,7 +4797,7 @@ export const vultrEndpointOutputSchemas = {
 			retention_bytes: numeric.nullish(),
 		}),
 	}),
-	'databases.updateDatabaseTopic': z.looseObject({
+	'databases.updateTopic': z.looseObject({
 		topic: z.looseObject({
 			name: z.string().nullish(),
 			partitions: numeric.nullish(),
@@ -4803,12 +4806,12 @@ export const vultrEndpointOutputSchemas = {
 			retention_bytes: numeric.nullish(),
 		}),
 	}),
-	'databases.deleteDatabaseTopic': z.null(),
-	'databases.listDatabaseQuotas': z.looseObject({
+	'databases.deleteTopic': z.null(),
+	'databases.listQuotas': z.looseObject({
 		quotas: z.array(z.looseObject({})),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabaseQuota': z.looseObject({
+	'databases.createQuota': z.looseObject({
 		quota: z.looseObject({
 			client_id: z.string().nullish(),
 			user: z.string().nullish(),
@@ -4817,7 +4820,7 @@ export const vultrEndpointOutputSchemas = {
 			request_percentage: numeric.nullish(),
 		}),
 	}),
-	'databases.getDatabaseQuota': z.looseObject({
+	'databases.getQuota': z.looseObject({
 		quota: z.looseObject({
 			client_id: z.string().nullish(),
 			user: z.string().nullish(),
@@ -4826,7 +4829,7 @@ export const vultrEndpointOutputSchemas = {
 			request_percentage: numeric.nullish(),
 		}),
 	}),
-	'databases.updateDatabaseQuota': z.looseObject({
+	'databases.updateQuota': z.looseObject({
 		quota: z.looseObject({
 			client_id: z.string().nullish(),
 			user: z.string().nullish(),
@@ -4835,22 +4838,22 @@ export const vultrEndpointOutputSchemas = {
 			request_percentage: numeric.nullish(),
 		}),
 	}),
-	'databases.deleteDatabaseQuota': z.null(),
-	'databases.listDatabaseAvailableConnectors': z.looseObject({
+	'databases.deleteQuota': z.null(),
+	'databases.listAvailableConnectors': z.looseObject({
 		available_connectors: z.array(
 			z.looseObject({ type: z.string().nullish() }),
 		),
 	}),
-	'databases.getDatabaseConnectorConfigurationSchema': z.looseObject({
+	'databases.getConnectorConfigurationSchema': z.looseObject({
 		configuration_schema: z.array(
 			z.looseObject({ name: z.string().nullish(), type: z.string().nullish() }),
 		),
 	}),
-	'databases.listDatabaseConnectors': z.looseObject({
+	'databases.listConnectors': z.looseObject({
 		connectors: z.array(z.looseObject({ name: z.string().nullish() })),
 		meta: z.looseObject({ total: numeric.nullish() }).nullish(),
 	}),
-	'databases.createDatabaseConnector': z.looseObject({
+	'databases.createConnector': z.looseObject({
 		connector: z.looseObject({
 			name: z.string().nullish(),
 			class: z.string().nullish(),
@@ -4859,7 +4862,7 @@ export const vultrEndpointOutputSchemas = {
 			config: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'databases.getDatabaseConnector': z.looseObject({
+	'databases.getConnector': z.looseObject({
 		connector: z.looseObject({
 			name: z.string().nullish(),
 			class: z.string().nullish(),
@@ -4868,7 +4871,7 @@ export const vultrEndpointOutputSchemas = {
 			config: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'databases.updateDatabaseConnector': z.looseObject({
+	'databases.updateConnector': z.looseObject({
 		connector: z.looseObject({
 			name: z.string().nullish(),
 			class: z.string().nullish(),
@@ -4877,22 +4880,22 @@ export const vultrEndpointOutputSchemas = {
 			config: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'databases.deleteDatabaseConnector': z.null(),
-	'databases.getDatabaseConnectorStatus': z.looseObject({
+	'databases.deleteConnector': z.null(),
+	'databases.getConnectorStatus': z.looseObject({
 		connector_status: z.looseObject({
 			state: z.string().nullish(),
 			tasks: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.restartDatabaseConnector': z.null(),
-	'databases.pauseDatabaseConnector': z.null(),
-	'databases.resumeDatabaseConnector': z.null(),
-	'databases.restartDatabaseConnectorTask': z.null(),
+	'databases.restartConnector': z.null(),
+	'databases.pauseConnector': z.null(),
+	'databases.resumeConnector': z.null(),
+	'databases.restartConnectorTask': z.null(),
 	'databases.listMaintenanceUpdates': z.looseObject({
 		available_updates: z.array(z.string()),
 	}),
 	'databases.startMaintenanceUpdates': z.looseObject({ message: z.string() }),
-	'databases.listServiceAlerts': z.union([
+	'databases.listAlerts': z.union([
 		z.looseObject({
 			alerts: z.looseObject({
 				id: z.string().nullish(),
@@ -4914,23 +4917,23 @@ export const vultrEndpointOutputSchemas = {
 		}),
 		z.looseObject({ alerts: z.array(z.looseObject({})) }),
 	]),
-	'databases.acknowledgeServiceAlert': z.null(),
-	'databases.viewMigrationStatus': z.looseObject({
+	'databases.acknowledgeAlert': z.null(),
+	'databases.getMigrationStatus': z.looseObject({
 		migration: z.looseObject({
 			status: z.string().nullish(),
 			method: z.string().nullish(),
 			error: z.string().nullish(),
 		}),
 	}),
-	'databases.databaseStartMigration': z.looseObject({
+	'databases.startMigration': z.looseObject({
 		migration: z.looseObject({
 			status: z.string().nullish(),
 			method: z.string().nullish(),
 			error: z.string().nullish(),
 		}),
 	}),
-	'databases.databaseDetachMigration': z.null(),
-	'databases.databaseAddReadReplica': z.looseObject({
+	'databases.detachMigration': z.null(),
+	'databases.addReadReplica': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -4982,8 +4985,8 @@ export const vultrEndpointOutputSchemas = {
 			read_replicas: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.databasePromoteReadReplica': z.null(),
-	'databases.getBackupInformation': z.looseObject({
+	'databases.promoteReadReplica': z.null(),
+	'databases.getBackupInfo': z.looseObject({
 		latest_backup: z.looseObject({
 			date: z.string().nullish(),
 			time: z.string().nullish(),
@@ -4992,7 +4995,7 @@ export const vultrEndpointOutputSchemas = {
 			.looseObject({ date: z.string().nullish(), time: z.string().nullish() })
 			.nullish(),
 	}),
-	'databases.databaseRestoreFromBackup': z.looseObject({
+	'databases.restoreFromBackup': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -5044,7 +5047,7 @@ export const vultrEndpointOutputSchemas = {
 			read_replicas: z.array(z.json()).nullish(),
 		}),
 	}),
-	'databases.databaseFork': z.looseObject({
+	'databases.fork': z.looseObject({
 		database: z.looseObject({
 			id: z.string().nullish(),
 			parent_id: z.string().nullish(),
@@ -5199,7 +5202,7 @@ export const vultrEndpointOutputSchemas = {
 		available_versions: z.array(z.string()),
 	}),
 	'databases.startVersionUpgrade': z.looseObject({ message: z.string() }),
-	'tickets.listTickets': z.looseObject({
+	'tickets.list': z.looseObject({
 		tickets: z.array(z.looseObject({ status: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -5208,17 +5211,17 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'tickets.createTicket': z.looseObject({
+	'tickets.create': z.looseObject({
 		ticket: z.array(z.looseObject({ status: z.string().nullish() })),
 	}),
 	'tickets.requestSmtpPortUnblock': z.looseObject({ reference: z.string() }),
-	'tickets.getTicketsSeverityOptions': z.looseObject({
+	'tickets.listSeverityOptions': z.looseObject({
 		severity: z.array(z.looseObject({ value: z.string().nullish() })),
 		severity_custom: z
 			.array(z.looseObject({ value: z.string().nullish() }))
 			.nullish(),
 	}),
-	'tickets.getTicket': z.union([
+	'tickets.get': z.union([
 		z.looseObject({
 			ticket: z.looseObject({
 				subject: z.string().nullish(),
@@ -5236,10 +5239,10 @@ export const vultrEndpointOutputSchemas = {
 		}),
 		z.looseObject({ ticket: z.array(z.looseObject({})) }),
 	]),
-	'tickets.closeTicket': z.null(),
-	'tickets.resolveTicket': z.null(),
-	'tickets.createTaxExemptionRequest': z.looseObject({ reference: z.string() }),
-	'tickets.listTicketReplies': z.looseObject({
+	'tickets.close': z.null(),
+	'tickets.resolve': z.null(),
+	'tickets.requestTaxExemption': z.looseObject({ reference: z.string() }),
+	'tickets.listReplies': z.looseObject({
 		replies: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5248,8 +5251,8 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'tickets.reviewTicketReply': z.null(),
-	'tickets.getTicketReplyAttachment': z.union([
+	'tickets.rateReply': z.null(),
+	'tickets.getReplyAttachment': z.union([
 		z.looseObject({
 			attachment: z.looseObject({
 				context_type: z.string().nullish(),
@@ -5263,7 +5266,7 @@ export const vultrEndpointOutputSchemas = {
 	'vfs.listRegions': z.looseObject({
 		regions: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
-	'vfs.listVFS': z.looseObject({
+	'vfs.list': z.looseObject({
 		vfs: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -5272,7 +5275,7 @@ export const vultrEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'vfs.createVFS': z.looseObject({
+	'vfs.create': z.looseObject({
 		id: z.string().nullish(),
 		region: z.string().nullish(),
 		date_created: z.string().nullish(),
@@ -5290,7 +5293,7 @@ export const vultrEndpointOutputSchemas = {
 			.looseObject({ charges: numeric.nullish(), monthly: numeric.nullish() })
 			.nullish(),
 	}),
-	'vfs.getVFS': z.looseObject({
+	'vfs.get': z.looseObject({
 		id: z.string().nullish(),
 		region: z.string().nullish(),
 		date_created: z.string().nullish(),
@@ -5308,7 +5311,7 @@ export const vultrEndpointOutputSchemas = {
 			.looseObject({ charges: numeric.nullish(), monthly: numeric.nullish() })
 			.nullish(),
 	}),
-	'vfs.updateVFS': z.looseObject({
+	'vfs.update': z.looseObject({
 		id: z.string().nullish(),
 		region: z.string().nullish(),
 		date_created: z.string().nullish(),
@@ -5326,26 +5329,26 @@ export const vultrEndpointOutputSchemas = {
 			.looseObject({ charges: numeric.nullish(), monthly: numeric.nullish() })
 			.nullish(),
 	}),
-	'vfs.deleteVFS': z.null(),
-	'vfs.listVFSAttachments': z.looseObject({
+	'vfs.delete': z.null(),
+	'vfs.listAttachments': z.looseObject({
 		attachments: z.array(z.looseObject({ state: z.string().nullish() })),
 	}),
-	'vfs.createVFSAttachment': z.looseObject({
+	'vfs.createAttachment': z.looseObject({
 		state: z.string().nullish(),
 		vfs_id: z.string().nullish(),
 		target_id: z.string().nullish(),
 		target_label: z.string().nullish(),
 		mount_tag: numeric.nullish(),
 	}),
-	'vfs.getVFSAttachment': z.looseObject({
+	'vfs.getAttachment': z.looseObject({
 		state: z.string().nullish(),
 		vfs_id: z.string().nullish(),
 		target_id: z.string().nullish(),
 		target_label: z.string().nullish(),
 		mount_tag: numeric.nullish(),
 	}),
-	'vfs.deleteVFSAttachment': z.null(),
-	'policies.listIamPolicies': z.looseObject({
+	'vfs.deleteAttachment': z.null(),
+	'policies.list': z.looseObject({
 		policies: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -5356,7 +5359,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'policies.createIamPolicy': z.looseObject({
+	'policies.create': z.looseObject({
 		policy: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5367,7 +5370,7 @@ export const vultrEndpointOutputSchemas = {
 			is_system_policy: z.boolean().nullish(),
 		}),
 	}),
-	'policies.getIamPolicy': z.looseObject({
+	'policies.get': z.looseObject({
 		policy: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5378,7 +5381,7 @@ export const vultrEndpointOutputSchemas = {
 			is_system_policy: z.boolean().nullish(),
 		}),
 	}),
-	'policies.updateIamPolicy': z.looseObject({
+	'policies.update': z.looseObject({
 		policy: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5389,8 +5392,8 @@ export const vultrEndpointOutputSchemas = {
 			is_system_policy: z.boolean().nullish(),
 		}),
 	}),
-	'policies.deleteIamPolicy': z.null(),
-	'policies.restoreIamPolicy': z.looseObject({
+	'policies.delete': z.null(),
+	'policies.restore': z.looseObject({
 		policy: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5401,7 +5404,7 @@ export const vultrEndpointOutputSchemas = {
 			is_system_policy: z.boolean().nullish(),
 		}),
 	}),
-	'policies.listIamPolicyGroups': z.looseObject({
+	'policies.listGroups': z.looseObject({
 		policy_group_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5410,7 +5413,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'policies.attachIamGroupToPolicy': z.looseObject({
+	'policies.attachGroup': z.looseObject({
 		policy_group_relationship: z.looseObject({
 			group_id: z.string().nullish(),
 			group_name: z.string().nullish(),
@@ -5421,8 +5424,8 @@ export const vultrEndpointOutputSchemas = {
 			assigned_by: z.string().nullish(),
 		}),
 	}),
-	'policies.detachIamGroupFromPolicy': z.null(),
-	'policies.listIamPolicyUsers': z.looseObject({
+	'policies.detachGroup': z.null(),
+	'policies.listUsers': z.looseObject({
 		policy_user_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5431,7 +5434,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'policies.attachIamUserToPolicy': z.looseObject({
+	'policies.attachUser': z.looseObject({
 		policy_user_relationship: z.looseObject({
 			user_id: z.string().nullish(),
 			policy_id: z.string().nullish(),
@@ -5441,8 +5444,8 @@ export const vultrEndpointOutputSchemas = {
 			assigned_by: z.string().nullish(),
 		}),
 	}),
-	'policies.detachIamUserFromPolicy': z.null(),
-	'roles.listIamRoles': z.looseObject({
+	'policies.detachUser': z.null(),
+	'roles.list': z.looseObject({
 		roles: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -5453,7 +5456,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'roles.createIamRole': z.looseObject({
+	'roles.create': z.looseObject({
 		role: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5464,7 +5467,7 @@ export const vultrEndpointOutputSchemas = {
 			policies: z.array(z.json()).nullish(),
 		}),
 	}),
-	'roles.getIamRole': z.looseObject({
+	'roles.get': z.looseObject({
 		role: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5475,7 +5478,7 @@ export const vultrEndpointOutputSchemas = {
 			policies: z.array(z.json()).nullish(),
 		}),
 	}),
-	'roles.updateIamRole': z.looseObject({
+	'roles.update': z.looseObject({
 		role: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5486,8 +5489,8 @@ export const vultrEndpointOutputSchemas = {
 			policies: z.array(z.json()).nullish(),
 		}),
 	}),
-	'roles.deleteIamRole': z.null(),
-	'roles.restoreIamRole': z.looseObject({
+	'roles.delete': z.null(),
+	'roles.restore': z.looseObject({
 		role: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -5498,7 +5501,7 @@ export const vultrEndpointOutputSchemas = {
 			policies: z.array(z.json()).nullish(),
 		}),
 	}),
-	'roles.listIamRoleGroups': z.looseObject({
+	'roles.listGroups': z.looseObject({
 		role_group_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5507,7 +5510,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'roles.assignIamGroupToRole': z.looseObject({
+	'roles.assignGroup': z.looseObject({
 		role_group_relationship: z.looseObject({
 			group_id: z.string().nullish(),
 			group_name: z.string().nullish(),
@@ -5519,8 +5522,8 @@ export const vultrEndpointOutputSchemas = {
 			assigned_by: z.string().nullish(),
 		}),
 	}),
-	'roles.removeIamGroupFromRole': z.null(),
-	'roles.listIamRoleUsers': z.looseObject({
+	'roles.removeGroup': z.null(),
+	'roles.listUsers': z.looseObject({
 		role_user_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5529,7 +5532,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'roles.assignIamUserToRole': z.looseObject({
+	'roles.assignUser': z.looseObject({
 		role_user_relationship: z.looseObject({
 			user_id: z.string().nullish(),
 			role_id: z.string().nullish(),
@@ -5540,8 +5543,8 @@ export const vultrEndpointOutputSchemas = {
 			assigned_by: z.string().nullish(),
 		}),
 	}),
-	'roles.removeIamUserFromRole': z.null(),
-	'roles.listIamRolePolicies': z.looseObject({
+	'roles.removeUser': z.null(),
+	'roles.listPolicies': z.looseObject({
 		role_policy_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5550,7 +5553,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'roles.assignIamPolicyToRole': z.looseObject({
+	'roles.assignPolicy': z.looseObject({
 		role_policy_relationship: z.looseObject({
 			policy_id: z.string().nullish(),
 			policy_name: z.string().nullish(),
@@ -5562,8 +5565,8 @@ export const vultrEndpointOutputSchemas = {
 			assigned_by: z.string().nullish(),
 		}),
 	}),
-	'roles.removeIamPolicyFromRole': z.null(),
-	'groups.listIamGroups': z.looseObject({
+	'roles.removePolicy': z.null(),
+	'groups.list': z.looseObject({
 		groups: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -5574,7 +5577,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'groups.createIamGroup': z.looseObject({
+	'groups.create': z.looseObject({
 		group: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5586,7 +5589,7 @@ export const vultrEndpointOutputSchemas = {
 			members: z.array(z.json()).nullish(),
 		}),
 	}),
-	'groups.getIamGroup': z.looseObject({
+	'groups.get': z.looseObject({
 		group: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5598,7 +5601,7 @@ export const vultrEndpointOutputSchemas = {
 			members: z.array(z.json()).nullish(),
 		}),
 	}),
-	'groups.updateIamGroup': z.looseObject({
+	'groups.update': z.looseObject({
 		group: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5610,8 +5613,8 @@ export const vultrEndpointOutputSchemas = {
 			members: z.array(z.json()).nullish(),
 		}),
 	}),
-	'groups.deleteIamGroup': z.null(),
-	'groups.listIamGroupMembers': z.looseObject({
+	'groups.delete': z.null(),
+	'groups.listMembers': z.looseObject({
 		members: z.array(z.looseObject({ id: z.string().nullish() })),
 		meta: z
 			.looseObject({
@@ -5620,7 +5623,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'groups.addIamGroupMember': z.looseObject({
+	'groups.addMember': z.looseObject({
 		group_member: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5633,7 +5636,7 @@ export const vultrEndpointOutputSchemas = {
 			date_updated: z.string().nullish(),
 		}),
 	}),
-	'groups.getIamGroupMember': z.looseObject({
+	'groups.getMember': z.looseObject({
 		group_member: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5646,8 +5649,8 @@ export const vultrEndpointOutputSchemas = {
 			date_updated: z.string().nullish(),
 		}),
 	}),
-	'groups.removeIamGroupMember': z.null(),
-	'groups.restoreIamGroupMember': z.looseObject({
+	'groups.removeMember': z.null(),
+	'groups.restoreMember': z.looseObject({
 		group_member: z.looseObject({
 			id: z.string().nullish(),
 			display_name: z.string().nullish(),
@@ -5660,7 +5663,7 @@ export const vultrEndpointOutputSchemas = {
 			date_updated: z.string().nullish(),
 		}),
 	}),
-	'groups.listIamGroupRoles': z.looseObject({
+	'groups.listRoles': z.looseObject({
 		role_group_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5669,7 +5672,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'groups.listIamGroupPolicies': z.looseObject({
+	'groups.listPolicies': z.looseObject({
 		policy_group_relationships: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5678,7 +5681,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.listIamCurrentUserGroups': z.looseObject({
+	'users.listCurrentGroups': z.looseObject({
 		groups: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),
@@ -5689,7 +5692,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.listIamCurrentUserRoles': z.looseObject({
+	'users.listCurrentRoles': z.looseObject({
 		roles: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5698,7 +5701,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.listIamCurrentUserPolicies': z.looseObject({
+	'users.listCurrentPolicies': z.looseObject({
 		policies: z.array(z.looseObject({})),
 		meta: z
 			.looseObject({
@@ -5707,7 +5710,7 @@ export const vultrEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.listIamUserGroups': z.looseObject({
+	'users.listGroups': z.looseObject({
 		groups: z.array(
 			z.looseObject({ id: z.string().nullish(), status: z.string().nullish() }),
 		),

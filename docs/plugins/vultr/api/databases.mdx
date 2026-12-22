@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Vultr API reference](/plugins/vultr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## acknowledgeServiceAlert
+## acknowledgeAlert
 
-`databases.acknowledgeServiceAlert`
+`databases.acknowledgeAlert`
 
 Acknowledge Service Alert.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.vultr.api.databases.acknowledgeServiceAlert({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'alert-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.acknowledgeAlert({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'alert-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -35,56 +35,18 @@ await corsair.vultr.api.databases.acknowledgeServiceAlert({ 'database-id': '0123
 
 ---
 
-## availableServices
+## addReadReplica
 
-`databases.availableServices`
+`databases.addReadReplica`
 
-Get Available Services.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.availableServices({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object \| Record<string, string[]>`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  databases: {
-  }[]
-} | Record<string, string[]>
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## createConnectionPool
-
-`databases.createConnectionPool`
-
-Create Connection Pool.
+Add Read-Only Replica.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createConnectionPool({
+await corsair.vultr.api.databases.addReadReplica({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		name: 'example',
-		database: 'example',
-		username: 'example',
-		mode: 'example',
-		size: 1,
-	},
+	body: { region: 'fr-par-1', label: 'example' },
 });
 ```
 
@@ -100,11 +62,8 @@ await corsair.vultr.api.databases.createConnectionPool({
 
 ```text
 {
-  name: string,
-  database: string,
-  username: string,
-  mode: string,
-  size: number
+  region: string,
+  label: string
 }
 ```
 </Accordion>
@@ -116,18 +75,61 @@ await corsair.vultr.api.databases.createConnectionPool({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `connection_pool` | `object` | Yes | — |
+| `database` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="connection_pool full type">
+<Accordion title="database full type">
 
 ```text
 {
-  name?: string | null,
-  database?: string | null,
-  username?: string | null,
-  mode?: string | null,
-  size?: number | string | null
+  id?: string | null,
+  parent_id?: string | null,
+  date_created?: string | null,
+  plan?: string | null,
+  plan_disk?: number | string | null,
+  plan_ram?: number | string | null,
+  plan_vcpus?: number | string | null,
+  plan_replicas?: number | string | null,
+  plan_brokers?: number | string | null,
+  plan_price?: number | string | null,
+  region?: string | null,
+  database_engine?: string | null,
+  database_engine_version?: string | number | null,
+  vpc_id?: string | null,
+  status?: string | null,
+  label?: string | null,
+  tag?: string | null,
+  dbname?: string | null,
+  host?: string | null,
+  public_host?: string | null,
+  user?: string | null,
+  access_cert?: string | null,
+  port?: string | number | string | null,
+  sasl_port?: string | number | string | null,
+  enable_kafka_rest?: boolean | null,
+  kafka_rest_uri?: boolean | null,
+  enable_schema_registry?: boolean | null,
+  schema_registry_uri?: boolean | null,
+  enable_kafka_connect?: boolean | null,
+  kafka_private_access?: boolean | null,
+  maintenance_dow?: string | null,
+  maintenance_time?: string | null,
+  backup_hour?: string | null,
+  backup_minute?: string | null,
+  latest_backup?: string | null,
+  pending_charges?: number | string | null,
+  trusted_ips?: string[] | null,
+  ca_certificate?: string | null,
+  mysql_binlog_retention_period?: number | string | null,
+  mysql_sql_modes?: string[] | null,
+  mysql_require_primary_key?: boolean | null,
+  mysql_slow_query_log?: boolean | null,
+  mysql_long_query_time?: number | string | null,
+  pg_available_extensions?: JsonValue[] | null,
+  redis_eviction_policy?: string | null,
+  eviction_policy?: string | null,
+  cluster_time_zone?: string | null,
+  read_replicas?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -137,16 +139,16 @@ await corsair.vultr.api.databases.createConnectionPool({
 
 ---
 
-## createDatabase
+## create
 
-`databases.createDatabase`
+`databases.create`
 
 Create Managed Database.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createDatabase({
+await corsair.vultr.api.databases.create({
 	body: {
 		database_engine: 'example',
 		database_engine_version: 'example',
@@ -267,16 +269,86 @@ await corsair.vultr.api.databases.createDatabase({
 
 ---
 
-## createDatabaseConnector
+## createConnectionPool
 
-`databases.createDatabaseConnector`
+`databases.createConnectionPool`
+
+Create Connection Pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.createConnectionPool({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'example',
+		database: 'example',
+		username: 'example',
+		mode: 'example',
+		size: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  database: string,
+  username: string,
+  mode: string,
+  size: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_pool` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connection_pool full type">
+
+```text
+{
+  name?: string | null,
+  database?: string | null,
+  username?: string | null,
+  mode?: string | null,
+  size?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnector
+
+`databases.createConnector`
 
 Create Database Connector.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createDatabaseConnector({
+await corsair.vultr.api.databases.createConnector({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	body: { name: 'example', class: 'example', topics: 'example' },
 });
@@ -332,72 +404,16 @@ await corsair.vultr.api.databases.createDatabaseConnector({
 
 ---
 
-## createDatabaseDb
+## createQuota
 
-`databases.createDatabaseDb`
-
-Create Logical Database.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.createDatabaseDb({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: { name: 'example' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `db` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="db full type">
-
-```text
-{
-  name?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createDatabaseQuota
-
-`databases.createDatabaseQuota`
+`databases.createQuota`
 
 Create Database Quota.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createDatabaseQuota({
+await corsair.vultr.api.databases.createQuota({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	body: {
 		client_id: '01234567-89ab-4cde-8123-456789abcdef',
@@ -458,16 +474,72 @@ await corsair.vultr.api.databases.createDatabaseQuota({
 
 ---
 
-## createDatabaseTopic
+## createSchema
 
-`databases.createDatabaseTopic`
+`databases.createSchema`
+
+Create Logical Database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.createSchema({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `db` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="db full type">
+
+```text
+{
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTopic
+
+`databases.createTopic`
 
 Create Database Topic.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createDatabaseTopic({
+await corsair.vultr.api.databases.createTopic({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	body: {
 		name: 'example',
@@ -528,16 +600,16 @@ await corsair.vultr.api.databases.createDatabaseTopic({
 
 ---
 
-## createDatabaseUser
+## createUser
 
-`databases.createDatabaseUser`
+`databases.createUser`
 
 Create Database User.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.createDatabaseUser({
+await corsair.vultr.api.databases.createUser({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	body: { username: 'example' },
 });
@@ -592,120 +664,16 @@ await corsair.vultr.api.databases.createDatabaseUser({
 
 ---
 
-## databaseAddReadReplica
+## delete
 
-`databases.databaseAddReadReplica`
+`databases.delete`
 
-Add Read-Only Replica.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.databaseAddReadReplica({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: { region: 'fr-par-1', label: 'example' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  region: string,
-  label: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="database full type">
-
-```text
-{
-  id?: string | null,
-  parent_id?: string | null,
-  date_created?: string | null,
-  plan?: string | null,
-  plan_disk?: number | string | null,
-  plan_ram?: number | string | null,
-  plan_vcpus?: number | string | null,
-  plan_replicas?: number | string | null,
-  plan_brokers?: number | string | null,
-  plan_price?: number | string | null,
-  region?: string | null,
-  database_engine?: string | null,
-  database_engine_version?: string | number | null,
-  vpc_id?: string | null,
-  status?: string | null,
-  label?: string | null,
-  tag?: string | null,
-  dbname?: string | null,
-  host?: string | null,
-  public_host?: string | null,
-  user?: string | null,
-  access_cert?: string | null,
-  port?: string | number | string | null,
-  sasl_port?: string | number | string | null,
-  enable_kafka_rest?: boolean | null,
-  kafka_rest_uri?: boolean | null,
-  enable_schema_registry?: boolean | null,
-  schema_registry_uri?: boolean | null,
-  enable_kafka_connect?: boolean | null,
-  kafka_private_access?: boolean | null,
-  maintenance_dow?: string | null,
-  maintenance_time?: string | null,
-  backup_hour?: string | null,
-  backup_minute?: string | null,
-  latest_backup?: string | null,
-  pending_charges?: number | string | null,
-  trusted_ips?: string[] | null,
-  ca_certificate?: string | null,
-  mysql_binlog_retention_period?: number | string | null,
-  mysql_sql_modes?: string[] | null,
-  mysql_require_primary_key?: boolean | null,
-  mysql_slow_query_log?: boolean | null,
-  mysql_long_query_time?: number | string | null,
-  pg_available_extensions?: JsonValue[] | null,
-  redis_eviction_policy?: string | null,
-  eviction_policy?: string | null,
-  cluster_time_zone?: string | null,
-  read_replicas?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## databaseDetachMigration
-
-`databases.databaseDetachMigration`
-
-Detach Migration.
+Delete Managed Database.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.databaseDetachMigration({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.delete({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -721,16 +689,198 @@ await corsair.vultr.api.databases.databaseDetachMigration({ 'database-id': '0123
 
 ---
 
-## databaseFork
+## deleteConnectionPool
 
-`databases.databaseFork`
+`databases.deleteConnectionPool`
+
+Delete Connection Pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteConnectionPool({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'pool-name': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `pool-name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteConnector
+
+`databases.deleteConnector`
+
+Delete Database Connector.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `connector-name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteQuota
+
+`databases.deleteQuota`
+
+Delete Database Quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteQuota({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'client-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `client-id` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSchema
+
+`databases.deleteSchema`
+
+Delete Logical Database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteSchema({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'db-name': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `db-name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTopic
+
+`databases.deleteTopic`
+
+Delete Database Topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteTopic({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'topic-name': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `topic-name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteUser
+
+`databases.deleteUser`
+
+Delete Database User.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.deleteUser({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `username` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detachMigration
+
+`databases.detachMigration`
+
+Detach Migration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.detachMigration({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## fork
+
+`databases.fork`
 
 Fork Managed Database.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.databaseFork({
+await corsair.vultr.api.databases.fork({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	body: { label: 'example', region: 'fr-par-1', plan: 'example' },
 });
@@ -830,16 +980,16 @@ await corsair.vultr.api.databases.databaseFork({
 
 ---
 
-## databasePromoteReadReplica
+## get
 
-`databases.databasePromoteReadReplica`
+`databases.get`
 
-Promote Read-Only Replica.
+Get Managed Database.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.databasePromoteReadReplica({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.get({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -847,49 +997,6 @@ await corsair.vultr.api.databases.databasePromoteReadReplica({ 'database-id': '0
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `database-id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## databaseRestoreFromBackup
-
-`databases.databaseRestoreFromBackup`
-
-Restore from Backup.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.databaseRestoreFromBackup({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: { label: 'example' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  label: string,
-  type?: string,
-  date?: string,
-  time?: string
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -961,268 +1068,16 @@ await corsair.vultr.api.databases.databaseRestoreFromBackup({
 
 ---
 
-## databaseStartMigration
+## getBackupInfo
 
-`databases.databaseStartMigration`
-
-Start Migration.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.databaseStartMigration({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		host: 'example',
-		port: 1,
-		username: 'example',
-		password: 'example',
-		ssl: false,
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  host: string,
-  port: number,
-  username: string,
-  password: string,
-  database?: string,
-  ignored_databases?: string,
-  ssl: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `migration` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="migration full type">
-
-```text
-{
-  status?: string | null,
-  method?: string | null,
-  error?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## deleteConnectionPool
-
-`databases.deleteConnectionPool`
-
-Delete Connection Pool.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteConnectionPool({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'pool-name': 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `pool-name` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabase
-
-`databases.deleteDatabase`
-
-Delete Managed Database.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabase({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabaseConnector
-
-`databases.deleteDatabaseConnector`
-
-Delete Database Connector.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabaseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `connector-name` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabaseDb
-
-`databases.deleteDatabaseDb`
-
-Delete Logical Database.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabaseDb({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'db-name': 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `db-name` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabaseQuota
-
-`databases.deleteDatabaseQuota`
-
-Delete Database Quota.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabaseQuota({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'client-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `client-id` | `string` | Yes | — |
-| `username` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabaseTopic
-
-`databases.deleteDatabaseTopic`
-
-Delete Database Topic.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabaseTopic({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'topic-name': 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `topic-name` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## deleteDatabaseUser
-
-`databases.deleteDatabaseUser`
-
-Delete Database User.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.deleteDatabaseUser({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `username` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## getBackupInformation
-
-`databases.getBackupInformation`
+`databases.getBackupInfo`
 
 Get Backup Information.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getBackupInformation({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.getBackupInfo({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1312,104 +1167,16 @@ await corsair.vultr.api.databases.getConnectionPool({ 'database-id': '01234567-8
 
 ---
 
-## getDatabase
+## getConnector
 
-`databases.getDatabase`
-
-Get Managed Database.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.getDatabase({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="database full type">
-
-```text
-{
-  id?: string | null,
-  parent_id?: string | null,
-  date_created?: string | null,
-  plan?: string | null,
-  plan_disk?: number | string | null,
-  plan_ram?: number | string | null,
-  plan_vcpus?: number | string | null,
-  plan_replicas?: number | string | null,
-  plan_brokers?: number | string | null,
-  plan_price?: number | string | null,
-  region?: string | null,
-  database_engine?: string | null,
-  database_engine_version?: string | number | null,
-  vpc_id?: string | null,
-  status?: string | null,
-  label?: string | null,
-  tag?: string | null,
-  dbname?: string | null,
-  host?: string | null,
-  public_host?: string | null,
-  user?: string | null,
-  access_cert?: string | null,
-  port?: string | number | string | null,
-  sasl_port?: string | number | string | null,
-  enable_kafka_rest?: boolean | null,
-  kafka_rest_uri?: boolean | null,
-  enable_schema_registry?: boolean | null,
-  schema_registry_uri?: boolean | null,
-  enable_kafka_connect?: boolean | null,
-  kafka_private_access?: boolean | null,
-  maintenance_dow?: string | null,
-  maintenance_time?: string | null,
-  backup_hour?: string | null,
-  backup_minute?: string | null,
-  latest_backup?: string | null,
-  pending_charges?: number | string | null,
-  trusted_ips?: string[] | null,
-  ca_certificate?: string | null,
-  mysql_binlog_retention_period?: number | string | null,
-  mysql_sql_modes?: string[] | null,
-  mysql_require_primary_key?: boolean | null,
-  mysql_slow_query_log?: boolean | null,
-  mysql_long_query_time?: number | string | null,
-  pg_available_extensions?: JsonValue[] | null,
-  redis_eviction_policy?: string | null,
-  eviction_policy?: string | null,
-  cluster_time_zone?: string | null,
-  read_replicas?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getDatabaseConnector
-
-`databases.getDatabaseConnector`
+`databases.getConnector`
 
 Get Database Connector.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+await corsair.vultr.api.databases.getConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
 ```
 
 **Input**
@@ -1448,16 +1215,16 @@ await corsair.vultr.api.databases.getDatabaseConnector({ 'database-id': '0123456
 
 ---
 
-## getDatabaseConnectorConfigurationSchema
+## getConnectorConfigurationSchema
 
-`databases.getDatabaseConnectorConfigurationSchema`
+`databases.getConnectorConfigurationSchema`
 
 Get Database Connector Configuration Schema.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseConnectorConfigurationSchema({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-class': 'example' });
+await corsair.vultr.api.databases.getConnectorConfigurationSchema({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-class': 'example' });
 ```
 
 **Input**
@@ -1491,16 +1258,16 @@ await corsair.vultr.api.databases.getDatabaseConnectorConfigurationSchema({ 'dat
 
 ---
 
-## getDatabaseConnectorStatus
+## getConnectorStatus
 
-`databases.getDatabaseConnectorStatus`
+`databases.getConnectorStatus`
 
 Get Database Connector Status.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseConnectorStatus({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+await corsair.vultr.api.databases.getConnectorStatus({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
 ```
 
 **Input**
@@ -1534,16 +1301,16 @@ await corsair.vultr.api.databases.getDatabaseConnectorStatus({ 'database-id': '0
 
 ---
 
-## getDatabaseDb
+## getMigrationStatus
 
-`databases.getDatabaseDb`
+`databases.getMigrationStatus`
 
-Get Logical Database.
+Get Migration Status.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseDb({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'db-name': 'example' });
+await corsair.vultr.api.databases.getMigrationStatus({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1551,7 +1318,6 @@ await corsair.vultr.api.databases.getDatabaseDb({ 'database-id': '01234567-89ab-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `database-id` | `string` | Yes | — |
-| `db-name` | `string` | Yes | — |
 
 
 
@@ -1559,14 +1325,16 @@ await corsair.vultr.api.databases.getDatabaseDb({ 'database-id': '01234567-89ab-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `db` | `object` | Yes | — |
+| `migration` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="db full type">
+<Accordion title="migration full type">
 
 ```text
 {
-  name?: string | null
+  status?: string | null,
+  method?: string | null,
+  error?: string | null
 }
 ```
 </Accordion>
@@ -1576,16 +1344,16 @@ await corsair.vultr.api.databases.getDatabaseDb({ 'database-id': '01234567-89ab-
 
 ---
 
-## getDatabaseQuota
+## getQuota
 
-`databases.getDatabaseQuota`
+`databases.getQuota`
 
 Get Database Quota.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseQuota({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'client-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
+await corsair.vultr.api.databases.getQuota({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'client-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
 ```
 
 **Input**
@@ -1623,16 +1391,58 @@ await corsair.vultr.api.databases.getDatabaseQuota({ 'database-id': '01234567-89
 
 ---
 
-## getDatabaseTopic
+## getSchema
 
-`databases.getDatabaseTopic`
+`databases.getSchema`
+
+Get Logical Database.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.getSchema({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'db-name': 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `db-name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `db` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="db full type">
+
+```text
+{
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTopic
+
+`databases.getTopic`
 
 Get Database Topic.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseTopic({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'topic-name': 'example' });
+await corsair.vultr.api.databases.getTopic({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'topic-name': 'example' });
 ```
 
 **Input**
@@ -1669,16 +1479,16 @@ await corsair.vultr.api.databases.getDatabaseTopic({ 'database-id': '01234567-89
 
 ---
 
-## getDatabaseUsage
+## getUsage
 
-`databases.getDatabaseUsage`
+`databases.getUsage`
 
 Get Database Usage Information.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseUsage({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.getUsage({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1715,16 +1525,16 @@ await corsair.vultr.api.databases.getDatabaseUsage({ 'database-id': '01234567-89
 
 ---
 
-## getDatabaseUser
+## getUser
 
-`databases.getDatabaseUser`
+`databases.getUser`
 
 Get Database User.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.getDatabaseUser({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
+await corsair.vultr.api.databases.getUser({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', username: 'example' });
 ```
 
 **Input**
@@ -1754,6 +1564,61 @@ await corsair.vultr.api.databases.getDatabaseUser({ 'database-id': '01234567-89a
   permission?: string | null,
   access_cert?: string | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`databases.list`
+
+List Managed Databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+{
+  id?: string | null,
+  region?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1967,6 +1832,152 @@ await corsair.vultr.api.databases.listAdvancedOptionsSchemaRegistry({ 'database-
 
 ---
 
+## listAlerts
+
+`databases.listAlerts`
+
+List Service Alerts.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listAlerts({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	per_page: 1,
+	body: { period: 'day' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  period: day | week | month | year,
+  acknowledged?: include
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alerts: {
+    id?: string | null,
+    message_id?: string | null,
+    timestamp?: string | null,
+    message_type?: string | null,
+    description?: string | null,
+    recommendation?: string | null,
+    maintenance_scheduled?: string | null,
+    resource_type?: string | null,
+    table_count?: number | string | null
+  },
+  meta?: {
+    total?: number | string | null,
+    links?: {
+    } | null
+  } | null
+} | {
+  alerts: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailableConnectors
+
+`databases.listAvailableConnectors`
+
+List Database Available Connectors.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listAvailableConnectors({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available_connectors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="available_connectors full type">
+
+```text
+{
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableServices
+
+`databases.listAvailableServices`
+
+Get Available Services.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listAvailableServices({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, string[]>`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  databases: {
+  }[]
+} | Record<string, string[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## listAvailableVersions
 
 `databases.listAvailableVersions`
@@ -2060,57 +2071,16 @@ await corsair.vultr.api.databases.listConnectionPools({ 'database-id': '01234567
 
 ---
 
-## listDatabaseAvailableConnectors
+## listConnectors
 
-`databases.listDatabaseAvailableConnectors`
-
-List Database Available Connectors.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabaseAvailableConnectors({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `available_connectors` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="available_connectors full type">
-
-```text
-{
-  type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabaseConnectors
-
-`databases.listDatabaseConnectors`
+`databases.listConnectors`
 
 List Database Connectors.
 
 **Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.listDatabaseConnectors({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.listConnectors({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -2134,307 +2104,6 @@ await corsair.vultr.api.databases.listDatabaseConnectors({ 'database-id': '01234
 ```text
 {
   name?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabaseDbs
-
-`databases.listDatabaseDbs`
-
-List Logical Databases.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabaseDbs({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `dbs` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="dbs full type">
-
-```text
-{
-  name?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabasePlans
-
-`databases.listDatabasePlans`
-
-List Managed Database Plans.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabasePlans({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `engine` | `string` | No | — |
-| `nodes` | `number` | No | — |
-| `region` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `plans` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="plans full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabaseQuotas
-
-`databases.listDatabaseQuotas`
-
-List Database Quotas.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabaseQuotas({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `quotas` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="quotas full type">
-
-```text
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabases
-
-`databases.listDatabases`
-
-List Managed Databases.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabases({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `label` | `string` | No | — |
-| `tag` | `string` | No | — |
-| `region` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `databases` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="databases full type">
-
-```text
-{
-  id?: string | null,
-  region?: string | null,
-  status?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabaseTopics
-
-`databases.listDatabaseTopics`
-
-List Database Topics.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabaseTopics({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `topics` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="topics full type">
-
-```text
-{
-  name?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDatabaseUsers
-
-`databases.listDatabaseUsers`
-
-List Database Users.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.listDatabaseUsers({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `users` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="users full type">
-
-```text
-{
 }[]
 ```
 </Accordion>
@@ -2483,20 +2152,60 @@ await corsair.vultr.api.databases.listMaintenanceUpdates({ 'database-id': '01234
 
 ---
 
-## listServiceAlerts
+## listPlans
 
-`databases.listServiceAlerts`
+`databases.listPlans`
 
-List Service Alerts.
+List Managed Database Plans.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.vultr.api.databases.listServiceAlerts({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	per_page: 1,
-	body: { period: 'day' },
-});
+await corsair.vultr.api.databases.listPlans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `string` | No | — |
+| `nodes` | `number` | No | — |
+| `region` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuotas
+
+`databases.listQuotas`
+
+List Database Quotas.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listQuotas({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -2504,68 +2213,201 @@ await corsair.vultr.api.databases.listServiceAlerts({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `database-id` | `string` | Yes | — |
-| `per_page` | `number` | No | — |
-| `cursor` | `string` | No | — |
-| `body` | `object` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotas` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="body full type">
+<Accordion title="quotas full type">
 
 ```text
 {
-  period: day | week | month | year,
-  acknowledged?: include
-}
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
 
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  alerts: {
-    id?: string | null,
-    message_id?: string | null,
-    timestamp?: string | null,
-    message_type?: string | null,
-    description?: string | null,
-    recommendation?: string | null,
-    maintenance_scheduled?: string | null,
-    resource_type?: string | null,
-    table_count?: number | string | null
-  },
-  meta?: {
-    total?: number | string | null,
-    links?: {
-    } | null
-  } | null
-} | {
-  alerts: {
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
 
-## pauseDatabaseConnector
+## listSchemas
 
-`databases.pauseDatabaseConnector`
+`databases.listSchemas`
+
+List Logical Databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listSchemas({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dbs` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dbs full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`databases.listTopics`
+
+List Database Topics.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listTopics({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topics` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="topics full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`databases.listUsers`
+
+List Database Users.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.databases.listUsers({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseConnector
+
+`databases.pauseConnector`
 
 Pause Database Connector.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.pauseDatabaseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+await corsair.vultr.api.databases.pauseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
 ```
 
 **Input**
@@ -2582,16 +2424,41 @@ await corsair.vultr.api.databases.pauseDatabaseConnector({ 'database-id': '01234
 
 ---
 
-## restartDatabaseConnector
+## promoteReadReplica
 
-`databases.restartDatabaseConnector`
+`databases.promoteReadReplica`
+
+Promote Read-Only Replica.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.promoteReadReplica({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## restartConnector
+
+`databases.restartConnector`
 
 Restart Database Connector.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.restartDatabaseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+await corsair.vultr.api.databases.restartConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
 ```
 
 **Input**
@@ -2608,16 +2475,16 @@ await corsair.vultr.api.databases.restartDatabaseConnector({ 'database-id': '012
 
 ---
 
-## restartDatabaseConnectorTask
+## restartConnectorTask
 
-`databases.restartDatabaseConnectorTask`
+`databases.restartConnectorTask`
 
 Restart Database Connector Task.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.restartDatabaseConnectorTask({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example', 'task-id': '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.vultr.api.databases.restartConnectorTask({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example', 'task-id': '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -2635,16 +2502,122 @@ await corsair.vultr.api.databases.restartDatabaseConnectorTask({ 'database-id': 
 
 ---
 
-## resumeDatabaseConnector
+## restoreFromBackup
 
-`databases.resumeDatabaseConnector`
+`databases.restoreFromBackup`
+
+Restore from Backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.restoreFromBackup({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { label: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string,
+  type?: string,
+  date?: string,
+  time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  date_created?: string | null,
+  plan?: string | null,
+  plan_disk?: number | string | null,
+  plan_ram?: number | string | null,
+  plan_vcpus?: number | string | null,
+  plan_replicas?: number | string | null,
+  plan_brokers?: number | string | null,
+  plan_price?: number | string | null,
+  region?: string | null,
+  database_engine?: string | null,
+  database_engine_version?: string | number | null,
+  vpc_id?: string | null,
+  status?: string | null,
+  label?: string | null,
+  tag?: string | null,
+  dbname?: string | null,
+  host?: string | null,
+  public_host?: string | null,
+  user?: string | null,
+  access_cert?: string | null,
+  port?: string | number | string | null,
+  sasl_port?: string | number | string | null,
+  enable_kafka_rest?: boolean | null,
+  kafka_rest_uri?: boolean | null,
+  enable_schema_registry?: boolean | null,
+  schema_registry_uri?: boolean | null,
+  enable_kafka_connect?: boolean | null,
+  kafka_private_access?: boolean | null,
+  maintenance_dow?: string | null,
+  maintenance_time?: string | null,
+  backup_hour?: string | null,
+  backup_minute?: string | null,
+  latest_backup?: string | null,
+  pending_charges?: number | string | null,
+  trusted_ips?: string[] | null,
+  ca_certificate?: string | null,
+  mysql_binlog_retention_period?: number | string | null,
+  mysql_sql_modes?: string[] | null,
+  mysql_require_primary_key?: boolean | null,
+  mysql_slow_query_log?: boolean | null,
+  mysql_long_query_time?: number | string | null,
+  pg_available_extensions?: JsonValue[] | null,
+  redis_eviction_policy?: string | null,
+  eviction_policy?: string | null,
+  cluster_time_zone?: string | null,
+  read_replicas?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeConnector
+
+`databases.resumeConnector`
 
 Resume Database Connector.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.resumeDatabaseConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
+await corsair.vultr.api.databases.resumeConnector({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef', 'connector-name': 'example' });
 ```
 
 **Input**
@@ -2661,16 +2634,16 @@ await corsair.vultr.api.databases.resumeDatabaseConnector({ 'database-id': '0123
 
 ---
 
-## setDatabaseUserAcl
+## setUserAcl
 
-`databases.setDatabaseUserAcl`
+`databases.setUserAcl`
 
 Set Database User Access Control.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.setDatabaseUserAcl({
+await corsair.vultr.api.databases.setUserAcl({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	username: 'example',
 	body: {},
@@ -2763,6 +2736,76 @@ await corsair.vultr.api.databases.startMaintenanceUpdates({ 'database-id': '0123
 
 ---
 
+## startMigration
+
+`databases.startMigration`
+
+Start Migration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.startMigration({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		host: 'example',
+		port: 1,
+		username: 'example',
+		password: 'example',
+		ssl: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  host: string,
+  port: number,
+  username: string,
+  password: string,
+  database?: string,
+  ignored_databases?: string,
+  ssl: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `migration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="migration full type">
+
+```text
+{
+  status?: string | null,
+  method?: string | null,
+  error?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## startVersionUpgrade
 
 `databases.startVersionUpgrade`
@@ -2803,6 +2846,131 @@ await corsair.vultr.api.databases.startVersionUpgrade({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`databases.update`
+
+Update Managed Database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.databases.update({
+	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database-id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region?: string,
+  plan?: string,
+  label?: string,
+  tag?: string,
+  vpc_id?: string,
+  maintenance_dow?: string,
+  maintenance_time?: string,
+  backup_hour?: string,
+  backup_minute?: string,
+  pending_charges?: number,
+  cluster_time_zone?: string,
+  trusted_ips?: string[],
+  mysql_binlog_retention_period?: number,
+  mysql_sql_modes?: string[],
+  mysql_require_primary_key?: boolean,
+  mysql_slow_query_log?: boolean,
+  mysql_long_query_time?: number,
+  redis_eviction_policy?: string,
+  eviction_policy?: string,
+  enable_kafka_rest?: boolean,
+  enable_schema_registry?: boolean,
+  enable_kafka_connect?: boolean,
+  kafka_private_access?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  date_created?: string | null,
+  plan?: string | null,
+  plan_disk?: number | string | null,
+  plan_ram?: number | string | null,
+  plan_vcpus?: number | string | null,
+  plan_replicas?: number | string | null,
+  plan_brokers?: number | string | null,
+  plan_price?: number | string | null,
+  region?: string | null,
+  database_engine?: string | null,
+  database_engine_version?: string | number | null,
+  vpc_id?: string | null,
+  status?: string | null,
+  label?: string | null,
+  tag?: string | null,
+  dbname?: string | null,
+  host?: string | null,
+  public_host?: string | null,
+  user?: string | null,
+  access_cert?: string | null,
+  port?: string | number | string | null,
+  sasl_port?: string | number | string | null,
+  enable_kafka_rest?: boolean | null,
+  kafka_rest_uri?: boolean | null,
+  enable_schema_registry?: boolean | null,
+  schema_registry_uri?: boolean | null,
+  enable_kafka_connect?: boolean | null,
+  kafka_private_access?: boolean | null,
+  maintenance_dow?: string | null,
+  maintenance_time?: string | null,
+  backup_hour?: string | null,
+  backup_minute?: string | null,
+  latest_backup?: string | null,
+  pending_charges?: number | string | null,
+  trusted_ips?: string[] | null,
+  ca_certificate?: string | null,
+  mysql_binlog_retention_period?: number | string | null,
+  mysql_sql_modes?: string[] | null,
+  mysql_require_primary_key?: boolean | null,
+  mysql_slow_query_log?: boolean | null,
+  mysql_long_query_time?: number | string | null,
+  pg_available_extensions?: JsonValue[] | null,
+  redis_eviction_policy?: string | null,
+  eviction_policy?: string | null,
+  cluster_time_zone?: string | null,
+  read_replicas?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -3321,141 +3489,16 @@ await corsair.vultr.api.databases.updateConnectionPool({
 
 ---
 
-## updateDatabase
+## updateConnector
 
-`databases.updateDatabase`
-
-Update Managed Database.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.vultr.api.databases.updateDatabase({
-	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  region?: string,
-  plan?: string,
-  label?: string,
-  tag?: string,
-  vpc_id?: string,
-  maintenance_dow?: string,
-  maintenance_time?: string,
-  backup_hour?: string,
-  backup_minute?: string,
-  pending_charges?: number,
-  cluster_time_zone?: string,
-  trusted_ips?: string[],
-  mysql_binlog_retention_period?: number,
-  mysql_sql_modes?: string[],
-  mysql_require_primary_key?: boolean,
-  mysql_slow_query_log?: boolean,
-  mysql_long_query_time?: number,
-  redis_eviction_policy?: string,
-  eviction_policy?: string,
-  enable_kafka_rest?: boolean,
-  enable_schema_registry?: boolean,
-  enable_kafka_connect?: boolean,
-  kafka_private_access?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="database full type">
-
-```text
-{
-  id?: string | null,
-  parent_id?: string | null,
-  date_created?: string | null,
-  plan?: string | null,
-  plan_disk?: number | string | null,
-  plan_ram?: number | string | null,
-  plan_vcpus?: number | string | null,
-  plan_replicas?: number | string | null,
-  plan_brokers?: number | string | null,
-  plan_price?: number | string | null,
-  region?: string | null,
-  database_engine?: string | null,
-  database_engine_version?: string | number | null,
-  vpc_id?: string | null,
-  status?: string | null,
-  label?: string | null,
-  tag?: string | null,
-  dbname?: string | null,
-  host?: string | null,
-  public_host?: string | null,
-  user?: string | null,
-  access_cert?: string | null,
-  port?: string | number | string | null,
-  sasl_port?: string | number | string | null,
-  enable_kafka_rest?: boolean | null,
-  kafka_rest_uri?: boolean | null,
-  enable_schema_registry?: boolean | null,
-  schema_registry_uri?: boolean | null,
-  enable_kafka_connect?: boolean | null,
-  kafka_private_access?: boolean | null,
-  maintenance_dow?: string | null,
-  maintenance_time?: string | null,
-  backup_hour?: string | null,
-  backup_minute?: string | null,
-  latest_backup?: string | null,
-  pending_charges?: number | string | null,
-  trusted_ips?: string[] | null,
-  ca_certificate?: string | null,
-  mysql_binlog_retention_period?: number | string | null,
-  mysql_sql_modes?: string[] | null,
-  mysql_require_primary_key?: boolean | null,
-  mysql_slow_query_log?: boolean | null,
-  mysql_long_query_time?: number | string | null,
-  pg_available_extensions?: JsonValue[] | null,
-  redis_eviction_policy?: string | null,
-  eviction_policy?: string | null,
-  cluster_time_zone?: string | null,
-  read_replicas?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## updateDatabaseConnector
-
-`databases.updateDatabaseConnector`
+`databases.updateConnector`
 
 Update Database Connector.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.updateDatabaseConnector({
+await corsair.vultr.api.databases.updateConnector({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	'connector-name': 'example',
 	body: {},
@@ -3511,16 +3554,16 @@ await corsair.vultr.api.databases.updateDatabaseConnector({
 
 ---
 
-## updateDatabaseQuota
+## updateQuota
 
-`databases.updateDatabaseQuota`
+`databases.updateQuota`
 
 Update Database Quota.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.updateDatabaseQuota({
+await corsair.vultr.api.databases.updateQuota({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	'client-id': '01234567-89ab-4cde-8123-456789abcdef',
 	username: 'example',
@@ -3577,16 +3620,16 @@ await corsair.vultr.api.databases.updateDatabaseQuota({
 
 ---
 
-## updateDatabaseTopic
+## updateTopic
 
-`databases.updateDatabaseTopic`
+`databases.updateTopic`
 
 Update Database Topic.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.updateDatabaseTopic({
+await corsair.vultr.api.databases.updateTopic({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	'topic-name': 'example',
 	body: {},
@@ -3642,16 +3685,16 @@ await corsair.vultr.api.databases.updateDatabaseTopic({
 
 ---
 
-## updateDatabaseUser
+## updateUser
 
-`databases.updateDatabaseUser`
+`databases.updateUser`
 
 Update Database User.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vultr.api.databases.updateDatabaseUser({
+await corsair.vultr.api.databases.updateUser({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
 	username: 'example',
 	body: { password: 'example' },
@@ -3696,49 +3739,6 @@ await corsair.vultr.api.databases.updateDatabaseUser({
   } | null,
   permission?: string | null,
   access_cert?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## viewMigrationStatus
-
-`databases.viewMigrationStatus`
-
-Get Migration Status.
-
-**Risk:** `read`
-
-```ts
-await corsair.vultr.api.databases.viewMigrationStatus({ 'database-id': '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `database-id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `migration` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="migration full type">
-
-```text
-{
-  status?: string | null,
-  method?: string | null,
-  error?: string | null
 }
 ```
 </Accordion>
