@@ -34,14 +34,11 @@ pnpm add @corsair-dev/knock
 | `messages.markUnarchivedBatch` | `knock.api.messages.markUnarchivedBatch` | `write` | Mark messages as unarchived. |
 | `messages.markUnread` | `knock.api.messages.markUnread` | `write` | Mark message as unread. |
 | `messages.markUnreadBatch` | `knock.api.messages.markUnreadBatch` | `write` | Mark messages as unread. |
-| `messages.markUnreadViaDelete` | `knock.api.messages.markUnreadViaDelete` | `write` | Mark message as unread. |
 | `messages.markUnseen` | `knock.api.messages.markUnseen` | `write` | Mark message as unseen. |
 | `messages.markUnseenBatch` | `knock.api.messages.markUnseenBatch` | `write` | Mark messages as unseen. |
-| `messages.markUnseenViaDelete` | `knock.api.messages.markUnseenViaDelete` | `write` | Mark message as unseen. |
 | `messages.unarchive` | `knock.api.messages.unarchive` | `write` | Unarchive message. |
-| `messages.unarchiveViaDelete` | `knock.api.messages.unarchiveViaDelete` | `write` | Unarchive message. |
-| `objects.addSubscriptions` | `knock.api.objects.addSubscriptions` | `destructive` | Add subscriptions. |
-| `objects.bulkAddSubscriptions` | `knock.api.objects.bulkAddSubscriptions` | `destructive` | Bulk add subscriptions. |
+| `objects.addSubscriptions` | `knock.api.objects.addSubscriptions` | `write` | Add subscriptions. |
+| `objects.bulkAddSubscriptions` | `knock.api.objects.bulkAddSubscriptions` | `write` | Bulk add subscriptions. |
 | `objects.bulkDelete` | `knock.api.objects.bulkDelete` | `destructive` | Bulk delete objects. |
 | `objects.bulkDeleteSubscriptions` | `knock.api.objects.bulkDeleteSubscriptions` | `destructive` | Bulk delete subscriptions. |
 | `objects.bulkSet` | `knock.api.objects.bulkSet` | `write` | Bulk set objects. |
