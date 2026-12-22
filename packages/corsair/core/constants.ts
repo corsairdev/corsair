@@ -1320,6 +1320,7 @@ export const BaseProviders = [
 	'saucelabs',
 	'savvycal',
 	'scaleai',
+	'scaleway',
 	'scheduleonce',
 	'scrapecreators',
 	'scrapedo',
@@ -3036,6 +3037,7 @@ export const ProviderDisplayNames = {
 	saucelabs: 'Sauce Labs',
 	savvycal: 'SavvyCal',
 	scaleai: 'Scale AI',
+	scaleway: 'Scaleway',
 	scheduleonce: 'ScheduleOnce',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
@@ -4759,6 +4761,7 @@ export type AllProviders =
 	| 'saucelabs'
 	| 'savvycal'
 	| 'scaleai'
+	| 'scaleway'
 	| 'scheduleonce'
 	| 'scrapecreators'
 	| 'scrapedo'
