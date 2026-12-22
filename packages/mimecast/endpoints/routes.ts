@@ -899,7 +899,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ttp/threat-intel/get-feed',
 		description:
-			'This feed can be used to return identified malware threats at a customer or regional grid level.',
+			'Download a CSV or STIX threat intelligence feed, optionally compressed.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1180,7 +1180,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/directory/v1/groups/{groupId}/members',
 		description:
-			'Remove selected members from the specified local group, or remove all members of a given type when all is true.',
+			'Remove members by ID. Setting all to true removes every group member of the selected type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

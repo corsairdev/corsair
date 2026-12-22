@@ -56,6 +56,7 @@ export const mimecastEndpointInputSchemas = {
 			meta: meta.optional(),
 		}),
 	}),
+	// The provider leaves nested values open, so the schema preserves fields with no documented type.
 	'audit.getEvents': z.strictObject({
 		body: z.strictObject({
 			data: z
@@ -2570,17 +2571,38 @@ export const mimecastEndpointInputSchemas = {
 			members: z
 				.array(
 					z.union([
-						z.strictObject({ memberId: z.string().min(1) }),
-						z.strictObject({ value: z.string().min(1) }),
+						z.strictObject({
+							memberType: z.enum(['address', 'domain']),
+							memberId: pathId,
+							notes: z.string().optional(),
+						}),
+						z.strictObject({
+							memberType: z.enum(['address', 'domain']),
+							value: z.string().min(1),
+							notes: z.string().optional(),
+						}),
 					]),
 				)
-				.optional(),
+				.min(1),
 		}),
 	}),
 	'directory.deleteGroupMembers': z.strictObject({
 		groupId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
-			members: z.array(z.union([z.unknown(), z.unknown()])).optional(),
+			members: z
+				.array(
+					z.union([
+						z.strictObject({
+							memberType: z.enum(['address', 'domain']),
+							memberId: pathId,
+						}),
+						z.strictObject({
+							memberType: z.enum(['address', 'domain']),
+							all: z.literal(true),
+						}),
+					]),
+				)
+				.min(1),
 		}),
 	}),
 	'account.getEmergencyContact': z.strictObject({}),
@@ -4513,8 +4535,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'directory.findGroups': z.union([
-		z.looseObject({
+	'directory.findGroups': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					folders: z
@@ -4527,11 +4549,13 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
-	'user.findDelegateUsers': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'user.findDelegateUsers': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					delegateUsers: z
@@ -4542,9 +4566,11 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'user.getAliases': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4831,8 +4857,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'remediation.findIncidents': z.union([
-		z.looseObject({
+	'remediation.findIncidents': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					incidents: z
@@ -4843,9 +4869,11 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'remediation.getIncident': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4879,8 +4907,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'gateway.findProcessingMessages': z.union([
-		z.looseObject({
+	'gateway.findProcessingMessages': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					messages: z
@@ -4891,11 +4919,13 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
-	'gateway.findHeldMessages': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'gateway.findHeldMessages': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					heldEmails: z
@@ -4906,9 +4936,11 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'gateway.reject': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4958,8 +4990,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'messageFinder.search': z.union([
-		z.looseObject({
+	'messageFinder.search': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					trackedEmails: z
@@ -4970,9 +5002,11 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'ttp.decodeUrl': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -5036,15 +5070,17 @@ export const mimecastEndpointOutputSchemas = {
 		outboundIpAddresses: z.array(z.string()).optional().nullable(),
 	}),
 	'email.deleteOutboundIpAddresses': z.null(),
-	'journaling.listServices': z.union([
-		z.looseObject({
+	'journaling.listServices': z
+		.looseObject({
 			services: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'journaling.createServices': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5306,8 +5342,8 @@ export const mimecastEndpointOutputSchemas = {
 		meta: responseMeta.nullish(),
 	}),
 	'ttp.deleteManagedUrl': z.null(),
-	'ttp.listManagedUrls': z.union([
-		z.looseObject({
+	'ttp.listManagedUrls': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					action: z.record(z.string(), z.unknown()).optional().nullable(),
@@ -5326,18 +5362,22 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
-	'policyManagement.listGreylistingPolicies': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'policyManagement.listGreylistingPolicies': z
+		.looseObject({
 			policies: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createGreylistingPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5376,8 +5416,8 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateGreylistingPolicies': z.null(),
 	'policyManagement.deleteGreylistingPolicies': z.null(),
-	'policyManagement.listDeliveryRoutePolicies': z.union([
-		z.looseObject({
+	'policyManagement.listDeliveryRoutePolicies': z
+		.looseObject({
 			id: z.string().optional().nullable(),
 			description: z.string().optional().nullable(),
 			definitionId: z.string().optional().nullable(),
@@ -5411,9 +5451,11 @@ export const mimecastEndpointOutputSchemas = {
 			override: z.boolean().optional().nullable(),
 			bidirectional: z.boolean().optional().nullable(),
 			sourceIPs: z.array(z.string()).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createDeliveryRoutePolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5454,15 +5496,17 @@ export const mimecastEndpointOutputSchemas = {
 	'policyManagement.updateDeliveryRoutePolicies': z.null(),
 	'policyManagement.deleteDeliveryRoutePolicies': z.null(),
 	'policyManagement.verifyDeliveryRoute': z.null(),
-	'policyManagement.listDeliveryRouteDefinitions': z.union([
-		z.looseObject({
+	'policyManagement.listDeliveryRouteDefinitions': z
+		.looseObject({
 			definitions: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createDeliveryRouteDefinitions': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5477,15 +5521,17 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateDeliveryRouteDefinitions': z.null(),
 	'policyManagement.deleteDeliveryRouteDefinitions': z.null(),
-	'policyManagement.listAntiSpoofingPolicies': z.union([
-		z.looseObject({
+	'policyManagement.listAntiSpoofingPolicies': z
+		.looseObject({
 			definitions: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createAntiSpoofingPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5523,15 +5569,17 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateAntiSpoofingPolicies': z.null(),
 	'policyManagement.deleteAntiSpoofingPolicies': z.null(),
-	'policyManagement.listAntiSpoofingBypassPolicies': z.union([
-		z.looseObject({
+	'policyManagement.listAntiSpoofingBypassPolicies': z
+		.looseObject({
 			definitions: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createAntiSpoofingBypassPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5570,15 +5618,17 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateAntiSpoofingBypassPolicies': z.null(),
 	'policyManagement.deleteAntiSpoofingBypassPolicies': z.null(),
-	'policyManagement.listDnsAuthenticationOutboundDefinitions': z.union([
-		z.looseObject({
+	'policyManagement.listDnsAuthenticationOutboundDefinitions': z
+		.looseObject({
 			definitions: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createDnsAuthenticationOutboundDefinitions': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5598,15 +5648,17 @@ export const mimecastEndpointOutputSchemas = {
 		id: z.string().optional().nullable(),
 		status: z.string().optional().nullable(),
 	}),
-	'policyManagement.listDnsAuthenticationOutboundPolicies': z.union([
-		z.looseObject({
+	'policyManagement.listDnsAuthenticationOutboundPolicies': z
+		.looseObject({
 			policies: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createDnsAuthenticationOutboundPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5646,15 +5698,17 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateDnsAuthenticationOutboundPolicies': z.null(),
 	'policyManagement.deleteDnsAuthenticationOutboundPolicies': z.null(),
-	'policyManagement.listBlockedSendersPolicies': z.union([
-		z.looseObject({
+	'policyManagement.listBlockedSendersPolicies': z
+		.looseObject({
 			definitions: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'policyManagement.createBlockedSendersPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5742,8 +5796,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'archive.search': z.union([
-		z.looseObject({
+	'archive.search': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					items: z
@@ -5755,9 +5809,11 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'archive.getMessagePart': z.looseObject({
 		data: z.array(
 			z.looseObject({ urls: z.array(z.string()).optional().nullable() }),
@@ -5790,8 +5846,8 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		failed: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'dataretention.searchMessagesInSmartTag': z.union([
-		z.looseObject({
+	'dataretention.searchMessagesInSmartTag': z
+		.looseObject({
 			messages: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
@@ -5800,9 +5856,11 @@ export const mimecastEndpointOutputSchemas = {
 				.looseObject({ nextPage: z.string().optional().nullable() })
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dataretention.getSmartTags': z.looseObject({
 		smartTags: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		meta: z
@@ -5859,8 +5917,8 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'ttp.searchHash': z.union([
-		z.looseObject({
+	'ttp.searchHash': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					failedHashes: z.array(z.unknown()).optional().nullable(),
@@ -5872,12 +5930,14 @@ export const mimecastEndpointOutputSchemas = {
 			),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
-	'ttp.getFeed': z.string(),
-	'attribute.findAttributeTypes': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'ttp.getFeed': download,
+	'attribute.findAttributeTypes': z
+		.looseObject({
 			data: z.looseObject({
 				attributeTypes: z
 					.array(z.record(z.string(), z.unknown()))
@@ -5886,9 +5946,11 @@ export const mimecastEndpointOutputSchemas = {
 			}),
 			fail: failures,
 			meta: responseMeta.nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'user.addDelegateUser': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -6023,8 +6085,8 @@ export const mimecastEndpointOutputSchemas = {
 		users: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
 	'user.createUsers': z.null(),
-	'authz.listRoles': z.union([
-		z.looseObject({
+	'authz.listRoles': z
+		.looseObject({
 			roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({
@@ -6034,9 +6096,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'authz.createRoles': z.looseObject({ id: z.string().optional().nullable() }),
 	'authz.getRolesExport': download,
 	'authz.getRolesTemplate': z.looseObject({
@@ -6069,8 +6133,8 @@ export const mimecastEndpointOutputSchemas = {
 	'authz.createRolesCopy': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
-	'authz.listRolesPrincipals': z.union([
-		z.looseObject({
+	'authz.listRolesPrincipals': z
+		.looseObject({
 			principals: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
@@ -6083,9 +6147,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'authz.createRolesPrincipals': z.looseObject({
 		success: z.array(z.string()),
 		failed: z.array(z.array(z.string())),
@@ -6123,8 +6189,8 @@ export const mimecastEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'directory.listGroups': z.union([
-		z.looseObject({
+	'directory.listGroups': z
+		.looseObject({
 			groups: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({
@@ -6133,9 +6199,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'directory.createGroups': z.looseObject({
 		groupId: z.string().optional().nullable(),
 		uniqueId: z.string().optional().nullable(),
@@ -6164,8 +6232,8 @@ export const mimecastEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'directory.listGroupMembers': z.union([
-		z.looseObject({
+	'directory.listGroupMembers': z
+		.looseObject({
 			members: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({
@@ -6174,15 +6242,35 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'directory.addGroupMembers': z.looseObject({
 		members: z
 			.array(
 				z.union([
-					z.looseObject({ memberId: z.string() }),
-					z.looseObject({ value: z.string() }),
+					z.looseObject({
+						memberType: z.enum(['address', 'domain']),
+						error: z
+							.looseObject({
+								code: z.string().optional(),
+								message: z.string().optional(),
+							})
+							.optional(),
+						memberId: z.string(),
+					}),
+					z.looseObject({
+						memberType: z.enum(['address', 'domain']),
+						error: z
+							.looseObject({
+								code: z.string().optional(),
+								message: z.string().optional(),
+							})
+							.optional(),
+						value: z.string(),
+					}),
 				]),
 			)
 			.optional()
@@ -6196,7 +6284,30 @@ export const mimecastEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 		members: z
-			.array(z.union([z.unknown(), z.unknown()]))
+			.array(
+				z.union([
+					z.looseObject({
+						memberType: z.enum(['address', 'domain']),
+						error: z
+							.looseObject({
+								code: z.string().optional(),
+								message: z.string().optional(),
+							})
+							.optional(),
+						memberId: z.string(),
+					}),
+					z.looseObject({
+						memberType: z.enum(['address', 'domain']),
+						error: z
+							.looseObject({
+								code: z.string().optional(),
+								message: z.string().optional(),
+							})
+							.optional(),
+						all: z.boolean(),
+					}),
+				]),
+			)
 			.optional()
 			.nullable(),
 	}),
@@ -6325,22 +6436,26 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'domain.listExternalDomains': z.union([
-		z.looseObject({
+	'domain.listExternalDomains': z
+		.looseObject({
 			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'domain.getExternalDomains': z.looseObject({
 		id: z.string().optional().nullable(),
 		domain: z.string().optional().nullable(),
 	}),
-	'domain.listPendingDomains': z.union([
-		z.looseObject({
+	'domain.listPendingDomains': z
+		.looseObject({
 			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'domain.createPendingDomains': z.looseObject({
 		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
@@ -6356,12 +6471,14 @@ export const mimecastEndpointOutputSchemas = {
 	'domain.verifyPending': z.looseObject({
 		results: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'domain.listInternalDomains': z.union([
-		z.looseObject({
+	'domain.listInternalDomains': z
+		.looseObject({
 			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'domain.getInternalDomains': z.looseObject({
 		id: z.string().optional().nullable(),
 		domain: z.string().optional().nullable(),
@@ -6497,10 +6614,12 @@ export const mimecastEndpointOutputSchemas = {
 	'threats.getStatsByRecipient': z.looseObject({
 		value: z.array(z.record(z.string(), z.unknown())),
 	}),
-	'threats.listEvents': z.union([
-		z.looseObject({ value: z.array(z.record(z.string(), z.unknown())) }),
-		z.strictObject({}),
-	]),
+	'threats.listEvents': z
+		.looseObject({ value: z.array(z.record(z.string(), z.unknown())) })
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'threats.getDetails': z.looseObject({
 		source: z.string().optional().nullable(),
 		event: z
@@ -6560,18 +6679,20 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		reportedEmail: z.string().optional().nullable(),
 	}),
-	'threatReporting.listThreatReports': z.union([
-		z.looseObject({
+	'threatReporting.listThreatReports': z
+		.looseObject({
 			value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({ nextPage: z.string().optional().nullable() })
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'threatReporting.listReportedEmails': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'threatReporting.listReportedEmails': z
+		.looseObject({
 			message: z
 				.looseObject({
 					messageId: z.string().optional().nullable(),
@@ -6602,9 +6723,11 @@ export const mimecastEndpointOutputSchemas = {
 				.looseObject({ nextPage: z.string().optional().nullable() })
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'threatReporting.retrieveReportedEmail': z.looseObject({
 		message: z
 			.looseObject({
@@ -6633,12 +6756,14 @@ export const mimecastEndpointOutputSchemas = {
 		threatReports: z.string().optional().nullable(),
 		urlClicks: z.string().optional().nullable(),
 	}),
-	'threatReporting.listSubscriptions': z.union([
-		z.looseObject({
+	'threatReporting.listSubscriptions': z
+		.looseObject({
 			value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'threatReporting.createSubscriptions': z.looseObject({
 		subscriptionId: z.string().optional().nullable(),
 		expirationDateTime: z.string().optional().nullable(),
@@ -6733,8 +6858,8 @@ export const mimecastEndpointOutputSchemas = {
 				meta: z.record(z.string(), z.unknown()).optional().nullable(),
 			}),
 		),
-	'humanRisk.searchIndividuals': z.union([
-		z.looseObject({
+	'humanRisk.searchIndividuals': z
+		.looseObject({
 			individuals: z
 				.array(
 					z.looseObject({
@@ -6750,9 +6875,11 @@ export const mimecastEndpointOutputSchemas = {
 				.and(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'humanRisk.getIndividualsRiskProfiles': z.looseObject({
 		individuals: z.array(
 			z.looseObject({
@@ -6890,15 +7017,17 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'email.updateDefaultPolicy': z.null(),
-	'connector.listConnectors': z.union([
-		z.looseObject({
+	'connector.listConnectors': z
+		.looseObject({
 			connectors: z
 				.array(z.record(z.string(), z.unknown()))
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'connector.createConnectors': z.looseObject({
 		consentRequestId: z.string().optional().nullable(),
 		consentRequestLink: z.string().optional().nullable(),
@@ -6921,12 +7050,14 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'connector.updateConnectors': z.null(),
 	'connector.deleteConnectors': z.null(),
-	'role.listRoles': z.union([
-		z.looseObject({
+	'role.listRoles': z
+		.looseObject({
 			roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'gateway.getStatistics': z.looseObject({
 		lastOutboundDateTime: z.string().optional().nullable(),
 		firstOutboundDateTime: z.string().optional().nullable(),
@@ -6950,8 +7081,8 @@ export const mimecastEndpointOutputSchemas = {
 		updatedAt: z.string().optional().nullable(),
 		archivedAt: z.string().optional().nullable(),
 	}),
-	'dmarcTasks.getAllTasks': z.union([
-		z.looseObject({
+	'dmarcTasks.getAllTasks': z
+		.looseObject({
 			items: z
 				.array(
 					z.looseObject({
@@ -6973,9 +7104,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcTasks.deleteTasks': z.null(),
 	'dmarcTasks.getTask': z.looseObject({
 		id: z.string(),
@@ -7098,8 +7231,8 @@ export const mimecastEndpointOutputSchemas = {
 		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
 	'dmarcDomainGroups.createDomainGroups': z.looseObject({ id: z.string() }),
-	'dmarcDomainGroups.listDomainGroups': z.union([
-		z.looseObject({
+	'dmarcDomainGroups.listDomainGroups': z
+		.looseObject({
 			items: z
 				.array(
 					z.looseObject({ id: z.string(), name: z.string(), type: z.string() }),
@@ -7116,9 +7249,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcDomainGroups.deleteDomainGroups': z.null(),
 	'dmarcDomainGroups.updateDomainGroups': z.null(),
 	'dmarcDomainGroups.getDomainGroup': z.looseObject({
@@ -7136,8 +7271,8 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'dmarcDomainGroups.addToDomainGroups': z.null(),
 	'dmarcDomainGroups.removeFromDomainGroups': z.null(),
-	'dmarcDetectedDomains.listAutoDetectedDomains': z.union([
-		z.looseObject({
+	'dmarcDetectedDomains.listAutoDetectedDomains': z
+		.looseObject({
 			items: z
 				.array(
 					z.looseObject({
@@ -7158,9 +7293,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcDetectedDomains.updateAutoDetectedDomains': z.null(),
 	'dmarcEvents.getEvents': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
@@ -7298,8 +7435,8 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		nextTrigger: z.string().optional().nullable(),
 	}),
-	'dmarcNotifications.listNotifications': z.union([
-		z.looseObject({
+	'dmarcNotifications.listNotifications': z
+		.looseObject({
 			items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({
@@ -7311,9 +7448,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcNotifications.deleteNotifications': z.null(),
 	'dmarcNotifications.getNotifications': z.looseObject({
 		id: z.string().optional().nullable(),
@@ -7380,8 +7519,8 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'dmarcReportMetadata.getReportMetadata': z.record(z.string(), z.unknown()),
-	'dmarcReports.queryReports': z.union([
-		z.looseObject({
+	'dmarcReports.queryReports': z
+		.looseObject({
 			items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			meta: z
 				.looseObject({
@@ -7394,9 +7533,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcReports.getResult': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		meta: z
@@ -7458,8 +7599,8 @@ export const mimecastEndpointOutputSchemas = {
 	'dmarcSources.getComplianceStatistics': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'dmarcUsers.getAllUserDetails': z.union([
-		z.looseObject({
+	'dmarcUsers.getAllUserDetails': z
+		.looseObject({
 			items: z
 				.array(z.looseObject({ id: z.string(), userEmail: z.string() }))
 				.optional()
@@ -7474,9 +7615,11 @@ export const mimecastEndpointOutputSchemas = {
 				})
 				.optional()
 				.nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'dmarcUsers.createUser': z.looseObject({
 		id: z.string(),
 		userName: z.string().optional().nullable(),

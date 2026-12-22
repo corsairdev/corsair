@@ -66,7 +66,7 @@ pnpm add @corsair-dev/mimecast
 | `dataretention.updateRetentionAdjustment` | `mimecast.api.dataretention.updateRetentionAdjustment` | `destructive` | Creates a retention adjustment request for an archived message per request. |
 | `directory.addGroupMembers` | `mimecast.api.directory.addGroupMembers` | `destructive` | Add selected members to the specified local group. |
 | `directory.createGroups` | `mimecast.api.directory.createGroups` | `destructive` | Create a new local group. |
-| `directory.deleteGroupMembers` | `mimecast.api.directory.deleteGroupMembers` | `destructive` | Remove selected members from the specified local group, or remove all members of a given type when all is true. |
+| `directory.deleteGroupMembers` | `mimecast.api.directory.deleteGroupMembers` | `destructive` | Remove members by ID. Setting all to true removes every group member of the selected type. |
 | `directory.deleteGroups` | `mimecast.api.directory.deleteGroups` | `destructive` | Delete an existing local group. |
 | `directory.findGroups` | `mimecast.api.directory.findGroups` | `read` | Find groups that exist on a tenant. |
 | `directory.getAttributeTypes` | `mimecast.api.directory.getAttributeTypes` | `read` | List attribute types configured for a tenant. |
@@ -293,7 +293,7 @@ pnpm add @corsair-dev/mimecast
 | `ttp.decodeUrl` | `mimecast.api.ttp.decodeUrl` | `read` | Recover the original destination of a rewritten URL. |
 | `ttp.deleteManagedUrl` | `mimecast.api.ttp.deleteManagedUrl` | `destructive` | Allows for the removal of an existing Managed URL entry. |
 | `ttp.getAttachmentLogs` | `mimecast.api.ttp.getAttachmentLogs` | `read` | Search Attachment Protect logs for matching events. |
-| `ttp.getFeed` | `mimecast.api.ttp.getFeed` | `read` | This feed can be used to return identified malware threats at a customer or regional grid level. |
+| `ttp.getFeed` | `mimecast.api.ttp.getFeed` | `read` | Download a CSV or STIX threat intelligence feed, optionally compressed. |
 | `ttp.getImpersonationLogs` | `mimecast.api.ttp.getImpersonationLogs` | `read` | Get messages containing information flagged by an Impersonation Protection configuration. |
 | `ttp.getUrlLogs` | `mimecast.api.ttp.getUrlLogs` | `read` | Look up URL Protection events for the selected time range. |
 | `ttp.listManagedUrls` | `mimecast.api.ttp.listManagedUrls` | `read` | Return all entries currently in an accounts Managed URL list. |

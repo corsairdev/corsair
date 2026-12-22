@@ -26,6 +26,7 @@ const binaryDownloads = new Set<string>([
 	'authz.getRolesPrincipalsExport',
 	'authz.getPrincipalsExport',
 	'dmarcReports.downloadForensicReport',
+	'ttp.getFeed',
 ]);
 const binaryUploads = new Set<string>(['file.upload', 'user.importUsers']);
 const cases: Case[] = JSON.parse(
@@ -431,7 +432,9 @@ it('accepts numeric DNS TTLs and preserves DMARC null filters', () => {
 	).toBe(false);
 });
 
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://developer.services.mimecast.com/api-overview
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'directory.findGroups',
 		'user.findDelegateUsers',
@@ -473,8 +476,89 @@ it('accepts empty accounts with no result collection or count', () => {
 		'dmarcNotifications.listNotifications',
 		'dmarcReports.queryReports',
 		'dmarcUsers.getAllUserDetails',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['gateway.release', 'account.get'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'gateway.release',
+		);
+	}
+});
+// https://developer.services.mimecast.com/docs/threatmanagement/1/overview
+it.each([
+	['csv', 'text/csv', 'date|type|value'],
+	['stix', 'application/json', '{"type":"bundle","objects":[]}'],
+	['csv', 'application/zip', 'PK\\x03\\x04'],
+])('returns %s feeds as files (%s)', async (fileType, contentType, bytes) => {
+	mock.mockResolvedValueOnce(
+		new Response(bytes, { headers: { 'Content-Type': contentType } }),
+	);
+	expect(
+		await call('ttp.getFeed', {
+			body: {
+				data: [{ fileType, compress: contentType === 'application/zip' }],
+			},
+		}),
+	).toMatchObject({
+		contentType,
+		contentBase64: Buffer.from(bytes).toString('base64'),
+	});
+});
+// https://developer.services.mimecast.com/docs/directory/1/overview
+it('requires a member type in both group member variants', () => {
+	const add = endpointSchemas['directory.addGroupMembers'].input;
+	const remove = endpointSchemas['directory.deleteGroupMembers'].input;
+	const group = (member: object) => ({
+		groupId: 'group',
+		body: { members: [member] },
+	});
+	expect(add.safeParse(group({ value: 'a@example.org' })).success).toBe(false);
+	expect(
+		add.safeParse(
+			group({
+				memberType: 'address',
+				value: 'a@example.org',
+				notes: 'Example',
+			}),
+		).success,
+	).toBe(true);
+	expect(
+		add.safeParse(group({ memberType: 'domain', memberId: 'id' })).success,
+	).toBe(true);
+	expect(
+		remove.safeParse(group({ memberType: 'domain', all: true })).success,
+	).toBe(true);
+	expect(remove.safeParse(group({ memberId: 'id' })).success).toBe(false);
+	expect(
+		remove.safeParse(group({ memberType: 'domain', memberId: 'a', all: true }))
+			.success,
+	).toBe(false);
+});
+it('maps Excel files to xls and omits retry warnings for rejected reads', async () => {
+	const c = cases.find((v) => v.id === 'user.importUsers')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { body: { ...(c.args.body as object), fileType: 'xlsx' } });
+	expect(
+		JSON.parse(new Headers(mock.mock.calls[0]?.[1]?.headers).get('x-mc-arg')!)
+			.data[0].fileType,
+	).toBe('xls');
+	mock.mockResolvedValueOnce(
+		Response.json({ fail: [{ errors: [{ code: 'denied' }] }], data: [] }),
+	);
+	const error = await api.account.get({}).catch((e: unknown) => e);
+	expect(String(error)).toContain('denied');
+	expect(String(error)).not.toContain('retrying');
 });
 it('posts an encoded client grant once and rejects application failures', async () => {
 	const account = createCorsair({

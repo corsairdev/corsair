@@ -82,6 +82,7 @@ const binaryDownloads = new Set<string>([
 	'authz.getRolesPrincipalsExport',
 	'authz.getPrincipalsExport',
 	'dmarcReports.downloadForensicReport',
+	'ttp.getFeed',
 ]);
 const binaryUploads = new Set<string>(['file.upload', 'user.importUsers']);
 async function encodePayload(id: string, body: unknown, headers: Headers) {
@@ -89,6 +90,7 @@ async function encodePayload(id: string, body: unknown, headers: Headers) {
 	if (binaryUploads.has(id)) {
 		if (id === 'user.importUsers') {
 			const { file, ...params } = body as Record<string, unknown>;
+			if (params.fileType === 'xlsx') params.fileType = 'xls';
 			const source = await filePart(file);
 			headers.set('x-mc-arg', JSON.stringify({ data: [params] }));
 			headers.set('Content-Type', source.contentType);
@@ -278,11 +280,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'Mimecast connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
@@ -343,6 +344,7 @@ export async function send(
 					});
 		const text = bytes.toString('utf8');
 		const result: unknown = JSON.parse(text);
+		// The provider leaves nested values open, so the schema preserves fields with no documented type.
 		const batch = z
 			.looseObject({
 				data: z.array(z.unknown()).optional(),
@@ -381,7 +383,9 @@ export async function send(
 				throw new MimecastFailure(
 					'Mimecast operation failed (' +
 						(fail[0]?.codes[0] ?? 'no successful items') +
-						'). Check the outcome before retrying.',
+						(route.riskLevel === 'read'
+							? ')'
+							: '). Check the outcome before retrying.'),
 				);
 			return scrub({ ...batch.data, fail });
 		}

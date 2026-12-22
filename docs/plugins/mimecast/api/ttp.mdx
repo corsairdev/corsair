@@ -452,13 +452,15 @@ await corsair.mimecast.api.ttp.getAttachmentLogs({
 
 `ttp.getFeed`
 
-This feed can be used to return identified malware threats at a customer or regional grid level.
+Download a CSV or STIX threat intelligence feed, optionally compressed.
 
 **Risk:** `read`
 
 ```ts
 await corsair.mimecast.api.ttp.getFeed({
-	body: {},
+	body: {
+		data: [{ feedType: 'malware_customer', fileType: 'csv', compress: false }],
+	},
 });
 ```
 
@@ -488,7 +490,20 @@ await corsair.mimecast.api.ttp.getFeed({
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
 
 
 ---
@@ -741,42 +756,58 @@ await corsair.mimecast.api.ttp.listManagedUrls({
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    action?: Record<string, any> | null,
-    comment?: string | null,
-    disableLogClick?: boolean | null,
-    disableRewrite?: boolean | null,
-    disableUserAwareness?: boolean | null,
-    domain?: string | null,
-    id?: string | null,
-    matchType?: Record<string, any> | null,
-    path?: string | null,
-    port?: number | string | null,
-    queryString?: string | null,
-    scheme?: string | null
-  }[],
-  fail?: {
-    ids: string[],
-    codes: string[]
-  }[],
-  meta?: {
-    pagination?: {
-      next?: string | null,
-      previous?: string | null
-    } | null
+  action?: Record<string, any> | null,
+  comment?: string | null,
+  disableLogClick?: boolean | null,
+  disableRewrite?: boolean | null,
+  disableUserAwareness?: boolean | null,
+  domain?: string | null,
+  id?: string | null,
+  matchType?: Record<string, any> | null,
+  path?: string | null,
+  port?: number | string | null,
+  queryString?: string | null,
+  scheme?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
   } | null
-} | {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -829,32 +860,48 @@ await corsair.mimecast.api.ttp.searchHash({
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    failedHashes?: any[] | null,
-    hashStatus?: Record<string, any>[] | null
-  }[],
-  fail?: {
-    ids: string[],
-    codes: string[]
-  }[],
-  meta?: {
-    pagination?: {
-      next?: string | null,
-      previous?: string | null
-    } | null
+  failedHashes?: any[] | null,
+  hashStatus?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
   } | null
-} | {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -20,7 +20,9 @@ Add selected members to the specified local group.
 ```ts
 await corsair.mimecast.api.directory.addGroupMembers({
 	groupId: 'example',
-	body: {},
+	body: {
+		members: [{ memberType: 'address', value: 'a@example.org', notes: 'Example' }],
+	},
 });
 ```
 
@@ -36,11 +38,15 @@ await corsair.mimecast.api.directory.addGroupMembers({
 
 ```text
 {
-  members?: (
+  members: (
     {
-      memberId: string
+      memberType: address | domain,
+      memberId: string,
+      notes?: string
     } | {
-      value: string
+      memberType: address | domain,
+      value: string,
+      notes?: string
     }
   )[]
 }
@@ -62,8 +68,18 @@ await corsair.mimecast.api.directory.addGroupMembers({
 ```text
 (
   {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
     memberId: string
   } | {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
     value: string
   }
 )[] | null
@@ -125,14 +141,16 @@ await corsair.mimecast.api.directory.createGroups({
 
 `directory.deleteGroupMembers`
 
-Remove selected members from the specified local group, or remove all members of a given type when all is true.
+Remove members by ID. Setting all to true removes every group member of the selected type.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.mimecast.api.directory.deleteGroupMembers({
 	groupId: 'example',
-	body: {},
+	body: {
+		members: [{ memberType: 'domain', memberId: 'd1' }],
+	},
 });
 ```
 
@@ -148,7 +166,15 @@ await corsair.mimecast.api.directory.deleteGroupMembers({
 
 ```text
 {
-  members?: (any | any)[]
+  members: (
+    {
+      memberType: address | domain,
+      memberId: string
+    } | {
+      memberType: address | domain,
+      all: true
+    }
+  )[]
 }
 ```
 </Accordion>
@@ -161,7 +187,7 @@ await corsair.mimecast.api.directory.deleteGroupMembers({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `batchSummaryMeta` | `object \| null` | No | — |
-| `members` | `(any \| any)[] \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="batchSummaryMeta full type">
@@ -170,6 +196,29 @@ await corsair.mimecast.api.directory.deleteGroupMembers({
 {
   batchSummary?: Record<string, any> | null
 } | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+(
+  {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    memberId: string
+  } | {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    all: boolean
+  }
+)[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -250,33 +299,49 @@ await corsair.mimecast.api.directory.findGroups({
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    folders?: Record<string, any>[] | null,
-    query?: string | null,
-    source?: string | null
-  }[],
-  fail?: {
-    ids: string[],
-    codes: string[]
-  }[],
-  meta?: {
-    pagination?: {
-      next?: string | null,
-      previous?: string | null
-    } | null
+  folders?: Record<string, any>[] | null,
+  query?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
   } | null
-} | {
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -442,23 +507,25 @@ await corsair.mimecast.api.directory.listGroupMembers({ groupId: 'example', page
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
 
 ```text
 {
-  members?: Record<string, any>[] | null,
-  meta?: {
-    nextPage?: string | null,
-    count?: number | string | null
-  } | null
-} | {
-}
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -489,23 +556,25 @@ await corsair.mimecast.api.directory.listGroups({ pageToken: 'second', pageSize:
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="meta full type">
 
 ```text
 {
-  groups?: Record<string, any>[] | null,
-  meta?: {
-    nextPage?: string | null,
-    count?: number | string | null
-  } | null
-} | {
-}
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
