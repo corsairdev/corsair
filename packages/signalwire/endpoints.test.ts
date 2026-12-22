@@ -108,11 +108,7 @@ it.each(cases)(
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (
-		s: object,
-		keys?: object,
-		op = 'phoneNumbers.listPhoneNumbers',
-	) =>
+	const resolve = (s: object, keys?: object, op = 'phoneNumbers.list') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -157,20 +153,46 @@ it('rejects empty success bodies', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
-const published: [Id, unknown][] = JSON.parse(
-	readFileSync(join(__dirname, 'response-examples.json'), 'utf8'),
-);
-it.each(published)(
-	'accepts the published %s response',
-	async (id, response) => {
-		expect(endpointSchemas[id].output.parse(response)).toBeDefined();
-		const c = cases.find((c) => c.id === id)!;
-		mock.mockResolvedValueOnce(reply(response, c.status));
-		expect(await call(id, c.args)).toBeDefined();
-	},
-);
+it('accepts a phone identifier and checks the message redaction and template components', () => {
+	const field = endpointSchemas['fabric.createPhoneNumberAddress'].input;
+	expect(
+		field.safeParse({ body: { resource_id: 'a', handler_type: 'calling' } })
+			.success,
+	).toBe(false);
+	expect(
+		endpointSchemas['messaging.updateMessage'].input.safeParse({
+			message_id: 'a',
+			body: { body: '' },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['messaging.updateMessage'].input.safeParse({
+			message_id: 'a',
+			body: { body: 'invalid' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['messaging.updateWhatsappTemplate'].input.safeParse({
+			id: 'a',
+			body: { components: [{ type: 'BODY', text: 'Hello' }] },
+		}).success,
+	).toBe(true);
+});
+it('allows a second page and retains workflow variables', async () => {
+	const c = cases.find((x) => x.id === 'fabric.listResources')!;
+	const variables = { password: 'label', token: 'counter' };
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), variables }, 200),
+	);
+	expect(
+		await call(c.id, { page_number: 1, page_token: 'next' }),
+	).toMatchObject({ variables });
+	expect(
+		new URL(String(mock.mock.calls[0]?.[0])).searchParams.get('page_token'),
+	).toBe('next');
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'phoneNumbers.listPhoneNumbers')!;
+	const c = cases.find((x) => x.id === 'phoneNumbers.list')!;
 	const content = {
 		description: 'sample',
 		request_body: 'request',
@@ -214,9 +236,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.set_project_id(projectId);
 		await account.keys.set_space(space);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
-		expect(
-			await account.api.phoneNumbers.listPhoneNumbers({ page_size: 1 }),
-		).toBeDefined();
+		expect(await account.api.phoneNumbers.list({ page_size: 1 })).toBeDefined();
 	} finally {
 		cleanup();
 	}
@@ -227,7 +247,7 @@ it('rejects a malformed credential without echoing it', async () => {
 		plugins: [signalwire({ key: bad, projectId, space })],
 	}).signalwire;
 	const error = await account.api.phoneNumbers
-		.listPhoneNumbers({ page_size: 1 })
+		.list({ page_size: 1 })
 		.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);

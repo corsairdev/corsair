@@ -28,7 +28,7 @@ if (!enabled)
 			await account.keys.set_project_id(projectId);
 			await account.keys.set_space(space);
 			expect(
-				await account.api.phoneNumbers.listPhoneNumbers({ page_size: 1 }),
+				await account.api.phoneNumbers.list({ page_size: 1 }),
 			).toBeDefined();
 		} finally {
 			cleanup();

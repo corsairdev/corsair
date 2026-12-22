@@ -10,21 +10,21 @@ connect:
     project_id: {"required": true, "label": "Project ID from API Credentials", "example": "12345678-abcd-4321-8abc-123456789abc"}
     space: {"required": true, "label": "SignalWire Space URL from the dashboard", "example": "https://demo.signalwire.com/dashboard"}
   check:
-    op: phoneNumbers.listPhoneNumbers
+    op: phoneNumbers.list
     args: {"page_size": 1}
 overviewNote: |
-  Open API Credentials for the intended project. Supply the projectId and token as key. For space, paste the Space dashboard URL or the subdomain. Grant Numbers read access for the connection check. Set page_size and page_number on paginated resources when available. Number purchases, releases and routing changes require approval. Use Hub for signed JSON callbacks. Store the project signing key as webhook_signature. The SHA-256 signature binds the public URL and raw body. A proxy must preserve that URL. Deduplicate retries. After verification, handlers see a notification without message content. See the [API reference](https://signalwire.com/docs/apis/rest/phone-numbers/list-phone-numbers).
+  Open API Credentials for the intended project. Supply the projectId and token as key. For space, paste the Space dashboard URL or the subdomain. Grant Numbers read access for the connection check. Set page_size and page_number on paginated resources when available. Number purchases, releases and routing changes require approval. For paginated lists, use the page_number and page_token from links.next. Never forward the API token to a returned link. Use Hub for signed JSON callbacks. Store the project signing key as webhook_signature. The SHA-256 signature binds the public URL and raw body. A proxy must preserve that URL. Deduplicate retries. After verification, handlers see a notification without message content. See the [API reference](https://signalwire.com/docs/apis/rest/phone-numbers/list-phone-numbers).
 examples:
   read:
-    path: phoneNumbers.listPhoneNumbers
+    path: phoneNumbers.list
     title: "List phone numbers."
     args: {"page_size": 1}
 apiExamples:
-  phoneNumbers.listPhoneNumbers:
+  phoneNumbers.list:
     args: {"page_size": 1}
-  phoneNumbers.purchasePhoneNumber:
+  phoneNumbers.purchase:
     args: {"body": {"number": "sample"}}
-  calling.callCommands:
+  calling.executeCommand:
     args: {"body": {"command": "dial", "params": {"from": "+12025550101", "to": "+12025550102", "url": "https://example.org/swml"}}}
   datasphere.listDocuments:
     args: {"page_size": 1}
@@ -57,7 +57,7 @@ apiExamples:
   fabric.listPhoneNumberAddresses:
     args: {"page_size": 1}
   fabric.createPhoneNumberAddress:
-    args: {"body": {"resource_id": "123456789", "handler_type": "calling"}}
+    args: {"body": {"resource_id": "123456789", "handler_type": "calling", "number": "+12025550101"}}
   fabric.getPhoneNumberAddress:
     args: {"id": "123456789"}
   fabric.updatePhoneNumberAddress:
@@ -207,7 +207,7 @@ apiExamples:
   messaging.createMessage:
     args: {"body": {"from": "+12025550101", "to": "+12025550102", "body": "Your order is ready."}}
   messaging.updateMessage:
-    args: {"message_id": "123456789", "body": {"body": "sample"}}
+    args: {"message_id": "123456789", "body": {"body": ""}}
   messaging.listWhatsappBusinesses:
     args: {}
   messaging.listWhatsappNumbers:
@@ -217,62 +217,62 @@ apiExamples:
   messaging.listWhatsappTemplates:
     args: {}
   messaging.createWhatsappTemplate:
-    args: {"body": {"whatsapp_business_id": "123456789", "name": "sample", "language": "sample", "category": "utility", "parameter_format": "named", "components": [{"type": "sample"}]}}
+    args: {"body": {"whatsapp_business_id": "123456789", "name": "order_shipped", "language": "en_US", "category": "utility", "parameter_format": "named", "components": [{"type": "BODY", "text": "Your order has shipped."}]}}
   messaging.retrieveWhatsappTemplate:
     args: {"id": "123456789"}
   messaging.updateWhatsappTemplate:
-    args: {"id": "123456789", "body": {}}
+    args: {"id": "123456789", "body": {"components": [{"type": "BODY", "text": "Your order has shipped."}]}}
   messaging.deleteWhatsappTemplate:
     args: {"id": "123456789"}
-  addresses.listAddresses:
+  addresses.list:
     args: {"page_size": 1}
-  addresses.createAddress:
+  addresses.create:
     args: {"body": {"label": "sample", "country": "sample", "first_name": "sample", "last_name": "sample", "street_number": "sample", "street_name": "sample", "city": "sample", "state": "sample", "postal_code": "sample"}}
-  addresses.getAddress:
+  addresses.get:
     args: {"id": "123456789"}
-  addresses.updateAddress:
+  addresses.update:
     args: {"id": "123456789", "body": {"label": "sample", "country": "sample", "first_name": "sample", "last_name": "sample", "street_number": "sample", "street_name": "sample", "city": "sample", "state": "sample", "postal_code": "sample"}}
-  addresses.deleteAddress:
+  addresses.delete:
     args: {"id": "123456789"}
-  domainApplications.listDomainApplications:
+  domainApplications.list:
     args: {"page_size": 1}
-  domainApplications.createDomainApplication:
+  domainApplications.create:
     args: {"body": {"name": "sample", "identifier": "123456789"}}
-  domainApplications.retrieveDomainApplication:
+  domainApplications.retrieve:
     args: {"id": "123456789"}
-  domainApplications.updateDomainApplication:
+  domainApplications.update:
     args: {"id": "123456789", "body": {}}
-  domainApplications.deleteDomainApplication:
+  domainApplications.delete:
     args: {"id": "123456789"}
-  importedPhoneNumbers.createImportedPhoneNumber:
+  importedPhoneNumbers.create:
     args: {"body": {"number": "sample", "number_type": "longcode"}}
-  lookup.lookupPhoneNumber:
+  numbers.lookup:
     args: {"e164_number": "sample"}
-  numberGroupMemberships.retrieveNumberGroupMembership:
+  numberGroupMemberships.retrieve:
     args: {"id": "123456789"}
-  numberGroupMemberships.deleteNumberGroupMembership:
+  numberGroupMemberships.delete:
     args: {"id": "123456789"}
-  numberGroups.listNumberGroups:
+  numberGroups.list:
     args: {"page_size": 1}
-  numberGroups.createNumberGroup:
+  numberGroups.create:
     args: {"body": {"name": "sample"}}
-  numberGroups.listNumberGroupMemberships:
+  numberGroups.listMemberships:
     args: {"NumberGroupId": "123456789", "page_size": 1}
-  numberGroups.createNumberGroupMembership:
+  numberGroups.createMembership:
     args: {"NumberGroupId": "123456789", "body": {"phone_number_id": "123456789"}}
-  numberGroups.retrieveNumberGroup:
+  numberGroups.retrieve:
     args: {"id": "123456789"}
-  numberGroups.updateNumberGroup:
+  numberGroups.update:
     args: {"id": "123456789", "body": {"name": "sample"}}
-  numberGroups.deleteNumberGroup:
+  numberGroups.delete:
     args: {"id": "123456789"}
-  phoneNumbers.searchAvailablePhoneNumbers:
+  phoneNumbers.searchAvailable:
     args: {}
-  phoneNumbers.retrievePhoneNumber:
+  phoneNumbers.retrieve:
     args: {"id": "123456789"}
-  phoneNumbers.updatePhoneNumber:
+  phoneNumbers.update:
     args: {"id": "123456789", "body": {}}
-  phoneNumbers.releasePhoneNumber:
+  phoneNumbers.release:
     args: {"id": "123456789"}
   phoneNumbers.retrieveCallerIdName:
     args: {"id": "123456789"}
@@ -280,41 +280,41 @@ apiExamples:
     args: {"id": "123456789", "body": {"name": "sample"}}
   phoneNumbers.clearCallerIdName:
     args: {"id": "123456789"}
-  queues.listQueues:
+  queues.list:
     args: {}
-  queues.createQueue:
+  queues.create:
     args: {"body": {"name": "sample"}}
-  queues.getQueue:
+  queues.get:
     args: {"id": "123456789"}
-  queues.updateQueue:
+  queues.update:
     args: {"id": "123456789", "body": {}}
-  queues.deleteQueue:
+  queues.delete:
     args: {"id": "123456789"}
-  queues.listQueueMembers:
+  queues.listMembers:
     args: {"queue_id": "123456789"}
-  queues.retrieveQueueMember:
+  queues.retrieveMember:
     args: {"queue_id": "123456789", "id": "123456789"}
-  recordings.listCallRecordings:
+  recordings.listCall:
     args: {}
-  recordings.getCallRecording:
+  recordings.getCall:
     args: {"id": "123456789"}
-  recordings.deleteCallRecording:
+  recordings.deleteCall:
     args: {"id": "123456789"}
-  shortCodes.listShortCodes:
+  shortCodes.list:
     args: {"page_size": 1}
-  shortCodes.retrieveShortCode:
+  shortCodes.retrieve:
     args: {"id": "123456789"}
-  shortCodes.updateShortCode:
+  shortCodes.update:
     args: {"id": "123456789", "body": {"name": "sample", "message_handler": "relay_context"}}
-  verifiedCallerIds.listVerifiedCallerIds:
+  verifiedCallerIds.list:
     args: {}
-  verifiedCallerIds.createVerifiedCallerId:
+  verifiedCallerIds.create:
     args: {"body": {"number": "sample"}}
-  verifiedCallerIds.retrieveVerifiedCallerId:
+  verifiedCallerIds.retrieve:
     args: {"id": "123456789"}
-  verifiedCallerIds.updateVerifiedCallerId:
+  verifiedCallerIds.update:
     args: {"id": "123456789", "body": {"name": "sample"}}
-  verifiedCallerIds.deleteVerifiedCallerId:
+  verifiedCallerIds.delete:
     args: {"id": "123456789"}
   verifiedCallerIds.redialVerificationCall:
     args: {"id": "123456789"}

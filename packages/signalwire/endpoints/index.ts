@@ -48,19 +48,17 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	phoneNumbers: {
-		listPhoneNumbers: operation('phoneNumbers.listPhoneNumbers'),
-		purchasePhoneNumber: operation('phoneNumbers.purchasePhoneNumber'),
-		searchAvailablePhoneNumbers: operation(
-			'phoneNumbers.searchAvailablePhoneNumbers',
-		),
-		retrievePhoneNumber: operation('phoneNumbers.retrievePhoneNumber'),
-		updatePhoneNumber: operation('phoneNumbers.updatePhoneNumber'),
-		releasePhoneNumber: operation('phoneNumbers.releasePhoneNumber'),
+		list: operation('phoneNumbers.list'),
+		purchase: operation('phoneNumbers.purchase'),
+		searchAvailable: operation('phoneNumbers.searchAvailable'),
+		retrieve: operation('phoneNumbers.retrieve'),
+		update: operation('phoneNumbers.update'),
+		release: operation('phoneNumbers.release'),
 		retrieveCallerIdName: operation('phoneNumbers.retrieveCallerIdName'),
 		requestCallerIdName: operation('phoneNumbers.requestCallerIdName'),
 		clearCallerIdName: operation('phoneNumbers.clearCallerIdName'),
 	},
-	calling: { callCommands: operation('calling.callCommands') },
+	calling: { executeCommand: operation('calling.executeCommand') },
 	datasphere: {
 		listDocuments: operation('datasphere.listDocuments'),
 		createDocument: operation('datasphere.createDocument'),
@@ -185,89 +183,59 @@ export const endpoints = {
 		deleteWhatsappTemplate: operation('messaging.deleteWhatsappTemplate'),
 	},
 	addresses: {
-		listAddresses: operation('addresses.listAddresses'),
-		createAddress: operation('addresses.createAddress'),
-		getAddress: operation('addresses.getAddress'),
-		updateAddress: operation('addresses.updateAddress'),
-		deleteAddress: operation('addresses.deleteAddress'),
+		list: operation('addresses.list'),
+		create: operation('addresses.create'),
+		get: operation('addresses.get'),
+		update: operation('addresses.update'),
+		delete: operation('addresses.delete'),
 	},
 	domainApplications: {
-		listDomainApplications: operation(
-			'domainApplications.listDomainApplications',
-		),
-		createDomainApplication: operation(
-			'domainApplications.createDomainApplication',
-		),
-		retrieveDomainApplication: operation(
-			'domainApplications.retrieveDomainApplication',
-		),
-		updateDomainApplication: operation(
-			'domainApplications.updateDomainApplication',
-		),
-		deleteDomainApplication: operation(
-			'domainApplications.deleteDomainApplication',
-		),
+		list: operation('domainApplications.list'),
+		create: operation('domainApplications.create'),
+		retrieve: operation('domainApplications.retrieve'),
+		update: operation('domainApplications.update'),
+		delete: operation('domainApplications.delete'),
 	},
-	importedPhoneNumbers: {
-		createImportedPhoneNumber: operation(
-			'importedPhoneNumbers.createImportedPhoneNumber',
-		),
-	},
-	lookup: { lookupPhoneNumber: operation('lookup.lookupPhoneNumber') },
+	importedPhoneNumbers: { create: operation('importedPhoneNumbers.create') },
+	numbers: { lookup: operation('numbers.lookup') },
 	numberGroupMemberships: {
-		retrieveNumberGroupMembership: operation(
-			'numberGroupMemberships.retrieveNumberGroupMembership',
-		),
-		deleteNumberGroupMembership: operation(
-			'numberGroupMemberships.deleteNumberGroupMembership',
-		),
+		retrieve: operation('numberGroupMemberships.retrieve'),
+		delete: operation('numberGroupMemberships.delete'),
 	},
 	numberGroups: {
-		listNumberGroups: operation('numberGroups.listNumberGroups'),
-		createNumberGroup: operation('numberGroups.createNumberGroup'),
-		listNumberGroupMemberships: operation(
-			'numberGroups.listNumberGroupMemberships',
-		),
-		createNumberGroupMembership: operation(
-			'numberGroups.createNumberGroupMembership',
-		),
-		retrieveNumberGroup: operation('numberGroups.retrieveNumberGroup'),
-		updateNumberGroup: operation('numberGroups.updateNumberGroup'),
-		deleteNumberGroup: operation('numberGroups.deleteNumberGroup'),
+		list: operation('numberGroups.list'),
+		create: operation('numberGroups.create'),
+		listMemberships: operation('numberGroups.listMemberships'),
+		createMembership: operation('numberGroups.createMembership'),
+		retrieve: operation('numberGroups.retrieve'),
+		update: operation('numberGroups.update'),
+		delete: operation('numberGroups.delete'),
 	},
 	queues: {
-		listQueues: operation('queues.listQueues'),
-		createQueue: operation('queues.createQueue'),
-		getQueue: operation('queues.getQueue'),
-		updateQueue: operation('queues.updateQueue'),
-		deleteQueue: operation('queues.deleteQueue'),
-		listQueueMembers: operation('queues.listQueueMembers'),
-		retrieveQueueMember: operation('queues.retrieveQueueMember'),
+		list: operation('queues.list'),
+		create: operation('queues.create'),
+		get: operation('queues.get'),
+		update: operation('queues.update'),
+		delete: operation('queues.delete'),
+		listMembers: operation('queues.listMembers'),
+		retrieveMember: operation('queues.retrieveMember'),
 	},
 	recordings: {
-		listCallRecordings: operation('recordings.listCallRecordings'),
-		getCallRecording: operation('recordings.getCallRecording'),
-		deleteCallRecording: operation('recordings.deleteCallRecording'),
+		listCall: operation('recordings.listCall'),
+		getCall: operation('recordings.getCall'),
+		deleteCall: operation('recordings.deleteCall'),
 	},
 	shortCodes: {
-		listShortCodes: operation('shortCodes.listShortCodes'),
-		retrieveShortCode: operation('shortCodes.retrieveShortCode'),
-		updateShortCode: operation('shortCodes.updateShortCode'),
+		list: operation('shortCodes.list'),
+		retrieve: operation('shortCodes.retrieve'),
+		update: operation('shortCodes.update'),
 	},
 	verifiedCallerIds: {
-		listVerifiedCallerIds: operation('verifiedCallerIds.listVerifiedCallerIds'),
-		createVerifiedCallerId: operation(
-			'verifiedCallerIds.createVerifiedCallerId',
-		),
-		retrieveVerifiedCallerId: operation(
-			'verifiedCallerIds.retrieveVerifiedCallerId',
-		),
-		updateVerifiedCallerId: operation(
-			'verifiedCallerIds.updateVerifiedCallerId',
-		),
-		deleteVerifiedCallerId: operation(
-			'verifiedCallerIds.deleteVerifiedCallerId',
-		),
+		list: operation('verifiedCallerIds.list'),
+		create: operation('verifiedCallerIds.create'),
+		retrieve: operation('verifiedCallerIds.retrieve'),
+		update: operation('verifiedCallerIds.update'),
+		delete: operation('verifiedCallerIds.delete'),
 		redialVerificationCall: operation(
 			'verifiedCallerIds.redialVerificationCall',
 		),
