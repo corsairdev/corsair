@@ -213,6 +213,7 @@ export const BaseProviders = [
 	'buddyworks',
 	'buffer',
 	'bugbug',
+	'bugcrowd',
 	'bugherd',
 	'bugsnag',
 	'builderio',
@@ -1891,6 +1892,7 @@ export const ProviderDisplayNames = {
 	buddyworks: 'Buddy',
 	buffer: 'Buffer',
 	bugbug: 'BugBug',
+	bugcrowd: 'Bugcrowd',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	builderio: 'Builder.io',
@@ -3576,6 +3578,7 @@ export type AllProviders =
 	| 'buddyworks'
 	| 'buffer'
 	| 'bugbug'
+	| 'bugcrowd'
 	| 'bugherd'
 	| 'bugsnag'
 	| 'builderio'
