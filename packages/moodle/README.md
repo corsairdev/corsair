@@ -163,7 +163,7 @@ pnpm add @corsair-dev/moodle
 | `files.getFiles` | `moodle.api.files.getFiles` | `read` | browse moodle files. Calls core_files_get_files. |
 | `files.upload` | `moodle.api.files.upload` | `write` | upload a file to moodle. Calls core_files_upload. |
 | `grades.listItems` | `moodle.api.grades.listItems` | `read` | List a course’s grade items. Calls core_grades_get_gradeitems. |
-| `grades.update` | `moodle.api.grades.update` | `destructive` | Update student grades. A return code of zero indicates success. Calls core_grades_update_grades. |
+| `grades.update` | `moodle.api.grades.update` | `destructive` | Update student grades. A nonzero Moodle result throws an error with the grade status code. |
 | `group.assignGrouping` | `moodle.api.group.assignGrouping` | `destructive` | Assing groups from groupings. Calls core_group_assign_grouping. |
 | `group.createGroupings` | `moodle.api.group.createGroupings` | `write` | Creates new groupings. Calls core_group_create_groupings. |
 | `group.deleteGroupings` | `moodle.api.group.deleteGroupings` | `destructive` | Deletes all specified groupings. Calls core_group_delete_groupings. |
