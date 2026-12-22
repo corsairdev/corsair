@@ -301,10 +301,10 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `investigations.addMultipleInvestigations` | write | Create multiple new investigations. |
 | `investigations.replace` | write | Update investigation matching the locator. |
 | `investigations.delete` | destructive | Delete investigation matching the locator. |
-| `mutes.muteTest` | write | Mute a test. |
-| `mutes.muteMultipleTests` | write | Mute multiple tests. |
-| `mutes.unmuteMultipleTests` | destructive | Unmute multiple tests. |
-| `mutes.unmuteTest` | destructive | Unmute the matching test. |
+| `mutes.add` | write | Mute a test. |
+| `mutes.addBatch` | write | Mute multiple tests. |
+| `mutes.removeBatch` | write | Unmute multiple tests. |
+| `mutes.remove` | write | Unmute the matching test. |
 | `projects.add` | write | Create a new project. |
 | `projects.getVersionedSettingsProjectsToLoad` | read | Get a list of projects that are affected by Load Settings from VCS action. |
 | `projects.checkForVersionedSettingsChanges` | read | Check for changes in Versioned Settings. |

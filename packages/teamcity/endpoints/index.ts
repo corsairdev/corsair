@@ -333,10 +333,10 @@ export const endpoints = {
 	mutes: {
 		list: operation('mutes.list'),
 		get: operation('mutes.get'),
-		muteTest: operation('mutes.muteTest'),
-		muteMultipleTests: operation('mutes.muteMultipleTests'),
-		unmuteMultipleTests: operation('mutes.unmuteMultipleTests'),
-		unmuteTest: operation('mutes.unmuteTest'),
+		add: operation('mutes.add'),
+		addBatch: operation('mutes.addBatch'),
+		removeBatch: operation('mutes.removeBatch'),
+		remove: operation('mutes.remove'),
 	},
 	problemOccurrences: {
 		list: operation('problemOccurrences.list'),

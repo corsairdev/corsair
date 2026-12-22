@@ -3081,7 +3081,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'mutes.muteTest': {
+	'mutes.add': {
 		path: '/app/rest/mutes',
 		method: 'POST',
 		riskLevel: 'write',
@@ -3092,7 +3092,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutes.muteMultipleTests': {
+	'mutes.addBatch': {
 		path: '/app/rest/mutes/multiple',
 		method: 'POST',
 		riskLevel: 'write',
@@ -3103,10 +3103,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'mutes.unmuteMultipleTests': {
+	'mutes.removeBatch': {
 		path: '/app/rest/mutes/multiple',
 		method: 'DELETE',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Unmute multiple tests.',
 		fixed: {},
 		status: 200,
@@ -3114,10 +3114,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'mutes.unmuteTest': {
+	'mutes.remove': {
 		path: '/app/rest/mutes/{muteLocator}',
 		method: 'DELETE',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Unmute the matching test.',
 		fixed: {},
 		status: 200,

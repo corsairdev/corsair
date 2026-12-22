@@ -2583,19 +2583,19 @@ export const teamcityEndpointInputSchemas = {
 	'investigations.delete': z.strictObject({
 		investigationLocator: z.string().min(1),
 	}),
-	'mutes.muteTest': z.strictObject({
+	'mutes.add': z.strictObject({
 		fields: z.string().optional(),
 		body: requestmute,
 	}),
-	'mutes.muteMultipleTests': z.strictObject({
+	'mutes.addBatch': z.strictObject({
 		fields: z.string().optional(),
 		body: requestmutes,
 	}),
-	'mutes.unmuteMultipleTests': z.strictObject({
+	'mutes.removeBatch': z.strictObject({
 		fields: z.string().optional(),
 		body: requestmutes,
 	}),
-	'mutes.unmuteTest': z.strictObject({
+	'mutes.remove': z.strictObject({
 		muteLocator: z.string().min(1),
 		body: z.string(),
 	}),
@@ -3517,10 +3517,10 @@ export const teamcityEndpointOutputSchemas = {
 	'investigations.addMultipleInvestigations': responseinvestigations,
 	'investigations.replace': responseinvestigation,
 	'investigations.delete': z.null(),
-	'mutes.muteTest': responsemute,
-	'mutes.muteMultipleTests': responsemutes,
-	'mutes.unmuteMultipleTests': z.null(),
-	'mutes.unmuteTest': z.null(),
+	'mutes.add': responsemute,
+	'mutes.addBatch': responsemutes,
+	'mutes.removeBatch': z.null(),
+	'mutes.remove': z.null(),
 	'projects.add': responseproject,
 	'projects.getVersionedSettingsProjectsToLoad': responseprojects,
 	'projects.checkForVersionedSettingsChanges': z.null(),
