@@ -22,7 +22,7 @@ it('refreshes the selected tenant after a 401 and retries the read with the new 
 			providerName: 'Heroku',
 			authUrl: 'https://id.heroku.com/oauth/authorize',
 			tokenUrl: 'https://id.heroku.com/oauth/token',
-			scopes: ['global'],
+			scopes: ['identity', 'write-protected'],
 			tokenAuthMethod: 'body',
 		});
 		const app = createCorsair({

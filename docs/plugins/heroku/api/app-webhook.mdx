@@ -1,13 +1,69 @@
 ---
 title: "Heroku API: App Webhook"
 sidebarTitle: "App Webhook"
-description: "Heroku API reference for App Webhook: 3 `heroku.api.*` operations with input and output types."
+description: "Heroku API reference for App Webhook: 5 `heroku.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Heroku API reference](/plugins/heroku/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`appWebhook.create`
+
+Subscribe a receiver to signed app events. Supply a secret and store the same value as webhook_signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.appWebhook.create({
+	app_id_or_name: 'example-app',
+	body: {
+		level: 'sync',
+		include: ['api:release'],
+		url: 'https://example.org/hooks/heroku',
+		secret: 'example-signing-value',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  include: string[],
+  level: notify | sync,
+  secret?: string,
+  authorization?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string` | No | — |
+| `include` | `string[]` | No | — |
+
+
+
+---
 
 ## get
 
@@ -78,10 +134,15 @@ await corsair.heroku.api.appWebhook.list({ app_id_or_name: '01234567-89ab-cdef-0
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -98,6 +159,7 @@ await corsair.heroku.api.appWebhook.list({ app_id_or_name: '01234567-89ab-cdef-0
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -145,6 +207,64 @@ await corsair.heroku.api.appWebhook.remove({ app_id_or_name: '01234567-89ab-cdef
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## update
+
+`appWebhook.update`
+
+Change the delivery settings for an app webhook. The include array replaces all event subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.appWebhook.update({
+	app_id_or_name: 'example-app',
+	app_webhook_id: '01234567-89ab-cdef-0123-456789abcdef',
+	body: {
+		level: 'sync',
+		include: ['api:release'],
+		url: 'https://example.org/hooks/heroku',
+		secret: 'example-signing-value',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `app_webhook_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  include?: string[],
+  level?: notify | sync,
+  secret?: string,
+  authorization?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string` | No | — |
+| `include` | `string[]` | No | — |
 
 
 

@@ -63,7 +63,19 @@ it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const log = ['build.getLog', 'release.getOutput', 'app.getLogs'].includes(
+			c.id,
+		);
+		if (log) mock.mockResolvedValueOnce(new Response('output'));
 		const result = await call(c.id, c.args);
+		if (log) {
+			expect(result).toBe('output');
+			const request = mock.mock.calls[1]![1];
+			expect(request?.redirect).toBe('error');
+			expect(new Headers(request?.headers).get('Authorization')).toBeNull();
+			expect(new Headers(request?.headers).get('Accept')).toBe('text/plain');
+		}
+
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
@@ -104,7 +116,11 @@ it.each(cases)(
 			c.args.body === undefined ? null : 'application/json',
 		);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
-		expect(h.get('Accept')).toBe('application/vnd.heroku+json; version=3');
+		expect(h.get('Accept')).toBe(
+			c.id.startsWith('appWebhook.')
+				? 'application/vnd.heroku+json; version=3.webhooks'
+				: 'application/vnd.heroku+json; version=3',
+		);
 		expect(h.get('Range')).toBe(c.args.range ?? null);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
@@ -155,7 +171,11 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 it.each(examples)('accepts the published $id response', (c) => {
-	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
+	expect(
+		endpointSchemas[c.id].output.parse(
+			Array.isArray(c.response) ? { items: c.response } : c.response,
+		),
+	).toBeDefined();
 });
 it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'account.get')!;
@@ -302,4 +322,44 @@ it('warns about an uncertain write after a connection reset', async () => {
 		'Check the outcome before retrying',
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('carries a partial page range to the next call', async () => {
+	const range = 'id 123..; max=10';
+	mock
+		.mockResolvedValueOnce(
+			Response.json([], { status: 206, headers: { 'Next-Range': range } }),
+		)
+		.mockResolvedValueOnce(Response.json([]));
+	const page = await api.release.list({ app_id_or_name: 'app' });
+	expect(page.items).toEqual([]);
+	await api.release.list({ app_id_or_name: 'app', range: page.nextRange });
+	expect(new Headers(mock.mock.calls[1]![1]?.headers).get('Range')).toBe(range);
+});
+it('never forwards an untrusted stream link or returns a source signature', async () => {
+	const item = cases.find((x) => x.id === 'build.get')!;
+	const value = {
+		...(item.response as object),
+		source_blob: { url: 'https://example.org/project.tgz?sig=' + key },
+		output_stream_url: 'https://build-output.heroku.com.example.org/streams/a',
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(value))
+		.mockResolvedValueOnce(Response.json(value));
+	await expect(call('build.getLog', item.args)).rejects.toThrow('log output');
+	expect(await call(item.id, item.args)).toMatchObject({
+		source_blob: { url: 'https://example.org/project.tgz' },
+	});
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it('only returns variable names after reads and partial edits', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({ SECRET: key }))
+		.mockResolvedValueOnce(Response.json({ SECRET: key }));
+	expect(await api.configVar.listNames({ app_id_or_name: 'app' })).toEqual({
+		names: ['SECRET'],
+	});
+	expect(
+		await api.configVar.update({ app_id_or_name: 'app', body: { OLD: null } }),
+	).toEqual({ names: ['OLD'] });
 });

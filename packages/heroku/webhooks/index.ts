@@ -75,7 +75,7 @@ function verify(
 ) {
 	const { rawBody, headers } = request;
 	const supplied = header(headers, 'heroku-webhook-hmac-sha256');
-	if (!secret?.trim() || !supplied || !rawBody || !parse(rawBody)) return false;
+	if (!secret?.trim() || !supplied || !rawBody) return false;
 	if (!/^[A-Za-z0-9+/]{43}=$/.test(supplied)) return false;
 	return timingSafeEqual(
 		Buffer.from(supplied),

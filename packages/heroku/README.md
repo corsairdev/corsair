@@ -2,7 +2,7 @@
 
 Manage Heroku apps, dynos, releases, add-ons and pipelines and receive signed app events.
 
-Copy your API key from Heroku Account settings. For shared applications, register an OAuth client in Account settings and request the global scope. Connect reads your account. Use the range field on lists, for example "id ..; max=20". Register app webhooks with a separate signing secret per account and store it as webhook_signature. Heroku signs the raw body with HMAC-SHA256. Deduplicate deliveries by event ID. Restarting dynos interrupts running work.
+Copy your API key from Heroku Account settings. For shared applications, register an OAuth client in Account settings and request identity and write-protected for account identity and app operations. Connect reads your account. Lists return items and nextRange. Pass nextRange unchanged as range, for example "id ..; max=20". Register app webhooks with a separate signing secret per account and store it as webhook_signature. Heroku signs the raw body with HMAC-SHA256. Deduplicate deliveries by event ID. Use release.get for release status. Config edits restart the app. Config values are never returned. Restarting dynos interrupts running work.
 
 Install with `pnpm add corsair @corsair-dev/heroku zod`.
 

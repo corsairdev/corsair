@@ -1,13 +1,69 @@
 ---
 title: "Heroku API: Review App"
 sidebarTitle: "Review App"
-description: "Heroku API reference for Review App: 5 `heroku.api.*` operations with input and output types."
+description: "Heroku API reference for Review App: 6 `heroku.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Heroku API reference](/plugins/heroku/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`reviewApp.create`
+
+Deploy a review app from a branch and source tarball. Resources may incur charges. Check reviewApp.get and remove it with reviewApp.remove.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.reviewApp.create({
+	body: {
+		branch: 'preview',
+		pipeline: '01234567-89ab-cdef-0123-456789abcdef',
+		source_blob: { url: 'https://example.org/app.tar.gz', version: 'v1.0.0' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch: string,
+  pipeline: string | number,
+  source_blob: {
+    url: string,
+    version?: string | null
+  },
+  pr_number?: number,
+  environment?: Record<string, string | null> | null,
+  fork_repo_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
 
 ## get
 
@@ -248,10 +304,15 @@ await corsair.heroku.api.reviewApp.list({ pipeline_id: '01234567-89ab-cdef-0123-
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -280,6 +341,7 @@ await corsair.heroku.api.reviewApp.list({ pipeline_id: '01234567-89ab-cdef-0123-
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

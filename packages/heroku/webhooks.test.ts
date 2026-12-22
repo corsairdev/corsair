@@ -89,3 +89,19 @@ it.each(Object.entries(events))(
 		expect(await contract.verify({ ...req, headers: {} }, secret)).toBe(false);
 	},
 );
+
+it('verifies the signature separately from event selection', async () => {
+	const rawBody = JSON.stringify({ resource: 'pipeline' });
+	const req = {
+		rawBody,
+		headers: {
+			'heroku-webhook-hmac-sha256': createHmac('sha256', secret)
+				.update(rawBody)
+				.digest('base64'),
+		},
+		query: {},
+		url: 'https://example.org',
+	};
+	expect(await contract.verify(req, secret)).toBe(true);
+	expect(contract.eventName(req)).toBeNull();
+});

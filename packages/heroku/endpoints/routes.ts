@@ -45,14 +45,16 @@ export const routes = {
 	'addOn.create': {
 		method: 'POST',
 		path: '/apps/{app_id_or_name}/addons',
-		description: 'Create a new add-on.',
+		description:
+			'Provision an add-on and start any associated plan charges. Use addOn.get to confirm the state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'addOn.remove': {
 		method: 'DELETE',
 		path: '/apps/{app_id_or_name}/addons/{add_on_id_or_name}',
-		description: 'Delete an existing add-on.',
+		description:
+			'Delete an add-on and its data. Confirm backups before proceeding.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -74,7 +76,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/apps/{app_id_or_name}/addons/{add_on_id_or_name}',
 		description:
-			'Change add-on plan. Some add-ons may not support changing plans. In that case, an error will be returned.',
+			'Change the add-on plan or name. A plan change can alter billing and restart the app.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -174,7 +176,7 @@ export const routes = {
 	'app.remove': {
 		method: 'DELETE',
 		path: '/apps/{app_id_or_name}',
-		description: 'Delete an existing app.',
+		description: 'Permanently delete this app and its associated data.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -202,7 +204,8 @@ export const routes = {
 	'app.update': {
 		method: 'PATCH',
 		path: '/apps/{app_id_or_name}',
-		description: 'Update an existing app.',
+		description:
+			'Change the app name, maintenance mode or build stack. Renaming affects live URLs.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -440,7 +443,8 @@ export const routes = {
 	'formation.update': {
 		method: 'PATCH',
 		path: '/apps/{app_id_or_name}/formation/{formation_id_or_type}',
-		description: 'Update process type',
+		description:
+			'Change dyno quantity or size. Scaling changes charges and can restart running processes.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -667,7 +671,8 @@ export const routes = {
 	'release.create': {
 		method: 'POST',
 		path: '/apps/{app_id_or_name}/releases',
-		description: 'Create new release.',
+		description:
+			'Deploy a slug as a new release. Check release.get for completion and release.getOutput for release-phase logs.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -871,6 +876,92 @@ export const routes = {
 		method: 'GET',
 		path: '/teams/{team_name_or_id}/spaces',
 		description: 'List spaces owned by the team',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'build.create': {
+		method: 'POST',
+		path: '/apps/{app_id_or_name}/builds',
+		description:
+			'Build and release a source tarball. A successful deployment restarts the app. Check build.get and build.getLog for the outcome.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'pipelinePromotion.create': {
+		method: 'POST',
+		path: '/pipeline-promotions',
+		description:
+			'Promote the current or selected source release to all listed apps. This deploys to each target. Follow pipelinePromotion.get.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'source.create': {
+		method: 'POST',
+		path: '/sources',
+		description:
+			'Request temporary upload and download URLs for a source archive. Upload the tarball to put_url and use get_url in build.create. Keep both URLs private.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'reviewApp.create': {
+		method: 'POST',
+		path: '/review-apps',
+		description:
+			'Deploy a review app from a branch and source tarball. Resources may incur charges. Check reviewApp.get and remove it with reviewApp.remove.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'appWebhook.create': {
+		method: 'POST',
+		path: '/apps/{app_id_or_name}/webhooks',
+		description:
+			'Subscribe a receiver to signed app events. Supply a secret and store the same value as webhook_signature.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'appWebhook.update': {
+		method: 'PATCH',
+		path: '/apps/{app_id_or_name}/webhooks/{app_webhook_id}',
+		description:
+			'Change the delivery settings for an app webhook. The include array replaces all event subscriptions.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'configVar.listNames': {
+		method: 'GET',
+		path: '/apps/{app_id_or_name}/config-vars',
+		description: 'List the names of app config variables without their values.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'configVar.update': {
+		method: 'PATCH',
+		path: '/apps/{app_id_or_name}/config-vars',
+		description:
+			'Merge the supplied config variables and restart the app. Null deletes a variable. Only changed names are returned.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'build.getLog': {
+		method: 'GET',
+		path: '/apps/{app_id_or_name}/builds/{build_id}',
+		description: 'Read plain-text build output using the build ID.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'release.getOutput': {
+		method: 'GET',
+		path: '/apps/{app_id_or_name}/releases/{release_id_or_version}',
+		description:
+			'Read release phase output when available. Use release.get to check the status.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'app.getLogs': {
+		method: 'POST',
+		path: '/apps/{app_id_or_name}/log-sessions',
+		description:
+			'Read up to 1,500 recent runtime log lines from Logplex without tailing.',
 		riskLevel: 'read',
 		empty: false,
 	},

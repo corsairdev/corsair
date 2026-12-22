@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Heroku API token", "placeholder": "Copy your API key from Heroku Account settings"}}
   check: {"op": "account.get", "args": {}}
 overviewNote: |
-  Copy your API key from Heroku Account settings. For shared applications, register an OAuth client in Account settings and request the global scope. Connect reads your account. Use the range field on lists, for example "id ..; max=20". Register app webhooks with a separate signing secret per account and store it as webhook_signature. Heroku signs the raw body with HMAC-SHA256. Deduplicate deliveries by event ID. Restarting dynos interrupts running work.
+  Copy your API key from Heroku Account settings. For shared applications, register an OAuth client in Account settings and request identity and write-protected for account identity and app operations. Connect reads your account. Lists return items and nextRange. Pass nextRange unchanged as range, for example "id ..; max=20". Register app webhooks with a separate signing secret per account and store it as webhook_signature. Heroku signs the raw body with HMAC-SHA256. Deduplicate deliveries by event ID. Use release.get for release status. Config edits restart the app. Config values are never returned. Restarting dynos interrupts running work.
 
   See the [Heroku API reference](https://devcenter.heroku.com/articles/platform-api-reference).
 examples:
@@ -17,6 +17,28 @@ examples:
     title: "Info for account."
     args: {}
 apiExamples:
+  app.getLogs:
+    args: {"app_id_or_name": "example-app", "body": {"lines": 100, "tail": false}}
+  release.getOutput:
+    args: {"app_id_or_name": "example-app", "release_id_or_version": "01234567-89ab-cdef-0123-456789abcdef"}
+  build.getLog:
+    args: {"app_id_or_name": "example-app", "build_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  configVar.update:
+    args: {"app_id_or_name": "example-app", "body": {"LOG_LEVEL": "info", "OLD_FLAG": null}}
+  configVar.listNames:
+    args: {"app_id_or_name": "example-app"}
+  appWebhook.update:
+    args: {"app_id_or_name": "example-app", "app_webhook_id": "01234567-89ab-cdef-0123-456789abcdef", "body": {"level": "sync", "include": ["api:release"], "url": "https://example.org/hooks/heroku", "secret": "example-signing-value"}}
+  appWebhook.create:
+    args: {"app_id_or_name": "example-app", "body": {"level": "sync", "include": ["api:release"], "url": "https://example.org/hooks/heroku", "secret": "example-signing-value"}}
+  reviewApp.create:
+    args: {"body": {"branch": "preview", "pipeline": "01234567-89ab-cdef-0123-456789abcdef", "source_blob": {"url": "https://example.org/app.tar.gz", "version": "v1.0.0"}}}
+  source.create:
+    args: {}
+  pipelinePromotion.create:
+    args: {"body": {"pipeline": {"id": "01234567-89ab-cdef-0123-456789abcdef"}, "source": {"app": {"id": "01234567-89ab-cdef-0123-456789abcdef"}}, "targets": [{"app": {"id": "11234567-89ab-cdef-0123-456789abcdef"}}]}}
+  build.create:
+    args: {"app_id_or_name": "example-app", "body": {"source_blob": {"url": "https://example.org/app.tar.gz", "version": "v1.0.0"}}}
   account.get:
     args: {}
   accountDelinquency.get:

@@ -51,9 +51,11 @@ function operation<K extends Id>(
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		if (id.startsWith('appWebhook.'))
+			callbackAddress(input.data, 'body.url', true);
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		if (id.startsWith('appWebhook.'))
-			for (const path of ['url']) callbackAddress(raw, path);
+			for (const path of ['url', 'items.url']) callbackAddress(raw, path);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
@@ -114,6 +116,7 @@ export const endpoints = {
 		list: operation('addOnService.list'),
 	},
 	app: {
+		getLogs: operation('app.getLogs'),
 		create: operation('app.create'),
 		remove: operation('app.remove'),
 		get: operation('app.get'),
@@ -130,11 +133,15 @@ export const endpoints = {
 		update: operation('appFeature.update'),
 	},
 	appWebhook: {
+		update: operation('appWebhook.update'),
+		create: operation('appWebhook.create'),
 		remove: operation('appWebhook.remove'),
 		get: operation('appWebhook.get'),
 		list: operation('appWebhook.list'),
 	},
 	build: {
+		getLog: operation('build.getLog'),
+		create: operation('build.create'),
 		get: operation('build.get'),
 		list: operation('build.list'),
 		removeCache: operation('build.removeCache'),
@@ -196,7 +203,10 @@ export const endpoints = {
 		getByApp: operation('pipelineCoupling.getByApp'),
 	},
 	pipelineDeployment: { list: operation('pipelineDeployment.list') },
-	pipelinePromotion: { get: operation('pipelinePromotion.get') },
+	pipelinePromotion: {
+		create: operation('pipelinePromotion.create'),
+		get: operation('pipelinePromotion.get'),
+	},
 	pipelinePromotionTarget: { list: operation('pipelinePromotionTarget.list') },
 	pipelineRelease: { list: operation('pipelineRelease.list') },
 	pipelineStack: { getDefault: operation('pipelineStack.getDefault') },
@@ -208,12 +218,14 @@ export const endpoints = {
 	rateLimit: { get: operation('rateLimit.get') },
 	region: { get: operation('region.get'), list: operation('region.list') },
 	release: {
+		getOutput: operation('release.getOutput'),
 		get: operation('release.get'),
 		list: operation('release.list'),
 		create: operation('release.create'),
 		rollback: operation('release.rollback'),
 	},
 	reviewApp: {
+		create: operation('reviewApp.create'),
 		get: operation('reviewApp.get'),
 		remove: operation('reviewApp.remove'),
 		getByApp: operation('reviewApp.getByApp'),
@@ -261,4 +273,11 @@ export const endpoints = {
 		listByMember: operation('teamMember.listByMember'),
 	},
 	teamSpace: { list: operation('teamSpace.list') },
+	source: {
+		create: operation('source.create'),
+	},
+	configVar: {
+		update: operation('configVar.update'),
+		listNames: operation('configVar.listNames'),
+	},
 };

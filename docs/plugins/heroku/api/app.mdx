@@ -1,7 +1,7 @@
 ---
 title: "Heroku API: App"
 sidebarTitle: "App"
-description: "Heroku API reference for App: 9 `heroku.api.*` operations with input and output types."
+description: "Heroku API reference for App: 10 `heroku.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -396,6 +396,50 @@ await corsair.heroku.api.app.get({ app_id_or_name: '01234567-89ab-cdef-0123-4567
 
 ---
 
+## getLogs
+
+`app.getLogs`
+
+Read up to 1,500 recent runtime log lines from Logplex without tailing.
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.app.getLogs({
+	app_id_or_name: 'example-app',
+	body: { lines: 100, tail: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lines: number,
+  tail: false,
+  source?: string,
+  dyno_name?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
 ## list
 
 `app.list`
@@ -416,10 +460,15 @@ await corsair.heroku.api.app.list({ range: 'id ..; max=20' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -461,6 +510,7 @@ await corsair.heroku.api.app.list({ range: 'id ..; max=20' });
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -486,10 +536,15 @@ await corsair.heroku.api.app.listOwnedAndCollaborated({ account_email_or_id_or_s
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -531,6 +586,7 @@ await corsair.heroku.api.app.listOwnedAndCollaborated({ account_email_or_id_or_s
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -632,7 +688,7 @@ await corsair.heroku.api.app.refreshAcm({ app_id_or_name: '01234567-89ab-cdef-01
 
 `app.remove`
 
-Delete an existing app.
+Permanently delete this app and its associated data.
 
 **Risk:** `destructive`
 
@@ -725,7 +781,7 @@ await corsair.heroku.api.app.remove({ app_id_or_name: '01234567-89ab-cdef-0123-4
 
 `app.update`
 
-Update an existing app.
+Change the app name, maintenance mode or build stack. Renaming affects live URLs.
 
 **Risk:** `destructive`
 
@@ -748,6 +804,7 @@ await corsair.heroku.api.app.update({
 
 ```text
 {
+  build_stack?: string,
   maintenance?: boolean,
   name?: string
 }

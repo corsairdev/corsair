@@ -1,7 +1,7 @@
 ---
 title: "Heroku API: Build"
 sidebarTitle: "Build"
-description: "Heroku API reference for Build: 4 `heroku.api.*` operations with input and output types."
+description: "Heroku API reference for Build: 6 `heroku.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -89,6 +89,85 @@ await corsair.heroku.api.build.cancel({ app_id_or_name: '01234567-89ab-cdef-0123
 {
   id: string | number,
   email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`build.create`
+
+Build and release a source tarball. A successful deployment restarts the app. Check build.get and build.getLog for the outcome.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.build.create({
+	app_id_or_name: 'example-app',
+	body: {
+		source_blob: { url: 'https://example.org/app.tar.gz', version: 'v1.0.0' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source_blob: {
+    url: string,
+    checksum?: string | null,
+    version?: string | null,
+    version_description?: string | null
+  },
+  buildpacks?: {
+    url?: string,
+    name?: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `source_blob` | `object \| null` | No | — |
+| `release` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_blob full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="release full type">
+
+```text
+{
+  id: string | number
 } | null
 ```
 </Accordion>
@@ -187,6 +266,32 @@ await corsair.heroku.api.build.get({ app_id_or_name: '01234567-89ab-cdef-0123-45
 
 ---
 
+## getLog
+
+`build.getLog`
+
+Read plain-text build output using the build ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.build.getLog({ app_id_or_name: 'example-app', build_id: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `build_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
 ## list
 
 `build.list`
@@ -208,10 +313,15 @@ await corsair.heroku.api.build.list({ app_id_or_name: '01234567-89ab-cdef-0123-4
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -240,6 +350,7 @@ await corsair.heroku.api.build.list({ app_id_or_name: '01234567-89ab-cdef-0123-4
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

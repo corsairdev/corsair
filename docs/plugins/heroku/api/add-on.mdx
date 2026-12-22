@@ -13,7 +13,7 @@ Part of the [Heroku API reference](/plugins/heroku/api), which lists every opera
 
 `addOn.create`
 
-Create a new add-on.
+Provision an add-on and start any associated plan charges. Use addOn.get to confirm the state.
 
 **Risk:** `destructive`
 
@@ -36,7 +36,13 @@ await corsair.heroku.api.addOn.create({
 
 ```text
 {
-  plan: string
+  plan: string,
+  config?: Record<string, string>,
+  name?: string,
+  attachment?: {
+    name: string
+  },
+  confirm?: string
 }
 ```
 </Accordion>
@@ -336,10 +342,15 @@ await corsair.heroku.api.addOn.list({ range: 'id ..; max=20' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -378,6 +389,7 @@ await corsair.heroku.api.addOn.list({ range: 'id ..; max=20' });
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -403,10 +415,15 @@ await corsair.heroku.api.addOn.listByApp({ app_id_or_name: '01234567-89ab-cdef-0
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -445,6 +462,7 @@ await corsair.heroku.api.addOn.listByApp({ app_id_or_name: '01234567-89ab-cdef-0
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -470,10 +488,15 @@ await corsair.heroku.api.addOn.listByTeam({ team_name_or_id: '01234567-89ab-cdef
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -512,6 +535,7 @@ await corsair.heroku.api.addOn.listByTeam({ team_name_or_id: '01234567-89ab-cdef
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -537,10 +561,15 @@ await corsair.heroku.api.addOn.listByUser({ account_email_or_id_or_self: '012345
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -581,13 +610,14 @@ await corsair.heroku.api.addOn.listByUser({ account_email_or_id_or_self: '012345
 </AccordionGroup>
 
 
+
 ---
 
 ## remove
 
 `addOn.remove`
 
-Delete an existing add-on.
+Delete an add-on and its data. Confirm backups before proceeding.
 
 **Risk:** `destructive`
 
@@ -685,7 +715,7 @@ await corsair.heroku.api.addOn.remove({ app_id_or_name: '01234567-89ab-cdef-0123
 
 `addOn.update`
 
-Change add-on plan. Some add-ons may not support changing plans. In that case, an error will be returned.
+Change the add-on plan or name. A plan change can alter billing and restart the app.
 
 **Risk:** `destructive`
 

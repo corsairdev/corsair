@@ -91,7 +91,7 @@ export function heroku<const T extends HerokuPluginOptions>(
 			providerName: 'Heroku',
 			authUrl: 'https://id.heroku.com/oauth/authorize',
 			tokenUrl: 'https://id.heroku.com/oauth/token',
-			scopes: ['global'],
+			scopes: ['identity', 'write-protected'],
 			tokenAuthMethod: 'body',
 		},
 		schema: HerokuSchema,

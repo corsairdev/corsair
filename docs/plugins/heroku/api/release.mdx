@@ -1,7 +1,7 @@
 ---
 title: "Heroku API: Release"
 sidebarTitle: "Release"
-description: "Heroku API reference for Release: 4 `heroku.api.*` operations with input and output types."
+description: "Heroku API reference for Release: 5 `heroku.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Heroku API reference](/plugins/heroku/api), which lists every opera
 
 `release.create`
 
-Create new release.
+Deploy a slug as a new release. Check release.get for completion and release.getOutput for release-phase logs.
 
 **Risk:** `destructive`
 
@@ -191,6 +191,32 @@ await corsair.heroku.api.release.get({ app_id_or_name: '01234567-89ab-cdef-0123-
 
 ---
 
+## getOutput
+
+`release.getOutput`
+
+Read release phase output when available. Use release.get to check the status.
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.release.getOutput({ app_id_or_name: 'example-app', release_id_or_version: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+| `release_id_or_version` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
 ## list
 
 `release.list`
@@ -212,10 +238,15 @@ await corsair.heroku.api.release.list({ app_id_or_name: '01234567-89ab-cdef-0123
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -245,6 +276,7 @@ await corsair.heroku.api.release.list({ app_id_or_name: '01234567-89ab-cdef-0123
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -73,12 +73,16 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'addOnAttachment.list': ['log_input_url'],
 		'addOnAttachment.listByAddOn': ['log_input_url'],
 		'addOnAttachment.listByApp': ['log_input_url'],
+		'appWebhook.create': ['authorization', 'secret'],
+		'appWebhook.update': ['authorization', 'secret'],
+		'build.create': ['output_stream_url'],
+		'reviewApp.create': ['environment'],
 		'appWebhook.get': ['authorization', 'secret'],
 		'appWebhook.list': ['authorization', 'secret'],
 		'appWebhook.remove': ['authorization', 'secret'],
-		'build.cancel': ['output_stream_url', 'source_blob.url'],
-		'build.get': ['output_stream_url', 'source_blob.url'],
-		'build.list': ['output_stream_url', 'source_blob.url'],
+		'build.cancel': ['output_stream_url'],
+		'build.get': ['output_stream_url'],
+		'build.list': ['output_stream_url'],
 		'dyno.get': ['attach_url'],
 		'dyno.list': ['attach_url'],
 		'release.create': ['output_stream_url'],
@@ -136,7 +140,12 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('heroku', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
-	headers.set('Accept', 'application/vnd.heroku+json; version=3');
+	headers.set(
+		'Accept',
+		id.startsWith('appWebhook.')
+			? 'application/vnd.heroku+json; version=3.webhooks'
+			: 'application/vnd.heroku+json; version=3',
+	);
 	if (typeof fields.range === 'string') {
 		headers.set('Range', fields.range);
 		fields.range = undefined;
@@ -200,7 +209,33 @@ export async function send(
 		}
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
-		return omitCredentials(id, decoded);
+		if (
+			id === 'build.getLog' ||
+			id === 'release.getOutput' ||
+			id === 'app.getLogs'
+		)
+			return readLog(id, decoded);
+		if (id === 'configVar.listNames' || id === 'configVar.update') {
+			if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded))
+				return undefined;
+			return {
+				names: Object.keys(
+					id === 'configVar.update' ? (args.body as object) : decoded,
+				),
+			};
+		}
+		const safe = omitCredentials(id, decoded);
+		if (id.startsWith('build.'))
+			for (const item of Array.isArray(safe) ? safe : [safe]) {
+				if (item?.source_blob && typeof item.source_blob.url === 'string')
+					item.source_blob.url = item.source_blob.url.split(/[?#]/, 1)[0];
+			}
+		if (Array.isArray(safe))
+			return {
+				items: safe,
+				nextRange: response.headers.get('Next-Range') ?? undefined,
+			};
+		return safe;
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
@@ -209,5 +244,46 @@ export async function send(
 			);
 		}
 		return undefined;
+	}
+}
+
+// Signed addresses are specific to the requested stream. Never send the Platform API token to them.
+async function readLog(
+	id: 'build.getLog' | 'release.getOutput' | 'app.getLogs',
+	data: unknown,
+) {
+	const runtime = id === 'app.getLogs';
+	const host = runtime
+		? 'logplex.heroku.com'
+		: id === 'build.getLog'
+			? 'build-output.heroku.com'
+			: 'release-output.heroku.com';
+	const link: unknown =
+		data && typeof data === 'object'
+			? Reflect.get(data, runtime ? 'logplex_url' : 'output_stream_url')
+			: undefined;
+	if (typeof link !== 'string')
+		throw new Error('Heroku log output is unavailable');
+	try {
+		const url = new URL(link);
+		if (
+			url.origin !== 'https://' + host ||
+			url.username ||
+			url.password ||
+			!url.pathname.startsWith(runtime ? '/sessions/' : '/streams/')
+		)
+			throw new Error();
+		const response = await fetch(url.href, {
+			method: 'GET',
+			headers: { Accept: 'text/plain' },
+			credentials: 'omit',
+			redirect: 'error',
+			signal: AbortSignal.timeout(60000),
+		});
+		if (!response.ok) throw new Error();
+		return await read(response);
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
+		throw new Error('Unable to retrieve Heroku log output');
 	}
 }
