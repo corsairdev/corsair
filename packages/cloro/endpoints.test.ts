@@ -733,7 +733,12 @@ describe('tasks', () => {
 		[
 			'create with an idempotency key',
 			Tasks.create,
-			{ ...news, idempotencyKey: 'daily-1' },
+			// No priority, which would be refused first.
+			{
+				taskType: news.taskType,
+				payload: news.payload,
+				idempotencyKey: 'daily-1',
+			},
 		],
 	])('%s is refused under managed pricing', async (_name, endpoint, input) => {
 		const ctx = {
