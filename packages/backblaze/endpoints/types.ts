@@ -42,6 +42,14 @@ const part = z.looseObject({
 });
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
 export const backblazeEndpointInputSchemas = {
 	'buckets.list': z.strictObject({
 		body: z.strictObject({
@@ -93,7 +101,9 @@ export const backblazeEndpointInputSchemas = {
 	}),
 	'files.listParts': z.strictObject({
 		fileId: z.union([z.string().min(1), z.number().int()]),
-		startPartNumber: z.number().int().positive().optional(),
+		startPartNumber: z
+			.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/)])
+			.optional(),
 		maxPartCount: z.number().int().positive().optional(),
 	}),
 	'files.removeVersion': z.strictObject({
@@ -228,7 +238,12 @@ export const backblazeEndpointInputSchemas = {
 	}),
 };
 export const backblazeEndpointOutputSchemas = {
-	'buckets.list': z.looseObject({ buckets: z.array(bucket) }).partial(),
+	'buckets.list': z
+		.looseObject({ buckets: z.array(bucket) })
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'buckets'),
+			'Expected buckets collection',
+		),
 	'buckets.create': bucket,
 	'buckets.update': bucket,
 	'buckets.remove': bucket,
@@ -238,28 +253,40 @@ export const backblazeEndpointOutputSchemas = {
 			nextFileName: z.string().nullish(),
 			nextFileId: z.union([z.string(), z.number()]).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'files'),
+			'Expected files collection',
+		),
 	'files.listVersions': z
 		.looseObject({
 			files: z.array(file),
 			nextFileName: z.string().nullish(),
 			nextFileId: z.union([z.string(), z.number()]).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'files'),
+			'Expected files collection',
+		),
 	'files.listUnfinished': z
 		.looseObject({
 			files: z.array(file),
 			nextFileName: z.string().nullish(),
 			nextFileId: z.union([z.string(), z.number()]).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'files'),
+			'Expected files collection',
+		),
 	'files.get': file,
 	'files.listParts': z
 		.looseObject({
 			parts: z.array(z.looseObject({ partNumber: numeric })),
 			nextPartNumber: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'parts'),
+			'Expected parts collection',
+		),
 	'files.removeVersion': file,
 	'files.hide': file,
 	'files.copy': file,
@@ -282,7 +309,10 @@ export const backblazeEndpointOutputSchemas = {
 			keys: z.array(keyMeta),
 			nextApplicationKeyId: z.union([z.string(), z.number()]).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'keys'),
+			'Expected keys collection',
+		),
 	'files.startLargeFile': file,
 	'files.finishLargeFile': file,
 	'files.copyPart': part,

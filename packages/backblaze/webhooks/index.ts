@@ -14,34 +14,36 @@ const identifier = z
 	.union([z.string().min(1), z.number()])
 	.optional()
 	.catch(undefined);
-const eventSchema = z
-	.union([
-		z.object({
-			events: z
-				.array(
-					z.object({
-						eventId: identifier,
-						accountId: identifier,
-						bucketName: identifier,
-						objectName: identifier,
-						bucketId: identifier,
-						objectVersionId: identifier,
-						eventType: z.union([
-							z.literal('b2:TestEvent'),
-							z.string().regex(/^b2:[A-Za-z]+:[A-Za-z]+$/),
-						]),
-						eventTimestamp: z.number().int().optional(),
-					}),
-				)
-				.min(1),
-		}),
-		z.object({
-			events: z.never().optional(),
-			eventType: z.literal('b2:TestEvent'),
-			eventId: identifier,
-		}),
-	])
-	.transform((data) => ({ ...data, kind: 'notification' as const }));
+const payloadSchema = z.union([
+	z.object({
+		events: z
+			.array(
+				z.object({
+					eventId: identifier,
+					accountId: identifier,
+					bucketName: identifier,
+					objectName: identifier,
+					bucketId: identifier,
+					objectVersionId: identifier,
+					eventType: z.union([
+						z.literal('b2:TestEvent'),
+						z.string().regex(/^b2:[A-Za-z]+:[A-Za-z]+$/),
+					]),
+					eventTimestamp: z.number().int().optional(),
+				}),
+			)
+			.min(1),
+	}),
+	z.object({
+		events: z.never().optional(),
+		eventType: z.literal('b2:TestEvent'),
+		eventId: identifier,
+	}),
+]);
+const eventSchema = payloadSchema.transform((data) => ({
+	...data,
+	kind: 'notification' as const,
+}));
 // Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {
 	try {
@@ -115,7 +117,7 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: payloadSchema,
 			response: eventSchema,
 			description:
 				'Backblaze ' + event + ' notification with sensitive fields omitted.',

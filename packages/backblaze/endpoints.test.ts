@@ -416,10 +416,10 @@ it.each([
 	'files.listUnfinished',
 	'files.listParts',
 	'keys.list',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -486,4 +486,55 @@ it('keeps notification URLs useful and refuses to save a masked password', async
 		}),
 	).rejects.toThrow('real callback password');
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['buckets.list', 'buckets'],
+	['files.list', 'files'],
+	['files.listVersions', 'files'],
+	['files.listUnfinished', 'files'],
+	['files.listParts', 'parts'],
+	['keys.list', 'keys'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);
+
+it('reuses a numeric string from listParts for the next page', async () => {
+	const item = cases.find((x) => x.id === 'files.listParts')!;
+	mock
+		.mockResolvedValueOnce(Response.json({ parts: [], nextPartNumber: '3' }))
+		.mockResolvedValueOnce(Response.json({ parts: [] }));
+	const page = (await call(item.id, item.args)) as { nextPartNumber: string };
+	await call(item.id, { ...item.args, startPartNumber: page.nextPartNumber });
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('startPartNumber'),
+	).toBe('3');
 });
