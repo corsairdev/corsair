@@ -1,6 +1,6 @@
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
@@ -38,8 +38,6 @@ const expectedOrigins = {
 	subaccounts: 'https://api.nexmo.com/accounts',
 	video: 'https://video.api.vonage.com',
 } as const;
-
-import { generateKeyPairSync, verify } from 'node:crypto';
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const apiId = randomBytes(12).toString('hex');
 const applicationId = 'aaaabbbb-1111-2222-3333-444455556666';
