@@ -3063,7 +3063,7 @@ export const routes = {
 	'investigations.replace': {
 		path: '/app/rest/investigations/{investigationLocator}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update investigation matching the locator.',
 		fixed: {},
 		status: 200,
@@ -3430,7 +3430,7 @@ export const routes = {
 	'projects.setBuildTypesOrder': {
 		path: '/app/rest/projects/{projectLocator}/order/buildTypes',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update custom ordering of build configurations of the matching project.',
 		fixed: {},
@@ -3454,7 +3454,7 @@ export const routes = {
 	'projects.setSubprojectsOrder': {
 		path: '/app/rest/projects/{projectLocator}/order/projects',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update custom ordering of subprojects of the matching project.',
 		fixed: {},

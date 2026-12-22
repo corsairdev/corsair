@@ -42,7 +42,35 @@ await corsair.teamcity.api.buildQueue.add({
     id: string | number
   },
   branchName?: string,
-  personal?: boolean
+  personal?: boolean,
+  comment?: {
+    text: string
+  },
+  agent?: {
+    id: string | number
+  },
+  properties?: {
+    property: {
+      name: string,
+      value: string
+    }[]
+  },
+  triggeringOptions?: {
+    cleanSources?: boolean,
+    rebuildAllDependencies?: boolean,
+    queueAtTop?: boolean,
+    enforceCleanCheckout?: boolean,
+    rebuildFailedOrIncompleteDependencies?: boolean
+  },
+  revisions?: {
+    revision: {
+      version: string,
+      vcsBranchName?: string,
+      vcs-root-instance?: {
+        id: string | number
+      }
+    }[]
+  }
 }
 ```
 </Accordion>
@@ -140,20 +168,28 @@ await corsair.teamcity.api.buildQueue.approveQueuedBuild({ buildLocator: 'id:42'
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `canBeApprovedByCurrentUser` | `boolean \| null` | No | — |
-| `timeoutTimestamp` | `string \| null` | No | — |
-| `configurationValid` | `boolean \| null` | No | — |
-| `userApprovals` | `Record<string, JsonValue> \| null` | No | — |
-| `groupApprovals` | `Record<string, JsonValue> \| null` | No | — |
-| `compositeApprovals` | `Record<string, JsonValue> \| null` | No | — |
-| `approvalReasons` | `Record<string, JsonValue>[] \| null` | No | — |
-| `buildChainBuilds` | `Record<string, JsonValue>[] \| null` | No | — |
-| `status` | `string \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  canBeApprovedByCurrentUser?: boolean | null,
+  timeoutTimestamp?: string | null,
+  configurationValid?: boolean | null,
+  userApprovals?: Record<string, JsonValue> | null,
+  groupApprovals?: Record<string, JsonValue> | null,
+  compositeApprovals?: Record<string, JsonValue> | null,
+  approvalReasons?: Record<string, JsonValue>[] | null,
+  buildChainBuilds?: Record<string, JsonValue>[] | null,
+  status?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -194,97 +230,105 @@ await corsair.teamcity.api.buildQueue.cancelQueuedBuild({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `taskId` | `number \| string \| null` | No | — |
-| `buildTypeId` | `string \| number \| null` | No | — |
-| `buildTypeInternalId` | `string \| number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `status` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `running` | `boolean \| null` | No | — |
-| `composite` | `boolean \| null` | No | — |
-| `failedToStart` | `boolean \| null` | No | — |
-| `personal` | `boolean \| null` | No | — |
-| `percentageComplete` | `number \| string \| null` | No | — |
-| `branchName` | `string \| null` | No | — |
-| `defaultBranch` | `boolean \| null` | No | — |
-| `unspecifiedBranch` | `boolean \| null` | No | — |
-| `history` | `boolean \| null` | No | — |
-| `pinned` | `boolean \| null` | No | — |
-| `href` | `string \| null` | No | — |
-| `webUrl` | `string \| null` | No | — |
-| `queuePosition` | `number \| string \| null` | No | — |
-| `limitedChangesCount` | `number \| string \| null` | No | — |
-| `artifactsDirectory` | `string \| null` | No | — |
-| `links` | `Record<string, JsonValue> \| null` | No | — |
-| `statusText` | `string \| null` | No | — |
-| `buildType` | `Record<string, JsonValue> \| null` | No | — |
-| `comment` | `Record<string, JsonValue> \| null` | No | — |
-| `tags` | `Record<string, JsonValue> \| null` | No | — |
-| `pinInfo` | `Record<string, JsonValue> \| null` | No | — |
-| `user` | `Record<string, JsonValue> \| null` | No | — |
-| `startEstimate` | `string \| null` | No | — |
-| `waitReason` | `string \| null` | No | — |
-| `finishEstimate` | `string \| null` | No | — |
-| `delayedByBuild` | `Record<string, JsonValue> \| null` | No | — |
-| `plannedAgent` | `Record<string, JsonValue> \| null` | No | — |
-| `approvalInfo` | `Record<string, JsonValue> \| null` | No | — |
-| `running-info` | `Record<string, JsonValue> \| null` | No | — |
-| `canceledInfo` | `Record<string, JsonValue> \| null` | No | — |
-| `queuedDate` | `string \| null` | No | — |
-| `startDate` | `string \| null` | No | — |
-| `finishDate` | `string \| null` | No | — |
-| `triggered` | `Record<string, JsonValue> \| null` | No | — |
-| `lastChanges` | `Record<string, JsonValue> \| null` | No | — |
-| `changes` | `Record<string, JsonValue> \| null` | No | — |
-| `revisions` | `Record<string, JsonValue> \| null` | No | — |
-| `versionedSettingsRevision` | `Record<string, JsonValue> \| null` | No | — |
-| `artifactDependencyChanges` | `Record<string, JsonValue> \| null` | No | — |
-| `agent` | `Record<string, JsonValue> \| null` | No | — |
-| `compatibleAgents` | `Record<string, JsonValue> \| null` | No | — |
-| `compatibleCloudImages` | `Record<string, JsonValue> \| null` | No | — |
-| `testOccurrences` | `Record<string, JsonValue> \| null` | No | — |
-| `problemOccurrences` | `Record<string, JsonValue> \| null` | No | — |
-| `artifacts` | `Record<string, JsonValue> \| null` | No | — |
-| `relatedIssues` | `Record<string, JsonValue> \| null` | No | — |
-| `properties` | `Record<string, JsonValue> \| null` | No | — |
-| `resultingProperties` | `Record<string, JsonValue> \| null` | No | — |
-| `originalProperties` | `Record<string, JsonValue> \| null` | No | — |
-| `startProperties` | `Record<string, JsonValue> \| null` | No | — |
-| `attributes` | `Record<string, JsonValue> \| null` | No | — |
-| `statistics` | `Record<string, JsonValue> \| null` | No | — |
-| `metadata` | `Record<string, JsonValue> \| null` | No | — |
-| `snapshot-dependencies` | `Record<string, JsonValue> \| null` | No | — |
-| `artifact-dependencies` | `Record<string, JsonValue> \| null` | No | — |
-| `custom-artifact-dependencies` | `Record<string, JsonValue> \| null` | No | — |
-| `settingsHash` | `string \| null` | No | — |
-| `currentSettingsHash` | `string \| null` | No | — |
-| `modificationId` | `string \| number \| null` | No | — |
-| `chainModificationId` | `string \| number \| null` | No | — |
-| `replacementIds` | `Record<string, JsonValue> \| null` | No | — |
-| `related` | `Record<string, JsonValue> \| null` | No | — |
-| `triggeringOptions` | `Record<string, JsonValue> \| null` | No | — |
-| `usedByOtherBuilds` | `boolean \| null` | No | — |
-| `statusChangeComment` | `Record<string, JsonValue> \| null` | No | — |
-| `vcsLabels` | `Record<string, JsonValue>[] \| null` | No | — |
-| `detachedFromAgent` | `boolean \| null` | No | — |
-| `finishOnAgentDate` | `string \| null` | No | — |
-| `customized` | `boolean \| null` | No | — |
-| `customization` | `Record<string, JsonValue> \| null` | No | — |
-| `changesCollectingInProgress` | `boolean \| null` | No | — |
-| `queuedWaitReasons` | `Record<string, JsonValue> \| null` | No | — |
-| `downloadedArtifacts` | `Record<string, JsonValue> \| null` | No | — |
-| `parallelized` | `boolean \| null` | No | — |
-| `matrixConfiguration` | `Record<string, JsonValue> \| null` | No | — |
-| `firstBuildWithSameChanges` | `Record<string, JsonValue> \| null` | No | — |
-| `executor` | `Record<string, JsonValue> \| null` | No | — |
-| `anchorBuild` | `Record<string, JsonValue> \| null` | No | — |
-| `locator` | `string \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: number | string | null,
+  taskId?: number | string | null,
+  buildTypeId?: string | number | null,
+  buildTypeInternalId?: string | number | null,
+  number?: string | null,
+  status?: string | null,
+  state?: string | null,
+  running?: boolean | null,
+  composite?: boolean | null,
+  failedToStart?: boolean | null,
+  personal?: boolean | null,
+  percentageComplete?: number | string | null,
+  branchName?: string | null,
+  defaultBranch?: boolean | null,
+  unspecifiedBranch?: boolean | null,
+  history?: boolean | null,
+  pinned?: boolean | null,
+  href?: string | null,
+  webUrl?: string | null,
+  queuePosition?: number | string | null,
+  limitedChangesCount?: number | string | null,
+  artifactsDirectory?: string | null,
+  links?: Record<string, JsonValue> | null,
+  statusText?: string | null,
+  buildType?: Record<string, JsonValue> | null,
+  comment?: Record<string, JsonValue> | null,
+  tags?: Record<string, JsonValue> | null,
+  pinInfo?: Record<string, JsonValue> | null,
+  user?: Record<string, JsonValue> | null,
+  startEstimate?: string | null,
+  waitReason?: string | null,
+  finishEstimate?: string | null,
+  delayedByBuild?: Record<string, JsonValue> | null,
+  plannedAgent?: Record<string, JsonValue> | null,
+  approvalInfo?: Record<string, JsonValue> | null,
+  running-info?: Record<string, JsonValue> | null,
+  canceledInfo?: Record<string, JsonValue> | null,
+  queuedDate?: string | null,
+  startDate?: string | null,
+  finishDate?: string | null,
+  triggered?: Record<string, JsonValue> | null,
+  lastChanges?: Record<string, JsonValue> | null,
+  changes?: Record<string, JsonValue> | null,
+  revisions?: Record<string, JsonValue> | null,
+  versionedSettingsRevision?: Record<string, JsonValue> | null,
+  artifactDependencyChanges?: Record<string, JsonValue> | null,
+  agent?: Record<string, JsonValue> | null,
+  compatibleAgents?: Record<string, JsonValue> | null,
+  compatibleCloudImages?: Record<string, JsonValue> | null,
+  testOccurrences?: Record<string, JsonValue> | null,
+  problemOccurrences?: Record<string, JsonValue> | null,
+  artifacts?: Record<string, JsonValue> | null,
+  relatedIssues?: Record<string, JsonValue> | null,
+  properties?: Record<string, JsonValue> | null,
+  resultingProperties?: Record<string, JsonValue> | null,
+  originalProperties?: Record<string, JsonValue> | null,
+  startProperties?: Record<string, JsonValue> | null,
+  attributes?: Record<string, JsonValue> | null,
+  statistics?: Record<string, JsonValue> | null,
+  metadata?: Record<string, JsonValue> | null,
+  snapshot-dependencies?: Record<string, JsonValue> | null,
+  artifact-dependencies?: Record<string, JsonValue> | null,
+  custom-artifact-dependencies?: Record<string, JsonValue> | null,
+  settingsHash?: string | null,
+  currentSettingsHash?: string | null,
+  modificationId?: string | number | null,
+  chainModificationId?: string | number | null,
+  replacementIds?: Record<string, JsonValue> | null,
+  related?: Record<string, JsonValue> | null,
+  triggeringOptions?: Record<string, JsonValue> | null,
+  usedByOtherBuilds?: boolean | null,
+  statusChangeComment?: Record<string, JsonValue> | null,
+  vcsLabels?: Record<string, JsonValue>[] | null,
+  detachedFromAgent?: boolean | null,
+  finishOnAgentDate?: string | null,
+  customized?: boolean | null,
+  customization?: Record<string, JsonValue> | null,
+  changesCollectingInProgress?: boolean | null,
+  queuedWaitReasons?: Record<string, JsonValue> | null,
+  downloadedArtifacts?: Record<string, JsonValue> | null,
+  parallelized?: boolean | null,
+  matrixConfiguration?: Record<string, JsonValue> | null,
+  firstBuildWithSameChanges?: Record<string, JsonValue> | null,
+  executor?: Record<string, JsonValue> | null,
+  anchorBuild?: Record<string, JsonValue> | null,
+  locator?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -679,42 +723,40 @@ await corsair.teamcity.api.buildQueue.list({});
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `build` | `object[] \| null` | No | — |
-| `count` | `number \| null` | No | — |
-| `nextHref` | `string \| null` | No | — |
-| `prevHref` | `string \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="build full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  buildTypeId?: string | number | null,
-  number?: string | null,
-  status?: string | null,
-  state?: string | null,
-  running?: boolean | null,
-  personal?: boolean | null,
-  percentageComplete?: number | null,
-  branchName?: string | null,
-  defaultBranch?: boolean | null,
-  pinned?: boolean | null,
-  href?: string | null,
-  webUrl?: string | null,
-  queuePosition?: number | null,
-  queuedDate?: string | null,
-  startDate?: string | null,
-  finishDate?: string | null
-}[] | null
+  build?: {
+    id?: string | number | null,
+    buildTypeId?: string | number | null,
+    number?: string | null,
+    status?: string | null,
+    state?: string | null,
+    running?: boolean | null,
+    personal?: boolean | null,
+    percentageComplete?: number | null,
+    branchName?: string | null,
+    defaultBranch?: boolean | null,
+    pinned?: boolean | null,
+    href?: string | null,
+    webUrl?: string | null,
+    queuePosition?: number | null,
+    queuedDate?: string | null,
+    startDate?: string | null,
+    finishDate?: string | null
+  }[] | null,
+  count?: number | null,
+  nextHref?: string | null,
+  prevHref?: string | null
+} | {
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

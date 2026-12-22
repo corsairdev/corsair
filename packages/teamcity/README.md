@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.teamcity.api.account.current({});
 ```
 
-Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator such as `id:27` for one build. On collections that accept a locator, set `start:0,count:20` and advance start by count. Some resource types support different locator dimensions. The plugin returns nextHref where available. Queuing a build can run deployment steps. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action.
+Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator such as `id:27` for one build. On collections that accept a locator, set `start:0,count:20` and advance start by count. Some resource types support different locator dimensions. The plugin returns nextHref where available. Queuing a build can run deployment steps.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Pass build parameters in body.properties.property as name and value pairs. An accepted request may not yet have a queue ID. Inspect the queue before retrying. The basic build configuration creator requests a paused configuration.
 
 [API reference](https://www.jetbrains.com/help/teamcity/rest/quick-start.html)
 
@@ -299,7 +299,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `info.getPluginInfo` | read | Get the plugin info. |
 | `investigations.add` | write | Create a new investigation. |
 | `investigations.addMultipleInvestigations` | write | Create multiple new investigations. |
-| `investigations.replace` | write | Update investigation matching the locator. |
+| `investigations.replace` | destructive | Update investigation matching the locator. |
 | `investigations.delete` | destructive | Delete investigation matching the locator. |
 | `mutes.add` | write | Mute a test. |
 | `mutes.addBatch` | write | Mute multiple tests. |
@@ -332,9 +332,9 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.getDeploymentDashboardsInProject` | read | Get deployment dashboards in project for projects. |
 | `projects.getDeploymentDashboardInProject` | read | Get deployment dashboard in project for projects. |
 | `projects.getAllBuildTypesOrdered` | read | Get all build configurations from the matching project, with custom ordering applied. |
-| `projects.setBuildTypesOrder` | write | Update custom ordering of build configurations of the matching project. |
+| `projects.setBuildTypesOrder` | destructive | Update custom ordering of build configurations of the matching project. |
 | `projects.getAllSubprojectsOrdered` | read | Get all subprojects of the matching project, with custom ordering applied. |
-| `projects.setSubprojectsOrder` | write | Update custom ordering of subprojects of the matching project. |
+| `projects.setSubprojectsOrder` | destructive | Update custom ordering of subprojects of the matching project. |
 | `projects.getBuildParameters` | read | Get build parameters. |
 | `projects.createBuildParameter` | destructive | Create a build parameter. |
 | `projects.updateBuildParameters` | destructive | Update build parameters. |
