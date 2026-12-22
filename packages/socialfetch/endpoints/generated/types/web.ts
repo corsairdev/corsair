@@ -1,5 +1,7 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
 import type { SocialfetchResult } from '../../../envelope';
+// `unknown`: Social Fetch's spec leaves these values open, such as scraped page data or the
+// parameters of whichever endpoint a job or monitor runs.
 export type Link = {
 	internal?: Array<{
 		href?: string | null;
@@ -225,7 +227,7 @@ export type WebOutputs = {
 				jsonLd?: Array<{
 					types?: Array<string> | null;
 					valid?: boolean | null;
-					data?: unknown | null;
+					data?: unknown;
 					truncated?: boolean | null;
 				}> | null;
 				jsonLdCount?: number | null;
@@ -306,7 +308,7 @@ export type WebOutputs = {
 			method?: string | null;
 			status?: number | null;
 			contentType?: string | null;
-			body?: unknown | null;
+			body?: unknown;
 			bodyBytes?: number | null;
 			truncated?: boolean | null;
 		}> | null;

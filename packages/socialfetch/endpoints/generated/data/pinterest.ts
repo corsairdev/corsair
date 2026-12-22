@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const pinterestOperations: Record<string, () => unknown> = {
 	'pinterest.getPin': () => ({
 		vendorId: 'pinterest.pin.get',
@@ -555,7 +556,6 @@ export const pinterestOperations: Record<string, () => unknown> = {
 				feed: {
 					type: 'string',
 					enum: ['profile', 'created'],
-					default: 'profile',
 					description:
 						"`profile` (default): the pins on the profile's main grid, the owner's own and the ones they saved. `created`: only the pins on the profile's Created tab.",
 				},

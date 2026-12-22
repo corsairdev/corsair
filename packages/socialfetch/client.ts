@@ -25,6 +25,8 @@ const NO_CLIENT_RETRIES: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
+// `unknown`: each of the 1,203 routes answers in its own shape. The caller parses the
+// answer with that operation's schema, so a type here would claim an unchecked one.
 export async function makeSocialfetchRequest(
 	key: string,
 	options: Pick<
@@ -70,6 +72,7 @@ type ErrorDetails = { code?: string; message?: string; reason?: string };
 
 /** `{ "error": { "code", "message", "requestId", "reason"? } }` on every failed call. */
 export function errorDetails(error: ApiError): ErrorDetails {
+	// `unknown`: a proxy or an outage can answer with anything, so each field is checked.
 	const body: unknown = error.body;
 	if (typeof body !== 'object' || body === null || !('error' in body))
 		return {};

@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const npmOperations: Record<string, () => unknown> = {
 	'npm.getDownloads': () => ({
 		vendorId: 'npm.package.downloads.get',
@@ -915,7 +916,6 @@ export const npmOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 1000,
-					default: 100,
 					description: 'Changes per page, 1 to 1000. Default: 100.',
 				},
 				cursor: {
@@ -973,7 +973,6 @@ export const npmOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 1000,
-					default: 1000,
 					description: 'Names per page, 1 to 1000. Default: 1000.',
 				},
 				cursor: {
@@ -1100,7 +1099,6 @@ export const npmOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 200,
-					default: 100,
 					description: 'Versions per page, 1 to 200. Default: 100.',
 				},
 				cursor: {
@@ -1190,7 +1188,6 @@ export const npmOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 250,
-					default: 20,
 					description: 'Results per page, 1 to 250. Default: 20.',
 				},
 				page: {

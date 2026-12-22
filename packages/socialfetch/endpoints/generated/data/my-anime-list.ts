@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const myAnimeListOperations: Record<string, () => unknown> = {
 	'myAnimeList.getAnime': () => ({
 		vendorId: 'myanimelist.anime.get',
@@ -1577,7 +1578,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -1978,7 +1978,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -2117,7 +2116,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				view: {
 					type: 'string',
 					enum: ['archive', 'later'],
-					default: 'archive',
 					description:
 						'`archive` (the season index, default) or `later` (announced upcoming titles).',
 				},
@@ -2256,9 +2254,8 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				kind: {
 					type: 'string',
 					enum: ['anime', 'episode', 'manga'],
-					default: 'anime',
 					description:
-						'Kind: `anime` (list updates), `episode` (episode updates) or `manga`.',
+						'Kind: `anime` (list updates), `episode` (episode updates) or `manga`. Default: `anime`.',
 				},
 			},
 			required: ['username'],
@@ -2600,7 +2597,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				kind: {
 					type: 'string',
 					enum: ['anime', 'manga', 'character', 'person'],
-					default: 'anime',
 					description:
 						'What to search: `anime`, `manga`, `character` or `person`. Defaults to `anime`.',
 				},
@@ -2698,9 +2694,8 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 						'forum',
 						'all',
 					],
-					default: 'all',
 					description:
-						'Category to autocomplete: anime, manga, character, person, user, company, club, news, featured, forum, or all.',
+						'Category to autocomplete: anime, manga, character, person, user, company, club, news, featured, forum, or all. Default: `all`.',
 				},
 			},
 			required: ['query'],

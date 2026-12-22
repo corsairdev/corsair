@@ -1,4 +1,5 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
+// `unknown`: see the note in data/. manifest.ts gives each entry its type.
 import { accountDefinitions, accountOperations } from './data/account';
 import { airbnbDefinitions, airbnbOperations } from './data/airbnb';
 import { amazonDefinitions, amazonOperations } from './data/amazon';

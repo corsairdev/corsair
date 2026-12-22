@@ -30,6 +30,7 @@ type Context = { key: string };
 
 const pathOf = (id: string) => `${ENDPOINTS}/${encodeURIComponent(id)}`;
 
+// `unknown`: the answer as it came, which the schema passed next to it checks.
 /** The message leaves the answer out: it can hold the secret. */
 function read<T>(schema: z.ZodType<T>, answer: unknown, what: string): T {
 	const parsed = schema.safeParse(answer);
@@ -37,6 +38,7 @@ function read<T>(schema: z.ZodType<T>, answer: unknown, what: string): T {
 	return parsed.data;
 }
 
+// `unknown`: a catch can hold anything, and only an ApiError is read.
 const isMissing = (error: unknown) =>
 	error instanceof ApiError && error.status === 404;
 

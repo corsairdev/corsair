@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const economyOperations: Record<string, () => unknown> = {
 	'economy.getConsumerSpend': () => ({
 		vendorId: 'economy.consumer_spend.get',
@@ -105,7 +106,6 @@ export const economyOperations: Record<string, () => unknown> = {
 						'national_currency_per_capita',
 						'real_growth_percent',
 					],
-					default: 'eur_millions',
 					description:
 						'`eur_millions` (default), `eur_per_capita`, `share_of_total` (percent of all household spending), `share_of_gdp`, `national_currency_millions`, `national_currency_per_capita` or `real_growth_percent` (change on the previous year in volume terms).',
 				},
@@ -216,14 +216,12 @@ export const economyOperations: Record<string, () => unknown> = {
 				level: {
 					type: 'string',
 					enum: ['state', 'county', 'country'],
-					default: 'state',
 					description:
 						'What to sum by: `state` (default), `county` or `country` (spending abroad included).',
 				},
 				scope: {
 					type: 'string',
 					enum: ['place_of_performance', 'recipient_location'],
-					default: 'place_of_performance',
 					description:
 						'`place_of_performance` (default, where the work is done) or `recipient_location` (where the recipient is based).',
 				},
@@ -300,7 +298,6 @@ export const economyOperations: Record<string, () => unknown> = {
 						'other',
 						'all',
 					],
-					default: 'contracts',
 					description:
 						'`contracts` (default), `grants`, `loans`, `direct_payments`, `other` or `all`.',
 				},
@@ -727,28 +724,24 @@ export const economyOperations: Record<string, () => unknown> = {
 				purpose: {
 					type: 'string',
 					enum: ['total', 'personal', 'business'],
-					default: 'total',
 					description:
 						'Why people travelled: `total` (default), `personal` or `business`.',
 				},
 				destination: {
 					type: 'string',
 					enum: ['world', 'domestic', 'foreign', 'eu', 'non_eu'],
-					default: 'world',
 					description:
 						'Where they went: `world` (default), `domestic`, `foreign`, `eu` (other EU countries) or `non_eu`.',
 				},
 				measure: {
 					type: 'string',
 					enum: ['total', 'per_trip', 'per_night'],
-					default: 'total',
 					description:
 						'`total` (default, all spending in euro), `per_trip` (average per trip) or `per_night` (average per night).',
 				},
 				tripLength: {
 					type: 'string',
 					enum: ['any', 'short', 'long'],
-					default: 'any',
 					description:
 						'Trip length: `any` (default, one night or more), `short` (1 to 3 nights) or `long` (4 nights or more).',
 				},
@@ -943,7 +936,6 @@ export const economyOperations: Record<string, () => unknown> = {
 						'delivery_order',
 						'definitive_contract',
 					],
-					default: 'all',
 					description:
 						'`all` (default), `definitive_contract`, `purchase_order`, `delivery_order` or `bpa_call`.',
 				},
@@ -962,21 +954,18 @@ export const economyOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['amount', 'start_date', 'end_date', 'recipient'],
-					default: 'amount',
 					description:
 						'`amount` (default), `start_date`, `end_date` or `recipient`.',
 				},
 				order: {
 					type: 'string',
 					enum: ['desc', 'asc'],
-					default: 'desc',
 					description: '`desc` (default) or `asc`.',
 				},
 				limit: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 25,
 					description: 'Contracts per page, 1 to 100. Default 25.',
 				},
 				cursor: {

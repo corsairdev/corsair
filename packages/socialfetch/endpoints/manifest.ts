@@ -6,8 +6,6 @@ export type OpenApiSchema = {
 	nullable?: boolean;
 	description?: string;
 	enum?: (string | number | boolean | null)[];
-	// Any JSON value: only the text shown to a caller uses it.
-	default?: unknown;
 	required?: string[];
 	properties?: Record<string, OpenApiSchema>;
 	additionalProperties?: boolean | OpenApiSchema;
@@ -57,7 +55,7 @@ export function operation(id: string): SocialfetchOperation {
 		? operationData[id]
 		: undefined;
 	if (!build) throw new Error('Unknown Social Fetch operation');
-	// The generator writes SocialfetchOperation values; manifest.test.ts checks them.
+	// The generator writes SocialfetchOperation values; operations.test.ts checks them.
 	const value = build() as SocialfetchOperation;
 	operations.set(id, value);
 	return value;

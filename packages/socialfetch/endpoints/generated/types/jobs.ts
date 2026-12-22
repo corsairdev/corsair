@@ -1,5 +1,7 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
 import type { SocialfetchResult } from '../../../envelope';
+// `unknown`: Social Fetch's spec leaves these values open, such as scraped page data or the
+// parameters of whichever endpoint a job or monitor runs.
 export type Job = {
 	id?: string | null;
 	endpoint?: string | null;
@@ -69,7 +71,7 @@ export type JobsOutputs = {
 				code?: string | null;
 				message?: string | null;
 			} | null;
-			data?: unknown | null;
+			data?: unknown;
 		}> | null;
 		page?: {
 			hasMore?: boolean | null;

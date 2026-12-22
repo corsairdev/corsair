@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const linkedinOperations: Record<string, () => unknown> = {
 	'linkedin.findProfileEmail': () => ({
 		vendorId: 'linkedin.profile.email.get.v2',
@@ -215,21 +216,18 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9007199254740991,
-					default: 0,
 					description:
-						"Position of the first comment, from 0. To read on, pass the previous response's `page.nextCursor` as `cursor` instead.",
+						"Position of the first comment, from 0. To read on, pass the previous response's `page.nextCursor` as `cursor` instead. Default: `0`.",
 				},
 				count: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 10,
 					description: 'Comments per page, 1 to 50 (default 10).',
 				},
 				sortBy: {
 					type: 'string',
 					enum: ['relevance', 'date_posted'],
-					default: 'relevance',
 					description:
 						'`relevance` (the default) or `date_posted`, newest first.',
 				},
@@ -277,7 +275,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9007199254740991,
-					default: 0,
+					description: 'Default: `0`.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 			},
@@ -1335,7 +1333,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9007199254740991,
-					default: 0,
+					description: 'Default: `0`.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 			},
@@ -1381,7 +1379,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9007199254740991,
-					default: 0,
+					description: 'Default: `0`.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 			},
@@ -2280,9 +2278,8 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: false,
 					description:
-						'Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`.',
+						'Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. Default: `false`.',
 				},
 			},
 			required: ['url'],
@@ -2532,16 +2529,14 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 25,
 					description: 'Results per page, 1 to 50 (default 25).',
 				},
 				start: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 999,
-					default: 0,
 					description:
-						"Position of the first result, from 0. LinkedIn can reorder a search between pages, so pages asked for by `start` can repeat jobs: follow each response's `nextCursor`, when it has one, to have those left out.",
+						"Position of the first result, from 0. LinkedIn can reorder a search between pages, so pages asked for by `start` can repeat jobs: follow each response's `nextCursor`, when it has one, to have those left out. Default: `0`.",
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 				keyword: {
@@ -2554,7 +2549,6 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				sortBy: {
 					type: 'string',
 					enum: ['relevance', 'date_posted'],
-					default: 'relevance',
 					description:
 						'`relevance` (the default) or `date_posted`, newest first.',
 				},
@@ -2768,16 +2762,14 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 25,
 					description: 'Results per page, 1 to 50 (default 25).',
 				},
 				start: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 999,
-					default: 0,
 					description:
-						"Position of the first result, from 0 to 999. To read on, pass the previous response's `page.nextCursor` as `cursor` instead.",
+						"Position of the first result, from 0 to 999. To read on, pass the previous response's `page.nextCursor` as `cursor` instead. Default: `0`.",
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 				keyword: {
@@ -2864,16 +2856,14 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50 (default 20).',
 				},
 				start: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 999,
-					default: 0,
 					description:
-						"Position of the first result, from 0. While LinkedIn search is disrupted, a later page by `start` can be unavailable: run the search from its first page and follow each response's `nextCursor`.",
+						"Position of the first result, from 0. While LinkedIn search is disrupted, a later page by `start` can be unavailable: run the search from its first page and follow each response's `nextCursor`. Default: `0`.",
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 				keyword: {
@@ -3017,9 +3007,8 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: false,
 					description:
-						'Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`.',
+						'Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. Default: `false`.',
 				},
 			},
 			required: ['query'],

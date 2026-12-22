@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const behanceOperations: Record<string, () => unknown> = {
 	'behance.getFreelanceBrief': () => ({
 		vendorId: 'behance.freelance_brief.get',
@@ -564,7 +565,6 @@ export const behanceOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 500,
-					default: 100,
 					description: 'Rows per page, 1 to 500. Default: 100.',
 				},
 				cursor: {
@@ -651,7 +651,6 @@ export const behanceOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 500,
-					default: 100,
 					description: 'Rows per page, 1 to 500. Default: 100.',
 				},
 				cursor: {
@@ -703,7 +702,6 @@ export const behanceOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 500,
-					default: 100,
 					description: 'Rows per page, 1 to 500. Default: 100.',
 				},
 				cursor: {

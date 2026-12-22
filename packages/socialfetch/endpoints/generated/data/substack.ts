@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const substackOperations: Record<string, () => unknown> = {
 	'substack.getNote': () => ({
 		vendorId: 'substack.note.get',
@@ -263,17 +264,15 @@ export const substackOperations: Record<string, () => unknown> = {
 				ranking: {
 					type: 'string',
 					enum: ['all', 'paid', 'trending'],
-					default: 'all',
-					description: 'Which leaderboard to return.',
+					description: 'Which leaderboard to return. Default: `all`.',
 				},
 				page: {
 					type: 'integer',
 					nullable: true,
 					minimum: 0,
 					maximum: 100000,
-					default: 0,
 					description:
-						'Page number, 0 to 100,000; twenty-five publications a page. Only pages 0 to 20 have results, so a page past 20 returns an empty list with `hasMore: false`.',
+						'Page number, 0 to 100,000; twenty-five publications a page. Only pages 0 to 20 have results, so a page past 20 returns an empty list with `hasMore: false`. Default: `0`.',
 				},
 			},
 			required: ['categoryId'],
@@ -317,18 +316,16 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 24,
-					default: 1,
 					description:
-						'Directory file, 1 to 24. Each file is a numbered slice of the directory, not a category.',
+						'Directory file, 1 to 24. Each file is a numbered slice of the directory, not a category. Default: `1`.',
 				},
 				page: {
 					type: 'integer',
 					nullable: true,
 					minimum: 0,
 					maximum: 100000,
-					default: 0,
 					description:
-						'Page number form, 0 to 100,000; `limit` entries a page. Prefer `cursor` for the next page.',
+						'Page number form, 0 to 100,000; `limit` entries a page. Prefer `cursor` for the next page. Default: `0`.',
 				},
 				cursor: {
 					type: 'string',
@@ -341,8 +338,7 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 5000,
-					default: 1000,
-					description: 'Entries to return, 1 to 5,000.',
+					description: 'Entries to return, 1 to 5,000. Default: `1000`.',
 				},
 			},
 			required: [],
@@ -519,12 +515,11 @@ export const substackOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['best', 'oldest', 'newest'],
-					default: 'best',
-					description: 'Comment order. The whole tree is returned either way.',
+					description:
+						'Comment order. The whole tree is returned either way. Default: `best`.',
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -719,9 +714,8 @@ export const substackOperations: Record<string, () => unknown> = {
 				type: {
 					type: 'string',
 					enum: ['notes', 'replies', 'all'],
-					default: 'all',
 					description:
-						"`notes` for the person's own notes, `replies` for their replies, `all` for both.",
+						"`notes` for the person's own notes, `replies` for their replies, `all` for both. Default: `all`.",
 				},
 				cursor: {
 					type: 'string',
@@ -772,9 +766,8 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 12,
 					description:
-						'Posts to return, 1 to 50. No further posts are available past this limit, so use 50 to get all that are available.',
+						'Posts to return, 1 to 50. No further posts are available past this limit, so use 50 to get all that are available. Default: `12`.',
 				},
 				cursor: {
 					type: 'string',
@@ -862,8 +855,7 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
-					description: 'Posts to return, 1 to 50.',
+					description: 'Posts to return, 1 to 50. Default: `20`.',
 				},
 				cursor: {
 					type: 'string',
@@ -959,8 +951,7 @@ export const substackOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['new', 'top', 'pinned'],
-					default: 'new',
-					description: 'Order. `oldest` is not supported.',
+					description: 'Order. `oldest` is not supported. Default: `new`.',
 				},
 				query: {
 					type: 'string',
@@ -980,9 +971,8 @@ export const substackOperations: Record<string, () => unknown> = {
 					nullable: true,
 					minimum: 0,
 					maximum: 100000,
-					default: 0,
 					description:
-						'Page number, 0 to 100,000; leave it at 0 and follow `page.nextCursor`. A page above 0 is refused with a 400 because the archive pages by cursor.',
+						'Page number, 0 to 100,000; leave it at 0 and follow `page.nextCursor`. A page above 0 is refused with a 400 because the archive pages by cursor. Default: `0`.',
 				},
 				cursor: {
 					type: 'string',
@@ -994,8 +984,7 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 23,
-					default: 23,
-					description: 'Rows to return, 1 to 23.',
+					description: 'Rows to return, 1 to 23. Default: `23`.',
 				},
 			},
 			required: ['publication'],
@@ -1054,8 +1043,7 @@ export const substackOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 99,
-					default: 50,
-					description: 'Recommendations to return, 1 to 99.',
+					description: 'Recommendations to return, 1 to 99. Default: `50`.',
 				},
 			},
 			required: ['publication'],
@@ -1205,9 +1193,8 @@ export const substackOperations: Record<string, () => unknown> = {
 					nullable: true,
 					minimum: 0,
 					maximum: 100000,
-					default: 0,
 					description:
-						'Page number, 0 to 100,000; twenty profiles a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`.',
+						'Page number, 0 to 100,000; twenty profiles a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. Default: `0`.',
 				},
 			},
 			required: ['query'],
@@ -1264,8 +1251,8 @@ export const substackOperations: Record<string, () => unknown> = {
 					nullable: true,
 					minimum: 0,
 					maximum: 20,
-					default: 0,
-					description: 'Page number, 0 to 20; ten results a page.',
+					description:
+						'Page number, 0 to 20; ten results a page. Default: `0`.',
 				},
 			},
 			required: ['publication', 'query'],
@@ -1348,9 +1335,8 @@ export const substackOperations: Record<string, () => unknown> = {
 					nullable: true,
 					minimum: 0,
 					maximum: 100000,
-					default: 0,
 					description:
-						'Page number, 0 to 100,000; twenty publications a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`.',
+						'Page number, 0 to 100,000; twenty publications a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. Default: `0`.',
 				},
 			},
 			required: ['query'],

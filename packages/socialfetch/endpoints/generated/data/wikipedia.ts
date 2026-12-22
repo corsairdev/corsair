@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const wikipediaOperations: Record<string, () => unknown> = {
 	'wikipedia.getFeed': () => ({
 		vendorId: 'wikipedia.feed.get',
@@ -14,7 +15,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -213,7 +213,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -264,14 +263,12 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
 				format: {
 					type: 'string',
 					enum: ['text', 'html', 'wikitext'],
-					default: 'text',
 					description:
 						'`text` for the plain-text lead (no lists or tables), `html` for the rendered article, `wikitext` for the source. Default: `text`.',
 				},
@@ -454,7 +451,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -509,7 +505,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -526,19 +521,16 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				granularity: {
 					type: 'string',
 					enum: ['daily', 'monthly'],
-					default: 'daily',
 					description: '`daily` (default) or `monthly`.',
 				},
 				access: {
 					type: 'string',
 					enum: ['all-access', 'desktop', 'mobile-app', 'mobile-web'],
-					default: 'all-access',
 					description: 'Access method. Default: `all-access`.',
 				},
 				agent: {
 					type: 'string',
 					enum: ['user', 'spider', 'automated', 'all-agents'],
-					default: 'user',
 					description: 'Agent class. Default: `user`.',
 				},
 			},
@@ -604,7 +596,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -650,14 +641,12 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
 				metric: {
 					type: 'string',
 					enum: ['views', 'unique_devices'],
-					default: 'views',
 					description: '`views` (default) or `unique_devices`.',
 				},
 				from: {
@@ -673,7 +662,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				granularity: {
 					type: 'string',
 					enum: ['daily', 'monthly'],
-					default: 'daily',
 					description: '`daily` (default) or `monthly`.',
 				},
 			},
@@ -736,7 +724,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -965,7 +952,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -977,7 +963,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['sortkey', 'timestamp'],
-					default: 'sortkey',
 					description:
 						'Sort by `sortkey` (default) or by the time the member joined.',
 				},
@@ -1059,7 +1044,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1168,7 +1152,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1193,7 +1176,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 10,
 					maximum: 10000,
-					default: 10000,
 					description: 'Radius in metres, 10 to 10,000. Default: 10,000.',
 				},
 				limit: {
@@ -1269,7 +1251,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1288,7 +1269,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				type: {
 					type: 'string',
 					enum: ['selected', 'births', 'deaths', 'events', 'holidays', 'all'],
-					default: 'all',
 					description:
 						'`selected`, `births`, `deaths`, `events`, `holidays` or `all` (default). Each type can be several MB, and `all` returns every type at once.',
 				},
@@ -1366,7 +1346,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1380,9 +1359,8 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				type: {
 					type: 'string',
 					enum: ['links', 'transclusions'],
-					default: 'links',
 					description:
-						'`links` for pages linking here, `transclusions` for pages transcluding it.',
+						'`links` for pages linking here, `transclusions` for pages transcluding it. Default: `links`.',
 				},
 				limit: {
 					type: 'integer',
@@ -1452,7 +1430,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1511,7 +1488,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1524,7 +1500,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 						'categories',
 						'interwiki',
 					],
-					default: 'internal',
 					description:
 						'Which links: `internal`, `external` URLs, `templates`, `categories` or `interwiki`. Default: `internal`.',
 				},
@@ -1602,7 +1577,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1703,7 +1677,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1733,7 +1706,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				dir: {
 					type: 'string',
 					enum: ['older', 'newer'],
-					default: 'older',
 					description:
 						'Direction from `from`: `older` (default) or `newer`. A reversed `from`/`to` window is swapped for the chosen direction.',
 				},
@@ -1781,14 +1753,12 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
 				mode: {
 					type: 'string',
 					enum: ['articles', 'countries'],
-					default: 'articles',
 					description:
 						'`articles` for the most-viewed articles (the default), `countries` for the countries that viewed the edition most.',
 				},
@@ -1800,7 +1770,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				access: {
 					type: 'string',
 					enum: ['all-access', 'desktop', 'mobile-app', 'mobile-web'],
-					default: 'all-access',
 					description: 'Access method. Default: `all-access`.',
 				},
 				country: {
@@ -1879,7 +1848,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -1894,7 +1862,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 500,
-					default: 10,
 					description: 'Pages to return, 1 to 500. Default: 10.',
 				},
 			},
@@ -1948,7 +1915,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			properties: {
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -2071,7 +2037,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -2173,8 +2138,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				format: {
 					type: 'string',
 					enum: ['json'],
-					default: 'json',
-					description: 'Result format. Only `json` is served.',
+					description: 'Result format. Only `json` is served. Default: `json`.',
 				},
 			},
 			required: ['sparql'],
@@ -2244,7 +2208,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
@@ -2366,14 +2329,12 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Edition code for labels, aliases and descriptions. Default: `en`.',
 				},
 				type: {
 					type: 'string',
 					pattern: '^[a-z]{2,20}$',
-					default: 'item',
 					description:
 						'Entity type to search: `item` (default), `property`, `lexeme`, `form` or `sense`.',
 				},
@@ -2483,7 +2444,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					default: 'en',
 					description:
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},

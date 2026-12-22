@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// `unknown` in this file: arguments and answers are documented JSON of 1,203 different shapes.
 export type Example = {
 	id: string;
 	args: Record<string, unknown>;

@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const airbnbOperations: Record<string, () => unknown> = {
 	'airbnb.getListing': () => ({
 		vendorId: 'airbnb.listing.get',
@@ -274,7 +275,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 12,
-					default: 12,
 					description: 'How many months to show, 1 to 12. Default 12.',
 				},
 			},
@@ -349,7 +349,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 						'highest_rated',
 						'lowest_rated',
 					],
-					default: 'most_recent',
 					description:
 						"Order: `most_recent`, `most_relevant` (the site's own ranking), `highest_rated` or `lowest_rated`. Default `most_recent`.",
 				},
@@ -357,7 +356,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 24,
 					description: 'Reviews per page, 1 to 50. Default 24.',
 				},
 				language: {
@@ -417,7 +415,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 						'zh-TW',
 						'zh-HK',
 					],
-					default: 'en',
 					description:
 						"Language for translations, dates and topic names, e.g. `de`, `ja` or `zh-TW`. Default `en`. Each review's own `text` stays in the language it was written in.",
 				},
@@ -431,7 +428,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -688,33 +684,28 @@ export const airbnbOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 16,
-					default: 1,
 					description: 'Adults, 1 to 16. Default 1.',
 				},
 				children: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 15,
-					default: 0,
 					description: 'Children aged 2 to 12, 0 to 15. Default 0.',
 				},
 				infants: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 5,
-					default: 0,
 					description: 'Infants under 2, 0 to 5. Default 0.',
 				},
 				pets: {
 					type: 'integer',
 					minimum: 0,
 					maximum: 5,
-					default: 0,
 					description: 'Pets, 0 to 5. Default 0.',
 				},
 				currency: {
 					type: 'string',
-					default: 'USD',
 					description:
 						'Currency for prices, a three-letter code such as `USD`, `EUR` or `GBP`. Default `USD`.',
 				},

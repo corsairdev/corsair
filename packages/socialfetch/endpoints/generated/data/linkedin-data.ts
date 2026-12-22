@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const linkedinDataOperations: Record<string, () => unknown> = {
 	'linkedinData.getCompany': () => ({
 		vendorId: 'linkedin.data.company.get.v2',
@@ -74,7 +75,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				slug: {
@@ -97,7 +97,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				currentOnly: {
 					type: 'boolean',
-					default: false,
 					description:
 						'`true`: only people who work there now. `false` (the default): former employees too.',
 				},
@@ -299,7 +298,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				direction: {
 					type: 'string',
 					enum: ['out', 'in'],
-					default: 'out',
 					description:
 						'`out` (the default): where people went after leaving. `in`: where people came from before joining.',
 				},
@@ -364,8 +362,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
-					description: 'How many organizations to return, 1–50.',
+					description: 'How many organizations to return, 1–50. Default: `20`.',
 				},
 			},
 			required: [],
@@ -803,7 +800,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1,
 					description:
 						'Page number, from 1 to 10000. Default 1. Or follow `page.nextCursor`.',
 				},
@@ -811,7 +807,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
@@ -837,7 +832,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				currentOnly: {
 					type: 'boolean',
-					default: false,
 					description:
 						'`true`: only current students, with no end year or one still to come. `false` (the default): alumni too.',
 				},
@@ -1273,8 +1267,8 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
-					description: 'How many organizations to return from rank 1, 1–50.',
+					description:
+						'How many organizations to return from rank 1, 1–50. Default: `20`.',
 				},
 			},
 			required: ['board'],
@@ -1365,7 +1359,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 10,
 					maximum: 9007199254740991,
-					default: 50,
 					description:
 						'Only organizations with at least this many current employees we see: 10 or more, 50 by default.',
 				},
@@ -1373,14 +1366,12 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1,
-					description: 'Page number, from 1.',
+					description: 'Page number, from 1. Default: `1`.',
 				},
 				limit: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1000,
 					description: 'Organizations per page, 1–10,000. 1,000 by default.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
@@ -1452,7 +1443,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				name: {
@@ -1570,7 +1560,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1,
 					description:
 						'Page number, from 1 to 10000. Default 1. Or follow `page.nextCursor`.',
 				},
@@ -1578,7 +1567,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
@@ -1634,7 +1622,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1,
 					description:
 						'Page number, from 1 to 10000. Default 1. Or follow `page.nextCursor`.',
 				},
@@ -1642,7 +1629,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
@@ -1787,7 +1773,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				firstName: {
@@ -1876,7 +1861,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				currentOnly: {
 					type: 'boolean',
-					default: false,
 					description:
 						'`true`: `title`, `organizationSlugs`, `companySizeMin`, `companySizeMax`, `industry`, `description` and the `exclude…` filters look only at the positions people hold now. `false` (the default): at every position they have held.',
 				},
@@ -2112,7 +2096,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10000,
-					default: 1,
 					description:
 						'Page number, from 1 to 10000. Default 1. Or follow `page.nextCursor`.',
 				},
@@ -2120,7 +2103,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
 					description: 'Results per page, 1 to 50. Default 20.',
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },

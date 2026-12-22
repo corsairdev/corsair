@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const naverOperations: Record<string, () => unknown> = {
 	'naver.checkAdultTerm': () => ({
 		vendorId: 'naver.search.adult.get',
@@ -318,8 +319,8 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 50,
 					maximum: 300,
-					default: 100,
-					description: 'How far down each list to look, 50 to 300 places.',
+					description:
+						'How far down each list to look, 50 to 300 places. Default: `100`.',
 				},
 				list: {
 					type: 'string',
@@ -415,8 +416,8 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 10,
-					default: 5,
-					description: 'Results to keep from each source, 1 to 10.',
+					description:
+						'Results to keep from each source, 1 to 10. Default: `5`.',
 				},
 			},
 			required: ['query'],
@@ -512,8 +513,8 @@ export const naverOperations: Record<string, () => unknown> = {
 				timeUnit: {
 					type: 'string',
 					enum: ['date', 'week', 'month'],
-					default: 'week',
-					description: 'One point per `date` (day), `week` or `month`.',
+					description:
+						'One point per `date` (day), `week` or `month`. Default: `week`.',
 				},
 				device: {
 					type: 'string',
@@ -622,8 +623,8 @@ export const naverOperations: Record<string, () => unknown> = {
 				timeUnit: {
 					type: 'string',
 					enum: ['date', 'week', 'month'],
-					default: 'week',
-					description: 'One point per `date` (day), `week` or `month`.',
+					description:
+						'One point per `date` (day), `week` or `month`. Default: `week`.',
 				},
 				device: {
 					type: 'string',
@@ -715,8 +716,8 @@ export const naverOperations: Record<string, () => unknown> = {
 				timeUnit: {
 					type: 'string',
 					enum: ['date', 'week', 'month'],
-					default: 'week',
-					description: 'One point per `date` (day), `week` or `month`.',
+					description:
+						'One point per `date` (day), `week` or `month`. Default: `week`.',
 				},
 				device: {
 					type: 'string',
@@ -833,25 +834,17 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 1000,
-					default: 1,
-					description: 'Page number, from 1.',
+					description: 'Page number, from 1. Default: `1`.',
 				},
 				limit: {
 					type: 'integer',
 					minimum: 5,
 					maximum: 30,
-					default: 30,
-					description: 'Posts per page, 5 to 30.',
+					description: 'Posts per page, 5 to 30. Default: `30`.',
 				},
 				categoryId: {
 					anyOf: [
-						{
-							type: 'integer',
-							nullable: true,
-							minimum: 0,
-							maximum: 10000000,
-							default: 0,
-						},
+						{ type: 'integer', nullable: true, minimum: 0, maximum: 10000000 },
 						{ type: 'string', pattern: '^\\d+$' },
 					],
 					description:
@@ -934,19 +927,16 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 20,
-					description: 'Reviews per page, 1 to 50.',
+					description: 'Reviews per page, 1 to 50. Default: `20`.',
 				},
 				sort: {
 					type: 'string',
 					enum: ['recent', 'relevance'],
-					default: 'recent',
 					description:
 						"`recent` (newest first, the default) or `relevance` (Naver's order).",
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -1059,7 +1049,6 @@ export const naverOperations: Record<string, () => unknown> = {
 				parent: {
 					type: 'string',
 					pattern: '^(0|[0-9]{8})$',
-					default: '0',
 					description:
 						'List the subcategories of this category; `0`, the default, lists the top level.',
 				},
@@ -1116,14 +1105,12 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
-						'Page number, from 1. Naver serves at most 30 pages of a search.',
+						'Page number, from 1. Naver serves at most 30 pages of a search. Default: `1`.',
 				},
 				sort: {
 					type: 'string',
 					enum: ['relevance', 'date'],
-					default: 'relevance',
 					description:
 						"`relevance` (Naver's default order) or `date` (newest first).",
 				},
@@ -1216,14 +1203,12 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
-						'Page number, from 1. Naver serves at most 30 pages of a search.',
+						'Page number, from 1. Naver serves at most 30 pages of a search. Default: `1`.',
 				},
 				sort: {
 					type: 'string',
 					enum: ['relevance', 'date'],
-					default: 'relevance',
 					description:
 						"`relevance` (Naver's default order) or `date` (newest first).",
 				},
@@ -1336,9 +1321,8 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
-						'Page number, from 1. Naver serves at most 30 pages of a search.',
+						'Page number, from 1. Naver serves at most 30 pages of a search. Default: `1`.',
 				},
 			},
 			required: ['query'],
@@ -1411,14 +1395,12 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
-						'Page number, from 1. Naver serves at most 30 pages of a search.',
+						'Page number, from 1. Naver serves at most 30 pages of a search. Default: `1`.',
 				},
 				sort: {
 					type: 'string',
 					enum: ['relevance', 'date'],
-					default: 'relevance',
 					description:
 						"`relevance` (Naver's default order) or `date` (newest first).",
 				},
@@ -1458,14 +1440,12 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
-						'Page number, from 1. Naver serves at most 30 pages of a search.',
+						'Page number, from 1. Naver serves at most 30 pages of a search. Default: `1`.',
 				},
 				sort: {
 					type: 'string',
 					enum: ['relevance', 'date'],
-					default: 'relevance',
 					description:
 						"`relevance` (Naver's default order) or `date` (newest first).",
 				},
@@ -1507,15 +1487,13 @@ export const naverOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 300,
-					default: 1,
-					description: 'Page number, from 1.',
+					description: 'Page number, from 1. Default: `1`.',
 				},
 				limit: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 50,
-					default: 50,
-					description: 'Places per page, 1 to 50.',
+					description: 'Places per page, 1 to 50. Default: `50`.',
 				},
 				latitude: {
 					type: 'number',

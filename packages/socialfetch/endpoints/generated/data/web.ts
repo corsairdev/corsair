@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const webOperations: Record<string, () => unknown> = {
 	'web.ask': () => ({
 		vendorId: 'web.ask.run',
@@ -628,7 +629,7 @@ export const webOperations: Record<string, () => unknown> = {
 									type: {
 										type: 'string',
 										enum: ['text', 'attribute', 'html', 'regex'],
-										default: 'text',
+										description: 'Default: `text`.',
 									},
 									attribute: { type: 'string', minLength: 1, maxLength: 100 },
 								},
@@ -827,9 +828,8 @@ export const webOperations: Record<string, () => unknown> = {
 				filter: {
 					type: 'string',
 					enum: ['fit', 'raw', 'bm25'],
-					default: 'fit',
 					description:
-						'Markdown extraction filter. `fit`: strip boilerplate and extract the main readable content. `raw`: full unfiltered page markdown, no content pruning. `bm25`: rank and return only the content most relevant to `query`, using the BM25 keyword-relevance algorithm — requires `query` to be set.',
+						'Markdown extraction filter. `fit`: strip boilerplate and extract the main readable content. `raw`: full unfiltered page markdown, no content pruning. `bm25`: rank and return only the content most relevant to `query`, using the BM25 keyword-relevance algorithm — requires `query` to be set. Default: `fit`.',
 				},
 				query: {
 					type: 'string',
@@ -840,7 +840,6 @@ export const webOperations: Record<string, () => unknown> = {
 				cacheMode: {
 					type: 'string',
 					enum: ['enabled', 'bypass', 'write_only'],
-					default: 'enabled',
 					description:
 						'Cache behavior. `enabled`: read from cache if present, else fetch and write to cache. `bypass`: always fetch fresh, ignoring and not updating the cache. `write_only`: always fetch fresh, but write the result to cache without reading from it first. Default: `enabled`.',
 				},
@@ -958,7 +957,6 @@ export const webOperations: Record<string, () => unknown> = {
 				},
 				fullPage: {
 					type: 'boolean',
-					default: false,
 					description:
 						'When true, capture the full scrollable page. Default: false (viewport).',
 				},
@@ -966,21 +964,18 @@ export const webOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 320,
 					maximum: 3840,
-					default: 1280,
 					description: 'Viewport width in CSS pixels. Default: 1280.',
 				},
 				viewportHeight: {
 					type: 'integer',
 					minimum: 320,
 					maximum: 3840,
-					default: 800,
 					description: 'Viewport height in CSS pixels. Default: 800.',
 				},
 				deviceScaleFactor: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 3,
-					default: 1,
 					description: 'Device scale factor (1–3). Default: 1.',
 				},
 				selector: {
@@ -993,7 +988,6 @@ export const webOperations: Record<string, () => unknown> = {
 				format: {
 					type: 'string',
 					enum: ['png', 'jpeg', 'webp'],
-					default: 'png',
 					description: 'Output image format. Default: png.',
 				},
 				quality: {
@@ -1006,9 +1000,8 @@ export const webOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 10000,
-					default: 0,
 					description:
-						'Extra settle delay in milliseconds after load (0–10000).',
+						'Extra settle delay in milliseconds after load (0–10000). Default: `0`.',
 				},
 				waitFor: {
 					type: 'string',
@@ -1019,23 +1012,19 @@ export const webOperations: Record<string, () => unknown> = {
 				waitUntil: {
 					type: 'string',
 					enum: ['load', 'domcontentloaded', 'networkidle'],
-					default: 'load',
 					description:
 						'Navigation wait condition. `networkidle` is bounded and resolves on idle or a short cap, whichever comes first. Default: load.',
 				},
 				blockCookieBanners: {
 					type: 'boolean',
-					default: true,
 					description: 'Dismiss/block cookie consent banners. Default: true.',
 				},
 				blockAds: {
 					type: 'boolean',
-					default: true,
 					description: 'Block ads and trackers during render. Default: true.',
 				},
 				darkMode: {
 					type: 'boolean',
-					default: false,
 					description: 'Request prefers-color-scheme: dark. Default: false.',
 				},
 				region: {
@@ -1046,7 +1035,6 @@ export const webOperations: Record<string, () => unknown> = {
 				cacheMode: {
 					type: 'string',
 					enum: ['enabled', 'bypass', 'write_only'],
-					default: 'enabled',
 					description:
 						'Cache behavior. `enabled`: read from cache if present, else fetch and write to cache. `bypass`: always fetch fresh, ignoring and not updating the cache. `write_only`: always fetch fresh, but write the result to cache without reading from it first. Default: `enabled`.',
 				},
@@ -1060,7 +1048,6 @@ export const webOperations: Record<string, () => unknown> = {
 				response: {
 					type: 'string',
 					enum: ['url', 'base64'],
-					default: 'url',
 					description:
 						'Delivery mode. `url` (default) returns a hosted CDN URL valid for 7 days. `base64` returns the image bytes inline when small enough.',
 				},

@@ -18,6 +18,8 @@ import type { Call } from './test-support';
 import { examples, mockFetch } from './test-support';
 
 const ctx = { key: 'sfk_test', db: {} } as SocialfetchContext;
+// `unknown`: the table calls every operation, each with its own input and answer, through
+// one signature. The assertions compare against the documented JSON.
 type Run = (ctx: SocialfetchContext, input: unknown) => Promise<unknown>;
 const run = (id: string, input: unknown) => {
 	const [group = '', name = ''] = id.split('.');

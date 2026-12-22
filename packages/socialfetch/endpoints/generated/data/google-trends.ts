@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const googleTrendsOperations: Record<string, () => unknown> = {
 	'googleTrends.getInterestByRegion': () => ({
 		vendorId: 'google_trends.interest.by_region.get',
@@ -27,7 +28,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					items: { type: 'string', minLength: 1, maxLength: 100 },
 				},
 				geo: {
-					default: 'US',
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 					anyOf: [
@@ -39,30 +39,26 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9999999,
-					default: 0,
 					description:
 						'Category id from the categories endpoint. `0` (the default) means all categories.',
 				},
 				source: {
 					type: 'string',
 					enum: ['web', 'images', 'news', 'youtube', 'shopping'],
-					default: 'web',
 					description:
 						'Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`.',
 				},
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				time: {
 					type: 'string',
 					maxLength: 64,
-					default: 'today 12-m',
 					description:
-						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted).',
+						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`.',
 				},
 				resolution: {
 					type: 'string',
@@ -141,7 +137,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					items: { type: 'string', minLength: 1, maxLength: 100 },
 				},
 				geo: {
-					default: 'US',
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 					anyOf: [
@@ -153,29 +148,25 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9999999,
-					default: 0,
 					description:
 						'Category id from the categories endpoint. `0` (the default) means all categories.',
 				},
 				source: {
 					type: 'string',
 					enum: ['web', 'images', 'news', 'youtube', 'shopping'],
-					default: 'web',
 					description:
 						'Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`.',
 				},
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				time: {
 					type: 'array',
 					minItems: 1,
 					maxItems: 2,
-					default: ['today 12-m'],
 					description:
 						'One or two ranges for one term; two must differ. Named `now 1-H`/`4-H`/`1-d`/`7-d`, `today 1-m`/`3-m`/`12-m`/`5-y`, `all`; custom `YYYY-MM-DD YYYY-MM-DD`; named pairs must match in length. Default: `today 12-m`.',
 					items: {
@@ -256,7 +247,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 						'One search term, or a topic as `id:` followed by a Knowledge Graph id (`id:/m/02vqfm`). A single term may contain a comma; send it as one parameter value.',
 				},
 				geo: {
-					default: 'US',
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 					anyOf: [
@@ -268,30 +258,26 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9999999,
-					default: 0,
 					description:
 						'Category id from the categories endpoint. `0` (the default) means all categories.',
 				},
 				source: {
 					type: 'string',
 					enum: ['web', 'images', 'news', 'youtube', 'shopping'],
-					default: 'web',
 					description:
 						'Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`.',
 				},
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				time: {
 					type: 'string',
 					maxLength: 64,
-					default: 'today 12-m',
 					description:
-						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted).',
+						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`.',
 				},
 			},
 			required: ['query'],
@@ -351,7 +337,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 						'One search term, or a topic as `id:` followed by a Knowledge Graph id (`id:/m/02vqfm`). A single term may contain a comma; send it as one parameter value.',
 				},
 				geo: {
-					default: 'US',
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 					anyOf: [
@@ -363,30 +348,26 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 0,
 					maximum: 9999999,
-					default: 0,
 					description:
 						'Category id from the categories endpoint. `0` (the default) means all categories.',
 				},
 				source: {
 					type: 'string',
 					enum: ['web', 'images', 'news', 'youtube', 'shopping'],
-					default: 'web',
 					description:
 						'Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`.',
 				},
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				time: {
 					type: 'string',
 					maxLength: 64,
-					default: 'today 12-m',
 					description:
-						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted).',
+						'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`.',
 				},
 			},
 			required: ['query'],
@@ -480,9 +461,8 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 			},
 			required: [],
@@ -535,9 +515,8 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				country: {
 					type: 'string',
@@ -616,9 +595,8 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
-					default: 'en-US',
 					description:
-						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries.',
+						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 			},
 			required: ['query'],
@@ -681,12 +659,10 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				geo: {
 					type: 'string',
 					pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$',
-					default: 'US',
 					description:
 						'Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 				},
 				hours: {
-					default: 24,
 					description:
 						'Window in hours: 4, 24, 48 or 168. Default: 24. Google Trends offers no other window.',
 					anyOf: [
@@ -698,7 +674,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'integer',
-					default: 0,
 					description:
 						"Trending category id: `0` (all, default), 1 to 11 or 13 to 20; for example `17` is Sports. This is the trending list's own set, not the categories endpoint's tree.",
 				},
@@ -710,7 +685,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['recency', 'volume'],
-					default: 'recency',
 					description:
 						'How to order the list: `recency` (newest start first, the default) or `volume` (largest search-volume bucket first).',
 				},
@@ -718,7 +692,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 25,
 					description: 'Trends per page, 1 to 100. Default: 25.',
 				},
 				cursor: {
@@ -821,7 +794,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				geo: {
 					type: 'string',
 					pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$',
-					default: 'US',
 					description:
 						'Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 				},

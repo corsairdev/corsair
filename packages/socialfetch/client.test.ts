@@ -14,6 +14,7 @@ afterEach(() => jest.restoreAllMocks());
 const refusal = (code: string, extra: object = {}) => ({
 	error: { code, message: 'Said by the API.', requestId: 'req_1', ...extra },
 });
+// `unknown`: some tests answer with bodies the API never sends.
 const failure = async (
 	status: number,
 	body: unknown,

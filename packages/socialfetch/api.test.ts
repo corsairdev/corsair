@@ -38,7 +38,7 @@ const SAMPLE = [
 const risks = socialfetchEndpointMeta as Record<string, { riskLevel: string }>;
 /** Their examples name records of someone else's workspace. */
 const OWN_RECORDS =
-	/^(?:monitors|savedQueries|webhookEndpoints|jobs)\.(?!list$|listSources$|listMembers$)/;
+	/^(?!monitors\.listSources$)(?:monitors|savedQueries|webhookEndpoints|jobs)\.(?!list$|listMembers$)/;
 const chosen = examples.filter(
 	({ id }) =>
 		risks[id]?.riskLevel === 'read' &&
@@ -48,10 +48,10 @@ const chosen = examples.filter(
 
 live('Social Fetch live API', () => {
 	jest.setTimeout(200_000);
+	// `unknown`: the table calls every operation through one signature.
 	type Answer = { data: object; meta: { creditsCharged?: number } };
 	const api = createCorsair({
 		plugins: [socialfetch({ key, permissions: { mode: 'readonly' } })],
-		// The table below calls every operation through one signature.
 	}).socialfetch.api as unknown as Record<
 		string,
 		Record<string, (input: unknown) => Promise<Answer>>

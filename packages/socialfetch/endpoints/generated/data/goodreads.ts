@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const goodreadsOperations: Record<string, () => unknown> = {
 	'goodreads.getAuthor': () => ({
 		vendorId: 'goodreads.author.get',
@@ -254,7 +255,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 1000,
-					default: 1,
 					description:
 						'Page number, starting at 1. Pass `page.nextPage` from the previous response to get the next page. Default 1, at most 1000.',
 				},
@@ -344,7 +344,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 1,
 					description:
 						'Page number, starting at 1. Pass `page.nextPage` from the previous response to get the next page. Default 1, at most 100.',
 				},
@@ -439,7 +438,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 1000,
-					default: 1,
 					description:
 						'Page number, starting at 1. Pass `page.nextPage` from the previous response to get the next page. Default 1, at most 1000.',
 				},
@@ -500,7 +498,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 20,
-					default: 20,
 					description: 'Rows per page, 1 to 20. Default 20.',
 				},
 				cursor: {
@@ -583,7 +580,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['default', 'newest', 'oldest'],
-					default: 'default',
 					description:
 						"Order: `default` (the site's own ranking), `newest` or `oldest`. Default `default`.",
 				},
@@ -611,7 +607,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 30,
 					description: 'Rows per page, 1 to 100. Default 30.',
 				},
 				cursor: {
@@ -624,7 +619,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -711,7 +705,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 1,
 					description:
 						'Page number, starting at 1. Pass `page.nextPage` from the previous response to get the next page. Default 1, at most 100.',
 				},
@@ -780,7 +773,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 1,
 					description:
 						'Page number, starting at 1. Pass `page.nextPage` from the previous response to get the next page. Default 1, at most 100.',
 				},
@@ -870,7 +862,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				sort: {
 					type: 'string',
 					enum: ['newest', 'oldest'],
-					default: 'newest',
 					description:
 						'Order: `newest` or `oldest`. The site serves 100 comments in each order, so on a longer thread `oldest` reaches the start. Default `newest`.',
 				},
@@ -884,7 +875,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},

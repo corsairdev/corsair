@@ -1555,8 +1555,8 @@ await corsair.socialfetch.api.substack.listCategoryPublications({ categoryId: 4,
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `categoryId` | `number \| string` | Yes | A numeric category id from `substack.listCategories`. |
-| `ranking` | `all \| paid \| trending` | No | Which leaderboard to return. |
-| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty-five publications a page. Only pages 0 to 20 have results, so a page past 20 returns an empty list with `hasMore: false`. |
+| `ranking` | `all \| paid \| trending` | No | Which leaderboard to return. Default: `all`. |
+| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty-five publications a page. Only pages 0 to 20 have results, so a page past 20 returns an empty list with `hasMore: false`. Default: `0`. |
 
 
 
@@ -1750,10 +1750,10 @@ await corsair.socialfetch.api.substack.listDirectory({ file: 1, limit: 5 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `number` | No | Directory file, 1 to 24. Each file is a numbered slice of the directory, not a category. |
-| `page` | `number \| null` | No | Page number form, 0 to 100,000; `limit` entries a page. Prefer `cursor` for the next page. |
+| `file` | `number` | No | Directory file, 1 to 24. Each file is a numbered slice of the directory, not a category. Default: `1`. |
+| `page` | `number \| null` | No | Page number form, 0 to 100,000; `limit` entries a page. Prefer `cursor` for the next page. Default: `0`. |
 | `cursor` | `string` | No | The way to page: pass `page.nextCursor` from the previous response to get the next page. A directory cursor belongs to the file that issued it. |
-| `limit` | `number` | No | Entries to return, 1 to 5,000. |
+| `limit` | `number` | No | Entries to return, 1 to 5,000. Default: `1000`. |
 
 
 
@@ -3811,7 +3811,7 @@ await corsair.socialfetch.api.substack.listPostComments({ post: 'https://www.ast
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `post` | `string` | Yes | A post: its numeric id (`223208969`) or its URL (`https://www.astralcodexten.com/p/...`). Post comments need the URL form. |
-| `sort` | `best \| oldest \| newest` | No | Comment order. The whole tree is returned either way. |
+| `sort` | `best \| oldest \| newest` | No | Comment order. The whole tree is returned either way. Default: `best`. |
 | `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
 
 
@@ -4085,7 +4085,7 @@ await corsair.socialfetch.api.substack.listProfileNotes({ handle: 'dieworkwear',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `handle` | `string` | Yes | A profile handle, e.g. `dieworkwear` or `@dieworkwear`. |
-| `type` | `notes \| replies \| all` | No | `notes` for the person's own notes, `replies` for their replies, `all` for both. |
+| `type` | `notes \| replies \| all` | No | `notes` for the person's own notes, `replies` for their replies, `all` for both. Default: `all`. |
 | `cursor` | `string` | No | Opaque cursor from the previous page's `nextCursor`. |
 
 
@@ -4957,7 +4957,7 @@ await corsair.socialfetch.api.substack.listProfilePosts({ handle: 'dieworkwear',
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `handle` | `string` | Yes | A profile handle, e.g. `dieworkwear` or `@dieworkwear`. |
-| `limit` | `number` | No | Posts to return, 1 to 50. No further posts are available past this limit, so use 50 to get all that are available. |
+| `limit` | `number` | No | Posts to return, 1 to 50. No further posts are available past this limit, so use 50 to get all that are available. Default: `12`. |
 | `cursor` | `string` | No | Opaque cursor from the previous page's `nextCursor`. |
 
 
@@ -5451,7 +5451,7 @@ await corsair.socialfetch.api.substack.listPublicationPostBodies({ publication: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `publication` | `string` | Yes | A publication: its numeric id (`89120`), its Substack subdomain (`astralcodexten`), its host (`www.astralcodexten.com`) or its URL. A numeric id is refused with a 400 on the routes that need a subdomain, host or URL. |
-| `limit` | `number` | No | Posts to return, 1 to 50. |
+| `limit` | `number` | No | Posts to return, 1 to 50. Default: `20`. |
 | `cursor` | `string` | No | Opaque cursor from the previous page's `nextCursor`. |
 
 
@@ -5687,12 +5687,12 @@ await corsair.socialfetch.api.substack.listPublicationPosts({ publication: 'astr
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `publication` | `string` | Yes | A publication: its numeric id (`89120`), its Substack subdomain (`astralcodexten`), its host (`www.astralcodexten.com`) or its URL. A numeric id is refused with a 400 on the routes that need a subdomain, host or URL. |
-| `sort` | `new \| top \| pinned` | No | Order. `oldest` is not supported. |
+| `sort` | `new \| top \| pinned` | No | Order. `oldest` is not supported. Default: `new`. |
 | `query` | `string` | No | Only posts whose text matches this string. |
 | `section` | `number` | No | Only posts in this section id (from the publication's sections). |
-| `page` | `number \| null` | No | Page number, 0 to 100,000; leave it at 0 and follow `page.nextCursor`. A page above 0 is refused with a 400 because the archive pages by cursor. |
+| `page` | `number \| null` | No | Page number, 0 to 100,000; leave it at 0 and follow `page.nextCursor`. A page above 0 is refused with a 400 because the archive pages by cursor. Default: `0`. |
 | `cursor` | `string` | No | Opaque cursor from the previous page's `page.nextCursor`. Omit it for the first page. |
-| `limit` | `number` | No | Rows to return, 1 to 23. |
+| `limit` | `number` | No | Rows to return, 1 to 23. Default: `23`. |
 
 
 
@@ -5858,7 +5858,7 @@ await corsair.socialfetch.api.substack.listPublicationRecommendations({ publicat
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `publication` | `string` | Yes | A publication: its numeric id (`89120`), its Substack subdomain (`astralcodexten`), its host (`www.astralcodexten.com`) or its URL. A numeric id is refused with a 400 on the routes that need a subdomain, host or URL. |
-| `limit` | `number` | No | Recommendations to return, 1 to 99. |
+| `limit` | `number` | No | Recommendations to return, 1 to 99. Default: `50`. |
 
 
 
@@ -6269,7 +6269,7 @@ await corsair.socialfetch.api.substack.searchProfiles({ query: '李' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `query` | `string` | Yes | Text to search profiles for. |
-| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty profiles a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. |
+| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty profiles a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. Default: `0`. |
 
 
 
@@ -6779,7 +6779,7 @@ await corsair.socialfetch.api.substack.searchPublicationPosts({ publication: 'as
 |------|------|----------|-------------|
 | `publication` | `string` | Yes | A publication: its numeric id (`89120`), its Substack subdomain (`astralcodexten`), its host (`www.astralcodexten.com`) or its URL. A numeric id is refused with a 400 on the routes that need a subdomain, host or URL. |
 | `query` | `string` | Yes | Text to search for inside the publication. |
-| `page` | `number \| null` | No | Page number, 0 to 20; ten results a page. |
+| `page` | `number \| null` | No | Page number, 0 to 20; ten results a page. Default: `0`. |
 
 
 
@@ -7083,7 +7083,7 @@ await corsair.socialfetch.api.substack.searchPublications({ query: 'newsletter' 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `query` | `string` | Yes | Text to search publications for. |
-| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty publications a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. |
+| `page` | `number \| null` | No | Page number, 0 to 100,000; twenty publications a page. Only pages 0 to 3 have results, so a page past 3 returns an empty list with `hasMore: false`. Default: `0`. |
 
 
 

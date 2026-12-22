@@ -1,5 +1,7 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
 import type { SocialfetchResult } from '../../../envelope';
+// `unknown`: Social Fetch's spec leaves these values open, such as scraped page data or the
+// parameters of whichever endpoint a job or monitor runs.
 export type Platform = {
 	platform?:
 		| 'twitter'
@@ -715,7 +717,7 @@ export type QueryOutputs = {
 			params?: Record<string, unknown> | null;
 		} | null;
 		lookup?: {
-			data?: unknown | null;
+			data?: unknown;
 			meta?: {
 				requestId?: string | null;
 				creditsCharged?: number | null;

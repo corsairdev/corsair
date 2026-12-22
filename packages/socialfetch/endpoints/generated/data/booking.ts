@@ -1,5 +1,6 @@
 // Generated from https://www.socialfetch.dev/openapi.json. Edit the generator, not this file.
-// Built on first use, one entry at a time. manifest.ts reads them.
+// Built on first use, one entry at a time. `unknown`: TypeScript widens literals this
+// large and then rejects them, so manifest.ts gives them their type and a test checks each.
 export const bookingOperations: Record<string, () => unknown> = {
 	'booking.getProperty': () => ({
 		vendorId: 'booking.property.get',
@@ -23,13 +24,11 @@ export const bookingOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					default: 'en-us',
 					description:
 						"Language of names, labels and descriptions, as the site's own code: `en-us`, `en-gb`, `de`, `fr`, `es`, `it`, `ja`, `zh-cn` and so on. Default `en-us`.",
 				},
 				currency: {
 					type: 'string',
-					default: 'USD',
 					description:
 						'Currency of the prices the page shows (meals, extra beds), as a three-letter code such as `USD`, `EUR`, `GBP` or `JPY`. Default `USD`.',
 				},
@@ -358,7 +357,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 						'score_highest',
 						'score_lowest',
 					],
-					default: 'relevance',
 					description:
 						"Order: `relevance` (the site's own), `newest`, `oldest`, `score_highest` or `score_lowest`. Default `relevance`.",
 				},
@@ -397,7 +395,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 25,
-					default: 25,
 					description: 'Rows per page, 1 to 25. Default 25.',
 				},
 				cursor: {
@@ -410,7 +407,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 				},
 				labels: {
 					type: 'boolean',
-					default: true,
 					description:
 						'Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out.',
 				},
@@ -567,7 +563,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 2,
 					description: 'Adults travelling, 1 to 30. Default 2.',
 				},
 				childrenAges: {
@@ -581,25 +576,21 @@ export const bookingOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 30,
-					default: 1,
 					description:
 						'Rooms needed, 1 to 30 and no more than the adults. Default 1.',
 				},
 				currency: {
 					type: 'string',
-					default: 'USD',
 					description:
 						'Currency of every price, as a three-letter code such as `USD`, `EUR`, `GBP` or `JPY`. Default `USD`.',
 				},
 				language: {
 					type: 'string',
-					default: 'en-us',
 					description:
 						"Language of names, labels and descriptions, as the site's own code: `en-us`, `en-gb`, `de`, `fr`, `es`, `it`, `ja`, `zh-cn` and so on. Default `en-us`.",
 				},
 				country: {
 					type: 'string',
-					default: 'us',
 					description:
 						'Visitor country, as a two-letter code such as `us`, `gb`, `de` or `jp`. The site decides from it whether prices include taxes. Default `us`, where prices are shown before taxes and charges.',
 				},
@@ -623,7 +614,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 						'distance',
 						'review_score',
 					],
-					default: 'price_lowest_first',
 					description:
 						'Order. `price_lowest_first` (default) is the order the site pages consistently: two 300-row walks of the same search share 275 to 300 rows. A row with a deal can sit a few places below where its discounted price would put it, as on the site. `popularity` is the site\'s own "top picks" order, with its paid placements (`sponsored`), but the site reshuffles it between requests: two 300-row walks of London shared 163 to 292 rows, and one walk returned up to 43 rows twice (dropped, see `page.droppedCount`), so paging it misses rows.',
 				},
@@ -631,7 +621,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
-					default: 25,
 					description: 'Rows per page, 1 to 100. Default 25.',
 				},
 				cursor: {

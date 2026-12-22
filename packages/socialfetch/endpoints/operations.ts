@@ -19,6 +19,9 @@ export type SocialfetchEndpoint<Id extends SocialfetchOperationId> =
 		SocialfetchEndpointOutputs[Id]
 	>;
 
+// `unknown` below: one function serves every operation, so a field's type is only known
+// to the operation's schema, which has already accepted the value by the time it gets here.
+
 /** Encoded, so a value can't reach another route than the one that was approved. */
 function pathValue(name: string, value: unknown): string {
 	const text = String(value);

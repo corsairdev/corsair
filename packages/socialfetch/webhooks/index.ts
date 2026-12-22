@@ -52,6 +52,7 @@ export function verifySignature(
 }
 
 /** The type in the signed body. The header that repeats it isn't signed. */
+// `unknown`: the body is read before its signature is checked, so nothing about it is known.
 function eventIn(body: unknown): SocialfetchEventName | undefined {
 	try {
 		const value: unknown = typeof body === 'string' ? JSON.parse(body) : body;
