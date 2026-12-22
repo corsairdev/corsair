@@ -102,26 +102,27 @@ export async function rememberHandled(
 	key: string,
 	accountIds: string[],
 ): Promise<void> {
-	if (accountIds.length === 0) return;
 	const now = Date.now();
 	const at = new Date(now);
 	try {
-		await database.db
-			.insertInto('corsair_events')
-			.values(
-				accountIds.map((account_id) => ({
-					id: markerId(key, account_id),
-					created_at: at,
-					updated_at: at,
-					account_id,
-					event_type: EVENT_TYPE,
-					payload: {},
-					status: 'completed' as const,
-				})),
-			)
-			// Two deliveries of the event can finish at the same time.
-			.onConflict((conflict) => conflict.column('id').doNothing())
-			.execute();
+		if (accountIds.length > 0) {
+			await database.db
+				.insertInto('corsair_events')
+				.values(
+					accountIds.map((account_id) => ({
+						id: markerId(key, account_id),
+						created_at: at,
+						updated_at: at,
+						account_id,
+						event_type: EVENT_TYPE,
+						payload: {},
+						status: 'completed' as const,
+					})),
+				)
+				// Two deliveries of the event can finish at the same time.
+				.onConflict((conflict) => conflict.column('id').doNothing())
+				.execute();
+		}
 		// Nothing clears an event whose sender gave up. This can read the whole
 		// table, so it runs rarely.
 		if (now - cleanedAt < CLEAN_EVERY_MS) return;

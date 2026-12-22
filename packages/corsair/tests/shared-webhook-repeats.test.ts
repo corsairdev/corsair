@@ -18,6 +18,7 @@ describe('a shared event delivered again after one account failed', () => {
 	let env: ReturnType<typeof createTestDatabase>;
 	let ran: string[];
 	let failing: Set<string>;
+	let keyless: Set<string>;
 	// Senders put anything in a body, so its values stay `unknown`.
 	let deliver: (
 		body: Record<string, unknown>,
@@ -36,10 +37,16 @@ describe('a shared event delivered again after one account failed', () => {
 		env = createTestDatabase();
 		ran = [];
 		failing = new Set();
+		keyless = new Set();
 		const slack = {
 			id: 'slack',
 			options: { authType: 'oauth_2' },
 			authConfig: { oauth_2: { account: [] } },
+			keyBuilder: async (ctx: Ctx) => {
+				if (keyless.has(await ctx.$getAccountId()))
+					throw new Error('[auth-missing:slack:webhook_signature]');
+				return 'key';
+			},
 			pluginWebhookMatcher: () => true,
 			pluginTenantWebhookMatcher: () => ({
 				linkType: 'team_id',
@@ -48,7 +55,12 @@ describe('a shared event delivered again after one account failed', () => {
 			webhooks: {
 				message: {
 					match: () => true,
-					handler: async (ctx: Ctx) => {
+					handler: async (
+						ctx: Ctx,
+						request: { headers: Record<string, string> },
+					) => {
+						if (request.headers.signature === 'forged')
+							return { success: false, statusCode: 401 };
 						const id = await ctx.$getAccountId();
 						ran.push(id);
 						if (failing.has(id)) throw new Error('database is down');
@@ -144,7 +156,25 @@ describe('a shared event delivered again after one account failed', () => {
 			.execute();
 		expect(await deliver(event)).toBe(200);
 		expect(ran).toEqual([]);
-		expect(await markers()).toEqual([]);
+	});
+
+	it('refuses a forged copy, and still knows who is done', async () => {
+		const event = { event_id: 'Ev1' };
+		failing = new Set(['b']);
+		await deliver(event);
+		failing = new Set();
+		expect(await deliver(event, { signature: 'forged' })).toBe(401);
+		expect(await deliver(event)).toBe(200);
+		expect(ran).toEqual(['b']);
+	});
+
+	it('stops the retries when the account left has no webhook key', async () => {
+		const event = { event_id: 'Ev1' };
+		failing = new Set(['b']);
+		await deliver(event);
+		keyless = new Set(['b']);
+		expect(await deliver(event)).toBe(200);
+		expect(ran).toEqual([]);
 	});
 
 	it('writes nothing when every account succeeds', async () => {
@@ -200,5 +230,10 @@ describe('a shared event delivered again after one account failed', () => {
 		jest.spyOn(Date, 'now').mockReturnValue(later);
 		await deliver({ event_id: 'New' });
 		expect((await markers()).sort()).toEqual(['a', 'c']);
+		// Also when nobody finished, so there is nothing new to save.
+		jest.spyOn(Date, 'now').mockReturnValue(later * 2);
+		failing = new Set(['a', 'b', 'c']);
+		await deliver({ event_id: 'Newer' });
+		expect(await markers()).toEqual([]);
 	});
 });

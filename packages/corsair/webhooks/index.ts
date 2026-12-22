@@ -236,7 +236,13 @@ async function resolveReceivers(
 
 type Receiver = { tenantId: string; accountId?: string };
 
-type Outcome = { result: WebhookFilterResult; retry: boolean };
+type Outcome = {
+	result: WebhookFilterResult;
+	/** Our side failed, so the sender should deliver again. */
+	retry: boolean;
+	/** The account can't handle webhooks at all until it gets a key. */
+	noKey?: boolean;
+};
 
 /** One answer for a delivery several accounts received. */
 function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
@@ -479,8 +485,9 @@ export async function processWebhook(
 					error,
 				);
 				return {
-					// Sending it again can't connect the account.
+					// Sending it again can't give the account a key.
 					retry: !isWebhookKeyMissing(error),
+					noKey: isWebhookKeyMissing(error),
 					result: {
 						plugin: pluginId,
 						action,
@@ -513,19 +520,21 @@ export async function processWebhook(
 				? await accountsThatHandled(database, eventKey, accountIds)
 				: new Set<string>();
 
+		const accepted: WebhookFilterResult = {
+			plugin: pluginId,
+			action: matched.path.join('.'),
+			body: parsedBody,
+			response: { success: true },
+		};
+		// An account that is done says nothing about this delivery, which may be a
+		// forged copy. Only the accounts that run it decide the answer.
+		const left = receivers.filter(
+			({ accountId }) => !accountId || !handled.has(accountId),
+		);
+		if (left.length === 0) return accepted;
+
 		const outcomes = await Promise.all(
-			receivers.map(async ({ tenantId, accountId }): Promise<Outcome> => {
-				if (accountId && handled.has(accountId)) {
-					return {
-						retry: false,
-						result: {
-							plugin: pluginId,
-							action: matched.path.join('.'),
-							body: parsedBody,
-							response: { success: true },
-						},
-					};
-				}
+			left.map(({ tenantId, accountId }) => {
 				const scoped = corsair.withTenant?.(
 					tenantId,
 					accountId ? { accounts: { [pluginId]: accountId } } : undefined,
@@ -537,21 +546,18 @@ export async function processWebhook(
 				);
 			}),
 		);
+		const done = left.flatMap(({ accountId }, i) =>
+			accountId && outcomes[i]?.result.response?.success ? accountId : [],
+		);
 
 		if (database && eventKey) {
 			if (outcomes.some((o) => o.retry)) {
-				const done = receivers.flatMap(({ accountId }, i) =>
-					accountId &&
-					!handled.has(accountId) &&
-					outcomes[i]?.result.response?.success
-						? accountId
-						: [],
-				);
 				await rememberHandled(database, eventKey, done);
-			} else if (handled.size > 0) {
+			} else if (handled.size > 0 && done.length > 0) {
 				await forgetHandled(database, eventKey, [...handled]);
 			}
 		}
+		if (handled.size > 0 && outcomes.every((o) => o.noKey)) return accepted;
 		return combineOutcomes(outcomes);
 	}
 
