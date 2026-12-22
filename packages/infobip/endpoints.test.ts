@@ -297,26 +297,6 @@ it('round trips the SMS log cursor', async () => {
 		new URL(String(mock.mock.calls[1]![0])).searchParams.get('cursor'),
 	).toBe(cursor);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'sms.listLogs')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { apiKey: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply({ ...(c.response as object), ...content, apiKey: key }, 200),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'sms.logEndTag')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -438,4 +418,85 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+it('requires approval to replace template HTML', () =>
+	expect(endpointMeta['email.replaceTemplate'].riskLevel).toBe('destructive'));
+it.each(['people.replaceList', 'people.updateList'] as const)(
+	'keeps customer columns on %s',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		const rows = [{ ...customerFields, pin: 'A' }];
+		mock.mockResolvedValueOnce(reply(rows, 200));
+		expect(await call(id, { ...c.args, body: rows })).toEqual(rows);
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(rows);
+	},
+);
+it('keeps segment and company maps separate from security settings', async () => {
+	const c = cases.find((x) => x.id === 'people.getSegment')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				query: { pin: 1 },
+				computedAttributes: customerFields,
+				additionalData: customerFields,
+				serviceData: customerFields,
+			},
+			200,
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		query: { pin: 1 },
+		computedAttributes: customerFields,
+		additionalData: customerFields,
+		serviceData: customerFields,
+	});
+	expect(
+		endpointSchemas['people.updateCompany'].input.safeParse({
+			body: { customAttributes: { schedule: 'weekly' } },
+		}).success,
+	).toBe(true);
+});
+it('accepts either form of a multi-status receipt', async () => {
+	const c = cases.find((x) => x.id === 'people.createPeople')!;
+	for (const results of [{ status: 'OK' }, [{ status: 'OK' }]]) {
+		mock.mockResolvedValueOnce(reply({ results, errors: results }, 207));
+		expect(await call(c.id, c.args)).toEqual({ results, errors: results });
+	}
+});
+it('hides only provider security credentials', async () => {
+	const c = cases.find((x) => x.id === 'subscriptions.getSecuritySetting')!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), credentials: { password: key } }, 200),
+	);
+	expect(await call(c.id, c.args)).not.toHaveProperty('credentials');
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

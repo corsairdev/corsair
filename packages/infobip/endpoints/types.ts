@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -13,6 +15,8 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 				'data',
 				'properties',
 				'customData',
+				'customAttributes',
+				'serviceData',
 			].includes(k) &&
 			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
@@ -26,6 +30,11 @@ function hasPayload(value: unknown) {
 		Object.keys(value).length > 0
 	);
 }
+
+const batchItem = z.looseObject({
+	status: z.union([z.string(), z.number(), z.looseObject({})]).nullish(),
+});
+const batchItems = z.union([batchItem, z.array(batchItem)]);
 
 export const infobipEndpointInputSchemas = {
 	'sms.send': z
@@ -8069,7 +8078,7 @@ export const infobipEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(enabled|replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
+					/^(replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
 				),
 			'Use twoFactor.createApplicationWithSettings for live settings.',
 		),
@@ -8098,7 +8107,7 @@ export const infobipEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(enabled|replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
+					/^(replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
 				),
 			'Use twoFactor.updateApplicationWithSettings for live settings.',
 		),
@@ -16203,26 +16212,20 @@ export const infobipEndpointOutputSchemas = {
 		.refine(hasPayload),
 	'people.mergePersons': z
 		.looseObject({
-			errors: z
-				.union([z.array(z.json()), z.record(z.string(), z.json())])
-				.nullish(),
-			results: z.array(z.json()).nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.upsertPersonsFull': z
 		.looseObject({
-			errors: z
-				.union([z.array(z.json()), z.record(z.string(), z.json())])
-				.nullish(),
-			results: z.array(z.json()).nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.upsertPersonsPartial': z
 		.looseObject({
-			errors: z
-				.union([z.array(z.json()), z.record(z.string(), z.json())])
-				.nullish(),
-			results: z.array(z.json()).nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.batchRemovePersonsFromCompany': z
@@ -16317,36 +16320,20 @@ export const infobipEndpointOutputSchemas = {
 		.refine(hasPayload),
 	'people.createCompanies': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.deleteCompanies': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.updateCompanies': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.getListOfTags': z
@@ -20039,35 +20026,20 @@ export const infobipEndpointOutputSchemas = {
 		.refine(hasPayload),
 	'people.createPeople': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.deletePeople': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.updatePeople': z
 		.looseObject({
-			results: z
-				.array(
-					z.looseObject({
-						status: z.union([z.string(), z.number()]).nullish(),
-					}),
-				)
-				.nullish(),
+			results: batchItems.nullish(),
+			errors: batchItems.nullish(),
 		})
 		.refine(hasPayload),
 	'people.listCompanies': z

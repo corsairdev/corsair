@@ -2862,8 +2862,9 @@ export const routes = {
 	'email.replaceTemplate': {
 		method: 'PUT',
 		path: '/email/1/templates/{templateId}',
-		riskLevel: 'write',
-		description: 'Update email template.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the saved email template content, including HTML. Use email.updateTemplate for a partial change.',
 		empty: false,
 	},
 } as const;
