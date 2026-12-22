@@ -350,3 +350,8 @@ it.each([
 ] as const)('%s rejects a reply missing required collections', (id) => {
 	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
 });
+
+it('requires a named comparison with both report totals', () =>
+	expect(endpointSchemas['compare.flagsGet'].output.safeParse({}).success).toBe(
+		false,
+	));

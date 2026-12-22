@@ -1132,7 +1132,13 @@ export const codecovEndpointOutputSchemas = {
 				['lines'].every((name) => Array.isArray(Reflect.get(v, name)))),
 		'Missing required collection',
 	),
-	'compare.flagsGet': modelFlagComparison,
+	'compare.flagsGet': modelFlagComparison.refine(
+		(v) =>
+			typeof v.name === 'string' &&
+			v.head_report_totals != null &&
+			v.diff_totals != null,
+		'Missing flag comparison',
+	),
 	'compare.impactedFilesGet': modelImpactedFilesComparison.refine(
 		(v) =>
 			v === null ||
