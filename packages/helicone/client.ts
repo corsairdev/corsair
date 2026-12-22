@@ -33,53 +33,12 @@ async function read(response: Response) {
 	}
 }
 
-// Preserve user-defined map keys even when they overlap an account field.
-const credentialFields = new Set([
-	'providerkey',
-	'apikey',
-	'heliconeapikey',
-	'accesstoken',
-	'authorization',
-	'secretkey',
-	'webhooksecret',
-	'hmackey',
-]);
-const ownedMaps = new Set([
-	'metadata',
-	'labels',
-	'tags',
-	'properties',
-	'preferences',
-	'custom_fields',
-	'custom_attributes',
-	'answerPartsValues',
-	'customFields',
-	'attributes',
-]);
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key, field]) => {
-				if (['__proto__', 'prototype', 'constructor'].includes(key))
-					return false;
-				if (
-					field == null ||
-					typeof field === 'boolean' ||
-					typeof field === 'number'
-				)
-					return true;
-				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
-			})
-			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	encoded: string,
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
+	// Values from the wire are untrusted until the response or event schema validates them.
 	args: Record<string, unknown>,
 ): Promise<unknown> {
 	const { key, region }: { key: string; region?: string } = JSON.parse(encoded);
@@ -139,11 +98,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'Helicone connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
@@ -202,19 +160,27 @@ export async function send(
 			typeof value === 'object' &&
 			'data' in value
 		) {
-			for (const item of Array.isArray(value.data)
-				? value.data
-				: [value.data]) {
-				if (item && typeof item.destination === 'string') {
-					const url = URL.parse(item.destination);
+			const destinationOnly = (entry: unknown) => {
+				if (!entry || typeof entry !== 'object') return entry;
+				const { hmac_key, ...rest } = entry as Record<string, unknown>;
+				if (typeof rest.destination === 'string') {
+					const url = URL.parse(rest.destination);
 					if (url?.password) {
 						url.password = '***';
-						item.destination = url.href;
+						rest.destination = url.href;
 					}
 				}
-			}
+				return rest;
+			};
+			return {
+				...value,
+				data: Array.isArray(value.data)
+					? value.data.map(destinationOnly)
+					: destinationOnly(value.data),
+			};
 		}
-		return scrub(value);
+		// Customer SQL aliases, request data and properties can have arbitrary names.
+		return value;
 	} catch (error) {
 		if (
 			error instanceof ApiError ||

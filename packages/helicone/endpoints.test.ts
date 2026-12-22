@@ -219,7 +219,6 @@ it('preserves request and response bodies for a US dashboard', async () => {
 		request_body: { prompt: 'private input' },
 		response_body: { text: 'private output' },
 		headers: { label: 'kept' },
-		api_key: key,
 	};
 	mock.mockResolvedValueOnce(Response.json({ data, error: null }));
 	const result = await client.api.requests.get({ requestId: 'record' });
@@ -424,7 +423,9 @@ it('requires approval to replace a prompt’s complete tag set', () => {
 		'destructive',
 	);
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://docs.helicone.ai/swagger.json
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'evaluator.search',
 		'requests.query',
@@ -445,21 +446,61 @@ it('accepts empty accounts with no result collection or count', () => {
 		'customer.list',
 		'credits.listTokenUsagePayments',
 		'credits.listInvoices',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
 });
-it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'evaluator.get')!;
-	const wire = {
-		...(c.response as object),
-		more: { count: 123, provider_key: key },
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['prompt.create', 'requests.count'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'prompt.create',
+		);
+	}
+});
+it('preserves SQL aliases, request bodies and property names that resemble credential fields', async () => {
+	const row = {
+		authorization: 'team-a',
+		api_key: 'mobile app',
+		constructor: 'field',
+		cost: '1.2',
 	};
-	mock.mockResolvedValueOnce(Response.json(wire));
-	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
-	mock.mockResolvedValueOnce(Response.json(wire));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const data = { rowCount: 1, size: 1, elapsedMilliseconds: 1, rows: [row] };
+	mock.mockResolvedValueOnce(Response.json({ data, error: null }));
+	expect(
+		await api.analytics.query({ body: { sql: 'SELECT 1 AS api_key' } }),
+	).toEqual({ data, error: null });
+	const record = {
+		request_id: 'one',
+		request_body: row,
+		response_body: row,
+		request_properties: { Authorization: 'plan-a' },
+	};
+	mock.mockResolvedValueOnce(Response.json({ data: record, error: null }));
+	expect(await api.requests.get({ requestId: 'one' })).toEqual({
+		data: record,
+		error: null,
+	});
 });
-
+it('sends all five property history fields together', async () => {
+	const body = {
+		timeFilter: { start: '2026-01-01T00:00:00Z', end: '2026-02-01T00:00:00Z' },
+		userFilter: 'all',
+		dbIncrement: 'day',
+		timeZoneDifference: 0,
+		propertyKey: 'plan',
+	};
+	mock.mockResolvedValueOnce(Response.json({ data: [], error: null }));
+	await call('property.getHistory', { body });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {

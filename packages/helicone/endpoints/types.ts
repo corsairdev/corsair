@@ -13,6 +13,7 @@ const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
+// The provider leaves nested values open, so the schema preserves fields with no documented type.
 const filter = z.union([z.literal('all'), z.record(z.string(), z.unknown())]);
 const jsonValue = z.json();
 
@@ -762,17 +763,16 @@ export const heliconeEndpointInputSchemas = {
 		body: z.strictObject({ tag: z.string() }),
 	}),
 	'property.getHistory': z.strictObject({
-		body: z
-			.strictObject({
-				timeFilter: z.strictObject({
-					end: z.string().min(1),
-					start: z.string().min(1),
-				}),
-				userFilter: filter,
-				dbIncrement: z.enum(['min', 'hour', 'day', 'week', 'month', 'year']),
-				timeZoneDifference: z.number(),
-			})
-			.and(z.strictObject({ propertyKey: z.string().min(1) })),
+		body: z.strictObject({
+			timeFilter: z.strictObject({
+				end: z.string().min(1),
+				start: z.string().min(1),
+			}),
+			userFilter: filter,
+			dbIncrement: z.enum(['min', 'hour', 'day', 'week', 'month', 'year']),
+			timeZoneDifference: z.number(),
+			propertyKey: z.string().min(1),
+		}),
 	}),
 	'property.list': z.strictObject({ body: z.record(z.string(), z.unknown()) }),
 	'property.hideProperty': z.strictObject({
@@ -1549,25 +1549,22 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'evaluator.delete': z.looseObject({ data: z.null(), error: z.null() }),
-	'evaluator.search': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					created_at: z.string(),
-					scoring_type: z.string(),
-					llm_template: z.unknown(),
-					organization_id: z.string(),
-					updated_at: z.string(),
-					name: z.string(),
-					code_template: z.unknown(),
-					last_mile_config: z.unknown(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'evaluator.search': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				created_at: z.string(),
+				scoring_type: z.string(),
+				llm_template: z.unknown(),
+				organization_id: z.string(),
+				updated_at: z.string(),
+				name: z.string(),
+				code_template: z.unknown(),
+				last_mile_config: z.unknown(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'evaluator.getOnlineEvaluators': z.looseObject({
 		data: z.array(z.looseObject({ config: z.unknown(), id: z.string() })),
 		error: z.null(),
@@ -1607,126 +1604,120 @@ export const heliconeEndpointOutputSchemas = {
 		}),
 		error: z.null(),
 	}),
-	'requests.query': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					response_id: z.string().nullable(),
-					response_created_at: z.string().nullable(),
-					response_body: z.unknown().optional().nullable(),
-					response_status: numeric,
-					response_model: z.string().nullable(),
-					request_id: z.string(),
-					request_created_at: z.string(),
-					request_body: z.unknown(),
-					request_path: z.string(),
-					request_user_id: z.string().nullable(),
-					request_properties: z.record(z.string(), z.unknown()).nullable(),
-					request_model: z.string().nullable(),
-					model_override: z.string().nullable(),
-					helicone_user: z.string().nullable(),
-					provider: z.union([z.string(), z.string(), z.string()]),
-					delay_ms: numeric.nullable(),
-					time_to_first_token: numeric.nullable(),
-					total_tokens: numeric.nullable(),
-					prompt_tokens: numeric.nullable(),
-					prompt_cache_write_tokens: numeric.nullable(),
-					prompt_cache_read_tokens: numeric.nullable(),
-					completion_tokens: numeric.nullable(),
-					reasoning_tokens: numeric.nullable(),
-					prompt_audio_tokens: numeric.nullable(),
-					completion_audio_tokens: numeric.nullable(),
-					cost: numeric.nullable(),
-					prompt_id: z.string().nullable(),
-					prompt_version: z.string().nullable(),
-					feedback_created_at: z.string().optional().nullable(),
-					feedback_id: z.string().optional().nullable(),
-					feedback_rating: z.boolean().optional().nullable(),
-					signed_body_url: z.string().optional().nullable(),
-					llmSchema: z
-						.looseObject({ request: z.record(z.string(), z.unknown()) })
-						.nullable(),
-					country_code: z.string().nullable(),
-					asset_ids: z.array(z.string()).nullable(),
-					asset_urls: z.record(z.string(), z.unknown()).nullable(),
-					scores: z.record(z.string(), z.unknown()).nullable(),
-					costUSD: numeric.optional().nullable(),
-					properties: z.record(z.string(), z.unknown()),
-					assets: z.array(z.string()),
-					target_url: z.string(),
-					model: z.string(),
-					cache_reference_id: z.string().nullable(),
-					cache_enabled: z.boolean(),
-					updated_at: z.string().optional().nullable(),
-					request_referrer: z.string().optional().nullable(),
-					ai_gateway_body_mapping: z.string().nullable(),
-					storage_location: z.string().optional().nullable(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
-	'requests.queryAnalytics': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					response_id: z.string().nullable(),
-					response_created_at: z.string().nullable(),
-					response_body: z.unknown().optional().nullable(),
-					response_status: numeric,
-					response_model: z.string().nullable(),
-					request_id: z.string(),
-					request_created_at: z.string(),
-					request_body: z.unknown(),
-					request_path: z.string(),
-					request_user_id: z.string().nullable(),
-					request_properties: z.record(z.string(), z.unknown()).nullable(),
-					request_model: z.string().nullable(),
-					model_override: z.string().nullable(),
-					helicone_user: z.string().nullable(),
-					provider: z.union([z.string(), z.string(), z.string()]),
-					delay_ms: numeric.nullable(),
-					time_to_first_token: numeric.nullable(),
-					total_tokens: numeric.nullable(),
-					prompt_tokens: numeric.nullable(),
-					prompt_cache_write_tokens: numeric.nullable(),
-					prompt_cache_read_tokens: numeric.nullable(),
-					completion_tokens: numeric.nullable(),
-					reasoning_tokens: numeric.nullable(),
-					prompt_audio_tokens: numeric.nullable(),
-					completion_audio_tokens: numeric.nullable(),
-					cost: numeric.nullable(),
-					prompt_id: z.string().nullable(),
-					prompt_version: z.string().nullable(),
-					feedback_created_at: z.string().optional().nullable(),
-					feedback_id: z.string().optional().nullable(),
-					feedback_rating: z.boolean().optional().nullable(),
-					signed_body_url: z.string().optional().nullable(),
-					llmSchema: z
-						.looseObject({ request: z.record(z.string(), z.unknown()) })
-						.nullable(),
-					country_code: z.string().nullable(),
-					asset_ids: z.array(z.string()).nullable(),
-					asset_urls: z.record(z.string(), z.unknown()).nullable(),
-					scores: z.record(z.string(), z.unknown()).nullable(),
-					costUSD: numeric.optional().nullable(),
-					properties: z.record(z.string(), z.unknown()),
-					assets: z.array(z.string()),
-					target_url: z.string(),
-					model: z.string(),
-					cache_reference_id: z.string().nullable(),
-					cache_enabled: z.boolean(),
-					updated_at: z.string().optional().nullable(),
-					request_referrer: z.string().optional().nullable(),
-					ai_gateway_body_mapping: z.string().nullable(),
-					storage_location: z.string().optional().nullable(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'requests.query': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				response_id: z.string().nullable(),
+				response_created_at: z.string().nullable(),
+				response_body: z.unknown().optional().nullable(),
+				response_status: numeric,
+				response_model: z.string().nullable(),
+				request_id: z.string(),
+				request_created_at: z.string(),
+				request_body: z.unknown(),
+				request_path: z.string(),
+				request_user_id: z.string().nullable(),
+				request_properties: z.record(z.string(), z.unknown()).nullable(),
+				request_model: z.string().nullable(),
+				model_override: z.string().nullable(),
+				helicone_user: z.string().nullable(),
+				provider: z.union([z.string(), z.string(), z.string()]),
+				delay_ms: numeric.nullable(),
+				time_to_first_token: numeric.nullable(),
+				total_tokens: numeric.nullable(),
+				prompt_tokens: numeric.nullable(),
+				prompt_cache_write_tokens: numeric.nullable(),
+				prompt_cache_read_tokens: numeric.nullable(),
+				completion_tokens: numeric.nullable(),
+				reasoning_tokens: numeric.nullable(),
+				prompt_audio_tokens: numeric.nullable(),
+				completion_audio_tokens: numeric.nullable(),
+				cost: numeric.nullable(),
+				prompt_id: z.string().nullable(),
+				prompt_version: z.string().nullable(),
+				feedback_created_at: z.string().optional().nullable(),
+				feedback_id: z.string().optional().nullable(),
+				feedback_rating: z.boolean().optional().nullable(),
+				signed_body_url: z.string().optional().nullable(),
+				llmSchema: z
+					.looseObject({ request: z.record(z.string(), z.unknown()) })
+					.nullable(),
+				country_code: z.string().nullable(),
+				asset_ids: z.array(z.string()).nullable(),
+				asset_urls: z.record(z.string(), z.unknown()).nullable(),
+				scores: z.record(z.string(), z.unknown()).nullable(),
+				costUSD: numeric.optional().nullable(),
+				properties: z.record(z.string(), z.unknown()),
+				assets: z.array(z.string()),
+				target_url: z.string(),
+				model: z.string(),
+				cache_reference_id: z.string().nullable(),
+				cache_enabled: z.boolean(),
+				updated_at: z.string().optional().nullable(),
+				request_referrer: z.string().optional().nullable(),
+				ai_gateway_body_mapping: z.string().nullable(),
+				storage_location: z.string().optional().nullable(),
+			}),
+		),
+		error: z.null(),
+	}),
+	'requests.queryAnalytics': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				response_id: z.string().nullable(),
+				response_created_at: z.string().nullable(),
+				response_body: z.unknown().optional().nullable(),
+				response_status: numeric,
+				response_model: z.string().nullable(),
+				request_id: z.string(),
+				request_created_at: z.string(),
+				request_body: z.unknown(),
+				request_path: z.string(),
+				request_user_id: z.string().nullable(),
+				request_properties: z.record(z.string(), z.unknown()).nullable(),
+				request_model: z.string().nullable(),
+				model_override: z.string().nullable(),
+				helicone_user: z.string().nullable(),
+				provider: z.union([z.string(), z.string(), z.string()]),
+				delay_ms: numeric.nullable(),
+				time_to_first_token: numeric.nullable(),
+				total_tokens: numeric.nullable(),
+				prompt_tokens: numeric.nullable(),
+				prompt_cache_write_tokens: numeric.nullable(),
+				prompt_cache_read_tokens: numeric.nullable(),
+				completion_tokens: numeric.nullable(),
+				reasoning_tokens: numeric.nullable(),
+				prompt_audio_tokens: numeric.nullable(),
+				completion_audio_tokens: numeric.nullable(),
+				cost: numeric.nullable(),
+				prompt_id: z.string().nullable(),
+				prompt_version: z.string().nullable(),
+				feedback_created_at: z.string().optional().nullable(),
+				feedback_id: z.string().optional().nullable(),
+				feedback_rating: z.boolean().optional().nullable(),
+				signed_body_url: z.string().optional().nullable(),
+				llmSchema: z
+					.looseObject({ request: z.record(z.string(), z.unknown()) })
+					.nullable(),
+				country_code: z.string().nullable(),
+				asset_ids: z.array(z.string()).nullable(),
+				asset_urls: z.record(z.string(), z.unknown()).nullable(),
+				scores: z.record(z.string(), z.unknown()).nullable(),
+				costUSD: numeric.optional().nullable(),
+				properties: z.record(z.string(), z.unknown()),
+				assets: z.array(z.string()),
+				target_url: z.string(),
+				model: z.string(),
+				cache_reference_id: z.string().nullable(),
+				cache_enabled: z.boolean(),
+				updated_at: z.string().optional().nullable(),
+				request_referrer: z.string().optional().nullable(),
+				ai_gateway_body_mapping: z.string().nullable(),
+				storage_location: z.string().optional().nullable(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'requests.get': z.looseObject({
 		data: z.looseObject({
 			request_id: z.string(),
@@ -1805,66 +1796,57 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'webhooks.create': z.looseObject({ data: z.unknown(), error: z.null() }),
-	'webhooks.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					config: z.string(),
-					version: z.string(),
-					destination: z.string(),
-					created_at: z.string(),
-					id: z.string(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'webhooks.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				config: z.string(),
+				version: z.string(),
+				destination: z.string(),
+				created_at: z.string(),
+				id: z.string(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'webhooks.delete': z.looseObject({ data: z.null(), error: z.null() }),
 	'webhooks.test': z.looseObject({
 		data: z.looseObject({ message: z.string(), success: z.boolean() }),
 		error: z.null(),
 	}),
-	'users.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					cost: numeric,
-					user_id: z.string(),
-					completion_tokens: numeric,
-					prompt_tokens: numeric,
-					count: numeric,
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'users.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				cost: numeric,
+				user_id: z.string(),
+				completion_tokens: numeric,
+				prompt_tokens: numeric,
+				count: numeric,
+			}),
+		),
+		error: z.null(),
+	}),
 	'trace.logCustom': z.null(),
 	'trace.logTyped': z.null(),
 	'trace.log': z.null(),
 	'trace.logPython': z.null(),
-	'sessions.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					created_at: z.string(),
-					latest_request_created_at: z.string(),
-					session_id: z.string(),
-					session_name: z.string(),
-					total_cost: numeric,
-					total_requests: numeric,
-					prompt_tokens: numeric,
-					completion_tokens: numeric,
-					total_tokens: numeric,
-					avg_latency: numeric,
-					user_ids: z.array(z.string()),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'sessions.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				created_at: z.string(),
+				latest_request_created_at: z.string(),
+				session_id: z.string(),
+				session_name: z.string(),
+				total_cost: numeric,
+				total_requests: numeric,
+				prompt_tokens: numeric,
+				completion_tokens: numeric,
+				total_tokens: numeric,
+				avg_latency: numeric,
+				user_ids: z.array(z.string()),
+			}),
+		),
+		error: z.null(),
+	}),
 	'sessions.setFeedback': z.looseObject({ data: z.null(), error: z.null() }),
 	'sessions.getTag': z.looseObject({
 		data: z.string().nullable(),
@@ -1882,32 +1864,26 @@ export const heliconeEndpointOutputSchemas = {
 		),
 		error: z.null(),
 	}),
-	'property.list': z.union([
-		z.looseObject({
-			data: z.array(z.looseObject({ property: z.string() })),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'property.list': z.looseObject({
+		data: z.array(z.looseObject({ property: z.string() })),
+		error: z.null(),
+	}),
 	'property.hideProperty': z.looseObject({
 		data: z.looseObject({ ok: z.literal(true) }),
 		error: z.null(),
 	}),
-	'property.listHidden': z.union([
-		z.looseObject({
-			data: z.array(z.looseObject({ property: z.string() })),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'property.listHidden': z.looseObject({
+		data: z.array(z.looseObject({ property: z.string() })),
+		error: z.null(),
+	}),
 	'property.restoreProperty': z.looseObject({
 		data: z.looseObject({ ok: z.literal(true) }),
 		error: z.null(),
 	}),
-	'property.searchProperties': z.union([
-		z.looseObject({ data: z.array(z.string()), error: z.null() }),
-		z.strictObject({}),
-	]),
+	'property.searchProperties': z.looseObject({
+		data: z.array(z.string()),
+		error: z.null(),
+	}),
 	'property.getTopCosts': z.looseObject({
 		data: z.array(z.looseObject({ cost: numeric, value: z.string() })),
 		error: z.null(),
@@ -1971,20 +1947,17 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'promptVersions.getCount': z.looseObject({ data: numeric, error: z.null() }),
-	'promptVersions.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					name: z.string(),
-					tags: z.array(z.string()),
-					created_at: z.string(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'promptVersions.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				name: z.string(),
+				tags: z.array(z.string()),
+				created_at: z.string(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'promptVersions.getVersions': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -2209,23 +2182,20 @@ export const heliconeEndpointOutputSchemas = {
 		data: z.looseObject({ hasPrompts: z.boolean() }),
 		error: z.null(),
 	}),
-	'prompt.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					user_defined_id: z.string(),
-					description: z.string(),
-					pretty_name: z.string(),
-					created_at: z.string(),
-					major_version: numeric,
-					metadata: z.record(z.string(), z.unknown()).optional().nullable(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'prompt.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				user_defined_id: z.string(),
+				description: z.string(),
+				pretty_name: z.string(),
+				created_at: z.string(),
+				major_version: numeric,
+				metadata: z.record(z.string(), z.unknown()).optional().nullable(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'prompt.get': z.looseObject({
 		data: z.looseObject({
 			id: z.string(),
@@ -2364,20 +2334,17 @@ export const heliconeEndpointOutputSchemas = {
 		}),
 		error: z.null(),
 	}),
-	'models.list': z.union([
-		z.looseObject({
-			object: z.string(),
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					object: z.string(),
-					created: numeric,
-					owned_by: z.string(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'models.list': z.looseObject({
+		object: z.string(),
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				object: z.string(),
+				created: numeric,
+				owned_by: z.string(),
+			}),
+		),
+	}),
 	'models.getMultimodalModels': z.looseObject({
 		object: z.string(),
 		data: z.array(
@@ -2394,103 +2361,89 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'datasets.mutateDataset': z.looseObject({ data: z.null(), error: z.null() }),
-	'datasets.queryRows': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					origin_request_id: z.string(),
-					dataset_id: z.string(),
-					created_at: z.string(),
-					signed_url: z.union([
-						z.looseObject({ data: z.string(), error: z.null() }),
-						z.looseObject({ data: z.null(), error: z.string() }),
-					]),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'datasets.queryRows': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				origin_request_id: z.string(),
+				dataset_id: z.string(),
+				created_at: z.string(),
+				signed_url: z.union([
+					z.looseObject({ data: z.string(), error: z.null() }),
+					z.looseObject({ data: z.null(), error: z.string() }),
+				]),
+			}),
+		),
+		error: z.null(),
+	}),
 	'datasets.countDatasetRows': z.looseObject({
 		data: numeric,
 		error: z.null(),
 	}),
-	'datasets.query': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					created_at: z.string().nullable(),
-					dataset_type: z.string(),
-					id: z.string(),
-					meta: z
-						.union([
-							z.string(),
-							numeric,
-							z.boolean(),
-							z.record(z.string(), z.unknown()),
-							z.array(
-								z.union([
-									z.string(),
-									numeric,
-									z.boolean(),
-									z.record(z.string(), z.unknown()),
-									z.array(z.unknown()),
-								]),
-							),
-						])
-						.nullable(),
-					name: z.string().nullable(),
-					organization: z.string(),
-					requests_count: numeric,
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'datasets.query': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				created_at: z.string().nullable(),
+				dataset_type: z.string(),
+				id: z.string(),
+				meta: z
+					.union([
+						z.string(),
+						numeric,
+						z.boolean(),
+						z.record(z.string(), z.unknown()),
+						z.array(
+							z.union([
+								z.string(),
+								numeric,
+								z.boolean(),
+								z.record(z.string(), z.unknown()),
+								z.array(z.unknown()),
+							]),
+						),
+					])
+					.nullable(),
+				name: z.string().nullable(),
+				organization: z.string(),
+				requests_count: numeric,
+			}),
+		),
+		error: z.null(),
+	}),
 	'datasets.updateRequest': z.looseObject({ data: z.null(), error: z.null() }),
 	'datasets.delete': z.looseObject({ data: z.null(), error: z.null() }),
-	'evals.query': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					name: z.string(),
-					averageScore: numeric,
-					minScore: numeric,
-					maxScore: numeric,
-					count: numeric,
-					overTime: z.array(
-						z.looseObject({ count: numeric, date: z.string() }),
-					),
-					averageOverTime: z.array(
-						z.looseObject({ value: numeric, date: z.string() }),
-					),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'evals.query': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				name: z.string(),
+				averageScore: numeric,
+				minScore: numeric,
+				maxScore: numeric,
+				count: numeric,
+				overTime: z.array(z.looseObject({ count: numeric, date: z.string() })),
+				averageOverTime: z.array(
+					z.looseObject({ value: numeric, date: z.string() }),
+				),
+			}),
+		),
+		error: z.null(),
+	}),
 	'evals.getScores': z.looseObject({
 		data: z.array(z.string()),
 		error: z.null(),
 	}),
 	'evals.add': z.looseObject({ data: z.null(), error: z.null() }),
-	'evals.queryScoreDistributions': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					name: z.string(),
-					distribution: z.array(
-						z.looseObject({ value: numeric, upper: numeric, lower: numeric }),
-					),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'evals.queryScoreDistributions': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				name: z.string(),
+				distribution: z.array(
+					z.looseObject({ value: numeric, upper: numeric, lower: numeric }),
+				),
+			}),
+		),
+		error: z.null(),
+	}),
 	'dashboard.getScoresOverTime': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -2509,33 +2462,27 @@ export const heliconeEndpointOutputSchemas = {
 		prompt_tokens: numeric,
 		completion_tokens: numeric,
 	}),
-	'customer.list': z.union([
-		z.array(z.looseObject({ id: z.string(), name: z.string() })),
-		z.strictObject({}).transform(() => []),
-	]),
+	'customer.list': z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	'credits.getBalance': z.looseObject({
 		data: z.looseObject({ totalCreditsPurchased: numeric, balance: numeric }),
 		error: z.null(),
 	}),
-	'credits.listTokenUsagePayments': z.union([
-		z.looseObject({
-			data: z.looseObject({
-				purchases: z.array(
-					z.looseObject({
-						id: z.string(),
-						createdAt: numeric,
-						credits: numeric,
-						referenceId: z.string(),
-					}),
-				),
-				total: numeric,
-				page: numeric,
-				pageSize: numeric,
-			}),
-			error: z.null(),
+	'credits.listTokenUsagePayments': z.looseObject({
+		data: z.looseObject({
+			purchases: z.array(
+				z.looseObject({
+					id: z.string(),
+					createdAt: numeric,
+					credits: numeric,
+					referenceId: z.string(),
+				}),
+			),
+			total: numeric,
+			page: numeric,
+			pageSize: numeric,
 		}),
-		z.strictObject({}),
-	]),
+		error: z.null(),
+	}),
 	'credits.getTotalSpend': z.looseObject({
 		data: z.looseObject({ totalSpend: numeric }),
 		error: z.null(),
@@ -2563,26 +2510,23 @@ export const heliconeEndpointOutputSchemas = {
 		}),
 		error: z.null(),
 	}),
-	'credits.listInvoices': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					organizationId: z.string(),
-					stripeInvoiceId: z.string().nullable(),
-					hostedInvoiceUrl: z.string().nullable(),
-					startDate: z.string(),
-					endDate: z.string(),
-					amountCents: numeric,
-					subtotalCents: numeric.nullable(),
-					notes: z.string().nullable(),
-					createdAt: z.string(),
-				}),
-			),
-			error: z.null(),
-		}),
-		z.strictObject({}),
-	]),
+	'credits.listInvoices': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				organizationId: z.string(),
+				stripeInvoiceId: z.string().nullable(),
+				hostedInvoiceUrl: z.string().nullable(),
+				startDate: z.string(),
+				endDate: z.string(),
+				amountCents: numeric,
+				subtotalCents: numeric.nullable(),
+				notes: z.string().nullable(),
+				createdAt: z.string(),
+			}),
+		),
+		error: z.null(),
+	}),
 	'credits.getDiscounts': z.looseObject({
 		data: z.array(
 			z.looseObject({

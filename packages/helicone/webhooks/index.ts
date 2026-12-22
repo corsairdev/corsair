@@ -14,7 +14,6 @@ const eventSchema = z.object({
 	deliveryId: opaque,
 	resourceId: opaque,
 	sessionId: opaque.optional().catch(undefined),
-	userId: opaque.optional().catch(undefined),
 	promptId: opaque.optional().catch(undefined),
 });
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -24,13 +23,13 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 	const value = values[0]?.[1];
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
+// Values from the wire are untrusted until the response or event schema validates them.
 function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 	try {
 		if (!raw || (typeof raw !== 'object' && typeof raw !== 'string')) return;
 		const body = typeof raw === 'string' ? JSON.parse(raw) : raw;
 		const data = {
 			sessionId: body?.session_id,
-			userId: body?.user_id,
 			promptId: body?.prompt_id,
 			eventType: 'request',
 			resourceId: body?.request_id,
@@ -83,7 +82,11 @@ const received: CorsairWebhook<
 export const webhooks = { events: { received } };
 export const webhookSchemas = {
 	'events.received': {
-		payload: eventSchema,
+		payload: z.looseObject({
+			request_id: opaque,
+			session_id: opaque.optional().catch(undefined),
+			prompt_id: opaque.optional().catch(undefined),
+		}),
 		response: eventSchema,
 		description: 'Signed Helicone delivery. Customer content is omitted.',
 	},

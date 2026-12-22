@@ -2,13 +2,17 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { helicone } from './index';
-import { webhookContract, webhooks } from './webhooks';
+import { webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 it('requires an intact signed raw delivery and suppresses customer content', async () => {
 	const rawBody = JSON.stringify({
 		request_id: 'request1',
 		request_body: 'private',
 	});
+	expect(
+		webhookSchemas['events.received'].payload.safeParse(JSON.parse(rawBody))
+			.success,
+	).toBe(true);
 	const key = randomBytes(32);
 	const secret = key.toString('hex');
 	const headers = {
@@ -66,10 +70,13 @@ it('retains usable secondary IDs even when another identifier is malformed', asy
 	const result = await webhooks.events.received.handler({} as never, {
 		hubVerified: true,
 		headers: { 'svix-id': 'delivery' },
-		payload: { request_id: 'a', session_id: 'room', user_id: 8, prompt_id: {} },
+		payload: {
+			request_id: 'a',
+			session_id: 'room',
+			user_id: 'private@example.org',
+			prompt_id: {},
+		},
 	});
-	expect(result).toMatchObject({
-		success: true,
-		data: { sessionId: 'room', userId: '8' },
-	});
+	expect(result).toMatchObject({ success: true, data: { sessionId: 'room' } });
+	expect(JSON.stringify(result)).not.toContain('private@example.org');
 });
