@@ -13,8 +13,8 @@ pnpm add @corsair-dev/stability
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `audio.generate` | `stability.api.audio.generate` | `destructive` | Start an asynchronous text-to-audio generation |
+| `audio.getResult` | `stability.api.audio.getResult` | `read` | Poll for generated audio |
 | `audio.inpaint` | `stability.api.audio.inpaint` | `destructive` | Start an asynchronous inpaint generation |
-| `audio.result` | `stability.api.audio.result` | `read` | Poll for generated audio |
 | `audio.transform` | `stability.api.audio.transform` | `destructive` | Start an asynchronous audio-to-audio generation |
 | `audio2.generate` | `stability.api.audio2.generate` | `destructive` | Run a synchronous text-to-audio generation |
 | `audio2.inpaint` | `stability.api.audio2.inpaint` | `destructive` | Run a synchronous inpaint generation |
@@ -26,11 +26,11 @@ pnpm add @corsair-dev/stability
 | `models.list` | `stability.api.models.list` | `read` | List Signature Models |
 | `models.profile` | `stability.api.models.profile` | `destructive` | Profile the dataset |
 | `models.remove` | `stability.api.models.remove` | `destructive` | Delete a Signature Model |
+| `models.requestUploadUrls` | `stability.api.models.requestUploadUrls` | `destructive` | Get upload URLs for training data |
 | `models.train` | `stability.api.models.train` | `destructive` | Train a Signature Model |
-| `models.update` | `stability.api.models.update` | `destructive` | Update a Signature Model |
-| `models.uploadUrls` | `stability.api.models.uploadUrls` | `destructive` | Get upload URLs for training data |
-| `user.account` | `stability.api.user.account` | `read` | Account details |
-| `user.balance` | `stability.api.user.balance` | `read` | Account balance |
+| `models.update` | `stability.api.models.update` | `write` | Update a Signature Model |
+| `user.getAccount` | `stability.api.user.getAccount` | `read` | Account details |
+| `user.getBalance` | `stability.api.user.getBalance` | `read` | Account balance |
 
 ## Auth
 

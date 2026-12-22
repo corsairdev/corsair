@@ -63,6 +63,47 @@ await corsair.stability.api.audio.generate({
 
 ---
 
+### getResult
+
+`audio.getResult`
+
+Poll for generated audio
+
+**Risk:** `read`
+
+```ts
+await corsair.stability.api.audio.getResult({ id: 'job' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  audio: string,
+  finish_reason: string,
+  seed?: number | string | null
+} | {
+  id: string,
+  status: in-progress
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ### inpaint
 
 `audio.inpaint`
@@ -113,47 +154,6 @@ await corsair.stability.api.audio.inpaint({"body":{"prompt":"Acoustic guitar and
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
 
-
-
----
-
-### result
-
-`audio.result`
-
-Poll for generated audio
-
-**Risk:** `read`
-
-```ts
-await corsair.stability.api.audio.result({ id: 'job' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  audio: string,
-  finish_reason: string,
-  seed?: number | string | null
-} | {
-  id: string,
-  status: in-progress
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -1103,6 +1103,70 @@ await corsair.stability.api.models.remove({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 
 ---
 
+### requestUploadUrls
+
+`models.requestUploadUrls`
+
+Get upload URLs for training data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.stability.api.models.requestUploadUrls({
+	id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
+	body: {
+		files: [{ filename: 'track.wav', size_bytes: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: {
+    filename: string,
+    size_bytes: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  filename: string,
+  method: string,
+  url: string,
+  url_expires_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### train
 
 `models.train`
@@ -1227,7 +1291,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 
 Update a Signature Model
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.stability.api.models.update({
@@ -1357,82 +1421,18 @@ await corsair.stability.api.models.update({
 
 ---
 
-### uploadUrls
-
-`models.uploadUrls`
-
-Get upload URLs for training data
-
-**Risk:** `destructive`
-
-```ts
-await corsair.stability.api.models.uploadUrls({
-	id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
-	body: {
-		files: [{ filename: 'track.wav', size_bytes: 1 }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  files: {
-    filename: string,
-    size_bytes: number
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uploads` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="uploads full type">
-
-```text
-{
-  filename: string,
-  method: string,
-  url: string,
-  url_expires_at: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## User
 
-### account
+### getAccount
 
-`user.account`
+`user.getAccount`
 
 Account details
 
 **Risk:** `read`
 
 ```ts
-await corsair.stability.api.user.account({});
+await corsair.stability.api.user.getAccount({});
 ```
 
 **Input:** _empty object_
@@ -1465,16 +1465,16 @@ await corsair.stability.api.user.account({});
 
 ---
 
-### balance
+### getBalance
 
-`user.balance`
+`user.getBalance`
 
 Account balance
 
 **Risk:** `read`
 
 ```ts
-await corsair.stability.api.user.balance({});
+await corsair.stability.api.user.getBalance({});
 ```
 
 **Input:** _empty object_

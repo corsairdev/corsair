@@ -48,11 +48,11 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	user: {
-		balance: operation('user.balance'),
-		account: operation('user.account'),
+		getBalance: operation('user.getBalance'),
+		getAccount: operation('user.getAccount'),
 	},
 	audio: {
-		result: operation('audio.result'),
+		getResult: operation('audio.getResult'),
 		transform: operation('audio.transform'),
 		inpaint: operation('audio.inpaint'),
 		generate: operation('audio.generate'),
@@ -66,7 +66,7 @@ export const endpoints = {
 		train: operation('models.train'),
 		update: operation('models.update'),
 		create: operation('models.create'),
-		uploadUrls: operation('models.uploadUrls'),
+		requestUploadUrls: operation('models.requestUploadUrls'),
 		profile: operation('models.profile'),
 	},
 	audio2: {

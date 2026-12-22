@@ -28,9 +28,9 @@ const recording = (max: number) =>
 		.refine((value) => Buffer.byteLength(value, 'base64') <= max);
 
 export const stabilityEndpointInputSchemas = {
-	'user.balance': z.strictObject({}),
-	'user.account': z.strictObject({}),
-	'audio.result': z.strictObject({ id: pathId }),
+	'user.getBalance': z.strictObject({}),
+	'user.getAccount': z.strictObject({}),
+	'audio.getResult': z.strictObject({ id: pathId }),
 	'models.cancel': z.strictObject({ id: pathId }),
 	'models.remove': z.strictObject({ id: pathId }),
 	'models.finalize': z.strictObject({
@@ -170,7 +170,7 @@ export const stabilityEndpointInputSchemas = {
 			metadata: z.record(z.string(), z.unknown()).optional(),
 		}),
 	}),
-	'models.uploadUrls': z.strictObject({
+	'models.requestUploadUrls': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			files: z
@@ -198,8 +198,8 @@ export const stabilityEndpointInputSchemas = {
 	}),
 };
 export const stabilityEndpointOutputSchemas = {
-	'user.balance': z.looseObject({ credits: numeric }),
-	'user.account': z.looseObject({
+	'user.getBalance': z.looseObject({ credits: numeric }),
+	'user.getAccount': z.looseObject({
 		email: z.string(),
 		id: z.string(),
 		organizations: z.array(
@@ -212,7 +212,7 @@ export const stabilityEndpointOutputSchemas = {
 		),
 		profile_picture: z.string().optional().nullable(),
 	}),
-	'audio.result': z.union([
+	'audio.getResult': z.union([
 		audio,
 		job.extend({ status: z.literal('in-progress') }),
 	]),
@@ -598,7 +598,7 @@ export const stabilityEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'models.uploadUrls': z.looseObject({
+	'models.requestUploadUrls': z.looseObject({
 		uploads: z.array(
 			z.looseObject({
 				filename: z.string(),

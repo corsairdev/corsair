@@ -1,19 +1,19 @@
 export const routes = {
-	'user.balance': {
+	'user.getBalance': {
 		method: 'GET',
 		path: '/v1/user/balance',
 		description: 'Account balance',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'user.account': {
+	'user.getAccount': {
 		method: 'GET',
 		path: '/v1/user/account',
 		description: 'Account details',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'audio.result': {
+	'audio.getResult': {
 		method: 'GET',
 		path: '/v2beta/audio/results/{id}',
 		description: 'Poll for generated audio',
@@ -66,7 +66,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v2/fine-tuning/{id}',
 		description: 'Update a Signature Model',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'audio2.transform': {
@@ -118,7 +118,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'models.uploadUrls': {
+	'models.requestUploadUrls': {
 		method: 'POST',
 		path: '/v2/fine-tuning/{id}/uploads',
 		description: 'Get upload URLs for training data',

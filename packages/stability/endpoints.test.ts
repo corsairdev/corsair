@@ -134,7 +134,7 @@ for (const [id, samples] of Object.entries(examples)) {
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'user.balance') =>
+	const resolve = (s: object, keys?: object, op = 'user.getBalance') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -198,7 +198,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 		});
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
-		const result = await account.api.user.balance({});
+		const result = await account.api.user.getBalance({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
@@ -207,7 +207,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 
 it('preserves the pending audio receipt', async () => {
 	mock.mockResolvedValueOnce(reply({ id: 'job', status: 'in-progress' }, 202));
-	expect(await api.audio.result({ id: 'job' })).toEqual({
+	expect(await api.audio.getResult({ id: 'job' })).toEqual({
 		id: 'job',
 		status: 'in-progress',
 	});
@@ -249,7 +249,7 @@ it.each(['123', '!!!'])(
 		}).stability;
 		mock.mockResolvedValueOnce(new Response(secret, { status: 403 }));
 		const e = await client.api.user
-			.balance({})
+			.getBalance({})
 			.catch((failure: unknown) => failure);
 		expect(e).toBeInstanceOf(ApiError);
 		expect(String(e)).not.toContain(secret);
@@ -266,7 +266,7 @@ it.each([200, 201, 202, 204])(
 	},
 );
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'audio.result')!;
+	const c = cases.find((x) => x.id === 'audio.getResult')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, id: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
@@ -276,14 +276,14 @@ it('refuses non-printable keys without echoing the value', async () => {
 	const client = createCorsair({
 		plugins: [stability({ key: invalid })],
 	}).stability;
-	const error = await client.api.user.balance({}).catch((e: unknown) => e);
+	const error = await client.api.user.getBalance({}).catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
 
 it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'user.balance')!;
+	const c = cases.find((x) => x.id === 'user.getBalance')!;
 	const metadata = { password: 'label', api_key: 'column', token: 'name' };
 	const payload = {
 		...(c.response as object),
