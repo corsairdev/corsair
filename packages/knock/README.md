@@ -53,7 +53,7 @@ pnpm add @corsair-dev/knock
 | `objects.listSchedules` | `knock.api.objects.listSchedules` | `read` | List object schedules. |
 | `objects.listSubscriptions` | `knock.api.objects.listSubscriptions` | `read` | List subscriptions. |
 | `objects.set` | `knock.api.objects.set` | `write` | Set an object. |
-| `objects.updatePreferenceSet` | `knock.api.objects.updatePreferenceSet` | `write` | Update a preference set. |
+| `objects.updatePreferenceSet` | `knock.api.objects.updatePreferenceSet` | `destructive` | Replace the preference set by default. Set __persistence_strategy__ to merge to keep omitted preferences. |
 | `schedules.bulkCreate` | `knock.api.schedules.bulkCreate` | `destructive` | Create schedules in bulk. |
 | `schedules.create` | `knock.api.schedules.create` | `destructive` | Create schedules. |
 | `schedules.delete` | `knock.api.schedules.delete` | `destructive` | Delete schedules. |
@@ -66,7 +66,7 @@ pnpm add @corsair-dev/knock
 | `tenants.list` | `knock.api.tenants.list` | `read` | List tenants. |
 | `tenants.set` | `knock.api.tenants.set` | `write` | Set a tenant. |
 | `users.bulkDelete` | `knock.api.users.bulkDelete` | `destructive` | Bulk delete users. |
-| `users.bulkIdentify` | `knock.api.users.bulkIdentify` | `write` | Bulk identify users. |
+| `users.bulkIdentify` | `knock.api.users.bulkIdentify` | `destructive` | Bulk identify users. Audience membership changes may start notification workflows. |
 | `users.bulkSetPreferences` | `knock.api.users.bulkSetPreferences` | `destructive` | Bulk set preferences. |
 | `users.delete` | `knock.api.users.delete` | `destructive` | Delete user. |
 | `users.deletePreferenceSet` | `knock.api.users.deletePreferenceSet` | `destructive` | Delete user preference set. |
@@ -74,7 +74,7 @@ pnpm add @corsair-dev/knock
 | `users.getInAppFeedSettings` | `knock.api.users.getInAppFeedSettings` | `read` | Get feed settings. |
 | `users.getPreferenceCenterConfig` | `knock.api.users.getPreferenceCenterConfig` | `read` | Get preference center config. |
 | `users.getPreferenceSet` | `knock.api.users.getPreferenceSet` | `read` | Get user preference set. |
-| `users.identify` | `knock.api.users.identify` | `write` | Identify user. |
+| `users.identify` | `knock.api.users.identify` | `destructive` | Identify user. Audience membership changes may start notification workflows. |
 | `users.list` | `knock.api.users.list` | `read` | List users. |
 | `users.listGuides` | `knock.api.users.listGuides` | `read` | List guides. |
 | `users.listInAppFeedItems` | `knock.api.users.listInAppFeedItems` | `read` | List feed items. |
@@ -91,11 +91,11 @@ pnpm add @corsair-dev/knock
 | `users.markGuideUnarchived` | `knock.api.users.markGuideUnarchived` | `destructive` | Mark guide as unarchived. |
 | `users.merge` | `knock.api.users.merge` | `destructive` | Merge users. |
 | `users.resetGuideEngagement` | `knock.api.users.resetGuideEngagement` | `destructive` | Reset guide engagement. |
-| `users.updatePreferenceSet` | `knock.api.users.updatePreferenceSet` | `write` | Update user preference set. |
+| `users.updatePreferenceSet` | `knock.api.users.updatePreferenceSet` | `destructive` | Replace the preference set by default. Set __persistence_strategy__ to merge to keep omitted preferences. |
 | `workflowRecipientRuns.get` | `knock.api.workflowRecipientRuns.get` | `read` | Get a workflow recipient run. |
 | `workflowRecipientRuns.list` | `knock.api.workflowRecipientRuns.list` | `read` | List workflow recipient runs. |
 | `workflows.cancel` | `knock.api.workflows.cancel` | `destructive` | Cancel workflow. |
-| `workflows.trigger` | `knock.api.workflows.trigger` | `destructive` | Trigger workflow. |
+| `workflows.trigger` | `knock.api.workflows.trigger` | `destructive` | Trigger workflow. Reuse retryKey after a timeout to avoid duplicate delivery. |
 
 ## Auth
 
