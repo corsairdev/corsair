@@ -35,14 +35,14 @@ const item = z.looseObject({ data: resource });
 
 export const bugcrowdEndpointInputSchemas = {
 	'organizations.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[organization]': z.string().min(1).optional(),
 		'fields[program]': z.string().min(1).optional(),
 		'fields[target]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
 	'organizations.listMembers': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[organization_member]': z.string().min(1).optional(),
 		'fields[member_access_grant]': z.string().min(1).optional(),
@@ -50,7 +50,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
 	'organizations.listProgramRoles': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[organization_program_role]': z.string().min(1).optional(),
 		'filter[user_id]': z.string().min(1).optional(),
 		'filter[program_id]': z.string().min(1).optional(),
@@ -58,7 +58,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
 	'organizations.createProgramRole': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['program_role']),
@@ -83,23 +83,23 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'organizations.deleteProgramRole': z.strictObject({
-		id: pathId,
-		program_role_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		program_role_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.getMember': z.strictObject({
-		id: pathId,
-		member_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		member_id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[organization_member]': z.string().min(1).optional(),
 		'fields[member_access_grant]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
 	}),
 	'organizations.deleteMember': z.strictObject({
-		id: pathId,
-		member_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		member_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'organizations.updateMemberRole': z.strictObject({
-		id: pathId,
-		member_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		member_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['organization_member']),
@@ -156,25 +156,30 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
 	'teams.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[team]': z.string().min(1).optional(),
 		'fields[role]': z.string().min(1).optional(),
 		'fields[team_member]': z.string().min(1).optional(),
 	}),
-	'teams.delete': z.strictObject({ id: pathId }),
+	'teams.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'teams.getMember': z.strictObject({
-		id: pathId,
-		member_id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		member_id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[team_member]': z.string().min(1).optional(),
 		'fields[member_access_grant]': z.string().min(1).optional(),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
-	'teams.deleteMember': z.strictObject({ id: pathId, member_id: pathId }),
+	'teams.deleteMember': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		member_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'teams.listMembers': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[team_member]': z.string().min(1).optional(),
 		'fields[member_access_grant]': z.string().min(1).optional(),
@@ -182,7 +187,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
 	'teams.createMember': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['team_member']),
@@ -199,7 +204,7 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'teams.createRole': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['team_role']),
@@ -217,7 +222,10 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'teams.deleteRole': z.strictObject({ id: pathId, role_id: pathId }),
+	'teams.deleteRole': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+		role_id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'authorizationLogs.list': z.strictObject({
 		'fields[authorization_log]': z.string().min(1).optional(),
 		'filter[organization_id]': z.string().min(1).optional(),
@@ -241,7 +249,7 @@ export const bugcrowdEndpointInputSchemas = {
 		sort: z.string().min(1).optional(),
 	}),
 	'engagements.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[engagement]': z.string().min(1).optional(),
 		'fields[engagement_brief]': z.string().min(1).optional(),
 		include: z.string().min(1).optional(),
@@ -251,13 +259,13 @@ export const bugcrowdEndpointInputSchemas = {
 		'fields[target]': z.string().min(1).optional(),
 	}),
 	'engagements.listBriefs': z.strictObject({
-		engagement_id: pathId,
+		engagement_id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[engagement_brief]': z.string().min(1).optional(),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
 	'engagementBriefs.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[engagement_brief]': z.string().min(1).optional(),
 	}),
 	'authenticationLogs.list': z.strictObject({
@@ -280,7 +288,7 @@ export const bugcrowdEndpointInputSchemas = {
 		sort: z.string().min(1).optional(),
 	}),
 	'programs.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[organization]': z.string().min(1).optional(),
 		'fields[program]': z.string().min(1).optional(),
 		'fields[submission]': z.string().min(1).optional(),
@@ -288,7 +296,7 @@ export const bugcrowdEndpointInputSchemas = {
 		include: z.string().min(1).optional(),
 	}),
 	'submissions.listComments': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[submission_comment]': z.string().min(1).optional(),
 		'fields[identity]': z.string().min(1).optional(),
@@ -298,7 +306,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'filter[visibility_scope]': z.string().min(1).optional(),
 	}),
 	'submissions.listActivities': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		include: z.string().min(1).optional(),
 		'fields[submission_activity]': z.string().min(1).optional(),
 		'fields[identity]': z.string().min(1).optional(),
@@ -308,7 +316,7 @@ export const bugcrowdEndpointInputSchemas = {
 		'filter[key]': z.string().min(1).optional(),
 	}),
 	'submissions.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[activity]': z.string().min(1).optional(),
 		'fields[blocker]': z.string().min(1).optional(),
 		'fields[researcher_request_response]': z.string().min(1).optional(),
@@ -331,7 +339,7 @@ export const bugcrowdEndpointInputSchemas = {
 		include: z.string().min(1).optional(),
 	}),
 	'submissions.update': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['submission']),
@@ -341,7 +349,7 @@ export const bugcrowdEndpointInputSchemas = {
 						custom_fields: z.record(z.string(), z.unknown()).optional(),
 						http_request: z.string().min(1).optional().nullable(),
 						remediation_advice: z.string().min(1).optional().nullable(),
-						severity: z.number().int().min(1).max(5).optional(),
+						severity: z.number().int().min(1).max(5).nullish(),
 						state: z
 							.enum([
 								'new',
@@ -374,14 +382,17 @@ export const bugcrowdEndpointInputSchemas = {
 							.optional(),
 						assignees: z
 							.strictObject({
-								data: z.array(
-									z.strictObject({
-										id: z.string().min(1),
-										type: z.enum(['identity']),
-									}),
-								),
+								data: z
+									.array(
+										z.strictObject({
+											id: z.union([pathId, z.number().int().nonnegative()]),
+											type: z.literal('identity'),
+										}),
+									)
+									.max(20)
+									.nullable(),
 							})
-							.optional(),
+							.nullish(),
 						cvss_vector: z
 							.strictObject({
 								data: z.strictObject({
@@ -847,7 +858,7 @@ export const bugcrowdEndpointInputSchemas = {
 					extra_info: z.string().min(1).optional().nullable(),
 					http_request: z.string().min(1).optional().nullable(),
 					researcher_email: z.string().min(1).optional().nullable(),
-					severity: z.number().int().min(1).max(5).optional(),
+					severity: z.number().int().min(1).max(5).nullish(),
 					state: z
 						.enum([
 							'new',
@@ -944,19 +955,21 @@ export const bugcrowdEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'accessInvitations.delete': z.strictObject({ id: pathId }),
+	'accessInvitations.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'programs.archiveTarget': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		override_engagement_validation: z.string().min(1).optional(),
 	}),
 	'programs.unarchiveTarget': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'programs.updateTarget': z.strictObject({
-		program_id: pathId,
-		id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['program_target']),
@@ -999,7 +1012,7 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'programs.listTargets': z.strictObject({
-		program_id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 		'filter[category]': z.string().min(1).optional(),
@@ -1010,7 +1023,7 @@ export const bugcrowdEndpointInputSchemas = {
 		sort: z.string().min(1).optional(),
 	}),
 	'programs.createTarget': z.strictObject({
-		program_id: pathId,
+		program_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['program_target']),
@@ -1069,7 +1082,7 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'targetGroups.update': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target_group']),
@@ -1083,9 +1096,11 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'targetGroups.delete': z.strictObject({ id: pathId }),
+	'targetGroups.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'targetGroups.createTarget': z.strictObject({
-		target_group_id: pathId,
+		target_group_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target']),
@@ -1111,8 +1126,8 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'targetGroups.updateTarget': z.strictObject({
-		target_group_id: pathId,
-		target_id: pathId,
+		target_group_id: z.union([pathId, z.number().int().nonnegative()]),
+		target_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target']),
@@ -1142,11 +1157,11 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'targetGroups.deleteTarget': z.strictObject({
-		target_group_id: pathId,
-		target_id: pathId,
+		target_group_id: z.union([pathId, z.number().int().nonnegative()]),
+		target_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'engagements.listTargets': z.strictObject({
-		engagement_id: pathId,
+		engagement_id: z.union([pathId, z.number().int().nonnegative()]),
 		'page[limit]': z.number().int().min(0).max(100).optional(),
 		'page[offset]': z.number().int().nonnegative().optional(),
 	}),
@@ -1202,12 +1217,14 @@ export const bugcrowdEndpointInputSchemas = {
 		include: z.string().min(1).optional(),
 	}),
 	'targets.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[target]': z.string().min(1).optional(),
 	}),
-	'targets.delete': z.strictObject({ id: pathId }),
+	'targets.delete': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'targets.update': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['target']),
@@ -1251,7 +1268,7 @@ export const bugcrowdEndpointInputSchemas = {
 		}),
 	}),
 	'monetaryRewards.get': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		'fields[identity]': z.string().min(1).optional(),
 		'fields[monetary_reward]': z.string().min(1).optional(),
 		'fields[payment]': z.string().min(1).optional(),
@@ -1260,7 +1277,7 @@ export const bugcrowdEndpointInputSchemas = {
 		include: z.string().min(1).optional(),
 	}),
 	'monetaryRewards.update': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.strictObject({
 				type: z.enum(['monetary_reward']),
@@ -1327,6 +1344,23 @@ export const bugcrowdEndpointInputSchemas = {
 			}),
 		}),
 	}),
+	'claimTickets.create': z.strictObject({
+		body: z.strictObject({
+			data: z.strictObject({
+				type: z.literal('claim_ticket'),
+				attributes: z.strictObject({}).optional(),
+				relationships: z.strictObject({
+					submissions: z.strictObject({
+						data: z
+							.array(
+								z.strictObject({ type: z.literal('submission'), id: pathId }),
+							)
+							.length(1),
+					}),
+				}),
+			}),
+		}),
+	}),
 };
 export const bugcrowdEndpointOutputSchemas = {
 	'organizations.get': item,
@@ -1388,4 +1422,5 @@ export const bugcrowdEndpointOutputSchemas = {
 	'monetaryRewards.update': item,
 	'monetaryRewards.create': item,
 	'comments.create': item,
+	'claimTickets.create': item,
 };

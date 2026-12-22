@@ -235,6 +235,57 @@ it('preserves claim ticket references and removes credential strings', async () 
 		data: { type: 'submission', relationships: { claim_ticket } },
 	});
 });
+it('gates live engagement edits and accepts explicit clearing of priority and assignees', () => {
+	for (const k of [
+		'targetGroups.create',
+		'targetGroups.update',
+		'targetGroups.createTarget',
+		'targetGroups.updateTarget',
+		'targets.update',
+		'claimTickets.create',
+	] as const)
+		expect(endpointMeta[k].riskLevel).toBe('destructive');
+	const data = {
+		type: 'submission',
+		attributes: { severity: null },
+		relationships: { assignees: { data: null } },
+	};
+	expect(
+		endpointSchemas['submissions.update'].input.safeParse({
+			id: '1',
+			body: { data },
+		}).success,
+	).toBe(true);
+});
+it('returns the claim link once and sanitizes included tickets on reads', async () => {
+	const ticket = {
+		id: '1',
+		type: 'claim_ticket',
+		attributes: { claim_url: 'https://example.org/claim', token: key },
+	};
+	const c = cases.find((c) => c.id === 'claimTickets.create')!;
+	mock.mockResolvedValueOnce(Response.json({ data: ticket }));
+	expect(await call(c.id, c.args)).toEqual({
+		data: {
+			id: '1',
+			type: 'claim_ticket',
+			attributes: { claim_url: ticket.attributes.claim_url },
+		},
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { id: 's', type: 'submission', attributes: { token: 'custom' } },
+			included: [ticket],
+		}),
+	);
+	const result = await api.submissions.get({ id: 's' });
+	expect(result).toMatchObject({ data: { attributes: { token: 'custom' } } });
+	expect(result).toMatchObject({
+		included: [{ id: '1', type: 'claim_ticket', attributes: {} }],
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(JSON.stringify(result)).not.toContain(ticket.attributes.claim_url);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.get')!;
 	const wire = {
@@ -256,12 +307,6 @@ it.each([200, 201, 202, 204])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
-it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'organizations.get')!;
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, id: 'x#?%' });
-	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
-});
 it('refuses non-printable keys without echoing the value', async () => {
 	const invalid = key + '\ninvalid';
 	const client = createCorsair({

@@ -53,6 +53,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);
@@ -139,6 +140,8 @@ export async function send(
 		]).has(id)
 	)
 		headers.set('Content-Type', 'application/vnd.bugcrowd.v4+json');
+	if (id === 'claimTickets.create')
+		headers.set('Content-Type', 'application/vnd.bugcrowd.v4+json');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -185,8 +188,32 @@ export async function send(
 			return data.length === 0 ? null : undefined;
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
-	} catch {
+		const data: unknown = JSON.parse(text);
+		return cleanTickets(scrub(data), id === 'claimTickets.create');
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
+}
+
+function cleanTickets(value: unknown, allowLink: boolean): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => cleanTickets(item, allowLink));
+	if (!value || typeof value !== 'object') return value;
+	const ticket = 'type' in value && value.type === 'claim_ticket';
+	return Object.fromEntries(
+		Object.entries(value).map(([k, item]) => {
+			if (ticket && k === 'attributes' && item && typeof item === 'object') {
+				const { token, claim_url, ...rest } = item as Record<string, unknown>;
+				return [
+					k,
+					allowLink && typeof claim_url === 'string'
+						? { ...rest, claim_url }
+						: rest,
+				];
+			}
+			return [k, cleanTickets(item, allowLink)];
+		}),
+	);
 }

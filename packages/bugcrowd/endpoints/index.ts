@@ -124,4 +124,5 @@ export const endpoints = {
 		create: operation('monetaryRewards.create'),
 	},
 	comments: { create: operation('comments.create') },
+	claimTickets: { create: operation('claimTickets.create') },
 };
