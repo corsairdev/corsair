@@ -204,3 +204,68 @@ it('uses one current route for each update and omits private provisioning report
 	expect(routes['services.update'].method).toBe('PATCH');
 	expect(routes['account.updateProfile'].path).toBe('/v2/account/profile');
 });
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates organizations.updateAdministration inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'organizations.updateAdministration',
+	)!.args;
+	expect(
+		endpointSchemas['organizations.update'].input.safeParse(args).success,
+	).toBe(false);
+	expect(endpointMeta['organizations.updateAdministration'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('isolates apps.createWithLifecycle inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'apps.createWithLifecycle',
+	)!.args;
+	expect(endpointSchemas['apps.create'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['apps.createWithLifecycle'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('isolates apps.updateLifecycle inputs from ordinary edits', () => {
+	const args = cases.find((item) => item.id === 'apps.updateLifecycle')!.args;
+	expect(endpointSchemas['apps.update'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['apps.updateLifecycle'].riskLevel).toBe('destructive');
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

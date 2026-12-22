@@ -76,6 +76,7 @@ export const endpoints = {
 		updateBudget: operation('organizations.updateBudget'),
 		getQuotas: operation('organizations.getQuotas'),
 		getSummary: operation('organizations.getSummary'),
+		updateAdministration: operation('organizations.updateAdministration'),
 	},
 	coupons: {
 		redeem: operation('coupons.redeem'),
@@ -99,10 +100,18 @@ export const endpoints = {
 		delete: operation('projects.delete'),
 		update: operation('projects.update'),
 	},
-	subscriptions: { get: operation('subscriptions.get') },
-	users: { delete: operation('users.delete') },
-	activities: { list: operation('activities.list') },
-	notifications: { list: operation('notifications.list') },
+	subscriptions: {
+		get: operation('subscriptions.get'),
+	},
+	users: {
+		delete: operation('users.delete'),
+	},
+	activities: {
+		list: operation('activities.list'),
+	},
+	notifications: {
+		list: operation('notifications.list'),
+	},
 	catalog: {
 		listDatacenters: operation('catalog.listDatacenters'),
 		listInstances: operation('catalog.listInstances'),
@@ -115,8 +124,12 @@ export const endpoints = {
 		getWorkspaceLimits: operation('quotas.getWorkspaceLimits'),
 		getUsage: operation('quotas.getUsage'),
 	},
-	search: { query: operation('search.query') },
-	appEvents: { list: operation('appEvents.list') },
+	search: {
+		query: operation('search.query'),
+	},
+	appEvents: {
+		list: operation('appEvents.list'),
+	},
 	apps: {
 		list: operation('apps.list'),
 		create: operation('apps.create'),
@@ -125,6 +138,8 @@ export const endpoints = {
 		update: operation('apps.update'),
 		pause: operation('apps.pause'),
 		resume: operation('apps.resume'),
+		createWithLifecycle: operation('apps.createWithLifecycle'),
+		updateLifecycle: operation('apps.updateLifecycle'),
 	},
 	deployments: {
 		getScaling: operation('deployments.getScaling'),
@@ -132,7 +147,9 @@ export const endpoints = {
 		get: operation('deployments.get'),
 		cancel: operation('deployments.cancel'),
 	},
-	deploymentEvents: { list: operation('deploymentEvents.list') },
+	deploymentEvents: {
+		list: operation('deploymentEvents.list'),
+	},
 	domains: {
 		list: operation('domains.list'),
 		create: operation('domains.create'),
@@ -140,19 +157,25 @@ export const endpoints = {
 		delete: operation('domains.delete'),
 		update: operation('domains.update'),
 	},
-	instanceSnapshotEvents: { list: operation('instanceSnapshotEvents.list') },
+	instanceSnapshotEvents: {
+		list: operation('instanceSnapshotEvents.list'),
+	},
 	instanceSnapshots: {
 		list: operation('instanceSnapshots.list'),
 		create: operation('instanceSnapshots.create'),
 		get: operation('instanceSnapshots.get'),
 		delete: operation('instanceSnapshots.delete'),
 	},
-	instanceEvents: { list: operation('instanceEvents.list') },
+	instanceEvents: {
+		list: operation('instanceEvents.list'),
+	},
 	instances: {
 		list: operation('instances.list'),
 		get: operation('instances.get'),
 	},
-	volumeEvents: { list: operation('volumeEvents.list') },
+	volumeEvents: {
+		list: operation('volumeEvents.list'),
+	},
 	volumes: {
 		list: operation('volumes.list'),
 		create: operation('volumes.create'),
@@ -174,7 +197,9 @@ export const endpoints = {
 		delete: operation('servicePools.delete'),
 		update: operation('servicePools.update'),
 	},
-	serviceEvents: { list: operation('serviceEvents.list') },
+	serviceEvents: {
+		list: operation('serviceEvents.list'),
+	},
 	services: {
 		list: operation('services.list'),
 		create: operation('services.create'),
@@ -188,7 +213,9 @@ export const endpoints = {
 		deleteScaling: operation('services.deleteScaling'),
 		updateScaling: operation('services.updateScaling'),
 	},
-	views: { queryServices: operation('views.queryServices') },
+	views: {
+		queryServices: operation('views.queryServices'),
+	},
 	snapshots: {
 		list: operation('snapshots.list'),
 		create: operation('snapshots.create'),

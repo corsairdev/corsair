@@ -1,7 +1,7 @@
 // https://www.koyeb.com/docs/reference/api
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +14,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const koyebEndpointInputSchemas = {
 	'account.listActivities': z.strictObject({
 		limit: z.string().optional(),
@@ -56,87 +57,14 @@ export const koyebEndpointInputSchemas = {
 	'organizations.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
-			id: z.string().optional(),
-			external_id: z.string().optional(),
-			provisioning: z.boolean().optional(),
+			name: z.string().optional(),
 			address1: z.string().optional(),
 			address2: z.string().optional(),
 			city: z.string().optional(),
 			postal_code: z.string().optional(),
 			state: z.string().optional(),
 			country: z.string().optional(),
-			company: z.boolean().optional(),
-			vat_number: z.string().optional(),
-			billing_name: z.string().optional(),
-			billing_email: z.string().optional(),
-			name: z.string().optional(),
-			plan: z
-				.enum([
-					'hobby',
-					'starter',
-					'startup',
-					'business',
-					'enterprise',
-					'internal',
-					'hobby23',
-					'no_plan',
-					'pro',
-					'scale',
-					'partner_csp',
-					'partner_csp_unit',
-				])
-				.optional(),
-			plan_updated_at: z.string().optional(),
-			has_payment_method: z.boolean().optional(),
-			subscription_id: z.string().optional(),
-			current_subscription_id: z.string().optional(),
-			latest_subscription_id: z.string().optional(),
-			signup_qualification: z.record(z.string(), z.json()).optional(),
-			status: z
-				.enum([
-					'WARNING',
-					'LOCKED',
-					'ACTIVE',
-					'DEACTIVATING',
-					'DEACTIVATED',
-					'DELETING',
-					'DELETED',
-				])
-				.optional(),
-			status_message: z
-				.enum([
-					'NEW',
-					'EMAIL_NOT_VALIDATED',
-					'BILLING_INFO_MISSING',
-					'LOCKED',
-					'PAYMENT_FAILURE',
-					'VALID',
-					'PENDING_VERIFICATION',
-					'VERIFICATION_FAILED',
-					'REVIEWING_ACCOUNT',
-					'PLAN_UPGRADE_REQUIRED',
-				])
-				.optional(),
-			deactivation_reason: z
-				.enum([
-					'INVALID',
-					'REQUESTED_BY_OWNER',
-					'SUBSCRIPTION_TERMINATION',
-					'LOCKED_BY_ADMIN',
-					'VERIFICATION_FAILED',
-					'TRIAL_DID_NOT_CONVERT',
-				])
-				.optional(),
-			verified: z.boolean().optional(),
-			qualifies_for_hobby23: z.boolean().optional(),
-			reprocess_after: z.string().optional(),
-			trialing: z.boolean().optional(),
-			trial_starts_at: z.string().optional(),
-			trial_ends_at: z.string().optional(),
-			email_domain_allowlist: z.array(z.string()).optional(),
-			default_project_id: z.string().optional(),
 		}),
-		update_mask: z.string().optional(),
 	}),
 	'organizations.deactivate': z.strictObject({
 		id: pathId,
@@ -144,7 +72,9 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'organizations.setDefaultProject': z.strictObject({
 		id: pathId,
-		body: z.strictObject({ default_project_id: z.string().optional() }),
+		body: z.strictObject({
+			default_project_id: z.union([z.string(), z.number().int()]).optional(),
+		}),
 	}),
 	'organizations.rename': z.strictObject({
 		id: pathId,
@@ -188,7 +118,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'account.updateProfile': z.strictObject({
 		body: z.strictObject({
-			id: z.string().optional(),
+			id: z.union([z.string(), z.number().int()]).optional(),
 			email: z.string().optional(),
 			current_password: z.string().optional(),
 			password: z.string().optional(),
@@ -207,7 +137,7 @@ export const koyebEndpointInputSchemas = {
 		statuses: z
 			.array(z.enum(['INVALID', 'PENDING', 'ACCEPTED', 'REFUSED', 'EXPIRED']))
 			.optional(),
-		user_id: z.string().optional(),
+		user_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'organizationInvitations.create': z.strictObject({
 		body: z.strictObject({ email: z.string().optional() }),
@@ -225,8 +155,8 @@ export const koyebEndpointInputSchemas = {
 	'organizationMembers.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		organization_id: z.string().optional(),
-		user_id: z.string().optional(),
+		organization_id: z.union([z.string(), z.number().int()]).optional(),
+		user_id: z.union([z.string(), z.number().int()]).optional(),
 		organization_statuses: z
 			.array(
 				z.enum([
@@ -260,15 +190,9 @@ export const koyebEndpointInputSchemas = {
 	'projects.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
-			id: z.string().optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
-			organization_id: z.string().optional(),
-			updated_at: z.string().optional(),
-			created_at: z.string().optional(),
-			service_count: z.string().optional(),
 		}),
-		update_mask: z.string().optional(),
 	}),
 	'organizations.getQuotas': z.strictObject({ organization_id: pathId }),
 	'subscriptions.get': z.strictObject({ id: pathId }),
@@ -293,13 +217,13 @@ export const koyebEndpointInputSchemas = {
 	'catalog.listInstances': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		id: z.string().optional(),
+		id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'catalog.getInstance': z.strictObject({ id: pathId }),
 	'catalog.listRegions': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		id: z.string().optional(),
+		id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'catalog.getRegion': z.strictObject({ id: pathId }),
 	'catalog.listUsage': z.strictObject({ region: z.string().optional() }),
@@ -309,7 +233,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'search.query': z.strictObject({ query: z.string().optional() }),
 	'appEvents.list': z.strictObject({
-		app_id: z.string().optional(),
+		app_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -322,24 +246,13 @@ export const koyebEndpointInputSchemas = {
 		ids: z.array(z.string()).optional(),
 	}),
 	'apps.create': z.strictObject({
-		body: z.strictObject({
-			name: z.string().optional(),
-			life_cycle: z
-				.strictObject({ delete_when_empty: z.boolean().optional() })
-				.optional(),
-		}),
+		body: z.strictObject({ name: z.string().min(1) }),
 	}),
 	'apps.get': z.strictObject({ id: pathId }),
 	'apps.delete': z.strictObject({ id: pathId }),
 	'apps.update': z.strictObject({
 		id: pathId,
-		body: z.strictObject({
-			name: z.string().optional(),
-			life_cycle: z
-				.strictObject({ delete_when_empty: z.boolean().optional() })
-				.optional(),
-		}),
-		update_mask: z.string().optional(),
+		body: z.strictObject({ name: z.string().min(1) }),
 	}),
 	'apps.pause': z.strictObject({ id: pathId }),
 	'apps.resume': z.strictObject({ id: pathId }),
@@ -349,15 +262,15 @@ export const koyebEndpointInputSchemas = {
 		replica_index: z.number().int().optional(),
 	}),
 	'deploymentEvents.list': z.strictObject({
-		deployment_id: z.string().optional(),
+		deployment_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
 	'deployments.list': z.strictObject({
-		app_id: z.string().optional(),
-		service_id: z.string().optional(),
+		app_id: z.union([z.string(), z.number().int()]).optional(),
+		service_id: z.union([z.string(), z.number().int()]).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		statuses: z
@@ -401,7 +314,7 @@ export const koyebEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().optional(),
 			type: z.enum(['AUTOASSIGNED', 'CUSTOM']).optional(),
-			app_id: z.string().optional(),
+			app_id: z.union([z.string(), z.number().int()]).optional(),
 			cloudflare: z.record(z.string(), z.json()).optional(),
 			koyeb: z
 				.strictObject({ request_timeout_seconds: z.number().int().optional() })
@@ -413,14 +326,14 @@ export const koyebEndpointInputSchemas = {
 	'domains.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
-			app_id: z.string().optional(),
+			app_id: z.union([z.string(), z.number().int()]).optional(),
 			subdomain: z.string().optional(),
 		}),
 		update_mask: z.string().optional(),
 		dry_run: z.boolean().optional(),
 	}),
 	'instanceSnapshotEvents.list': z.strictObject({
-		instance_snapshot_id: z.string().optional(),
+		instance_snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -453,7 +366,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'instanceSnapshots.create': z.strictObject({
 		body: z.strictObject({
-			instance_id: z.string().optional(),
+			instance_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			type: z
 				.enum([
@@ -474,11 +387,11 @@ export const koyebEndpointInputSchemas = {
 		order: z.string().optional(),
 	}),
 	'instances.list': z.strictObject({
-		app_id: z.string().optional(),
-		service_id: z.string().optional(),
-		deployment_id: z.string().optional(),
-		regional_deployment_id: z.string().optional(),
-		allocation_id: z.string().optional(),
+		app_id: z.union([z.string(), z.number().int()]).optional(),
+		service_id: z.union([z.string(), z.number().int()]).optional(),
+		deployment_id: z.union([z.string(), z.number().int()]).optional(),
+		regional_deployment_id: z.union([z.string(), z.number().int()]).optional(),
+		allocation_id: z.union([z.string(), z.number().int()]).optional(),
 		replica_index: z.string().optional(),
 		statuses: z
 			.array(
@@ -503,7 +416,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'instances.get': z.strictObject({ id: pathId }),
 	'volumeEvents.list': z.strictObject({
-		persistent_volume_id: z.string().optional(),
+		persistent_volume_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -512,7 +425,7 @@ export const koyebEndpointInputSchemas = {
 	'volumes.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		service_id: z.string().optional(),
+		service_id: z.union([z.string(), z.number().int()]).optional(),
 		region: z.string().optional(),
 		name: z.string().optional(),
 		ids: z.array(z.string()).optional(),
@@ -529,7 +442,7 @@ export const koyebEndpointInputSchemas = {
 			region: z.string().optional(),
 			read_only: z.boolean().optional(),
 			max_size: z.number().int().optional(),
-			snapshot_id: z.string().optional(),
+			snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 		}),
 	}),
 	'volumes.get': z.strictObject({ id: pathId }),
@@ -545,14 +458,14 @@ export const koyebEndpointInputSchemas = {
 		organization_id: pathId,
 	}),
 	'regionalDeploymentEvents.list': z.strictObject({
-		regional_deployment_id: z.string().optional(),
+		regional_deployment_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
 	'regionalDeployments.list': z.strictObject({
-		deployment_id: z.string().optional(),
+		deployment_id: z.union([z.string(), z.number().int()]).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		ids: z.array(z.string()).optional(),
@@ -684,7 +597,7 @@ export const koyebEndpointInputSchemas = {
 					volumes: z
 						.array(
 							z.strictObject({
-								id: z.string().optional(),
+								id: z.union([z.string(), z.number().int()]).optional(),
 								path: z.string().optional(),
 								replica_index: z.number().int().optional(),
 								scopes: z.array(z.string()).optional(),
@@ -803,7 +716,7 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					archive: z
 						.strictObject({
-							id: z.string().optional(),
+							id: z.union([z.string(), z.number().int()]).optional(),
 							buildpack: z
 								.strictObject({
 									build_command: z.string().optional(),
@@ -956,7 +869,7 @@ export const koyebEndpointInputSchemas = {
 					volumes: z
 						.array(
 							z.strictObject({
-								id: z.string().optional(),
+								id: z.union([z.string(), z.number().int()]).optional(),
 								path: z.string().optional(),
 								replica_index: z.number().int().optional(),
 								scopes: z.array(z.string()).optional(),
@@ -1075,7 +988,7 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					archive: z
 						.strictObject({
-							id: z.string().optional(),
+							id: z.union([z.string(), z.number().int()]).optional(),
 							buildpack: z
 								.strictObject({
 									build_command: z.string().optional(),
@@ -1108,14 +1021,14 @@ export const koyebEndpointInputSchemas = {
 		update_mask: z.string().optional(),
 	}),
 	'serviceEvents.list': z.strictObject({
-		service_id: z.string().optional(),
+		service_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
 	'services.list': z.strictObject({
-		app_id: z.string().optional(),
+		app_id: z.union([z.string(), z.number().int()]).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		name: z.string().optional(),
@@ -1151,7 +1064,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'services.create': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().optional(),
+			app_id: z.union([z.string(), z.number().int()]).optional(),
 			definition: z
 				.strictObject({
 					name: z.string().optional(),
@@ -1268,7 +1181,7 @@ export const koyebEndpointInputSchemas = {
 					volumes: z
 						.array(
 							z.strictObject({
-								id: z.string().optional(),
+								id: z.union([z.string(), z.number().int()]).optional(),
 								path: z.string().optional(),
 								replica_index: z.number().int().optional(),
 								scopes: z.array(z.string()).optional(),
@@ -1387,7 +1300,7 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					archive: z
 						.strictObject({
-							id: z.string().optional(),
+							id: z.union([z.string(), z.number().int()]).optional(),
 							buildpack: z
 								.strictObject({
 									build_command: z.string().optional(),
@@ -1422,9 +1335,9 @@ export const koyebEndpointInputSchemas = {
 					delete_after_create: z.number().int().optional(),
 				})
 				.optional(),
-			instance_snapshot_id: z.string().optional(),
+			instance_snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
-			service_account_id: z.string().optional(),
+			service_account_id: z.union([z.string(), z.number().int()]).optional(),
 		}),
 		dry_run: z.boolean().optional(),
 	}),
@@ -1549,7 +1462,7 @@ export const koyebEndpointInputSchemas = {
 					volumes: z
 						.array(
 							z.strictObject({
-								id: z.string().optional(),
+								id: z.union([z.string(), z.number().int()]).optional(),
 								path: z.string().optional(),
 								replica_index: z.number().int().optional(),
 								scopes: z.array(z.string()).optional(),
@@ -1668,7 +1581,7 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					archive: z
 						.strictObject({
-							id: z.string().optional(),
+							id: z.union([z.string(), z.number().int()]).optional(),
 							buildpack: z
 								.strictObject({
 									build_command: z.string().optional(),
@@ -1730,7 +1643,9 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					git: z
 						.strictObject({
-							last_provisioned_deployment_id: z.string().optional(),
+							last_provisioned_deployment_id: z
+								.union([z.string(), z.number().int()])
+								.optional(),
 							git_env: z
 								.strictObject({
 									sha: z.string().optional(),
@@ -1742,7 +1657,9 @@ export const koyebEndpointInputSchemas = {
 						.optional(),
 					archive: z
 						.strictObject({
-							last_provisioned_deployment_id: z.string().optional(),
+							last_provisioned_deployment_id: z
+								.union([z.string(), z.number().int()])
+								.optional(),
 						})
 						.optional(),
 					proxy_ports: z
@@ -1779,7 +1696,7 @@ export const koyebEndpointInputSchemas = {
 					delete_after_create: z.number().int().optional(),
 				})
 				.optional(),
-			instance_snapshot_id: z.string().optional(),
+			instance_snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 		}),
 		update_mask: z.string().optional(),
 		dry_run: z.boolean().optional(),
@@ -1894,7 +1811,7 @@ export const koyebEndpointInputSchemas = {
 	'snapshots.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		organization_id: z.string().optional(),
+		organization_id: z.union([z.string(), z.number().int()]).optional(),
 		statuses: z
 			.array(
 				z.enum([
@@ -1913,7 +1830,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'snapshots.create': z.strictObject({
 		body: z.strictObject({
-			parent_volume_id: z.string().optional(),
+			parent_volume_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 		}),
 	}),
@@ -1934,13 +1851,120 @@ export const koyebEndpointInputSchemas = {
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
+	'organizations.updateAdministration': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			id: z.union([z.string(), z.number().int()]).optional(),
+			external_id: z.union([z.string(), z.number().int()]).optional(),
+			provisioning: z.boolean().optional(),
+			address1: z.string().optional(),
+			address2: z.string().optional(),
+			city: z.string().optional(),
+			postal_code: z.string().optional(),
+			state: z.string().optional(),
+			country: z.string().optional(),
+			company: z.boolean().optional(),
+			vat_number: z.string().optional(),
+			billing_name: z.string().optional(),
+			billing_email: z.string().optional(),
+			name: z.string().optional(),
+			plan: z
+				.enum([
+					'hobby',
+					'starter',
+					'startup',
+					'business',
+					'enterprise',
+					'internal',
+					'hobby23',
+					'no_plan',
+					'pro',
+					'scale',
+					'partner_csp',
+					'partner_csp_unit',
+				])
+				.optional(),
+			plan_updated_at: z.string().optional(),
+			has_payment_method: z.boolean().optional(),
+			subscription_id: z.union([z.string(), z.number().int()]).optional(),
+			current_subscription_id: z
+				.union([z.string(), z.number().int()])
+				.optional(),
+			latest_subscription_id: z
+				.union([z.string(), z.number().int()])
+				.optional(),
+			signup_qualification: z.record(z.string(), z.json()).optional(),
+			status: z
+				.enum([
+					'WARNING',
+					'LOCKED',
+					'ACTIVE',
+					'DEACTIVATING',
+					'DEACTIVATED',
+					'DELETING',
+					'DELETED',
+				])
+				.optional(),
+			status_message: z
+				.enum([
+					'NEW',
+					'EMAIL_NOT_VALIDATED',
+					'BILLING_INFO_MISSING',
+					'LOCKED',
+					'PAYMENT_FAILURE',
+					'VALID',
+					'PENDING_VERIFICATION',
+					'VERIFICATION_FAILED',
+					'REVIEWING_ACCOUNT',
+					'PLAN_UPGRADE_REQUIRED',
+				])
+				.optional(),
+			deactivation_reason: z
+				.enum([
+					'INVALID',
+					'REQUESTED_BY_OWNER',
+					'SUBSCRIPTION_TERMINATION',
+					'LOCKED_BY_ADMIN',
+					'VERIFICATION_FAILED',
+					'TRIAL_DID_NOT_CONVERT',
+				])
+				.optional(),
+			verified: z.boolean().optional(),
+			qualifies_for_hobby23: z.boolean().optional(),
+			reprocess_after: z.string().optional(),
+			trialing: z.boolean().optional(),
+			trial_starts_at: z.string().optional(),
+			trial_ends_at: z.string().optional(),
+			email_domain_allowlist: z.array(z.string()).optional(),
+			default_project_id: z.union([z.string(), z.number().int()]).optional(),
+		}),
+		update_mask: z.string().optional(),
+	}),
+	'apps.createWithLifecycle': z.strictObject({
+		body: z.strictObject({
+			name: z.string().optional(),
+			life_cycle: z
+				.strictObject({ delete_when_empty: z.boolean().optional() })
+				.optional(),
+		}),
+	}),
+	'apps.updateLifecycle': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			name: z.string().optional(),
+			life_cycle: z
+				.strictObject({ delete_when_empty: z.boolean().optional() })
+				.optional(),
+		}),
+		update_mask: z.string().optional(),
+	}),
 };
 export const koyebEndpointOutputSchemas = {
 	'account.listActivities': z.looseObject({
 		activities: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -1952,8 +1976,8 @@ export const koyebEndpointOutputSchemas = {
 	'account.getCurrentOrganization': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -1969,9 +1993,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -1983,7 +2007,7 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -1991,7 +2015,7 @@ export const koyebEndpointOutputSchemas = {
 		organizations: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					state: z.string().nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
@@ -2005,7 +2029,7 @@ export const koyebEndpointOutputSchemas = {
 	'account.getCurrentUser': z.looseObject({
 		user: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				avatar_url: z.string().nullish(),
 				two_factor_authentication: z.boolean().nullish(),
@@ -2014,7 +2038,7 @@ export const koyebEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
+				github_id: z.union([z.string(), z.number()]).nullish(),
 				github_user: z.string().nullish(),
 				flags: z.array(z.string()).nullish(),
 				name: z.string().nullish(),
@@ -2026,8 +2050,8 @@ export const koyebEndpointOutputSchemas = {
 	'account.getSettings': z.looseObject({
 		settings: z
 			.looseObject({
-				id: z.string().nullish(),
-				user_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				user_id: z.union([z.string(), z.number()]).nullish(),
 				failed_deployment_email_notification: z.boolean().nullish(),
 			})
 			.nullish(),
@@ -2035,8 +2059,8 @@ export const koyebEndpointOutputSchemas = {
 	'account.updateSettings': z.looseObject({
 		settings: z
 			.looseObject({
-				id: z.string().nullish(),
-				user_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				user_id: z.union([z.string(), z.number()]).nullish(),
 				failed_deployment_email_notification: z.boolean().nullish(),
 			})
 			.nullish(),
@@ -2059,8 +2083,8 @@ export const koyebEndpointOutputSchemas = {
 	'organizations.create': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2076,9 +2100,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2090,15 +2114,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.get': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2114,9 +2138,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2128,15 +2152,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.delete': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2152,9 +2176,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2166,15 +2190,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.update': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2190,9 +2214,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2204,15 +2228,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.deactivate': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2228,9 +2252,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2242,15 +2266,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.setDefaultProject': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2266,9 +2290,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2280,15 +2304,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.rename': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2304,9 +2328,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2318,15 +2342,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.changePlan': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2342,9 +2366,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2356,15 +2380,15 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'organizations.reactivate': z.looseObject({
 		organization: z
 			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				provisioning: z.boolean().nullish(),
 				address1: z.string().nullish(),
 				address2: z.string().nullish(),
@@ -2380,9 +2404,9 @@ export const koyebEndpointOutputSchemas = {
 				plan: z.string().nullish(),
 				plan_updated_at: z.string().nullish(),
 				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				signup_qualification: z.record(z.string(), z.json()).nullish(),
 				status: z.string().nullish(),
 				status_message: z.string().nullish(),
@@ -2394,7 +2418,7 @@ export const koyebEndpointOutputSchemas = {
 				trial_starts_at: z.string().nullish(),
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -2426,7 +2450,7 @@ export const koyebEndpointOutputSchemas = {
 	'account.updateProfile': z.looseObject({
 		user: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				avatar_url: z.string().nullish(),
 				two_factor_authentication: z.boolean().nullish(),
@@ -2435,7 +2459,7 @@ export const koyebEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
+				github_id: z.union([z.string(), z.number()]).nullish(),
 				github_user: z.string().nullish(),
 				flags: z.array(z.string()).nullish(),
 				name: z.string().nullish(),
@@ -2455,7 +2479,7 @@ export const koyebEndpointOutputSchemas = {
 		invitations: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 				}),
 			)
@@ -2467,26 +2491,32 @@ export const koyebEndpointOutputSchemas = {
 	'organizationInvitations.create': z.looseObject({
 		invitation: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				role: z.string().nullish(),
 				status: z.string().nullish(),
 				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				organization: z
 					.looseObject({
-						id: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						status: z.string().nullish(),
 					})
 					.nullish(),
-				invitee_id: z.string().nullish(),
+				invitee_id: z.union([z.string(), z.number()]).nullish(),
 				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
-				inviter_id: z.string().nullish(),
+				inviter_id: z.union([z.string(), z.number()]).nullish(),
 				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -2494,26 +2524,32 @@ export const koyebEndpointOutputSchemas = {
 	'organizationInvitations.get': z.looseObject({
 		invitation: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				role: z.string().nullish(),
 				status: z.string().nullish(),
 				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				organization: z
 					.looseObject({
-						id: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						status: z.string().nullish(),
 					})
 					.nullish(),
-				invitee_id: z.string().nullish(),
+				invitee_id: z.union([z.string(), z.number()]).nullish(),
 				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
-				inviter_id: z.string().nullish(),
+				inviter_id: z.union([z.string(), z.number()]).nullish(),
 				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -2522,26 +2558,32 @@ export const koyebEndpointOutputSchemas = {
 	'organizationInvitations.resend': z.looseObject({
 		invitation: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				role: z.string().nullish(),
 				status: z.string().nullish(),
 				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				organization: z
 					.looseObject({
-						id: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						status: z.string().nullish(),
 					})
 					.nullish(),
-				invitee_id: z.string().nullish(),
+				invitee_id: z.union([z.string(), z.number()]).nullish(),
 				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
-				inviter_id: z.string().nullish(),
+				inviter_id: z.union([z.string(), z.number()]).nullish(),
 				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
@@ -2550,7 +2592,7 @@ export const koyebEndpointOutputSchemas = {
 		members: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 				}),
 			)
@@ -2562,19 +2604,22 @@ export const koyebEndpointOutputSchemas = {
 	'organizationMembers.remove': z.looseObject({
 		member: z
 			.looseObject({
-				id: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				user_id: z.string().nullish(),
-				external_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				user_id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 				joined_at: z.string().nullish(),
 				role: z.string().nullish(),
 				status: z.string().nullish(),
 				user: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 				organization: z
 					.looseObject({
-						id: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						status: z.string().nullish(),
 					})
@@ -2586,7 +2631,7 @@ export const koyebEndpointOutputSchemas = {
 		projects: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -2598,10 +2643,10 @@ export const koyebEndpointOutputSchemas = {
 	'projects.create': z.looseObject({
 		project: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				service_count: z.string().nullish(),
@@ -2611,10 +2656,10 @@ export const koyebEndpointOutputSchemas = {
 	'projects.get': z.looseObject({
 		project: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				service_count: z.string().nullish(),
@@ -2625,10 +2670,10 @@ export const koyebEndpointOutputSchemas = {
 	'projects.update': z.looseObject({
 		project: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				service_count: z.string().nullish(),
@@ -2668,16 +2713,16 @@ export const koyebEndpointOutputSchemas = {
 	'subscriptions.get': z.looseObject({
 		subscription: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				version: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				stripe_subscription_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				stripe_subscription_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				messages: z.array(z.string()).nullish(),
 				has_pending_update: z.boolean().nullish(),
-				stripe_pending_invoice_id: z.string().nullish(),
+				stripe_pending_invoice_id: z.union([z.string(), z.number()]).nullish(),
 				terminate_at: z.string().nullish(),
 				canceled_at: z.string().nullish(),
 				terminated_at: z.string().nullish(),
@@ -2698,7 +2743,7 @@ export const koyebEndpointOutputSchemas = {
 	'organizations.getSummary': z.looseObject({
 		summary: z
 			.looseObject({
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				instances: z.looseObject({}).nullish(),
 				apps: z.looseObject({}).nullish(),
 				services: z.record(z.string(), z.json()).nullish(),
@@ -2712,7 +2757,7 @@ export const koyebEndpointOutputSchemas = {
 	'users.delete': z.looseObject({
 		user: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				avatar_url: z.string().nullish(),
 				two_factor_authentication: z.boolean().nullish(),
@@ -2721,7 +2766,7 @@ export const koyebEndpointOutputSchemas = {
 				updated_at: z.string().nullish(),
 				created_at: z.string().nullish(),
 				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
+				github_id: z.union([z.string(), z.number()]).nullish(),
 				github_user: z.string().nullish(),
 				flags: z.array(z.string()).nullish(),
 				name: z.string().nullish(),
@@ -2734,7 +2779,7 @@ export const koyebEndpointOutputSchemas = {
 		activities: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -2747,7 +2792,7 @@ export const koyebEndpointOutputSchemas = {
 		notifications: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -2761,13 +2806,15 @@ export const koyebEndpointOutputSchemas = {
 		unseen: numeric.nullish(),
 	}),
 	'catalog.listDatacenters': z.looseObject({
-		datacenters: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		datacenters: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'catalog.listInstances': z.looseObject({
 		instances: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 					type: z.string().nullish(),
 				}),
@@ -2780,7 +2827,7 @@ export const koyebEndpointOutputSchemas = {
 	'catalog.getInstance': z.looseObject({
 		instance: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				description: z.string().nullish(),
 				vcpu: numeric.nullish(),
 				memory: z.string().nullish(),
@@ -2807,7 +2854,7 @@ export const koyebEndpointOutputSchemas = {
 		regions: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -2820,7 +2867,7 @@ export const koyebEndpointOutputSchemas = {
 	'catalog.getRegion': z.looseObject({
 		region: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				coordinates: z.array(z.string()).nullish(),
 				status: z.string().nullish(),
@@ -2870,41 +2917,58 @@ export const koyebEndpointOutputSchemas = {
 	'search.query': z.looseObject({
 		organizations: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		users: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		apps: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		services: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		global_deployments: z
-			.array(z.looseObject({ id: z.string().nullish() }))
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
 			.nullish(),
 		regional_deployments: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					region: z.string().nullish(),
 				}),
 			)
 			.nullish(),
-		instances: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		instances: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'appEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -2916,7 +2980,7 @@ export const koyebEndpointOutputSchemas = {
 		apps: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
@@ -2931,9 +2995,9 @@ export const koyebEndpointOutputSchemas = {
 	'apps.create': z.looseObject({
 		app: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -2952,9 +3016,9 @@ export const koyebEndpointOutputSchemas = {
 	'apps.get': z.looseObject({
 		app: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -2974,9 +3038,9 @@ export const koyebEndpointOutputSchemas = {
 	'apps.update': z.looseObject({
 		app: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -3002,7 +3066,10 @@ export const koyebEndpointOutputSchemas = {
 	'deploymentEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3014,7 +3081,7 @@ export const koyebEndpointOutputSchemas = {
 		deployments: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -3028,19 +3095,19 @@ export const koyebEndpointOutputSchemas = {
 	'deployments.get': z.looseObject({
 		deployment: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				allocated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
 				succeeded_at: z.string().nullish(),
 				terminated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				parent_id: z.string().nullish(),
-				child_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				parent_id: z.union([z.string(), z.number()]).nullish(),
+				child_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				metadata: z.looseObject({}).nullish(),
 				definition: z
@@ -3056,7 +3123,7 @@ export const koyebEndpointOutputSchemas = {
 				role: z.string().nullish(),
 				version: z.string().nullish(),
 				deployment_group: z.string().nullish(),
-				instance_snapshot_id: z.string().nullish(),
+				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_by: z.string().nullish(),
 			})
 			.nullish(),
@@ -3066,7 +3133,7 @@ export const koyebEndpointOutputSchemas = {
 		domains: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3081,14 +3148,14 @@ export const koyebEndpointOutputSchemas = {
 	'domains.create': z.looseObject({
 		domain: z
 			.looseObject({
-				id: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
-				app_id: z.string().nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				deployment_group: z.string().nullish(),
 				verified_at: z.string().nullish(),
 				intended_cname: z.string().nullish(),
@@ -3096,21 +3163,21 @@ export const koyebEndpointOutputSchemas = {
 				version: z.string().nullish(),
 				cloudflare: z.record(z.string(), z.json()).nullish(),
 				koyeb: z.looseObject({}).nullish(),
-				project_id: z.string().nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'domains.get': z.looseObject({
 		domain: z
 			.looseObject({
-				id: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
-				app_id: z.string().nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				deployment_group: z.string().nullish(),
 				verified_at: z.string().nullish(),
 				intended_cname: z.string().nullish(),
@@ -3118,7 +3185,7 @@ export const koyebEndpointOutputSchemas = {
 				version: z.string().nullish(),
 				cloudflare: z.record(z.string(), z.json()).nullish(),
 				koyeb: z.looseObject({}).nullish(),
-				project_id: z.string().nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -3126,14 +3193,14 @@ export const koyebEndpointOutputSchemas = {
 	'domains.update': z.looseObject({
 		domain: z
 			.looseObject({
-				id: z.string().nullish(),
-				organization_id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
-				app_id: z.string().nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				deployment_group: z.string().nullish(),
 				verified_at: z.string().nullish(),
 				intended_cname: z.string().nullish(),
@@ -3141,14 +3208,17 @@ export const koyebEndpointOutputSchemas = {
 				version: z.string().nullish(),
 				cloudflare: z.record(z.string(), z.json()).nullish(),
 				koyeb: z.looseObject({}).nullish(),
-				project_id: z.string().nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'instanceSnapshotEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3160,7 +3230,7 @@ export const koyebEndpointOutputSchemas = {
 		instance_snapshots: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3176,18 +3246,18 @@ export const koyebEndpointOutputSchemas = {
 	'instanceSnapshots.create': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				available_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				deployment_id: z.string().nullish(),
-				regional_deployment_id: z.string().nullish(),
-				instance_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				deployment_id: z.union([z.string(), z.number()]).nullish(),
+				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				instance_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
 				version: z.string().nullish(),
@@ -3198,18 +3268,18 @@ export const koyebEndpointOutputSchemas = {
 	'instanceSnapshots.get': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				available_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				deployment_id: z.string().nullish(),
-				regional_deployment_id: z.string().nullish(),
-				instance_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				deployment_id: z.union([z.string(), z.number()]).nullish(),
+				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				instance_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
 				version: z.string().nullish(),
@@ -3220,18 +3290,18 @@ export const koyebEndpointOutputSchemas = {
 	'instanceSnapshots.delete': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				available_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				deployment_id: z.string().nullish(),
-				regional_deployment_id: z.string().nullish(),
-				instance_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				deployment_id: z.union([z.string(), z.number()]).nullish(),
+				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				instance_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
 				version: z.string().nullish(),
@@ -3242,7 +3312,10 @@ export const koyebEndpointOutputSchemas = {
 	'instanceEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3254,7 +3327,7 @@ export const koyebEndpointOutputSchemas = {
 		instances: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 					type: z.string().nullish(),
 					region: z.string().nullish(),
@@ -3270,14 +3343,14 @@ export const koyebEndpointOutputSchemas = {
 	'instances.get': z.looseObject({
 		instance: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				app_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				regional_deployment_id: z.string().nullish(),
-				allocation_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				allocation_id: z.union([z.string(), z.number()]).nullish(),
 				type: z.string().nullish(),
 				replica_index: numeric.nullish(),
 				region: z.string().nullish(),
@@ -3288,14 +3361,17 @@ export const koyebEndpointOutputSchemas = {
 				started_at: z.string().nullish(),
 				succeeded_at: z.string().nullish(),
 				terminated_at: z.string().nullish(),
-				xyz_deployment_id: z.string().nullish(),
+				xyz_deployment_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'volumeEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3307,7 +3383,7 @@ export const koyebEndpointOutputSchemas = {
 		volumes: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					region: z.string().nullish(),
@@ -3322,14 +3398,14 @@ export const koyebEndpointOutputSchemas = {
 	'volumes.create': z.looseObject({
 		volume: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				snapshot_id: z.string().nullish(),
+				snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				service_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				read_only: z.boolean().nullish(),
 				max_size: numeric.nullish(),
@@ -3342,14 +3418,14 @@ export const koyebEndpointOutputSchemas = {
 	'volumes.get': z.looseObject({
 		volume: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				snapshot_id: z.string().nullish(),
+				snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				service_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				read_only: z.boolean().nullish(),
 				max_size: numeric.nullish(),
@@ -3362,14 +3438,14 @@ export const koyebEndpointOutputSchemas = {
 	'volumes.delete': z.looseObject({
 		volume: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				snapshot_id: z.string().nullish(),
+				snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				service_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				read_only: z.boolean().nullish(),
 				max_size: numeric.nullish(),
@@ -3382,14 +3458,14 @@ export const koyebEndpointOutputSchemas = {
 	'volumes.update': z.looseObject({
 		volume: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				snapshot_id: z.string().nullish(),
+				snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				service_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				read_only: z.boolean().nullish(),
 				max_size: numeric.nullish(),
@@ -3423,7 +3499,10 @@ export const koyebEndpointOutputSchemas = {
 	'regionalDeploymentEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3435,7 +3514,7 @@ export const koyebEndpointOutputSchemas = {
 		regional_deployments: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 					region: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3450,7 +3529,7 @@ export const koyebEndpointOutputSchemas = {
 	'regionalDeployments.get': z.looseObject({
 		regional_deployment: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				scheduled_at: z.string().nullish(),
@@ -3458,12 +3537,12 @@ export const koyebEndpointOutputSchemas = {
 				started_at: z.string().nullish(),
 				succeeded_at: z.string().nullish(),
 				terminated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				app_id: z.string().nullish(),
-				service_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
-				parent_id: z.string().nullish(),
-				child_id: z.string().nullish(),
+				parent_id: z.union([z.string(), z.number()]).nullish(),
+				child_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				messages: z.array(z.string()).nullish(),
 				definition: z
@@ -3477,10 +3556,10 @@ export const koyebEndpointOutputSchemas = {
 				metadata: z.looseObject({}).nullish(),
 				provisioning_info: z.looseObject({}).nullish(),
 				role: z.string().nullish(),
-				instance_snapshot_id: z.string().nullish(),
+				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				version: z.string().nullish(),
 				deployment_group: z.string().nullish(),
-				deployment_id: z.string().nullish(),
+				deployment_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -3488,7 +3567,7 @@ export const koyebEndpointOutputSchemas = {
 		service_pools: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3503,11 +3582,11 @@ export const koyebEndpointOutputSchemas = {
 	'servicePools.create': z.looseObject({
 		service_pool: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				workspace_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				workspace_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				ready_count: numeric.nullish(),
@@ -3526,11 +3605,11 @@ export const koyebEndpointOutputSchemas = {
 	'servicePools.get': z.looseObject({
 		service_pool: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				workspace_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				workspace_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				ready_count: numeric.nullish(),
@@ -3550,11 +3629,11 @@ export const koyebEndpointOutputSchemas = {
 	'servicePools.update': z.looseObject({
 		service_pool: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				workspace_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				workspace_id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				ready_count: numeric.nullish(),
@@ -3573,7 +3652,10 @@ export const koyebEndpointOutputSchemas = {
 	'serviceEvents.list': z.looseObject({
 		events: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		limit: numeric.nullish(),
@@ -3585,7 +3667,7 @@ export const koyebEndpointOutputSchemas = {
 		services: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 					created_at: z.string().nullish(),
@@ -3602,7 +3684,7 @@ export const koyebEndpointOutputSchemas = {
 	'services.create': z.looseObject({
 		service: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -3612,25 +3694,27 @@ export const koyebEndpointOutputSchemas = {
 				terminated_at: z.string().nullish(),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				messages: z.array(z.string()).nullish(),
 				version: z.string().nullish(),
-				active_deployment_id: z.string().nullish(),
-				latest_deployment_id: z.string().nullish(),
-				last_provisioned_deployment_id: z.string().nullish(),
+				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				last_provisioned_deployment_id: z
+					.union([z.string(), z.number()])
+					.nullish(),
 				state: z.looseObject({}).nullish(),
 				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.string().nullish(),
+				service_account_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'services.get': z.looseObject({
 		service: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -3640,18 +3724,20 @@ export const koyebEndpointOutputSchemas = {
 				terminated_at: z.string().nullish(),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				messages: z.array(z.string()).nullish(),
 				version: z.string().nullish(),
-				active_deployment_id: z.string().nullish(),
-				latest_deployment_id: z.string().nullish(),
-				last_provisioned_deployment_id: z.string().nullish(),
+				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				last_provisioned_deployment_id: z
+					.union([z.string(), z.number()])
+					.nullish(),
 				state: z.looseObject({}).nullish(),
 				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.string().nullish(),
+				service_account_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -3659,7 +3745,7 @@ export const koyebEndpointOutputSchemas = {
 	'services.update': z.looseObject({
 		service: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
@@ -3669,18 +3755,20 @@ export const koyebEndpointOutputSchemas = {
 				terminated_at: z.string().nullish(),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				messages: z.array(z.string()).nullish(),
 				version: z.string().nullish(),
-				active_deployment_id: z.string().nullish(),
-				latest_deployment_id: z.string().nullish(),
-				last_provisioned_deployment_id: z.string().nullish(),
+				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				last_provisioned_deployment_id: z
+					.union([z.string(), z.number()])
+					.nullish(),
 				state: z.looseObject({}).nullish(),
 				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.string().nullish(),
+				service_account_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -3688,19 +3776,19 @@ export const koyebEndpointOutputSchemas = {
 	'services.redeploy': z.looseObject({
 		deployment: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				allocated_at: z.string().nullish(),
 				started_at: z.string().nullish(),
 				succeeded_at: z.string().nullish(),
 				terminated_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
-				service_id: z.string().nullish(),
-				parent_id: z.string().nullish(),
-				child_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
+				service_id: z.union([z.string(), z.number()]).nullish(),
+				parent_id: z.union([z.string(), z.number()]).nullish(),
+				child_id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				metadata: z.looseObject({}).nullish(),
 				definition: z
@@ -3716,7 +3804,7 @@ export const koyebEndpointOutputSchemas = {
 				role: z.string().nullish(),
 				version: z.string().nullish(),
 				deployment_group: z.string().nullish(),
-				instance_snapshot_id: z.string().nullish(),
+				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
 				created_by: z.string().nullish(),
 			})
 			.nullish(),
@@ -3731,7 +3819,7 @@ export const koyebEndpointOutputSchemas = {
 		services: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 					status: z.string().nullish(),
@@ -3750,7 +3838,7 @@ export const koyebEndpointOutputSchemas = {
 		snapshots: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					region: z.string().nullish(),
@@ -3766,14 +3854,14 @@ export const koyebEndpointOutputSchemas = {
 	'snapshots.create': z.looseObject({
 		snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				parent_volume_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
@@ -3783,14 +3871,14 @@ export const koyebEndpointOutputSchemas = {
 	'snapshots.get': z.looseObject({
 		snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				parent_volume_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
@@ -3800,14 +3888,14 @@ export const koyebEndpointOutputSchemas = {
 	'snapshots.delete': z.looseObject({
 		snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				parent_volume_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
@@ -3817,14 +3905,14 @@ export const koyebEndpointOutputSchemas = {
 	'snapshots.rename': z.looseObject({
 		snapshot: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				size: numeric.nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				deleted_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				parent_volume_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
@@ -3834,7 +3922,7 @@ export const koyebEndpointOutputSchemas = {
 	'usages.getOrganization': z.looseObject({
 		usage: z
 			.looseObject({
-				organization_id: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
 				periods: z.record(z.string(), z.json()).nullish(),
 			})
 			.nullish(),
@@ -3848,5 +3936,85 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		count: numeric.nullish(),
 		order: z.string().nullish(),
+	}),
+	'organizations.updateAdministration': z.looseObject({
+		organization: z
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
+				provisioning: z.boolean().nullish(),
+				address1: z.string().nullish(),
+				address2: z.string().nullish(),
+				city: z.string().nullish(),
+				postal_code: z.string().nullish(),
+				state: z.string().nullish(),
+				country: z.string().nullish(),
+				company: z.boolean().nullish(),
+				vat_number: z.string().nullish(),
+				billing_name: z.string().nullish(),
+				billing_email: z.string().nullish(),
+				name: z.string().nullish(),
+				plan: z.string().nullish(),
+				plan_updated_at: z.string().nullish(),
+				has_payment_method: z.boolean().nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+				signup_qualification: z.record(z.string(), z.json()).nullish(),
+				status: z.string().nullish(),
+				status_message: z.string().nullish(),
+				deactivation_reason: z.string().nullish(),
+				verified: z.boolean().nullish(),
+				qualifies_for_hobby23: z.boolean().nullish(),
+				reprocess_after: z.string().nullish(),
+				trialing: z.boolean().nullish(),
+				trial_starts_at: z.string().nullish(),
+				trial_ends_at: z.string().nullish(),
+				email_domain_allowlist: z.array(z.string()).nullish(),
+				default_project_id: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+	}),
+	'apps.createWithLifecycle': z.looseObject({
+		app: z
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				started_at: z.string().nullish(),
+				succeeded_at: z.string().nullish(),
+				paused_at: z.string().nullish(),
+				resumed_at: z.string().nullish(),
+				terminated_at: z.string().nullish(),
+				status: z.string().nullish(),
+				messages: z.array(z.string()).nullish(),
+				version: z.string().nullish(),
+				domains: z.array(z.json()).nullish(),
+				life_cycle: z.looseObject({}).nullish(),
+			})
+			.nullish(),
+	}),
+	'apps.updateLifecycle': z.looseObject({
+		app: z
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+				organization_id: z.union([z.string(), z.number()]).nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				started_at: z.string().nullish(),
+				succeeded_at: z.string().nullish(),
+				paused_at: z.string().nullish(),
+				resumed_at: z.string().nullish(),
+				terminated_at: z.string().nullish(),
+				status: z.string().nullish(),
+				messages: z.array(z.string()).nullish(),
+				version: z.string().nullish(),
+				domains: z.array(z.json()).nullish(),
+				life_cycle: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 };

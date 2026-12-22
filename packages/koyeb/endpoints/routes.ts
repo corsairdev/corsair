@@ -17,7 +17,7 @@ export const routes = {
 	'account.listUserOrganizations': {
 		method: 'GET',
 		path: '/v1/account/organizations',
-		description: 'List User Organizations.',
+		description: 'List all organizations that the current user is a member of.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -38,21 +38,22 @@ export const routes = {
 	'account.updateSettings': {
 		method: 'PATCH',
 		path: '/v1/account/settings',
-		description: 'Update User Settings.',
-		riskLevel: 'write',
+		description:
+			'Enable or disable email notifications for failed deployments.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'billing.checkUnpaidInvoices': {
 		method: 'GET',
 		path: '/v1/billing/has_unpaid_invoices',
-		description: 'Experimental: Has unpaid invoices.',
+		description: "WARNING: Please don't use the following method.",
 		riskLevel: 'read',
 		empty: false,
 	},
 	'billing.getNextInvoice': {
 		method: 'GET',
 		path: '/v1/billing/next_invoice',
-		description: 'Experimental: Fetch next invoice.',
+		description: "WARNING: Please don't use the following method.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -80,7 +81,7 @@ export const routes = {
 	'organizations.update': {
 		method: 'PATCH',
 		path: '/v1/organizations/{id}',
-		description: 'Update Organization.',
+		description: 'Edit organization address and contact details.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -94,7 +95,7 @@ export const routes = {
 	'organizations.setDefaultProject': {
 		method: 'PUT',
 		path: '/v1/organizations/{id}/default_project',
-		description: "Update Organization's default project.",
+		description: 'Set the default project for the organization.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -157,14 +158,14 @@ export const routes = {
 	'coupons.redeem': {
 		method: 'POST',
 		path: '/v1/coupons',
-		description: 'Redeem Coupon.',
+		description: 'This API allows to redeem a coupon.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'coupons.check': {
 		method: 'GET',
 		path: '/v1/coupons/{code}',
-		description: 'Check Coupon.',
+		description: 'This API allows to check if a given coupon is valid.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -367,7 +368,7 @@ export const routes = {
 	'apps.create': {
 		method: 'POST',
 		path: '/v1/apps',
-		description: 'Create App.',
+		description: 'Create a named app.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -381,14 +382,14 @@ export const routes = {
 	'apps.delete': {
 		method: 'DELETE',
 		path: '/v1/apps/{id}',
-		description: 'Delete App.',
+		description: 'App deletion is allowed for all status.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'apps.update': {
 		method: 'PATCH',
 		path: '/v1/apps/{id}',
-		description: 'Update App.',
+		description: 'Change an app name.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -592,14 +593,14 @@ export const routes = {
 	'regionalDeployments.list': {
 		method: 'GET',
 		path: '/v1/regional_deployments',
-		description: 'List Regional Deployments.',
+		description: 'Experimental: use at your own risk.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'regionalDeployments.get': {
 		method: 'GET',
 		path: '/v1/regional_deployments/{id}',
-		description: 'Get Regional Deployment.',
+		description: 'Experimental: use at your own risk.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -669,7 +670,7 @@ export const routes = {
 	'services.delete': {
 		method: 'DELETE',
 		path: '/v1/services/{id}',
-		description: 'Delete Service.',
+		description: 'Service deletion is allowed for all status.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -690,7 +691,7 @@ export const routes = {
 	'services.redeploy': {
 		method: 'POST',
 		path: '/v1/services/{id}/redeploy',
-		description: 'ReDeploy Service.',
+		description: 'Start a new deployment of the current service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -704,28 +705,30 @@ export const routes = {
 	'services.getScaling': {
 		method: 'GET',
 		path: '/v1/services/{id}/scale',
-		description: 'Get Service Scaling.',
+		description: 'Returns the current scaling configuration for a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'services.deleteScaling': {
 		method: 'DELETE',
 		path: '/v1/services/{id}/scale',
-		description: 'Delete Service Scaling.',
+		description:
+			'Deletes the manual scaling configuration for a service, reverting to.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'services.updateScaling': {
 		method: 'PUT',
 		path: '/v1/services/{id}/scale',
-		description: 'Update Service Scaling.',
+		description:
+			'Stores or updates the scaling configuration for a service to use manual scaling.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'views.queryServices': {
 		method: 'GET',
 		path: '/v1/views/services',
-		description: 'Query the Services view.',
+		description: 'Unstable: this endpoint may change without notice.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -776,6 +779,28 @@ export const routes = {
 		path: '/v1/usages/details',
 		description: 'Get organization usage details.',
 		riskLevel: 'read',
+		empty: false,
+	},
+	'organizations.updateAdministration': {
+		method: 'PATCH',
+		path: '/v1/organizations/{id}',
+		description:
+			'Change organization membership policy, billing, plan or activation settings.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'apps.createWithLifecycle': {
+		method: 'POST',
+		path: '/v1/apps',
+		description: 'Configure automatic deletion when the app becomes empty.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'apps.updateLifecycle': {
+		method: 'PATCH',
+		path: '/v1/apps/{id}',
+		description: 'Configure automatic deletion when the app becomes empty.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 } as const;

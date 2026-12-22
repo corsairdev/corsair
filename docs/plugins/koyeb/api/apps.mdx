@@ -1,7 +1,7 @@
 ---
 title: "Koyeb API: Apps"
 sidebarTitle: "Apps"
-description: "Koyeb API reference for Apps: 7 `koyeb.api.*` operations with input and output types."
+description: "Koyeb API reference for Apps: 9 `koyeb.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,13 +13,85 @@ Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operati
 
 `apps.create`
 
-Create App.
+Create a named app.
 
 **Risk:** `write`
 
 ```ts
 await corsair.koyeb.api.apps.create({
-	body: {},
+	body: { name: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  organization_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  paused_at?: string | null,
+  resumed_at?: string | null,
+  terminated_at?: string | null,
+  status?: string | null,
+  messages?: string[] | null,
+  version?: string | null,
+  domains?: JsonValue[] | null,
+  life_cycle?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithLifecycle
+
+`apps.createWithLifecycle`
+
+Configure automatic deletion when the app becomes empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.apps.createWithLifecycle({
+	body: {
+		name: 'demo',
+		life_cycle: { delete_when_empty: true },
+	},
 });
 ```
 
@@ -56,9 +128,9 @@ await corsair.koyeb.api.apps.create({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
-  organization_id?: string | null,
+  organization_id?: string | number | null,
   created_at?: string | null,
   updated_at?: string | null,
   started_at?: string | null,
@@ -85,7 +157,7 @@ await corsair.koyeb.api.apps.create({
 
 `apps.delete`
 
-Delete App.
+App deletion is allowed for all status.
 
 **Risk:** `destructive`
 
@@ -97,7 +169,7 @@ await corsair.koyeb.api.apps.delete({ id: '01234567-89ab-4cde-8123-456789abcdef'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -122,7 +194,7 @@ await corsair.koyeb.api.apps.get({ id: '01234567-89ab-4cde-8123-456789abcdef' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -137,9 +209,9 @@ await corsair.koyeb.api.apps.get({ id: '01234567-89ab-4cde-8123-456789abcdef' })
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
-  organization_id?: string | null,
+  organization_id?: string | number | null,
   created_at?: string | null,
   updated_at?: string | null,
   started_at?: string | null,
@@ -200,7 +272,7 @@ await corsair.koyeb.api.apps.list({ limit: '1', offset: '1' });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   created_at?: string | null,
   status?: string | null
@@ -229,7 +301,7 @@ await corsair.koyeb.api.apps.pause({ id: '01234567-89ab-4cde-8123-456789abcdef' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -254,7 +326,7 @@ await corsair.koyeb.api.apps.resume({ id: '01234567-89ab-4cde-8123-456789abcdef'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -267,14 +339,14 @@ await corsair.koyeb.api.apps.resume({ id: '01234567-89ab-4cde-8123-456789abcdef'
 
 `apps.update`
 
-Update App.
+Change an app name.
 
 **Risk:** `write`
 
 ```ts
 await corsair.koyeb.api.apps.update({
 	id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { name: 'demo' },
 });
 ```
 
@@ -282,7 +354,81 @@ await corsair.koyeb.api.apps.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  organization_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  paused_at?: string | null,
+  resumed_at?: string | null,
+  terminated_at?: string | null,
+  status?: string | null,
+  messages?: string[] | null,
+  version?: string | null,
+  domains?: JsonValue[] | null,
+  life_cycle?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLifecycle
+
+`apps.updateLifecycle`
+
+Configure automatic deletion when the app becomes empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.apps.updateLifecycle({
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'demo',
+		life_cycle: { delete_when_empty: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 | `update_mask` | `string` | No | — |
 
@@ -313,9 +459,9 @@ await corsair.koyeb.api.apps.update({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
-  organization_id?: string | null,
+  organization_id?: string | number | null,
   created_at?: string | null,
   updated_at?: string | null,
   started_at?: string | null,
