@@ -26,7 +26,7 @@ export const routes = {
 		path: '/V1/products',
 		riskLevel: 'write',
 		description:
-			'Create product. Use products.createWithVisibility to change live settings.',
+			'Create a hidden product. Use products.createWithVisibility to publish.',
 		empty: false,
 	},
 	'addresses.delete': {
@@ -95,7 +95,7 @@ export const routes = {
 	'bundleProducts.addOption': {
 		method: 'POST',
 		path: '/V1/bundle-products/options/add',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add new option for bundle product.',
 		empty: false,
 	},
@@ -109,7 +109,7 @@ export const routes = {
 	'bundleProducts.updateOption': {
 		method: 'PUT',
 		path: '/V1/bundle-products/options/{optionId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add new option for bundle product.',
 		empty: false,
 	},
@@ -123,14 +123,14 @@ export const routes = {
 	'bundleProducts.updateLink': {
 		method: 'PUT',
 		path: '/V1/bundle-products/{sku}/links/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Bundle-products/{sku}/links/{id}.',
 		empty: false,
 	},
 	'bundleProducts.addLink': {
 		method: 'POST',
 		path: '/V1/bundle-products/{sku}/links/{optionId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add child product to specified Bundle option by product sku.',
 		empty: false,
 	},
@@ -173,7 +173,8 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/carts/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description:
+			'Enables administrative users to list carts that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -183,13 +184,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Enables an administrative user to return information for a specified cart.',
-		empty: false,
-	},
-	'carts.update': {
-		method: 'PUT',
-		path: '/V1/carts/{cartId}',
-		riskLevel: 'write',
-		description: 'Assigns a specified customer to a specified shopping cart.',
 		empty: false,
 	},
 	'carts.applyBalance': {
@@ -237,7 +231,7 @@ export const routes = {
 	'carts.applyCoupon': {
 		method: 'PUT',
 		path: '/V1/carts/{cartId}/coupons/{couponCode}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Adds a coupon by code to a specified cart.',
 		empty: false,
 	},
@@ -354,7 +348,7 @@ export const routes = {
 		path: '/V1/categories',
 		riskLevel: 'write',
 		description:
-			'Create category service. Use categories.createWithVisibility to change live settings.',
+			'Create a hidden category. Use categories.createWithVisibility to publish.',
 		empty: false,
 	},
 	'categories.getTree': {
@@ -411,7 +405,7 @@ export const routes = {
 	'categories.move': {
 		method: 'PUT',
 		path: '/V1/categories/{categoryId}/move',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Move category.',
 		empty: false,
 	},
@@ -425,14 +419,14 @@ export const routes = {
 	'categories.addProduct': {
 		method: 'POST',
 		path: '/V1/categories/{categoryId}/products',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign a product to the required category.',
 		empty: false,
 	},
 	'categories.updateProduct': {
 		method: 'PUT',
 		path: '/V1/categories/{categoryId}/products',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign a product to the required category.',
 		empty: false,
 	},
@@ -457,7 +451,7 @@ export const routes = {
 		path: '/V1/cmsBlock',
 		riskLevel: 'write',
 		description:
-			'Save block. Use cmsBlocks.createWithVisibility to change live settings.',
+			'Create a hidden block. Use cmsBlocks.createWithVisibility to publish.',
 		empty: false,
 	},
 	'cmsBlocks.search': {
@@ -495,7 +489,7 @@ export const routes = {
 		path: '/V1/cmsPage',
 		riskLevel: 'write',
 		description:
-			'Save page. Use cmsPages.createWithVisibility to change live settings.',
+			'Create a hidden page. Use cmsPages.createWithVisibility to publish.',
 		empty: false,
 	},
 	'cmsPages.search': {
@@ -532,8 +526,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/company/',
 		riskLevel: 'read',
-		description:
-			'Returns the list of companies. The list is an array of objects, and detailed information about item attributes might not be included.',
+		description: 'Returns the list of companies.',
 		empty: false,
 		collection: true,
 	},
@@ -614,8 +607,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/V1/company/{companyId}',
 		riskLevel: 'destructive',
-		description:
-			'Delete a company. Customers belonging to a company are not deleted with this request.',
+		description: 'Delete a company.',
 		empty: false,
 	},
 	'companies.update': {
@@ -668,14 +660,16 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/companyCredits/{creditId}/decreaseBalance',
 		riskLevel: 'destructive',
-		description: 'Post credit id decrease balance.',
+		description:
+			'Decreases the company credit with an Update, Reimburse, or Purchase transaction.',
 		empty: false,
 	},
 	'companyCredits.increaseBalance': {
 		method: 'POST',
 		path: '/V1/companyCredits/{creditId}/increaseBalance',
 		riskLevel: 'destructive',
-		description: 'Post credit id increase balance.',
+		description:
+			'Increases the company credit with an Allocate, Update, Refund, Revert, or Reimburse transaction.',
 		empty: false,
 	},
 	'companyCredits.update': {
@@ -696,7 +690,7 @@ export const routes = {
 	'configurableProducts.addChild': {
 		method: 'POST',
 		path: '/V1/configurable-products/{sku}/child',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Configurable-products/{sku}/child.',
 		empty: false,
 	},
@@ -717,7 +711,7 @@ export const routes = {
 	'configurableProducts.addOption': {
 		method: 'POST',
 		path: '/V1/configurable-products/{sku}/options',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save option.',
 		empty: false,
 	},
@@ -738,7 +732,7 @@ export const routes = {
 	'configurableProducts.updateOption': {
 		method: 'PUT',
 		path: '/V1/configurable-products/{sku}/options/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save option.',
 		empty: false,
 	},
@@ -752,7 +746,7 @@ export const routes = {
 	'coupons.create': {
 		method: 'POST',
 		path: '/V1/coupons',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save a coupon.',
 		empty: false,
 	},
@@ -773,7 +767,7 @@ export const routes = {
 	'coupons.generate': {
 		method: 'POST',
 		path: '/V1/coupons/generate',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Generate coupon for a rule.',
 		empty: false,
 	},
@@ -781,7 +775,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/coupons/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description: 'Retrieve a coupon using the specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -795,7 +789,7 @@ export const routes = {
 	'coupons.update': {
 		method: 'PUT',
 		path: '/V1/coupons/{couponId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save a coupon.',
 		empty: false,
 	},
@@ -818,13 +812,6 @@ export const routes = {
 		path: '/V1/creditmemo/refund',
 		riskLevel: 'destructive',
 		description: 'Prepare creditmemo to refund and save it.',
-		empty: false,
-	},
-	'creditMemos.update': {
-		method: 'PUT',
-		path: '/V1/creditmemo/{id}',
-		riskLevel: 'destructive',
-		description: 'Cancels a specified credit memo.',
 		empty: false,
 	},
 	'creditMemos.get': {
@@ -852,7 +839,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/creditmemos',
 		riskLevel: 'read',
-		description: 'Get all.',
+		description: 'Lists credit memos that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -881,7 +868,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/customerGroups/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description: 'Retrieve customer groups.',
 		empty: false,
 		collection: true,
 	},
@@ -917,8 +904,7 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/customers',
 		riskLevel: 'destructive',
-		description:
-			'Create customer account. Perform necessary business operations like sending email.',
+		description: 'Create customer account.',
 		empty: false,
 	},
 	'customers.activate': {
@@ -943,18 +929,11 @@ export const routes = {
 		description: 'Returns the list of company customer attributes.',
 		empty: false,
 	},
-	'customers.confirm': {
-		method: 'POST',
-		path: '/V1/customers/confirm',
-		riskLevel: 'destructive',
-		description: 'Resend confirmation email.',
-		empty: false,
-	},
 	'customers.search': {
 		method: 'GET',
 		path: '/V1/customers/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description: 'Retrieve customers which match a specified criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -1068,7 +1047,8 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/eav/attribute-sets/list',
 		riskLevel: 'read',
-		description: 'Get attributesets list.',
+		description:
+			'Retrieve list of Attribute Sets This call returns an array of objects, but detailed information about each object\u2019s attributes might not be included.',
 		empty: false,
 		collection: true,
 	},
@@ -1096,7 +1076,7 @@ export const routes = {
 	'giftWrappings.create': {
 		method: 'POST',
 		path: '/V1/gift-wrappings',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create/Update new gift wrapping with data object values.',
 		empty: false,
 	},
@@ -1126,7 +1106,7 @@ export const routes = {
 	'giftWrappings.update': {
 		method: 'PUT',
 		path: '/V1/gift-wrappings/{wrappingId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create/Update new gift wrapping with data object values.',
 		empty: false,
 	},
@@ -1308,7 +1288,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/inventory/sources/{sourceCode}',
 		riskLevel: 'read',
-		description: 'Get sources source code.',
+		description: 'Get Source data by given code.',
 		empty: false,
 	},
 	'inventory.resolveStock': {
@@ -1346,7 +1326,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/inventory/stocks/{stockId}',
 		riskLevel: 'read',
-		description: 'Get stocks stock id.',
+		description: 'Get Stock data by given stockId.',
 		empty: false,
 	},
 	'inventory.updateStock': {
@@ -1367,7 +1347,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/invoices',
 		riskLevel: 'read',
-		description: 'Get all.',
+		description: 'Lists invoices that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -1437,7 +1417,7 @@ export const routes = {
 	'negotiableCarts.applyCoupon': {
 		method: 'PUT',
 		path: '/V1/negotiable-carts/{cartId}/coupons/{couponCode}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Adds a coupon by code to a specified cart.',
 		empty: false,
 	},
@@ -1470,20 +1450,11 @@ export const routes = {
 		description: 'Returns quote totals data for a specified cart.',
 		empty: false,
 	},
-	'negotiableQuote.getAttachment': {
-		method: 'GET',
-		path: '/V1/negotiableQuote/attachmentContent',
-		riskLevel: 'read',
-		description:
-			'Returns content for one or more files attached on the quote comment.',
-		empty: false,
-	},
 	'negotiableQuote.decline': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/decline',
 		riskLevel: 'destructive',
-		description:
-			'Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts.',
+		description: 'Decline the B2B quote.',
 		empty: false,
 	},
 	'negotiableQuote.createDraft': {
@@ -1498,22 +1469,22 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/negotiableQuote/pricesUpdated',
 		riskLevel: 'destructive',
-		description: 'Post prices updated.',
+		description:
+			'Refreshes item prices, taxes, discounts, cart rules in the negotiable quote as per the latest changes in the catalog / shared catalog and in the price rules.',
 		empty: false,
 	},
 	'negotiableQuote.request': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/request',
 		riskLevel: 'destructive',
-		description: 'Post request.',
+		description: 'Create a B2B quote based on a regular Magento quote.',
 		empty: false,
 	},
 	'negotiableQuote.submitToCustomer': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/submitToCustomer',
 		riskLevel: 'destructive',
-		description:
-			"Submit the B2B quote to the customer. The quote status for the customer will be changed to 'Updated', and the customer can work with the quote.",
+		description: 'Submit the B2B quote to the customer.',
 		empty: false,
 	},
 	'negotiableQuote.duplicate': {
@@ -1521,7 +1492,7 @@ export const routes = {
 		path: '/V1/negotiableQuote/{negotiableQuoteId}/duplicate',
 		riskLevel: 'write',
 		description:
-			'Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote.',
+			'Duplicate Negotiable Quote based on the ID of existing negotiable quote.',
 		empty: false,
 	},
 	'negotiableQuote.listComments': {
@@ -1623,7 +1594,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/orders',
 		riskLevel: 'read',
-		description: 'Get all.',
+		description: 'Lists orders that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -1645,7 +1616,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/orders/items',
 		riskLevel: 'read',
-		description: 'Get items.',
+		description: 'Lists order items that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -1705,19 +1676,11 @@ export const routes = {
 		description: 'Releases a specified order from hold status.',
 		empty: false,
 	},
-	'orders.update': {
-		method: 'PUT',
-		path: '/V1/orders/{parent_id}',
-		riskLevel: 'destructive',
-		description: 'Performs persist operations for a specified order address.',
-		empty: false,
-	},
 	'productsRenderInfo.list': {
 		method: 'GET',
 		path: '/V1/products-render-info',
 		riskLevel: 'read',
-		description:
-			'Collect and retrieve the list of product render info. This info contains raw prices and formatted prices, product name, stock status, store_id, etc.',
+		description: 'Collect and retrieve the list of product render info.',
 		empty: false,
 		collection: true,
 	},
@@ -1731,7 +1694,7 @@ export const routes = {
 	'products.assignAttribute': {
 		method: 'POST',
 		path: '/V1/products/attribute-sets/attributes',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign attribute to attribute set.',
 		empty: false,
 	},
@@ -1863,7 +1826,7 @@ export const routes = {
 	'products.setFilterability': {
 		method: 'PUT',
 		path: '/V1/products/attributes/{attributeCode}/is-filterable/{isFilterable}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Set 'is_filterable' property for specific attribute as integer.",
 		empty: false,
@@ -1900,38 +1863,35 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/products/base-prices',
 		riskLevel: 'destructive',
-		description: 'Post baseprices.',
+		description: 'Add or update product prices.',
 		empty: false,
 	},
 	'products.getBasePrices': {
 		method: 'POST',
 		path: '/V1/products/base-prices-information',
 		riskLevel: 'read',
-		description:
-			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
+		description: 'Return product prices.',
 		empty: false,
 	},
 	'products.setCosts': {
 		method: 'POST',
 		path: '/V1/products/cost',
-		riskLevel: 'write',
-		description: 'Post cost.',
+		riskLevel: 'destructive',
+		description: 'Add or update product cost.',
 		empty: false,
 	},
 	'products.deleteCosts': {
 		method: 'POST',
 		path: '/V1/products/cost-delete',
 		riskLevel: 'destructive',
-		description:
-			'Delete product cost. In case of at least one of skus is not found exception will be thrown. If error occurred during the delete exception will be thrown.',
+		description: 'Delete product cost.',
 		empty: false,
 	},
 	'products.getCosts': {
 		method: 'POST',
 		path: '/V1/products/cost-information',
 		riskLevel: 'read',
-		description:
-			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
+		description: 'Return product prices.',
 		empty: false,
 	},
 	'products.listLinkTypes': {
@@ -1951,7 +1911,7 @@ export const routes = {
 	'products.createOption': {
 		method: 'POST',
 		path: '/V1/products/options',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save Custom Option.',
 		empty: false,
 	},
@@ -1965,7 +1925,7 @@ export const routes = {
 	'products.updateOption': {
 		method: 'PUT',
 		path: '/V1/products/options/{optionId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Save Custom Option.',
 		empty: false,
 	},
@@ -1973,51 +1933,50 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/products/special-price',
 		riskLevel: 'destructive',
-		description: 'Post specialprice.',
+		description: "Add or update product's special price.",
 		empty: false,
 	},
 	'products.deleteSpecialPrices': {
 		method: 'POST',
 		path: '/V1/products/special-price-delete',
 		riskLevel: 'destructive',
-		description: 'Post specialpricedelete.',
+		description: "Delete product's special price.",
 		empty: false,
 	},
 	'products.getSpecialPrices': {
 		method: 'POST',
 		path: '/V1/products/special-price-information',
 		riskLevel: 'read',
-		description:
-			"Return product's special price. In case of at least one of skus is not found exception will be thrown.",
+		description: "Return product's special price.",
 		empty: false,
 	},
 	'products.setTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices',
 		riskLevel: 'destructive',
-		description: 'Post tierprices.',
+		description: 'Add or update product prices.',
 		empty: false,
 	},
 	'products.replaceTierPrices': {
 		method: 'PUT',
 		path: '/V1/products/tier-prices',
 		riskLevel: 'destructive',
-		description: 'Put tierprices.',
+		description:
+			'Remove existing tier prices and replace them with the new ones.',
 		empty: false,
 	},
 	'products.deleteTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices-delete',
 		riskLevel: 'destructive',
-		description: 'Post tierpricesdelete.',
+		description: 'Delete product tier prices.',
 		empty: false,
 	},
 	'products.getTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices-information',
 		riskLevel: 'read',
-		description:
-			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
+		description: 'Return product prices.',
 		empty: false,
 	},
 	'products.listTypes': {
@@ -2039,7 +1998,7 @@ export const routes = {
 		path: '/V1/products/{sku}',
 		riskLevel: 'write',
 		description:
-			'Create product. Use products.updateWithVisibility to change live settings.',
+			'Edit product text. Use products.updateWithVisibility for pricing, visibility, stock, links or replacement sets.',
 		empty: false,
 	},
 	'products.delete': {
@@ -2080,7 +2039,7 @@ export const routes = {
 	'products.addLinks': {
 		method: 'POST',
 		path: '/V1/products/{sku}/links',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign a product link to another product.',
 		empty: false,
 	},
@@ -2129,7 +2088,7 @@ export const routes = {
 	'products.addWebsite': {
 		method: 'POST',
 		path: '/V1/products/{sku}/websites',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assign a product to the website.',
 		empty: false,
 	},
@@ -2302,7 +2261,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/salesRules/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description: 'Retrieve sales rules that match te specified criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -2338,7 +2297,7 @@ export const routes = {
 	'sharedCatalog.create': {
 		method: 'POST',
 		path: '/V1/sharedCatalog',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create or update Shared Catalog service.',
 		empty: false,
 	},
@@ -2354,14 +2313,14 @@ export const routes = {
 	'sharedCatalog.update': {
 		method: 'PUT',
 		path: '/V1/sharedCatalog/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create or update Shared Catalog service.',
 		empty: false,
 	},
 	'sharedCatalog.assignCategories': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/assignCategories',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add categories into the shared catalog.',
 		empty: false,
 	},
@@ -2493,7 +2452,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/shipments',
 		riskLevel: 'read',
-		description: 'Get all.',
+		description: 'Lists shipments that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -2557,7 +2516,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/taxClasses/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description: 'Retrieve tax classes which match a specific criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -2600,7 +2559,8 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/taxRates/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description:
+			'Search TaxRates This call returns an array of objects, but detailed information about each object\u2019s attributes might not be included.',
 		empty: false,
 		collection: true,
 	},
@@ -2636,7 +2596,8 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/taxRules/search',
 		riskLevel: 'read',
-		description: 'Get search.',
+		description:
+			'Search TaxRules This call returns an array of objects, but detailed information about each object\u2019s attributes might not be included.',
 		empty: false,
 		collection: true,
 	},
@@ -2681,7 +2642,7 @@ export const routes = {
 		method: 'GET',
 		path: '/V1/transactions',
 		riskLevel: 'read',
-		description: 'Get all.',
+		description: 'Lists transactions that match specified search criteria.',
 		empty: false,
 		collection: true,
 	},
@@ -2784,9 +2745,65 @@ export const routes = {
 	'images.upload': {
 		method: 'POST',
 		path: '/V1/products/{sku}/media',
+		riskLevel: 'write',
+		description: 'Create new gallery entry.',
+		empty: false,
+	},
+	'orders.updateAddress': {
+		method: 'PUT',
+		path: '/V1/orders/{parent_id}',
 		riskLevel: 'destructive',
+		description: 'Performs persist operations for a specified order address.',
+		empty: false,
+	},
+	'creditMemos.cancel': {
+		method: 'PUT',
+		path: '/V1/creditmemo/{id}',
+		riskLevel: 'destructive',
+		description: 'Cancels a specified credit memo.',
+		empty: false,
+	},
+	'customers.resendConfirmation': {
+		method: 'POST',
+		path: '/V1/customers/confirm',
+		riskLevel: 'destructive',
+		description: 'Resend confirmation email.',
+		empty: false,
+	},
+	'carts.assignCustomer': {
+		method: 'PUT',
+		path: '/V1/carts/{cartId}',
+		riskLevel: 'destructive',
+		description: 'Assigns a specified customer to a specified shopping cart.',
+		empty: false,
+	},
+	'images.list': {
+		method: 'GET',
+		path: '/V1/products/{sku}/media',
+		riskLevel: 'read',
 		description:
-			'Add an image to the product gallery. A visible image can appear immediately.',
+			'Retrieve the list of gallery entries associated with given product.',
+		empty: false,
+	},
+	'images.get': {
+		method: 'GET',
+		path: '/V1/products/{sku}/media/{entryId}',
+		riskLevel: 'read',
+		description: 'Return information about gallery entry.',
+		empty: false,
+	},
+	'images.update': {
+		method: 'PUT',
+		path: '/V1/products/{sku}/media/{entryId}',
+		riskLevel: 'destructive',
+		description: 'Update gallery entry.',
+		empty: false,
+	},
+	'images.remove': {
+		method: 'DELETE',
+		path: '/V1/products/{sku}/media/{entryId}',
+		riskLevel: 'destructive',
+		description: 'Remove gallery entry.',
 		empty: false,
 	},
 } as const;

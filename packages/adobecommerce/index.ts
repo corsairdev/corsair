@@ -23,13 +23,25 @@ import {
 } from './webhooks';
 
 export const adobecommerceAuthConfig = {
-	api_key: { account: ['base_url'] },
+	api_key: {
+		account: [
+			'base_url',
+			'consumer_key',
+			'consumer_secret',
+			'token_secret',
+			'store_code',
+		],
+	},
 } as const satisfies PluginAuthConfig;
 
 export type AdobeCommercePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	baseUrl?: string;
+	consumerKey?: string;
+	consumerSecret?: string;
+	tokenSecret?: string;
+	storeCode?: string;
 	webhookSecret?: string;
 	hooks?: AdobeCommercePlugin<AdobeCommercePluginOptions>['hooks'];
 	webhookHooks?: AdobeCommercePlugin<AdobeCommercePluginOptions>['webhookHooks'];
@@ -131,7 +143,26 @@ export function adobecommerce<const T extends AdobeCommercePluginOptions>(
 				(await storedValue(() => ctx.keys?.get_base_url?.())) ??
 				(fallback ? options.baseUrl?.trim() : undefined);
 			if (!baseUrl) throw new AuthMissingError('adobecommerce', 'base_url');
-			return JSON.stringify({ key, baseUrl });
+			const consumerKey =
+				(await storedValue(() => ctx.keys?.get_consumer_key?.())) ??
+				(fallback ? options.consumerKey?.trim() : undefined);
+			const consumerSecret =
+				(await storedValue(() => ctx.keys?.get_consumer_secret?.())) ??
+				(fallback ? options.consumerSecret?.trim() : undefined);
+			const tokenSecret =
+				(await storedValue(() => ctx.keys?.get_token_secret?.())) ??
+				(fallback ? options.tokenSecret?.trim() : undefined);
+			const storeCode =
+				(await storedValue(() => ctx.keys?.get_store_code?.())) ??
+				(fallback ? options.storeCode?.trim() : undefined);
+			return JSON.stringify({
+				key,
+				baseUrl,
+				consumerKey,
+				consumerSecret,
+				tokenSecret,
+				storeCode,
+			});
 		},
 	};
 }

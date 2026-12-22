@@ -2,7 +2,7 @@ import { createSign, generateKeyPairSync } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { adobecommerce } from './index';
-import { events } from './webhooks';
+import { events, webhookSchemas } from './webhooks';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', {
 	modulusLength: 2048,
@@ -33,6 +33,9 @@ it.each(Object.entries(events))(
 				.update(Buffer.from(rawBody).toString('base64'))
 				.sign(privateKey, 'base64'),
 		};
+		expect(
+			webhookSchemas[action]!.payload.safeParse(JSON.parse(rawBody)).success,
+		).toBe(true);
 		const req = {
 			headers,
 			rawBody,

@@ -5,6 +5,10 @@ import { adobecommerce } from './index';
 
 const key = process.env.ADOBECOMMERCE_API_KEY?.trim();
 const baseUrl = process.env.ADOBECOMMERCE_BASE_URL?.trim();
+const consumerKey = process.env.ADOBECOMMERCE_CONSUMER_KEY?.trim();
+const consumerSecret = process.env.ADOBECOMMERCE_CONSUMER_SECRET?.trim();
+const tokenSecret = process.env.ADOBECOMMERCE_TOKEN_SECRET?.trim();
+const storeCode = process.env.ADOBECOMMERCE_STORE_CODE?.trim();
 const enabled = key && baseUrl;
 if (!enabled)
 	process.stderr.write(
@@ -25,6 +29,7 @@ if (!enabled)
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
 			await account.keys.set_base_url(baseUrl);
+
 			expect(
 				await account.api.products.list({ 'searchCriteria[pageSize]': 1 }),
 			).toBeDefined();

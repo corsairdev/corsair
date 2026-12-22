@@ -3,16 +3,20 @@ domain: adobe.com
 category: commerce
 description: "Manage products, categories and inventory, read orders and invoices, and process signed Adobe Commerce notifications."
 recommendedAuth: api_key
-readmeAuthLine: "Use Adobe Commerce on premises or Magento Open Source 2.4.9 or later."
+readmeAuthLine: "Use Magento Open Source or Adobe Commerce on premises."
 connect:
   fields:
-    api_key: {"required": true, "label": "Admin bearer token with Catalog read access"}
+    api_key: {"required": true, "label": "Integration access token. Bearer alone requires Allow OAuth Access Tokens to be used as standalone Bearer tokens in Services, OAuth."}
     base_url: {"required": true, "label": "Adobe Commerce site URL from your browser, including any installation subfolder", "example": "https://shop.example.org/sub/"}
+    consumer_key: {"needed_for": "OAuth 1.0a", "label": "Integration consumer key"}
+    consumer_secret: {"needed_for": "OAuth 1.0a", "label": "Integration consumer secret"}
+    token_secret: {"needed_for": "OAuth 1.0a", "label": "Integration access token secret"}
+    store_code: {"needed_for": "overriding the store from the URL", "label": "Store view code, including all", "example": "default"}
   check:
     op: products.list
     args: {"searchCriteria[pageSize]": 1}
 overviewNote: |
-  Use Adobe Commerce on premises or Magento Open Source 2.4.9 or later. Supply the installation URL as baseUrl. The plugin uses the default store view. Use HTTPS except on loopback. Provide an existing admin bearer token with catalog read permission and replace it when it expires. An integration token only works if the merchant enables standalone bearer use. Use searchCriteria[pageSize] and searchCriteria[currentPage] to page through results. Check current stock and order status before changing either. Lists that accept searchCriteria default to 20 results when you pass no criteria. Array query arguments such as skus are encoded with numbered brackets. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. For optional notifications in Adobe Commerce, enable signature verification under Stores, Configuration, Adobe Services, Webhooks. Store the public PEM as webhook_signature. Each RSA-SHA256 signature covers the base64 request body. The handler exposes only a notification and cannot return Commerce validation commands or patches. Deduplicate retries. Magento Open Source does not include the Adobe webhook module. See the [API reference](https://developer.adobe.com/commerce/webapi/rest/).
+  Use Magento Open Source or Adobe Commerce on premises. In System, Integrations, activate an integration with Catalog read access. Set key to its access token. Provide consumerKey, consumerSecret and tokenSecret for OAuth 1.0a HMAC-SHA256. Bearer authentication with the access token alone requires the standalone bearer option under Services, OAuth. Admin tokens expire. Supply the installation URL, including any subfolder. A pasted /rest/code/V1 URL sets the store view. Set storeCode to override it, including all. Without a code Magento selects its default store. Adobe Commerce as a Cloud Service requires a separate IMS integration. Pass filterGroups as an array of filter arrays to combine search conditions. For optional notifications in Adobe Commerce, enable signature verification under Stores, Configuration, Adobe Services, Webhooks. Store the public PEM as webhook_signature. Each RSA-SHA256 signature covers the base64 request body. The handler exposes only a notification and cannot return Commerce validation commands or patches. Deduplicate retries. Magento Open Source does not include the Adobe webhook module. Set required="false" on notification webhooks so a delivery failure cannot interrupt checkout or a save. See the [API reference](https://developer.adobe.com/commerce/webapi/rest/).
 examples:
   read:
     path: products.list
@@ -22,7 +26,7 @@ apiExamples:
   products.list:
     args: {"searchCriteria[pageSize]": 1}
   products.create:
-    args: {"body": {"product": {"sku": "sample"}}}
+    args: {"body": {"product": {"sku": "sample", "name": "Example"}}}
   addresses.delete:
     args: {"addressId": 1}
   attributeMetadata.listCustomerFields:
@@ -67,7 +71,7 @@ apiExamples:
     args: {"searchCriteria[pageSize]": 20}
   carts.get:
     args: {"cartId": 1}
-  carts.update:
+  carts.assignCustomer:
     args: {"cartId": 1, "body": {"customerId": 1, "storeId": 1}}
   carts.applyBalance:
     args: {"cartId": 1}
@@ -114,7 +118,7 @@ apiExamples:
   carts.addItem:
     args: {"quoteId": "123456789", "body": {"cartItem": {"qty": 1, "quote_id": "123456789"}}}
   categories.create:
-    args: {"body": {"category": {}}}
+    args: {"body": {"category": {"name": "Example"}}}
   categories.getTree:
     args: {}
   categories.listAttributes:
@@ -142,7 +146,7 @@ apiExamples:
   categories.update:
     args: {"id": "123456789", "body": {"category": {}}}
   cmsBlocks.create:
-    args: {"body": {"block": {"identifier": "123456789"}}}
+    args: {"body": {"block": {"identifier": "123456789", "title": "Example", "content": "Text"}}}
   cmsBlocks.search:
     args: {"searchCriteria[pageSize]": 20}
   cmsBlocks.get:
@@ -152,7 +156,7 @@ apiExamples:
   cmsBlocks.update:
     args: {"id": "123456789", "body": {"block": {"identifier": "123456789"}}}
   cmsPages.create:
-    args: {"body": {"page": {"identifier": "123456789"}}}
+    args: {"body": {"page": {"identifier": "123456789", "title": "Example", "content": "Text"}}}
   cmsPages.search:
     args: {"searchCriteria[pageSize]": 20}
   cmsPages.update:
@@ -241,7 +245,7 @@ apiExamples:
     args: {"body": {"entity": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
   creditMemos.refund:
     args: {"body": {"creditmemo": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
-  creditMemos.update:
+  creditMemos.cancel:
     args: {"id": 1}
   creditMemos.get:
     args: {"id": 1}
@@ -277,7 +281,7 @@ apiExamples:
     args: {"addressId": 1}
   customers.listCompanies:
     args: {}
-  customers.confirm:
+  customers.resendConfirmation:
     args: {"body": {"email": "customer@example.org", "websiteId": 1}}
   customers.search:
     args: {"searchCriteria[pageSize]": 20}
@@ -423,8 +427,6 @@ apiExamples:
     args: {"cartId": 1, "body": {"addressInformation": {"shipping_address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}, "shipping_method_code": "sample", "shipping_carrier_code": "sample"}}}
   negotiableCarts.getTotals:
     args: {"cartId": 1}
-  negotiableQuote.getAttachment:
-    args: {"attachmentIds": [1]}
   negotiableQuote.decline:
     args: {"body": {"quoteId": 1, "reason": "sample"}}
   negotiableQuote.createDraft:
@@ -487,7 +489,7 @@ apiExamples:
     args: {"id": 1}
   orders.unhold:
     args: {"id": 1}
-  orders.update:
+  orders.updateAddress:
     args: {"parent_id": "123456789", "body": {"entity": {"address_type": "sample", "city": "sample", "country_id": "123456789", "firstname": "sample", "lastname": "sample", "postcode": "sample", "telephone": "sample"}}}
   productsRenderInfo.list:
     args: {"storeId": 1, "currencyCode": "sample", "searchCriteria[pageSize]": 20}
@@ -785,3 +787,11 @@ apiExamples:
     args: {"folder": "m", "subfolder": "j", "filename": "mj03.png"}
   images.upload:
     args: {"sku": "MJ03", "body": {"base64": "AQID", "contentType": "image/png", "filename": "photo.png"}, "label": "Front"}
+  images.list:
+    args: {"sku": "sample"}
+  images.get:
+    args: {"sku": "sample", "entryId": 1}
+  images.update:
+    args: {"sku": "sample", "entryId": "123456789", "body": {"entry": {"media_type": "sample", "label": "sample", "position": 1, "disabled": true, "types": ["sample"]}}}
+  images.remove:
+    args: {"sku": "sample", "entryId": 1}

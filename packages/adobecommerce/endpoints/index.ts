@@ -18,8 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success)
-			throw new Error('Invalid AdobeCommerce ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid AdobeCommerce ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -150,7 +158,6 @@ export const endpoints = {
 		create: operation('carts.create'),
 		search: operation('carts.search'),
 		get: operation('carts.get'),
-		update: operation('carts.update'),
 		applyBalance: operation('carts.applyBalance'),
 		unapplyBalance: operation('carts.unapplyBalance'),
 		getBillingAddress: operation('carts.getBillingAddress'),
@@ -176,6 +183,7 @@ export const endpoints = {
 		calculateTotals: operation('carts.calculateTotals'),
 		addItem: operation('carts.addItem'),
 		listCoupons: operation('carts.listCoupons'),
+		assignCustomer: operation('carts.assignCustomer'),
 	},
 	categories: {
 		create: operation('categories.create'),
@@ -262,11 +270,11 @@ export const endpoints = {
 	creditMemos: {
 		create: operation('creditMemos.create'),
 		refund: operation('creditMemos.refund'),
-		update: operation('creditMemos.update'),
 		get: operation('creditMemos.get'),
 		listComments: operation('creditMemos.listComments'),
 		addComment: operation('creditMemos.addComment'),
 		list: operation('creditMemos.list'),
+		cancel: operation('creditMemos.cancel'),
 	},
 	customerGroups: {
 		create: operation('customerGroups.create'),
@@ -284,7 +292,6 @@ export const endpoints = {
 		activate: operation('customers.activate'),
 		getAddress: operation('customers.getAddress'),
 		listCompanies: operation('customers.listCompanies'),
-		confirm: operation('customers.confirm'),
 		search: operation('customers.search'),
 		validate: operation('customers.validate'),
 		get: operation('customers.get'),
@@ -298,6 +305,7 @@ export const endpoints = {
 		getConfirmationStatus: operation('customers.getConfirmationStatus'),
 		getReadOnlyPermissions: operation('customers.getReadOnlyPermissions'),
 		getShippingAddress: operation('customers.getShippingAddress'),
+		resendConfirmation: operation('customers.resendConfirmation'),
 	},
 	directory: {
 		listCountries: operation('directory.listCountries'),
@@ -375,7 +383,6 @@ export const endpoints = {
 		getTotals: operation('negotiableCarts.getTotals'),
 	},
 	negotiableQuote: {
-		getAttachment: operation('negotiableQuote.getAttachment'),
 		decline: operation('negotiableQuote.decline'),
 		createDraft: operation('negotiableQuote.createDraft'),
 		refreshPrices: operation('negotiableQuote.refreshPrices'),
@@ -411,7 +418,7 @@ export const endpoints = {
 		hold: operation('orders.hold'),
 		listStatuses: operation('orders.listStatuses'),
 		unhold: operation('orders.unhold'),
-		update: operation('orders.update'),
+		updateAddress: operation('orders.updateAddress'),
 	},
 	productsRenderInfo: { list: operation('productsRenderInfo.list') },
 	purchaseOrderCarts: {
@@ -522,5 +529,9 @@ export const endpoints = {
 	images: {
 		download: operation('images.download'),
 		upload: operation('images.upload'),
+		list: operation('images.list'),
+		get: operation('images.get'),
+		update: operation('images.update'),
+		remove: operation('images.remove'),
 	},
 };

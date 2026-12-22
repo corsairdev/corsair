@@ -1,9 +1,58 @@
-import {
-	ApiError,
-	FileInputSchema,
-	resolveFileInput,
-	toFileOutput,
-} from 'corsair/http';
+import { createHmac, randomBytes } from 'node:crypto';
+import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
+
+function escapeOAuth(s: string) {
+	return encodeURIComponent(s).replace(
+		/[!'()*]/g,
+		(c) => '%' + c.charCodeAt(0).toString(16).toUpperCase(),
+	);
+}
+function authorize(
+	url: URL,
+	method: string,
+	key: string,
+	consumerKey?: string,
+	consumerSecret?: string,
+	tokenSecret?: string,
+) {
+	if (!consumerKey && !consumerSecret && !tokenSecret) return 'Bearer ' + key;
+	if (!consumerKey || !consumerSecret || !tokenSecret)
+		throw new Error(
+			'Supply the consumer key, consumer secret and access token secret together.',
+		);
+	const oauth = {
+		oauth_consumer_key: consumerKey,
+		oauth_nonce: randomBytes(20).toString('hex'),
+		oauth_signature_method: 'HMAC-SHA256',
+		oauth_timestamp: Math.floor(Date.now() / 1000).toString(),
+		oauth_token: key,
+		oauth_version: '1.0',
+	};
+	const parameters = [...url.searchParams, ...Object.entries(oauth)]
+		.map(([k, v]) => [escapeOAuth(k), escapeOAuth(v)] as const)
+		.sort(([a, b], [c, d]) =>
+			a === c ? (b < d ? -1 : b === d ? 0 : 1) : a < c ? -1 : 1,
+		)
+		.map((parts) => parts.join('='))
+		.join('&');
+	const base = [method, url.origin + url.pathname, parameters]
+		.map(escapeOAuth)
+		.join('&');
+	const signature = createHmac(
+		'sha256',
+		escapeOAuth(consumerSecret) + '&' + escapeOAuth(tokenSecret),
+	)
+		.update(base)
+		.digest('base64');
+	return (
+		'OAuth ' +
+		Object.entries({ ...oauth, oauth_signature: signature })
+			.map(([k, v]) => k + '="' + escapeOAuth(v) + '"')
+			.join(', ')
+	);
+}
+
+import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -90,10 +139,15 @@ export async function send(
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const { key, baseUrl } = JSON.parse(resolved) as {
-		key: string;
-		baseUrl: string;
-	};
+	const { key, baseUrl, consumerKey, consumerSecret, tokenSecret, storeCode } =
+		JSON.parse(resolved) as {
+			key: string;
+			baseUrl: string;
+			consumerKey: string;
+			consumerSecret: string;
+			tokenSecret: string;
+			storeCode: string;
+		};
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
@@ -111,13 +165,29 @@ export async function send(
 		)
 	)
 		throw new Error('Invalid site URL. Use HTTPS or loopback HTTP.');
+
+	if (/(^|\.)api\.commerce\.adobe\.com$/i.test(server.hostname))
+		throw new Error(
+			'Adobe Commerce as a Cloud Service requires IMS and is unsupported. Use the on-premises store URL.',
+		);
+	const sitePath = server.pathname.replace(/\/+$/, '');
+	const rest = sitePath.match(
+		/\/rest(?:\/(?!V1(?:\/|$))([a-z0-9_]+))?(?:\/V1(?:\/.*)?)?$/i,
+	);
 	const root =
 		server.origin +
-		server.pathname
-			.replace(/\/+$/, '')
-			.replace(/\/rest\/default(?:\/V1)?$/i, '');
-	const url = new URL(root + '/rest/default' + target);
-	headers.set('Authorization', 'Bearer ' + key);
+		(rest
+			? sitePath.slice(0, rest.index)
+			: sitePath.replace(
+					/\/(?:admin[a-z0-9_-]*|backend)\/(?:admin\/)?(?:dashboard|index)(?:\/.*)?$/i,
+					'',
+				));
+	const store = storeCode || rest?.[1];
+	if (store && !/^[a-z0-9_]+$/i.test(store))
+		throw new Error('Invalid store code.');
+
+	const url = new URL(root + '/rest' + (store ? '/' + store : '') + target);
+
 	if (id === 'images.download') {
 		headers.delete('Authorization');
 		url.pathname = root.slice(server.origin.length) + target;
@@ -146,7 +216,27 @@ export async function send(
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	if (Array.isArray(fields.filterGroups)) {
+		fields.filterGroups.forEach((group, i) =>
+			group.forEach((filter: Record<string, string | number>, n: number) => {
+				for (const [field, v] of Object.entries(filter))
+					if (v !== undefined)
+						url.searchParams.set(
+							'searchCriteria[filterGroups][' +
+								i +
+								'][filters][' +
+								n +
+								'][' +
+								field +
+								']',
+							String(v),
+						);
+			}),
+		);
+		fields.filterGroups = undefined;
+	}
 	if (
+		!url.search &&
 		'collection' in route &&
 		!Object.entries(fields).some(
 			([name, v]) => name.startsWith('searchCriteria[') && v !== undefined,
@@ -163,6 +253,11 @@ export async function send(
 		}
 		url.searchParams.append(k, String(value));
 	}
+	if (id !== 'images.download')
+		headers.set(
+			'Authorization',
+			authorize(url, method, key, consumerKey, consumerSecret, tokenSecret),
+		);
 	const isDownload = new Set<string>(['images.download']).has(id);
 	if (isDownload) headers.set('Accept', '*/*');
 	let response: Response;
@@ -184,7 +279,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -199,9 +294,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -210,6 +306,7 @@ export async function send(
 			const bytes = await readBytes(response);
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
+				filename: downloadName(id, args),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -225,5 +322,54 @@ export async function send(
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
 	}
 }

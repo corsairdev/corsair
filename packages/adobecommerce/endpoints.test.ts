@@ -20,6 +20,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	service: string;
+	scheme: string;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
@@ -27,9 +29,17 @@ const cases: Case[] = JSON.parse(
 const key = randomBytes(24).toString('hex');
 
 const baseUrl = 'https://shop.example.org/sub/';
+const consumerKey = randomBytes(12).toString('hex');
+const consumerSecret = randomBytes(12).toString('hex');
+const tokenSecret = randomBytes(12).toString('hex');
+const storeCode = 'default';
 const plugin = adobecommerce({
 	key,
 	baseUrl,
+	consumerKey,
+	consumerSecret,
+	tokenSecret,
+	storeCode,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).adobecommerce.api;
@@ -99,9 +109,8 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe(
-			c.id === 'images.download' ? null : 'Bearer ' + key,
-		);
+		if (c.id === 'images.download') expect(h.has('Authorization')).toBe(false);
+		else expect(h.get('Authorization')).toMatch(/^OAuth /);
 		if (c.id === 'images.upload') {
 			expect(JSON.parse(String(init?.body))).toEqual({
 				entry: {
@@ -120,7 +129,7 @@ it.each(cases)(
 			expect(url.search).toBe('');
 		} else {
 			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-				c.args.body,
+				(endpointSchemas[c.id].input.parse(c.args) as { body?: unknown }).body,
 			);
 			const query = Object.entries(c.args)
 				.filter(
@@ -151,8 +160,19 @@ it('limits each credential fallback to an implicit default account', async () =>
 	const stored = await resolve(scope, {
 		get_api_key: async () => saved,
 		get_base_url: async () => null,
+		get_consumer_key: async () => null,
+		get_consumer_secret: async () => null,
+		get_token_secret: async () => null,
+		get_store_code: async () => null,
 	});
-	expect(JSON.parse(stored)).toEqual({ key: saved, baseUrl });
+	expect(JSON.parse(stored)).toEqual({
+		key: saved,
+		baseUrl,
+		consumerKey,
+		consumerSecret,
+		tokenSecret,
+		storeCode,
+	});
 	for (const s of [
 		{},
 		{ tenantId: 'default' },
@@ -248,6 +268,22 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
 	const content = {
@@ -303,6 +339,10 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
 		await account.keys.set_base_url(baseUrl);
+		await account.keys.set_consumer_key(consumerKey);
+		await account.keys.set_consumer_secret(consumerSecret);
+		await account.keys.set_token_secret(tokenSecret);
+		await account.keys.set_store_code(storeCode);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
 		expect(
 			await account.api.products.list({ 'searchCriteria[pageSize]': 1 }),
@@ -314,7 +354,16 @@ it('runs the Connect read with a temporary stored account', async () => {
 it('rejects a malformed credential without echoing it', async () => {
 	const bad = key + '\ninvalid';
 	const account = createCorsair({
-		plugins: [adobecommerce({ key: bad, baseUrl })],
+		plugins: [
+			adobecommerce({
+				key: bad,
+				baseUrl,
+				consumerKey,
+				consumerSecret,
+				tokenSecret,
+				storeCode,
+			}),
+		],
 	}).adobecommerce;
 	const error = await account.api.products
 		.list({ 'searchCriteria[pageSize]': 1 })
@@ -323,7 +372,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'products.list')!;
 	const text =
@@ -332,4 +389,148 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+import { createHmac } from 'node:crypto';
+
+it.each(['fr', 'all'])('R9 uses the pasted store code %s', async (code) => {
+	const account = createCorsair({
+		plugins: [
+			adobecommerce({
+				key,
+				baseUrl: 'https://shop.example.org/sub/rest/' + code + '/V1',
+			}),
+		],
+	}).adobecommerce;
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await account.api.products.list({});
+	const [url, init] = mock.mock.calls[0]!;
+	expect(new URL(String(url)).pathname).toBe(
+		'/sub/rest/' + code + '/V1/products',
+	);
+	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
+});
+it('R9 signs the final Magento request including encoded query fields', async () => {
+	const config = {
+		key,
+		baseUrl,
+		consumerKey: 'demo',
+		consumerSecret: 'a/b',
+		tokenSecret: 'x+y',
+		storeCode: 'fr',
+	};
+	const app = createCorsair({ plugins: [adobecommerce(config)] }).adobecommerce;
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await app.api.products.list({ 'searchCriteria[pageSize]': 1 });
+	const [url, init] = mock.mock.calls[0]!;
+	const auth = new Headers(init?.headers).get('Authorization')!;
+	expect(auth).toMatch(/^OAuth /);
+	const signedValues = Object.fromEntries(
+		[...auth.matchAll(/(oauth_\w+)="([^"]+)"/g)].map((m) => [
+			m[1]!,
+			decodeURIComponent(m[2]!),
+		]),
+	);
+	const { oauth_signature: signature, ...values } = signedValues;
+	expect(values.oauth_token).toBe(key);
+	expect(new URL(String(url)).pathname).toBe('/sub/rest/fr/V1/products');
+	const params = Object.entries({ ...values, 'searchCriteria[pageSize]': '1' })
+		.sort()
+		.map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v))
+		.join('&');
+	expect(signature).toBe(
+		createHmac('sha256', 'a%2Fb&x%2By')
+			.update(
+				'GET&' +
+					encodeURIComponent(
+						'https://shop.example.org/sub/rest/fr/V1/products',
+					) +
+					'&' +
+					encodeURIComponent(params),
+			)
+			.digest('base64'),
+	);
+});
+it.each([
+	['products.create', 'product', 'status', 2],
+	['categories.create', 'category', 'is_active', false],
+	['cmsPages.create', 'page', 'active', false],
+	['cmsBlocks.create', 'block', 'active', false],
+] as const)('R9 creates hidden %s', async (id, item, field, value) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(id, c.args);
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))[item][field]).toBe(
+		value,
+	);
+});
+it.each([
+	{ price: 3 },
+	{ tier_prices: [] },
+	{ extension_attributes: { website_ids: [1] } },
+	{ extension_attributes: { stock_item: { qty: 10 } } },
+	{ product_links: [] },
+	{ options: [] },
+	{ media_gallery_entries: [] },
+	{ custom_attributes: [{ attribute_code: 'special_price', value: '5' }] },
+])('R9 keeps price, stock and sets out of text edits %#', (field) => {
+	for (const id of ['products.create', 'products.update'] as const) {
+		expect(
+			endpointSchemas[id].input.safeParse({
+				...cases.find((c) => c.id === id)!.args,
+				body: { product: { sku: 'item', ...field } },
+			}).success,
+		).toBe(false);
+	}
+});
+it('R9 blocks category visibility via custom attributes', () => {
+	expect(
+		endpointSchemas['categories.update'].input.safeParse({
+			id: 1,
+			body: {
+				category: {
+					custom_attributes: [{ attribute_code: 'is_anchor', value: '1' }],
+				},
+			},
+		}).success,
+	).toBe(false);
+});
+it('R9 omits the unsupported quote attachment operation', () =>
+	expect(Object.keys(endpointMeta)).not.toContain(
+		'negotiableQuote.getAttachment',
+	));
+it('R9 encodes multiple filter groups', async () => {
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await call('products.list', {
+		filterGroups: [
+			[{ field: 'sku', value: 'one' }],
+			[{ field: 'price', value: 10, conditionType: 'gteq' }],
+		],
+	});
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.get(
+			'searchCriteria[filterGroups][1][filters][0][conditionType]',
+		),
+	).toBe('gteq');
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

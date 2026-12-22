@@ -14,11 +14,37 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 				'properties',
 				'customData',
 			].includes(k) &&
-			(names.test(k) || hasSensitiveSetting(v, names)),
+			(names.test(k) ||
+				(k === 'attribute_code' && typeof v === 'string' && names.test(v)) ||
+				hasSensitiveSetting(v, names)),
 	);
 }
+// An absent response payload is different from a collection with zero entries.
+function hasPayload(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
+
 export const adobecommerceEndpointInputSchemas = {
 	'products.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -122,10 +148,14 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use products.createWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			...v,
+			body: { ...v.body, product: { ...v.body.product, status: 2 } },
+		})),
 	'addresses.delete': z.strictObject({
 		addressId: z.union([
 			z.number().int(),
@@ -309,6 +339,20 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'carts.create': z.strictObject({}),
 	'carts.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -334,31 +378,6 @@ export const adobecommerceEndpointInputSchemas = {
 				.regex(/^[0-9]+$/)
 				.transform(Number),
 		]),
-	}),
-	'carts.update': z.strictObject({
-		cartId: z.union([
-			z.number().int(),
-			z
-				.string()
-				.regex(/^[0-9]+$/)
-				.transform(Number),
-		]),
-		body: z.strictObject({
-			customerId: z.union([
-				z.number().int(),
-				z
-					.string()
-					.regex(/^[0-9]+$/)
-					.transform(Number),
-			]),
-			storeId: z.union([
-				z.number().int(),
-				z
-					.string()
-					.regex(/^[0-9]+$/)
-					.transform(Number),
-			]),
-		}),
 	}),
 	'carts.applyBalance': z.strictObject({
 		cartId: z.union([
@@ -1137,10 +1156,14 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use categories.createWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			...v,
+			body: { ...v.body, category: { ...v.body.category, is_active: false } },
+		})),
 	'categories.getTree': z.strictObject({
 		rootCategoryId: z
 			.union([
@@ -1154,6 +1177,20 @@ export const adobecommerceEndpointInputSchemas = {
 		depth: z.number().int().optional(),
 	}),
 	'categories.listAttributes': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1178,6 +1215,20 @@ export const adobecommerceEndpointInputSchemas = {
 		attributeCode: z.string().min(1),
 	}),
 	'categories.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1344,7 +1395,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use categories.updateWithVisibility for live settings.',
 		),
@@ -1374,11 +1425,29 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use cmsBlocks.createWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			...v,
+			body: { ...v.body, block: { ...v.body.block, active: false } },
+		})),
 	'cmsBlocks.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1429,7 +1498,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use cmsBlocks.updateWithVisibility for live settings.',
 		),
@@ -1471,11 +1540,29 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use cmsPages.createWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			...v,
+			body: { ...v.body, page: { ...v.body.page, active: false } },
+		})),
 	'cmsPages.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1532,7 +1619,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use cmsPages.updateWithVisibility for live settings.',
 		),
@@ -1555,6 +1642,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'companies.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1681,6 +1782,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'companies.listRelations': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1699,6 +1814,20 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'companies.listRoles': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1890,6 +2019,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'companyCredits.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1917,6 +2060,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'companyCredits.listHistory': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2299,6 +2456,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'coupons.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2619,15 +2790,6 @@ export const adobecommerceEndpointInputSchemas = {
 			offlineRequested: z.boolean().optional(),
 		}),
 	}),
-	'creditMemos.update': z.strictObject({
-		id: z.union([
-			z.number().int(),
-			z
-				.string()
-				.regex(/^[0-9]+$/)
-				.transform(Number),
-		]),
-	}),
 	'creditMemos.get': z.strictObject({
 		id: z.union([
 			z.number().int(),
@@ -2675,6 +2837,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'creditMemos.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2738,6 +2914,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'customerGroups.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2915,20 +3105,21 @@ export const adobecommerceEndpointInputSchemas = {
 		'criteria[pageSize]': z.number().int().optional(),
 		'criteria[currentPage]': z.number().int().optional(),
 	}),
-	'customers.confirm': z.strictObject({
-		body: z.strictObject({
-			email: z.string().min(1),
-			websiteId: z.union([
-				z.number().int(),
-				z
-					.string()
-					.regex(/^[0-9]+$/)
-					.transform(Number),
-			]),
-			redirectUrl: z.string().min(1).optional(),
-		}),
-	}),
 	'customers.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3235,6 +3426,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'eav.listAttributeSets': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3343,6 +3548,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'giftWrappings.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3487,6 +3706,20 @@ export const adobecommerceEndpointInputSchemas = {
 		salesChannelCode: z.string().min(1),
 	}),
 	'inventory.exportSalableQuantity': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		salesChannelType: z.string().min(1),
 		salesChannelCode: z.string().min(1),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -3657,6 +3890,20 @@ export const adobecommerceEndpointInputSchemas = {
 		sku: z.string().min(1),
 	}),
 	'inventory.listSourceItems': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3696,6 +3943,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'inventory.listSources': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3719,6 +3980,20 @@ export const adobecommerceEndpointInputSchemas = {
 		code: z.string().min(1),
 	}),
 	'inventory.listSourceLinks': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3737,6 +4012,20 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'inventory.listStocks': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3855,6 +4144,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'invoices.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4414,17 +4717,6 @@ export const adobecommerceEndpointInputSchemas = {
 				.transform(Number),
 		]),
 	}),
-	'negotiableQuote.getAttachment': z.strictObject({
-		attachmentIds: z.array(
-			z.union([
-				z.number().int(),
-				z
-					.string()
-					.regex(/^[0-9]+$/)
-					.transform(Number),
-			]),
-		),
-	}),
 	'negotiableQuote.decline': z.strictObject({
 		body: z.strictObject({
 			quoteId: z.union([
@@ -4535,6 +4827,20 @@ export const adobecommerceEndpointInputSchemas = {
 		body: z.strictObject({ shippingMethod: z.string().min(1) }),
 	}),
 	'negotiableQuoteTemplate.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4575,6 +4881,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'negotiableQuoteTemplate.listReferenceLinks': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4782,6 +5102,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'orders.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -5742,6 +6076,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'orders.listItems': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -5858,88 +6206,21 @@ export const adobecommerceEndpointInputSchemas = {
 				.transform(Number),
 		]),
 	}),
-	'orders.update': z.strictObject({
-		parent_id: z.union([z.string().min(1), z.number().int().transform(String)]),
-		body: z.strictObject({
-			entity: z.strictObject({
-				address_type: z.string().min(1),
-				city: z.string().min(1),
-				company: z.string().min(1).optional(),
-				country_id: z.union([
-					z.string().min(1),
-					z.number().int().transform(String),
-				]),
-				customer_address_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				customer_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				email: z.string().min(1).optional(),
-				entity_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				fax: z.string().min(1).optional(),
-				firstname: z.string().min(1),
-				lastname: z.string().min(1),
-				middlename: z.string().min(1).optional(),
-				parent_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				postcode: z.string().min(1),
-				prefix: z.string().min(1).optional(),
-				region: z.string().min(1).optional(),
-				region_code: z.string().min(1).optional(),
-				region_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				street: z.array(z.string().min(1)).optional(),
-				suffix: z.string().min(1).optional(),
-				telephone: z.string().min(1),
-				vat_id: z
-					.union([z.string().min(1), z.number().int().transform(String)])
-					.optional(),
-				vat_is_valid: z.number().int().optional(),
-				vat_request_date: z.string().min(1).optional(),
-				vat_request_id: z
-					.union([z.string().min(1), z.number().int().transform(String)])
-					.optional(),
-				vat_request_success: z.number().int().optional(),
-				extension_attributes: z.record(z.string(), z.json()).optional(),
-			}),
-		}),
-	}),
 	'productsRenderInfo.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -6045,6 +6326,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'products.listAttributeGroups': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -6072,6 +6367,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'products.listAttributeSets': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -6181,6 +6490,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'products.listAttributes': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -6259,7 +6582,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use products.createAttributeWithVisibility for live settings.',
 		),
@@ -6327,7 +6650,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use products.updateAttributeWithVisibility for live settings.',
 		),
@@ -6730,7 +7053,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use products.updateWithVisibility for live settings.',
 		),
@@ -7143,6 +7466,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'returns.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -7475,6 +7812,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'salesRules.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -7602,6 +7953,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'search.query': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[requestName]': z.string().min(1).optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -7662,6 +8027,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'sharedCatalog.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8278,6 +8657,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'shipments.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8356,6 +8749,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'taxClasses.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8485,6 +8892,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'taxRates.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8615,6 +9036,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'taxRules.search': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8651,6 +9086,20 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'team.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -8698,6 +9147,20 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'transactions.list': z.strictObject({
+		filterGroups: z
+			.array(
+				z
+					.array(
+						z.strictObject({
+							field: z.string().min(1),
+							value: z.union([z.number(), z.string()]),
+							conditionType: z.string().optional(),
+						}),
+					)
+					.min(1),
+			)
+			.min(1)
+			.optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -9176,403 +9639,1565 @@ export const adobecommerceEndpointInputSchemas = {
 		position: z.number().int().nonnegative().optional(),
 		disabled: z.boolean().optional(),
 	}),
+	'orders.updateAddress': z.strictObject({
+		parent_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			entity: z.strictObject({
+				address_type: z.string().min(1),
+				city: z.string().min(1),
+				company: z.string().min(1).optional(),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				email: z.string().min(1).optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				fax: z.string().min(1).optional(),
+				firstname: z.string().min(1),
+				lastname: z.string().min(1),
+				middlename: z.string().min(1).optional(),
+				parent_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				postcode: z.string().min(1),
+				prefix: z.string().min(1).optional(),
+				region: z.string().min(1).optional(),
+				region_code: z.string().min(1).optional(),
+				region_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				street: z.array(z.string().min(1)).optional(),
+				suffix: z.string().min(1).optional(),
+				telephone: z.string().min(1),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				vat_is_valid: z.number().int().optional(),
+				vat_request_date: z.string().min(1).optional(),
+				vat_request_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				vat_request_success: z.number().int().optional(),
+				extension_attributes: z.record(z.string(), z.json()).optional(),
+			}),
+		}),
+	}),
+	'creditMemos.cancel': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'customers.resendConfirmation': z.strictObject({
+		body: z.strictObject({
+			email: z.string().min(1),
+			websiteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+			redirectUrl: z.string().min(1).optional(),
+		}),
+	}),
+	'carts.assignCustomer': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			customerId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+			storeId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
+	}),
+	'images.list': z.strictObject({ sku: z.string().min(1) }),
+	'images.get': z.strictObject({
+		sku: z.string().min(1),
+		entryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'images.update': z.strictObject({
+		sku: z.string().min(1),
+		entryId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			entry: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				media_type: z.string().min(1),
+				label: z.string().min(1),
+				position: z.number().int(),
+				disabled: z.boolean(),
+				types: z.array(z.string().min(1)),
+				file: z.string().min(1).optional(),
+				content: z
+					.strictObject({
+						base64_encoded_data: z.string().min(1),
+						type: z.string().min(1),
+						name: z.string().min(1),
+					})
+					.optional(),
+				extension_attributes: z
+					.strictObject({
+						video_content: z.record(z.string(), z.json()).optional(),
+					})
+					.optional(),
+			}),
+		}),
+	}),
+	'images.remove': z.strictObject({
+		sku: z.string().min(1),
+		entryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 };
 export const adobecommerceEndpointOutputSchemas = {
-	'products.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				status: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'customerGroups.getDefault': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'directory.getCurrency': z.looseObject({
-		base_currency_code: z.string().nullish(),
-		base_currency_symbol: z.string().nullish(),
-		default_display_currency_code: z.string().nullish(),
-		default_display_currency_symbol: z.string().nullish(),
-		available_currency_codes: z.array(z.string()).nullish(),
-		exchange_rates: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'products.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-				category_links: z.array(z.record(z.string(), z.json())).nullish(),
-				stock_item: z.looseObject({}).nullish(),
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				bundle_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_links: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_samples: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
-				configurable_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				configurable_product_links: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-		product_links: z.array(z.looseObject({})).nullish(),
-		options: z
-			.array(
+	'products.list': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		media_gallery_entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		tier_prices: z
-			.array(
-				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
-			)
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'addresses.delete': z.boolean(),
-	'attributeMetadata.listCustomerFields': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'attributeMetadata.getCustomerField': z.looseObject({
-		frontend_input: z.string().nullish(),
-		input_filter: z.string().nullish(),
-		store_label: z.string().nullish(),
-		validation_rules: z
-			.array(
-				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
-					value: z.string().nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		multiline_count: z.union([z.string(), z.number()]).nullish(),
-		visible: z.boolean().nullish(),
-		required: z.boolean().nullish(),
-		data_model: z.string().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		frontend_class: z.string().nullish(),
-		user_defined: z.boolean().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		frontend_label: z.string().nullish(),
-		note: z.string().nullish(),
-		system: z.boolean().nullish(),
-		backend_type: z.string().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string().nullish(),
-	}),
-	'attributeMetadata.listCustomCustomerFields': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'attributeMetadata.getCustomerForm': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'attributeMetadata.listAddressFields': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'attributeMetadata.getAddressField': z.looseObject({
-		frontend_input: z.string().nullish(),
-		input_filter: z.string().nullish(),
-		store_label: z.string().nullish(),
-		validation_rules: z
-			.array(
-				z.looseObject({
-					name: z.string().nullish(),
-					value: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		multiline_count: z.union([z.string(), z.number()]).nullish(),
-		visible: z.boolean().nullish(),
-		required: z.boolean().nullish(),
-		data_model: z.string().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		frontend_class: z.string().nullish(),
-		user_defined: z.boolean().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		frontend_label: z.string().nullish(),
-		note: z.string().nullish(),
-		system: z.boolean().nullish(),
-		backend_type: z.string().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string().nullish(),
-	}),
-	'attributeMetadata.listCustomAddressFields': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'attributeMetadata.getAddressForm': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'bundleProducts.addOption': z.union([z.string(), z.number()]),
-	'bundleProducts.listOptionTypes': z.array(
-		z.looseObject({
-			label: z.string().nullish(),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.getDefault': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					exclude_website_ids: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'directory.getCurrency': z
+		.looseObject({
+			base_currency_code: z.string().nullish(),
+			base_currency_symbol: z.string().nullish(),
+			default_display_currency_code: z.string().nullish(),
+			default_display_currency_symbol: z.string().nullish(),
+			available_currency_codes: z.array(z.string()).nullish(),
+			exchange_rates: z.array(z.looseObject({})).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'bundleProducts.updateOption': z.union([z.string(), z.number()]),
-	'bundleProducts.listChildren': z.array(
-		z.looseObject({
+		})
+		.refine(hasPayload),
+	'products.create': z
+		.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
-			option_id: z.union([z.string(), z.number()]).nullish(),
-			qty: z.union([z.string(), z.number()]).nullish(),
-			position: z.union([z.string(), z.number()]).nullish(),
-			is_default: z.boolean().nullish(),
+			name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 			price: z.union([z.string(), z.number()]).nullish(),
-			price_type: z.union([z.string(), z.number()]).nullish(),
-			can_change_quantity: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
+			status: z.union([z.string(), z.number()]).nullish(),
+			visibility: z.union([z.string(), z.number()]).nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+					category_links: z.array(z.record(z.string(), z.json())).nullish(),
+					stock_item: z.looseObject({}).nullish(),
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					bundle_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_links: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_samples: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+					configurable_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					configurable_product_links: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+			product_links: z.array(z.looseObject({})).nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			media_gallery_entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			tier_prices: z
+				.array(
+					z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'addresses.delete': z.boolean(),
+	'attributeMetadata.listCustomerFields': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'attributeMetadata.getCustomerField': z
+		.looseObject({
+			frontend_input: z.string().nullish(),
+			input_filter: z.string().nullish(),
+			store_label: z.string().nullish(),
+			validation_rules: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			multiline_count: z.union([z.string(), z.number()]).nullish(),
+			visible: z.boolean().nullish(),
+			required: z.boolean().nullish(),
+			data_model: z.string().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			frontend_class: z.string().nullish(),
+			user_defined: z.boolean().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			frontend_label: z.string().nullish(),
+			note: z.string().nullish(),
+			system: z.boolean().nullish(),
+			backend_type: z.string().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			is_searchable_in_grid: z.boolean().nullish(),
+			attribute_code: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'attributeMetadata.listCustomCustomerFields': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'attributeMetadata.getCustomerForm': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'attributeMetadata.listAddressFields': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'attributeMetadata.getAddressField': z
+		.looseObject({
+			frontend_input: z.string().nullish(),
+			input_filter: z.string().nullish(),
+			store_label: z.string().nullish(),
+			validation_rules: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			multiline_count: z.union([z.string(), z.number()]).nullish(),
+			visible: z.boolean().nullish(),
+			required: z.boolean().nullish(),
+			data_model: z.string().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			frontend_class: z.string().nullish(),
+			user_defined: z.boolean().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			frontend_label: z.string().nullish(),
+			note: z.string().nullish(),
+			system: z.boolean().nullish(),
+			backend_type: z.string().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			is_searchable_in_grid: z.boolean().nullish(),
+			attribute_code: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'attributeMetadata.listCustomAddressFields': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'attributeMetadata.getAddressForm': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'bundleProducts.addOption': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'bundleProducts.listOptionTypes': z
+		.array(
+			z.looseObject({
+				label: z.string().nullish(),
+				code: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'bundleProducts.updateOption': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'bundleProducts.listChildren': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				option_id: z.union([z.string(), z.number()]).nullish(),
+				qty: z.union([z.string(), z.number()]).nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				is_default: z.boolean().nullish(),
+				price: z.union([z.string(), z.number()]).nullish(),
+				price_type: z.union([z.string(), z.number()]).nullish(),
+				can_change_quantity: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
 	'bundleProducts.updateLink': z.boolean(),
-	'bundleProducts.addLink': z.union([z.string(), z.number()]),
-	'bundleProducts.listOptions': z.array(
-		z.looseObject({
+	'bundleProducts.addLink': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'bundleProducts.listOptions': z
+		.array(
+			z.looseObject({
+				option_id: z.union([z.string(), z.number()]).nullish(),
+				title: z.string().nullish(),
+				required: z.boolean().nullish(),
+				type: z.string().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				product_links: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'bundleProducts.getOption': z
+		.looseObject({
 			option_id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			required: z.boolean().nullish(),
 			type: z.string().nullish(),
 			position: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
-			product_links: z.array(z.record(z.string(), z.json())).nullish(),
+			product_links: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'bundleProducts.getOption': z.looseObject({
-		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string().nullish(),
-		required: z.boolean().nullish(),
-		type: z.string().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		product_links: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+		})
+		.refine(hasPayload),
 	'bundleProducts.deleteOption': z.boolean(),
 	'bundleProducts.removeChild': z.boolean(),
-	'carts.create': z.union([z.string(), z.number()]),
-	'carts.search': z.looseObject({
-		items: z.array(
+	'carts.create': z.union([z.string(), z.number()]).refine(hasPayload),
+	'carts.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'carts.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			converted_at: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			is_virtual: z.boolean().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			items_count: z.union([z.string(), z.number()]).nullish(),
+			items_qty: z.union([z.string(), z.number()]).nullish(),
+			customer: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					group_id: z.union([z.string(), z.number()]).nullish(),
+					default_billing: z.string().nullish(),
+					default_shipping: z.string().nullish(),
+					confirmation: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					created_in: z.string().nullish(),
+					dob: z.string().nullish(),
+					email: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+					middlename: z.string().nullish(),
+					prefix: z.string().nullish(),
+					suffix: z.string().nullish(),
+					gender: z.union([z.string(), z.number()]).nullish(),
+					store_id: z.union([z.string(), z.number()]).nullish(),
+					taxvat: z.string().nullish(),
+					website_id: z.union([z.string(), z.number()]).nullish(),
+					addresses: z.array(z.record(z.string(), z.json())).nullish(),
+					disable_auto_group_change: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+				})
+				.nullish(),
+			billing_address: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					region_code: z.string().nullish(),
+					country_id: z.union([z.string(), z.number()]).nullish(),
+					street: z.array(z.string()).nullish(),
+					company: z.string().nullish(),
+					telephone: z.string().nullish(),
+					fax: z.string().nullish(),
+					postcode: z.string().nullish(),
+					city: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+					middlename: z.string().nullish(),
+					prefix: z.string().nullish(),
+					suffix: z.string().nullish(),
+					vat_id: z.union([z.string(), z.number()]).nullish(),
+					customer_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					same_as_billing: z.union([z.string(), z.number()]).nullish(),
+					customer_address_id: z.union([z.string(), z.number()]).nullish(),
+					save_in_address_book: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+				})
+				.nullish(),
+			reserved_order_id: z.union([z.string(), z.number()]).nullish(),
+			orig_order_id: z.union([z.string(), z.number()]).nullish(),
+			currency: z
+				.looseObject({
+					global_currency_code: z.string().nullish(),
+					base_currency_code: z.string().nullish(),
+					store_currency_code: z.string().nullish(),
+					quote_currency_code: z.string().nullish(),
+					store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+					store_to_quote_rate: z.union([z.string(), z.number()]).nullish(),
+					base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+					base_to_quote_rate: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			customer_is_guest: z.boolean().nullish(),
+			customer_note: z.string().nullish(),
+			customer_note_notify: z.boolean().nullish(),
+			customer_tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					shipping_assignments: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					negotiable_quote: z
+						.looseObject({ status: z.string().nullish() })
+						.nullish(),
+					company_id: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.applyBalance': z.boolean(),
+	'carts.unapplyBalance': z.boolean(),
+	'carts.getBillingAddress': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			region: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			region_code: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			company: z.string().nullish(),
+			telephone: z.string().nullish(),
+			fax: z.string().nullish(),
+			postcode: z.string().nullish(),
+			city: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			email: z.string().nullish(),
+			same_as_billing: z.union([z.string(), z.number()]).nullish(),
+			customer_address_id: z.union([z.string(), z.number()]).nullish(),
+			save_in_address_book: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					gift_registry_id: z.union([z.string(), z.number()]).nullish(),
+					pickup_location_code: z.string().nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.setBillingAddress': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'carts.getCoupon': z.string(),
+	'carts.removeCoupon': z.boolean(),
+	'carts.applyCoupon': z.boolean(),
+	'carts.estimateShippingMethods': z
+		.array(
 			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'carts.get': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		converted_at: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		is_virtual: z.boolean().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		items_count: z.union([z.string(), z.number()]).nullish(),
-		items_qty: z.union([z.string(), z.number()]).nullish(),
-		customer: z
-			.looseObject({
+		)
+		.refine(hasPayload),
+	'carts.estimateShippingMethodsByAddress': z
+		.array(
+			z.looseObject({
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'carts.getGiftMessage': z
+		.looseObject({
+			gift_message_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			sender: z.string().nullish(),
+			recipient: z.string().nullish(),
+			message: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					entity_type: z.string().nullish(),
+					wrapping_id: z.union([z.string(), z.number()]).nullish(),
+					wrapping_allow_gift_receipt: z.boolean().nullish(),
+					wrapping_add_printed_card: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.setGiftMessage': z.boolean(),
+	'carts.getItemGiftMessage': z
+		.looseObject({
+			gift_message_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			sender: z.string().nullish(),
+			recipient: z.string().nullish(),
+			message: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					entity_type: z.string().nullish(),
+					wrapping_id: z.union([z.string(), z.number()]).nullish(),
+					wrapping_allow_gift_receipt: z.boolean().nullish(),
+					wrapping_add_printed_card: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.setItemGiftMessage': z.boolean(),
+	'carts.listItems': z
+		.array(
+			z.looseObject({
+				item_id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				qty: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+				price: z.union([z.string(), z.number()]).nullish(),
+				product_type: z.string().nullish(),
+				quote_id: z.union([z.string(), z.number()]).nullish(),
+				product_option: z.looseObject({}).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'carts.updateItem': z
+		.looseObject({
+			item_id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			qty: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			product_type: z.string().nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
+			product_option: z
+				.looseObject({ extension_attributes: z.looseObject({}).nullish() })
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					negotiable_quote_item: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.deleteItem': z.boolean(),
+	'carts.placeOrder': z.union([z.string(), z.number()]).refine(hasPayload),
+	'carts.setShippingInformation': z
+		.looseObject({
+			payment_methods: z
+				.array(z.looseObject({ title: z.string().nullish() }))
+				.nullish(),
+			totals: z
+				.looseObject({
+					grand_total: z.union([z.string(), z.number()]).nullish(),
+					base_grand_total: z.union([z.string(), z.number()]).nullish(),
+					subtotal: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal: z.union([z.string(), z.number()]).nullish(),
+					discount_amount: z.union([z.string(), z.number()]).nullish(),
+					base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+					subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal_with_discount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_discount_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					tax_amount: z.union([z.string(), z.number()]).nullish(),
+					base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_currency_code: z.string().nullish(),
+					quote_currency_code: z.string().nullish(),
+					coupon_code: z.string().nullish(),
+					items_qty: z.union([z.string(), z.number()]).nullish(),
+					items: z.array(z.record(z.string(), z.json())).nullish(),
+					total_segments: z.array(z.record(z.string(), z.json())).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'carts.listShippingMethods': z
+		.array(
+			z.looseObject({
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'carts.getTotals': z
+		.looseObject({
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			quote_currency_code: z.string().nullish(),
+			coupon_code: z.string().nullish(),
+			items_qty: z.union([z.string(), z.number()]).nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			total_segments: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						value: z.union([z.string(), z.number()]).nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					coupon_label: z.string().nullish(),
+					negotiable_quote_totals: z
+						.looseObject({ created_at: z.string().nullish() })
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupons_labels: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.calculateTotals': z
+		.looseObject({
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			quote_currency_code: z.string().nullish(),
+			coupon_code: z.string().nullish(),
+			items_qty: z.union([z.string(), z.number()]).nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			total_segments: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						value: z.union([z.string(), z.number()]).nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					coupon_label: z.string().nullish(),
+					negotiable_quote_totals: z
+						.looseObject({ created_at: z.string().nullish() })
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupons_labels: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'carts.addItem': z
+		.looseObject({
+			item_id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			qty: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			product_type: z.string().nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
+			product_option: z
+				.looseObject({ extension_attributes: z.looseObject({}).nullish() })
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					negotiable_quote_item: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			children: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			path: z.string().nullish(),
+			available_sort_by: z.array(z.string()).nullish(),
+			include_in_menu: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.getTree': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			product_count: z.union([z.string(), z.number()]).nullish(),
+			children_data: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.listAttributes': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'categories.getAttribute': z
+		.looseObject({
+			is_wysiwyg_enabled: z.boolean().nullish(),
+			is_html_allowed_on_front: z.boolean().nullish(),
+			used_for_sort_by: z.boolean().nullish(),
+			is_filterable: z.boolean().nullish(),
+			is_filterable_in_search: z.boolean().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			apply_to: z.array(z.string()).nullish(),
+			is_searchable: z.string().nullish(),
+			is_visible_in_advanced_search: z.string().nullish(),
+			is_comparable: z.string().nullish(),
+			is_used_for_promo_rules: z.string().nullish(),
+			is_visible_on_front: z.string().nullish(),
+			used_in_product_listing: z.string().nullish(),
+			is_visible: z.boolean().nullish(),
+			scope: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_code: z.string().nullish(),
+			frontend_input: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			is_required: z.boolean().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			is_user_defined: z.boolean().nullish(),
+			default_frontend_label: z.string().nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
+			note: z.string().nullish(),
+			backend_type: z.string().nullish(),
+			backend_model: z.string().nullish(),
+			source_model: z.string().nullish(),
+			default_value: z.string().nullish(),
+			is_unique: z.string().nullish(),
+			frontend_class: z.string().nullish(),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.listAttributeOptions': z
+		.array(
+			z.looseObject({
+				label: z.string().nullish(),
+				value: z.string().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				is_default: z.boolean().nullish(),
+				store_labels: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'categories.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'categories.delete': z.boolean(),
+	'categories.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			children: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			path: z.string().nullish(),
+			available_sort_by: z.array(z.string()).nullish(),
+			include_in_menu: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.move': z.boolean(),
+	'categories.listProducts': z
+		.array(
+			z.looseObject({
+				sku: z.string().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				category_id: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'categories.addProduct': z.boolean(),
+	'categories.updateProduct': z.boolean(),
+	'categories.removeProduct': z.boolean(),
+	'categories.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			children: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			path: z.string().nullish(),
+			available_sort_by: z.array(z.string()).nullish(),
+			include_in_menu: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					title: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.delete': z.boolean(),
+	'cmsBlocks.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			page_layout: z.string().nullish(),
+			meta_title: z.string().nullish(),
+			meta_keywords: z.string().nullish(),
+			meta_description: z.string().nullish(),
+			content_heading: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			sort_order: z.string().nullish(),
+			layout_update_xml: z.string().nullish(),
+			custom_theme: z.string().nullish(),
+			custom_root_template: z.string().nullish(),
+			custom_layout_update_xml: z.string().nullish(),
+			custom_theme_from: z.string().nullish(),
+			custom_theme_to: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					title: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			page_layout: z.string().nullish(),
+			meta_title: z.string().nullish(),
+			meta_keywords: z.string().nullish(),
+			meta_description: z.string().nullish(),
+			content_heading: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			sort_order: z.string().nullish(),
+			layout_update_xml: z.string().nullish(),
+			custom_theme: z.string().nullish(),
+			custom_root_template: z.string().nullish(),
+			custom_layout_update_xml: z.string().nullish(),
+			custom_theme_from: z.string().nullish(),
+			custom_theme_to: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			page_layout: z.string().nullish(),
+			meta_title: z.string().nullish(),
+			meta_keywords: z.string().nullish(),
+			meta_description: z.string().nullish(),
+			content_heading: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			sort_order: z.string().nullish(),
+			layout_update_xml: z.string().nullish(),
+			custom_theme: z.string().nullish(),
+			custom_root_template: z.string().nullish(),
+			custom_layout_update_xml: z.string().nullish(),
+			custom_theme_from: z.string().nullish(),
+			custom_theme_to: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.delete': z.boolean(),
+	'companies.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					status: z.union([z.string(), z.number()]).nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			company_name: z.string().nullish(),
+			legal_name: z.string().nullish(),
+			company_email: z.string().nullish(),
+			vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+			reseller_id: z.union([z.string(), z.number()]).nullish(),
+			comment: z.string().nullish(),
+			street: z.array(z.string()).nullish(),
+			city: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			region: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			postcode: z.string().nullish(),
+			telephone: z.string().nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+			reject_reason: z.string().nullish(),
+			rejected_at: z.string().nullish(),
+			super_user_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					quote_config: z.looseObject({}).nullish(),
+					applicable_payment_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_payment_methods: z.string().nullish(),
+					use_config_settings: z.union([z.string(), z.number()]).nullish(),
+					is_purchase_order_enabled: z.boolean().nullish(),
+					applicable_shipping_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_shipping_methods: z.string().nullish(),
+					use_config_settings_shipping: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'companies.assignRoles': z.boolean(),
+	'companies.listRelations': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.listRoles': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.createRole': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			role_name: z.string().nullish(),
+			permissions: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.updateRole': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			role_name: z.string().nullish(),
+			permissions: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.getRole': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			role_name: z.string().nullish(),
+			permissions: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'companies.deleteRole': z.boolean(),
+	'companies.listRoleUsers': z
+		.array(
+			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
 				group_id: z.union([z.string(), z.number()]).nullish(),
 				default_billing: z.string().nullish(),
@@ -9596,1773 +11221,11 @@ export const adobecommerceEndpointOutputSchemas = {
 				disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
 				extension_attributes: z.looseObject({}).nullish(),
 				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.nullish(),
-		billing_address: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				region_code: z.string().nullish(),
-				country_id: z.union([z.string(), z.number()]).nullish(),
-				street: z.array(z.string()).nullish(),
-				company: z.string().nullish(),
-				telephone: z.string().nullish(),
-				fax: z.string().nullish(),
-				postcode: z.string().nullish(),
-				city: z.string().nullish(),
-				firstname: z.string().nullish(),
-				lastname: z.string().nullish(),
-				middlename: z.string().nullish(),
-				prefix: z.string().nullish(),
-				suffix: z.string().nullish(),
-				vat_id: z.union([z.string(), z.number()]).nullish(),
-				customer_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				same_as_billing: z.union([z.string(), z.number()]).nullish(),
-				customer_address_id: z.union([z.string(), z.number()]).nullish(),
-				save_in_address_book: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.nullish(),
-		reserved_order_id: z.union([z.string(), z.number()]).nullish(),
-		orig_order_id: z.union([z.string(), z.number()]).nullish(),
-		currency: z
-			.looseObject({
-				global_currency_code: z.string().nullish(),
-				base_currency_code: z.string().nullish(),
-				store_currency_code: z.string().nullish(),
-				quote_currency_code: z.string().nullish(),
-				store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-				store_to_quote_rate: z.union([z.string(), z.number()]).nullish(),
-				base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-				base_to_quote_rate: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		customer_is_guest: z.boolean().nullish(),
-		customer_note: z.string().nullish(),
-		customer_note_notify: z.boolean().nullish(),
-		customer_tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				shipping_assignments: z.array(z.record(z.string(), z.json())).nullish(),
-				negotiable_quote: z
-					.looseObject({ status: z.string().nullish() })
-					.nullish(),
-				company_id: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.update': z.boolean(),
-	'carts.applyBalance': z.boolean(),
-	'carts.unapplyBalance': z.boolean(),
-	'carts.getBillingAddress': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		region_code: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		company: z.string().nullish(),
-		telephone: z.string().nullish(),
-		fax: z.string().nullish(),
-		postcode: z.string().nullish(),
-		city: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email: z.string().nullish(),
-		same_as_billing: z.union([z.string(), z.number()]).nullish(),
-		customer_address_id: z.union([z.string(), z.number()]).nullish(),
-		save_in_address_book: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				gift_registry_id: z.union([z.string(), z.number()]).nullish(),
-				pickup_location_code: z.string().nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'carts.setBillingAddress': z.union([z.string(), z.number()]),
-	'carts.getCoupon': z.string(),
-	'carts.removeCoupon': z.boolean(),
-	'carts.applyCoupon': z.boolean(),
-	'carts.estimateShippingMethods': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'carts.estimateShippingMethodsByAddress': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'carts.getGiftMessage': z.looseObject({
-		gift_message_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		sender: z.string().nullish(),
-		recipient: z.string().nullish(),
-		message: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				entity_type: z.string().nullish(),
-				wrapping_id: z.union([z.string(), z.number()]).nullish(),
-				wrapping_allow_gift_receipt: z.boolean().nullish(),
-				wrapping_add_printed_card: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.setGiftMessage': z.boolean(),
-	'carts.getItemGiftMessage': z.looseObject({
-		gift_message_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		sender: z.string().nullish(),
-		recipient: z.string().nullish(),
-		message: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				entity_type: z.string().nullish(),
-				wrapping_id: z.union([z.string(), z.number()]).nullish(),
-				wrapping_allow_gift_receipt: z.boolean().nullish(),
-				wrapping_add_printed_card: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.setItemGiftMessage': z.boolean(),
-	'carts.listItems': z.array(
-		z.looseObject({
-			item_id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			qty: z.union([z.string(), z.number()]).nullish(),
-			name: z.string().nullish(),
-			price: z.union([z.string(), z.number()]).nullish(),
-			product_type: z.string().nullish(),
-			quote_id: z.union([z.string(), z.number()]).nullish(),
-			product_option: z.looseObject({}).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-	),
-	'carts.updateItem': z.looseObject({
-		item_id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		qty: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		product_type: z.string().nullish(),
-		quote_id: z.union([z.string(), z.number()]).nullish(),
-		product_option: z
-			.looseObject({ extension_attributes: z.looseObject({}).nullish() })
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				negotiable_quote_item: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.deleteItem': z.boolean(),
-	'carts.placeOrder': z.union([z.string(), z.number()]),
-	'carts.setShippingInformation': z.looseObject({
-		payment_methods: z
-			.array(z.looseObject({ title: z.string().nullish() }))
-			.nullish(),
-		totals: z
-			.looseObject({
-				grand_total: z.union([z.string(), z.number()]).nullish(),
-				base_grand_total: z.union([z.string(), z.number()]).nullish(),
-				subtotal: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal: z.union([z.string(), z.number()]).nullish(),
-				discount_amount: z.union([z.string(), z.number()]).nullish(),
-				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-				subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal_with_discount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_discount_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				tax_amount: z.union([z.string(), z.number()]).nullish(),
-				base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_currency_code: z.string().nullish(),
-				quote_currency_code: z.string().nullish(),
-				coupon_code: z.string().nullish(),
-				items_qty: z.union([z.string(), z.number()]).nullish(),
-				items: z.array(z.record(z.string(), z.json())).nullish(),
-				total_segments: z.array(z.record(z.string(), z.json())).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'carts.listShippingMethods': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'carts.getTotals': z.looseObject({
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		quote_currency_code: z.string().nullish(),
-		coupon_code: z.string().nullish(),
-		items_qty: z.union([z.string(), z.number()]).nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					value: z.union([z.string(), z.number()]).nullish(),
-				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				coupon_label: z.string().nullish(),
-				negotiable_quote_totals: z
-					.looseObject({ created_at: z.string().nullish() })
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupons_labels: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.calculateTotals': z.looseObject({
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		quote_currency_code: z.string().nullish(),
-		coupon_code: z.string().nullish(),
-		items_qty: z.union([z.string(), z.number()]).nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					value: z.union([z.string(), z.number()]).nullish(),
-				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				coupon_label: z.string().nullish(),
-				negotiable_quote_totals: z
-					.looseObject({ created_at: z.string().nullish() })
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupons_labels: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'carts.addItem': z.looseObject({
-		item_id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		qty: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		product_type: z.string().nullish(),
-		quote_id: z.union([z.string(), z.number()]).nullish(),
-		product_option: z
-			.looseObject({ extension_attributes: z.looseObject({}).nullish() })
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				negotiable_quote_item: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'categories.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		children: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		path: z.string().nullish(),
-		available_sort_by: z.array(z.string()).nullish(),
-		include_in_menu: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.getTree': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		product_count: z.union([z.string(), z.number()]).nullish(),
-		children_data: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.listAttributes': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'categories.getAttribute': z.looseObject({
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.listAttributeOptions': z.array(
-		z.looseObject({
-			label: z.string().nullish(),
-			value: z.string().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			is_default: z.boolean().nullish(),
-			store_labels: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'categories.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
 			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'categories.delete': z.boolean(),
-	'categories.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		children: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		path: z.string().nullish(),
-		available_sort_by: z.array(z.string()).nullish(),
-		include_in_menu: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.move': z.boolean(),
-	'categories.listProducts': z.array(
-		z.looseObject({
-			sku: z.string().nullish(),
-			position: z.union([z.string(), z.number()]).nullish(),
-			category_id: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'categories.addProduct': z.boolean(),
-	'categories.updateProduct': z.boolean(),
-	'categories.removeProduct': z.boolean(),
-	'categories.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		children: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		path: z.string().nullish(),
-		available_sort_by: z.array(z.string()).nullish(),
-		include_in_menu: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'cmsBlocks.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsBlocks.search': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				title: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'cmsBlocks.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsBlocks.delete': z.boolean(),
-	'cmsBlocks.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		page_layout: z.string().nullish(),
-		meta_title: z.string().nullish(),
-		meta_keywords: z.string().nullish(),
-		meta_description: z.string().nullish(),
-		content_heading: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		sort_order: z.string().nullish(),
-		layout_update_xml: z.string().nullish(),
-		custom_theme: z.string().nullish(),
-		custom_root_template: z.string().nullish(),
-		custom_layout_update_xml: z.string().nullish(),
-		custom_theme_from: z.string().nullish(),
-		custom_theme_to: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.search': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				title: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'cmsPages.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		page_layout: z.string().nullish(),
-		meta_title: z.string().nullish(),
-		meta_keywords: z.string().nullish(),
-		meta_description: z.string().nullish(),
-		content_heading: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		sort_order: z.string().nullish(),
-		layout_update_xml: z.string().nullish(),
-		custom_theme: z.string().nullish(),
-		custom_root_template: z.string().nullish(),
-		custom_layout_update_xml: z.string().nullish(),
-		custom_theme_from: z.string().nullish(),
-		custom_theme_to: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		page_layout: z.string().nullish(),
-		meta_title: z.string().nullish(),
-		meta_keywords: z.string().nullish(),
-		meta_description: z.string().nullish(),
-		content_heading: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		sort_order: z.string().nullish(),
-		layout_update_xml: z.string().nullish(),
-		custom_theme: z.string().nullish(),
-		custom_root_template: z.string().nullish(),
-		custom_layout_update_xml: z.string().nullish(),
-		custom_theme_from: z.string().nullish(),
-		custom_theme_to: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.delete': z.boolean(),
-	'companies.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				status: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'companies.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		company_name: z.string().nullish(),
-		legal_name: z.string().nullish(),
-		company_email: z.string().nullish(),
-		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
-		reseller_id: z.union([z.string(), z.number()]).nullish(),
-		comment: z.string().nullish(),
-		street: z.array(z.string()).nullish(),
-		city: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		postcode: z.string().nullish(),
-		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
-		reject_reason: z.string().nullish(),
-		rejected_at: z.string().nullish(),
-		super_user_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				quote_config: z.looseObject({}).nullish(),
-				applicable_payment_method: z.union([z.string(), z.number()]).nullish(),
-				available_payment_methods: z.string().nullish(),
-				use_config_settings: z.union([z.string(), z.number()]).nullish(),
-				is_purchase_order_enabled: z.boolean().nullish(),
-				applicable_shipping_method: z.union([z.string(), z.number()]).nullish(),
-				available_shipping_methods: z.string().nullish(),
-				use_config_settings_shipping: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'companies.assignRoles': z.boolean(),
-	'companies.listRelations': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'companies.listRoles': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'companies.createRole': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		role_name: z.string().nullish(),
-		permissions: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'companies.updateRole': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		role_name: z.string().nullish(),
-		permissions: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'companies.getRole': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		role_name: z.string().nullish(),
-		permissions: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'companies.deleteRole': z.boolean(),
-	'companies.listRoleUsers': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			group_id: z.union([z.string(), z.number()]).nullish(),
-			default_billing: z.string().nullish(),
-			default_shipping: z.string().nullish(),
-			confirmation: z.string().nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
-			created_in: z.string().nullish(),
-			dob: z.string().nullish(),
-			email: z.string().nullish(),
-			firstname: z.string().nullish(),
-			lastname: z.string().nullish(),
-			middlename: z.string().nullish(),
-			prefix: z.string().nullish(),
-			suffix: z.string().nullish(),
-			gender: z.union([z.string(), z.number()]).nullish(),
-			store_id: z.union([z.string(), z.number()]).nullish(),
-			taxvat: z.string().nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			addresses: z.array(z.record(z.string(), z.json())).nullish(),
-			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'companies.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		company_name: z.string().nullish(),
-		legal_name: z.string().nullish(),
-		company_email: z.string().nullish(),
-		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
-		reseller_id: z.union([z.string(), z.number()]).nullish(),
-		comment: z.string().nullish(),
-		street: z.array(z.string()).nullish(),
-		city: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		postcode: z.string().nullish(),
-		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
-		reject_reason: z.string().nullish(),
-		rejected_at: z.string().nullish(),
-		super_user_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				quote_config: z.looseObject({}).nullish(),
-				applicable_payment_method: z.union([z.string(), z.number()]).nullish(),
-				available_payment_methods: z.string().nullish(),
-				use_config_settings: z.union([z.string(), z.number()]).nullish(),
-				is_purchase_order_enabled: z.boolean().nullish(),
-				applicable_shipping_method: z.union([z.string(), z.number()]).nullish(),
-				available_shipping_methods: z.string().nullish(),
-				use_config_settings_shipping: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'companies.delete': z.boolean(),
-	'companies.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		company_name: z.string().nullish(),
-		legal_name: z.string().nullish(),
-		company_email: z.string().nullish(),
-		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
-		reseller_id: z.union([z.string(), z.number()]).nullish(),
-		comment: z.string().nullish(),
-		street: z.array(z.string()).nullish(),
-		city: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		postcode: z.string().nullish(),
-		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
-		reject_reason: z.string().nullish(),
-		rejected_at: z.string().nullish(),
-		super_user_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				quote_config: z.looseObject({}).nullish(),
-				applicable_payment_method: z.union([z.string(), z.number()]).nullish(),
-				available_payment_methods: z.string().nullish(),
-				use_config_settings: z.union([z.string(), z.number()]).nullish(),
-				is_purchase_order_enabled: z.boolean().nullish(),
-				applicable_shipping_method: z.union([z.string(), z.number()]).nullish(),
-				available_shipping_methods: z.string().nullish(),
-				use_config_settings_shipping: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'companyCredits.list': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'companyCredits.getForCompany': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		credit_limit: z.union([z.string(), z.number()]).nullish(),
-		balance: z.union([z.string(), z.number()]).nullish(),
-		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean().nullish(),
-		available_limit: z.union([z.string(), z.number()]).nullish(),
-		credit_comment: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'companyCredits.listHistory': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				type: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'companyCredits.updateHistory': z.boolean(),
-	'companyCredits.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		credit_limit: z.union([z.string(), z.number()]).nullish(),
-		balance: z.union([z.string(), z.number()]).nullish(),
-		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean().nullish(),
-		available_limit: z.union([z.string(), z.number()]).nullish(),
-		credit_comment: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'companyCredits.decreaseBalance': z.boolean(),
-	'companyCredits.increaseBalance': z.boolean(),
-	'companyCredits.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		credit_limit: z.union([z.string(), z.number()]).nullish(),
-		balance: z.union([z.string(), z.number()]).nullish(),
-		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean().nullish(),
-		available_limit: z.union([z.string(), z.number()]).nullish(),
-		credit_comment: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'configurableProducts.generateVariation': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			name: z.string().nullish(),
-			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-			price: z.union([z.string(), z.number()]).nullish(),
-			status: z.union([z.string(), z.number()]).nullish(),
-			visibility: z.union([z.string(), z.number()]).nullish(),
-			type_id: z.union([z.string(), z.number()]).nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
-			weight: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-			product_links: z.array(z.record(z.string(), z.json())).nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			media_gallery_entries: z.array(z.record(z.string(), z.json())).nullish(),
-			tier_prices: z.array(z.record(z.string(), z.json())).nullish(),
-			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'configurableProducts.addChild': z.boolean(),
-	'configurableProducts.listChildren': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			name: z.string().nullish(),
-			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-			price: z.union([z.string(), z.number()]).nullish(),
-			status: z.union([z.string(), z.number()]).nullish(),
-			visibility: z.union([z.string(), z.number()]).nullish(),
-			type_id: z.union([z.string(), z.number()]).nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
-			weight: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-			product_links: z.array(z.record(z.string(), z.json())).nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			media_gallery_entries: z.array(z.record(z.string(), z.json())).nullish(),
-			tier_prices: z.array(z.record(z.string(), z.json())).nullish(),
-			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'configurableProducts.removeChild': z.boolean(),
-	'configurableProducts.addOption': z.union([z.string(), z.number()]),
-	'configurableProducts.listOptions': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			attribute_id: z.union([z.string(), z.number()]).nullish(),
-			label: z.string().nullish(),
-			position: z.union([z.string(), z.number()]).nullish(),
-			is_use_default: z.boolean().nullish(),
-			values: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			product_id: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'configurableProducts.getOption': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		label: z.string().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		is_use_default: z.boolean().nullish(),
-		values: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		product_id: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'configurableProducts.updateOption': z.union([z.string(), z.number()]),
-	'configurableProducts.deleteOption': z.boolean(),
-	'coupons.create': z.looseObject({
-		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		usage_limit: z.union([z.string(), z.number()]).nullish(),
-		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		expiration_date: z.string().nullish(),
-		is_primary: z.boolean().nullish(),
-		created_at: z.string().nullish(),
-		type: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'coupons.deleteByCodes': z.looseObject({
-		failed_items: z.array(z.string()).nullish(),
-		missing_items: z.array(z.string()).nullish(),
-	}),
-	'coupons.deleteByIds': z.looseObject({
-		failed_items: z.array(z.string()).nullish(),
-		missing_items: z.array(z.string()).nullish(),
-	}),
-	'coupons.generate': z.array(z.string()),
-	'coupons.search': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				type: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'coupons.get': z.looseObject({
-		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		usage_limit: z.union([z.string(), z.number()]).nullish(),
-		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		expiration_date: z.string().nullish(),
-		is_primary: z.boolean().nullish(),
-		created_at: z.string().nullish(),
-		type: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'coupons.update': z.looseObject({
-		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		usage_limit: z.union([z.string(), z.number()]).nullish(),
-		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		expiration_date: z.string().nullish(),
-		is_primary: z.boolean().nullish(),
-		created_at: z.string().nullish(),
-		type: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'coupons.delete': z.boolean(),
-	'creditMemos.create': z.looseObject({
-		adjustment: z.union([z.string(), z.number()]).nullish(),
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		creditmemo_status: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		invoice_id: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		state: z.union([z.string(), z.number()]).nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'creditMemos.refund': z.looseObject({
-		adjustment: z.union([z.string(), z.number()]).nullish(),
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		creditmemo_status: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		invoice_id: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		state: z.union([z.string(), z.number()]).nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'creditMemos.update': z.boolean(),
-	'creditMemos.get': z.looseObject({
-		adjustment: z.union([z.string(), z.number()]).nullish(),
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		creditmemo_status: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		invoice_id: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		state: z.union([z.string(), z.number()]).nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'creditMemos.listComments': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'creditMemos.addComment': z.looseObject({
-		comment: z.string().nullish(),
-		created_at: z.string().nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
-		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'creditMemos.list': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'customerGroups.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'customerGroups.setDefault': z.union([z.string(), z.number()]),
-	'customerGroups.getStoreDefault': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'customerGroups.search': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'customerGroups.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'customerGroups.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'customerGroups.delete': z.boolean(),
-	'customerGroups.listPermissions': z.boolean(),
-	'customers.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		group_id: z.union([z.string(), z.number()]).nullish(),
-		default_billing: z.string().nullish(),
-		default_shipping: z.string().nullish(),
-		confirmation: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		created_in: z.string().nullish(),
-		dob: z.string().nullish(),
-		email: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		gender: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		taxvat: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		addresses: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				company_attributes: z
-					.looseObject({ status: z.union([z.string(), z.number()]).nullish() })
-					.nullish(),
-				all_company_attributes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				is_subscribed: z.boolean().nullish(),
-				assistance_allowed: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.activate': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		group_id: z.union([z.string(), z.number()]).nullish(),
-		default_billing: z.string().nullish(),
-		default_shipping: z.string().nullish(),
-		confirmation: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		created_in: z.string().nullish(),
-		dob: z.string().nullish(),
-		email: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		gender: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		taxvat: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		addresses: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				company_attributes: z
-					.looseObject({ status: z.union([z.string(), z.number()]).nullish() })
-					.nullish(),
-				all_company_attributes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				is_subscribed: z.boolean().nullish(),
-				assistance_allowed: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.getAddress': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		region: z
-			.looseObject({
-				region_code: z.string().nullish(),
-				region: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		company: z.string().nullish(),
-		telephone: z.string().nullish(),
-		fax: z.string().nullish(),
-		postcode: z.string().nullish(),
-		city: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		default_shipping: z.boolean().nullish(),
-		default_billing: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.listCompanies': z.looseObject({
-		items: z.array(
-			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'customers.confirm': z.boolean(),
-	'customers.search': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'customers.validate': z.looseObject({
-		valid: z.boolean().nullish(),
-		messages: z.array(z.string()).nullish(),
-	}),
-	'customers.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		group_id: z.union([z.string(), z.number()]).nullish(),
-		default_billing: z.string().nullish(),
-		default_shipping: z.string().nullish(),
-		confirmation: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		created_in: z.string().nullish(),
-		dob: z.string().nullish(),
-		email: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		gender: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		taxvat: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		addresses: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				company_attributes: z
-					.looseObject({ status: z.union([z.string(), z.number()]).nullish() })
-					.nullish(),
-				all_company_attributes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				is_subscribed: z.boolean().nullish(),
-				assistance_allowed: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		group_id: z.union([z.string(), z.number()]).nullish(),
-		default_billing: z.string().nullish(),
-		default_shipping: z.string().nullish(),
-		confirmation: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		created_in: z.string().nullish(),
-		dob: z.string().nullish(),
-		email: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		gender: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		taxvat: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		addresses: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				company_attributes: z
-					.looseObject({ status: z.union([z.string(), z.number()]).nullish() })
-					.nullish(),
-				all_company_attributes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				is_subscribed: z.boolean().nullish(),
-				assistance_allowed: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.delete': z.boolean(),
-	'customers.getBalance': z.looseObject({
-		balance_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		amount: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-	}),
-	'customers.getBillingAddress': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		region: z
-			.looseObject({
-				region_code: z.string().nullish(),
-				region: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		company: z.string().nullish(),
-		telephone: z.string().nullish(),
-		fax: z.string().nullish(),
-		postcode: z.string().nullish(),
-		city: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		default_shipping: z.boolean().nullish(),
-		default_billing: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'customers.createCart': z.union([z.string(), z.number()]),
-	'customers.listAssignedCompanies': z.array(
-		z.looseObject({
+		)
+		.refine(hasPayload),
+	'companies.get': z
+		.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			status: z.union([z.string(), z.number()]).nullish(),
 			company_name: z.string().nullish(),
@@ -11383,232 +11246,1445 @@ export const adobecommerceEndpointOutputSchemas = {
 			reject_reason: z.string().nullish(),
 			rejected_at: z.string().nullish(),
 			super_user_id: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-	),
-	'customers.getAssignedCompany': z.looseObject({
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		company_id: z.union([z.string(), z.number()]).nullish(),
-		job_title: z.string().nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		telephone: z.string().nullish(),
-		is_default: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'customers.getConfirmationStatus': z.string(),
-	'customers.getReadOnlyPermissions': z.boolean(),
-	'customers.getShippingAddress': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		region: z
-			.looseObject({
-				region_code: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					quote_config: z.looseObject({}).nullish(),
+					applicable_payment_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_payment_methods: z.string().nullish(),
+					use_config_settings: z.union([z.string(), z.number()]).nullish(),
+					is_purchase_order_enabled: z.boolean().nullish(),
+					applicable_shipping_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_shipping_methods: z.string().nullish(),
+					use_config_settings_shipping: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'companies.delete': z.boolean(),
+	'companies.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			company_name: z.string().nullish(),
+			legal_name: z.string().nullish(),
+			company_email: z.string().nullish(),
+			vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+			reseller_id: z.union([z.string(), z.number()]).nullish(),
+			comment: z.string().nullish(),
+			street: z.array(z.string()).nullish(),
+			city: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			region: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			postcode: z.string().nullish(),
+			telephone: z.string().nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+			reject_reason: z.string().nullish(),
+			rejected_at: z.string().nullish(),
+			super_user_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					quote_config: z.looseObject({}).nullish(),
+					applicable_payment_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_payment_methods: z.string().nullish(),
+					use_config_settings: z.union([z.string(), z.number()]).nullish(),
+					is_purchase_order_enabled: z.boolean().nullish(),
+					applicable_shipping_method: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					available_shipping_methods: z.string().nullish(),
+					use_config_settings_shipping: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'companyCredits.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'companyCredits.getForCompany': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			credit_limit: z.union([z.string(), z.number()]).nullish(),
+			balance: z.union([z.string(), z.number()]).nullish(),
+			currency_code: z.string().nullish(),
+			exceed_limit: z.boolean().nullish(),
+			available_limit: z.union([z.string(), z.number()]).nullish(),
+			credit_comment: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'companyCredits.listHistory': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					type: z.union([z.string(), z.number()]).nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'companyCredits.updateHistory': z.boolean(),
+	'companyCredits.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			credit_limit: z.union([z.string(), z.number()]).nullish(),
+			balance: z.union([z.string(), z.number()]).nullish(),
+			currency_code: z.string().nullish(),
+			exceed_limit: z.boolean().nullish(),
+			available_limit: z.union([z.string(), z.number()]).nullish(),
+			credit_comment: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'companyCredits.decreaseBalance': z.boolean(),
+	'companyCredits.increaseBalance': z.boolean(),
+	'companyCredits.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			credit_limit: z.union([z.string(), z.number()]).nullish(),
+			balance: z.union([z.string(), z.number()]).nullish(),
+			currency_code: z.string().nullish(),
+			exceed_limit: z.boolean().nullish(),
+			available_limit: z.union([z.string(), z.number()]).nullish(),
+			credit_comment: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'configurableProducts.generateVariation': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				name: z.string().nullish(),
+				attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+				price: z.union([z.string(), z.number()]).nullish(),
+				status: z.union([z.string(), z.number()]).nullish(),
+				visibility: z.union([z.string(), z.number()]).nullish(),
+				type_id: z.union([z.string(), z.number()]).nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				weight: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+				product_links: z.array(z.record(z.string(), z.json())).nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				media_gallery_entries: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				tier_prices: z.array(z.record(z.string(), z.json())).nullish(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'configurableProducts.addChild': z.boolean(),
+	'configurableProducts.listChildren': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				name: z.string().nullish(),
+				attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+				price: z.union([z.string(), z.number()]).nullish(),
+				status: z.union([z.string(), z.number()]).nullish(),
+				visibility: z.union([z.string(), z.number()]).nullish(),
+				type_id: z.union([z.string(), z.number()]).nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				weight: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+				product_links: z.array(z.record(z.string(), z.json())).nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				media_gallery_entries: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				tier_prices: z.array(z.record(z.string(), z.json())).nullish(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'configurableProducts.removeChild': z.boolean(),
+	'configurableProducts.addOption': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'configurableProducts.listOptions': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				attribute_id: z.union([z.string(), z.number()]).nullish(),
+				label: z.string().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				is_use_default: z.boolean().nullish(),
+				values: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				product_id: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'configurableProducts.getOption': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			label: z.string().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			is_use_default: z.boolean().nullish(),
+			values: z.array(z.looseObject({})).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			product_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'configurableProducts.updateOption': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'configurableProducts.deleteOption': z.boolean(),
+	'coupons.create': z
+		.looseObject({
+			coupon_id: z.union([z.string(), z.number()]).nullish(),
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			usage_limit: z.union([z.string(), z.number()]).nullish(),
+			usage_per_customer: z.union([z.string(), z.number()]).nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			expiration_date: z.string().nullish(),
+			is_primary: z.boolean().nullish(),
+			created_at: z.string().nullish(),
+			type: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.deleteByCodes': z
+		.looseObject({
+			failed_items: z.array(z.string()).nullish(),
+			missing_items: z.array(z.string()).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.deleteByIds': z
+		.looseObject({
+			failed_items: z.array(z.string()).nullish(),
+			missing_items: z.array(z.string()).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.generate': z.array(z.string()),
+	'coupons.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					type: z.union([z.string(), z.number()]).nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.get': z
+		.looseObject({
+			coupon_id: z.union([z.string(), z.number()]).nullish(),
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			usage_limit: z.union([z.string(), z.number()]).nullish(),
+			usage_per_customer: z.union([z.string(), z.number()]).nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			expiration_date: z.string().nullish(),
+			is_primary: z.boolean().nullish(),
+			created_at: z.string().nullish(),
+			type: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.update': z
+		.looseObject({
+			coupon_id: z.union([z.string(), z.number()]).nullish(),
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			usage_limit: z.union([z.string(), z.number()]).nullish(),
+			usage_per_customer: z.union([z.string(), z.number()]).nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			expiration_date: z.string().nullish(),
+			is_primary: z.boolean().nullish(),
+			created_at: z.string().nullish(),
+			type: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'coupons.delete': z.boolean(),
+	'creditMemos.create': z
+		.looseObject({
+			adjustment: z.union([z.string(), z.number()]).nullish(),
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			creditmemo_status: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			invoice_id: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			state: z.union([z.string(), z.number()]).nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.refund': z
+		.looseObject({
+			adjustment: z.union([z.string(), z.number()]).nullish(),
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			creditmemo_status: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			invoice_id: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			state: z.union([z.string(), z.number()]).nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.get': z
+		.looseObject({
+			adjustment: z.union([z.string(), z.number()]).nullish(),
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			creditmemo_status: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			invoice_id: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			state: z.union([z.string(), z.number()]).nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.listComments': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.addComment': z
+		.looseObject({
+			comment: z.string().nullish(),
+			created_at: z.string().nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+			is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.list': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					exclude_website_ids: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.setDefault': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'customerGroups.getStoreDefault': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					exclude_website_ids: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					exclude_website_ids: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					exclude_website_ids: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customerGroups.delete': z.boolean(),
+	'customerGroups.listPermissions': z.boolean(),
+	'customers.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			group_id: z.union([z.string(), z.number()]).nullish(),
+			default_billing: z.string().nullish(),
+			default_shipping: z.string().nullish(),
+			confirmation: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			created_in: z.string().nullish(),
+			dob: z.string().nullish(),
+			email: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			gender: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			taxvat: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			addresses: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					company_attributes: z
+						.looseObject({
+							status: z.union([z.string(), z.number()]).nullish(),
+						})
+						.nullish(),
+					all_company_attributes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					is_subscribed: z.boolean().nullish(),
+					assistance_allowed: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.activate': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			group_id: z.union([z.string(), z.number()]).nullish(),
+			default_billing: z.string().nullish(),
+			default_shipping: z.string().nullish(),
+			confirmation: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			created_in: z.string().nullish(),
+			dob: z.string().nullish(),
+			email: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			gender: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			taxvat: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			addresses: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					company_attributes: z
+						.looseObject({
+							status: z.union([z.string(), z.number()]).nullish(),
+						})
+						.nullish(),
+					all_company_attributes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					is_subscribed: z.boolean().nullish(),
+					assistance_allowed: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.getAddress': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			region: z
+				.looseObject({
+					region_code: z.string().nullish(),
+					region: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			company: z.string().nullish(),
+			telephone: z.string().nullish(),
+			fax: z.string().nullish(),
+			postcode: z.string().nullish(),
+			city: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			default_shipping: z.boolean().nullish(),
+			default_billing: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.listCompanies': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'customers.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'customers.validate': z
+		.looseObject({
+			valid: z.boolean().nullish(),
+			messages: z.array(z.string()).nullish(),
+		})
+		.refine(hasPayload),
+	'customers.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			group_id: z.union([z.string(), z.number()]).nullish(),
+			default_billing: z.string().nullish(),
+			default_shipping: z.string().nullish(),
+			confirmation: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			created_in: z.string().nullish(),
+			dob: z.string().nullish(),
+			email: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			gender: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			taxvat: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			addresses: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					company_attributes: z
+						.looseObject({
+							status: z.union([z.string(), z.number()]).nullish(),
+						})
+						.nullish(),
+					all_company_attributes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					is_subscribed: z.boolean().nullish(),
+					assistance_allowed: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			group_id: z.union([z.string(), z.number()]).nullish(),
+			default_billing: z.string().nullish(),
+			default_shipping: z.string().nullish(),
+			confirmation: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			created_in: z.string().nullish(),
+			dob: z.string().nullish(),
+			email: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			gender: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			taxvat: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			addresses: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					company_attributes: z
+						.looseObject({
+							status: z.union([z.string(), z.number()]).nullish(),
+						})
+						.nullish(),
+					all_company_attributes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					is_subscribed: z.boolean().nullish(),
+					assistance_allowed: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.delete': z.boolean(),
+	'customers.getBalance': z
+		.looseObject({
+			balance_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			amount: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'customers.getBillingAddress': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			region: z
+				.looseObject({
+					region_code: z.string().nullish(),
+					region: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			company: z.string().nullish(),
+			telephone: z.string().nullish(),
+			fax: z.string().nullish(),
+			postcode: z.string().nullish(),
+			city: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			default_shipping: z.boolean().nullish(),
+			default_billing: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'customers.createCart': z.union([z.string(), z.number()]).refine(hasPayload),
+	'customers.listAssignedCompanies': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				status: z.union([z.string(), z.number()]).nullish(),
+				company_name: z.string().nullish(),
+				legal_name: z.string().nullish(),
+				company_email: z.string().nullish(),
+				vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+				reseller_id: z.union([z.string(), z.number()]).nullish(),
+				comment: z.string().nullish(),
+				street: z.array(z.string()).nullish(),
+				city: z.string().nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				region_id: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		company: z.string().nullish(),
-		telephone: z.string().nullish(),
-		fax: z.string().nullish(),
-		postcode: z.string().nullish(),
-		city: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		default_shipping: z.boolean().nullish(),
-		default_billing: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'directory.listCountries': z.array(
-		z.looseObject({
+				postcode: z.string().nullish(),
+				telephone: z.string().nullish(),
+				customer_group_id: z.union([z.string(), z.number()]).nullish(),
+				sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+				reject_reason: z.string().nullish(),
+				rejected_at: z.string().nullish(),
+				super_user_id: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'customers.getAssignedCompany': z
+		.looseObject({
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			company_id: z.union([z.string(), z.number()]).nullish(),
+			job_title: z.string().nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			telephone: z.string().nullish(),
+			is_default: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'customers.getConfirmationStatus': z.string(),
+	'customers.getReadOnlyPermissions': z.boolean(),
+	'customers.getShippingAddress': z
+		.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			region: z
+				.looseObject({
+					region_code: z.string().nullish(),
+					region: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			company: z.string().nullish(),
+			telephone: z.string().nullish(),
+			fax: z.string().nullish(),
+			postcode: z.string().nullish(),
+			city: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			default_shipping: z.boolean().nullish(),
+			default_billing: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'directory.listCountries': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				two_letter_abbreviation: z.string().nullish(),
+				three_letter_abbreviation: z.string().nullish(),
+				full_name_locale: z.string().nullish(),
+				full_name_english: z.string().nullish(),
+				available_regions: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'directory.getCountry': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]),
 			two_letter_abbreviation: z.string().nullish(),
 			three_letter_abbreviation: z.string().nullish(),
 			full_name_locale: z.string().nullish(),
 			full_name_english: z.string().nullish(),
-			available_regions: z.array(z.record(z.string(), z.json())).nullish(),
+			available_regions: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'directory.getCountry': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		two_letter_abbreviation: z.string().nullish(),
-		three_letter_abbreviation: z.string().nullish(),
-		full_name_locale: z.string().nullish(),
-		full_name_english: z.string().nullish(),
-		available_regions: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'eav.createAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'eav.listAttributeSets': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'eav.getAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+		})
+		.refine(hasPayload),
+	'eav.createAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'eav.listAttributeSets': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'eav.getAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'eav.deleteAttributeSet': z.boolean(),
-	'eav.updateAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'giftWrappings.create': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]).nullish(),
-		design: z.string().nullish(),
-		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]).nullish(),
-		image_name: z.string().nullish(),
-		image_base64_content: z.string().nullish(),
-		base_currency_code: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		image_url: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'giftWrappings.list': z.looseObject({
-		items: z.array(
-			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'giftWrappings.get': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]).nullish(),
-		design: z.string().nullish(),
-		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]).nullish(),
-		image_name: z.string().nullish(),
-		image_base64_content: z.string().nullish(),
-		base_currency_code: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		image_url: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+	'eav.updateAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'giftWrappings.create': z
+		.looseObject({
+			wrapping_id: z.union([z.string(), z.number()]).nullish(),
+			design: z.string().nullish(),
+			status: z.union([z.string(), z.number()]),
+			base_price: z.union([z.string(), z.number()]).nullish(),
+			image_name: z.string().nullish(),
+			image_base64_content: z.string().nullish(),
+			base_currency_code: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			image_url: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'giftWrappings.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'giftWrappings.get': z
+		.looseObject({
+			wrapping_id: z.union([z.string(), z.number()]).nullish(),
+			design: z.string().nullish(),
+			status: z.union([z.string(), z.number()]),
+			base_price: z.union([z.string(), z.number()]).nullish(),
+			image_name: z.string().nullish(),
+			image_base64_content: z.string().nullish(),
+			base_currency_code: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			image_url: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'giftWrappings.delete': z.boolean(),
-	'giftWrappings.update': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]).nullish(),
-		design: z.string().nullish(),
-		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]).nullish(),
-		image_name: z.string().nullish(),
-		image_base64_content: z.string().nullish(),
-		base_currency_code: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		image_url: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'hierarchy.get': z.array(
-		z.looseObject({
-			structure_id: z.union([z.string(), z.number()]).nullish(),
-			entity_id: z.union([z.string(), z.number()]).nullish(),
-			entity_type: z.string().nullish(),
-			structure_parent_id: z.union([z.string(), z.number()]).nullish(),
+	'giftWrappings.update': z
+		.looseObject({
+			wrapping_id: z.union([z.string(), z.number()]).nullish(),
+			design: z.string().nullish(),
+			status: z.union([z.string(), z.number()]),
+			base_price: z.union([z.string(), z.number()]).nullish(),
+			image_name: z.string().nullish(),
+			image_base64_content: z.string().nullish(),
+			base_currency_code: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			image_url: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'inventory.checkRequestedQuantities': z.array(
-		z.looseObject({
-			sku: z.string().nullish(),
-			stock_id: z.union([z.string(), z.number()]).nullish(),
-			salable: z.boolean().nullish(),
-			errors: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'inventory.checkSalability': z.array(
-		z.looseObject({
-			sku: z.string().nullish(),
-			stock_id: z.union([z.string(), z.number()]).nullish(),
-			salable: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'inventory.assignSources': z.union([z.string(), z.number()]),
+		})
+		.refine(hasPayload),
+	'hierarchy.get': z
+		.array(
+			z.looseObject({
+				structure_id: z.union([z.string(), z.number()]).nullish(),
+				entity_id: z.union([z.string(), z.number()]).nullish(),
+				entity_type: z.string().nullish(),
+				structure_parent_id: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.checkRequestedQuantities': z
+		.array(
+			z.looseObject({
+				sku: z.string().nullish(),
+				stock_id: z.union([z.string(), z.number()]).nullish(),
+				salable: z.boolean().nullish(),
+				errors: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.checkSalability': z
+		.array(
+			z.looseObject({
+				sku: z.string().nullish(),
+				stock_id: z.union([z.string(), z.number()]).nullish(),
+				salable: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.assignSources': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
 	'inventory.transferSources': z.boolean(),
-	'inventory.unassignSources': z.union([z.string(), z.number()]),
-	'inventory.getStockIndex': z.array(
-		z.looseObject({
-			sku: z.string().nullish(),
-			qty: z.union([z.string(), z.number()]).nullish(),
-			is_salable: z.boolean().nullish(),
-		}),
-	),
-	'inventory.exportSalableQuantity': z.looseObject({
-		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.getDistance': z.union([z.string(), z.number()]),
+	'inventory.unassignSources': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'inventory.getStockIndex': z
+		.array(
+			z.looseObject({
+				sku: z.string().nullish(),
+				qty: z.union([z.string(), z.number()]).nullish(),
+				is_salable: z.boolean().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.exportSalableQuantity': z
+		.looseObject({
+			items: z.array(z.record(z.string(), z.json())),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.getDistance': z.union([z.string(), z.number()]).refine(hasPayload),
 	'inventory.getDistanceProvider': z.string(),
-	'inventory.geocodeAddress': z.looseObject({
-		lat: z.union([z.string(), z.number()]).nullish(),
-		lng: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.geocodeAddresses': z.array(
-		z.looseObject({
+	'inventory.geocodeAddress': z
+		.looseObject({
 			lat: z.union([z.string(), z.number()]).nullish(),
 			lng: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'inventory.getSalableQuantity': z.union([z.string(), z.number()]),
-	'inventory.listSourcesByPriority': z.array(
-		z.looseObject({
+		})
+		.refine(hasPayload),
+	'inventory.geocodeAddresses': z
+		.array(
+			z.looseObject({
+				lat: z.union([z.string(), z.number()]).nullish(),
+				lng: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.getSalableQuantity': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'inventory.listSourcesByPriority': z
+		.array(
+			z.looseObject({
+				source_code: z.string().nullish(),
+				name: z.string().nullish(),
+				email: z.string().nullish(),
+				contact_name: z.string().nullish(),
+				enabled: z.boolean().nullish(),
+				description: z.string().nullish(),
+				latitude: z.union([z.string(), z.number()]).nullish(),
+				longitude: z.union([z.string(), z.number()]).nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
+				region_id: z.union([z.string(), z.number()]).nullish(),
+				region: z.string().nullish(),
+				city: z.string().nullish(),
+				street: z.string().nullish(),
+				postcode: z.string().nullish(),
+				phone: z.string().nullish(),
+				fax: z.string().nullish(),
+				use_default_carrier_config: z.boolean().nullish(),
+				carrier_links: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.listPickupLocations': z
+		.looseObject({
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			search_request: z
+				.looseObject({
+					area: z.looseObject({}).nullish(),
+					filters: z
+						.looseObject({ name: z.record(z.string(), z.json()).nullish() })
+						.nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+					scope_type: z.string().nullish(),
+					scope_code: z.string().nullish(),
+					sort: z.array(z.record(z.string(), z.json())).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.searchPickupLocations': z
+		.looseObject({
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			search_request: z
+				.looseObject({
+					area: z.looseObject({}).nullish(),
+					filters: z
+						.looseObject({ name: z.record(z.string(), z.json()).nullish() })
+						.nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+					scope_type: z.string().nullish(),
+					scope_code: z.string().nullish(),
+					sort: z.array(z.record(z.string(), z.json())).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.checkRequestedQuantity': z
+		.looseObject({
+			salable: z.boolean().nullish(),
+			errors: z
+				.array(z.looseObject({ message: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.checkProduct': z.boolean(),
+	'inventory.getLowStockThreshold': z
+		.looseObject({
+			source_code: z.string().nullish(),
+			notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.listSourceItems': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.listSelectionAlgorithms': z
+		.array(
+			z.looseObject({
+				code: z.string().nullish(),
+				title: z.string().nullish(),
+				description: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'inventory.selectSources': z
+		.looseObject({
+			source_selection_items: z.array(z.looseObject({})).nullish(),
+			shippable: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.listSources': z
+		.looseObject({
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.getSource': z
+		.looseObject({
 			source_code: z.string().nullish(),
 			name: z.string().nullish(),
 			email: z.string().nullish(),
@@ -11626,2140 +12702,2185 @@ export const adobecommerceEndpointOutputSchemas = {
 			phone: z.string().nullish(),
 			fax: z.string().nullish(),
 			use_default_carrier_config: z.boolean().nullish(),
-			carrier_links: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-	),
-	'inventory.listPickupLocations': z.looseObject({
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_request: z
-			.looseObject({
-				area: z.looseObject({}).nullish(),
-				filters: z
-					.looseObject({ name: z.record(z.string(), z.json()).nullish() })
-					.nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-				scope_type: z.string().nullish(),
-				scope_code: z.string().nullish(),
-				sort: z.array(z.record(z.string(), z.json())).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.searchPickupLocations': z.looseObject({
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_request: z
-			.looseObject({
-				area: z.looseObject({}).nullish(),
-				filters: z
-					.looseObject({ name: z.record(z.string(), z.json()).nullish() })
-					.nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-				scope_type: z.string().nullish(),
-				scope_code: z.string().nullish(),
-				sort: z.array(z.record(z.string(), z.json())).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.checkRequestedQuantity': z.looseObject({
-		salable: z.boolean().nullish(),
-		errors: z.array(z.looseObject({ message: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'inventory.checkProduct': z.boolean(),
-	'inventory.getLowStockThreshold': z.looseObject({
-		source_code: z.string().nullish(),
-		notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'inventory.listSourceItems': z.looseObject({
-		items: z.array(
-			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.listSelectionAlgorithms': z.array(
-		z.looseObject({
-			code: z.string().nullish(),
-			title: z.string().nullish(),
-			description: z.string().nullish(),
+			carrier_links: z.array(z.looseObject({})).nullish(),
+			extension_attributes: z
+				.looseObject({
+					is_pickup_location_active: z.boolean().nullish(),
+					frontend_name: z.string().nullish(),
+					frontend_description: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.resolveStock': z
+		.looseObject({
+			stock_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					sales_channels: z.array(z.record(z.string(), z.json())).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.listSourceLinks': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.listStocks': z
+		.looseObject({
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.createStock': z.union([z.string(), z.number()]).refine(hasPayload),
+	'inventory.getStock': z
+		.looseObject({
+			stock_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					sales_channels: z.array(z.record(z.string(), z.json())).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'inventory.updateStock': z.union([z.string(), z.number()]).refine(hasPayload),
+	'invoices.refundInvoice': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'invoices.list': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'invoices.create': z
+		.looseObject({
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_total_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			can_void_flag: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			state: z.union([z.string(), z.number()]).nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			total_qty: z.union([z.string(), z.number()]).nullish(),
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'invoices.addComment': z
+		.looseObject({
+			is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'inventory.selectSources': z.looseObject({
-		source_selection_items: z.array(z.looseObject({})).nullish(),
-		shippable: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'inventory.listSources': z.looseObject({
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.getSource': z.looseObject({
-		source_code: z.string().nullish(),
-		name: z.string().nullish(),
-		email: z.string().nullish(),
-		contact_name: z.string().nullish(),
-		enabled: z.boolean().nullish(),
-		description: z.string().nullish(),
-		latitude: z.union([z.string(), z.number()]).nullish(),
-		longitude: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		city: z.string().nullish(),
-		street: z.string().nullish(),
-		postcode: z.string().nullish(),
-		phone: z.string().nullish(),
-		fax: z.string().nullish(),
-		use_default_carrier_config: z.boolean().nullish(),
-		carrier_links: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z
-			.looseObject({
-				is_pickup_location_active: z.boolean().nullish(),
-				frontend_name: z.string().nullish(),
-				frontend_description: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'inventory.resolveStock': z.looseObject({
-		stock_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				sales_channels: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.nullish(),
-	}),
-	'inventory.listSourceLinks': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.listStocks': z.looseObject({
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'inventory.createStock': z.union([z.string(), z.number()]),
-	'inventory.getStock': z.looseObject({
-		stock_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				sales_channels: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.nullish(),
-	}),
-	'inventory.updateStock': z.union([z.string(), z.number()]),
-	'invoices.refundInvoice': z.union([z.string(), z.number()]),
-	'invoices.list': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'invoices.create': z.looseObject({
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_total_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		can_void_flag: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		state: z.union([z.string(), z.number()]).nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'invoices.addComment': z.looseObject({
-		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		comment: z.string().nullish(),
-		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'invoices.get': z.looseObject({
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_total_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		can_void_flag: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		state: z.union([z.string(), z.number()]).nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'invoices.capture': z.union([z.boolean(), z.string()]),
-	'invoices.listComments': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
+			comment: z.string().nullish(),
+			is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'invoices.get': z
+		.looseObject({
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_total_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			can_void_flag: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			state: z.union([z.string(), z.number()]).nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			total_qty: z.union([z.string(), z.number()]).nullish(),
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'invoices.capture': z.union([z.boolean(), z.string()]).refine(hasPayload),
+	'invoices.listComments': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'invoices.void': z.boolean(),
-	'negotiableCarts.getBillingAddress': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		region_code: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		company: z.string().nullish(),
-		telephone: z.string().nullish(),
-		fax: z.string().nullish(),
-		postcode: z.string().nullish(),
-		city: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		prefix: z.string().nullish(),
-		suffix: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email: z.string().nullish(),
-		same_as_billing: z.union([z.string(), z.number()]).nullish(),
-		customer_address_id: z.union([z.string(), z.number()]).nullish(),
-		save_in_address_book: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				gift_registry_id: z.union([z.string(), z.number()]).nullish(),
-				pickup_location_code: z.string().nullish(),
-			})
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'negotiableCarts.setBillingAddress': z.union([z.string(), z.number()]),
+	'negotiableCarts.getBillingAddress': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			region: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			region_code: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			company: z.string().nullish(),
+			telephone: z.string().nullish(),
+			fax: z.string().nullish(),
+			postcode: z.string().nullish(),
+			city: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			prefix: z.string().nullish(),
+			suffix: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			email: z.string().nullish(),
+			same_as_billing: z.union([z.string(), z.number()]).nullish(),
+			customer_address_id: z.union([z.string(), z.number()]).nullish(),
+			save_in_address_book: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					gift_registry_id: z.union([z.string(), z.number()]).nullish(),
+					pickup_location_code: z.string().nullish(),
+				})
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'negotiableCarts.setBillingAddress': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
 	'negotiableCarts.removeCoupon': z.boolean(),
 	'negotiableCarts.applyCoupon': z.boolean(),
-	'negotiableCarts.estimateShippingMethods': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
+	'negotiableCarts.estimateShippingMethods': z
+		.array(
+			z.looseObject({
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'negotiableCarts.estimateShippingMethodsByAddress': z
+		.array(
+			z.looseObject({
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'negotiableCarts.setShippingInformation': z
+		.looseObject({
+			payment_methods: z
+				.array(z.looseObject({ title: z.string().nullish() }))
+				.nullish(),
+			totals: z
+				.looseObject({
+					grand_total: z.union([z.string(), z.number()]).nullish(),
+					base_grand_total: z.union([z.string(), z.number()]).nullish(),
+					subtotal: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal: z.union([z.string(), z.number()]).nullish(),
+					discount_amount: z.union([z.string(), z.number()]).nullish(),
+					base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+					subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal_with_discount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_discount_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					tax_amount: z.union([z.string(), z.number()]).nullish(),
+					base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_currency_code: z.string().nullish(),
+					quote_currency_code: z.string().nullish(),
+					coupon_code: z.string().nullish(),
+					items_qty: z.union([z.string(), z.number()]).nullish(),
+					items: z.array(z.record(z.string(), z.json())).nullish(),
+					total_segments: z.array(z.record(z.string(), z.json())).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'negotiableCarts.estimateShippingMethodsByAddress': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'negotiableCarts.setShippingInformation': z.looseObject({
-		payment_methods: z
-			.array(z.looseObject({ title: z.string().nullish() }))
-			.nullish(),
-		totals: z
-			.looseObject({
-				grand_total: z.union([z.string(), z.number()]).nullish(),
-				base_grand_total: z.union([z.string(), z.number()]).nullish(),
-				subtotal: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal: z.union([z.string(), z.number()]).nullish(),
-				discount_amount: z.union([z.string(), z.number()]).nullish(),
-				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-				subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal_with_discount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_discount_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				tax_amount: z.union([z.string(), z.number()]).nullish(),
-				base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_currency_code: z.string().nullish(),
-				quote_currency_code: z.string().nullish(),
-				coupon_code: z.string().nullish(),
-				items_qty: z.union([z.string(), z.number()]).nullish(),
-				items: z.array(z.record(z.string(), z.json())).nullish(),
-				total_segments: z.array(z.record(z.string(), z.json())).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'negotiableCarts.getTotals': z.looseObject({
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		quote_currency_code: z.string().nullish(),
-		coupon_code: z.string().nullish(),
-		items_qty: z.union([z.string(), z.number()]).nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					value: z.union([z.string(), z.number()]).nullish(),
-				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				coupon_label: z.string().nullish(),
-				negotiable_quote_totals: z
-					.looseObject({ created_at: z.string().nullish() })
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupons_labels: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'negotiableQuote.getAttachment': z.array(
-		z.looseObject({
-			type: z.string().nullish(),
-			name: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
+		})
+		.refine(hasPayload),
+	'negotiableCarts.getTotals': z
+		.looseObject({
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			quote_currency_code: z.string().nullish(),
+			coupon_code: z.string().nullish(),
+			items_qty: z.union([z.string(), z.number()]).nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			total_segments: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						value: z.union([z.string(), z.number()]).nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					coupon_label: z.string().nullish(),
+					negotiable_quote_totals: z
+						.looseObject({ created_at: z.string().nullish() })
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupons_labels: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
 	'negotiableQuote.decline': z.boolean(),
-	'negotiableQuote.createDraft': z.union([z.string(), z.number()]),
+	'negotiableQuote.createDraft': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
 	'negotiableQuote.refreshPrices': z.boolean(),
 	'negotiableQuote.request': z.boolean(),
 	'negotiableQuote.submitToCustomer': z.boolean(),
-	'negotiableQuote.duplicate': z.union([z.string(), z.number()]),
-	'negotiableQuote.listComments': z.array(
-		z.looseObject({
-			entity_id: z.union([z.string(), z.number()]).nullish(),
-			parent_id: z.union([z.string(), z.number()]).nullish(),
-			creator_type: z.union([z.string(), z.number()]).nullish(),
-			is_decline: z.union([z.string(), z.number()]).nullish(),
-			is_draft: z.union([z.string(), z.number()]).nullish(),
+	'negotiableQuote.duplicate': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'negotiableQuote.listComments': z
+		.array(
+			z.looseObject({
+				entity_id: z.union([z.string(), z.number()]).nullish(),
+				parent_id: z.union([z.string(), z.number()]).nullish(),
+				creator_type: z.union([z.string(), z.number()]).nullish(),
+				is_decline: z.union([z.string(), z.number()]).nullish(),
+				is_draft: z.union([z.string(), z.number()]).nullish(),
+				creator_id: z.union([z.string(), z.number()]).nullish(),
+				comment: z.string().nullish(),
+				created_at: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				attachments: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'negotiableQuote.setShippingMethod': z.boolean(),
+	'negotiableQuoteTemplate.list': z
+		.looseObject({
+			items: z.array(z.record(z.string(), z.json())),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.createDraft': z
+		.looseObject({
+			template_id: z.union([z.string(), z.number()]).nullish(),
+			parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+			template_name: z.string().nullish(),
+			status: z.string(),
+			expiration_date: z.string().nullish(),
 			creator_id: z.union([z.string(), z.number()]).nullish(),
-			comment: z.string().nullish(),
+			creator_type: z.union([z.string(), z.number()]).nullish(),
+			min_orders: z.union([z.string(), z.number()]).nullish(),
+			max_orders: z.union([z.string(), z.number()]).nullish(),
+			is_min_max_qty_used: z.boolean().nullish(),
+			activated_at: z.string().nullish(),
+			last_shared_at: z.string().nullish(),
+			inactivated_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.generateQuote': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.listReferenceLinks': z
+		.looseObject({
+			items: z.array(z.record(z.string(), z.json())),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.getReferenceLink': z
+		.looseObject({
+			link_id: z.union([z.string(), z.number()]).nullish(),
+			template_id: z.union([z.string(), z.number()]).nullish(),
+			document_name: z.string().nullish(),
+			document_identifier: z.string().nullish(),
+			reference_document_url: z.string().nullish(),
 			created_at: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			attachments: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'negotiableQuote.setShippingMethod': z.boolean(),
-	'negotiableQuoteTemplate.list': z.looseObject({
-		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'negotiableQuoteTemplate.createDraft': z.looseObject({
-		template_id: z.union([z.string(), z.number()]).nullish(),
-		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
-		template_name: z.string().nullish(),
-		status: z.string(),
-		expiration_date: z.string().nullish(),
-		creator_id: z.union([z.string(), z.number()]).nullish(),
-		creator_type: z.union([z.string(), z.number()]).nullish(),
-		min_orders: z.union([z.string(), z.number()]).nullish(),
-		max_orders: z.union([z.string(), z.number()]).nullish(),
-		is_min_max_qty_used: z.boolean().nullish(),
-		activated_at: z.string().nullish(),
-		last_shared_at: z.string().nullish(),
-		inactivated_at: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'negotiableQuoteTemplate.generateQuote': z.union([z.string(), z.number()]),
-	'negotiableQuoteTemplate.listReferenceLinks': z.looseObject({
-		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'negotiableQuoteTemplate.getReferenceLink': z.looseObject({
-		link_id: z.union([z.string(), z.number()]).nullish(),
-		template_id: z.union([z.string(), z.number()]).nullish(),
-		document_name: z.string().nullish(),
-		document_identifier: z.string().nullish(),
-		reference_document_url: z.string().nullish(),
-		created_at: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'negotiableQuoteTemplate.request': z.looseObject({
-		template_id: z.union([z.string(), z.number()]).nullish(),
-		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
-		template_name: z.string().nullish(),
-		status: z.string(),
-		expiration_date: z.string().nullish(),
-		creator_id: z.union([z.string(), z.number()]).nullish(),
-		creator_type: z.union([z.string(), z.number()]).nullish(),
-		min_orders: z.union([z.string(), z.number()]).nullish(),
-		max_orders: z.union([z.string(), z.number()]).nullish(),
-		is_min_max_qty_used: z.boolean().nullish(),
-		activated_at: z.string().nullish(),
-		last_shared_at: z.string().nullish(),
-		inactivated_at: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'negotiableQuoteTemplate.get': z.looseObject({
-		template_id: z.union([z.string(), z.number()]).nullish(),
-		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
-		template_name: z.string().nullish(),
-		status: z.string(),
-		expiration_date: z.string().nullish(),
-		creator_id: z.union([z.string(), z.number()]).nullish(),
-		creator_type: z.union([z.string(), z.number()]).nullish(),
-		min_orders: z.union([z.string(), z.number()]).nullish(),
-		max_orders: z.union([z.string(), z.number()]).nullish(),
-		is_min_max_qty_used: z.boolean().nullish(),
-		activated_at: z.string().nullish(),
-		last_shared_at: z.string().nullish(),
-		inactivated_at: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'orders.notifyReadyForPickup': z.looseObject({
-		successful: z.boolean().nullish(),
-		errors: z.array(z.string()).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'orders.createInvoice': z.union([z.string(), z.number()]),
-	'orders.refund': z.union([z.string(), z.number()]),
-	'orders.ship': z.union([z.string(), z.number()]),
-	'orders.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'orders.create': z.looseObject({
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_total_due: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
-		base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_paid: z.union([z.string(), z.number()]).nullish(),
-		base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		base_total_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
-		coupon_code: z.string().nullish(),
-		created_at: z.string().nullish(),
-		customer_dob: z.string().nullish(),
-		customer_email: z.string().nullish(),
-		customer_firstname: z.string().nullish(),
-		customer_gender: z.union([z.string(), z.number()]).nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		customer_is_guest: z.union([z.string(), z.number()]).nullish(),
-		customer_lastname: z.string().nullish(),
-		customer_middlename: z.string().nullish(),
-		customer_note: z.string().nullish(),
-		customer_note_notify: z.union([z.string(), z.number()]).nullish(),
-		customer_prefix: z.string().nullish(),
-		customer_suffix: z.string().nullish(),
-		customer_taxvat: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		edit_increment: z.union([z.string(), z.number()]).nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
-		ext_order_id: z.union([z.string(), z.number()]).nullish(),
-		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		hold_before_state: z.string().nullish(),
-		hold_before_status: z.string().nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		is_virtual: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		original_increment_id: z.union([z.string(), z.number()]).nullish(),
-		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
-		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		quote_address_id: z.union([z.string(), z.number()]).nullish(),
-		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
-		remote_ip: z.string().nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		shipping_description: z.string().nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		state: z.string().nullish(),
-		status: z.string().nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_name: z.string().nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_canceled: z.union([z.string(), z.number()]).nullish(),
-		total_due: z.union([z.string(), z.number()]).nullish(),
-		total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		total_item_count: z.union([z.string(), z.number()]).nullish(),
-		total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_paid: z.union([z.string(), z.number()]).nullish(),
-		total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		total_refunded: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		x_forwarded_for: z.string().nullish(),
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				name: z.string().nullish(),
-			}),
-		),
-		billing_address: z
-			.looseObject({
-				address_type: z.string().nullish(),
-				city: z.string().nullish(),
-				company: z.string().nullish(),
-				country_id: z.union([z.string(), z.number()]).nullish(),
-				customer_address_id: z.union([z.string(), z.number()]).nullish(),
-				customer_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				fax: z.string().nullish(),
-				firstname: z.string().nullish(),
-				lastname: z.string().nullish(),
-				middlename: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				postcode: z.string().nullish(),
-				prefix: z.string().nullish(),
-				region: z.string().nullish(),
-				region_code: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				street: z.array(z.string()).nullish(),
-				suffix: z.string().nullish(),
-				telephone: z.string().nullish(),
-				vat_id: z.union([z.string(), z.number()]).nullish(),
-				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
-				vat_request_date: z.string().nullish(),
-				vat_request_id: z.union([z.string(), z.number()]).nullish(),
-				vat_request_success: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		payment: z
-			.looseObject({
-				account_status: z.string().nullish(),
-				additional_data: z.string().nullish(),
-				additional_information: z.array(z.string()).nullish(),
-				address_status: z.string().nullish(),
-				amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				amount_paid: z.union([z.string(), z.number()]).nullish(),
-				amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				anet_trans_method: z.string().nullish(),
-				base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded_online: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				cc_approval: z.string().nullish(),
-				cc_avs_status: z.string().nullish(),
-				cc_cid_status: z.string().nullish(),
-				cc_debug_request_body: z.string().nullish(),
-				cc_debug_response_body: z.string().nullish(),
-				cc_debug_response_serialized: z.string().nullish(),
-				cc_exp_month: z.string().nullish(),
-				cc_exp_year: z.string().nullish(),
-				cc_last4: z.string().nullish(),
-				cc_number_enc: z.string().nullish(),
-				cc_owner: z.string().nullish(),
-				cc_secure_verify: z.string().nullish(),
-				cc_ss_issue: z.string().nullish(),
-				cc_ss_start_month: z.string().nullish(),
-				cc_ss_start_year: z.string().nullish(),
-				cc_status: z.string().nullish(),
-				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
-				cc_type: z.string().nullish(),
-				echeck_account_name: z.string().nullish(),
-				echeck_account_type: z.string().nullish(),
-				echeck_bank_name: z.string().nullish(),
-				echeck_routing_number: z.string().nullish(),
-				echeck_type: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.union([z.string(), z.number()]).nullish(),
-				method: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				po_number: z.string().nullish(),
-				protection_eligibility: z.string().nullish(),
-				quote_payment_id: z.union([z.string(), z.number()]).nullish(),
-				shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		status_histories: z
-			.array(
+		})
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.request': z
+		.looseObject({
+			template_id: z.union([z.string(), z.number()]).nullish(),
+			parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+			template_name: z.string().nullish(),
+			status: z.string(),
+			expiration_date: z.string().nullish(),
+			creator_id: z.union([z.string(), z.number()]).nullish(),
+			creator_type: z.union([z.string(), z.number()]).nullish(),
+			min_orders: z.union([z.string(), z.number()]).nullish(),
+			max_orders: z.union([z.string(), z.number()]).nullish(),
+			is_min_max_qty_used: z.boolean().nullish(),
+			activated_at: z.string().nullish(),
+			last_shared_at: z.string().nullish(),
+			inactivated_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'negotiableQuoteTemplate.get': z
+		.looseObject({
+			template_id: z.union([z.string(), z.number()]).nullish(),
+			parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+			template_name: z.string().nullish(),
+			status: z.string(),
+			expiration_date: z.string().nullish(),
+			creator_id: z.union([z.string(), z.number()]).nullish(),
+			creator_type: z.union([z.string(), z.number()]).nullish(),
+			min_orders: z.union([z.string(), z.number()]).nullish(),
+			max_orders: z.union([z.string(), z.number()]).nullish(),
+			is_min_max_qty_used: z.boolean().nullish(),
+			activated_at: z.string().nullish(),
+			last_shared_at: z.string().nullish(),
+			inactivated_at: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'orders.notifyReadyForPickup': z
+		.looseObject({
+			successful: z.boolean().nullish(),
+			errors: z.array(z.string()).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'orders.createInvoice': z.union([z.string(), z.number()]).refine(hasPayload),
+	'orders.refund': z.union([z.string(), z.number()]).refine(hasPayload),
+	'orders.ship': z.union([z.string(), z.number()]).refine(hasPayload),
+	'orders.list': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				shipping_assignments: z.array(z.record(z.string(), z.json())).nullish(),
-				payment_additional_info: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				company_order_attributes: z.looseObject({}).nullish(),
-				custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
-				applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				converting_from_quote: z.boolean().nullish(),
-				taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				additional_itemized_taxes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_message: z
-					.looseObject({ message: z.string().nullish() })
-					.nullish(),
-				gw_id: z.union([z.string(), z.number()]).nullish(),
-				gw_allow_gift_receipt: z.string().nullish(),
-				gw_add_card: z.string().nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-				gw_base_price_incl_tax: z.string().nullish(),
-				gw_price_incl_tax: z.string().nullish(),
-				gw_items_base_price_incl_tax: z.string().nullish(),
-				gw_items_price_incl_tax: z.string().nullish(),
-				gw_card_base_price_incl_tax: z.string().nullish(),
-				gw_card_price_incl_tax: z.string().nullish(),
-				gw_base_price_invoiced: z.string().nullish(),
-				gw_price_invoiced: z.string().nullish(),
-				gw_items_base_price_invoiced: z.string().nullish(),
-				gw_items_price_invoiced: z.string().nullish(),
-				gw_card_base_price_invoiced: z.string().nullish(),
-				gw_card_price_invoiced: z.string().nullish(),
-				gw_base_tax_amount_invoiced: z.string().nullish(),
-				gw_tax_amount_invoiced: z.string().nullish(),
-				gw_items_base_tax_invoiced: z.string().nullish(),
-				gw_items_tax_invoiced: z.string().nullish(),
-				gw_card_base_tax_invoiced: z.string().nullish(),
-				gw_card_tax_invoiced: z.string().nullish(),
-				gw_base_price_refunded: z.string().nullish(),
-				gw_price_refunded: z.string().nullish(),
-				gw_items_base_price_refunded: z.string().nullish(),
-				gw_items_price_refunded: z.string().nullish(),
-				gw_card_base_price_refunded: z.string().nullish(),
-				gw_card_price_refunded: z.string().nullish(),
-				gw_base_tax_amount_refunded: z.string().nullish(),
-				gw_tax_amount_refunded: z.string().nullish(),
-				gw_items_base_tax_refunded: z.string().nullish(),
-				gw_items_tax_refunded: z.string().nullish(),
-				gw_card_base_tax_refunded: z.string().nullish(),
-				gw_card_tax_refunded: z.string().nullish(),
-				pickup_location_code: z.string().nullish(),
-				notification_sent: z.union([z.string(), z.number()]).nullish(),
-				send_notification: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupon_discounts: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'orders.place': z.looseObject({
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_total_due: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
-		base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_paid: z.union([z.string(), z.number()]).nullish(),
-		base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		base_total_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
-		coupon_code: z.string().nullish(),
-		created_at: z.string().nullish(),
-		customer_dob: z.string().nullish(),
-		customer_email: z.string().nullish(),
-		customer_firstname: z.string().nullish(),
-		customer_gender: z.union([z.string(), z.number()]).nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		customer_is_guest: z.union([z.string(), z.number()]).nullish(),
-		customer_lastname: z.string().nullish(),
-		customer_middlename: z.string().nullish(),
-		customer_note: z.string().nullish(),
-		customer_note_notify: z.union([z.string(), z.number()]).nullish(),
-		customer_prefix: z.string().nullish(),
-		customer_suffix: z.string().nullish(),
-		customer_taxvat: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		edit_increment: z.union([z.string(), z.number()]).nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
-		ext_order_id: z.union([z.string(), z.number()]).nullish(),
-		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		hold_before_state: z.string().nullish(),
-		hold_before_status: z.string().nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		is_virtual: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		original_increment_id: z.union([z.string(), z.number()]).nullish(),
-		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
-		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		quote_address_id: z.union([z.string(), z.number()]).nullish(),
-		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
-		remote_ip: z.string().nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		shipping_description: z.string().nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		state: z.string().nullish(),
-		status: z.string().nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_name: z.string().nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_canceled: z.union([z.string(), z.number()]).nullish(),
-		total_due: z.union([z.string(), z.number()]).nullish(),
-		total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		total_item_count: z.union([z.string(), z.number()]).nullish(),
-		total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_paid: z.union([z.string(), z.number()]).nullish(),
-		total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		total_refunded: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		x_forwarded_for: z.string().nullish(),
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				name: z.string().nullish(),
-			}),
-		),
-		billing_address: z
-			.looseObject({
-				address_type: z.string().nullish(),
-				city: z.string().nullish(),
-				company: z.string().nullish(),
-				country_id: z.union([z.string(), z.number()]).nullish(),
-				customer_address_id: z.union([z.string(), z.number()]).nullish(),
-				customer_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				fax: z.string().nullish(),
-				firstname: z.string().nullish(),
-				lastname: z.string().nullish(),
-				middlename: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				postcode: z.string().nullish(),
-				prefix: z.string().nullish(),
-				region: z.string().nullish(),
-				region_code: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				street: z.array(z.string()).nullish(),
-				suffix: z.string().nullish(),
-				telephone: z.string().nullish(),
-				vat_id: z.union([z.string(), z.number()]).nullish(),
-				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
-				vat_request_date: z.string().nullish(),
-				vat_request_id: z.union([z.string(), z.number()]).nullish(),
-				vat_request_success: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		payment: z
-			.looseObject({
-				account_status: z.string().nullish(),
-				additional_data: z.string().nullish(),
-				additional_information: z.array(z.string()).nullish(),
-				address_status: z.string().nullish(),
-				amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				amount_paid: z.union([z.string(), z.number()]).nullish(),
-				amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				anet_trans_method: z.string().nullish(),
-				base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded_online: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				cc_approval: z.string().nullish(),
-				cc_avs_status: z.string().nullish(),
-				cc_cid_status: z.string().nullish(),
-				cc_debug_request_body: z.string().nullish(),
-				cc_debug_response_body: z.string().nullish(),
-				cc_debug_response_serialized: z.string().nullish(),
-				cc_exp_month: z.string().nullish(),
-				cc_exp_year: z.string().nullish(),
-				cc_last4: z.string().nullish(),
-				cc_number_enc: z.string().nullish(),
-				cc_owner: z.string().nullish(),
-				cc_secure_verify: z.string().nullish(),
-				cc_ss_issue: z.string().nullish(),
-				cc_ss_start_month: z.string().nullish(),
-				cc_ss_start_year: z.string().nullish(),
-				cc_status: z.string().nullish(),
-				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
-				cc_type: z.string().nullish(),
-				echeck_account_name: z.string().nullish(),
-				echeck_account_type: z.string().nullish(),
-				echeck_bank_name: z.string().nullish(),
-				echeck_routing_number: z.string().nullish(),
-				echeck_type: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.union([z.string(), z.number()]).nullish(),
-				method: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				po_number: z.string().nullish(),
-				protection_eligibility: z.string().nullish(),
-				quote_payment_id: z.union([z.string(), z.number()]).nullish(),
-				shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		status_histories: z
-			.array(
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'orders.create': z
+		.looseObject({
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_total_due: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
+			base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_paid: z.union([z.string(), z.number()]).nullish(),
+			base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			base_total_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
+			coupon_code: z.string().nullish(),
+			created_at: z.string().nullish(),
+			customer_dob: z.string().nullish(),
+			customer_email: z.string().nullish(),
+			customer_firstname: z.string().nullish(),
+			customer_gender: z.union([z.string(), z.number()]).nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			customer_is_guest: z.union([z.string(), z.number()]).nullish(),
+			customer_lastname: z.string().nullish(),
+			customer_middlename: z.string().nullish(),
+			customer_note: z.string().nullish(),
+			customer_note_notify: z.union([z.string(), z.number()]).nullish(),
+			customer_prefix: z.string().nullish(),
+			customer_suffix: z.string().nullish(),
+			customer_taxvat: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			edit_increment: z.union([z.string(), z.number()]).nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+			ext_order_id: z.union([z.string(), z.number()]).nullish(),
+			forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			hold_before_state: z.string().nullish(),
+			hold_before_status: z.string().nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			is_virtual: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			original_increment_id: z.union([z.string(), z.number()]).nullish(),
+			payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
+			payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
+			quote_address_id: z.union([z.string(), z.number()]).nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
+			remote_ip: z.string().nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			shipping_description: z.string().nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			state: z.string().nullish(),
+			status: z.string().nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_name: z.string().nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_canceled: z.union([z.string(), z.number()]).nullish(),
+			total_due: z.union([z.string(), z.number()]).nullish(),
+			total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			total_item_count: z.union([z.string(), z.number()]).nullish(),
+			total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_paid: z.union([z.string(), z.number()]).nullish(),
+			total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			total_refunded: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			x_forwarded_for: z.string().nullish(),
+			items: z.array(
 				z.looseObject({
 					created_at: z.string().nullish(),
-					status: z.string().nullish(),
+					name: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				shipping_assignments: z.array(z.record(z.string(), z.json())).nullish(),
-				payment_additional_info: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				company_order_attributes: z.looseObject({}).nullish(),
-				custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
-				applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				converting_from_quote: z.boolean().nullish(),
-				taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				additional_itemized_taxes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_message: z
-					.looseObject({ message: z.string().nullish() })
-					.nullish(),
-				gw_id: z.union([z.string(), z.number()]).nullish(),
-				gw_allow_gift_receipt: z.string().nullish(),
-				gw_add_card: z.string().nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-				gw_base_price_incl_tax: z.string().nullish(),
-				gw_price_incl_tax: z.string().nullish(),
-				gw_items_base_price_incl_tax: z.string().nullish(),
-				gw_items_price_incl_tax: z.string().nullish(),
-				gw_card_base_price_incl_tax: z.string().nullish(),
-				gw_card_price_incl_tax: z.string().nullish(),
-				gw_base_price_invoiced: z.string().nullish(),
-				gw_price_invoiced: z.string().nullish(),
-				gw_items_base_price_invoiced: z.string().nullish(),
-				gw_items_price_invoiced: z.string().nullish(),
-				gw_card_base_price_invoiced: z.string().nullish(),
-				gw_card_price_invoiced: z.string().nullish(),
-				gw_base_tax_amount_invoiced: z.string().nullish(),
-				gw_tax_amount_invoiced: z.string().nullish(),
-				gw_items_base_tax_invoiced: z.string().nullish(),
-				gw_items_tax_invoiced: z.string().nullish(),
-				gw_card_base_tax_invoiced: z.string().nullish(),
-				gw_card_tax_invoiced: z.string().nullish(),
-				gw_base_price_refunded: z.string().nullish(),
-				gw_price_refunded: z.string().nullish(),
-				gw_items_base_price_refunded: z.string().nullish(),
-				gw_items_price_refunded: z.string().nullish(),
-				gw_card_base_price_refunded: z.string().nullish(),
-				gw_card_price_refunded: z.string().nullish(),
-				gw_base_tax_amount_refunded: z.string().nullish(),
-				gw_tax_amount_refunded: z.string().nullish(),
-				gw_items_base_tax_refunded: z.string().nullish(),
-				gw_items_tax_refunded: z.string().nullish(),
-				gw_card_base_tax_refunded: z.string().nullish(),
-				gw_card_tax_refunded: z.string().nullish(),
-				pickup_location_code: z.string().nullish(),
-				notification_sent: z.union([z.string(), z.number()]).nullish(),
-				send_notification: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupon_discounts: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'orders.listItems': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				name: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'orders.getItem': z.looseObject({
-		additional_data: z.string().nullish(),
-		amount_refunded: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
-		base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_cost: z.union([z.string(), z.number()]).nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_original_price: z.union([z.string(), z.number()]).nullish(),
-		base_price: z.union([z.string(), z.number()]).nullish(),
-		base_price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_row_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_row_total: z.union([z.string(), z.number()]).nullish(),
-		base_row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_before_discount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		base_weee_tax_applied_row_amnt: z.union([z.string(), z.number()]).nullish(),
-		base_weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
-		base_weee_tax_row_disposition: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		description: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		discount_percent: z.union([z.string(), z.number()]).nullish(),
-		discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		event_id: z.union([z.string(), z.number()]).nullish(),
-		ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
-		free_shipping: z.union([z.string(), z.number()]).nullish(),
-		gw_base_price: z.union([z.string(), z.number()]).nullish(),
-		gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
-		gw_base_price_refunded: z.union([z.string(), z.number()]).nullish(),
-		gw_base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		gw_base_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		gw_base_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-		gw_id: z.union([z.string(), z.number()]).nullish(),
-		gw_price: z.union([z.string(), z.number()]).nullish(),
-		gw_price_invoiced: z.union([z.string(), z.number()]).nullish(),
-		gw_price_refunded: z.union([z.string(), z.number()]).nullish(),
-		gw_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		gw_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		gw_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_canceled: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		is_qty_decimal: z.union([z.string(), z.number()]).nullish(),
-		is_virtual: z.union([z.string(), z.number()]).nullish(),
-		item_id: z.union([z.string(), z.number()]).nullish(),
-		locked_do_invoice: z.union([z.string(), z.number()]).nullish(),
-		locked_do_ship: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		no_discount: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		original_price: z.union([z.string(), z.number()]).nullish(),
-		parent_item_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		product_id: z.union([z.string(), z.number()]).nullish(),
-		product_type: z.string().nullish(),
-		qty_backordered: z.union([z.string(), z.number()]).nullish(),
-		qty_canceled: z.union([z.string(), z.number()]).nullish(),
-		qty_invoiced: z.union([z.string(), z.number()]).nullish(),
-		qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		qty_refunded: z.union([z.string(), z.number()]).nullish(),
-		qty_returned: z.union([z.string(), z.number()]).nullish(),
-		qty_shipped: z.union([z.string(), z.number()]).nullish(),
-		quote_item_id: z.union([z.string(), z.number()]).nullish(),
-		row_invoiced: z.union([z.string(), z.number()]).nullish(),
-		row_total: z.union([z.string(), z.number()]).nullish(),
-		row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		row_weight: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_before_discount: z.union([z.string(), z.number()]).nullish(),
-		tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		tax_percent: z.union([z.string(), z.number()]).nullish(),
-		tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		weee_tax_applied: z.string().nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_row_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_row_disposition: z.union([z.string(), z.number()]).nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		parent_item: z
-			.looseObject({
-				additional_data: z.string().nullish(),
-				amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_cost: z.union([z.string(), z.number()]).nullish(),
-				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-				base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_discount_tax_compensation_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_discount_tax_compensation_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_discount_tax_compensation_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_original_price: z.union([z.string(), z.number()]).nullish(),
-				base_price: z.union([z.string(), z.number()]).nullish(),
-				base_price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_row_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_row_total: z.union([z.string(), z.number()]).nullish(),
-				base_row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				base_tax_before_discount: z.union([z.string(), z.number()]).nullish(),
-				base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_weee_tax_applied_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_weee_tax_applied_row_amnt: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
-				base_weee_tax_row_disposition: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				created_at: z.string().nullish(),
-				description: z.string().nullish(),
-				discount_amount: z.union([z.string(), z.number()]).nullish(),
-				discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-				discount_percent: z.union([z.string(), z.number()]).nullish(),
-				discount_refunded: z.union([z.string(), z.number()]).nullish(),
-				event_id: z.union([z.string(), z.number()]).nullish(),
-				ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
-				free_shipping: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price_refunded: z.union([z.string(), z.number()]).nullish(),
-				gw_base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_base_tax_amount_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				gw_base_tax_amount_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				gw_id: z.union([z.string(), z.number()]).nullish(),
-				gw_price: z.union([z.string(), z.number()]).nullish(),
-				gw_price_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gw_price_refunded: z.union([z.string(), z.number()]).nullish(),
-				gw_tax_amount: z.union([z.string(), z.number()]).nullish(),
-				gw_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gw_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				discount_tax_compensation_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				discount_tax_compensation_canceled: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				discount_tax_compensation_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				discount_tax_compensation_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				is_qty_decimal: z.union([z.string(), z.number()]).nullish(),
-				is_virtual: z.union([z.string(), z.number()]).nullish(),
-				item_id: z.union([z.string(), z.number()]).nullish(),
-				locked_do_invoice: z.union([z.string(), z.number()]).nullish(),
-				locked_do_ship: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				no_discount: z.union([z.string(), z.number()]).nullish(),
-				order_id: z.union([z.string(), z.number()]).nullish(),
-				original_price: z.union([z.string(), z.number()]).nullish(),
-				parent_item_id: z.union([z.string(), z.number()]).nullish(),
-				price: z.union([z.string(), z.number()]).nullish(),
-				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				product_id: z.union([z.string(), z.number()]).nullish(),
-				product_type: z.string().nullish(),
-				qty_backordered: z.union([z.string(), z.number()]).nullish(),
-				qty_canceled: z.union([z.string(), z.number()]).nullish(),
-				qty_invoiced: z.union([z.string(), z.number()]).nullish(),
-				qty_ordered: z.union([z.string(), z.number()]).nullish(),
-				qty_refunded: z.union([z.string(), z.number()]).nullish(),
-				qty_returned: z.union([z.string(), z.number()]).nullish(),
-				qty_shipped: z.union([z.string(), z.number()]).nullish(),
-				quote_item_id: z.union([z.string(), z.number()]).nullish(),
-				row_invoiced: z.union([z.string(), z.number()]).nullish(),
-				row_total: z.union([z.string(), z.number()]).nullish(),
-				row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
-				row_weight: z.union([z.string(), z.number()]).nullish(),
-				sku: z.string().nullish(),
-				store_id: z.union([z.string(), z.number()]).nullish(),
-				tax_amount: z.union([z.string(), z.number()]).nullish(),
-				tax_before_discount: z.union([z.string(), z.number()]).nullish(),
-				tax_canceled: z.union([z.string(), z.number()]).nullish(),
-				tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-				tax_percent: z.union([z.string(), z.number()]).nullish(),
-				tax_refunded: z.union([z.string(), z.number()]).nullish(),
-				updated_at: z.string().nullish(),
-				weee_tax_applied: z.string().nullish(),
-				weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-				weee_tax_applied_row_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
-				weee_tax_row_disposition: z.union([z.string(), z.number()]).nullish(),
-				weight: z.union([z.string(), z.number()]).nullish(),
-				parent_item: z
-					.looseObject({
+			),
+			billing_address: z
+				.looseObject({
+					address_type: z.string().nullish(),
+					city: z.string().nullish(),
+					company: z.string().nullish(),
+					country_id: z.union([z.string(), z.number()]).nullish(),
+					customer_address_id: z.union([z.string(), z.number()]).nullish(),
+					customer_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					fax: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+					middlename: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					postcode: z.string().nullish(),
+					prefix: z.string().nullish(),
+					region: z.string().nullish(),
+					region_code: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					street: z.array(z.string()).nullish(),
+					suffix: z.string().nullish(),
+					telephone: z.string().nullish(),
+					vat_id: z.union([z.string(), z.number()]).nullish(),
+					vat_is_valid: z.union([z.string(), z.number()]).nullish(),
+					vat_request_date: z.string().nullish(),
+					vat_request_id: z.union([z.string(), z.number()]).nullish(),
+					vat_request_success: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			payment: z
+				.looseObject({
+					account_status: z.string().nullish(),
+					additional_data: z.string().nullish(),
+					additional_information: z.array(z.string()).nullish(),
+					address_status: z.string().nullish(),
+					amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					amount_paid: z.union([z.string(), z.number()]).nullish(),
+					amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					anet_trans_method: z.string().nullish(),
+					base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded_online: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					cc_approval: z.string().nullish(),
+					cc_avs_status: z.string().nullish(),
+					cc_cid_status: z.string().nullish(),
+					cc_debug_request_body: z.string().nullish(),
+					cc_debug_response_body: z.string().nullish(),
+					cc_debug_response_serialized: z.string().nullish(),
+					cc_exp_month: z.string().nullish(),
+					cc_exp_year: z.string().nullish(),
+					cc_last4: z.string().nullish(),
+					cc_number_enc: z.string().nullish(),
+					cc_owner: z.string().nullish(),
+					cc_secure_verify: z.string().nullish(),
+					cc_ss_issue: z.string().nullish(),
+					cc_ss_start_month: z.string().nullish(),
+					cc_ss_start_year: z.string().nullish(),
+					cc_status: z.string().nullish(),
+					cc_status_description: z.string().nullish(),
+					cc_trans_id: z.union([z.string(), z.number()]).nullish(),
+					cc_type: z.string().nullish(),
+					echeck_account_name: z.string().nullish(),
+					echeck_account_type: z.string().nullish(),
+					echeck_bank_name: z.string().nullish(),
+					echeck_routing_number: z.string().nullish(),
+					echeck_type: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					last_trans_id: z.union([z.string(), z.number()]).nullish(),
+					method: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					po_number: z.string().nullish(),
+					protection_eligibility: z.string().nullish(),
+					quote_payment_id: z.union([z.string(), z.number()]).nullish(),
+					shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			status_histories: z
+				.array(
+					z.looseObject({
 						created_at: z.string().nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-				product_option: z.looseObject({}).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		product_option: z
-			.looseObject({ extension_attributes: z.looseObject({}).nullish() })
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				itemized_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				gift_message: z
-					.looseObject({ message: z.string().nullish() })
-					.nullish(),
-				gw_id: z.union([z.string(), z.number()]).nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_base_price_invoiced: z.string().nullish(),
-				gw_price_invoiced: z.string().nullish(),
-				gw_base_tax_amount_invoiced: z.string().nullish(),
-				gw_tax_amount_invoiced: z.string().nullish(),
-				gw_base_price_refunded: z.string().nullish(),
-				gw_price_refunded: z.string().nullish(),
-				gw_base_tax_amount_refunded: z.string().nullish(),
-				gw_tax_amount_refunded: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'orders.get': z.looseObject({
-		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
-		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_tax_compensation_amnt: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_canceled: z.union([z.string(), z.number()]).nullish(),
-		base_total_due: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
-		base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_total_paid: z.union([z.string(), z.number()]).nullish(),
-		base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		base_total_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
-		base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially: z.union([z.string(), z.number()]).nullish(),
-		can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
-		coupon_code: z.string().nullish(),
-		created_at: z.string().nullish(),
-		customer_dob: z.string().nullish(),
-		customer_email: z.string().nullish(),
-		customer_firstname: z.string().nullish(),
-		customer_gender: z.union([z.string(), z.number()]).nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		customer_is_guest: z.union([z.string(), z.number()]).nullish(),
-		customer_lastname: z.string().nullish(),
-		customer_middlename: z.string().nullish(),
-		customer_note: z.string().nullish(),
-		customer_note_notify: z.union([z.string(), z.number()]).nullish(),
-		customer_prefix: z.string().nullish(),
-		customer_suffix: z.string().nullish(),
-		customer_taxvat: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_canceled: z.union([z.string(), z.number()]).nullish(),
-		discount_description: z.string().nullish(),
-		discount_invoiced: z.union([z.string(), z.number()]).nullish(),
-		discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		edit_increment: z.union([z.string(), z.number()]).nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
-		ext_order_id: z.union([z.string(), z.number()]).nullish(),
-		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
-		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_invoiced: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		discount_tax_compensation_refunded: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		hold_before_state: z.string().nullish(),
-		hold_before_status: z.string().nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		is_virtual: z.union([z.string(), z.number()]).nullish(),
-		order_currency_code: z.string().nullish(),
-		original_increment_id: z.union([z.string(), z.number()]).nullish(),
-		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
-		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		quote_address_id: z.union([z.string(), z.number()]).nullish(),
-		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
-		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
-		remote_ip: z.string().nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
-		shipping_description: z.string().nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_tax_compensation_amount: z
-			.union([z.string(), z.number()])
-			.nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
-		shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		state: z.string().nullish(),
-		status: z.string().nullish(),
-		store_currency_code: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		store_name: z.string().nullish(),
-		store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
-		store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
-		subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_canceled: z.union([z.string(), z.number()]).nullish(),
-		tax_invoiced: z.union([z.string(), z.number()]).nullish(),
-		tax_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_canceled: z.union([z.string(), z.number()]).nullish(),
-		total_due: z.union([z.string(), z.number()]).nullish(),
-		total_invoiced: z.union([z.string(), z.number()]).nullish(),
-		total_item_count: z.union([z.string(), z.number()]).nullish(),
-		total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_online_refunded: z.union([z.string(), z.number()]).nullish(),
-		total_paid: z.union([z.string(), z.number()]).nullish(),
-		total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
-		total_refunded: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		x_forwarded_for: z.string().nullish(),
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				name: z.string().nullish(),
-			}),
-		),
-		billing_address: z
-			.looseObject({
-				address_type: z.string().nullish(),
-				city: z.string().nullish(),
-				company: z.string().nullish(),
-				country_id: z.union([z.string(), z.number()]).nullish(),
-				customer_address_id: z.union([z.string(), z.number()]).nullish(),
-				customer_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				fax: z.string().nullish(),
-				firstname: z.string().nullish(),
-				lastname: z.string().nullish(),
-				middlename: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				postcode: z.string().nullish(),
-				prefix: z.string().nullish(),
-				region: z.string().nullish(),
-				region_code: z.string().nullish(),
-				region_id: z.union([z.string(), z.number()]).nullish(),
-				street: z.array(z.string()).nullish(),
-				suffix: z.string().nullish(),
-				telephone: z.string().nullish(),
-				vat_id: z.union([z.string(), z.number()]).nullish(),
-				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
-				vat_request_date: z.string().nullish(),
-				vat_request_id: z.union([z.string(), z.number()]).nullish(),
-				vat_request_success: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		payment: z
-			.looseObject({
-				account_status: z.string().nullish(),
-				additional_data: z.string().nullish(),
-				additional_information: z.array(z.string()).nullish(),
-				address_status: z.string().nullish(),
-				amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				amount_paid: z.union([z.string(), z.number()]).nullish(),
-				amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				anet_trans_method: z.string().nullish(),
-				base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
-				base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
-				base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid: z.union([z.string(), z.number()]).nullish(),
-				base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_amount_refunded_online: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				cc_approval: z.string().nullish(),
-				cc_avs_status: z.string().nullish(),
-				cc_cid_status: z.string().nullish(),
-				cc_debug_request_body: z.string().nullish(),
-				cc_debug_response_body: z.string().nullish(),
-				cc_debug_response_serialized: z.string().nullish(),
-				cc_exp_month: z.string().nullish(),
-				cc_exp_year: z.string().nullish(),
-				cc_last4: z.string().nullish(),
-				cc_number_enc: z.string().nullish(),
-				cc_owner: z.string().nullish(),
-				cc_secure_verify: z.string().nullish(),
-				cc_ss_issue: z.string().nullish(),
-				cc_ss_start_month: z.string().nullish(),
-				cc_ss_start_year: z.string().nullish(),
-				cc_status: z.string().nullish(),
-				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
-				cc_type: z.string().nullish(),
-				echeck_account_name: z.string().nullish(),
-				echeck_account_type: z.string().nullish(),
-				echeck_bank_name: z.string().nullish(),
-				echeck_routing_number: z.string().nullish(),
-				echeck_type: z.string().nullish(),
-				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.union([z.string(), z.number()]).nullish(),
-				method: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				po_number: z.string().nullish(),
-				protection_eligibility: z.string().nullish(),
-				quote_payment_id: z.union([z.string(), z.number()]).nullish(),
-				shipping_amount: z.union([z.string(), z.number()]).nullish(),
-				shipping_captured: z.union([z.string(), z.number()]).nullish(),
-				shipping_refunded: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		status_histories: z
-			.array(
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					shipping_assignments: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					payment_additional_info: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					company_order_attributes: z.looseObject({}).nullish(),
+					custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
+					applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					converting_from_quote: z.boolean().nullish(),
+					taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					additional_itemized_taxes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_message: z
+						.looseObject({ message: z.string().nullish() })
+						.nullish(),
+					gw_id: z.union([z.string(), z.number()]).nullish(),
+					gw_allow_gift_receipt: z.string().nullish(),
+					gw_add_card: z.string().nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+					gw_base_price_incl_tax: z.string().nullish(),
+					gw_price_incl_tax: z.string().nullish(),
+					gw_items_base_price_incl_tax: z.string().nullish(),
+					gw_items_price_incl_tax: z.string().nullish(),
+					gw_card_base_price_incl_tax: z.string().nullish(),
+					gw_card_price_incl_tax: z.string().nullish(),
+					gw_base_price_invoiced: z.string().nullish(),
+					gw_price_invoiced: z.string().nullish(),
+					gw_items_base_price_invoiced: z.string().nullish(),
+					gw_items_price_invoiced: z.string().nullish(),
+					gw_card_base_price_invoiced: z.string().nullish(),
+					gw_card_price_invoiced: z.string().nullish(),
+					gw_base_tax_amount_invoiced: z.string().nullish(),
+					gw_tax_amount_invoiced: z.string().nullish(),
+					gw_items_base_tax_invoiced: z.string().nullish(),
+					gw_items_tax_invoiced: z.string().nullish(),
+					gw_card_base_tax_invoiced: z.string().nullish(),
+					gw_card_tax_invoiced: z.string().nullish(),
+					gw_base_price_refunded: z.string().nullish(),
+					gw_price_refunded: z.string().nullish(),
+					gw_items_base_price_refunded: z.string().nullish(),
+					gw_items_price_refunded: z.string().nullish(),
+					gw_card_base_price_refunded: z.string().nullish(),
+					gw_card_price_refunded: z.string().nullish(),
+					gw_base_tax_amount_refunded: z.string().nullish(),
+					gw_tax_amount_refunded: z.string().nullish(),
+					gw_items_base_tax_refunded: z.string().nullish(),
+					gw_items_tax_refunded: z.string().nullish(),
+					gw_card_base_tax_refunded: z.string().nullish(),
+					gw_card_tax_refunded: z.string().nullish(),
+					pickup_location_code: z.string().nullish(),
+					notification_sent: z.union([z.string(), z.number()]).nullish(),
+					send_notification: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupon_discounts: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'orders.place': z
+		.looseObject({
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_total_due: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
+			base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_paid: z.union([z.string(), z.number()]).nullish(),
+			base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			base_total_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
+			coupon_code: z.string().nullish(),
+			created_at: z.string().nullish(),
+			customer_dob: z.string().nullish(),
+			customer_email: z.string().nullish(),
+			customer_firstname: z.string().nullish(),
+			customer_gender: z.union([z.string(), z.number()]).nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			customer_is_guest: z.union([z.string(), z.number()]).nullish(),
+			customer_lastname: z.string().nullish(),
+			customer_middlename: z.string().nullish(),
+			customer_note: z.string().nullish(),
+			customer_note_notify: z.union([z.string(), z.number()]).nullish(),
+			customer_prefix: z.string().nullish(),
+			customer_suffix: z.string().nullish(),
+			customer_taxvat: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			edit_increment: z.union([z.string(), z.number()]).nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+			ext_order_id: z.union([z.string(), z.number()]).nullish(),
+			forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			hold_before_state: z.string().nullish(),
+			hold_before_status: z.string().nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			is_virtual: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			original_increment_id: z.union([z.string(), z.number()]).nullish(),
+			payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
+			payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
+			quote_address_id: z.union([z.string(), z.number()]).nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
+			remote_ip: z.string().nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			shipping_description: z.string().nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			state: z.string().nullish(),
+			status: z.string().nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_name: z.string().nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_canceled: z.union([z.string(), z.number()]).nullish(),
+			total_due: z.union([z.string(), z.number()]).nullish(),
+			total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			total_item_count: z.union([z.string(), z.number()]).nullish(),
+			total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_paid: z.union([z.string(), z.number()]).nullish(),
+			total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			total_refunded: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			x_forwarded_for: z.string().nullish(),
+			items: z.array(
 				z.looseObject({
 					created_at: z.string().nullish(),
-					status: z.string().nullish(),
+					name: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				shipping_assignments: z.array(z.record(z.string(), z.json())).nullish(),
-				payment_additional_info: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				company_order_attributes: z.looseObject({}).nullish(),
-				custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
-				applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				converting_from_quote: z.boolean().nullish(),
-				taxes: z.array(z.record(z.string(), z.json())).nullish(),
-				additional_itemized_taxes: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_invoiced: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_refunded: z.union([z.string(), z.number()]).nullish(),
-				base_customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_total_refunded: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
-				base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
-				base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
-				gift_message: z
-					.looseObject({ message: z.string().nullish() })
-					.nullish(),
-				gw_id: z.union([z.string(), z.number()]).nullish(),
-				gw_allow_gift_receipt: z.string().nullish(),
-				gw_add_card: z.string().nullish(),
-				gw_base_price: z.string().nullish(),
-				gw_price: z.string().nullish(),
-				gw_items_base_price: z.string().nullish(),
-				gw_items_price: z.string().nullish(),
-				gw_card_base_price: z.string().nullish(),
-				gw_card_price: z.string().nullish(),
-				gw_base_tax_amount: z.string().nullish(),
-				gw_tax_amount: z.string().nullish(),
-				gw_items_base_tax_amount: z.string().nullish(),
-				gw_items_tax_amount: z.string().nullish(),
-				gw_card_base_tax_amount: z.string().nullish(),
-				gw_card_tax_amount: z.string().nullish(),
-				gw_base_price_incl_tax: z.string().nullish(),
-				gw_price_incl_tax: z.string().nullish(),
-				gw_items_base_price_incl_tax: z.string().nullish(),
-				gw_items_price_incl_tax: z.string().nullish(),
-				gw_card_base_price_incl_tax: z.string().nullish(),
-				gw_card_price_incl_tax: z.string().nullish(),
-				gw_base_price_invoiced: z.string().nullish(),
-				gw_price_invoiced: z.string().nullish(),
-				gw_items_base_price_invoiced: z.string().nullish(),
-				gw_items_price_invoiced: z.string().nullish(),
-				gw_card_base_price_invoiced: z.string().nullish(),
-				gw_card_price_invoiced: z.string().nullish(),
-				gw_base_tax_amount_invoiced: z.string().nullish(),
-				gw_tax_amount_invoiced: z.string().nullish(),
-				gw_items_base_tax_invoiced: z.string().nullish(),
-				gw_items_tax_invoiced: z.string().nullish(),
-				gw_card_base_tax_invoiced: z.string().nullish(),
-				gw_card_tax_invoiced: z.string().nullish(),
-				gw_base_price_refunded: z.string().nullish(),
-				gw_price_refunded: z.string().nullish(),
-				gw_items_base_price_refunded: z.string().nullish(),
-				gw_items_price_refunded: z.string().nullish(),
-				gw_card_base_price_refunded: z.string().nullish(),
-				gw_card_price_refunded: z.string().nullish(),
-				gw_base_tax_amount_refunded: z.string().nullish(),
-				gw_tax_amount_refunded: z.string().nullish(),
-				gw_items_base_tax_refunded: z.string().nullish(),
-				gw_items_tax_refunded: z.string().nullish(),
-				gw_card_base_tax_refunded: z.string().nullish(),
-				gw_card_tax_refunded: z.string().nullish(),
-				pickup_location_code: z.string().nullish(),
-				notification_sent: z.union([z.string(), z.number()]).nullish(),
-				send_notification: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupon_discounts: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
+			),
+			billing_address: z
+				.looseObject({
+					address_type: z.string().nullish(),
+					city: z.string().nullish(),
+					company: z.string().nullish(),
+					country_id: z.union([z.string(), z.number()]).nullish(),
+					customer_address_id: z.union([z.string(), z.number()]).nullish(),
+					customer_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					fax: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+					middlename: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					postcode: z.string().nullish(),
+					prefix: z.string().nullish(),
+					region: z.string().nullish(),
+					region_code: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					street: z.array(z.string()).nullish(),
+					suffix: z.string().nullish(),
+					telephone: z.string().nullish(),
+					vat_id: z.union([z.string(), z.number()]).nullish(),
+					vat_is_valid: z.union([z.string(), z.number()]).nullish(),
+					vat_request_date: z.string().nullish(),
+					vat_request_id: z.union([z.string(), z.number()]).nullish(),
+					vat_request_success: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			payment: z
+				.looseObject({
+					account_status: z.string().nullish(),
+					additional_data: z.string().nullish(),
+					additional_information: z.array(z.string()).nullish(),
+					address_status: z.string().nullish(),
+					amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					amount_paid: z.union([z.string(), z.number()]).nullish(),
+					amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					anet_trans_method: z.string().nullish(),
+					base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded_online: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					cc_approval: z.string().nullish(),
+					cc_avs_status: z.string().nullish(),
+					cc_cid_status: z.string().nullish(),
+					cc_debug_request_body: z.string().nullish(),
+					cc_debug_response_body: z.string().nullish(),
+					cc_debug_response_serialized: z.string().nullish(),
+					cc_exp_month: z.string().nullish(),
+					cc_exp_year: z.string().nullish(),
+					cc_last4: z.string().nullish(),
+					cc_number_enc: z.string().nullish(),
+					cc_owner: z.string().nullish(),
+					cc_secure_verify: z.string().nullish(),
+					cc_ss_issue: z.string().nullish(),
+					cc_ss_start_month: z.string().nullish(),
+					cc_ss_start_year: z.string().nullish(),
+					cc_status: z.string().nullish(),
+					cc_status_description: z.string().nullish(),
+					cc_trans_id: z.union([z.string(), z.number()]).nullish(),
+					cc_type: z.string().nullish(),
+					echeck_account_name: z.string().nullish(),
+					echeck_account_type: z.string().nullish(),
+					echeck_bank_name: z.string().nullish(),
+					echeck_routing_number: z.string().nullish(),
+					echeck_type: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					last_trans_id: z.union([z.string(), z.number()]).nullish(),
+					method: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					po_number: z.string().nullish(),
+					protection_eligibility: z.string().nullish(),
+					quote_payment_id: z.union([z.string(), z.number()]).nullish(),
+					shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			status_histories: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					shipping_assignments: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					payment_additional_info: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					company_order_attributes: z.looseObject({}).nullish(),
+					custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
+					applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					converting_from_quote: z.boolean().nullish(),
+					taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					additional_itemized_taxes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_message: z
+						.looseObject({ message: z.string().nullish() })
+						.nullish(),
+					gw_id: z.union([z.string(), z.number()]).nullish(),
+					gw_allow_gift_receipt: z.string().nullish(),
+					gw_add_card: z.string().nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+					gw_base_price_incl_tax: z.string().nullish(),
+					gw_price_incl_tax: z.string().nullish(),
+					gw_items_base_price_incl_tax: z.string().nullish(),
+					gw_items_price_incl_tax: z.string().nullish(),
+					gw_card_base_price_incl_tax: z.string().nullish(),
+					gw_card_price_incl_tax: z.string().nullish(),
+					gw_base_price_invoiced: z.string().nullish(),
+					gw_price_invoiced: z.string().nullish(),
+					gw_items_base_price_invoiced: z.string().nullish(),
+					gw_items_price_invoiced: z.string().nullish(),
+					gw_card_base_price_invoiced: z.string().nullish(),
+					gw_card_price_invoiced: z.string().nullish(),
+					gw_base_tax_amount_invoiced: z.string().nullish(),
+					gw_tax_amount_invoiced: z.string().nullish(),
+					gw_items_base_tax_invoiced: z.string().nullish(),
+					gw_items_tax_invoiced: z.string().nullish(),
+					gw_card_base_tax_invoiced: z.string().nullish(),
+					gw_card_tax_invoiced: z.string().nullish(),
+					gw_base_price_refunded: z.string().nullish(),
+					gw_price_refunded: z.string().nullish(),
+					gw_items_base_price_refunded: z.string().nullish(),
+					gw_items_price_refunded: z.string().nullish(),
+					gw_card_base_price_refunded: z.string().nullish(),
+					gw_card_price_refunded: z.string().nullish(),
+					gw_base_tax_amount_refunded: z.string().nullish(),
+					gw_tax_amount_refunded: z.string().nullish(),
+					gw_items_base_tax_refunded: z.string().nullish(),
+					gw_items_tax_refunded: z.string().nullish(),
+					gw_card_base_tax_refunded: z.string().nullish(),
+					gw_card_tax_refunded: z.string().nullish(),
+					pickup_location_code: z.string().nullish(),
+					notification_sent: z.union([z.string(), z.number()]).nullish(),
+					send_notification: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupon_discounts: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'orders.listItems': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					name: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'orders.getItem': z
+		.looseObject({
+			additional_data: z.string().nullish(),
+			amount_refunded: z.union([z.string(), z.number()]).nullish(),
+			applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
+			base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_cost: z.union([z.string(), z.number()]).nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_original_price: z.union([z.string(), z.number()]).nullish(),
+			base_price: z.union([z.string(), z.number()]).nullish(),
+			base_price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_row_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_row_total: z.union([z.string(), z.number()]).nullish(),
+			base_row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_before_discount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			base_weee_tax_applied_row_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
+			base_weee_tax_row_disposition: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			created_at: z.string().nullish(),
+			description: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			discount_percent: z.union([z.string(), z.number()]).nullish(),
+			discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			event_id: z.union([z.string(), z.number()]).nullish(),
+			ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
+			free_shipping: z.union([z.string(), z.number()]).nullish(),
+			gw_base_price: z.union([z.string(), z.number()]).nullish(),
+			gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
+			gw_base_price_refunded: z.union([z.string(), z.number()]).nullish(),
+			gw_base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			gw_base_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			gw_base_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+			gw_id: z.union([z.string(), z.number()]).nullish(),
+			gw_price: z.union([z.string(), z.number()]).nullish(),
+			gw_price_invoiced: z.union([z.string(), z.number()]).nullish(),
+			gw_price_refunded: z.union([z.string(), z.number()]).nullish(),
+			gw_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			gw_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			gw_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_canceled: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			is_qty_decimal: z.union([z.string(), z.number()]).nullish(),
+			is_virtual: z.union([z.string(), z.number()]).nullish(),
+			item_id: z.union([z.string(), z.number()]).nullish(),
+			locked_do_invoice: z.union([z.string(), z.number()]).nullish(),
+			locked_do_ship: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			no_discount: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			original_price: z.union([z.string(), z.number()]).nullish(),
+			parent_item_id: z.union([z.string(), z.number()]).nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			product_id: z.union([z.string(), z.number()]).nullish(),
+			product_type: z.string().nullish(),
+			qty_backordered: z.union([z.string(), z.number()]).nullish(),
+			qty_canceled: z.union([z.string(), z.number()]).nullish(),
+			qty_invoiced: z.union([z.string(), z.number()]).nullish(),
+			qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			qty_refunded: z.union([z.string(), z.number()]).nullish(),
+			qty_returned: z.union([z.string(), z.number()]).nullish(),
+			qty_shipped: z.union([z.string(), z.number()]).nullish(),
+			quote_item_id: z.union([z.string(), z.number()]).nullish(),
+			row_invoiced: z.union([z.string(), z.number()]).nullish(),
+			row_total: z.union([z.string(), z.number()]).nullish(),
+			row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			row_weight: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			tax_before_discount: z.union([z.string(), z.number()]).nullish(),
+			tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			tax_percent: z.union([z.string(), z.number()]).nullish(),
+			tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			weee_tax_applied: z.string().nullish(),
+			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_applied_row_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_row_disposition: z.union([z.string(), z.number()]).nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			parent_item: z
+				.looseObject({
+					additional_data: z.string().nullish(),
+					amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_cost: z.union([z.string(), z.number()]).nullish(),
+					base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+					base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_discount_tax_compensation_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_discount_tax_compensation_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_discount_tax_compensation_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_original_price: z.union([z.string(), z.number()]).nullish(),
+					base_price: z.union([z.string(), z.number()]).nullish(),
+					base_price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_row_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_row_total: z.union([z.string(), z.number()]).nullish(),
+					base_row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					base_tax_before_discount: z.union([z.string(), z.number()]).nullish(),
+					base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_weee_tax_applied_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_weee_tax_applied_row_amnt: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_weee_tax_disposition: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_weee_tax_row_disposition: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					created_at: z.string().nullish(),
+					description: z.string().nullish(),
+					discount_amount: z.union([z.string(), z.number()]).nullish(),
+					discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+					discount_percent: z.union([z.string(), z.number()]).nullish(),
+					discount_refunded: z.union([z.string(), z.number()]).nullish(),
+					event_id: z.union([z.string(), z.number()]).nullish(),
+					ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
+					free_shipping: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price_refunded: z.union([z.string(), z.number()]).nullish(),
+					gw_base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_base_tax_amount_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					gw_base_tax_amount_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					gw_id: z.union([z.string(), z.number()]).nullish(),
+					gw_price: z.union([z.string(), z.number()]).nullish(),
+					gw_price_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gw_price_refunded: z.union([z.string(), z.number()]).nullish(),
+					gw_tax_amount: z.union([z.string(), z.number()]).nullish(),
+					gw_tax_amount_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gw_tax_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					discount_tax_compensation_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					discount_tax_compensation_canceled: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					discount_tax_compensation_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					discount_tax_compensation_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					is_qty_decimal: z.union([z.string(), z.number()]).nullish(),
+					is_virtual: z.union([z.string(), z.number()]).nullish(),
+					item_id: z.union([z.string(), z.number()]).nullish(),
+					locked_do_invoice: z.union([z.string(), z.number()]).nullish(),
+					locked_do_ship: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					no_discount: z.union([z.string(), z.number()]).nullish(),
+					order_id: z.union([z.string(), z.number()]).nullish(),
+					original_price: z.union([z.string(), z.number()]).nullish(),
+					parent_item_id: z.union([z.string(), z.number()]).nullish(),
+					price: z.union([z.string(), z.number()]).nullish(),
+					price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					product_id: z.union([z.string(), z.number()]).nullish(),
+					product_type: z.string().nullish(),
+					qty_backordered: z.union([z.string(), z.number()]).nullish(),
+					qty_canceled: z.union([z.string(), z.number()]).nullish(),
+					qty_invoiced: z.union([z.string(), z.number()]).nullish(),
+					qty_ordered: z.union([z.string(), z.number()]).nullish(),
+					qty_refunded: z.union([z.string(), z.number()]).nullish(),
+					qty_returned: z.union([z.string(), z.number()]).nullish(),
+					qty_shipped: z.union([z.string(), z.number()]).nullish(),
+					quote_item_id: z.union([z.string(), z.number()]).nullish(),
+					row_invoiced: z.union([z.string(), z.number()]).nullish(),
+					row_total: z.union([z.string(), z.number()]).nullish(),
+					row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
+					row_weight: z.union([z.string(), z.number()]).nullish(),
+					sku: z.string().nullish(),
+					store_id: z.union([z.string(), z.number()]).nullish(),
+					tax_amount: z.union([z.string(), z.number()]).nullish(),
+					tax_before_discount: z.union([z.string(), z.number()]).nullish(),
+					tax_canceled: z.union([z.string(), z.number()]).nullish(),
+					tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+					tax_percent: z.union([z.string(), z.number()]).nullish(),
+					tax_refunded: z.union([z.string(), z.number()]).nullish(),
+					updated_at: z.string().nullish(),
+					weee_tax_applied: z.string().nullish(),
+					weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+					weee_tax_applied_row_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					weee_tax_disposition: z.union([z.string(), z.number()]).nullish(),
+					weee_tax_row_disposition: z.union([z.string(), z.number()]).nullish(),
+					weight: z.union([z.string(), z.number()]).nullish(),
+					parent_item: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+					product_option: z.looseObject({}).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			product_option: z
+				.looseObject({ extension_attributes: z.looseObject({}).nullish() })
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					itemized_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					gift_message: z
+						.looseObject({ message: z.string().nullish() })
+						.nullish(),
+					gw_id: z.union([z.string(), z.number()]).nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_base_price_invoiced: z.string().nullish(),
+					gw_price_invoiced: z.string().nullish(),
+					gw_base_tax_amount_invoiced: z.string().nullish(),
+					gw_tax_amount_invoiced: z.string().nullish(),
+					gw_base_price_refunded: z.string().nullish(),
+					gw_price_refunded: z.string().nullish(),
+					gw_base_tax_amount_refunded: z.string().nullish(),
+					gw_tax_amount_refunded: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'orders.get': z
+		.looseObject({
+			adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
+			base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_discount_tax_compensation_amnt: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_canceled: z.union([z.string(), z.number()]).nullish(),
+			base_total_due: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			base_total_invoiced_cost: z.union([z.string(), z.number()]).nullish(),
+			base_total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_total_paid: z.union([z.string(), z.number()]).nullish(),
+			base_total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			base_total_refunded: z.union([z.string(), z.number()]).nullish(),
+			base_to_global_rate: z.union([z.string(), z.number()]).nullish(),
+			base_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially: z.union([z.string(), z.number()]).nullish(),
+			can_ship_partially_item: z.union([z.string(), z.number()]).nullish(),
+			coupon_code: z.string().nullish(),
+			created_at: z.string().nullish(),
+			customer_dob: z.string().nullish(),
+			customer_email: z.string().nullish(),
+			customer_firstname: z.string().nullish(),
+			customer_gender: z.union([z.string(), z.number()]).nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			customer_is_guest: z.union([z.string(), z.number()]).nullish(),
+			customer_lastname: z.string().nullish(),
+			customer_middlename: z.string().nullish(),
+			customer_note: z.string().nullish(),
+			customer_note_notify: z.union([z.string(), z.number()]).nullish(),
+			customer_prefix: z.string().nullish(),
+			customer_suffix: z.string().nullish(),
+			customer_taxvat: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_canceled: z.union([z.string(), z.number()]).nullish(),
+			discount_description: z.string().nullish(),
+			discount_invoiced: z.union([z.string(), z.number()]).nullish(),
+			discount_refunded: z.union([z.string(), z.number()]).nullish(),
+			edit_increment: z.union([z.string(), z.number()]).nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+			ext_order_id: z.union([z.string(), z.number()]).nullish(),
+			forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
+			global_currency_code: z.string().nullish(),
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_invoiced: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			discount_tax_compensation_refunded: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			hold_before_state: z.string().nullish(),
+			hold_before_status: z.string().nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			is_virtual: z.union([z.string(), z.number()]).nullish(),
+			order_currency_code: z.string().nullish(),
+			original_increment_id: z.union([z.string(), z.number()]).nullish(),
+			payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
+			payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
+			quote_address_id: z.union([z.string(), z.number()]).nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_id: z.union([z.string(), z.number()]).nullish(),
+			relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+			relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
+			remote_ip: z.string().nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_canceled: z.union([z.string(), z.number()]).nullish(),
+			shipping_description: z.string().nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_tax_compensation_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_invoiced: z.union([z.string(), z.number()]).nullish(),
+			shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			state: z.string().nullish(),
+			status: z.string().nullish(),
+			store_currency_code: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			store_name: z.string().nullish(),
+			store_to_base_rate: z.union([z.string(), z.number()]).nullish(),
+			store_to_order_rate: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			subtotal_canceled: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			subtotal_invoiced: z.union([z.string(), z.number()]).nullish(),
+			subtotal_refunded: z.union([z.string(), z.number()]).nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			tax_canceled: z.union([z.string(), z.number()]).nullish(),
+			tax_invoiced: z.union([z.string(), z.number()]).nullish(),
+			tax_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_canceled: z.union([z.string(), z.number()]).nullish(),
+			total_due: z.union([z.string(), z.number()]).nullish(),
+			total_invoiced: z.union([z.string(), z.number()]).nullish(),
+			total_item_count: z.union([z.string(), z.number()]).nullish(),
+			total_offline_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_online_refunded: z.union([z.string(), z.number()]).nullish(),
+			total_paid: z.union([z.string(), z.number()]).nullish(),
+			total_qty_ordered: z.union([z.string(), z.number()]).nullish(),
+			total_refunded: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			x_forwarded_for: z.string().nullish(),
+			items: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					name: z.string().nullish(),
+				}),
+			),
+			billing_address: z
+				.looseObject({
+					address_type: z.string().nullish(),
+					city: z.string().nullish(),
+					company: z.string().nullish(),
+					country_id: z.union([z.string(), z.number()]).nullish(),
+					customer_address_id: z.union([z.string(), z.number()]).nullish(),
+					customer_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					fax: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+					middlename: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					postcode: z.string().nullish(),
+					prefix: z.string().nullish(),
+					region: z.string().nullish(),
+					region_code: z.string().nullish(),
+					region_id: z.union([z.string(), z.number()]).nullish(),
+					street: z.array(z.string()).nullish(),
+					suffix: z.string().nullish(),
+					telephone: z.string().nullish(),
+					vat_id: z.union([z.string(), z.number()]).nullish(),
+					vat_is_valid: z.union([z.string(), z.number()]).nullish(),
+					vat_request_date: z.string().nullish(),
+					vat_request_id: z.union([z.string(), z.number()]).nullish(),
+					vat_request_success: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			payment: z
+				.looseObject({
+					account_status: z.string().nullish(),
+					additional_data: z.string().nullish(),
+					additional_information: z.array(z.string()).nullish(),
+					address_status: z.string().nullish(),
+					amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					amount_paid: z.union([z.string(), z.number()]).nullish(),
+					amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					anet_trans_method: z.string().nullish(),
+					base_amount_authorized: z.union([z.string(), z.number()]).nullish(),
+					base_amount_canceled: z.union([z.string(), z.number()]).nullish(),
+					base_amount_ordered: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid: z.union([z.string(), z.number()]).nullish(),
+					base_amount_paid_online: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
+					base_amount_refunded_online: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					base_shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					cc_approval: z.string().nullish(),
+					cc_avs_status: z.string().nullish(),
+					cc_cid_status: z.string().nullish(),
+					cc_debug_request_body: z.string().nullish(),
+					cc_debug_response_body: z.string().nullish(),
+					cc_debug_response_serialized: z.string().nullish(),
+					cc_exp_month: z.string().nullish(),
+					cc_exp_year: z.string().nullish(),
+					cc_last4: z.string().nullish(),
+					cc_number_enc: z.string().nullish(),
+					cc_owner: z.string().nullish(),
+					cc_secure_verify: z.string().nullish(),
+					cc_ss_issue: z.string().nullish(),
+					cc_ss_start_month: z.string().nullish(),
+					cc_ss_start_year: z.string().nullish(),
+					cc_status: z.string().nullish(),
+					cc_status_description: z.string().nullish(),
+					cc_trans_id: z.union([z.string(), z.number()]).nullish(),
+					cc_type: z.string().nullish(),
+					echeck_account_name: z.string().nullish(),
+					echeck_account_type: z.string().nullish(),
+					echeck_bank_name: z.string().nullish(),
+					echeck_routing_number: z.string().nullish(),
+					echeck_type: z.string().nullish(),
+					entity_id: z.union([z.string(), z.number()]).nullish(),
+					last_trans_id: z.union([z.string(), z.number()]).nullish(),
+					method: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					po_number: z.string().nullish(),
+					protection_eligibility: z.string().nullish(),
+					quote_payment_id: z.union([z.string(), z.number()]).nullish(),
+					shipping_amount: z.union([z.string(), z.number()]).nullish(),
+					shipping_captured: z.union([z.string(), z.number()]).nullish(),
+					shipping_refunded: z.union([z.string(), z.number()]).nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			status_histories: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					shipping_assignments: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					payment_additional_info: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					company_order_attributes: z.looseObject({}).nullish(),
+					custom_fees: z.array(z.record(z.string(), z.json())).nullish(),
+					applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					item_applied_taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					converting_from_quote: z.boolean().nullish(),
+					taxes: z.array(z.record(z.string(), z.json())).nullish(),
+					additional_itemized_taxes: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					base_customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_invoiced: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					base_customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_total_refunded: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					gift_cards: z.array(z.record(z.string(), z.json())).nullish(),
+					base_gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_amount: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_invoiced: z.union([z.string(), z.number()]).nullish(),
+					base_gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_cards_refunded: z.union([z.string(), z.number()]).nullish(),
+					gift_message: z
+						.looseObject({ message: z.string().nullish() })
+						.nullish(),
+					gw_id: z.union([z.string(), z.number()]).nullish(),
+					gw_allow_gift_receipt: z.string().nullish(),
+					gw_add_card: z.string().nullish(),
+					gw_base_price: z.string().nullish(),
+					gw_price: z.string().nullish(),
+					gw_items_base_price: z.string().nullish(),
+					gw_items_price: z.string().nullish(),
+					gw_card_base_price: z.string().nullish(),
+					gw_card_price: z.string().nullish(),
+					gw_base_tax_amount: z.string().nullish(),
+					gw_tax_amount: z.string().nullish(),
+					gw_items_base_tax_amount: z.string().nullish(),
+					gw_items_tax_amount: z.string().nullish(),
+					gw_card_base_tax_amount: z.string().nullish(),
+					gw_card_tax_amount: z.string().nullish(),
+					gw_base_price_incl_tax: z.string().nullish(),
+					gw_price_incl_tax: z.string().nullish(),
+					gw_items_base_price_incl_tax: z.string().nullish(),
+					gw_items_price_incl_tax: z.string().nullish(),
+					gw_card_base_price_incl_tax: z.string().nullish(),
+					gw_card_price_incl_tax: z.string().nullish(),
+					gw_base_price_invoiced: z.string().nullish(),
+					gw_price_invoiced: z.string().nullish(),
+					gw_items_base_price_invoiced: z.string().nullish(),
+					gw_items_price_invoiced: z.string().nullish(),
+					gw_card_base_price_invoiced: z.string().nullish(),
+					gw_card_price_invoiced: z.string().nullish(),
+					gw_base_tax_amount_invoiced: z.string().nullish(),
+					gw_tax_amount_invoiced: z.string().nullish(),
+					gw_items_base_tax_invoiced: z.string().nullish(),
+					gw_items_tax_invoiced: z.string().nullish(),
+					gw_card_base_tax_invoiced: z.string().nullish(),
+					gw_card_tax_invoiced: z.string().nullish(),
+					gw_base_price_refunded: z.string().nullish(),
+					gw_price_refunded: z.string().nullish(),
+					gw_items_base_price_refunded: z.string().nullish(),
+					gw_items_price_refunded: z.string().nullish(),
+					gw_card_base_price_refunded: z.string().nullish(),
+					gw_card_price_refunded: z.string().nullish(),
+					gw_base_tax_amount_refunded: z.string().nullish(),
+					gw_tax_amount_refunded: z.string().nullish(),
+					gw_items_base_tax_refunded: z.string().nullish(),
+					gw_items_tax_refunded: z.string().nullish(),
+					gw_card_base_tax_refunded: z.string().nullish(),
+					gw_card_tax_refunded: z.string().nullish(),
+					pickup_location_code: z.string().nullish(),
+					notification_sent: z.union([z.string(), z.number()]).nullish(),
+					send_notification: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupon_discounts: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
 	'orders.cancel': z.boolean(),
 	'orders.addComment': z.boolean(),
-	'orders.listComments': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'orders.listComments': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'orders.hold': z.boolean(),
 	'orders.listStatuses': z.string(),
 	'orders.unhold': z.boolean(),
-	'orders.update': z.looseObject({
-		address_type: z.string().nullish(),
-		city: z.string().nullish(),
-		company: z.string().nullish(),
-		country_id: z.union([z.string(), z.number()]).nullish(),
-		customer_address_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email: z.string().nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		fax: z.string().nullish(),
-		firstname: z.string().nullish(),
-		lastname: z.string().nullish(),
-		middlename: z.string().nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		postcode: z.string().nullish(),
-		prefix: z.string().nullish(),
-		region: z.string().nullish(),
-		region_code: z.string().nullish(),
-		region_id: z.union([z.string(), z.number()]).nullish(),
-		street: z.array(z.string()).nullish(),
-		suffix: z.string().nullish(),
-		telephone: z.string().nullish(),
-		vat_id: z.union([z.string(), z.number()]).nullish(),
-		vat_is_valid: z.union([z.string(), z.number()]).nullish(),
-		vat_request_date: z.string().nullish(),
-		vat_request_id: z.union([z.string(), z.number()]).nullish(),
-		vat_request_success: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'productsRenderInfo.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-			}),
-		),
-	}),
-	'products.createAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'products.assignAttribute': z.union([z.string(), z.number()]),
-	'products.createAttributeGroup': z.looseObject({
-		attribute_group_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_group_name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				attribute_group_code: z.string().nullish(),
-				sort_order: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'products.listAttributeGroups': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'productsRenderInfo.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+				}),
+			),
+		})
+		.refine(hasPayload),
+	'products.createAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'products.assignAttribute': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'products.createAttributeGroup': z
+		.looseObject({
+			attribute_group_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_group_name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					attribute_group_code: z.string().nullish(),
+					sort_order: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.listAttributeGroups': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'products.deleteAttributeGroup': z.boolean(),
-	'products.listAttributeSets': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'products.getAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+	'products.listAttributeSets': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'products.getAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'products.deleteAttributeSet': z.boolean(),
-	'products.updateAttributeSet': z.looseObject({
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'products.listSetAttributes': z.array(
-		z.looseObject({
-			extension_attributes: z.looseObject({}).nullish(),
+	'products.updateAttributeSet': z
+		.looseObject({
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_set_name: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'products.listSetAttributes': z
+		.array(
+			z.looseObject({
+				extension_attributes: z.looseObject({}).nullish(),
+				is_wysiwyg_enabled: z.boolean().nullish(),
+				is_html_allowed_on_front: z.boolean().nullish(),
+				used_for_sort_by: z.boolean().nullish(),
+				is_filterable: z.boolean().nullish(),
+				is_filterable_in_search: z.boolean().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				apply_to: z.array(z.string()).nullish(),
+				is_searchable: z.string().nullish(),
+				is_visible_in_advanced_search: z.string().nullish(),
+				is_comparable: z.string().nullish(),
+				is_used_for_promo_rules: z.string().nullish(),
+				is_visible_on_front: z.string().nullish(),
+				used_in_product_listing: z.string().nullish(),
+				is_visible: z.boolean().nullish(),
+				scope: z.string().nullish(),
+				attribute_id: z.union([z.string(), z.number()]).nullish(),
+				attribute_code: z.string().nullish(),
+				frontend_input: z.string().nullish(),
+				entity_type_id: z.union([z.string(), z.number()]).nullish(),
+				is_required: z.boolean().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				is_user_defined: z.boolean().nullish(),
+				default_frontend_label: z.string().nullish(),
+				frontend_labels: z.array(z.record(z.string(), z.json())).nullish(),
+				note: z.string().nullish(),
+				backend_type: z.string().nullish(),
+				backend_model: z.string().nullish(),
+				source_model: z.string().nullish(),
+				default_value: z.string().nullish(),
+				is_unique: z.string().nullish(),
+				frontend_class: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.removeAttributeFromSet': z.boolean(),
+	'products.updateAttributeGroup': z
+		.looseObject({
+			attribute_group_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_group_name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					attribute_group_code: z.string().nullish(),
+					sort_order: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.listAttributes': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'products.createAttribute': z
+		.looseObject({
+			extension_attributes: z
+				.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+				.nullish(),
 			is_wysiwyg_enabled: z.boolean().nullish(),
 			is_html_allowed_on_front: z.boolean().nullish(),
 			used_for_sort_by: z.boolean().nullish(),
@@ -13783,10 +14904,12 @@ export const adobecommerceEndpointOutputSchemas = {
 			frontend_input: z.string().nullish(),
 			entity_type_id: z.union([z.string(), z.number()]).nullish(),
 			is_required: z.boolean().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
 			is_user_defined: z.boolean().nullish(),
 			default_frontend_label: z.string().nullish(),
-			frontend_labels: z.array(z.record(z.string(), z.json())).nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
 			note: z.string().nullish(),
 			backend_type: z.string().nullish(),
 			backend_model: z.string().nullish(),
@@ -13794,507 +14917,214 @@ export const adobecommerceEndpointOutputSchemas = {
 			default_value: z.string().nullish(),
 			is_unique: z.string().nullish(),
 			frontend_class: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
-	'products.removeAttributeFromSet': z.boolean(),
-	'products.updateAttributeGroup': z.looseObject({
-		attribute_group_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_group_name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				attribute_group_code: z.string().nullish(),
-				sort_order: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'products.listAttributes': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'products.createAttribute': z.looseObject({
-		extension_attributes: z
-			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
-			.nullish(),
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.listAttributeTypes': z.array(
-		z.looseObject({
-			value: z.string().nullish(),
-			label: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.getAttribute': z.looseObject({
-		extension_attributes: z
-			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
-			.nullish(),
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.updateAttribute': z.looseObject({
-		extension_attributes: z
-			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
-			.nullish(),
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.listAttributeTypes': z
+		.array(
+			z.looseObject({
+				value: z.string().nullish(),
+				label: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.getAttribute': z
+		.looseObject({
+			extension_attributes: z
+				.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+				.nullish(),
+			is_wysiwyg_enabled: z.boolean().nullish(),
+			is_html_allowed_on_front: z.boolean().nullish(),
+			used_for_sort_by: z.boolean().nullish(),
+			is_filterable: z.boolean().nullish(),
+			is_filterable_in_search: z.boolean().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			apply_to: z.array(z.string()).nullish(),
+			is_searchable: z.string().nullish(),
+			is_visible_in_advanced_search: z.string().nullish(),
+			is_comparable: z.string().nullish(),
+			is_used_for_promo_rules: z.string().nullish(),
+			is_visible_on_front: z.string().nullish(),
+			used_in_product_listing: z.string().nullish(),
+			is_visible: z.boolean().nullish(),
+			scope: z.string().nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_code: z.string().nullish(),
+			frontend_input: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			is_required: z.boolean().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			is_user_defined: z.boolean().nullish(),
+			default_frontend_label: z.string().nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
+			note: z.string().nullish(),
+			backend_type: z.string().nullish(),
+			backend_model: z.string().nullish(),
+			source_model: z.string().nullish(),
+			default_value: z.string().nullish(),
+			is_unique: z.string().nullish(),
+			frontend_class: z.string().nullish(),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.updateAttribute': z
+		.looseObject({
+			extension_attributes: z
+				.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+				.nullish(),
+			is_wysiwyg_enabled: z.boolean().nullish(),
+			is_html_allowed_on_front: z.boolean().nullish(),
+			used_for_sort_by: z.boolean().nullish(),
+			is_filterable: z.boolean().nullish(),
+			is_filterable_in_search: z.boolean().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			apply_to: z.array(z.string()).nullish(),
+			is_searchable: z.string().nullish(),
+			is_visible_in_advanced_search: z.string().nullish(),
+			is_comparable: z.string().nullish(),
+			is_used_for_promo_rules: z.string().nullish(),
+			is_visible_on_front: z.string().nullish(),
+			used_in_product_listing: z.string().nullish(),
+			is_visible: z.boolean().nullish(),
+			scope: z.string().nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_code: z.string().nullish(),
+			frontend_input: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			is_required: z.boolean().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			is_user_defined: z.boolean().nullish(),
+			default_frontend_label: z.string().nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
+			note: z.string().nullish(),
+			backend_type: z.string().nullish(),
+			backend_model: z.string().nullish(),
+			source_model: z.string().nullish(),
+			default_value: z.string().nullish(),
+			is_unique: z.string().nullish(),
+			frontend_class: z.string().nullish(),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
 	'products.deleteAttribute': z.boolean(),
-	'products.getFilterability': z.union([z.string(), z.number()]),
+	'products.getFilterability': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
 	'products.setFilterability': z.boolean(),
-	'products.listAttributeOptions': z.array(
-		z.looseObject({
-			label: z.string().nullish(),
-			value: z.string().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			is_default: z.boolean().nullish(),
-			store_labels: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-	),
+	'products.listAttributeOptions': z
+		.array(
+			z.looseObject({
+				label: z.string().nullish(),
+				value: z.string().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				is_default: z.boolean().nullish(),
+				store_labels: z.array(z.record(z.string(), z.json())).nullish(),
+			}),
+		)
+		.refine(hasPayload),
 	'products.addAttributeOption': z.string(),
 	'products.deleteAttributeOption': z.boolean(),
 	'products.updateAttributeOption': z.boolean(),
-	'products.setBasePrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.getBasePrices': z.array(
-		z.looseObject({
-			price: z.union([z.string(), z.number()]).nullish(),
-			store_id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.setCosts': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
+	'products.setBasePrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.getBasePrices': z
+		.array(
+			z.looseObject({
+				price: z.union([z.string(), z.number()]).nullish(),
+				store_id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.setCosts': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
 	'products.deleteCosts': z.boolean(),
-	'products.getCosts': z.array(
-		z.looseObject({
-			cost: z.union([z.string(), z.number()]).nullish(),
-			store_id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.listLinkTypes': z.array(
-		z.looseObject({
-			code: z.union([z.string(), z.number()]).nullish(),
-			name: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.listLinkAttributes': z.array(
-		z.looseObject({
-			code: z.string().nullish(),
-			type: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.createOption': z.looseObject({
-		product_sku: z.string().nullish(),
-		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string().nullish(),
-		type: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		is_require: z.boolean().nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		price_type: z.string().nullish(),
-		sku: z.string().nullish(),
-		file_extension: z.string().nullish(),
-		max_characters: z.union([z.string(), z.number()]).nullish(),
-		image_size_x: z.union([z.string(), z.number()]).nullish(),
-		image_size_y: z.union([z.string(), z.number()]).nullish(),
-		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'products.listOptionTypes': z.array(
-		z.looseObject({
-			label: z.string().nullish(),
-			code: z.string().nullish(),
-			group: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.updateOption': z.looseObject({
-		product_sku: z.string().nullish(),
-		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string().nullish(),
-		type: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		is_require: z.boolean().nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		price_type: z.string().nullish(),
-		sku: z.string().nullish(),
-		file_extension: z.string().nullish(),
-		max_characters: z.union([z.string(), z.number()]).nullish(),
-		image_size_x: z.union([z.string(), z.number()]).nullish(),
-		image_size_y: z.union([z.string(), z.number()]).nullish(),
-		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'products.setSpecialPrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.deleteSpecialPrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.getSpecialPrices': z.array(
-		z.looseObject({
-			price: z.union([z.string(), z.number()]).nullish(),
-			store_id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			price_from: z.string().nullish(),
-			price_to: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.setTierPrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.replaceTierPrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.deleteTierPrices': z.array(
-		z.looseObject({
-			message: z.string().nullish(),
-			parameters: z.array(z.string()).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.getTierPrices': z.array(
-		z.looseObject({
-			price: z.union([z.string(), z.number()]).nullish(),
-			price_type: z.string().nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			sku: z.string().nullish(),
-			customer_group: z.string().nullish(),
-			quantity: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.listTypes': z.array(
-		z.looseObject({
-			name: z.string().nullish(),
-			label: z.string().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.updateStockItem': z.union([z.string(), z.number()]),
-	'products.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-				category_links: z.array(z.record(z.string(), z.json())).nullish(),
-				stock_item: z.looseObject({}).nullish(),
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				bundle_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_links: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_samples: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
-				configurable_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				configurable_product_links: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-		product_links: z.array(z.looseObject({})).nullish(),
-		options: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		media_gallery_entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		tier_prices: z
-			.array(
-				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
-			)
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.delete': z.boolean(),
-	'products.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-				category_links: z.array(z.record(z.string(), z.json())).nullish(),
-				stock_item: z.looseObject({}).nullish(),
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				bundle_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_links: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_samples: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
-				configurable_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				configurable_product_links: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-		product_links: z.array(z.looseObject({})).nullish(),
-		options: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		media_gallery_entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		tier_prices: z
-			.array(
-				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
-			)
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.listTierPrices': z.array(
-		z.looseObject({
-			customer_group_id: z.union([z.string(), z.number()]).nullish(),
-			qty: z.union([z.string(), z.number()]).nullish(),
-			value: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-	),
-	'products.deleteTierPrice': z.boolean(),
-	'products.setTierPrice': z.boolean(),
-	'products.addLinks': z.boolean(),
-	'products.replaceLinks': z.boolean(),
-	'products.listLinks': z.array(
-		z.looseObject({
-			sku: z.string().nullish(),
-			link_type: z.string().nullish(),
-			linked_product_sku: z.string().nullish(),
-			linked_product_type: z.string().nullish(),
-			position: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-	),
-	'products.deleteLink': z.boolean(),
-	'products.listOptions': z.array(
-		z.looseObject({
+	'products.getCosts': z
+		.array(
+			z.looseObject({
+				cost: z.union([z.string(), z.number()]).nullish(),
+				store_id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.listLinkTypes': z
+		.array(
+			z.looseObject({
+				code: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.listLinkAttributes': z
+		.array(
+			z.looseObject({
+				code: z.string().nullish(),
+				type: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.createOption': z
+		.looseObject({
 			product_sku: z.string().nullish(),
 			option_id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
@@ -14308,1353 +15138,1856 @@ export const adobecommerceEndpointOutputSchemas = {
 			max_characters: z.union([z.string(), z.number()]).nullish(),
 			image_size_x: z.union([z.string(), z.number()]).nullish(),
 			image_size_y: z.union([z.string(), z.number()]).nullish(),
-			values: z.array(z.record(z.string(), z.json())).nullish(),
+			values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'products.getOption': z.looseObject({
-		product_sku: z.string().nullish(),
-		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string().nullish(),
-		type: z.string().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		is_require: z.boolean().nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		price_type: z.string().nullish(),
-		sku: z.string().nullish(),
-		file_extension: z.string().nullish(),
-		max_characters: z.union([z.string(), z.number()]).nullish(),
-		image_size_x: z.union([z.string(), z.number()]).nullish(),
-		image_size_y: z.union([z.string(), z.number()]).nullish(),
-		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+		})
+		.refine(hasPayload),
+	'products.listOptionTypes': z
+		.array(
+			z.looseObject({
+				label: z.string().nullish(),
+				code: z.string().nullish(),
+				group: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.updateOption': z
+		.looseObject({
+			product_sku: z.string().nullish(),
+			option_id: z.union([z.string(), z.number()]).nullish(),
+			title: z.string().nullish(),
+			type: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			is_require: z.boolean().nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			price_type: z.string().nullish(),
+			sku: z.string().nullish(),
+			file_extension: z.string().nullish(),
+			max_characters: z.union([z.string(), z.number()]).nullish(),
+			image_size_x: z.union([z.string(), z.number()]).nullish(),
+			image_size_y: z.union([z.string(), z.number()]).nullish(),
+			values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'products.setSpecialPrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.deleteSpecialPrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.getSpecialPrices': z
+		.array(
+			z.looseObject({
+				price: z.union([z.string(), z.number()]).nullish(),
+				store_id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				price_from: z.string().nullish(),
+				price_to: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.setTierPrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.replaceTierPrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.deleteTierPrices': z
+		.array(
+			z.looseObject({
+				message: z.string().nullish(),
+				parameters: z.array(z.string()).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.getTierPrices': z
+		.array(
+			z.looseObject({
+				price: z.union([z.string(), z.number()]).nullish(),
+				price_type: z.string().nullish(),
+				website_id: z.union([z.string(), z.number()]).nullish(),
+				sku: z.string().nullish(),
+				customer_group: z.string().nullish(),
+				quantity: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.listTypes': z
+		.array(
+			z.looseObject({
+				name: z.string().nullish(),
+				label: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.updateStockItem': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'products.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			visibility: z.union([z.string(), z.number()]).nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+					category_links: z.array(z.record(z.string(), z.json())).nullish(),
+					stock_item: z.looseObject({}).nullish(),
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					bundle_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_links: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_samples: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+					configurable_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					configurable_product_links: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+			product_links: z.array(z.looseObject({})).nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			media_gallery_entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			tier_prices: z
+				.array(
+					z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.delete': z.boolean(),
+	'products.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			visibility: z.union([z.string(), z.number()]).nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+					category_links: z.array(z.record(z.string(), z.json())).nullish(),
+					stock_item: z.looseObject({}).nullish(),
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					bundle_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_links: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_samples: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+					configurable_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					configurable_product_links: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+			product_links: z.array(z.looseObject({})).nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			media_gallery_entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			tier_prices: z
+				.array(
+					z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.listTierPrices': z
+		.array(
+			z.looseObject({
+				customer_group_id: z.union([z.string(), z.number()]).nullish(),
+				qty: z.union([z.string(), z.number()]).nullish(),
+				value: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.deleteTierPrice': z.boolean(),
+	'products.setTierPrice': z.boolean(),
+	'products.addLinks': z.boolean(),
+	'products.replaceLinks': z.boolean(),
+	'products.listLinks': z
+		.array(
+			z.looseObject({
+				sku: z.string().nullish(),
+				link_type: z.string().nullish(),
+				linked_product_sku: z.string().nullish(),
+				linked_product_type: z.string().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.deleteLink': z.boolean(),
+	'products.listOptions': z
+		.array(
+			z.looseObject({
+				product_sku: z.string().nullish(),
+				option_id: z.union([z.string(), z.number()]).nullish(),
+				title: z.string().nullish(),
+				type: z.string().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				is_require: z.boolean().nullish(),
+				price: z.union([z.string(), z.number()]).nullish(),
+				price_type: z.string().nullish(),
+				sku: z.string().nullish(),
+				file_extension: z.string().nullish(),
+				max_characters: z.union([z.string(), z.number()]).nullish(),
+				image_size_x: z.union([z.string(), z.number()]).nullish(),
+				image_size_y: z.union([z.string(), z.number()]).nullish(),
+				values: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'products.getOption': z
+		.looseObject({
+			product_sku: z.string().nullish(),
+			option_id: z.union([z.string(), z.number()]).nullish(),
+			title: z.string().nullish(),
+			type: z.string().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			is_require: z.boolean().nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			price_type: z.string().nullish(),
+			sku: z.string().nullish(),
+			file_extension: z.string().nullish(),
+			max_characters: z.union([z.string(), z.number()]).nullish(),
+			image_size_x: z.union([z.string(), z.number()]).nullish(),
+			image_size_y: z.union([z.string(), z.number()]).nullish(),
+			values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'products.deleteOption': z.boolean(),
 	'products.addWebsite': z.boolean(),
 	'products.replaceWebsites': z.boolean(),
 	'products.removeWebsite': z.boolean(),
-	'purchaseOrderCarts.setBillingAddress': z.union([z.string(), z.number()]),
-	'purchaseOrderCarts.estimateShippingMethods': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'purchaseOrderCarts.estimateShippingMethodsByAddress': z.array(
-		z.looseObject({
-			carrier_code: z.string().nullish(),
-			method_code: z.string().nullish(),
-			carrier_title: z.string().nullish(),
-			method_title: z.string().nullish(),
-			amount: z.union([z.string(), z.number()]).nullish(),
-			base_amount: z.union([z.string(), z.number()]).nullish(),
-			available: z.boolean().nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-			error_message: z.string().nullish(),
-			price_excl_tax: z.union([z.string(), z.number()]).nullish(),
-			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'purchaseOrderCarts.getTotals': z.looseObject({
-		grand_total: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]).nullish(),
-		subtotal: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal: z.union([z.string(), z.number()]).nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-		shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-		base_currency_code: z.string().nullish(),
-		quote_currency_code: z.string().nullish(),
-		coupon_code: z.string().nullish(),
-		items_qty: z.union([z.string(), z.number()]).nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					value: z.union([z.string(), z.number()]).nullish(),
-				}),
-			)
-			.nullish(),
-		extension_attributes: z
-			.looseObject({
-				coupon_label: z.string().nullish(),
-				negotiable_quote_totals: z
-					.looseObject({ created_at: z.string().nullish() })
-					.nullish(),
-				base_customer_balance_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
-				coupon_codes: z.array(z.string()).nullish(),
-				coupons_labels: z.array(z.string()).nullish(),
-				reward_points_balance: z.union([z.string(), z.number()]).nullish(),
-				reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
-				base_reward_currency_amount: z
-					.union([z.string(), z.number()])
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'requisitionLists.create': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		description: z.string().nullish(),
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'returns.create': z.looseObject({
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		order_increment_id: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		date_requested: z.string().nullish(),
-		customer_custom_email: z.string().nullish(),
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		status: z.string(),
-		comments: z
-			.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		tracks: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'returns.list': z.looseObject({
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'returns.get': z.looseObject({
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		order_increment_id: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		date_requested: z.string().nullish(),
-		customer_custom_email: z.string().nullish(),
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		status: z.string(),
-		comments: z
-			.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		tracks: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'returns.delete': z.boolean(),
-	'returns.update': z.looseObject({
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		order_increment_id: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		date_requested: z.string().nullish(),
-		customer_custom_email: z.string().nullish(),
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		status: z.string(),
-		comments: z
-			.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		tracks: z.array(z.looseObject({})).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'returns.addComment': z.boolean(),
-	'returns.listComments': z.looseObject({
-		items: z.array(
+	'purchaseOrderCarts.setBillingAddress': z
+		.union([z.string(), z.number()])
+		.refine(hasPayload),
+	'purchaseOrderCarts.estimateShippingMethods': z
+		.array(
 			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
+		)
+		.refine(hasPayload),
+	'purchaseOrderCarts.estimateShippingMethodsByAddress': z
+		.array(
+			z.looseObject({
+				carrier_code: z.string().nullish(),
+				method_code: z.string().nullish(),
+				carrier_title: z.string().nullish(),
+				method_title: z.string().nullish(),
+				amount: z.union([z.string(), z.number()]).nullish(),
+				base_amount: z.union([z.string(), z.number()]).nullish(),
+				available: z.boolean().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+				error_message: z.string().nullish(),
+				price_excl_tax: z.union([z.string(), z.number()]).nullish(),
+				price_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'purchaseOrderCarts.getTotals': z
+		.looseObject({
+			grand_total: z.union([z.string(), z.number()]).nullish(),
+			base_grand_total: z.union([z.string(), z.number()]).nullish(),
+			subtotal: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal: z.union([z.string(), z.number()]).nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+			shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_discount_amount: z
+				.union([z.string(), z.number()])
+				.nullish(),
+			tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+			base_currency_code: z.string().nullish(),
+			quote_currency_code: z.string().nullish(),
+			coupon_code: z.string().nullish(),
+			items_qty: z.union([z.string(), z.number()]).nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
+			total_segments: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						value: z.union([z.string(), z.number()]).nullish(),
+					}),
+				)
+				.nullish(),
+			extension_attributes: z
+				.looseObject({
+					coupon_label: z.string().nullish(),
+					negotiable_quote_totals: z
+						.looseObject({ created_at: z.string().nullish() })
+						.nullish(),
+					base_customer_balance_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					customer_balance_amount: z.union([z.string(), z.number()]).nullish(),
+					coupon_codes: z.array(z.string()).nullish(),
+					coupons_labels: z.array(z.string()).nullish(),
+					reward_points_balance: z.union([z.string(), z.number()]).nullish(),
+					reward_currency_amount: z.union([z.string(), z.number()]).nullish(),
+					base_reward_currency_amount: z
+						.union([z.string(), z.number()])
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'requisitionLists.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			description: z.string().nullish(),
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'returns.create': z
+		.looseObject({
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			order_increment_id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			date_requested: z.string().nullish(),
+			customer_custom_email: z.string().nullish(),
+			items: z.array(z.looseObject({ status: z.string().nullish() })),
+			status: z.string(),
+			comments: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			tracks: z.array(z.looseObject({})).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'returns.list': z
+		.looseObject({
+			items: z.array(z.looseObject({ status: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'returns.get': z
+		.looseObject({
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			order_increment_id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			date_requested: z.string().nullish(),
+			customer_custom_email: z.string().nullish(),
+			items: z.array(z.looseObject({ status: z.string().nullish() })),
+			status: z.string(),
+			comments: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			tracks: z.array(z.looseObject({})).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'returns.delete': z.boolean(),
+	'returns.update': z
+		.looseObject({
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			order_increment_id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			date_requested: z.string().nullish(),
+			customer_custom_email: z.string().nullish(),
+			items: z.array(z.looseObject({ status: z.string().nullish() })),
+			status: z.string(),
+			comments: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			tracks: z.array(z.looseObject({})).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'returns.addComment': z.boolean(),
+	'returns.listComments': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'returns.listLabels': z.string(),
 	'returns.addTrackingNumber': z.boolean(),
-	'returns.listTrackingNumbers': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'returns.listTrackingNumbers': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'returns.deleteTrackingNumber': z.boolean(),
-	'returnsAttributeMetadata.list': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'returnsAttributeMetadata.listCustomFields': z.array(
-		z.looseObject({ attribute_code: z.string().nullish() }),
-	),
-	'returnsAttributeMetadata.getForm': z.array(
-		z.looseObject({
-			frontend_input: z.string().nullish(),
-			input_filter: z.string().nullish(),
-			store_label: z.string().nullish(),
-			validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
-			multiline_count: z.union([z.string(), z.number()]).nullish(),
-			visible: z.boolean().nullish(),
-			required: z.boolean().nullish(),
-			data_model: z.string().nullish(),
-			options: z.array(z.record(z.string(), z.json())).nullish(),
-			frontend_class: z.string().nullish(),
-			user_defined: z.boolean().nullish(),
-			sort_order: z.union([z.string(), z.number()]).nullish(),
-			frontend_label: z.string().nullish(),
-			note: z.string().nullish(),
-			system: z.boolean().nullish(),
-			backend_type: z.string().nullish(),
-			is_used_in_grid: z.boolean().nullish(),
-			is_visible_in_grid: z.boolean().nullish(),
-			is_filterable_in_grid: z.boolean().nullish(),
-			is_searchable_in_grid: z.boolean().nullish(),
-			attribute_code: z.string().nullish(),
-		}),
-	),
-	'returnsAttributeMetadata.get': z.looseObject({
-		frontend_input: z.string().nullish(),
-		input_filter: z.string().nullish(),
-		store_label: z.string().nullish(),
-		validation_rules: z
-			.array(
-				z.looseObject({
-					name: z.string().nullish(),
-					value: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		multiline_count: z.union([z.string(), z.number()]).nullish(),
-		visible: z.boolean().nullish(),
-		required: z.boolean().nullish(),
-		data_model: z.string().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		frontend_class: z.string().nullish(),
-		user_defined: z.boolean().nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		frontend_label: z.string().nullish(),
-		note: z.string().nullish(),
-		system: z.boolean().nullish(),
-		backend_type: z.string().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string().nullish(),
-	}),
-	'salesRules.create': z.looseObject({
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		store_labels: z.array(z.looseObject({})).nullish(),
-		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		from_date: z.string().nullish(),
-		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
-		is_active: z.boolean().nullish(),
-		condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		action_condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		stop_rules_processing: z.boolean().nullish(),
-		is_advanced: z.boolean().nullish(),
-		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]).nullish(),
-		apply_to_shipping: z.boolean().nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		is_rss: z.boolean().nullish(),
-		coupon_type: z.string().nullish(),
-		use_auto_generation: z.boolean().nullish(),
-		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
-		simple_free_shipping: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				reward_points_delta: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'salesRules.search': z.looseObject({
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'salesRules.get': z.looseObject({
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		store_labels: z.array(z.looseObject({})).nullish(),
-		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		from_date: z.string().nullish(),
-		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
-		is_active: z.boolean().nullish(),
-		condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		action_condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		stop_rules_processing: z.boolean().nullish(),
-		is_advanced: z.boolean().nullish(),
-		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]).nullish(),
-		apply_to_shipping: z.boolean().nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		is_rss: z.boolean().nullish(),
-		coupon_type: z.string().nullish(),
-		use_auto_generation: z.boolean().nullish(),
-		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
-		simple_free_shipping: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				reward_points_delta: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'salesRules.update': z.looseObject({
-		rule_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		store_labels: z.array(z.looseObject({})).nullish(),
-		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		from_date: z.string().nullish(),
-		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
-		is_active: z.boolean().nullish(),
-		condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		action_condition: z
-			.looseObject({
-				condition_type: z.string().nullish(),
-				conditions: z.array(z.record(z.string(), z.json())).nullish(),
-				aggregator_type: z.string().nullish(),
-				operator: z.string().nullish(),
-				attribute_name: z.string().nullish(),
-				value: z.string().nullish(),
-				extension_attributes: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-		stop_rules_processing: z.boolean().nullish(),
-		is_advanced: z.boolean().nullish(),
-		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]).nullish(),
-		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]).nullish(),
-		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]).nullish(),
-		apply_to_shipping: z.boolean().nullish(),
-		times_used: z.union([z.string(), z.number()]).nullish(),
-		is_rss: z.boolean().nullish(),
-		coupon_type: z.string().nullish(),
-		use_auto_generation: z.boolean().nullish(),
-		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
-		simple_free_shipping: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				reward_points_delta: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'salesRules.delete': z.boolean(),
-	'search.query': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		aggregations: z
-			.looseObject({
-				buckets: z.array(z.record(z.string(), z.json())).nullish(),
-				bucket_names: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-		search_criteria: z
-			.looseObject({
-				request_name: z.string().nullish(),
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'sharedCatalog.create': z.union([z.string(), z.number()]),
-	'sharedCatalog.list': z.looseObject({
-		items: z.array(
+	'returnsAttributeMetadata.list': z
+		.array(
 			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				type: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
 			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'sharedCatalog.update': z.union([z.string(), z.number()]),
+		)
+		.refine(hasPayload),
+	'returnsAttributeMetadata.listCustomFields': z
+		.array(z.looseObject({ attribute_code: z.string().nullish() }))
+		.refine(hasPayload),
+	'returnsAttributeMetadata.getForm': z
+		.array(
+			z.looseObject({
+				frontend_input: z.string().nullish(),
+				input_filter: z.string().nullish(),
+				store_label: z.string().nullish(),
+				validation_rules: z.array(z.record(z.string(), z.json())).nullish(),
+				multiline_count: z.union([z.string(), z.number()]).nullish(),
+				visible: z.boolean().nullish(),
+				required: z.boolean().nullish(),
+				data_model: z.string().nullish(),
+				options: z.array(z.record(z.string(), z.json())).nullish(),
+				frontend_class: z.string().nullish(),
+				user_defined: z.boolean().nullish(),
+				sort_order: z.union([z.string(), z.number()]).nullish(),
+				frontend_label: z.string().nullish(),
+				note: z.string().nullish(),
+				system: z.boolean().nullish(),
+				backend_type: z.string().nullish(),
+				is_used_in_grid: z.boolean().nullish(),
+				is_visible_in_grid: z.boolean().nullish(),
+				is_filterable_in_grid: z.boolean().nullish(),
+				is_searchable_in_grid: z.boolean().nullish(),
+				attribute_code: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'returnsAttributeMetadata.get': z
+		.looseObject({
+			frontend_input: z.string().nullish(),
+			input_filter: z.string().nullish(),
+			store_label: z.string().nullish(),
+			validation_rules: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						value: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			multiline_count: z.union([z.string(), z.number()]).nullish(),
+			visible: z.boolean().nullish(),
+			required: z.boolean().nullish(),
+			data_model: z.string().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			frontend_class: z.string().nullish(),
+			user_defined: z.boolean().nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			frontend_label: z.string().nullish(),
+			note: z.string().nullish(),
+			system: z.boolean().nullish(),
+			backend_type: z.string().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			is_searchable_in_grid: z.boolean().nullish(),
+			attribute_code: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'salesRules.create': z
+		.looseObject({
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			store_labels: z.array(z.looseObject({})).nullish(),
+			description: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			from_date: z.string().nullish(),
+			to_date: z.string().nullish(),
+			uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+			is_active: z.boolean().nullish(),
+			condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			action_condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			stop_rules_processing: z.boolean().nullish(),
+			is_advanced: z.boolean().nullish(),
+			product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			simple_action: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_qty: z.union([z.string(), z.number()]).nullish(),
+			discount_step: z.union([z.string(), z.number()]).nullish(),
+			apply_to_shipping: z.boolean().nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			is_rss: z.boolean().nullish(),
+			coupon_type: z.string().nullish(),
+			use_auto_generation: z.boolean().nullish(),
+			uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
+			simple_free_shipping: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					reward_points_delta: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'salesRules.search': z
+		.looseObject({
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'salesRules.get': z
+		.looseObject({
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			store_labels: z.array(z.looseObject({})).nullish(),
+			description: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			from_date: z.string().nullish(),
+			to_date: z.string().nullish(),
+			uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+			is_active: z.boolean().nullish(),
+			condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			action_condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			stop_rules_processing: z.boolean().nullish(),
+			is_advanced: z.boolean().nullish(),
+			product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			simple_action: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_qty: z.union([z.string(), z.number()]).nullish(),
+			discount_step: z.union([z.string(), z.number()]).nullish(),
+			apply_to_shipping: z.boolean().nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			is_rss: z.boolean().nullish(),
+			coupon_type: z.string().nullish(),
+			use_auto_generation: z.boolean().nullish(),
+			uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
+			simple_free_shipping: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					reward_points_delta: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'salesRules.update': z
+		.looseObject({
+			rule_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			store_labels: z.array(z.looseObject({})).nullish(),
+			description: z.string().nullish(),
+			website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			from_date: z.string().nullish(),
+			to_date: z.string().nullish(),
+			uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+			is_active: z.boolean().nullish(),
+			condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			action_condition: z
+				.looseObject({
+					condition_type: z.string().nullish(),
+					conditions: z.array(z.record(z.string(), z.json())).nullish(),
+					aggregator_type: z.string().nullish(),
+					operator: z.string().nullish(),
+					attribute_name: z.string().nullish(),
+					value: z.string().nullish(),
+					extension_attributes: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+			stop_rules_processing: z.boolean().nullish(),
+			is_advanced: z.boolean().nullish(),
+			product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			sort_order: z.union([z.string(), z.number()]).nullish(),
+			simple_action: z.string().nullish(),
+			discount_amount: z.union([z.string(), z.number()]).nullish(),
+			discount_qty: z.union([z.string(), z.number()]).nullish(),
+			discount_step: z.union([z.string(), z.number()]).nullish(),
+			apply_to_shipping: z.boolean().nullish(),
+			times_used: z.union([z.string(), z.number()]).nullish(),
+			is_rss: z.boolean().nullish(),
+			coupon_type: z.string().nullish(),
+			use_auto_generation: z.boolean().nullish(),
+			uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
+			simple_free_shipping: z.string().nullish(),
+			extension_attributes: z
+				.looseObject({
+					reward_points_delta: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'salesRules.delete': z.boolean(),
+	'search.query': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			aggregations: z
+				.looseObject({
+					buckets: z.array(z.record(z.string(), z.json())).nullish(),
+					bucket_names: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			search_criteria: z
+				.looseObject({
+					request_name: z.string().nullish(),
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'sharedCatalog.create': z.union([z.string(), z.number()]).refine(hasPayload),
+	'sharedCatalog.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					type: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+				}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'sharedCatalog.update': z.union([z.string(), z.number()]).refine(hasPayload),
 	'sharedCatalog.assignCategories': z.boolean(),
 	'sharedCatalog.assignProducts': z.boolean(),
 	'sharedCatalog.listCategories': z.array(z.union([z.string(), z.number()])),
 	'sharedCatalog.listProducts': z.array(z.string()),
 	'sharedCatalog.unassignCategories': z.boolean(),
 	'sharedCatalog.unassignProducts': z.boolean(),
-	'sharedCatalog.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]).nullish(),
-		type: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		created_by: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		tax_class_id: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'sharedCatalog.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			customer_group_id: z.union([z.string(), z.number()]).nullish(),
+			type: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			created_by: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			tax_class_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'sharedCatalog.delete': z.boolean(),
 	'sharedCatalog.assignCompanies': z.boolean(),
 	'sharedCatalog.listCompanies': z.string(),
 	'sharedCatalog.unassignCompanies': z.boolean(),
-	'shipments.create': z.looseObject({
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		packages: z.array(z.looseObject({})).nullish(),
-		shipment_status: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_label: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]).nullish(),
-		total_weight: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		tracks: z
-			.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					title: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({ source_code: z.string().nullish() })
-			.nullish(),
-	}),
-	'shipments.addTracking': z.looseObject({
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		qty: z.union([z.string(), z.number()]).nullish(),
-		description: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		track_number: z.string().nullish(),
-		title: z.string().nullish(),
-		carrier_code: z.string().nullish(),
-	}),
+	'shipments.create': z
+		.looseObject({
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			packages: z.array(z.looseObject({})).nullish(),
+			shipment_status: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_label: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			total_qty: z.union([z.string(), z.number()]).nullish(),
+			total_weight: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			tracks: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						title: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({ source_code: z.string().nullish() })
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'shipments.addTracking': z
+		.looseObject({
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			qty: z.union([z.string(), z.number()]).nullish(),
+			description: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			track_number: z.string().nullish(),
+			title: z.string().nullish(),
+			carrier_code: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'shipments.deleteTracking': z.boolean(),
-	'shipments.get': z.looseObject({
-		billing_address_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email_sent: z.union([z.string(), z.number()]).nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-		increment_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		packages: z.array(z.looseObject({})).nullish(),
-		shipment_status: z.union([z.string(), z.number()]).nullish(),
-		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
-		shipping_label: z.string().nullish(),
-		store_id: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]).nullish(),
-		total_weight: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		tracks: z
-			.array(
-				z.looseObject({
-					created_at: z.string().nullish(),
-					title: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		comments: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z
-			.looseObject({ source_code: z.string().nullish() })
-			.nullish(),
-	}),
-	'shipments.listComments': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'shipments.addComment': z.looseObject({
-		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		comment: z.string().nullish(),
-		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		entity_id: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'shipments.get': z
+		.looseObject({
+			billing_address_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			email_sent: z.union([z.string(), z.number()]).nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			increment_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			packages: z.array(z.looseObject({})).nullish(),
+			shipment_status: z.union([z.string(), z.number()]).nullish(),
+			shipping_address_id: z.union([z.string(), z.number()]).nullish(),
+			shipping_label: z.string().nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
+			total_qty: z.union([z.string(), z.number()]).nullish(),
+			total_weight: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+			items: z.array(z.looseObject({ name: z.string().nullish() })),
+			tracks: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						title: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			comments: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z
+				.looseObject({ source_code: z.string().nullish() })
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'shipments.listComments': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'shipments.addComment': z
+		.looseObject({
+			is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			comment: z.string().nullish(),
+			is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
 	'shipments.getLabel': z.string(),
-	'shipments.list': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'stockItems.listLowStock': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				mapper_interface_name: z.string().nullish(),
-				criteria_list: z.array(z.record(z.string(), z.json())).nullish(),
-				filters: z.array(z.string()).nullish(),
-				orders: z.array(z.string()).nullish(),
-				limit: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'stockItems.get': z.looseObject({
-		item_id: z.union([z.string(), z.number()]).nullish(),
-		product_id: z.union([z.string(), z.number()]).nullish(),
-		stock_id: z.union([z.string(), z.number()]).nullish(),
-		qty: z.union([z.string(), z.number()]).nullish(),
-		is_in_stock: z.boolean().nullish(),
-		is_qty_decimal: z.boolean().nullish(),
-		show_default_notification_message: z.boolean().nullish(),
-		use_config_min_qty: z.boolean().nullish(),
-		min_qty: z.union([z.string(), z.number()]).nullish(),
-		use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-		min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-		use_config_max_sale_qty: z.boolean().nullish(),
-		max_sale_qty: z.union([z.string(), z.number()]).nullish(),
-		use_config_backorders: z.boolean().nullish(),
-		backorders: z.union([z.string(), z.number()]).nullish(),
-		use_config_notify_stock_qty: z.boolean().nullish(),
-		notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
-		use_config_qty_increments: z.boolean().nullish(),
-		qty_increments: z.union([z.string(), z.number()]).nullish(),
-		use_config_enable_qty_inc: z.boolean().nullish(),
-		enable_qty_increments: z.boolean().nullish(),
-		use_config_manage_stock: z.boolean().nullish(),
-		manage_stock: z.boolean().nullish(),
-		low_stock_date: z.string().nullish(),
-		is_decimal_divided: z.boolean().nullish(),
-		stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'stockStatuses.get': z.looseObject({
-		product_id: z.union([z.string(), z.number()]).nullish(),
-		stock_id: z.union([z.string(), z.number()]).nullish(),
-		qty: z.union([z.string(), z.number()]).nullish(),
-		stock_status: z.union([z.string(), z.number()]).nullish(),
-		stock_item: z
-			.looseObject({
-				item_id: z.union([z.string(), z.number()]).nullish(),
-				product_id: z.union([z.string(), z.number()]).nullish(),
-				stock_id: z.union([z.string(), z.number()]).nullish(),
-				qty: z.union([z.string(), z.number()]).nullish(),
-				is_in_stock: z.boolean().nullish(),
-				is_qty_decimal: z.boolean().nullish(),
-				show_default_notification_message: z.boolean().nullish(),
-				use_config_min_qty: z.boolean().nullish(),
-				min_qty: z.union([z.string(), z.number()]).nullish(),
-				use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-				min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-				use_config_max_sale_qty: z.boolean().nullish(),
-				max_sale_qty: z.union([z.string(), z.number()]).nullish(),
-				use_config_backorders: z.boolean().nullish(),
-				backorders: z.union([z.string(), z.number()]).nullish(),
-				use_config_notify_stock_qty: z.boolean().nullish(),
-				notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
-				use_config_qty_increments: z.boolean().nullish(),
-				qty_increments: z.union([z.string(), z.number()]).nullish(),
-				use_config_enable_qty_inc: z.boolean().nullish(),
-				enable_qty_increments: z.boolean().nullish(),
-				use_config_manage_stock: z.boolean().nullish(),
-				manage_stock: z.boolean().nullish(),
-				low_stock_date: z.string().nullish(),
-				is_decimal_divided: z.boolean().nullish(),
-				stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
-				extension_attributes: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'store.listConfigs': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			code: z.string().nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			locale: z.string().nullish(),
-			base_currency_code: z.string().nullish(),
-			default_display_currency_code: z.string().nullish(),
-			timezone: z.string().nullish(),
-			weight_unit: z.string().nullish(),
-			base_url: z.string().nullish(),
-			base_link_url: z.string().nullish(),
-			base_static_url: z.string().nullish(),
-			base_media_url: z.string().nullish(),
-			secure_base_url: z.string().nullish(),
-			secure_base_link_url: z.string().nullish(),
-			secure_base_static_url: z.string().nullish(),
-			secure_base_media_url: z.string().nullish(),
+	'shipments.list': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'stockItems.listLowStock': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					mapper_interface_name: z.string().nullish(),
+					criteria_list: z.array(z.record(z.string(), z.json())).nullish(),
+					filters: z.array(z.string()).nullish(),
+					orders: z.array(z.string()).nullish(),
+					limit: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'stockItems.get': z
+		.looseObject({
+			item_id: z.union([z.string(), z.number()]).nullish(),
+			product_id: z.union([z.string(), z.number()]).nullish(),
+			stock_id: z.union([z.string(), z.number()]).nullish(),
+			qty: z.union([z.string(), z.number()]).nullish(),
+			is_in_stock: z.boolean().nullish(),
+			is_qty_decimal: z.boolean().nullish(),
+			show_default_notification_message: z.boolean().nullish(),
+			use_config_min_qty: z.boolean().nullish(),
+			min_qty: z.union([z.string(), z.number()]).nullish(),
+			use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+			min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+			use_config_max_sale_qty: z.boolean().nullish(),
+			max_sale_qty: z.union([z.string(), z.number()]).nullish(),
+			use_config_backorders: z.boolean().nullish(),
+			backorders: z.union([z.string(), z.number()]).nullish(),
+			use_config_notify_stock_qty: z.boolean().nullish(),
+			notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
+			use_config_qty_increments: z.boolean().nullish(),
+			qty_increments: z.union([z.string(), z.number()]).nullish(),
+			use_config_enable_qty_inc: z.boolean().nullish(),
+			enable_qty_increments: z.boolean().nullish(),
+			use_config_manage_stock: z.boolean().nullish(),
+			manage_stock: z.boolean().nullish(),
+			low_stock_date: z.string().nullish(),
+			is_decimal_divided: z.boolean().nullish(),
+			stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'store.listGroups': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			root_category_id: z.union([z.string(), z.number()]).nullish(),
-			default_store_id: z.union([z.string(), z.number()]).nullish(),
-			name: z.string().nullish(),
-			code: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'stockStatuses.get': z
+		.looseObject({
+			product_id: z.union([z.string(), z.number()]).nullish(),
+			stock_id: z.union([z.string(), z.number()]).nullish(),
+			qty: z.union([z.string(), z.number()]).nullish(),
+			stock_status: z.union([z.string(), z.number()]).nullish(),
+			stock_item: z
+				.looseObject({
+					item_id: z.union([z.string(), z.number()]).nullish(),
+					product_id: z.union([z.string(), z.number()]).nullish(),
+					stock_id: z.union([z.string(), z.number()]).nullish(),
+					qty: z.union([z.string(), z.number()]).nullish(),
+					is_in_stock: z.boolean().nullish(),
+					is_qty_decimal: z.boolean().nullish(),
+					show_default_notification_message: z.boolean().nullish(),
+					use_config_min_qty: z.boolean().nullish(),
+					min_qty: z.union([z.string(), z.number()]).nullish(),
+					use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+					min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+					use_config_max_sale_qty: z.boolean().nullish(),
+					max_sale_qty: z.union([z.string(), z.number()]).nullish(),
+					use_config_backorders: z.boolean().nullish(),
+					backorders: z.union([z.string(), z.number()]).nullish(),
+					use_config_notify_stock_qty: z.boolean().nullish(),
+					notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
+					use_config_qty_increments: z.boolean().nullish(),
+					qty_increments: z.union([z.string(), z.number()]).nullish(),
+					use_config_enable_qty_inc: z.boolean().nullish(),
+					enable_qty_increments: z.boolean().nullish(),
+					use_config_manage_stock: z.boolean().nullish(),
+					manage_stock: z.boolean().nullish(),
+					low_stock_date: z.string().nullish(),
+					is_decimal_divided: z.boolean().nullish(),
+					stock_status_changed_auto: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					extension_attributes: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'store.listViews': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			code: z.string().nullish(),
-			name: z.string().nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			store_group_id: z.union([z.string(), z.number()]).nullish(),
-			is_active: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'store.listWebsites': z.array(
-		z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			code: z.string().nullish(),
-			name: z.string().nullish(),
-			default_group_id: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	),
-	'taxClasses.create': z.string(),
-	'taxClasses.search': z.looseObject({
-		items: z.array(z.looseObject({})),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'taxClasses.update': z.string(),
-	'taxClasses.get': z.looseObject({
-		class_id: z.union([z.string(), z.number()]).nullish(),
-		class_name: z.string().nullish(),
-		class_type: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxClasses.delete': z.boolean(),
-	'taxRates.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.union([z.string(), z.number()]).nullish(),
-		tax_region_id: z.union([z.string(), z.number()]).nullish(),
-		region_name: z.string().nullish(),
-		tax_postcode: z.string().nullish(),
-		zip_is_range: z.union([z.string(), z.number()]).nullish(),
-		zip_from: z.union([z.string(), z.number()]).nullish(),
-		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxRates.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.union([z.string(), z.number()]).nullish(),
-		tax_region_id: z.union([z.string(), z.number()]).nullish(),
-		region_name: z.string().nullish(),
-		tax_postcode: z.string().nullish(),
-		zip_is_range: z.union([z.string(), z.number()]).nullish(),
-		zip_from: z.union([z.string(), z.number()]).nullish(),
-		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxRates.search': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'taxRates.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.union([z.string(), z.number()]).nullish(),
-		tax_region_id: z.union([z.string(), z.number()]).nullish(),
-		region_name: z.string().nullish(),
-		tax_postcode: z.string().nullish(),
-		zip_is_range: z.union([z.string(), z.number()]).nullish(),
-		zip_from: z.union([z.string(), z.number()]).nullish(),
-		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxRates.delete': z.boolean(),
-	'taxRules.create': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		priority: z.union([z.string(), z.number()]).nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		customer_tax_class_ids: z
-			.array(z.union([z.string(), z.number()]))
-			.nullish(),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		calculate_subtotal: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxRules.update': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		priority: z.union([z.string(), z.number()]).nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		customer_tax_class_ids: z
-			.array(z.union([z.string(), z.number()]))
-			.nullish(),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		calculate_subtotal: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'taxRules.search': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'taxRules.delete': z.boolean(),
-	'taxRules.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string().nullish(),
-		priority: z.union([z.string(), z.number()]).nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		customer_tax_class_ids: z
-			.array(z.union([z.string(), z.number()]))
-			.nullish(),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		calculate_subtotal: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'team.list': z.looseObject({
-		items: z.array(
+		})
+		.refine(hasPayload),
+	'store.listConfigs': z
+		.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
+				code: z.string().nullish(),
+				website_id: z.union([z.string(), z.number()]).nullish(),
+				locale: z.string().nullish(),
+				base_currency_code: z.string().nullish(),
+				default_display_currency_code: z.string().nullish(),
+				timezone: z.string().nullish(),
+				weight_unit: z.string().nullish(),
+				base_url: z.string().nullish(),
+				base_link_url: z.string().nullish(),
+				base_static_url: z.string().nullish(),
+				base_media_url: z.string().nullish(),
+				secure_base_url: z.string().nullish(),
+				secure_base_link_url: z.string().nullish(),
+				secure_base_static_url: z.string().nullish(),
+				secure_base_media_url: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
 			}),
-		),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'team.get': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
+		)
+		.refine(hasPayload),
+	'store.listGroups': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				website_id: z.union([z.string(), z.number()]).nullish(),
+				root_category_id: z.union([z.string(), z.number()]).nullish(),
+				default_store_id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+				code: z.string().nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'store.listViews': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				code: z.string().nullish(),
+				name: z.string().nullish(),
+				website_id: z.union([z.string(), z.number()]).nullish(),
+				store_group_id: z.union([z.string(), z.number()]).nullish(),
+				is_active: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'store.listWebsites': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				code: z.string().nullish(),
+				name: z.string().nullish(),
+				default_group_id: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'taxClasses.create': z.string(),
+	'taxClasses.search': z
+		.looseObject({
+			items: z.array(z.looseObject({})),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'taxClasses.update': z.string(),
+	'taxClasses.get': z
+		.looseObject({
+			class_id: z.union([z.string(), z.number()]).nullish(),
+			class_name: z.string().nullish(),
+			class_type: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxClasses.delete': z.boolean(),
+	'taxRates.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			tax_country_id: z.union([z.string(), z.number()]).nullish(),
+			tax_region_id: z.union([z.string(), z.number()]).nullish(),
+			region_name: z.string().nullish(),
+			tax_postcode: z.string().nullish(),
+			zip_is_range: z.union([z.string(), z.number()]).nullish(),
+			zip_from: z.union([z.string(), z.number()]).nullish(),
+			zip_to: z.union([z.string(), z.number()]).nullish(),
+			rate: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRates.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			tax_country_id: z.union([z.string(), z.number()]).nullish(),
+			tax_region_id: z.union([z.string(), z.number()]).nullish(),
+			region_name: z.string().nullish(),
+			tax_postcode: z.string().nullish(),
+			zip_is_range: z.union([z.string(), z.number()]).nullish(),
+			zip_from: z.union([z.string(), z.number()]).nullish(),
+			zip_to: z.union([z.string(), z.number()]).nullish(),
+			rate: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRates.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRates.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			tax_country_id: z.union([z.string(), z.number()]).nullish(),
+			tax_region_id: z.union([z.string(), z.number()]).nullish(),
+			region_name: z.string().nullish(),
+			tax_postcode: z.string().nullish(),
+			zip_is_range: z.union([z.string(), z.number()]).nullish(),
+			zip_from: z.union([z.string(), z.number()]).nullish(),
+			zip_to: z.union([z.string(), z.number()]).nullish(),
+			rate: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRates.delete': z.boolean(),
+	'taxRules.create': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			priority: z.union([z.string(), z.number()]).nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			customer_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			product_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			calculate_subtotal: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRules.update': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			priority: z.union([z.string(), z.number()]).nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			customer_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			product_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			calculate_subtotal: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRules.search': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'taxRules.delete': z.boolean(),
+	'taxRules.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			code: z.string().nullish(),
+			priority: z.union([z.string(), z.number()]).nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			customer_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			product_tax_class_ids: z
+				.array(z.union([z.string(), z.number()]))
+				.nullish(),
+			tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+			calculate_subtotal: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'team.list': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-	}),
+			),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'team.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
 	'team.update': z.boolean(),
-	'transactions.list': z.looseObject({
-		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z
-			.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		total_count: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'transactions.get': z.looseObject({
-		transaction_id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]).nullish(),
-		payment_id: z.union([z.string(), z.number()]).nullish(),
-		txn_id: z.union([z.string(), z.number()]).nullish(),
-		parent_txn_id: z.union([z.string(), z.number()]).nullish(),
-		txn_type: z.string().nullish(),
-		is_closed: z.union([z.string(), z.number()]).nullish(),
-		additional_information: z.array(z.string()).nullish(),
-		created_at: z.string().nullish(),
-		child_transactions: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
+	'transactions.list': z
+		.looseObject({
+			items: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			search_criteria: z
+				.looseObject({
+					filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+					sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+					current_page: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			total_count: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'transactions.get': z
+		.looseObject({
+			transaction_id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			order_id: z.union([z.string(), z.number()]).nullish(),
+			payment_id: z.union([z.string(), z.number()]).nullish(),
+			txn_id: z.union([z.string(), z.number()]).nullish(),
+			parent_txn_id: z.union([z.string(), z.number()]).nullish(),
+			txn_type: z.string().nullish(),
+			is_closed: z.union([z.string(), z.number()]).nullish(),
+			additional_information: z.array(z.string()).nullish(),
+			created_at: z.string().nullish(),
+			child_transactions: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'carts.listCoupons': z.array(z.string()),
-	'products.createWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-				category_links: z.array(z.record(z.string(), z.json())).nullish(),
-				stock_item: z.looseObject({}).nullish(),
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				bundle_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_links: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_samples: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
-				configurable_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				configurable_product_links: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-		product_links: z.array(z.looseObject({})).nullish(),
-		options: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		media_gallery_entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		tier_prices: z
-			.array(
-				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
-			)
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.createWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		children: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		path: z.string().nullish(),
-		available_sort_by: z.array(z.string()).nullish(),
-		include_in_menu: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'categories.updateWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		is_active: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		level: z.union([z.string(), z.number()]).nullish(),
-		children: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		path: z.string().nullish(),
-		available_sort_by: z.array(z.string()).nullish(),
-		include_in_menu: z.boolean().nullish(),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'cmsBlocks.createWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsBlocks.updateWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.createWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		page_layout: z.string().nullish(),
-		meta_title: z.string().nullish(),
-		meta_keywords: z.string().nullish(),
-		meta_description: z.string().nullish(),
-		content_heading: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		sort_order: z.string().nullish(),
-		layout_update_xml: z.string().nullish(),
-		custom_theme: z.string().nullish(),
-		custom_root_template: z.string().nullish(),
-		custom_layout_update_xml: z.string().nullish(),
-		custom_theme_from: z.string().nullish(),
-		custom_theme_to: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'cmsPages.updateWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string().nullish(),
-		title: z.string().nullish(),
-		page_layout: z.string().nullish(),
-		meta_title: z.string().nullish(),
-		meta_keywords: z.string().nullish(),
-		meta_description: z.string().nullish(),
-		content_heading: z.string().nullish(),
-		content: z.string().nullish(),
-		creation_time: z.string().nullish(),
-		update_time: z.string().nullish(),
-		sort_order: z.string().nullish(),
-		layout_update_xml: z.string().nullish(),
-		custom_theme: z.string().nullish(),
-		custom_root_template: z.string().nullish(),
-		custom_layout_update_xml: z.string().nullish(),
-		custom_theme_from: z.string().nullish(),
-		custom_theme_to: z.string().nullish(),
-		active: z.boolean().nullish(),
-	}),
-	'products.createAttributeWithVisibility': z.looseObject({
-		extension_attributes: z
-			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
-			.nullish(),
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.updateAttributeWithVisibility': z.looseObject({
-		extension_attributes: z
-			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
-			.nullish(),
-		is_wysiwyg_enabled: z.boolean().nullish(),
-		is_html_allowed_on_front: z.boolean().nullish(),
-		used_for_sort_by: z.boolean().nullish(),
-		is_filterable: z.boolean().nullish(),
-		is_filterable_in_search: z.boolean().nullish(),
-		is_used_in_grid: z.boolean().nullish(),
-		is_visible_in_grid: z.boolean().nullish(),
-		is_filterable_in_grid: z.boolean().nullish(),
-		position: z.union([z.string(), z.number()]).nullish(),
-		apply_to: z.array(z.string()).nullish(),
-		is_searchable: z.string().nullish(),
-		is_visible_in_advanced_search: z.string().nullish(),
-		is_comparable: z.string().nullish(),
-		is_used_for_promo_rules: z.string().nullish(),
-		is_visible_on_front: z.string().nullish(),
-		used_in_product_listing: z.string().nullish(),
-		is_visible: z.boolean().nullish(),
-		scope: z.string().nullish(),
-		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string().nullish(),
-		frontend_input: z.string().nullish(),
-		entity_type_id: z.union([z.string(), z.number()]).nullish(),
-		is_required: z.boolean().nullish(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
-		is_user_defined: z.boolean().nullish(),
-		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})).nullish(),
-		note: z.string().nullish(),
-		backend_type: z.string().nullish(),
-		backend_model: z.string().nullish(),
-		source_model: z.string().nullish(),
-		default_value: z.string().nullish(),
-		is_unique: z.string().nullish(),
-		frontend_class: z.string().nullish(),
-		validation_rules: z
-			.array(z.looseObject({ value: z.string().nullish() }))
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'products.updateWithVisibility': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string().nullish(),
-		name: z.string().nullish(),
-		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		price: z.union([z.string(), z.number()]).nullish(),
-		status: z.union([z.string(), z.number()]).nullish(),
-		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]).nullish(),
-		extension_attributes: z
-			.looseObject({
-				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-				category_links: z.array(z.record(z.string(), z.json())).nullish(),
-				stock_item: z.looseObject({}).nullish(),
-				discounts: z.array(z.record(z.string(), z.json())).nullish(),
-				bundle_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_links: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				downloadable_product_samples: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
-				configurable_product_options: z
-					.array(z.record(z.string(), z.json()))
-					.nullish(),
-				configurable_product_links: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-		product_links: z.array(z.looseObject({})).nullish(),
-		options: z
-			.array(
-				z.looseObject({
-					title: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		media_gallery_entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		tier_prices: z
-			.array(
-				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
-			)
-			.nullish(),
-		custom_attributes: z
-			.array(
-				z.looseObject({
-					attribute_code: z.string().nullish(),
-					value: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'products.createWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			visibility: z.union([z.string(), z.number()]).nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+					category_links: z.array(z.record(z.string(), z.json())).nullish(),
+					stock_item: z.looseObject({}).nullish(),
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					bundle_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_links: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_samples: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+					configurable_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					configurable_product_links: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+			product_links: z.array(z.looseObject({})).nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			media_gallery_entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			tier_prices: z
+				.array(
+					z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.createWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			children: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			path: z.string().nullish(),
+			available_sort_by: z.array(z.string()).nullish(),
+			include_in_menu: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'categories.updateWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			is_active: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			level: z.union([z.string(), z.number()]).nullish(),
+			children: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			path: z.string().nullish(),
+			available_sort_by: z.array(z.string()).nullish(),
+			include_in_menu: z.boolean().nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.createWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsBlocks.updateWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.createWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			page_layout: z.string().nullish(),
+			meta_title: z.string().nullish(),
+			meta_keywords: z.string().nullish(),
+			meta_description: z.string().nullish(),
+			content_heading: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			sort_order: z.string().nullish(),
+			layout_update_xml: z.string().nullish(),
+			custom_theme: z.string().nullish(),
+			custom_root_template: z.string().nullish(),
+			custom_layout_update_xml: z.string().nullish(),
+			custom_theme_from: z.string().nullish(),
+			custom_theme_to: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'cmsPages.updateWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			identifier: z.string().nullish(),
+			title: z.string().nullish(),
+			page_layout: z.string().nullish(),
+			meta_title: z.string().nullish(),
+			meta_keywords: z.string().nullish(),
+			meta_description: z.string().nullish(),
+			content_heading: z.string().nullish(),
+			content: z.string().nullish(),
+			creation_time: z.string().nullish(),
+			update_time: z.string().nullish(),
+			sort_order: z.string().nullish(),
+			layout_update_xml: z.string().nullish(),
+			custom_theme: z.string().nullish(),
+			custom_root_template: z.string().nullish(),
+			custom_layout_update_xml: z.string().nullish(),
+			custom_theme_from: z.string().nullish(),
+			custom_theme_to: z.string().nullish(),
+			active: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'products.createAttributeWithVisibility': z
+		.looseObject({
+			extension_attributes: z
+				.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+				.nullish(),
+			is_wysiwyg_enabled: z.boolean().nullish(),
+			is_html_allowed_on_front: z.boolean().nullish(),
+			used_for_sort_by: z.boolean().nullish(),
+			is_filterable: z.boolean().nullish(),
+			is_filterable_in_search: z.boolean().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			apply_to: z.array(z.string()).nullish(),
+			is_searchable: z.string().nullish(),
+			is_visible_in_advanced_search: z.string().nullish(),
+			is_comparable: z.string().nullish(),
+			is_used_for_promo_rules: z.string().nullish(),
+			is_visible_on_front: z.string().nullish(),
+			used_in_product_listing: z.string().nullish(),
+			is_visible: z.boolean().nullish(),
+			scope: z.string().nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_code: z.string().nullish(),
+			frontend_input: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			is_required: z.boolean().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			is_user_defined: z.boolean().nullish(),
+			default_frontend_label: z.string().nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
+			note: z.string().nullish(),
+			backend_type: z.string().nullish(),
+			backend_model: z.string().nullish(),
+			source_model: z.string().nullish(),
+			default_value: z.string().nullish(),
+			is_unique: z.string().nullish(),
+			frontend_class: z.string().nullish(),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.updateAttributeWithVisibility': z
+		.looseObject({
+			extension_attributes: z
+				.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+				.nullish(),
+			is_wysiwyg_enabled: z.boolean().nullish(),
+			is_html_allowed_on_front: z.boolean().nullish(),
+			used_for_sort_by: z.boolean().nullish(),
+			is_filterable: z.boolean().nullish(),
+			is_filterable_in_search: z.boolean().nullish(),
+			is_used_in_grid: z.boolean().nullish(),
+			is_visible_in_grid: z.boolean().nullish(),
+			is_filterable_in_grid: z.boolean().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			apply_to: z.array(z.string()).nullish(),
+			is_searchable: z.string().nullish(),
+			is_visible_in_advanced_search: z.string().nullish(),
+			is_comparable: z.string().nullish(),
+			is_used_for_promo_rules: z.string().nullish(),
+			is_visible_on_front: z.string().nullish(),
+			used_in_product_listing: z.string().nullish(),
+			is_visible: z.boolean().nullish(),
+			scope: z.string().nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
+			attribute_code: z.string().nullish(),
+			frontend_input: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
+			is_required: z.boolean().nullish(),
+			options: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			is_user_defined: z.boolean().nullish(),
+			default_frontend_label: z.string().nullish(),
+			frontend_labels: z.array(z.looseObject({})).nullish(),
+			note: z.string().nullish(),
+			backend_type: z.string().nullish(),
+			backend_model: z.string().nullish(),
+			source_model: z.string().nullish(),
+			default_value: z.string().nullish(),
+			is_unique: z.string().nullish(),
+			frontend_class: z.string().nullish(),
+			validation_rules: z
+				.array(z.looseObject({ value: z.string().nullish() }))
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'products.updateWithVisibility': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			sku: z.string().nullish(),
+			name: z.string().nullish(),
+			attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+			price: z.union([z.string(), z.number()]).nullish(),
+			status: z.union([z.string(), z.number()]).nullish(),
+			visibility: z.union([z.string(), z.number()]).nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			weight: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z
+				.looseObject({
+					website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+					category_links: z.array(z.record(z.string(), z.json())).nullish(),
+					stock_item: z.looseObject({}).nullish(),
+					discounts: z.array(z.record(z.string(), z.json())).nullish(),
+					bundle_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_links: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					downloadable_product_samples: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+					configurable_product_options: z
+						.array(z.record(z.string(), z.json()))
+						.nullish(),
+					configurable_product_links: z
+						.array(z.union([z.string(), z.number()]))
+						.nullish(),
+				})
+				.nullish(),
+			product_links: z.array(z.looseObject({})).nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						title: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			media_gallery_entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			tier_prices: z
+				.array(
+					z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			custom_attributes: z
+				.array(
+					z.looseObject({
+						attribute_code: z.string().nullish(),
+						value: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasPayload),
 	'images.download': FileOutputSchema,
-	'images.upload': z.union([z.number(), z.string()]),
+	'images.upload': z.union([z.number(), z.string()]).refine(hasPayload),
+	'orders.updateAddress': z
+		.looseObject({
+			address_type: z.string().nullish(),
+			city: z.string().nullish(),
+			company: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
+			customer_address_id: z.union([z.string(), z.number()]).nullish(),
+			customer_id: z.union([z.string(), z.number()]).nullish(),
+			email: z.string().nullish(),
+			entity_id: z.union([z.string(), z.number()]).nullish(),
+			fax: z.string().nullish(),
+			firstname: z.string().nullish(),
+			lastname: z.string().nullish(),
+			middlename: z.string().nullish(),
+			parent_id: z.union([z.string(), z.number()]).nullish(),
+			postcode: z.string().nullish(),
+			prefix: z.string().nullish(),
+			region: z.string().nullish(),
+			region_code: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
+			street: z.array(z.string()).nullish(),
+			suffix: z.string().nullish(),
+			telephone: z.string().nullish(),
+			vat_id: z.union([z.string(), z.number()]).nullish(),
+			vat_is_valid: z.union([z.string(), z.number()]).nullish(),
+			vat_request_date: z.string().nullish(),
+			vat_request_id: z.union([z.string(), z.number()]).nullish(),
+			vat_request_success: z.union([z.string(), z.number()]).nullish(),
+			extension_attributes: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'creditMemos.cancel': z.boolean(),
+	'customers.resendConfirmation': z.boolean(),
+	'carts.assignCustomer': z.boolean(),
+	'images.list': z
+		.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				media_type: z.string().nullish(),
+				label: z.string().nullish(),
+				position: z.union([z.string(), z.number()]).nullish(),
+				disabled: z.boolean().nullish(),
+				types: z.array(z.string()).nullish(),
+				file: z.string().nullish(),
+				content: z
+					.looseObject({
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'images.get': z
+		.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			media_type: z.string().nullish(),
+			label: z.string().nullish(),
+			position: z.union([z.string(), z.number()]).nullish(),
+			disabled: z.boolean().nullish(),
+			types: z.array(z.string()).nullish(),
+			file: z.string().nullish(),
+			content: z
+				.looseObject({ type: z.string().nullish(), name: z.string().nullish() })
+				.nullish(),
+			extension_attributes: z
+				.looseObject({ video_content: z.looseObject({}).nullish() })
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'images.update': z.boolean(),
+	'images.remove': z.boolean(),
 };

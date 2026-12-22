@@ -102,12 +102,12 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				event_id: z.union([z.string(), z.number()]).optional(),
+				entity_id: z.union([z.string(), z.number()]).optional(),
+			}),
 			response: eventSchema,
-			description:
-				'AdobeCommerce ' +
-				event +
-				' notification with sensitive fields omitted.',
+			description: 'AdobeCommerce ' + event + ' notification.',
 		},
 	]),
 );
