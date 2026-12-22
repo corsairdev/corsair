@@ -1,0 +1,1351 @@
+{
+  "id": "backblaze",
+  "displayName": "Backblaze B2",
+  "description": "Manage B2 buckets, files, multipart uploads, file versions, retention, application keys and signed bucket notifications.",
+  "npmPackageName": "@corsair-dev/backblaze",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "key_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Application key",
+        "placeholder": "Create an application key under B2 Cloud Storage → Application Keys"
+      },
+      "key_id": {
+        "required": true,
+        "label": "Application key ID",
+        "placeholder": "Copy the keyID beside the application key",
+        "example": "example-id"
+      }
+    },
+    "check": {
+      "op": "buckets.list",
+      "args": {
+        "body": {}
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "backblaze.api.buckets.create",
+      "shortPath": "buckets.create",
+      "description": "Create a private bucket. Lifecycle rules can delete versions automatically. Use buckets.update to enable permanent Object Lock.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lifecycleRules?: { fileNamePrefix: string, daysFromUploadingToHiding?: number | null, daysFromHidingToDeleting?: number | null, daysFromStartingToCancelingUnfinishedLargeFiles?: number | null }[], corsRules?: { corsRuleName: string, allowedOrigins: string[], allowedHeaders?: string[] | null, allowedOperations: string[], exposeHeaders?: string[] | null, maxAgeSeconds: number }[], defaultServerSideEncryption?: { mode: SSE-B2, algorithm: AES256 } | { mode: null, algorithm?: null }, bucketName: string, bucketType: allPrivate, bucketInfo?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucketName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucketType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.createPublic",
+      "shortPath": "buckets.createPublic",
+      "description": "Make a new bucket publicly readable. Object Lock cannot be disabled after enabling it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lifecycleRules?: { fileNamePrefix: string, daysFromUploadingToHiding?: number | null, daysFromHidingToDeleting?: number | null, daysFromStartingToCancelingUnfinishedLargeFiles?: number | null }[], corsRules?: { corsRuleName: string, allowedOrigins: string[], allowedHeaders?: string[] | null, allowedOperations: string[], exposeHeaders?: string[] | null, maxAgeSeconds: number }[], defaultServerSideEncryption?: { mode: SSE-B2, algorithm: AES256 } | { mode: null, algorithm?: null }, fileLockEnabled?: boolean, bucketName: string, bucketType: allPublic }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucketName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucketType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.getNotificationRules",
+      "shortPath": "buckets.getNotificationRules",
+      "description": "Get bucket notification rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ bucketId: string | number, eventNotificationRules: JsonValue[] }[] | { eventNotificationRules: JsonValue[] }"
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.list",
+      "shortPath": "buckets.list",
+      "description": "List buckets accessible to this key. Restricted keys query each allowed bucket separately.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucketId?: string | number, bucketName?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ bucketId: string, bucketName?: string | null, bucketType?: string | null, revision?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.remove",
+      "shortPath": "buckets.remove",
+      "description": "Delete bucket.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucketId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucketName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucketType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.setNotificationRules",
+      "shortPath": "buckets.setNotificationRules",
+      "description": "Replace every notification rule. Reads omit signing secrets and custom headers. B2 has no partial edit, so supply the full original configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucketId: string | number, eventNotificationRules: { name: string, isEnabled: boolean, eventTypes: string[], objectNamePrefix: string, targetConfiguration: { targetType: webhook, url: string, hmacSha256SigningSecret?: string, maxEventsPerBatch?: number, customHeaders?: { name: string, value: string }[] } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ bucketId: string | number, eventNotificationRules: JsonValue[] }[] | { eventNotificationRules: JsonValue[] }"
+      }
+    },
+    {
+      "path": "backblaze.api.buckets.update",
+      "shortPath": "buckets.update",
+      "description": "Change only supplied settings. allPublic exposes files. Each of bucketInfo, lifecycleRules and corsRules replaces the whole collection. Object Lock is permanent. A null encryption mode resets the default to SSE-B2 with AES256. Omit the encryption setting to preserve it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lifecycleRules?: { fileNamePrefix: string, daysFromUploadingToHiding?: number | null, daysFromHidingToDeleting?: number | null, daysFromStartingToCancelingUnfinishedLargeFiles?: number | null }[], corsRules?: { corsRuleName: string, allowedOrigins: string[], allowedHeaders?: string[] | null, allowedOperations: string[], exposeHeaders?: string[] | null, maxAgeSeconds: number }[], defaultServerSideEncryption?: { mode: SSE-B2, algorithm: AES256 } | { mode: null, algorithm?: null }, fileLockEnabled?: boolean, bucketId: string | number, bucketType?: allPrivate | allPublic, ifRevisionIs?: number, defaultRetention?: { mode: null, period?: null } | { mode: governance | compliance, period: { unit: days | years, duration: number } }, bucketInfo?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bucketName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bucketType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.cancelUpload",
+      "shortPath": "files.cancelUpload",
+      "description": "Cancel large file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.copy",
+      "shortPath": "files.copy",
+      "description": "Copy an existing version into a new file version. The destination uses additional billable storage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sourceFileId: string | number, fileName: string, destinationBucketId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.copyPart",
+      "shortPath": "files.copyPart",
+      "description": "Copy a byte range into a numbered part. Each part except the last must be at least 5 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sourceFileId: string | number, largeFileId: string | number, partNumber: number, range?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "contentSha1",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download by version ID. For files over 25 MiB request successive inclusive ranges such as bytes=0-1048575.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "totalSize",
+            "optional": true,
+            "type": "number",
+            "description": "Complete file size in bytes when Content-Range supplies it. byteLength is the size of this response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.downloadByName",
+      "shortPath": "files.downloadByName",
+      "description": "Download the latest version by bucket and file name. Pass an inclusive byte range for files over 25 MiB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bucketName",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "totalSize",
+            "optional": true,
+            "type": "number",
+            "description": "Complete file size in bytes when Content-Range supplies it. byteLength is the size of this response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.finishLargeFile",
+      "shortPath": "files.finishLargeFile",
+      "description": "Assemble uploaded parts in the order of their checksums and publish the file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileId: string | number, partSha1Array: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read metadata for one file version by file ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.hide",
+      "shortPath": "files.hide",
+      "description": "Create a hide marker that makes the current version unavailable by name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucketId: string | number, fileName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.list",
+      "shortPath": "files.list",
+      "description": "List file names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "maxFileCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startFileName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delimiter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ fileId: string | null, fileName: string, action?: string | null, contentLength?: number | string | null, uploadTimestamp?: number | string | null }[]"
+          },
+          {
+            "key": "nextFileName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextFileId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.listParts",
+      "shortPath": "files.listParts",
+      "description": "List uploaded part numbers and checksums. Pass nextPartNumber as startPartNumber to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "startPartNumber",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxPartCount",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parts",
+            "optional": false,
+            "type": "{ partNumber: number | string, contentSha1?: string | null }[]"
+          },
+          {
+            "key": "nextPartNumber",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.listUnfinished",
+      "shortPath": "files.listUnfinished",
+      "description": "List unfinished large uploads in a bucket, optionally filtered by name prefix.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "maxFileCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "namePrefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startFileId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ fileId: string | null, fileName: string, action?: string | null, contentLength?: number | string | null, uploadTimestamp?: number | string | null }[]"
+          },
+          {
+            "key": "nextFileName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextFileId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.listVersions",
+      "shortPath": "files.listVersions",
+      "description": "List file versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "maxFileCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startFileName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delimiter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startFileId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ fileId: string | null, fileName: string, action?: string | null, contentLength?: number | string | null, uploadTimestamp?: number | string | null }[]"
+          },
+          {
+            "key": "nextFileName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextFileId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.removeVersion",
+      "shortPath": "files.removeVersion",
+      "description": "Permanently delete a specific file version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bypassGovernance?: boolean, fileName: string, fileId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.setLegalHold",
+      "shortPath": "files.setLegalHold",
+      "description": "Update file legal hold.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileName: string, fileId: string | number, legalHold: on | off }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.setRetention",
+      "shortPath": "files.setRetention",
+      "description": "Set retention for a specific version. Compliance retention cannot be shortened or removed. Clearing governance requires bypassGovernance and permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fileName: string, fileId: string | number, bypassGovernance?: boolean, fileRetention: { mode: null, retainUntilTimestamp?: null } | { mode: governance | compliance, retainUntilTimestamp: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.startLargeFile",
+      "shortPath": "files.startLargeFile",
+      "description": "Reserve an unfinished file ID. Upload numbered parts of at least 5 MB each except the last, then call files.finishLargeFile.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucketId: string | number, fileName: string, contentType: string, fileInfo?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file of up to 25 MiB to the bucket, creating a new version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bucketId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "uploadTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.files.uploadPart",
+      "shortPath": "files.uploadPart",
+      "description": "Upload a numbered part of at most 25 MiB. Each part except the last must be at least 5 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "partNumber",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partNumber",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "contentSha1",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Create an application key and return its secret once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ keyName: string, capabilities: string[], validDurationInSeconds?: number, bucketIds?: string[], namePrefix?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationKeyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "expirationTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "applicationKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "List application key metadata without key material.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxKeyCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "startApplicationKeyId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ applicationKeyId: string, keyName?: string | null, capabilities?: string[] | null, expirationTimestamp?: number | string | null }[]"
+          },
+          {
+            "key": "nextApplicationKeyId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "backblaze.api.keys.remove",
+      "shortPath": "keys.remove",
+      "description": "Delete key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ applicationKeyId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationKeyId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "keyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "expirationTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "backblaze.webhooks.bucket.notification",
+      "shortPath": "bucket.notification",
+      "description": "Backblaze notification notification with sensitive fields omitted.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ events: { eventId: string | number, accountId: string | number, bucketName: string | number, objectName: string | number, bucketId: string | number, objectVersionId: string | number, eventType: b2:TestEvent | string, eventTimestamp?: number }[] } | { events?: never, eventType: b2:TestEvent, eventId: string | number }"
+      },
+      "responseType": "{ events: { eventId: string | number, accountId: string | number, bucketName: string | number, objectName: string | number, bucketId: string | number, objectVersionId: string | number, eventType: b2:TestEvent | string, eventTimestamp?: number }[] } | { events?: never, eventType: b2:TestEvent, eventId: string | number }",
+      "usageExample": "backblaze({\n    webhookHooks: {\n        bucket: {\n            notification: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

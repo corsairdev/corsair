@@ -1,0 +1,3010 @@
+{
+  "id": "scaleway",
+  "displayName": "Scaleway",
+  "description": "Work with Scaleway Instances, images, volumes, security groups, placement groups, IPs and snapshots.",
+  "npmPackageName": "@corsair-dev/scaleway",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 76,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "IAM secret key",
+        "placeholder": "Copy the secret key when you create an API key for an IAM application"
+      }
+    },
+    "check": {
+      "op": "servers.list",
+      "args": {
+        "zone": "fr-par-1",
+        "per_page": 1,
+        "page": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "scaleway.api.blockMigration.checkOrganizationQuotas",
+      "shortPath": "blockMigration.checkOrganizationQuotas",
+      "description": "Check Block Migration Organization Quotas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.dashboard.get",
+      "shortPath": "dashboard.get",
+      "description": "Get Dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ volumes_count?: number | string | null, running_servers_count?: number | string | null, servers_by_types?: {} | null, images_count?: number | string | null, snapshots_count?: number | string | null, servers_count?: number | string | null, security_groups_count?: number | string | null, volumes_l_ssd_count?: number | string | null, volumes_l_ssd_total_size?: number | string | null, private_nics_count?: number | string | null, placement_groups_count?: number | string | null, volumes_scratch_count?: number | string | null, volumes_b_ssd_count?: number | string | null, volumes_b_ssd_total_size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.changeVisibility",
+      "shortPath": "images.changeVisibility",
+      "description": "Set image visibility. A public image can be used outside the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, arch?: unknown_arch | x86_64 | arm | arm64, extra_volumes?: Record<string, { id: string | number }>, tags?: JsonValue[] | null, public?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.create",
+      "shortPath": "images.create",
+      "description": "Create an image from a snapshot without making it public.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, root_volume: string, arch: unknown_arch | x86_64 | arm | arm64, extra_volumes?: Record<string, { id?: string | number, name?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, organization?: string | null, project?: string | null }>, organization?: string | null, project?: string | null, tags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.createWithVisibility",
+      "shortPath": "images.createWithVisibility",
+      "description": "Set image visibility. A public image can be used outside the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, root_volume: string, arch: unknown_arch | x86_64 | arm | arm64, extra_volumes?: Record<string, { id?: string | number, name?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, organization?: string | null, project?: string | null }>, organization?: string | null, project?: string | null, tags?: string[], public?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.delete",
+      "shortPath": "images.delete",
+      "description": "Delete the image with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.images.get",
+      "shortPath": "images.get",
+      "description": "Get details of an image with the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.list",
+      "shortPath": "images.list",
+      "description": "List all existing Instance images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "arch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.set",
+      "shortPath": "images.set",
+      "description": "Replace the full image settings. Omitted settings may reset. Use images.update for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, arch?: unknown_arch | x86_64 | arm | arm64, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { architecture?: unknown_arch | x86_64 | arm | arm64, bootcmdargs?: string, default?: boolean, dtb?: string, id?: string | number, initrd?: string, kernel?: string, organization?: string, public?: boolean, title?: string, project?: string, zone?: string }, extra_volumes?: Record<string, { id?: string | number, name?: string, export_uri?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, creation_date?: string | null, modification_date?: string | null, organization?: string, project?: string, tags?: string[] | null, server?: { id?: string | number, name?: string }, state?: available | snapshotting | fetching | saving | attaching | resizing | hotsyncing | error, zone?: string }>, from_server?: string, organization?: string, public?: boolean, root_volume?: { id?: string | number, name?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot }, state?: available | creating | error, project?: string, tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.images.update",
+      "shortPath": "images.update",
+      "description": "Edit image metadata without changing its visibility.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, arch?: unknown_arch | x86_64 | arm | arm64, extra_volumes?: Record<string, { id: string | number }>, tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, arch?: string | null, creation_date?: string | null, modification_date?: string | null, default_bootscript?: { id?: string | number | null } | null, extra_volumes?: {} | null, from_server?: string | null, organization?: string | null, public?: boolean | null, root_volume?: { id?: string | number | null, name?: string | null } | null, state?: string | null, project?: string | null, tags?: string[] | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.ips.create",
+      "shortPath": "ips.create",
+      "description": "Reserve a flexible IP and attach it to the specified Instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organization?: string | null, project?: string | null, tags?: string[], server?: string | null, type?: unknown_iptype | routed_ipv4 | routed_ipv6 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "{ id?: string | number | null, address?: string | null, reverse?: string | null, server?: { id?: string | number | null, name?: string | null } | null, organization?: string | null, tags?: string[] | null, project?: string | null, type?: string | null, state?: string | null, prefix?: string | null, ipam_id?: string | number | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.ips.delete",
+      "shortPath": "ips.delete",
+      "description": "Delete the IP with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.ips.get",
+      "shortPath": "ips.get",
+      "description": "Get details of an IP with the specified ID or address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "{ id?: string | number | null, address?: string | null, reverse?: string | null, server?: { id?: string | number | null, name?: string | null } | null, organization?: string | null, tags?: string[] | null, project?: string | null, type?: string | null, state?: string | null, prefix?: string | null, ipam_id?: string | number | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.ips.list",
+      "shortPath": "ips.list",
+      "description": "List all flexible IPs in a specified zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "detached",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ips",
+            "optional": false,
+            "type": "{ id?: string | number | null, address?: string | null, reverse?: string | null, server?: { id?: string | number | null, name?: string | null } | null, organization?: string | null, tags?: string[] | null, project?: string | null, type?: string | null, state?: string | null, prefix?: string | null, ipam_id?: string | number | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.ips.releaseToIpam",
+      "shortPath": "ips.releaseToIpam",
+      "description": "Releases the reserved IP without deleting the reservation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "ip_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.ips.update",
+      "shortPath": "ips.update",
+      "description": "Update a flexible IP in the specified zone with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reverse?: string | null, type?: unknown_iptype | routed_ipv4 | routed_ipv6, tags?: JsonValue[] | null, server?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "{ id?: string | number | null, address?: string | null, reverse?: string | null, server?: { id?: string | number | null, name?: string | null } | null, organization?: string | null, tags?: string[] | null, project?: string | null, type?: string | null, state?: string | null, prefix?: string | null, ipam_id?: string | number | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.create",
+      "shortPath": "placementGroups.create",
+      "description": "Create a new placement group in a specified Availability Zone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, organization?: string | null, project?: string | null, tags?: string[], policy_mode?: optional | enforced, policy_type?: max_availability | low_latency }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, policy_mode?: string | null, policy_type?: string | null, policy_respected?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.delete",
+      "shortPath": "placementGroups.delete",
+      "description": "Delete the specified placement group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.get",
+      "shortPath": "placementGroups.get",
+      "description": "Get the specified placement group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, policy_mode?: string | null, policy_type?: string | null, policy_respected?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.getServers",
+      "shortPath": "placementGroups.getServers",
+      "description": "Get all Instances belonging to the specified placement group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.list",
+      "shortPath": "placementGroups.list",
+      "description": "List all placement groups in a specified Availability Zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "placement_groups",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, policy_mode?: string | null, policy_type?: string | null, policy_respected?: boolean | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.replaceServers",
+      "shortPath": "placementGroups.replaceServers",
+      "description": "Set all Instances belonging to the specified placement group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ servers: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.set",
+      "shortPath": "placementGroups.set",
+      "description": "Replace the full placement group settings. Omitted settings may reset. Use placementGroups.update for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, organization?: string, policy_mode?: optional | enforced, policy_type?: max_availability | low_latency, project?: string, tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, policy_mode?: string | null, policy_type?: string | null, policy_respected?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.update",
+      "shortPath": "placementGroups.update",
+      "description": "Edit the placement policy or tags used when scheduling instances.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, tags?: JsonValue[] | null, policy_mode?: optional | enforced, policy_type?: max_availability | low_latency }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "placement_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, policy_mode?: string | null, policy_type?: string | null, policy_respected?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.placementGroups.updateServers",
+      "shortPath": "placementGroups.updateServers",
+      "description": "Update all Instances belonging to the specified placement group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "placement_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ servers: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.products.getServerTypeAvailability",
+      "shortPath": "products.getServerTypeAvailability",
+      "description": "Get availability for all Instance types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "Record<string, { availability?: string | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.products.listServerTypes",
+      "shortPath": "products.listServerTypes",
+      "description": "List available Instance types and their technical details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "Record<string, { monthly_price?: number | string | null, hourly_price?: number | string | null, ncpus?: number | string | null, ram?: number | string | null, arch?: string | null, sku?: string | null, alt_names?: string[] | null, end_of_service?: boolean | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.products.listVolumeTypes",
+      "shortPath": "products.listVolumeTypes",
+      "description": "List all volume types and their technical details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "volumes",
+            "optional": false,
+            "type": "Record<string, { display_name?: string | null, capabilities?: { snapshot?: boolean | null } | null, constraints?: { min?: number | string | null, max?: number | string | null } | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.create",
+      "shortPath": "securityGroups.create",
+      "description": "Create a security group with a specified name and description.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, organization?: string | null, project?: string | null, tags?: string[], organization_default?: boolean | null, project_default?: boolean | null, stateful?: boolean, inbound_default_policy?: unknown_policy | accept | drop, outbound_default_policy?: unknown_policy | accept | drop, enable_default_security?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: string | null, outbound_default_policy?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, organization_default?: boolean | null, project_default?: boolean | null, creation_date?: string | null, modification_date?: string | null, servers?: JsonValue[] | null, stateful?: boolean | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.createRule",
+      "shortPath": "securityGroups.createRule",
+      "description": "Create a rule in the specified security group ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ protocol: unknown_protocol | TCP | UDP | ICMP | ANY, direction: unknown_direction | inbound | outbound, action: unknown_action | accept | drop, ip_range: string, dest_port_from?: number | null, dest_port_to?: number | null, position?: number, editable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.delete",
+      "shortPath": "securityGroups.delete",
+      "description": "Delete a security group with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.deleteRule",
+      "shortPath": "securityGroups.deleteRule",
+      "description": "Delete a security group rule with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "security_group_rule_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.get",
+      "shortPath": "securityGroups.get",
+      "description": "Get the details of a security group with the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: string | null, outbound_default_policy?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, organization_default?: boolean | null, project_default?: boolean | null, creation_date?: string | null, modification_date?: string | null, servers?: JsonValue[] | null, stateful?: boolean | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.getRule",
+      "shortPath": "securityGroups.getRule",
+      "description": "Get details of a security group rule with the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "security_group_rule_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.list",
+      "shortPath": "securityGroups.list",
+      "description": "List all existing security groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project_default",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "security_groups",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: string | null, outbound_default_policy?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, organization_default?: boolean | null, project_default?: boolean | null, creation_date?: string | null, modification_date?: string | null, servers?: JsonValue[] | null, stateful?: boolean | null, state?: string | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.listDefaultRules",
+      "shortPath": "securityGroups.listDefaultRules",
+      "description": "Lists the default rules applied to all the security groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.listRules",
+      "shortPath": "securityGroups.listRules",
+      "description": "List the rules of the a specified security group ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.set",
+      "shortPath": "securityGroups.set",
+      "description": "Replace the full security group settings. Omitted settings may reset. Use securityGroups.update for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, tags?: JsonValue[] | null, creation_date?: string | null, modification_date?: string | null, description?: string, enable_default_security?: boolean, inbound_default_policy?: unknown_policy | accept | drop, outbound_default_policy?: unknown_policy | accept | drop, organization?: string, project?: string, organization_default?: boolean, project_default?: boolean, servers?: { id?: string | number, name?: string }[], stateful?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: string | null, outbound_default_policy?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, organization_default?: boolean | null, project_default?: boolean | null, creation_date?: string | null, modification_date?: string | null, servers?: JsonValue[] | null, stateful?: boolean | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.setRule",
+      "shortPath": "securityGroups.setRule",
+      "description": "Replace the specified firewall rule. Use securityGroups.updateRule for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "security_group_rule_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, protocol?: unknown_protocol | TCP | UDP | ICMP | ANY, direction?: unknown_direction | inbound | outbound, action?: unknown_action | accept | drop, ip_range?: string, dest_port_from?: number | null, dest_port_to?: number | null, position?: number, editable?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.setRules",
+      "shortPath": "securityGroups.setRules",
+      "description": "Replace all firewall rules. Read securityGroups.listRules first and include all rules to retain. An explicit empty array removes every rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rules: { id?: string | number | null, action?: unknown_action | accept | drop | null, protocol?: unknown_protocol | TCP | UDP | ICMP | ANY | null, direction?: unknown_direction | inbound | outbound | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | null, dest_port_to?: number | null, position?: number | null, editable?: boolean | null, zone?: string | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.update",
+      "shortPath": "securityGroups.update",
+      "description": "Update the properties of security group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: unknown_policy | accept | drop, tags?: JsonValue[] | null, organization_default?: boolean | null, project_default?: boolean | null, outbound_default_policy?: unknown_policy | accept | drop, stateful?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "security_group",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, enable_default_security?: boolean | null, inbound_default_policy?: string | null, outbound_default_policy?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, organization_default?: boolean | null, project_default?: boolean | null, creation_date?: string | null, modification_date?: string | null, servers?: JsonValue[] | null, stateful?: boolean | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.securityGroups.updateRule",
+      "shortPath": "securityGroups.updateRule",
+      "description": "Update the properties of a rule from a specified security group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "security_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "security_group_rule_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ protocol?: unknown_protocol | TCP | UDP | ICMP | ANY, direction?: unknown_direction | inbound | outbound, action?: unknown_action | accept | drop, ip_range?: string | null, dest_port_from?: number | null, dest_port_to?: number | null, position?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ id?: string | number | null, protocol?: string | null, direction?: string | null, action?: string | null, ip_range?: string | null, dest_ip_range?: string | null, dest_port_from?: number | string | null, dest_port_to?: number | string | null, position?: number | string | null, editable?: boolean | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.attachFileSystem",
+      "shortPath": "servers.attachFileSystem",
+      "description": "Attach a filesystem volume to an Instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filesystem_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.attachVolume",
+      "shortPath": "servers.attachVolume",
+      "description": "Attach a volume to an Instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volume_id?: string | number, volume_type?: unknown_volume_type | l_ssd | b_ssd | sbs_volume, boot?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.create",
+      "shortPath": "servers.create",
+      "description": "Create a billable Instance with exactly one of project or organization. Set userData before boot. Start it with servers.runAction using poweron and check state with servers.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, commercial_type: string, image?: string | null, volumes?: Record<string, { id?: string | number, boot?: boolean, name?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, base_snapshot?: string, organization?: string | null, project?: string | null }>, enable_ipv6?: boolean, public_ip?: string | null, public_ips?: JsonValue[] | null, boot_type?: local | bootscript | rescue, organization?: string | null, project?: string | null, tags?: string[], security_group?: string | null, placement_group?: string | null, admin_password_encryption_ssh_key_id?: string | number, protected?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.createPrivateNic",
+      "shortPath": "servers.createPrivateNic",
+      "description": "Create a private NIC connecting an Instance to a Private Network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ private_network_id: string | number, tags?: string[], ipam_ip_ids?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "private_nic",
+            "optional": false,
+            "type": "{ id?: string | number | null, server_id?: string | number | null, private_network_id?: string | number | null, mac_address?: string | null, state?: string | null, tags?: string[] | null, creation_date?: string | null, zone?: string | null, ipam_ip_ids?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.delete",
+      "shortPath": "servers.delete",
+      "description": "Delete the stopped Instance. Check attached storage and backups first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.servers.deletePrivateNic",
+      "shortPath": "servers.deletePrivateNic",
+      "description": "Delete a private NIC.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "private_nic_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.servers.detachFileSystem",
+      "shortPath": "servers.detachFileSystem",
+      "description": "Detach a filesystem volume from an Instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filesystem_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.detachVolume",
+      "shortPath": "servers.detachVolume",
+      "description": "Detach a volume from an Instance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volume_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.get",
+      "shortPath": "servers.get",
+      "description": "Get the details of a specified Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.getPrivateNic",
+      "shortPath": "servers.getPrivateNic",
+      "description": "Get private NIC properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "private_nic_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "private_nic",
+            "optional": false,
+            "type": "{ id?: string | number | null, server_id?: string | number | null, private_network_id?: string | number | null, mac_address?: string | null, state?: string | null, tags?: string[] | null, creation_date?: string | null, zone?: string | null, ipam_ip_ids?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.list",
+      "shortPath": "servers.list",
+      "description": "List all Instances in a specified Availability Zone, e.g.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "without_ip",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "with_ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "commercial_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "running | stopped | stopped in place | starting | stopping | locked"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_network",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "creation_date_desc | creation_date_asc | modification_date_desc | modification_date_asc"
+          },
+          {
+            "key": "private_networks",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_nic_mac_address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "servers",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "servers",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.listActions",
+      "shortPath": "servers.listActions",
+      "description": "List all actions (e.g.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.listCompatibleTypes",
+      "shortPath": "servers.listCompatibleTypes",
+      "description": "Get compatible commercial types that can be used to update the Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "compatible_types",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.listPrivateNics",
+      "shortPath": "servers.listPrivateNics",
+      "description": "List all private NICs of a specified Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "private_nics",
+            "optional": false,
+            "type": "{ id?: string | number | null, state?: string | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.runAction",
+      "shortPath": "servers.runAction",
+      "description": "Run a power, backup or lifecycle action. Terminate destroys the server. Backup may incur storage fees. Poll servers.get for state.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ action: poweron | backup | stop_in_place | poweroff | terminate | reboot | enable_routed_ip, name?: string | null, volumes?: Record<string, { volume_type?: unknown_volume_type | l_ssd | b_ssd | unified }>, disable_ipv6?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, description?: string | null, progress?: number | string | null, started_at?: string | null, terminated_at?: string | null, status?: string | null, href_from?: string | null, href_result?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.update",
+      "shortPath": "servers.update",
+      "description": "Update the Instance information, such as name, boot mode, or tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, boot_type?: local | bootscript | rescue, tags?: JsonValue[] | null, volumes?: Record<string, { id?: string | number, boot?: boolean, name?: string | null, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, base_snapshot?: string, organization?: string, project?: string }>, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, public_ips?: JsonValue[] | null, enable_ipv6?: boolean | null, protected?: boolean | null, security_group?: { id?: string | number, name?: string | null }, placement_group?: string | null, private_nics?: JsonValue[] | null, commercial_type?: string | null, admin_password_encryption_ssh_key_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": false,
+            "type": "{ admin_password_encrypted_value?: string | null, id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, allowed_actions?: string[] | null, tags?: string[] | null, commercial_type?: string | null, creation_date?: string | null, dynamic_ip_required?: boolean | null, routed_ip_enabled?: boolean | null, enable_ipv6?: boolean | null, hostname?: string | null, image?: { id?: string | number | null, name?: string | null, state?: string | null } | null, protected?: boolean | null, private_ip?: string | null, public_ip?: { id?: string | number | null, address?: string | null, state?: string | null } | null, public_ips?: JsonValue[] | null, mac_address?: string | null, modification_date?: string | null, state?: string | null, location?: {} | null, ipv6?: { address?: string | null } | null, boot_type?: string | null, volumes?: {} | null, security_group?: { id?: string | number | null, name?: string | null } | null, maintenances?: JsonValue[] | null, state_detail?: string | null, arch?: string | null, placement_group?: { id?: string | number | null, name?: string | null } | null, private_nics?: JsonValue[] | null, zone?: string | null, admin_password_encryption_ssh_key_id?: string | number | null, filesystems?: JsonValue[] | null, end_of_service?: boolean | null, dns?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.servers.updatePrivateNic",
+      "shortPath": "servers.updatePrivateNic",
+      "description": "Update one or more parameter(s) of a specified private NIC.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "private_nic_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "server_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "private_network_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mac_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "creation_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ipam_ip_ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.create",
+      "shortPath": "snapshots.create",
+      "description": "Create a billable snapshot of a local Instance volume. For default Block Storage disks use servers.runAction with backup.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, volume_id?: string | number, tags?: JsonValue[] | null, organization?: string | null, project?: string | null, volume_type?: unknown_volume_type | l_ssd | b_ssd | unified, bucket?: string | null, key?: string | null, size?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, volume_type?: string | null, size?: number | string | null, state?: string | null, base_volume?: { id?: string | number | null, name?: string | null } | null, creation_date?: string | null, modification_date?: string | null, zone?: string | null, error_reason?: string | null }"
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "{ id?: string | number | null, description?: string | null, progress?: number | string | null, started_at?: string | null, terminated_at?: string | null, status?: string | null, href_from?: string | null, href_result?: string | null, zone?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.delete",
+      "shortPath": "snapshots.delete",
+      "description": "Delete the snapshot with the specified ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "snapshot_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.export",
+      "shortPath": "snapshots.export",
+      "description": "Export a snapshot to a specified Object Storage bucket in the same region.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "snapshot_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bucket?: string, key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, description?: string | null, progress?: number | string | null, started_at?: string | null, terminated_at?: string | null, status?: string | null, href_from?: string | null, href_result?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.get",
+      "shortPath": "snapshots.get",
+      "description": "Get details of a snapshot with the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "snapshot_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, volume_type?: string | null, size?: number | string | null, state?: string | null, base_volume?: { id?: string | number | null, name?: string | null } | null, creation_date?: string | null, modification_date?: string | null, zone?: string | null, error_reason?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.list",
+      "shortPath": "snapshots.list",
+      "description": "List all snapshots of an Organization in a specified Availability Zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base_volume_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "snapshots",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, volume_type?: string | null, size?: number | string | null, state?: string | null, base_volume?: { id?: string | number | null, name?: string | null } | null, creation_date?: string | null, modification_date?: string | null, zone?: string | null, error_reason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.set",
+      "shortPath": "snapshots.set",
+      "description": "Replace the full snapshot settings. Omitted settings may reset. Use snapshots.update for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "snapshot_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, name?: string, organization?: string, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, size?: number, state?: available | snapshotting | error | invalid_data | importing | exporting, base_volume?: { id?: string | number, name?: string }, creation_date?: string | null, modification_date?: string | null, project?: string, tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, volume_type?: string | null, size?: number | string | null, state?: string | null, base_volume?: { id?: string | number | null, name?: string | null } | null, creation_date?: string | null, modification_date?: string | null, zone?: string | null, error_reason?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.snapshots.update",
+      "shortPath": "snapshots.update",
+      "description": "Update the properties of a snapshot.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "snapshot_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, tags?: JsonValue[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, volume_type?: string | null, size?: number | string | null, state?: string | null, base_volume?: { id?: string | number | null, name?: string | null } | null, creation_date?: string | null, modification_date?: string | null, zone?: string | null, error_reason?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.userData.delete",
+      "shortPath": "userData.delete",
+      "description": "Delete the specified startup data key. This affects future boots.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.userData.get",
+      "shortPath": "userData.get",
+      "description": "Read UTF-8 text for a user data key, including a cloud-init script. Compressed and binary values are unsupported.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "scaleway.api.userData.list",
+      "shortPath": "userData.list",
+      "description": "List startup data keys on an Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.userData.set",
+      "shortPath": "userData.set",
+      "description": "Replace a startup data value with the supplied text. Use cloud-init as the key for a boot script before powering on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "server_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.create",
+      "shortPath": "volumes.create",
+      "description": "Provision an Instance volume with storage charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, organization?: string | null, project?: string | null, tags?: string[], volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, size?: number | null, base_snapshot?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, export_uri?: string | null, size?: number | string | null, volume_type?: string | null, creation_date?: string | null, modification_date?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, server?: { id?: string | number | null, name?: string | null } | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.delete",
+      "shortPath": "volumes.delete",
+      "description": "Delete the volume and all its data permanently.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "volume_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.get",
+      "shortPath": "volumes.get",
+      "description": "Get details of a volume with the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "volume_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, export_uri?: string | null, size?: number | string | null, volume_type?: string | null, creation_date?: string | null, modification_date?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, server?: { id?: string | number | null, name?: string | null } | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.list",
+      "shortPath": "volumes.list",
+      "description": "List volumes in the specified Availability Zone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "volume_type",
+            "optional": true,
+            "type": "l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "volumes",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, export_uri?: string | null, size?: number | string | null, volume_type?: string | null, creation_date?: string | null, modification_date?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, server?: { id?: string | number | null, name?: string | null } | null, state?: string | null, zone?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.set",
+      "shortPath": "volumes.set",
+      "description": "Replace the full volume settings. Omitted settings may reset. Use volumes.update for partial edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, tags?: JsonValue[] | null, export_uri?: string, size?: number, volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot, creation_date?: string | null, modification_date?: string | null, organization?: string, project?: string, server?: { id?: string | number, name?: string }, state?: available | snapshotting | fetching | saving | attaching | resizing | hotsyncing | error }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, export_uri?: string | null, size?: number | string | null, volume_type?: string | null, creation_date?: string | null, modification_date?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, server?: { id?: string | number | null, name?: string | null } | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scaleway.api.volumes.update",
+      "shortPath": "volumes.update",
+      "description": "Replace the name and/or size properties of a volume specified by its ID, with the specified value(s).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string",
+            "description": "Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1."
+          },
+          {
+            "key": "volume_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string | null, tags?: JsonValue[] | null, size?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, export_uri?: string | null, size?: number | string | null, volume_type?: string | null, creation_date?: string | null, modification_date?: string | null, organization?: string | null, project?: string | null, tags?: string[] | null, server?: { id?: string | number | null, name?: string | null } | null, state?: string | null, zone?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
