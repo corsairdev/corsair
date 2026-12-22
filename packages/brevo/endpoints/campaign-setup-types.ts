@@ -6,6 +6,8 @@ import { ContactSchema } from './contact-schema';
  * folders, attributes, segments, senders, email templates and automations.
  *
  * Inputs are strict, so a misspelled field is refused instead of dropped.
+ * Outputs end in catchall(z.unknown()): Brevo adds fields without notice, and
+ * the caller should get them.
  * Optional response fields are nullish, because Brevo sends null for a field
  * that is not set, whether or not its reference says so.
  */
@@ -116,7 +118,7 @@ const ProcessSchema = z
 		status: z
 			.string()
 			.nullish()
-			.describe('queued, processing, completed, failed or cancelled.'),
+			.describe('queued, in_process, completed, failed or cancelled.'),
 		name: z.string().nullish(),
 		export_url: z.string().nullish(),
 	})
@@ -321,34 +323,14 @@ const TemplateSchema = z
 
 // ── Automations ─────────────────────────────────────────────────────────────
 
-const TRIGGER_TYPES = [
-	'added_to_lists',
-	'removed_from_lists',
-	'order_created',
-	'cart_updated',
-	'custom_event',
-	'contact_match_one_segment',
-	'anniversary',
-	'page_visited',
-	'manual_trigger',
-] as const;
-
-const STEP_TYPES = [
-	'send_email',
-	'time_delay',
-	'add_to_list',
-	'remove_from_list',
-	'update_contact_attribute',
-	'call_webhook',
-	'send_sms',
-	'delete_contact',
-	'blocklist_contact',
-	'start_another_workflow',
-	'go_to_step',
-	'percentage_split',
-] as const;
+// Brevo decides which trigger and step types an account may use, and its live
+// catalog lists more than its reference does (form_submitted, email_opened,
+// conditional_split…). So the type is any catalog name, and triggers and steps
+// keep fields that aren't named here. Brevo reports a wrong field by its path.
+const nodeType = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
 
 const named = z.strictObject({ id, name: z.string() });
+// Settings whose keys depend on the type, or that Brevo documents as open.
 const fields = z.record(z.string(), z.unknown());
 
 const reentry = z
@@ -363,11 +345,19 @@ const reentry = z
 	.describe('Left out, a contact goes through the automation once, ever.');
 
 const triggerFields = {
-	type: z.enum(TRIGGER_TYPES),
+	type: nodeType.describe(
+		'From automations.getCatalog, e.g. added_to_lists, form_submitted, custom_event or anniversary.',
+	),
 	lists: z
 		.array(named)
 		.optional()
 		.describe('added_to_lists, removed_from_lists: from lists.list.'),
+	forms: z
+		.array(z.strictObject({ id: z.string(), name: z.string() }))
+		.optional()
+		.describe(
+			"form_submitted: forms made in Brevo. The id is the 24-character one in the form's URL.",
+		),
 	event_name: z
 		.string()
 		.max(100)
@@ -396,7 +386,9 @@ const triggerFields = {
 };
 
 const stepFields = {
-	type: z.enum(STEP_TYPES),
+	type: nodeType.describe(
+		'From automations.getCatalog, e.g. send_email, time_delay or conditional_split.',
+	),
 	send_email: fields
 		.optional()
 		.describe('{ template_id }, from emailTemplates.list.'),
@@ -427,13 +419,13 @@ const workflowText = {
 const newWorkflow = {
 	...workflowText,
 	triggers: z
-		.array(z.strictObject(triggerFields))
+		.array(z.looseObject(triggerFields))
 		.min(1)
 		.max(3)
 		.describe('What starts the automation, each type at most once.'),
 	steps: z
 		.array(
-			z.strictObject({
+			z.looseObject({
 				id: stepLabel.describe('Your own label for the step.'),
 				next: stepLabel
 					.nullable()
@@ -451,7 +443,7 @@ const newWorkflow = {
 const editedWorkflow = {
 	...workflowText,
 	triggers: z
-		.array(z.strictObject({ id: nodeId.optional(), ...triggerFields }))
+		.array(z.looseObject({ id: nodeId.optional(), ...triggerFields }))
 		.min(1)
 		.max(3)
 		.describe(
@@ -459,7 +451,7 @@ const editedWorkflow = {
 		),
 	steps: z
 		.array(
-			z.strictObject({ id: nodeId, next: nodeId.nullable(), ...stepFields }),
+			z.looseObject({ id: nodeId, next: nodeId.nullable(), ...stepFields }),
 		)
 		.min(1)
 		.max(50)
@@ -604,7 +596,9 @@ export const BrevoCampaignSetupInputSchemas = {
 				'user',
 			])
 			.optional()
-			.describe('normal, transactional and category attributes.'),
+			.describe(
+				"Needed for normal, transactional and category attributes. For the category one it is 'category'.",
+			),
 		isRecurring: z
 			.boolean()
 			.optional()

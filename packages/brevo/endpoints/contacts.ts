@@ -96,8 +96,10 @@ export const create: BrevoEndpoints['contactsCreate'] = async (ctx, input) => {
 	const raw = await makeBrevoRequest<unknown>('contacts', ctx.key, {
 		method: 'POST',
 		body,
+		requireJson: true,
 	});
-	// 201 carries the new id; 204 (an existing contact, updated) has no body.
+	// 201 carries the new id. With requireJson only a 204, which Brevo sends for
+	// an existing contact it updated, comes back undefined.
 	const response = BrevoEndpointOutputSchemas.contactsCreate.parse(
 		raw === undefined && parsed.updateEnabled ? { updated: true } : raw,
 	);
@@ -220,7 +222,7 @@ export const createDoubleOptIn: BrevoEndpoints['contactsCreateDoubleOptIn'] =
 	async (ctx, input) => {
 		const body =
 			BrevoEndpointInputSchemas.contactsCreateDoubleOptIn.parse(input);
-		return runBrevo(ctx, {
+		return runBrevo(ctx, BrevoEndpointOutputSchemas.contactsCreateDoubleOptIn, {
 			name: 'contacts.createDoubleOptIn',
 			path: 'contacts/doubleOptinConfirmation',
 			method: 'POST',

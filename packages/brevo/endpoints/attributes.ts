@@ -21,7 +21,7 @@ export const create: BrevoEndpoints['attributesCreate'] = async (
 	input,
 ) => {
 	const { category, name, ...body } = In.attributesCreate.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.attributesCreate, {
 		name: 'attributes.create',
 		path: attributePath(category, name),
 		method: 'POST',
@@ -35,7 +35,7 @@ export const update: BrevoEndpoints['attributesUpdate'] = async (
 	input,
 ) => {
 	const { category, name, ...body } = In.attributesUpdate.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.attributesUpdate, {
 		name: 'attributes.update',
 		path: attributePath(category, name),
 		method: 'PUT',
@@ -49,7 +49,7 @@ export const deleteAttribute: BrevoEndpoints['attributesDelete'] = async (
 	input,
 ) => {
 	const { category, name } = In.attributesDelete.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.attributesDelete, {
 		name: 'attributes.delete',
 		path: attributePath(category, name),
 		method: 'DELETE',

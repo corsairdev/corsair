@@ -102,7 +102,7 @@ await corsair.brevo.api.attributes.create({});
 |------|------|----------|-------------|
 | `category` | `normal \| transactional \| category \| calculated \| global` | Yes | — |
 | `name` | `string` | Yes | — |
-| `type` | `text \| date \| float \| boolean \| id \| category \| multiple-choice \| user` | No | normal, transactional and category attributes. |
+| `type` | `text \| date \| float \| boolean \| id \| category \| multiple-choice \| user` | No | Needed for normal, transactional and category attributes. For the category one it is 'category'. |
 | `isRecurring` | `boolean` | No | calculated and global attributes. |
 | `value` | `string` | No | calculated and global attributes: the formula. |
 | `enumeration` | `object[]` | No | category attributes: every value with its label. |
@@ -293,9 +293,13 @@ await corsair.brevo.api.automations.create({});
 
 ```text
 {
-  type: added_to_lists | removed_from_lists | order_created | cart_updated | custom_event | contact_match_one_segment | anniversary | page_visited | manual_trigger,
+  type: string,
   lists?: {
     id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
     name: string
   }[],
   event_name?: string,
@@ -320,7 +324,7 @@ await corsair.brevo.api.automations.create({});
 {
   id: string,
   next: string | null,
-  type: send_email | time_delay | add_to_list | remove_from_list | update_contact_attribute | call_webhook | send_sms | delete_contact | blocklist_contact | start_another_workflow | go_to_step | percentage_split,
+  type: string,
   send_email?: Record<string, any>,
   time_delay?: Record<string, any>,
   add_to_list?: Record<string, any>,
@@ -660,9 +664,13 @@ await corsair.brevo.api.automations.update({});
 ```text
 {
   id?: number | string,
-  type: added_to_lists | removed_from_lists | order_created | cart_updated | custom_event | contact_match_one_segment | anniversary | page_visited | manual_trigger,
+  type: string,
   lists?: {
     id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
     name: string
   }[],
   event_name?: string,
@@ -687,7 +695,7 @@ await corsair.brevo.api.automations.update({});
 {
   id: number | string,
   next: number | string | null,
-  type: send_email | time_delay | add_to_list | remove_from_list | update_contact_attribute | call_webhook | send_sms | delete_contact | blocklist_contact | start_another_workflow | go_to_step | percentage_split,
+  type: string,
   send_email?: Record<string, any>,
   time_delay?: Record<string, any>,
   add_to_list?: Record<string, any>,
@@ -831,9 +839,13 @@ await corsair.brevo.api.automations.validate({});
 ```text
 {
   id?: number | string,
-  type: added_to_lists | removed_from_lists | order_created | cart_updated | custom_event | contact_match_one_segment | anniversary | page_visited | manual_trigger,
+  type: string,
   lists?: {
     id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
     name: string
   }[],
   event_name?: string,
@@ -858,7 +870,7 @@ await corsair.brevo.api.automations.validate({});
 {
   id: number | string,
   next: number | string | null,
-  type: send_email | time_delay | add_to_list | remove_from_list | update_contact_attribute | call_webhook | send_sms | delete_contact | blocklist_contact | start_another_workflow | go_to_step | percentage_split,
+  type: string,
   send_email?: Record<string, any>,
   time_delay?: Record<string, any>,
   add_to_list?: Record<string, any>,
@@ -2460,7 +2472,7 @@ await corsair.brevo.api.processes.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
-| `status` | `string \| null` | No | queued, processing, completed, failed or cancelled. |
+| `status` | `string \| null` | No | queued, in_process, completed, failed or cancelled. |
 | `name` | `string \| null` | No | — |
 | `export_url` | `string \| null` | No | — |
 
@@ -2474,7 +2486,7 @@ await corsair.brevo.api.processes.get({});
 
 `segments.list`
 
-List contact segments. Segments are made in Brevo, not through the API
+List contact segments with their ids
 
 **Risk:** `read`
 

@@ -685,10 +685,27 @@ describe('Brevo Plugin & Client Tests', () => {
 			});
 			expect(errorHandlers.SERVER_ERROR.match(err as any)).toBe(true);
 
-			const res = await errorHandlers.SERVER_ERROR.handler();
+			const retry = (operation: string) =>
+				errorHandlers.SERVER_ERROR.handler(err, {
+					pluginId: 'brevo',
+					operation,
+					input: {},
+					originalError: err,
+				});
+			const res = await retry('contacts.list');
 			expect(res.maxRetries).toBe(2);
 			expect(res.retryStrategy).toBe('exponential_backoff');
 			expect(res).not.toHaveProperty('backoffMs');
+
+			// Only reads run again: a write may have landed before the 500.
+			const { endpointMeta } = brevo();
+			for (const [path, meta] of Object.entries(endpointMeta ?? {})) {
+				const { maxRetries } = await retry(path);
+				expect([path, maxRetries]).toEqual([
+					path,
+					meta?.riskLevel === 'read' ? 2 : 0,
+				]);
+			}
 		});
 	});
 });

@@ -37,7 +37,7 @@ export const update: BrevoEndpoints['emailTemplatesUpdate'] = async (
 	input,
 ) => {
 	const { templateId, ...body } = In.emailTemplatesUpdate.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.emailTemplatesUpdate, {
 		name: 'emailTemplates.update',
 		path: `smtp/templates/${templateId}`,
 		method: 'PUT',
@@ -51,7 +51,7 @@ export const deleteTemplate: BrevoEndpoints['emailTemplatesDelete'] = async (
 	input,
 ) => {
 	const { templateId } = In.emailTemplatesDelete.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.emailTemplatesDelete, {
 		name: 'emailTemplates.delete',
 		path: `smtp/templates/${templateId}`,
 		method: 'DELETE',

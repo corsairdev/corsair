@@ -31,7 +31,7 @@ export const create: BrevoEndpoints['foldersCreate'] = async (ctx, input) =>
 
 export const update: BrevoEndpoints['foldersUpdate'] = async (ctx, input) => {
 	const { folderId, ...body } = In.foldersUpdate.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.foldersUpdate, {
 		name: 'folders.update',
 		path: `contacts/folders/${folderId}`,
 		method: 'PUT',
@@ -45,7 +45,7 @@ export const deleteFolder: BrevoEndpoints['foldersDelete'] = async (
 	input,
 ) => {
 	const { folderId } = In.foldersDelete.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.foldersDelete, {
 		name: 'folders.delete',
 		path: `contacts/folders/${folderId}`,
 		method: 'DELETE',

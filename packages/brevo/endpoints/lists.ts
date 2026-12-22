@@ -36,7 +36,7 @@ export const create: BrevoEndpoints['listsCreate'] = async (ctx, input) => {
 
 export const update: BrevoEndpoints['listsUpdate'] = async (ctx, input) => {
 	const { listId, ...body } = In.listsUpdate.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.listsUpdate, {
 		name: 'lists.update',
 		path: `contacts/lists/${listId}`,
 		method: 'PUT',
@@ -47,7 +47,7 @@ export const update: BrevoEndpoints['listsUpdate'] = async (ctx, input) => {
 
 export const deleteList: BrevoEndpoints['listsDelete'] = async (ctx, input) => {
 	const { listId } = In.listsDelete.parse(input);
-	return runBrevo(ctx, {
+	return runBrevo(ctx, Out.listsDelete, {
 		name: 'lists.delete',
 		path: `contacts/lists/${listId}`,
 		method: 'DELETE',

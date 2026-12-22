@@ -19,6 +19,11 @@ function getRetryAfterMs(error: Error): number | undefined {
 	return undefined;
 }
 
+/** Operations that change nothing: list…, get… and automations.validate. */
+function isRead(operation: string): boolean {
+	return /^(list|get|validate)/.test(operation.split('.').at(-1) ?? '');
+}
+
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error) => {
@@ -156,7 +161,10 @@ export const errorHandlers = {
 				errorMessage.includes('gateway timeout')
 			);
 		},
-		handler: async () => {
+		handler: async (_error, context) => {
+			// A write may have landed before the 5xx, and running it again could
+			// send the same email twice.
+			if (!isRead(context.operation)) return { maxRetries: 0 };
 			return {
 				maxRetries: 2,
 				retryStrategy: 'exponential_backoff' as const,

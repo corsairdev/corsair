@@ -60,7 +60,7 @@ pnpm add @corsair-dev/brevo
 | `lists.removeContacts` | `brevo.api.lists.removeContacts` | `destructive` | Remove up to 150 contacts, or all of them, from a contact list |
 | `lists.update` | `brevo.api.lists.update` | `write` | Rename a contact list or move it to another folder |
 | `processes.get` | `brevo.api.processes.get` | `read` | Get the status of a background process, such as a contact import |
-| `segments.list` | `brevo.api.segments.list` | `read` | List contact segments. Segments are made in Brevo, not through the API |
+| `segments.list` | `brevo.api.segments.list` | `read` | List contact segments with their ids |
 | `senders.list` | `brevo.api.senders.list` | `read` | List the senders that campaigns and templates can send from |
 
 ## Auth

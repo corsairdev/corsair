@@ -548,8 +548,7 @@ const brevoEndpointMeta = {
 	},
 	'segments.list': {
 		riskLevel: 'read',
-		description:
-			'List contact segments. Segments are made in Brevo, not through the API',
+		description: 'List contact segments with their ids',
 	},
 	'senders.list': {
 		riskLevel: 'read',

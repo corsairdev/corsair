@@ -9,31 +9,44 @@ type Call = {
 	path: string;
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
 	query?: BrevoQuery;
+	/** Already checked by the operation's input schema; its shape differs per call. */
 	body?: unknown;
 	/** What to log. Ids only: no addresses, names or message content. */
-	log?: Record<string, unknown>;
+	log?: Record<string, string | number | number[] | undefined>;
 };
+
+// The reply is unknown until the operation's schema has parsed it.
+type Output<T> = { parse: (reply: unknown) => T };
 
 /** Sends one call, parses the reply with `output` and logs the event. */
 export async function callBrevo<T>(
 	ctx: BrevoContext,
-	output: { parse: (value: unknown) => T },
+	output: Output<T>,
 	{ name, path, method = 'GET', query, body, log = {} }: Call,
 ): Promise<T> {
 	const raw = await makeBrevoRequest<unknown>(path, ctx.key, {
 		method,
 		query,
 		body,
+		requireJson: true,
 	});
 	const response = output.parse(raw);
 	await logEventFromContext(ctx, `brevo.${name}`, log, 'completed');
 	return response;
 }
 
-/** For the calls Brevo answers with an empty 201 or 204. */
-export async function runBrevo(
+/**
+ * For the calls Brevo answers with an empty 201 or 204. The status is the whole
+ * answer: a failure throws in the client. A body Brevo starts to send later is
+ * ignored, because the change has already been made.
+ */
+export async function runBrevo<T>(
 	ctx: BrevoContext,
-	call: Call,
-): Promise<{ success: boolean }> {
-	return callBrevo(ctx, { parse: () => ({ success: true }) }, call);
+	output: Output<T>,
+	{ name, path, method = 'GET', query, body, log = {} }: Call,
+): Promise<T> {
+	await makeBrevoRequest<unknown>(path, ctx.key, { method, query, body });
+	const response = output.parse({ success: true });
+	await logEventFromContext(ctx, `brevo.${name}`, log, 'completed');
+	return response;
 }

@@ -66,13 +66,15 @@ export async function makeBrevoRequest<T>(
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: unknown;
 		query?: BrevoQuery;
+		/** Fail on a success that isn't JSON. An empty 204 is still undefined. */
+		requireJson?: boolean;
 	} = {},
 ): Promise<T> {
 	if (!apiKey.trim()) {
 		throw new AuthMissingError('brevo', 'api_key');
 	}
 
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, requireJson } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: BREVO_API_BASE,
@@ -95,6 +97,7 @@ export async function makeBrevoRequest<T>(
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
 		query,
+		...(requireJson ? { requireJsonResponse: true } : {}),
 	};
 
 	try {

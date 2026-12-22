@@ -7,6 +7,8 @@ import { SPEC_EXAMPLES } from './spec-examples-fixtures';
  * the method, URL, query string and body are the ones Brevo would receive.
  */
 
+// Inputs, bodies and replies are plain JSON here. Each case compares them whole,
+// so naming their types would only repeat the schemas under test.
 type Json = Record<string, unknown>;
 type Path = keyof typeof brevoEndpointSchemas;
 
@@ -462,7 +464,7 @@ describe('campaign setup requests', () => {
 		],
 		[
 			'automations.create',
-			{ ...workflow, steps: [{ ...steps[1], template_id: 12 }] },
+			{ ...workflow, steps: [{ id: 'mail', type: 'send_email' }] },
 		],
 		['automations.update', { ...workflow, workflow_id: 4 }],
 	])('%s refuses %j without calling Brevo', async (path, input) => {
@@ -470,6 +472,31 @@ describe('campaign setup requests', () => {
 		await expect(run(path, input)).rejects.toThrow();
 		expect(mock).not.toHaveBeenCalled();
 	});
+});
+
+// Types Brevo's live catalog lists and its reference doesn't (2026-12-22).
+it('automations.create passes on types and fields it has no schema for', async () => {
+	const body = {
+		name: 'From a form',
+		triggers: [
+			{
+				type: 'form_submitted',
+				forms: [{ id: '65f0c0ffee65f0c0ffee65f0', name: 'Footer' }],
+				contact_filter_ref: 'ref-1',
+			},
+		],
+		steps: [
+			{
+				id: 'a',
+				type: 'notify_by_email',
+				notify_by_email: { to: 1 },
+				next: null,
+			},
+		],
+	};
+	const mock = reply(201, { id: 5, status: 'inactive' });
+	await run('automations.create', body);
+	expect(sent(mock).body).toEqual(body);
 });
 
 describe('null fields', () => {
@@ -561,6 +588,19 @@ describe('requests Brevo used to ignore or that failed after they worked', () =>
 				updateEnabled: true,
 			}),
 		).toEqual({ updated: true });
+	});
+
+	it('contacts.create fails on a broken 201 instead of reporting an update', async () => {
+		global.fetch = jest.fn(
+			async () =>
+				new Response('{"id":', {
+					status: 201,
+					headers: { 'content-type': 'application/json' },
+				}),
+		) as unknown as typeof fetch;
+		await expect(
+			run('contacts.create', { email: 'a@example.com', updateEnabled: true }),
+		).rejects.toThrow('Expected a valid JSON response');
 	});
 
 	it('contacts.create still fails on an empty reply to a plain create', async () => {
