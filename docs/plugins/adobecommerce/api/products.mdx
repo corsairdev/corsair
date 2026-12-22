@@ -19,9 +19,9 @@ Add option to attribute.
 
 ```ts
 await corsair.adobecommerce.api.products.addAttributeOption({
-	attributeCode: 'sample',
+	attributeCode: 'color',
 	body: {
-		option: { label: 'sample', value: 'sample' },
+		option: { label: 'Standard', value: 'Standard' },
 	},
 });
 ```
@@ -67,13 +67,13 @@ Assign a product link to another product.
 
 ```ts
 await corsair.adobecommerce.api.products.addLinks({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
 		items: [{
-			sku: 'sample',
-			link_type: 'sample',
-			linked_product_sku: 'sample',
-			linked_product_type: 'sample',
+			sku: 'MUG-BLUE',
+			link_type: 'Standard',
+			linked_product_sku: 'Standard',
+			linked_product_type: 'Standard',
 			position: 1,
 		}],
 	},
@@ -122,9 +122,9 @@ Assign a product to the website.
 
 ```ts
 await corsair.adobecommerce.api.products.addWebsite({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
-		productWebsiteLink: { sku: 'sample', website_id: 1 },
+		productWebsiteLink: { sku: 'MUG-BLUE', website_id: 1 },
 	},
 });
 ```
@@ -170,7 +170,7 @@ await corsair.adobecommerce.api.products.assignAttribute({
 	body: {
 		attributeSetId: 1,
 		attributeGroupId: 1,
-		attributeCode: 'sample',
+		attributeCode: 'color',
 		sortOrder: 1,
 	},
 });
@@ -207,14 +207,20 @@ await corsair.adobecommerce.api.products.assignAttribute({
 
 `products.create`
 
-Create a hidden product. Use products.createWithVisibility to publish.
+Check the SKU and create a disabled product only if the store returns 404. Requires catalog read access. Use products.update for an existing product.
 
 **Risk:** `write`
 
 ```ts
 await corsair.adobecommerce.api.products.create({
 	body: {
-		product: { sku: 'sample', name: 'Example' },
+		product: {
+			sku: 'MUG-BLUE',
+			name: 'Blue mug',
+			type_id: 'simple',
+			price: 14.95,
+			attribute_set_id: 4,
+		},
 	},
 });
 ```
@@ -228,7 +234,7 @@ await corsair.adobecommerce.api.products.create({
 {
   body: {
     product: {
-      id?: number | string,
+      id?: never,
       sku: string,
       name?: string,
       attribute_set_id?: number | string,
@@ -370,8 +376,8 @@ Save attribute data. Use products.createAttributeWithVisibility to change live s
 await corsair.adobecommerce.api.products.createAttribute({
 	body: {
 		attribute: {
-			attribute_code: 'sample',
-			frontend_input: 'sample',
+			attribute_code: 'color',
+			frontend_input: 'Standard',
 			entity_type_id: '123456789',
 			is_required: true,
 			frontend_labels: [{}],
@@ -611,7 +617,7 @@ Create attribute set from data.
 ```ts
 await corsair.adobecommerce.api.products.createAttributeSet({
 	body: {
-		attributeSet: { attribute_set_name: 'sample', sort_order: 1 },
+		attributeSet: { attribute_set_name: 'Standard', sort_order: 1 },
 		skeletonId: 1,
 	},
 });
@@ -669,8 +675,8 @@ Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_vi
 await corsair.adobecommerce.api.products.createAttributeWithVisibility({
 	body: {
 		attribute: {
-			attribute_code: 'sample',
-			frontend_input: 'sample',
+			attribute_code: 'color',
+			frontend_input: 'Standard',
 			entity_type_id: '123456789',
 			is_required: true,
 			frontend_labels: [{}],
@@ -843,9 +849,9 @@ Save Custom Option.
 await corsair.adobecommerce.api.products.createOption({
 	body: {
 		option: {
-			product_sku: 'sample',
-			title: 'sample',
-			type: 'sample',
+			product_sku: 'Standard',
+			title: 'Store hours',
+			type: 'Standard',
 			sort_order: 1,
 			is_require: true,
 		},
@@ -934,7 +940,7 @@ Create product. Allows changes to status, visibility.
 ```ts
 await corsair.adobecommerce.api.products.createWithVisibility({
 	body: {
-		product: { sku: 'sample' },
+		product: { sku: 'MUG-BLUE' },
 	},
 });
 ```
@@ -1090,7 +1096,7 @@ Products/&#123;sku&#125;.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.delete({ sku: 'sample' });
+await corsair.adobecommerce.api.products.delete({ sku: 'MUG-BLUE' });
 ```
 
 **Input**
@@ -1115,7 +1121,7 @@ Delete Attribute by id.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.deleteAttribute({ attributeCode: 'sample' });
+await corsair.adobecommerce.api.products.deleteAttribute({ attributeCode: 'color' });
 ```
 
 **Input**
@@ -1165,7 +1171,7 @@ Delete option from attribute.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.deleteAttributeOption({ attributeCode: 'sample', optionId: '123456789' });
+await corsair.adobecommerce.api.products.deleteAttributeOption({ attributeCode: 'color', optionId: '123456789' });
 ```
 
 **Input**
@@ -1218,7 +1224,7 @@ Delete product cost.
 ```ts
 await corsair.adobecommerce.api.products.deleteCosts({
 	body: {
-		skus: ['sample'],
+		skus: ['Standard'],
 	},
 });
 ```
@@ -1256,7 +1262,7 @@ Products/&#123;sku&#125;/links/&#123;type&#125;/&#123;linkedProductSku&#125;.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.deleteLink({ sku: 'sample', type: 'sample', linkedProductSku: 'sample' });
+await corsair.adobecommerce.api.products.deleteLink({ sku: 'MUG-BLUE', type: 'Standard', linkedProductSku: 'Standard' });
 ```
 
 **Input**
@@ -1283,7 +1289,7 @@ Products/&#123;sku&#125;/options/&#123;optionId&#125;.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.deleteOption({ sku: 'sample', optionId: 1 });
+await corsair.adobecommerce.api.products.deleteOption({ sku: 'MUG-BLUE', optionId: 1 });
 ```
 
 **Input**
@@ -1314,9 +1320,9 @@ await corsair.adobecommerce.api.products.deleteSpecialPrices({
 		prices: [{
 			price: 1,
 			store_id: 1,
-			sku: 'sample',
-			price_from: 'sample',
-			price_to: 'sample',
+			sku: 'MUG-BLUE',
+			price_from: 'Standard',
+			price_to: 'Standard',
 		}],
 	},
 });
@@ -1375,7 +1381,7 @@ Remove tier price from product.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.deleteTierPrice({ sku: 'sample', customerGroupId: '123456789', qty: 1 });
+await corsair.adobecommerce.api.products.deleteTierPrice({ sku: 'MUG-BLUE', customerGroupId: '123456789', qty: 1 });
 ```
 
 **Input**
@@ -1406,10 +1412,10 @@ await corsair.adobecommerce.api.products.deleteTierPrices({
 	body: {
 		prices: [{
 			price: 1,
-			price_type: 'sample',
+			price_type: 'Standard',
 			website_id: 1,
-			sku: 'sample',
-			customer_group: 'sample',
+			sku: 'MUG-BLUE',
+			customer_group: 'Standard',
 			quantity: 1,
 		}],
 	},
@@ -1470,7 +1476,7 @@ Get info about product by product SKU.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.get({ sku: 'sample' });
+await corsair.adobecommerce.api.products.get({ sku: 'MUG-BLUE' });
 ```
 
 **Input**
@@ -1586,7 +1592,7 @@ Retrieve specific attribute.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.getAttribute({ attributeCode: 'sample' });
+await corsair.adobecommerce.api.products.getAttribute({ attributeCode: 'color' });
 ```
 
 **Input**
@@ -1735,7 +1741,7 @@ Return product prices.
 ```ts
 await corsair.adobecommerce.api.products.getBasePrices({
 	body: {
-		skus: ['sample'],
+		skus: ['Standard'],
 	},
 });
 ```
@@ -1789,7 +1795,7 @@ Return product prices.
 ```ts
 await corsair.adobecommerce.api.products.getCosts({
 	body: {
-		skus: ['sample'],
+		skus: ['Standard'],
 	},
 });
 ```
@@ -1841,7 +1847,7 @@ Retrieve 'is_filterable' property for specific attribute as integer.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.getFilterability({ attributeCode: 'sample' });
+await corsair.adobecommerce.api.products.getFilterability({ attributeCode: 'color' });
 ```
 
 **Input**
@@ -1866,7 +1872,7 @@ Get custom option for a specific product.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.getOption({ sku: 'sample', optionId: 1 });
+await corsair.adobecommerce.api.products.getOption({ sku: 'MUG-BLUE', optionId: 1 });
 ```
 
 **Input**
@@ -1924,7 +1930,7 @@ Return product's special price.
 ```ts
 await corsair.adobecommerce.api.products.getSpecialPrices({
 	body: {
-		skus: ['sample'],
+		skus: ['Standard'],
 	},
 });
 ```
@@ -1980,7 +1986,7 @@ Return product prices.
 ```ts
 await corsair.adobecommerce.api.products.getTierPrices({
 	body: {
-		skus: ['sample'],
+		skus: ['Standard'],
 	},
 });
 ```
@@ -2187,7 +2193,7 @@ Retrieve list of attribute options.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.listAttributeOptions({ attributeCode: 'sample' });
+await corsair.adobecommerce.api.products.listAttributeOptions({ attributeCode: 'color' });
 ```
 
 **Input**
@@ -2408,7 +2414,7 @@ Provide a list of the product link type attributes.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.listLinkAttributes({ type: 'sample' });
+await corsair.adobecommerce.api.products.listLinkAttributes({ type: 'Standard' });
 ```
 
 **Input**
@@ -2446,7 +2452,7 @@ Provide the list of links for a specific product.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.listLinks({ sku: 'sample', type: 'sample' });
+await corsair.adobecommerce.api.products.listLinks({ sku: 'MUG-BLUE', type: 'Standard' });
 ```
 
 **Input**
@@ -2522,7 +2528,7 @@ Get the list of custom options for a specific product.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.listOptions({ sku: 'sample' });
+await corsair.adobecommerce.api.products.listOptions({ sku: 'MUG-BLUE' });
 ```
 
 **Input**
@@ -2679,7 +2685,7 @@ Get tier price of product.
 **Risk:** `read`
 
 ```ts
-await corsair.adobecommerce.api.products.listTierPrices({ sku: 'sample', customerGroupId: '123456789' });
+await corsair.adobecommerce.api.products.listTierPrices({ sku: 'MUG-BLUE', customerGroupId: '123456789' });
 ```
 
 **Input**
@@ -2753,7 +2759,7 @@ Remove attribute from attribute set.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.removeAttributeFromSet({ attributeSetId: '123456789', attributeCode: 'sample' });
+await corsair.adobecommerce.api.products.removeAttributeFromSet({ attributeSetId: '123456789', attributeCode: 'color' });
 ```
 
 **Input**
@@ -2779,7 +2785,7 @@ Remove the website assignment from the product by product sku.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.removeWebsite({ sku: 'sample', websiteId: 1 });
+await corsair.adobecommerce.api.products.removeWebsite({ sku: 'MUG-BLUE', websiteId: 1 });
 ```
 
 **Input**
@@ -2806,13 +2812,13 @@ Save product link.
 
 ```ts
 await corsair.adobecommerce.api.products.replaceLinks({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
 		entity: {
-			sku: 'sample',
-			link_type: 'sample',
-			linked_product_sku: 'sample',
-			linked_product_type: 'sample',
+			sku: 'MUG-BLUE',
+			link_type: 'Standard',
+			linked_product_sku: 'Standard',
+			linked_product_type: 'Standard',
 			position: 1,
 		},
 	},
@@ -2866,10 +2872,10 @@ await corsair.adobecommerce.api.products.replaceTierPrices({
 	body: {
 		prices: [{
 			price: 1,
-			price_type: 'sample',
+			price_type: 'Standard',
 			website_id: 1,
-			sku: 'sample',
-			customer_group: 'sample',
+			sku: 'MUG-BLUE',
+			customer_group: 'Standard',
 			quantity: 1,
 		}],
 	},
@@ -2931,9 +2937,9 @@ Assign a product to the website.
 
 ```ts
 await corsair.adobecommerce.api.products.replaceWebsites({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
-		productWebsiteLink: { sku: 'sample', website_id: 1 },
+		productWebsiteLink: { sku: 'MUG-BLUE', website_id: 1 },
 	},
 });
 ```
@@ -2977,7 +2983,7 @@ Add or update product prices.
 ```ts
 await corsair.adobecommerce.api.products.setBasePrices({
 	body: {
-		prices: [{ price: 1, store_id: 1, sku: 'sample' }],
+		prices: [{ price: 1, store_id: 1, sku: 'MUG-BLUE' }],
 	},
 });
 ```
@@ -3035,7 +3041,7 @@ Add or update product cost.
 ```ts
 await corsair.adobecommerce.api.products.setCosts({
 	body: {
-		prices: [{ cost: 1, store_id: 1, sku: 'sample' }],
+		prices: [{ cost: 1, store_id: 1, sku: 'MUG-BLUE' }],
 	},
 });
 ```
@@ -3091,7 +3097,7 @@ Set 'is_filterable' property for specific attribute as integer.
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobecommerce.api.products.setFilterability({ attributeCode: 'sample', isFilterable: 1 });
+await corsair.adobecommerce.api.products.setFilterability({ attributeCode: 'color', isFilterable: 1 });
 ```
 
 **Input**
@@ -3122,9 +3128,9 @@ await corsair.adobecommerce.api.products.setSpecialPrices({
 		prices: [{
 			price: 1,
 			store_id: 1,
-			sku: 'sample',
-			price_from: 'sample',
-			price_to: 'sample',
+			sku: 'MUG-BLUE',
+			price_from: 'Standard',
+			price_to: 'Standard',
 		}],
 	},
 });
@@ -3184,7 +3190,7 @@ Create tier price for product.
 
 ```ts
 await corsair.adobecommerce.api.products.setTierPrice({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	customerGroupId: '123456789',
 	price: 1,
 	qty: 1,
@@ -3220,10 +3226,10 @@ await corsair.adobecommerce.api.products.setTierPrices({
 	body: {
 		prices: [{
 			price: 1,
-			price_type: 'sample',
+			price_type: 'Standard',
 			website_id: 1,
-			sku: 'sample',
-			customer_group: 'sample',
+			sku: 'MUG-BLUE',
+			customer_group: 'Standard',
 			quantity: 1,
 		}],
 	},
@@ -3285,9 +3291,9 @@ Edit product text. Use products.updateWithVisibility for pricing, visibility, st
 
 ```ts
 await corsair.adobecommerce.api.products.update({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
-		product: { sku: 'sample' },
+		product: { sku: 'MUG-BLUE' },
 	},
 });
 ```
@@ -3445,11 +3451,11 @@ Save attribute data. Use products.updateAttributeWithVisibility to change live s
 
 ```ts
 await corsair.adobecommerce.api.products.updateAttribute({
-	attributeCode: 'sample',
+	attributeCode: 'color',
 	body: {
 		attribute: {
-			attribute_code: 'sample',
-			frontend_input: 'sample',
+			attribute_code: 'color',
+			frontend_input: 'Standard',
 			entity_type_id: '123456789',
 			is_required: true,
 			frontend_labels: [{}],
@@ -3691,10 +3697,10 @@ Update attribute option.
 
 ```ts
 await corsair.adobecommerce.api.products.updateAttributeOption({
-	attributeCode: 'sample',
+	attributeCode: 'color',
 	optionId: 1,
 	body: {
-		option: { label: 'sample', value: 'sample' },
+		option: { label: 'Standard', value: 'Standard' },
 	},
 });
 ```
@@ -3743,7 +3749,7 @@ Save attribute set data.
 await corsair.adobecommerce.api.products.updateAttributeSet({
 	attributeSetId: '123456789',
 	body: {
-		attributeSet: { attribute_set_name: 'sample', sort_order: 1 },
+		attributeSet: { attribute_set_name: 'Standard', sort_order: 1 },
 	},
 });
 ```
@@ -3798,11 +3804,11 @@ Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_vi
 
 ```ts
 await corsair.adobecommerce.api.products.updateAttributeWithVisibility({
-	attributeCode: 'sample',
+	attributeCode: 'color',
 	body: {
 		attribute: {
-			attribute_code: 'sample',
-			frontend_input: 'sample',
+			attribute_code: 'color',
+			frontend_input: 'Standard',
 			entity_type_id: '123456789',
 			is_required: true,
 			frontend_labels: [{}],
@@ -3977,9 +3983,9 @@ await corsair.adobecommerce.api.products.updateOption({
 	optionId: '123456789',
 	body: {
 		option: {
-			product_sku: 'sample',
-			title: 'sample',
-			type: 'sample',
+			product_sku: 'Standard',
+			title: 'Store hours',
+			type: 'Standard',
 			sort_order: 1,
 			is_require: true,
 		},
@@ -4068,34 +4074,10 @@ Products/&#123;productSku&#125;/stockItems/&#123;itemId&#125;.
 
 ```ts
 await corsair.adobecommerce.api.products.updateStockItem({
-	productSku: 'sample',
-	itemId: '123456789',
+	productSku: 'MUG-BLUE',
+	itemId: 1,
 	body: {
-		stockItem: {
-			qty: 1,
-			is_in_stock: true,
-			is_qty_decimal: true,
-			show_default_notification_message: true,
-			use_config_min_qty: true,
-			min_qty: 1,
-			use_config_min_sale_qty: 1,
-			min_sale_qty: 1,
-			use_config_max_sale_qty: true,
-			max_sale_qty: 1,
-			use_config_backorders: true,
-			backorders: 1,
-			use_config_notify_stock_qty: true,
-			notify_stock_qty: 1,
-			use_config_qty_increments: true,
-			qty_increments: 1,
-			use_config_enable_qty_inc: true,
-			enable_qty_increments: true,
-			use_config_manage_stock: true,
-			manage_stock: true,
-			low_stock_date: 'sample',
-			is_decimal_divided: true,
-			stock_status_changed_auto: 1,
-		},
+		stockItem: { qty: 5, is_in_stock: true },
 	},
 });
 ```
@@ -4117,29 +4099,29 @@ await corsair.adobecommerce.api.products.updateStockItem({
     item_id?: number | string,
     product_id?: number | string,
     stock_id?: number | string,
-    qty: number,
-    is_in_stock: boolean,
-    is_qty_decimal: boolean,
-    show_default_notification_message: boolean,
-    use_config_min_qty: boolean,
-    min_qty: number,
-    use_config_min_sale_qty: number,
-    min_sale_qty: number,
-    use_config_max_sale_qty: boolean,
-    max_sale_qty: number,
-    use_config_backorders: boolean,
-    backorders: number,
-    use_config_notify_stock_qty: boolean,
-    notify_stock_qty: number,
-    use_config_qty_increments: boolean,
-    qty_increments: number,
-    use_config_enable_qty_inc: boolean,
-    enable_qty_increments: boolean,
-    use_config_manage_stock: boolean,
-    manage_stock: boolean,
-    low_stock_date: string,
-    is_decimal_divided: boolean,
-    stock_status_changed_auto: number,
+    qty?: number,
+    is_in_stock?: boolean,
+    is_qty_decimal?: boolean,
+    show_default_notification_message?: boolean,
+    use_config_min_qty?: boolean,
+    min_qty?: number,
+    use_config_min_sale_qty?: number,
+    min_sale_qty?: number,
+    use_config_max_sale_qty?: boolean,
+    max_sale_qty?: number,
+    use_config_backorders?: boolean,
+    backorders?: number,
+    use_config_notify_stock_qty?: boolean,
+    notify_stock_qty?: number,
+    use_config_qty_increments?: boolean,
+    qty_increments?: number,
+    use_config_enable_qty_inc?: boolean,
+    enable_qty_increments?: boolean,
+    use_config_manage_stock?: boolean,
+    manage_stock?: boolean,
+    low_stock_date?: string | null,
+    is_decimal_divided?: boolean,
+    stock_status_changed_auto?: number,
     extension_attributes?: Record<string, JsonValue>
   }
 }
@@ -4164,9 +4146,9 @@ Create product. Allows changes to status, visibility.
 
 ```ts
 await corsair.adobecommerce.api.products.updateWithVisibility({
-	sku: 'sample',
+	sku: 'MUG-BLUE',
 	body: {
-		product: { sku: 'sample' },
+		product: { sku: 'MUG-BLUE' },
 	},
 });
 ```

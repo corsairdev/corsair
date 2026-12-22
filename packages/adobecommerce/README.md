@@ -55,7 +55,7 @@ pnpm add @corsair-dev/adobecommerce
 | `carts.setBillingAddress` | `adobecommerce.api.carts.setBillingAddress` | `write` | Assigns a specified billing address to a specified cart. |
 | `carts.setGiftMessage` | `adobecommerce.api.carts.setGiftMessage` | `write` | Set the gift message for an entire order. |
 | `carts.setItemGiftMessage` | `adobecommerce.api.carts.setItemGiftMessage` | `write` | Set the gift message for a specified item in a specified shopping cart. |
-| `carts.setShippingInformation` | `adobecommerce.api.carts.setShippingInformation` | `write` | Carts/{cartId}/shipping-information. |
+| `carts.setShippingInformation` | `adobecommerce.api.carts.setShippingInformation` | `write` | Set the shipping address, carrier and delivery method for a cart. |
 | `carts.unapplyBalance` | `adobecommerce.api.carts.unapplyBalance` | `destructive` | Remove store credit from cart. |
 | `carts.updateItem` | `adobecommerce.api.carts.updateItem` | `write` | Add/update the specified cart item. |
 | `categories.addProduct` | `adobecommerce.api.categories.addProduct` | `destructive` | Assign a product to the required category. |
@@ -71,7 +71,7 @@ pnpm add @corsair-dev/adobecommerce
 | `categories.listProducts` | `adobecommerce.api.categories.listProducts` | `read` | Get products assigned to category. |
 | `categories.move` | `adobecommerce.api.categories.move` | `destructive` | Move category. |
 | `categories.removeProduct` | `adobecommerce.api.categories.removeProduct` | `destructive` | Remove the product assignment from the category by category id and sku. |
-| `categories.update` | `adobecommerce.api.categories.update` | `write` | Create category service. Use categories.updateWithVisibility to change live settings. |
+| `categories.update` | `adobecommerce.api.categories.update` | `write` | Edit category text by ID. Use categories.updateWithVisibility to change its visibility. |
 | `categories.updateProduct` | `adobecommerce.api.categories.updateProduct` | `destructive` | Assign a product to the required category. |
 | `categories.updateWithVisibility` | `adobecommerce.api.categories.updateWithVisibility` | `destructive` | Create category service. Allows changes to include_in_menu, is_active. |
 | `cmsBlocks.create` | `adobecommerce.api.cmsBlocks.create` | `write` | Create a hidden block. Use cmsBlocks.createWithVisibility to publish. |
@@ -224,7 +224,7 @@ pnpm add @corsair-dev/adobecommerce
 | `negotiableCarts.getTotals` | `adobecommerce.api.negotiableCarts.getTotals` | `read` | Returns quote totals data for a specified cart. |
 | `negotiableCarts.removeCoupon` | `adobecommerce.api.negotiableCarts.removeCoupon` | `destructive` | Deletes a coupon from a specified cart. |
 | `negotiableCarts.setBillingAddress` | `adobecommerce.api.negotiableCarts.setBillingAddress` | `write` | Assigns a specified billing address to a specified cart. |
-| `negotiableCarts.setShippingInformation` | `adobecommerce.api.negotiableCarts.setShippingInformation` | `write` | Negotiable-carts/{cartId}/shipping-information. |
+| `negotiableCarts.setShippingInformation` | `adobecommerce.api.negotiableCarts.setShippingInformation` | `write` | Set the shipping address, carrier and delivery method for a cart. |
 | `negotiableQuote.createDraft` | `adobecommerce.api.negotiableQuote.createDraft` | `write` | Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status. |
 | `negotiableQuote.decline` | `adobecommerce.api.negotiableQuote.decline` | `destructive` | Decline the B2B quote. |
 | `negotiableQuote.duplicate` | `adobecommerce.api.negotiableQuote.duplicate` | `write` | Duplicate Negotiable Quote based on the ID of existing negotiable quote. |
@@ -261,7 +261,7 @@ pnpm add @corsair-dev/adobecommerce
 | `products.addLinks` | `adobecommerce.api.products.addLinks` | `destructive` | Assign a product link to another product. |
 | `products.addWebsite` | `adobecommerce.api.products.addWebsite` | `destructive` | Assign a product to the website. |
 | `products.assignAttribute` | `adobecommerce.api.products.assignAttribute` | `destructive` | Assign attribute to attribute set. |
-| `products.create` | `adobecommerce.api.products.create` | `write` | Create a hidden product. Use products.createWithVisibility to publish. |
+| `products.create` | `adobecommerce.api.products.create` | `write` | Check the SKU and create a disabled product only if the store returns 404. Requires catalog read access. Use products.update for an existing product. |
 | `products.createAttribute` | `adobecommerce.api.products.createAttribute` | `write` | Save attribute data. Use products.createAttributeWithVisibility to change live settings. |
 | `products.createAttributeGroup` | `adobecommerce.api.products.createAttributeGroup` | `write` | Save attribute group. |
 | `products.createAttributeSet` | `adobecommerce.api.products.createAttributeSet` | `write` | Create attribute set from data. |
@@ -391,7 +391,7 @@ pnpm add @corsair-dev/adobecommerce
 | `taxRules.create` | `adobecommerce.api.taxRules.create` | `destructive` | Save TaxRule. |
 | `taxRules.delete` | `adobecommerce.api.taxRules.delete` | `destructive` | Delete TaxRule. |
 | `taxRules.get` | `adobecommerce.api.taxRules.get` | `read` | Get TaxRule. |
-| `taxRules.search` | `adobecommerce.api.taxRules.search` | `read` | Search TaxRules This call returns an array of objects, but detailed information about each object’s attributes might not be included. |
+| `taxRules.search` | `adobecommerce.api.taxRules.search` | `read` | Search tax rules. The result contains items, search_criteria and total_count. |
 | `taxRules.update` | `adobecommerce.api.taxRules.update` | `destructive` | Save TaxRule. |
 | `team.get` | `adobecommerce.api.team.get` | `read` | Returns data for a team in the company, by entity id. |
 | `team.list` | `adobecommerce.api.team.list` | `read` | Returns the list of teams for the specified search criteria (team name or description). |
