@@ -51,7 +51,7 @@ pnpm add @corsair-dev/brevo
 | `folders.list` | `brevo.api.folders.list` | `read` | List the folders that hold contact lists |
 | `folders.listLists` | `brevo.api.folders.listLists` | `read` | List the contact lists in a folder |
 | `folders.update` | `brevo.api.folders.update` | `write` | Rename a contact list folder |
-| `lists.addContacts` | `brevo.api.lists.addContacts` | `write` | Add up to 150 existing contacts to a contact list |
+| `lists.addContacts` | `brevo.api.lists.addContacts` | `write` | Add up to 150 existing contacts to a contact list. Brevo needs a few seconds before they show in it or can be removed |
 | `lists.create` | `brevo.api.lists.create` | `write` | Create a contact list in a folder |
 | `lists.delete` | `brevo.api.lists.delete` | `destructive` | Delete a contact list. Its contacts stay in the account [DESTRUCTIVE · IRREVERSIBLE] |
 | `lists.get` | `brevo.api.lists.get` | `read` | Get a contact list with its size and campaign statistics |

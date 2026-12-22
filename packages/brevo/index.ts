@@ -496,7 +496,8 @@ const brevoEndpointMeta = {
 	},
 	'lists.addContacts': {
 		riskLevel: 'write',
-		description: 'Add up to 150 existing contacts to a contact list',
+		description:
+			'Add up to 150 existing contacts to a contact list. Brevo needs a few seconds before they show in it or can be removed',
 	},
 	'lists.removeContacts': {
 		riskLevel: 'destructive',
