@@ -85,47 +85,29 @@ async function read(response: Response) {
 	}
 }
 
-// Preserve user-defined map keys even when they overlap an account field.
-const credentialFields = new Set([
-	'licensekey',
-	'apikey',
-	'password',
-	'privatekey',
-	'accesstoken',
-	'clientsecret',
-	'webhooksecret',
-]);
-const ownedMaps = new Set([
-	'import_metadata',
-	'metadata',
-	'labels',
-	'tags',
-	'properties',
-	'preferences',
-	'custom_fields',
-	'custom_attributes',
-	'answerPartsValues',
-	'customFields',
-	'attributes',
-]);
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key, field]) => {
-				if (['__proto__', 'prototype', 'constructor'].includes(key))
-					return false;
-				if (
-					field == null ||
-					typeof field === 'boolean' ||
-					typeof field === 'number'
-				)
-					return true;
-				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
-			})
-			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
-	);
+// Only the two callback URLs in schema settings contain password components.
+// Imported row data, metadata, and hook definitions belong to the customer.
+function maskCallbacks(schema: unknown) {
+	if (
+		!schema ||
+		typeof schema !== 'object' ||
+		!('settings' in schema) ||
+		!schema.settings ||
+		typeof schema.settings !== 'object'
+	)
+		return;
+	for (const [name, address] of Object.entries(schema.settings)) {
+		if (
+			!['webhookUrl', 'needsReviewWebhookUrl'].includes(name) ||
+			typeof address !== 'string'
+		)
+			continue;
+		const url = URL.parse(address);
+		if (url?.password) {
+			url.password = '***';
+			Object.assign(schema.settings, { [name]: url.href });
+		}
+	}
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -222,7 +204,16 @@ export async function send(
 		if (!text && (id === 'uploads.delete' || id === 'sessions.delete'))
 			return null;
 		const value: unknown = JSON.parse(text);
-		if (id === 'schemas.list') return { schemas: scrub(value) };
+		if (id === 'schemas.list' && Array.isArray(value)) {
+			value.forEach(maskCallbacks);
+			return { schemas: value };
+		}
+		if (
+			id === 'schemas.get' ||
+			id === 'schemas.create' ||
+			id === 'schemas.update'
+		)
+			maskCallbacks(value);
 		if (
 			id === 'uploads.list' &&
 			value &&
@@ -232,36 +223,15 @@ export async function send(
 		) {
 			const { data, ...paging } = value;
 			return {
-				...(scrub(paging) as object),
+				...paging,
 				uploads: data.map((item) => ({
-					id: item.id,
 					filename: item.raw_upload?.filename,
 					status: item.upload_status,
+					...item,
 				})),
 			};
 		}
-		if (
-			id.startsWith('schemas.') &&
-			value &&
-			typeof value === 'object' &&
-			'settings' in value &&
-			value.settings &&
-			typeof value.settings === 'object'
-		) {
-			for (const [name, address] of Object.entries(value.settings)) {
-				if (
-					!['webhookUrl', 'needsReviewWebhookUrl'].includes(name) ||
-					typeof address !== 'string'
-				)
-					continue;
-				const url = URL.parse(address);
-				if (url?.password) {
-					url.password = '***';
-					Object.assign(value.settings, { [name]: url.href });
-				}
-			}
-		}
-		return scrub(value);
+		return value;
 	} catch (error) {
 		if (
 			error instanceof ApiError ||

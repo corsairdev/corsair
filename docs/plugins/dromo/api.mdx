@@ -30,8 +30,8 @@ await corsair.dromo.api.imports.create({ original_filename: 'contacts.csv', sche
 | `fields` | `object[]` | No | — |
 | `settings` | `object` | No | — |
 | `hooks` | `Record<string, any>` | No | — |
-| `original_filename` | `string` | No | — |
-| `initial_data` | `Record<string, any>[]` | No | — |
+| `original_filename` | `string \| null` | No | — |
+| `initial_data` | `Record<string, any>[] \| null` | No | — |
 | `import_metadata` | `Record<string, any>` | No | — |
 
 <AccordionGroup>
@@ -60,8 +60,8 @@ await corsair.dromo.api.imports.create({ original_filename: 'contacts.csv', sche
   title?: string,
   invalidDataBehavior?: string,
   developmentMode?: boolean,
-  webhookUrl?: string,
-  needsReviewWebhookUrl?: string
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
 }
 ```
 </Accordion>
@@ -129,12 +129,12 @@ await corsair.dromo.api.imports.createBatch({
       title?: string,
       invalidDataBehavior?: string,
       developmentMode?: boolean,
-      webhookUrl?: string,
-      needsReviewWebhookUrl?: string
+      webhookUrl?: string | null,
+      needsReviewWebhookUrl?: string | null
     },
     hooks?: Record<string, any>,
-    original_filename?: string,
-    initial_data?: Record<string, any>[],
+    original_filename?: string | null,
+    initial_data?: Record<string, any>[] | null,
     import_metadata?: Record<string, any>
   }[]
 }
@@ -419,8 +419,8 @@ await corsair.dromo.api.schemas.create({
   title?: string,
   invalidDataBehavior?: string,
   developmentMode?: boolean,
-  webhookUrl?: string,
-  needsReviewWebhookUrl?: string
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
 }
 ```
 </Accordion>
@@ -577,7 +577,9 @@ await corsair.dromo.api.schemas.list({});
     validators?: Record<string, any>[],
     alternateMatches?: string[],
     requireMapping?: boolean
-  }[]
+  }[],
+  settings?: Record<string, any> | null,
+  hooks?: Record<string, any> | null
 }[]
 ```
 </Accordion>
@@ -591,7 +593,7 @@ await corsair.dromo.api.schemas.list({});
 
 `schemas.update`
 
-Replace the fields, settings and hooks of a saved schema.
+Replace the fields, settings and hooks of a saved schema. Supply the real webhook password if the read returned a masked URL.
 
 **Risk:** `destructive`
 
@@ -644,8 +646,8 @@ await corsair.dromo.api.schemas.update({
   title?: string,
   invalidDataBehavior?: string,
   developmentMode?: boolean,
-  webhookUrl?: string,
-  needsReviewWebhookUrl?: string
+  webhookUrl?: string | null,
+  needsReviewWebhookUrl?: string | null
 }
 ```
 </Accordion>
@@ -765,7 +767,7 @@ await corsair.dromo.api.sessions.delete({ sessionId: '94187d21-9820-420f-b08c-a8
 
 `sftpConnectors.create`
 
-Create a scheduled SFTP connector.
+Schedule SFTP imports. Dromo deletes each file from your server after picking it up.
 
 **Risk:** `destructive`
 
@@ -794,7 +796,7 @@ await corsair.dromo.api.sftpConnectors.create({
   credentials: string,
   schema: string,
   directory: string,
-  file_regex?: string,
+  file_regex?: string | null,
   schedule: {
     type: every_n_minutes,
     minutes: number
@@ -923,7 +925,7 @@ await corsair.dromo.api.sftpConnectors.list({});
 
 `sftpConnectors.update`
 
-Replace a scheduled SFTP connector.
+Replace the import schedule and SFTP source. Dromo deletes each file from your server after picking it up.
 
 **Risk:** `destructive`
 
@@ -954,7 +956,7 @@ await corsair.dromo.api.sftpConnectors.update({
   credentials: string,
   schema: string,
   directory: string,
-  file_regex?: string,
+  file_regex?: string | null,
   schedule: {
     type: every_n_minutes,
     minutes: number
@@ -1325,7 +1327,7 @@ await corsair.dromo.api.uploads.getDownloadUrl({ id: '94187d21-9820-420f-b08c-a8
 
 `uploads.list`
 
-List completed uploads within an optional time range.
+List completed uploads using row indexes start and end (defaults 0 and 10000). Returns upload records, errors and the total count.
 
 **Risk:** `read`
 
@@ -1347,6 +1349,8 @@ await corsair.dromo.api.uploads.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uploads` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `end` | `number \| string \| null` | No | — |
 | `total_num_uploads` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
@@ -1355,6 +1359,15 @@ await corsair.dromo.api.uploads.list({});
 ```text
 {
   id: string,
+  created_date?: string | null,
+  import_identifier?: string | null,
+  import_metadata?: Record<string, any> | null,
+  raw_upload?: Record<string, any> | null,
+  user?: Record<string, any> | null,
+  total_num_rows?: number | string | null,
+  errors?: Record<string, any>[] | null,
+  invalid_row_indexes?: (number | string)[] | null,
+  upload_status?: string | null,
   filename?: string | null,
   status?: string | null
 }[]

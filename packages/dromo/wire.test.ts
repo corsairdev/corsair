@@ -73,7 +73,10 @@ it.each(cases)(
 				credentials: 'omit',
 				redirect: 'manual',
 			});
-			expect(new Headers(init?.headers).has('x-dromo-license-key')).toBe(false);
+			const storageHeaders = new Headers(init?.headers);
+			expect(storageHeaders.has('x-dromo-license-key')).toBe(false);
+			expect(storageHeaders.has('accept')).toBe(false);
+			expect(storageHeaders.has('content-type')).toBe(false);
 			expect(Buffer.from(init?.body as Uint8Array).toString()).toBe('test');
 			expect(init?.signal).toBeDefined();
 			expect(endpointMeta[c.id].riskLevel).toBe('destructive');
@@ -121,6 +124,10 @@ it.each(cases)(
 				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('accept')).toBe('application/json');
+		expect(h.get('content-type')).toBe(
+			flat || c.args.body !== undefined ? 'application/json' : null,
+		);
 		expect(h.get('X-Dromo-License-Key')).toBe('' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -288,21 +295,6 @@ it('masks webhook passwords on reads and rejects the placeholder on save', async
 	await expect(call('schemas.update', saved)).rejects.toThrow('webhookUrl');
 	expect(mock).toHaveBeenCalledTimes(1);
 });
-it('strips stored SFTP authentication fields while retaining credential identifiers', async () => {
-	mock.mockResolvedValueOnce(
-		Response.json({
-			id: 'one',
-			user: 'tester',
-			password: key,
-			private_key: key,
-		}),
-	);
-	expect(
-		await api.sftpCredentials.get({
-			id: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
-		}),
-	).toEqual({ id: 'one', user: 'tester' });
-});
 it('warns about an uncertain write outcome after a dropped connection', async () => {
 	const write = cases.find((c) => c.risk !== 'read')!;
 	mock.mockRejectedValueOnce(new TypeError('fetch failed'));
@@ -330,27 +322,6 @@ it('refuses non-printable keys without echoing the value', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'imports.get')!;
-	const metadata = { password: 'label', api_key: 'column', token: 'name' };
-	const payload = {
-		...(c.response as object),
-		metadata,
-		details: {
-			license_key: key,
-			body: 'content',
-			has_password: true,
-			headers: { count: 1 },
-		},
-	};
-	mock.mockResolvedValueOnce(Response.json(payload));
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject({
-		metadata,
-		details: { body: 'content', has_password: true, headers: { count: 1 } },
-	});
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('returns only the fixed provider code and status on a rejected request', async () => {
 	const c = cases.find((v) => v.id === 'schemas.list')!;
 	mock.mockResolvedValueOnce(
@@ -441,15 +412,100 @@ it('reads the published Dromo schema example without flattening validators and s
 	expect(await api.schemas.get({ id: sample.id })).toEqual(sample);
 });
 
-it('preserves application-owned import metadata without exposing provider credentials', async () => {
+it('preserves application-owned import metadata exactly as returned', async () => {
 	const id = '94187d21-9820-420f-b08c-a80cbbf52604';
 	const import_metadata = {
 		password: 'column label',
 		token: 'a customer field',
 		nested: { api_key: 'column' },
 	};
-	mock.mockResolvedValueOnce(
-		Response.json({ id, import_metadata, private_key: key }),
-	);
+	mock.mockResolvedValueOnce(Response.json({ id, import_metadata }));
 	expect(await api.imports.get({ id })).toEqual({ id, import_metadata });
+});
+
+const customerFields = {
+	password: 'label',
+	api_key: 'custom',
+	access_token: 'alias',
+	secret: 'customer',
+	token: 'name',
+	authorization: 'class',
+	webhook_url: 'https://example.org/hook',
+};
+
+// https://developer.dromo.io/api-reference/openapi.json
+it('round trips null callbacks and customer-defined initial data through an edit', async () => {
+	const c = cases.find((c) => c.id === 'schemas.get')!;
+	const schema = {
+		...(c.response as object),
+		settings: {
+			webhookUrl: null,
+			needsReviewWebhookUrl: null,
+			initialData: [customerFields],
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(schema));
+	const result = await api.schemas.get({ id: String(c.args.id) });
+	const edited = { ...result, name: 'Edited' };
+	mock.mockResolvedValueOnce(Response.json(edited));
+	await call('schemas.update', edited);
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toMatchObject({
+		name: 'Edited',
+		settings: schema.settings,
+	});
+	const { id, ...create } = edited;
+	expect(
+		endpointSchemas['schemas.create'].input.safeParse(create).success,
+	).toBe(true);
+	const inline = {
+		schema_id: id,
+		settings: result.settings,
+		original_filename: null,
+		initial_data: [customerFields],
+	};
+	const upload = {
+		schema_id: id,
+		settings: result.settings,
+		original_filename: 'data.csv',
+		initial_data: null,
+	};
+	for (const input of [inline, upload])
+		expect(
+			endpointSchemas['imports.create'].input.safeParse(input).success,
+		).toBe(true);
+	expect(
+		endpointSchemas['imports.createBatch'].input.safeParse({
+			body: { imports: [inline, upload] },
+		}).success,
+	).toBe(true);
+});
+it.each(['sftpConnectors.create', 'sftpConnectors.update'] as const)(
+	'accepts a null file_regex for %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(Response.json(c.response));
+		await call(id, {
+			...c.args,
+			body: { ...(c.args.body as object), file_regex: null },
+		});
+		expect(
+			JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).file_regex,
+		).toBeNull();
+	},
+);
+it('masks only the configured callback passwords on list results', async () => {
+	const c = cases.find((c) => c.id === 'schemas.get')!;
+	const settings = {
+		webhookUrl: 'https://name:private@example.org/webhook',
+		needsReviewWebhookUrl: 'https://name:private@example.org/review',
+		initialData: [customerFields],
+	};
+	mock.mockResolvedValueOnce(
+		Response.json([{ ...(c.response as object), settings }]),
+	);
+	expect((await api.schemas.list({})).schemas[0]?.settings).toEqual({
+		...settings,
+		webhookUrl: 'https://name:***@example.org/webhook',
+		needsReviewWebhookUrl: 'https://name:***@example.org/review',
+	});
 });

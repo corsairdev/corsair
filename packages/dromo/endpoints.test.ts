@@ -43,13 +43,7 @@ function verify(
 it('lists schemas through createCorsair', async () => {
 	const mock = respond([schema]);
 	await expect(api.schemas.list({})).resolves.toEqual({
-		schemas: [
-			{
-				id: schema.id,
-				name: 'Contacts',
-				fields: schema.fields,
-			},
-		],
+		schemas: [schema],
 	});
 	verify(mock, '/schemas/');
 });
@@ -99,29 +93,33 @@ it('uploads a file without the license key', async () => {
 	expect(new Headers(init?.headers).get('x-dromo-license-key')).toBeNull();
 });
 
-it('drops user emails from uploads', async () => {
+// https://developer.dromo.io/api-reference/uploads/get-all-uploads
+it('returns the original upload details, errors, user and index range', async () => {
+	const upload = {
+		id: '64b07421-f291-4449-a7d4-0f2e6ab912c4',
+		raw_upload: { filename: 'my_file.csv' },
+		upload_status: 'PROCESSED',
+		user: { id: 'user1', email: 'user@example.org' },
+		import_metadata: { assetId: 'A-1042' },
+		import_identifier: 'new products',
+		total_num_rows: 2,
+		created_date: '2026-01-01T00:00:00Z',
+		errors: [{ row: 1 }],
+	};
 	const mock = respond({
-		data: [
-			{
-				id: '64b07421-f291-4449-a7d4-0f2e6ab912c4',
-				raw_upload: { filename: 'my_file.csv' },
-				upload_status: 'PENDING_UPLOAD',
-				user: { email: 'jeff@dromo.io' },
-			},
-		],
+		start: 10,
+		end: 20,
+		total_num_uploads: 52,
+		data: [upload],
 	});
-	await expect(api.uploads.list({})).resolves.toEqual({
-		uploads: [
-			{
-				id: '64b07421-f291-4449-a7d4-0f2e6ab912c4',
-				filename: 'my_file.csv',
-				status: 'PENDING_UPLOAD',
-			},
-		],
+	expect(await api.uploads.list({ start: 10, end: 20 })).toEqual({
+		start: 10,
+		end: 20,
+		total_num_uploads: 52,
+		uploads: [{ ...upload, filename: 'my_file.csv', status: 'PROCESSED' }],
 	});
-	verify(mock, '/uploads/');
+	verify(mock, '/uploads/?start=10&end=20');
 });
-
 it('removes the key from HTTP errors', async () => {
 	respond({ message: key }, 401);
 	const request = api.schemas.list({});

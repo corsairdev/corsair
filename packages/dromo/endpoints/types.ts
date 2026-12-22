@@ -41,8 +41,8 @@ const settings = z.looseObject({
 	title: z.string().optional(),
 	invalidDataBehavior: z.string().optional(),
 	developmentMode: z.boolean().optional(),
-	webhookUrl: callback.optional(),
-	needsReviewWebhookUrl: callback.optional(),
+	webhookUrl: callback.nullish(),
+	needsReviewWebhookUrl: callback.nullish(),
 });
 const schemaFields = {
 	name: z.string().min(1),
@@ -67,8 +67,8 @@ const headless = z
 			.string()
 			.min(1)
 			.regex(/^[^/\\]+$/)
-			.optional(),
-		initial_data: z.array(openMap).min(1).optional(),
+			.nullish(),
+		initial_data: z.array(openMap).min(1).nullish(),
 		import_metadata: openMap.optional(),
 	})
 	.refine((v) => Boolean(v.schema_id) !== Boolean(v.fields), {
@@ -122,7 +122,7 @@ const connectorInput = z.strictObject({
 	credentials: identifier,
 	schema: identifier,
 	directory: z.string(),
-	file_regex: z.string().optional(),
+	file_regex: z.string().nullish(),
 	schedule: z.discriminatedUnion('type', [
 		z.object({
 			type: z.literal('every_n_minutes'),
@@ -198,11 +198,7 @@ export const dromoEndpointInputSchemas = {
 	'sessions.delete': z.strictObject({ sessionId: identifier }),
 };
 export const dromoEndpointOutputSchemas = {
-	'schemas.list': z.object({
-		schemas: z.array(
-			z.object({ id: z.string(), name: z.string(), fields: z.array(field) }),
-		),
-	}),
+	'schemas.list': z.object({ schemas: z.array(saved) }),
 	'schemas.get': saved,
 	'schemas.create': saved,
 	'schemas.update': saved,
@@ -211,10 +207,21 @@ export const dromoEndpointOutputSchemas = {
 		uploads: z.array(
 			z.looseObject({
 				id: z.string(),
+				created_date: z.string().nullish(),
+				import_identifier: z.string().nullish(),
+				import_metadata: openMap.nullish(),
+				raw_upload: openMap.nullish(),
+				user: openMap.nullish(),
+				total_num_rows: numeric.nullish(),
+				errors: z.array(openMap).nullish(),
+				invalid_row_indexes: z.array(numeric).nullish(),
+				upload_status: z.string().nullish(),
 				filename: z.string().nullish(),
 				status: z.string().nullish(),
 			}),
 		),
+		start: numeric.nullish(),
+		end: numeric.nullish(),
 		total_num_uploads: numeric.nullish(),
 	}),
 	'uploads.get': z.looseObject({

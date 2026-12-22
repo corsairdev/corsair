@@ -23,7 +23,8 @@ export const routes = {
 	'schemas.update': {
 		method: 'PUT',
 		path: '/api/v1/schemas/{id}/',
-		description: 'Replace the fields, settings and hooks of a saved schema.',
+		description:
+			'Replace the fields, settings and hooks of a saved schema. Supply the real webhook password if the read returned a masked URL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -37,7 +38,8 @@ export const routes = {
 	'uploads.list': {
 		method: 'GET',
 		path: '/api/v1/uploads/',
-		description: 'List completed uploads within an optional time range.',
+		description:
+			'List completed uploads using row indexes start and end (defaults 0 and 10000). Returns upload records, errors and the total count.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -166,14 +168,16 @@ export const routes = {
 	'sftpConnectors.create': {
 		method: 'POST',
 		path: '/api/v1/headless/sftp/connectors/',
-		description: 'Create a scheduled SFTP connector.',
+		description:
+			'Schedule SFTP imports. Dromo deletes each file from your server after picking it up.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'sftpConnectors.update': {
 		method: 'PUT',
 		path: '/api/v1/headless/sftp/connectors/{id}/',
-		description: 'Replace a scheduled SFTP connector.',
+		description:
+			'Replace the import schedule and SFTP source. Dromo deletes each file from your server after picking it up.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

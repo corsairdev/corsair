@@ -23,14 +23,14 @@ pnpm add @corsair-dev/dromo
 | `schemas.delete` | `dromo.api.schemas.delete` | `destructive` | Permanently delete a saved schema. |
 | `schemas.get` | `dromo.api.schemas.get` | `read` | Get a saved schema and its parameterized fields. |
 | `schemas.list` | `dromo.api.schemas.list` | `read` | List saved import schemas and their fields. |
-| `schemas.update` | `dromo.api.schemas.update` | `destructive` | Replace the fields, settings and hooks of a saved schema. |
+| `schemas.update` | `dromo.api.schemas.update` | `destructive` | Replace the fields, settings and hooks of a saved schema. Supply the real webhook password if the read returned a masked URL. |
 | `sessions.create` | `dromo.api.sessions.create` | `destructive` | Create a partial import session and receive its initial one-time hydration token. |
 | `sessions.delete` | `dromo.api.sessions.delete` | `destructive` | Permanently remove a saved session and invalidate all hydration tokens. |
-| `sftpConnectors.create` | `dromo.api.sftpConnectors.create` | `destructive` | Create a scheduled SFTP connector. |
+| `sftpConnectors.create` | `dromo.api.sftpConnectors.create` | `destructive` | Schedule SFTP imports. Dromo deletes each file from your server after picking it up. |
 | `sftpConnectors.delete` | `dromo.api.sftpConnectors.delete` | `destructive` | Remove the scheduled SFTP connector. |
 | `sftpConnectors.get` | `dromo.api.sftpConnectors.get` | `read` | Retrieve one scheduled SFTP connector. |
 | `sftpConnectors.list` | `dromo.api.sftpConnectors.list` | `read` | List scheduled SFTP connectors. |
-| `sftpConnectors.update` | `dromo.api.sftpConnectors.update` | `destructive` | Replace a scheduled SFTP connector. |
+| `sftpConnectors.update` | `dromo.api.sftpConnectors.update` | `destructive` | Replace the import schedule and SFTP source. Dromo deletes each file from your server after picking it up. |
 | `sftpCredentials.create` | `dromo.api.sftpCredentials.create` | `destructive` | Create a SFTP credential configuration. |
 | `sftpCredentials.delete` | `dromo.api.sftpCredentials.delete` | `destructive` | Remove the SFTP credential configuration. |
 | `sftpCredentials.get` | `dromo.api.sftpCredentials.get` | `read` | Retrieve one SFTP credential configuration. |
@@ -40,7 +40,7 @@ pnpm add @corsair-dev/dromo
 | `uploads.delete` | `dromo.api.uploads.delete` | `destructive` | Permanently delete the upload and its stored results. |
 | `uploads.get` | `dromo.api.uploads.get` | `read` | Retrieve upload metadata and the original file link. |
 | `uploads.getDownloadUrl` | `dromo.api.uploads.getDownloadUrl` | `read` | Get a short-lived link to the import data. |
-| `uploads.list` | `dromo.api.uploads.list` | `read` | List completed uploads within an optional time range. |
+| `uploads.list` | `dromo.api.uploads.list` | `read` | List completed uploads using row indexes start and end (defaults 0 and 10000). Returns upload records, errors and the total count. |
 
 ## Auth
 
