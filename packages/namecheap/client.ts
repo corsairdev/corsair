@@ -9,6 +9,34 @@ function errorCode(text: string) {
 	return code ? ' ' + code : '';
 }
 
+// RequestIP is the address Namecheap saw. ClientIP is the one sent as a parameter.
+const addressRefusals = new Map([
+	['1011150', 'request'],
+	['1017150', 'request'],
+	['1010105', 'client'],
+	['1011105', 'client'],
+	['1017105', 'client'],
+]);
+// Namecheap refuses an unlisted address with the same number range as a bad key.
+function addressRefusal(text: string) {
+	for (const [, number = '', detail = ''] of text.matchAll(
+		/<Error\b[^>]*\bNumber=["'](\d{1,16})["'][^>]*>([^<]*)/gi,
+	)) {
+		const kind = addressRefusals.get(number);
+		if (!kind) continue;
+		if (kind === 'client')
+			return "Namecheap refused the client IP setting because it must be a public IPv4 address on the account's API allowlist (Profile → Tools → API Access)";
+		// Only an address is copied. The rest of the text could echo a credential.
+		const seen = detail.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/)?.[0];
+		return (
+			'Namecheap refused this call because its IP address' +
+			(seen && isIPv4(seen) ? ' ' + seen : '') +
+			" isn't on the account's API allowlist (Profile → Tools → API Access)"
+		);
+	}
+	return undefined;
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -400,6 +428,19 @@ export async function send(
 	try {
 		const text = await read(response);
 		if (/<ApiResponse\b[^>]*\bStatus=["']ERROR["']/i.test(text)) {
+			const address = addressRefusal(text);
+			if (address)
+				throw new ApiError(
+					{ method, url: id },
+					{
+						status: 403,
+						ok: false,
+						statusText: 'Forbidden',
+						url: id,
+						body: { message: address },
+					},
+					address + errorCode(text),
+				);
 			const uncertain =
 				route.riskLevel !== 'read' &&
 				(/^(?:[35]\d{6}|402[36]\d{3})$/.test(errorCode(text).trim()) ||

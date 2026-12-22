@@ -440,3 +440,23 @@ it('names invalid fields without echoing their contents', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('gives an empty list as an optional field, and refuses other fields without the list', () => {
+	const deployments = endpointSchemas['deployments.list'].output.parse({});
+	const findings = endpointSchemas['findings.list'].output.parse({});
+	const secrets = endpointSchemas['secrets.list'].output.parse({});
+	// The old type said the list was always there, so this compiled and then crashed.
+	// @ts-expect-error an account with no deployments gets no list
+	expect(() => deployments.deployments.map(String)).toThrow(TypeError);
+	expect(deployments.deployments?.[0]?.slug).toBeUndefined();
+	expect(findings.findings?.[0]?.severity).toBeUndefined();
+	expect(secrets.findings?.[0]?.validationState).toBeUndefined();
+	for (const id of [
+		'deployments.list',
+		'findings.list',
+		'secrets.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({ data: [] }).success).toBe(
+			false,
+		);
+});

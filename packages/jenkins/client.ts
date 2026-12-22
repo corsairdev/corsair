@@ -359,6 +359,9 @@ export async function send(
 				return toFileOutput(bytes, mime ?? 'application/octet-stream', {
 					maxBytes: 680000,
 					text: false,
+					filename: String(args.filePath ?? '')
+						.split('/')
+						.pop(),
 				});
 			const raw = bytes.toString('utf8');
 			if (/^\s*<(?:!doctype|html)/i.test(raw)) return;

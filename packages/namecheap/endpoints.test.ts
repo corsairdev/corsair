@@ -656,3 +656,42 @@ it('decodes domain records, pagination, DNS records and nested prices', async ()
 		'13.98',
 	);
 });
+
+// https://www.namecheap.com/support/api/error-codes/
+it.each([
+	['1011150', 'Invalid request IP: 203.0.113.9', '203.0.113.9'],
+	['1017150', 'Parameter RequestIP is disabled or locked', 'API allowlist'],
+	['1010105', 'Parameter ClientIP is missing', 'client IP setting'],
+	['1011105', 'Parameter ClientIP is invalid', 'client IP setting'],
+	['1017105', 'Parameter ClientIP is disabled or locked', 'client IP setting'],
+])(
+	'reports address error %s as an allowlist problem, not a bad key',
+	async (number, detail, expected) => {
+		mock.mockResolvedValueOnce(
+			new Response(
+				`<ApiResponse Status="ERROR"><Errors><Error Number="${number}">${detail} ${key}</Error></Errors></ApiResponse>`,
+			),
+		);
+		const failure = await call('users.getBalances', {}).catch(
+			(error: unknown) => error,
+		);
+		expect(failure).toMatchObject({
+			status: 403,
+			body: { message: expect.stringContaining(expected) },
+		});
+		expect(String(failure)).toContain(number);
+		expect(JSON.stringify(failure) + String(failure)).not.toContain(key);
+	},
+);
+it('does not ask to check the outcome when Namecheap refused the address of a purchase', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="1011150">Invalid request IP: 999.1.1.1</Error></Errors></ApiResponse>',
+		),
+	);
+	const c = cases.find((x) => x.id === 'domains.create')!;
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toMatchObject({ status: 403 });
+	expect(String(failure)).not.toContain('999.1.1.1');
+	expect(String(failure)).not.toContain('Check the outcome');
+});

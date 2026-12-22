@@ -54,10 +54,16 @@ async function encodePayload(id: string, body: unknown, headers: Headers) {
 					(id === 'audio.transcribe' || id === 'audio.translate') &&
 					key === 'file'
 				) {
+					// Together AI fetches a plain link itself, so a long recording is not
+					// copied. A link can't carry a file name or type, so when the caller
+					// gives one the file is downloaded and uploaded with it.
 					const link =
 						typeof value === 'string'
 							? value
-							: typeof value === 'object' && 'url' in value
+							: typeof value === 'object' &&
+									'url' in value &&
+									!('filename' in value && value.filename) &&
+									!('contentType' in value && value.contentType)
 								? value.url
 								: undefined;
 					if (typeof link === 'string' && link.startsWith('https://')) {

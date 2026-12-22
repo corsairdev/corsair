@@ -4,10 +4,15 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
 import { routes } from './endpoints/routes';
 import { togetherai } from './index';
+
+jest.mock('corsair/http', () => {
+	const actual = jest.requireActual('corsair/http');
+	return { ...actual, resolveFileInput: jest.fn(actual.resolveFileInput) };
+});
 
 type Id = keyof typeof endpointMeta;
 type Case = {
@@ -517,6 +522,33 @@ it.each(['audio.translate', 'audio.transcribe'] as const)(
 		await call(id, { body: { file } });
 		expect(mock).toHaveBeenCalledTimes(1);
 		expect((mock.mock.calls[0]?.[1]?.body as FormData).get('file')).toBe(file);
+	},
+);
+it.each(['audio.translate', 'audio.transcribe'] as const)(
+	'keeps the file name and type given with an audio URL for %s',
+	async (id) => {
+		const url = 'https://example.org/download?id=7';
+		const file = new File(['RIFF'], 'track.wav', { type: 'audio/wav' });
+		jest.mocked(resolveFileInput).mockResolvedValueOnce({
+			bytes: new Uint8Array(4),
+			filename: 'track.wav',
+			contentType: 'audio/wav',
+			file,
+		});
+		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
+		const input = { url, filename: 'track.wav', contentType: 'audio/wav' };
+		await call(id, { body: { file: input } });
+		expect(resolveFileInput).toHaveBeenLastCalledWith(
+			input,
+			expect.objectContaining({ maxBytes: 80_000_000 }),
+		);
+		const sent = (mock.mock.calls[0]?.[1]?.body as FormData).get('file');
+		expect(sent).toMatchObject({ name: 'track.wav', type: 'audio/wav' });
+
+		// Nothing to keep, so Together AI fetches the link itself.
+		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
+		await call(id, { body: { file: { url } } });
+		expect((mock.mock.calls[1]?.[1]?.body as FormData).get('file')).toBe(url);
 	},
 );
 // https://docs.together.ai/openapi.yaml — canary rollout with a metric gate
