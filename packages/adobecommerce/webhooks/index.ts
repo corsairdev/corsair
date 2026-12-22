@@ -25,7 +25,7 @@ const eventSchema = z.object({
 		.transform(String)
 		.optional()
 		.catch(undefined),
-});
+}); // Webhook bodies can arrive as raw JSON text or a parsed object with merchant-defined fields.
 function parse(body: unknown) {
 	try {
 		const data = typeof body === 'string' ? JSON.parse(body) : body;
@@ -33,8 +33,7 @@ function parse(body: unknown) {
 			return eventSchema.parse({
 				event_type: 'notification',
 				eventId: data.event_id,
-				resourceId:
-					data.entity_id !== undefined ? String(data.entity_id) : undefined,
+				resourceId: data.entity_id,
 			});
 	} catch {
 		return undefined;

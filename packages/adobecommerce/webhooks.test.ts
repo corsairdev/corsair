@@ -61,3 +61,21 @@ it.each(Object.entries(events))(
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );
+
+it.each([null, true, { id: 4 }])(
+	'ignores invalid entity IDs without losing the signed event %#',
+	async (entity_id) => {
+		const rawBody = JSON.stringify({ event_id: 7, entity_id });
+		const headers = {
+			'x-adobe-commerce-webhook-signature': createSign('SHA256')
+				.update(Buffer.from(rawBody).toString('base64'))
+				.sign(privateKey, 'base64'),
+		};
+		after.mockClear();
+		await processWebhook(client, headers, rawBody);
+		expect(after.mock.calls[0]?.[1].data).toMatchObject({
+			eventId: '7',
+			resourceId: undefined,
+		});
+	},
+);

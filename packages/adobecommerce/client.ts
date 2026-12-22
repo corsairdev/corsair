@@ -106,6 +106,7 @@ const privateField =
 	/^(?:protect_code|base64_encoded_data|password|password_hash|rp_token|reset_password_token|access_token|consumer_secret|token_secret|cc_number|cc_cid|cc_cvv|cc_owner|cc_number_enc|cc_ss_start_month|cc_ss_start_year|cc_ss_issue|cc_exp_month|cc_exp_year|cc_type|cc_last4|cc_trans_id|cc_number|additional_information|card_number|private_key|auth_token|gateway_token|payment_method_nonce|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
+// Adobe returns nested extension attributes from merchant modules. Their runtime values are unknown until parsed.
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
