@@ -195,7 +195,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `insights.getReports` | read | Returns a paginated list of the Insights Reports in the supplied Octopus Deploy Space. |
 | `insights.createReport` | write | Creates a new Insights Report. |
 | `insights.getReport` | read | Get an Insights Report by ID. |
-| `insights.updateReport` | write | Updates an existing Insights Report. |
+| `insights.updateReport` | destructive | Replace the Insights report. Settings you omit, including the report description, may be lost. |
 | `insights.deleteReport` | destructive | Deletes an existing Insights Report. |
 | `interruptions.getResponsibleUser` | read | Get the User that is currently responsible for this Interruption (if any). |
 | `interruptions.takeResponsibility` | write | Only users in one of the responsible teams on this interruption can take responsibility for it. |

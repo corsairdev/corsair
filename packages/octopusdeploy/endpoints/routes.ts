@@ -2279,8 +2279,9 @@ export const routes = {
 	'insights.updateReport': {
 		path: '/api/{spaceId}/insights/reports/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
-		description: 'Updates an existing Insights Report.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the Insights report. Settings you omit, including the report description, may be lost.',
 		fixed: {},
 		status: 200,
 		form: false,
