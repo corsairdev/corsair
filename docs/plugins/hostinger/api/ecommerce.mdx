@@ -9,16 +9,66 @@ robots: "noindex"
 Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## ecommerceCancelAnOrderV1
+## attachProductImage
 
-`ecommerce.ecommerceCancelAnOrderV1`
+`ecommerce.attachProductImage`
+
+Upload and attach a product image.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.attachProductImage({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	product_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image_url?: string,
+  object_name?: string,
+  is_thumbnail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `is_thumbnail` | `boolean \| null` | No | — |
+
+
+
+---
+
+## cancelOrder
+
+`ecommerce.cancelOrder`
 
 Cancel an order.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCancelAnOrderV1({
+await corsair.hostinger.api.ecommerce.cancelOrder({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	order_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
@@ -76,16 +126,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCancelAnOrderV1({
 
 ---
 
-## ecommerceChangeProductTypeV1
+## changeProductType
 
-`ecommerce.ecommerceChangeProductTypeV1`
+`ecommerce.changeProductType`
 
 Change product type.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceChangeProductTypeV1({
+await corsair.hostinger.api.ecommerce.changeProductType({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {
 		product_ids: ['01234567-89ab-4cde-8123-456789abcdef'],
@@ -139,16 +189,82 @@ await corsair.hostinger.api.ecommerce.ecommerceChangeProductTypeV1({
 
 ---
 
-## ecommerceCreateADiscountV1
+## createDigitalProduct
 
-`ecommerce.ecommerceCreateADiscountV1`
+`ecommerce.createDigitalProduct`
+
+Create digital product.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.createDigitalProduct({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'example', price: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price: number,
+  description?: string,
+  currency?: string,
+  download_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+| `admin_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  type?: string | null,
+  status?: string | null,
+  price?: number | string | null,
+  currency_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDiscount
+
+`ecommerce.createDiscount`
 
 Create a discount.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateADiscountV1({
+await corsair.hostinger.api.ecommerce.createDiscount({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { code: 'example', type: 'percentage', value: 1 },
 });
@@ -214,22 +330,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateADiscountV1({
 
 ---
 
-## ecommerceCreateAnEcommerceWebhookV1
+## createImageUploadUrl
 
-`ecommerce.ecommerceCreateAnEcommerceWebhookV1`
+`ecommerce.createImageUploadUrl`
 
-Create an ecommerce webhook.
+Create a product image upload URL.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAnEcommerceWebhookV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		url: 'example',
-		events: ['order.placed'],
-	},
-});
+await corsair.hostinger.api.ecommerce.createImageUploadUrl({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -237,20 +347,7 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAnEcommerceWebhookV1({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  url: string,
-  events: (order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted)[],
-  sales_channel_ids?: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
+| `product_id` | `string` | Yes | — |
 
 
 
@@ -258,45 +355,25 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAnEcommerceWebhookV1({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `endpoint` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="endpoint full type">
-
-```text
-{
-  id?: string | null,
-  store_id?: string | null,
-  url?: string | null,
-  events?: string[] | null,
-  sales_channel_ids?: string[] | null,
-  enabled?: boolean | null,
-  disabled_reason?: string | null,
-  disabled_at?: string | null,
-  failing_since?: string | null,
-  last_attempted_at?: string | null,
-  last_succeeded_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
+| `upload_url` | `string` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | No | — |
+| `object_name` | `string \| null` | No | — |
+| `max_bytes` | `number \| string \| null` | No | — |
 
 
 
 ---
 
-## ecommerceCreateAPaymentProviderConnectLinkV1
+## createPaymentProviderLink
 
-`ecommerce.ecommerceCreateAPaymentProviderConnectLinkV1`
+`ecommerce.createPaymentProviderLink`
 
 Create a payment provider connect link.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAPaymentProviderConnectLinkV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', provider_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.createPaymentProviderLink({ store_id: '01234567-89ab-4cde-8123-456789abcdef', provider_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -330,55 +407,18 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAPaymentProviderConnectLink
 
 ---
 
-## ecommerceCreateAProductImageUploadURLV1
+## createPhysicalProduct
 
-`ecommerce.ecommerceCreateAProductImageUploadURLV1`
+`ecommerce.createPhysicalProduct`
 
-Create a product image upload URL.
+Create physical product.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAProductImageUploadURLV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `product_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `upload_url` | `string` | Yes | — |
-| `fields` | `Record<string, JsonValue> \| null` | No | — |
-| `object_name` | `string \| null` | No | — |
-| `max_bytes` | `number \| string \| null` | No | — |
-
-
-
----
-
-## ecommerceCreateAProductVariantV1
-
-`ecommerce.ecommerceCreateAProductVariantV1`
-
-Create a product variant.
-
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAProductVariantV1({
+await corsair.hostinger.api.ecommerce.createPhysicalProduct({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	product_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		options: [{ name: 'example', value: 'example' }],
-	},
+	body: { name: 'example', price: 1 },
 });
 ```
 
@@ -387,7 +427,6 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAProductVariantV1({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `store_id` | `string` | Yes | — |
-| `product_id` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -395,19 +434,15 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAProductVariantV1({
 
 ```text
 {
-  title?: string,
-  sku?: string,
-  options: {
-    name: string,
-    value: string
-  }[],
-  prices?: {
-    amount: number,
-    sale_amount?: number,
-    currency?: string
-  }[],
-  inventory_quantity?: number,
-  manage_inventory?: boolean
+  name: string,
+  price: number,
+  description?: string,
+  currency?: string,
+  seo_settings?: {
+    title?: string,
+    description?: string,
+    slug?: string
+  }
 }
 ```
 </Accordion>
@@ -419,20 +454,20 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAProductVariantV1({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object` | Yes | — |
+| `product` | `object` | Yes | — |
+| `admin_url` | `string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="product full type">
 
 ```text
 {
   id?: string | null,
   title?: string | null,
-  sku?: string | null,
-  options?: JsonValue[] | null,
-  prices?: JsonValue[] | null,
-  inventory_quantity?: number | string | null,
-  manage_inventory?: boolean | null
+  type?: string | null,
+  status?: string | null,
+  price?: number | string | null,
+  currency_code?: string | null
 }
 ```
 </Accordion>
@@ -442,16 +477,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAProductVariantV1({
 
 ---
 
-## ecommerceCreateASalesChannelV1
+## createSalesChannel
 
-`ecommerce.ecommerceCreateASalesChannelV1`
+`ecommerce.createSalesChannel`
 
 Create a sales channel.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateASalesChannelV1({
+await corsair.hostinger.api.ecommerce.createSalesChannel({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { type: 'custom' },
 });
@@ -506,16 +541,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateASalesChannelV1({
 
 ---
 
-## ecommerceCreateAShippingRateV1
+## createShippingRate
 
-`ecommerce.ecommerceCreateAShippingRateV1`
+`ecommerce.createShippingRate`
 
 Create a shipping rate.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAShippingRateV1({
+await corsair.hostinger.api.ecommerce.createShippingRate({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	zone_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { amount: 1 },
@@ -579,16 +614,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAShippingRateV1({
 
 ---
 
-## ecommerceCreateAShippingZoneV1
+## createShippingZone
 
-`ecommerce.ecommerceCreateAShippingZoneV1`
+`ecommerce.createShippingZone`
 
 Create a shipping zone.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateAShippingZoneV1({
+await corsair.hostinger.api.ecommerce.createShippingZone({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {
 		name: 'example',
@@ -648,296 +683,16 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateAShippingZoneV1({
 
 ---
 
-## ecommerceCreateATaxRegionV1
+## createStore
 
-`ecommerce.ecommerceCreateATaxRegionV1`
-
-Create a tax region.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateATaxRegionV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		name: 'example',
-		countries: [{
-			country_code: 'example',
-			provinces: ['example'],
-		}],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  countries: {
-    country_code: string,
-    provinces: string[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  countries?: JsonValue[] | null,
-  tax_rates?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceCreateDigitalProductV1
-
-`ecommerce.ecommerceCreateDigitalProductV1`
-
-Create digital product.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateDigitalProductV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: { name: 'example', price: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  price: number,
-  description?: string,
-  currency?: string,
-  download_url?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product` | `object` | Yes | — |
-| `admin_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="product full type">
-
-```text
-{
-  id?: string | null,
-  title?: string | null,
-  type?: string | null,
-  status?: string | null,
-  price?: number | string | null,
-  currency_code?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceCreateOrderDownloadsLinkV1
-
-`ecommerce.ecommerceCreateOrderDownloadsLinkV1`
-
-Create order downloads link.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateOrderDownloadsLinkV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `order_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  url?: string | null,
-  expires_at?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceCreatePhysicalProductV1
-
-`ecommerce.ecommerceCreatePhysicalProductV1`
-
-Create physical product.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreatePhysicalProductV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: { name: 'example', price: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  price: number,
-  description?: string,
-  currency?: string,
-  seo_settings?: {
-    title?: string,
-    description?: string,
-    slug?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product` | `object` | Yes | — |
-| `admin_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="product full type">
-
-```text
-{
-  id?: string | null,
-  title?: string | null,
-  type?: string | null,
-  status?: string | null,
-  price?: number | string | null,
-  currency_code?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceCreateProductExportLinkV1
-
-`ecommerce.ecommerceCreateProductExportLinkV1`
-
-Create product export link.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateProductExportLinkV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `download_url` | `string` | Yes | — |
-| `expires_at` | `string \| null` | No | — |
-| `product_count` | `number \| string \| null` | No | — |
-
-
-
----
-
-## ecommerceCreateStoreV1
-
-`ecommerce.ecommerceCreateStoreV1`
+`ecommerce.createStore`
 
 Create store.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceCreateStoreV1({
+await corsair.hostinger.api.ecommerce.createStore({
 	body: {},
 });
 ```
@@ -1007,16 +762,25 @@ await corsair.hostinger.api.ecommerce.ecommerceCreateStoreV1({
 
 ---
 
-## ecommerceDeleteAnEcommerceWebhookV1
+## createTaxRegion
 
-`ecommerce.ecommerceDeleteAnEcommerceWebhookV1`
+`ecommerce.createTaxRegion`
 
-Delete an ecommerce webhook.
+Create a tax region.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteAnEcommerceWebhookV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', endpoint_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.createTaxRegion({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'example',
+		countries: [{
+			country_code: 'example',
+			provinces: ['example'],
+		}],
+	},
+});
 ```
 
 **Input**
@@ -1024,7 +788,22 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAnEcommerceWebhookV1({ stor
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `store_id` | `string` | Yes | — |
-| `endpoint_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  countries: {
+    country_code: string,
+    provinces: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1032,22 +811,187 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAnEcommerceWebhookV1({ stor
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  countries?: JsonValue[] | null,
+  tax_rates?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
 ---
 
-## ecommerceDeleteAProductV1
+## createVariant
 
-`ecommerce.ecommerceDeleteAProductV1`
+`ecommerce.createVariant`
+
+Create a product variant.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.createVariant({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	product_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		options: [{ name: 'example', value: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  sku?: string,
+  options: {
+    name: string,
+    value: string
+  }[],
+  prices?: {
+    amount: number,
+    sale_amount?: number,
+    currency?: string
+  }[],
+  inventory_quantity?: number,
+  manage_inventory?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  sku?: string | null,
+  options?: JsonValue[] | null,
+  prices?: JsonValue[] | null,
+  inventory_quantity?: number | string | null,
+  manage_inventory?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWebhook
+
+`ecommerce.createWebhook`
+
+Create an ecommerce webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.createWebhook({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		url: 'https://example.org',
+		events: ['order.placed'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events: (order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted)[],
+  sales_channel_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | null,
+  store_id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  sales_channel_ids?: string[] | null,
+  enabled?: boolean | null,
+  disabled_reason?: string | null,
+  disabled_at?: string | null,
+  failing_since?: string | null,
+  last_attempted_at?: string | null,
+  last_succeeded_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProduct
+
+`ecommerce.deleteProduct`
 
 Delete a product.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteAProductV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.deleteProduct({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1082,16 +1026,141 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAProductV1({ store_id: '012
 
 ---
 
-## ecommerceDeleteAProductVariantV1
+## deleteShippingRate
 
-`ecommerce.ecommerceDeleteAProductVariantV1`
+`ecommerce.deleteShippingRate`
+
+Delete a shipping rate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.deleteShippingRate({ store_id: '01234567-89ab-4cde-8123-456789abcdef', zone_id: '01234567-89ab-4cde-8123-456789abcdef', rate_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `zone_id` | `string` | Yes | — |
+| `rate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteShippingZone
+
+`ecommerce.deleteShippingZone`
+
+Delete a shipping zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.deleteShippingZone({ store_id: '01234567-89ab-4cde-8123-456789abcdef', zone_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `zone_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteStore
+
+`ecommerce.deleteStore`
+
+Delete store.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.deleteStore({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `is_deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteTaxRegion
+
+`ecommerce.deleteTaxRegion`
+
+Delete a tax region.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.deleteTaxRegion({ store_id: '01234567-89ab-4cde-8123-456789abcdef', tax_region_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `tax_region_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteVariant
+
+`ecommerce.deleteVariant`
 
 Delete a product variant.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteAProductVariantV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef', variant_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.deleteVariant({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef', variant_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1126,16 +1195,16 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAProductVariantV1({ store_i
 
 ---
 
-## ecommerceDeleteAShippingRateV1
+## deleteWebhook
 
-`ecommerce.ecommerceDeleteAShippingRateV1`
+`ecommerce.deleteWebhook`
 
-Delete a shipping rate.
+Delete an ecommerce webhook.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteAShippingRateV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', zone_id: '01234567-89ab-4cde-8123-456789abcdef', rate_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.deleteWebhook({ store_id: '01234567-89ab-4cde-8123-456789abcdef', endpoint_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1143,8 +1212,7 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAShippingRateV1({ store_id:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `store_id` | `string` | Yes | — |
-| `zone_id` | `string` | Yes | — |
-| `rate_id` | `string` | Yes | — |
+| `endpoint_id` | `string` | Yes | — |
 
 
 
@@ -1158,109 +1226,16 @@ await corsair.hostinger.api.ecommerce.ecommerceDeleteAShippingRateV1({ store_id:
 
 ---
 
-## ecommerceDeleteAShippingZoneV1
+## disconnectPrintful
 
-`ecommerce.ecommerceDeleteAShippingZoneV1`
-
-Delete a shipping zone.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteAShippingZoneV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', zone_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `zone_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-
-
-
----
-
-## ecommerceDeleteATaxRegionV1
-
-`ecommerce.ecommerceDeleteATaxRegionV1`
-
-Delete a tax region.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteATaxRegionV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', tax_region_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `tax_region_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-
-
-
----
-
-## ecommerceDeleteStoreV1
-
-`ecommerce.ecommerceDeleteStoreV1`
-
-Delete store.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceDeleteStoreV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `is_deleted` | `boolean \| null` | No | — |
-
-
-
----
-
-## ecommerceDisconnectPrintfulV1
-
-`ecommerce.ecommerceDisconnectPrintfulV1`
+`ecommerce.disconnectPrintful`
 
 Disconnect Printful.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceDisconnectPrintfulV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.disconnectPrintful({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -1281,16 +1256,16 @@ await corsair.hostinger.api.ecommerce.ecommerceDisconnectPrintfulV1({ store_id: 
 
 ---
 
-## ecommerceEmailInvoiceArchiveV1
+## emailInvoiceArchive
 
-`ecommerce.ecommerceEmailInvoiceArchiveV1`
+`ecommerce.emailInvoiceArchive`
 
 Email invoice archive.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceEmailInvoiceArchiveV1({
+await corsair.hostinger.api.ecommerce.emailInvoiceArchive({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { from: 'example', to: 'example' },
 });
@@ -1334,16 +1309,16 @@ await corsair.hostinger.api.ecommerce.ecommerceEmailInvoiceArchiveV1({
 
 ---
 
-## ecommerceFulfilAnOrderV1
+## fulfillOrder
 
-`ecommerce.ecommerceFulfilAnOrderV1`
+`ecommerce.fulfillOrder`
 
 Fulfil an order.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceFulfilAnOrderV1({
+await corsair.hostinger.api.ecommerce.fulfillOrder({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	order_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
@@ -1407,1171 +1382,16 @@ await corsair.hostinger.api.ecommerce.ecommerceFulfilAnOrderV1({
 
 ---
 
-## ecommerceGetAnEcommerceWebhookV1
+## getOrder
 
-`ecommerce.ecommerceGetAnEcommerceWebhookV1`
-
-Get an ecommerce webhook.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetAnEcommerceWebhookV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', endpoint_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `endpoint_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpoint` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="endpoint full type">
-
-```text
-{
-  id?: string | null,
-  store_id?: string | null,
-  url?: string | null,
-  events?: string[] | null,
-  sales_channel_ids?: string[] | null,
-  enabled?: boolean | null,
-  disabled_reason?: string | null,
-  disabled_at?: string | null,
-  failing_since?: string | null,
-  last_attempted_at?: string | null,
-  last_succeeded_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceGetCustomStorefrontSetupInstructionsV1
-
-`ecommerce.ecommerceGetCustomStorefrontSetupInstructionsV1`
-
-Get custom storefront setup instructions.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetCustomStorefrontSetupInstructionsV1({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `instructions` | `string` | Yes | — |
-
-
-
----
-
-## ecommerceGetPrintfulConnectionV1
-
-`ecommerce.ecommerceGetPrintfulConnectionV1`
-
-Get Printful connection.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetPrintfulConnectionV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connected` | `boolean` | Yes | — |
-| `connections` | `object[] \| null` | No | — |
-| `admin_url` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="connections full type">
-
-```text
-{
-  id?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceGetQuickLinkSocialProfilesV1
-
-`ecommerce.ecommerceGetQuickLinkSocialProfilesV1`
-
-Get Quick Link social profiles.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetQuickLinkSocialProfilesV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `social_profiles` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="social_profiles full type">
-
-```text
-{
-  facebook?: string | null,
-  instagram?: string | null,
-  tiktok?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceGetStoreMetadataV1
-
-`ecommerce.ecommerceGetStoreMetadataV1`
-
-Get store metadata.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetStoreMetadataV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  has_payment_methods?: boolean | null,
-  has_shipping?: boolean | null,
-  default_currency_code?: string | null,
-  default_currency?: {
-    name?: string | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceGetStoresV1
-
-`ecommerce.ecommerceGetStoresV1`
-
-Get stores.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceGetStoresV1({ page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListDiscountsV1
-
-`ecommerce.ecommerceListDiscountsV1`
-
-List discounts.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListDiscountsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `q` | `string` | No | — |
-| `is_disabled` | `true \| false` | No | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  type?: string | null,
-  value?: number | string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListEcommerceWebhookSamplesV1
-
-`ecommerce.ecommerceListEcommerceWebhookSamplesV1`
-
-List ecommerce webhook samples.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListEcommerceWebhookSamplesV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', type: 'order.placed', limit: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
-| `limit` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `samples` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="samples full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListEcommerceWebhooksV1
-
-`ecommerce.ecommerceListEcommerceWebhooksV1`
-
-List ecommerce webhooks.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListEcommerceWebhooksV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpoints` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="endpoints full type">
-
-```text
-{
-  id?: string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListOrderInvoicesV1
-
-`ecommerce.ecommerceListOrderInvoicesV1`
-
-List order invoices.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListOrderInvoicesV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `order_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListPrintfulProductSuggestionsV1
-
-`ecommerce.ecommerceListPrintfulProductSuggestionsV1`
-
-List Printful product suggestions.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListPrintfulProductSuggestionsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `products` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="products full type">
-
-```text
-{
-  id?: number | string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListProductsV1
-
-`ecommerce.ecommerceListProductsV1`
-
-List products.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListProductsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `product_ids` | `string[]` | No | — |
-| `status` | `(draft \| proposed \| published \| rejected \| archived)[]` | No | — |
-| `q` | `string` | No | — |
-| `include` | `(variants \| media)[]` | No | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  status?: string | null,
-  type?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListProductVariantsV1
-
-`ecommerce.ecommerceListProductVariantsV1`
-
-List product variants.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListProductVariantsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `product_id` | `string` | Yes | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListSalesChannelsV1
-
-`ecommerce.ecommerceListSalesChannelsV1`
-
-List sales channels.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListSalesChannelsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sales_channels` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="sales_channels full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null,
-  name?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListShippingProvidersV1
-
-`ecommerce.ecommerceListShippingProvidersV1`
-
-List shipping providers.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListShippingProvidersV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListShippingZonesV1
-
-`ecommerce.ecommerceListShippingZonesV1`
-
-List shipping zones.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListShippingZonesV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListStoreOrdersV1
-
-`ecommerce.ecommerceListStoreOrdersV1`
-
-List store orders.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListStoreOrdersV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `status` | `(pending \| completed \| archived \| canceled \| requires_action)[]` | No | — |
-| `payment_status` | `(not_paid \| awaiting \| captured \| partially_refunded \| refunded \| canceled \| requires_action \| not_required)[]` | No | — |
-| `fulfillment_status` | `(not_fulfilled \| partially_fulfilled \| fulfilled \| partially_shipped \| shipped \| partially_returned \| returned \| canceled \| requires_action)[]` | No | — |
-| `email` | `string` | No | — |
-| `display_id` | `string` | No | — |
-| `q` | `string` | No | — |
-| `created_at_from` | `string` | No | — |
-| `created_at_to` | `string` | No | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  status?: string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListStorePaymentProvidersV1
-
-`ecommerce.ecommerceListStorePaymentProvidersV1`
-
-List store payment providers.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListStorePaymentProvidersV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `include_currency_unsupported` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  connected?: JsonValue[] | null,
-  available?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListTaxRegionCountriesV1
-
-`ecommerce.ecommerceListTaxRegionCountriesV1`
-
-List tax region countries.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListTaxRegionCountriesV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceListTaxRegionsV1
-
-`ecommerce.ecommerceListTaxRegionsV1`
-
-List tax regions.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceListTaxRegionsV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceMarkAnOrderAsRefundedV1
-
-`ecommerce.ecommerceMarkAnOrderAsRefundedV1`
-
-Mark an order as refunded.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceMarkAnOrderAsRefundedV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	order_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `order_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  amount?: number
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  display_id?: number | string | null,
-  status?: string | null,
-  payment_status?: string | null,
-  fulfillment_status?: string | null,
-  total?: number | string | null,
-  currency_code?: string | null,
-  customer_email?: string | null,
-  item_count?: number | string | null,
-  created_at?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommercePreviewProductTypeChangeV1
-
-`ecommerce.ecommercePreviewProductTypeChangeV1`
-
-Preview product type change.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommercePreviewProductTypeChangeV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		product_ids: ['01234567-89ab-4cde-8123-456789abcdef'],
-		type: 'physical',
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  product_ids: string[],
-  type: physical | service | digital
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `string` | Yes | — |
-| `products` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="products full type">
-
-```text
-{
-  id?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceRemoveAPaymentMethodV1
-
-`ecommerce.ecommerceRemoveAPaymentMethodV1`
-
-Remove a payment method.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceRemoveAPaymentMethodV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', store_payment_provider_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `store_payment_provider_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  provider_id?: string | null,
-  title?: string | null,
-  deleted?: boolean | null,
-  store_can_take_payments?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceResendOrderDigitalProductsEmailV1
-
-`ecommerce.ecommerceResendOrderDigitalProductsEmailV1`
-
-Resend order digital products email.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceResendOrderDigitalProductsEmailV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `order_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  email?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceRetrieveAnOrderV1
-
-`ecommerce.ecommerceRetrieveAnOrderV1`
+`ecommerce.getOrder`
 
 Retrieve an order.
 
 **Risk:** `read`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceRetrieveAnOrderV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.getOrder({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -2631,16 +1451,1307 @@ await corsair.hostinger.api.ecommerce.ecommerceRetrieveAnOrderV1({ store_id: '01
 
 ---
 
-## ecommerceSendATestEcommerceWebhookEventV1
+## getOrderDownloadLink
 
-`ecommerce.ecommerceSendATestEcommerceWebhookEventV1`
+`ecommerce.getOrderDownloadLink`
+
+Create order downloads link.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getOrderDownloadLink({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrintfulConnection
+
+`ecommerce.getPrintfulConnection`
+
+Get Printful connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getPrintfulConnection({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected` | `boolean` | Yes | — |
+| `connections` | `object[] \| null` | No | — |
+| `admin_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductExportLink
+
+`ecommerce.getProductExportLink`
+
+Create product export link.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getProductExportLink({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+| `product_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getSocialProfiles
+
+`ecommerce.getSocialProfiles`
+
+Get Quick Link social profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getSocialProfiles({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_profiles` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="social_profiles full type">
+
+```text
+{
+  facebook?: string | null,
+  instagram?: string | null,
+  tiktok?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStorefrontInstructions
+
+`ecommerce.getStorefrontInstructions`
+
+Get custom storefront setup instructions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getStorefrontInstructions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instructions` | `string` | Yes | — |
+
+
+
+---
+
+## getStoreMetadata
+
+`ecommerce.getStoreMetadata`
+
+Get store metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getStoreMetadata({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  has_payment_methods?: boolean | null,
+  has_shipping?: boolean | null,
+  default_currency_code?: string | null,
+  default_currency?: {
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWebhook
+
+`ecommerce.getWebhook`
+
+Get an ecommerce webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.getWebhook({ store_id: '01234567-89ab-4cde-8123-456789abcdef', endpoint_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `endpoint_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | null,
+  store_id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  sales_channel_ids?: string[] | null,
+  enabled?: boolean | null,
+  disabled_reason?: string | null,
+  disabled_at?: string | null,
+  failing_since?: string | null,
+  last_attempted_at?: string | null,
+  last_succeeded_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscounts
+
+`ecommerce.listDiscounts`
+
+List discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listDiscounts({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `q` | `string` | No | — |
+| `is_disabled` | `true \| false` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrderInvoices
+
+`ecommerce.listOrderInvoices`
+
+List order invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listOrderInvoices({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`ecommerce.listOrders`
+
+List store orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listOrders({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `status` | `(pending \| completed \| archived \| canceled \| requires_action)[]` | No | — |
+| `payment_status` | `(not_paid \| awaiting \| captured \| partially_refunded \| refunded \| canceled \| requires_action \| not_required)[]` | No | — |
+| `fulfillment_status` | `(not_fulfilled \| partially_fulfilled \| fulfilled \| partially_shipped \| shipped \| partially_returned \| returned \| canceled \| requires_action)[]` | No | — |
+| `email` | `string` | No | — |
+| `display_id` | `string` | No | — |
+| `q` | `string` | No | — |
+| `created_at_from` | `string` | No | — |
+| `created_at_to` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentProviders
+
+`ecommerce.listPaymentProviders`
+
+List store payment providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listPaymentProviders({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `include_currency_unsupported` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connected?: JsonValue[] | null,
+  available?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrintfulSuggestions
+
+`ecommerce.listPrintfulSuggestions`
+
+List Printful product suggestions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listPrintfulSuggestions({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`ecommerce.listProducts`
+
+List products.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listProducts({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `product_ids` | `string[]` | No | — |
+| `status` | `(draft \| proposed \| published \| rejected \| archived)[]` | No | — |
+| `q` | `string` | No | — |
+| `include` | `(variants \| media)[]` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSalesChannels
+
+`ecommerce.listSalesChannels`
+
+List sales channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listSalesChannels({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sales_channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sales_channels full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShippingProviders
+
+`ecommerce.listShippingProviders`
+
+List shipping providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listShippingProviders({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShippingZones
+
+`ecommerce.listShippingZones`
+
+List shipping zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listShippingZones({ store_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStores
+
+`ecommerce.listStores`
+
+Get stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listStores({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxRegionCountries
+
+`ecommerce.listTaxRegionCountries`
+
+List tax region countries.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listTaxRegionCountries({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxRegions
+
+`ecommerce.listTaxRegions`
+
+List tax regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listTaxRegions({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariants
+
+`ecommerce.listVariants`
+
+List product variants.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listVariants({ store_id: '01234567-89ab-4cde-8123-456789abcdef', product_id: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `product_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhooks
+
+`ecommerce.listWebhooks`
+
+List ecommerce webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listWebhooks({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhookSamples
+
+`ecommerce.listWebhookSamples`
+
+List ecommerce webhook samples.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.listWebhookSamples({ store_id: '01234567-89ab-4cde-8123-456789abcdef', type: 'order.placed', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `type` | `order.placed \| order.paid \| order.cancelled \| order.refunded \| order.fulfilled \| fulfillment.created \| fulfillment.updated \| fulfillment.cancelled \| product.created \| product.updated \| product.deleted` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `samples` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="samples full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markOrderRefunded
+
+`ecommerce.markOrderRefunded`
+
+Mark an order as refunded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.markOrderRefunded({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	order_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  display_id?: number | string | null,
+  status?: string | null,
+  payment_status?: string | null,
+  fulfillment_status?: string | null,
+  total?: number | string | null,
+  currency_code?: string | null,
+  customer_email?: string | null,
+  item_count?: number | string | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewProductTypeChange
+
+`ecommerce.previewProductTypeChange`
+
+Preview product type change.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.ecommerce.previewProductTypeChange({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		product_ids: ['01234567-89ab-4cde-8123-456789abcdef'],
+		type: 'physical',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_ids: string[],
+  type: physical | service | digital
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePaymentMethod
+
+`ecommerce.removePaymentMethod`
+
+Remove a payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.removePaymentMethod({ store_id: '01234567-89ab-4cde-8123-456789abcdef', store_payment_provider_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `store_payment_provider_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  provider_id?: string | null,
+  title?: string | null,
+  deleted?: boolean | null,
+  store_can_take_payments?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renameStore
+
+`ecommerce.renameStore`
+
+Update store.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.renameStore({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="store full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: string | null,
+  company_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendOrderEmail
+
+`ecommerce.resendOrderEmail`
+
+Resend order digital products email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.resendOrderEmail({ store_id: '01234567-89ab-4cde-8123-456789abcdef', order_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendWebhookTest
+
+`ecommerce.sendWebhookTest`
 
 Send a test ecommerce webhook event.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceSendATestEcommerceWebhookEventV1({
+await corsair.hostinger.api.ecommerce.sendWebhookTest({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	endpoint_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
@@ -2694,79 +2805,16 @@ await corsair.hostinger.api.ecommerce.ecommerceSendATestEcommerceWebhookEventV1(
 
 ---
 
-## ecommerceSetATaxRegionRateV1
+## setShipping
 
-`ecommerce.ecommerceSetATaxRegionRateV1`
-
-Set a tax region rate.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceSetATaxRegionRateV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	tax_region_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: { code: 'example', rate: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `tax_region_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  code: string,
-  rate: number,
-  is_applied_to_shipping?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  countries?: JsonValue[] | null,
-  tax_rates?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceSetStoreShippingV1
-
-`ecommerce.ecommerceSetStoreShippingV1`
+`ecommerce.setShipping`
 
 Set store shipping.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceSetStoreShippingV1({
+await corsair.hostinger.api.ecommerce.setShipping({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { price: 1 },
 });
@@ -2816,16 +2864,16 @@ await corsair.hostinger.api.ecommerce.ecommerceSetStoreShippingV1({
 
 ---
 
-## ecommerceSetStoreTaxModelV1
+## setTaxModel
 
-`ecommerce.ecommerceSetStoreTaxModelV1`
+`ecommerce.setTaxModel`
 
 Set store tax model.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceSetStoreTaxModelV1({
+await corsair.hostinger.api.ecommerce.setTaxModel({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: { tax_model: 'included_in_product_price' },
 });
@@ -2881,16 +2929,79 @@ await corsair.hostinger.api.ecommerce.ecommerceSetStoreTaxModelV1({
 
 ---
 
-## ecommerceSortAllProductsV1
+## setTaxRate
 
-`ecommerce.ecommerceSortAllProductsV1`
+`ecommerce.setTaxRate`
 
-Sort all products.
+Set a tax region rate.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceSortAllProductsV1({
+await corsair.hostinger.api.ecommerce.setTaxRate({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	tax_region_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { code: 'example', rate: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `tax_region_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  rate: number,
+  is_applied_to_shipping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  countries?: JsonValue[] | null,
+  tax_rates?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sortProducts
+
+`ecommerce.sortProducts`
+
+Sort all products.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.sortProducts({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
 });
@@ -2930,16 +3041,16 @@ await corsair.hostinger.api.ecommerce.ecommerceSortAllProductsV1({
 
 ---
 
-## ecommerceSyncProductsFromPrintfulV1
+## syncPrintfulProducts
 
-`ecommerce.ecommerceSyncProductsFromPrintfulV1`
+`ecommerce.syncPrintfulProducts`
 
 Sync products from Printful.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceSyncProductsFromPrintfulV1({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.hostinger.api.ecommerce.syncPrintfulProducts({ store_id: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -2960,451 +3071,16 @@ await corsair.hostinger.api.ecommerce.ecommerceSyncProductsFromPrintfulV1({ stor
 
 ---
 
-## ecommerceUpdateAnEcommerceWebhookV1
+## updateOrderTracking
 
-`ecommerce.ecommerceUpdateAnEcommerceWebhookV1`
-
-Update an ecommerce webhook.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateAnEcommerceWebhookV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	endpoint_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `endpoint_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  url?: string,
-  events?: (order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted)[],
-  sales_channel_ids?: string[],
-  enabled?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpoint` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="endpoint full type">
-
-```text
-{
-  id?: string | null,
-  store_id?: string | null,
-  url?: string | null,
-  events?: string[] | null,
-  sales_channel_ids?: string[] | null,
-  enabled?: boolean | null,
-  disabled_reason?: string | null,
-  disabled_at?: string | null,
-  failing_since?: string | null,
-  last_attempted_at?: string | null,
-  last_succeeded_at?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateAPaymentMethodV1
-
-`ecommerce.ecommerceUpdateAPaymentMethodV1`
-
-Update a payment method.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateAPaymentMethodV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	store_payment_provider_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `store_payment_provider_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  title?: string,
-  description?: string,
-  method_type?: custom | cash-on-delivery | bank-deposit-wire-transfer,
-  express_checkout_enabled?: boolean,
-  apple_pay_enabled?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  payment_provider?: {
-    id?: string | null,
-    status?: string | null
-  } | null,
-  express_checkout_enabled?: boolean | null,
-  apple_pay?: {
-    status?: string | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateAProductV1
-
-`ecommerce.ecommerceUpdateAProductV1`
-
-Update a product.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateAProductV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	product_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `product_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  description?: string,
-  status?: draft | published | archived,
-  seo_settings?: {
-    title?: string,
-    description?: string,
-    slug?: string
-  },
-  collection_changes?: {
-    add?: {
-      id: string
-    }[],
-    remove?: {
-      id: string
-    }[]
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  title?: string | null,
-  status?: string | null,
-  thumbnail?: string | null,
-  type?: string | null,
-  variant_count?: number | string | null,
-  price_range?: {
-  } | null,
-  variants?: JsonValue[] | null,
-  media?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateAShippingRateV1
-
-`ecommerce.ecommerceUpdateAShippingRateV1`
-
-Update a shipping rate.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateAShippingRateV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	zone_id: '01234567-89ab-4cde-8123-456789abcdef',
-	rate_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `zone_id` | `string` | Yes | — |
-| `rate_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  provider_id?: string,
-  name?: string,
-  amount?: number,
-  min_subtotal?: number,
-  max_subtotal?: number,
-  min_weight?: number,
-  max_weight?: number,
-  preselected?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  amount?: number | string | null,
-  min_subtotal?: number | string | null,
-  max_subtotal?: number | string | null,
-  min_weight?: number | string | null,
-  max_weight?: number | string | null,
-  preselected?: boolean | null,
-  managed_by?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateAShippingZoneV1
-
-`ecommerce.ecommerceUpdateAShippingZoneV1`
-
-Update a shipping zone.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateAShippingZoneV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	zone_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `zone_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  countries?: {
-    country_code: string,
-    provinces?: string[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  currency_code?: string | null,
-  countries?: JsonValue[] | null,
-  rates?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateATaxRegionV1
-
-`ecommerce.ecommerceUpdateATaxRegionV1`
-
-Update a tax region.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateATaxRegionV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	tax_region_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		countries: [{
-			country_code: 'example',
-			provinces: ['example'],
-		}],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `tax_region_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  countries: {
-    country_code: string,
-    provinces: string[]
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | null,
-  name?: string | null,
-  countries?: JsonValue[] | null,
-  tax_rates?: JsonValue[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateOrderTrackingV1
-
-`ecommerce.ecommerceUpdateOrderTrackingV1`
+`ecommerce.updateOrderTracking`
 
 Update order tracking.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateOrderTrackingV1({
+await corsair.hostinger.api.ecommerce.updateOrderTracking({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	order_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {
@@ -3487,21 +3163,88 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateOrderTrackingV1({
 
 ---
 
-## ecommerceUpdateProductVariantsInBatchV1
+## updatePaymentMethod
 
-`ecommerce.ecommerceUpdateProductVariantsInBatchV1`
+`ecommerce.updatePaymentMethod`
 
-Update product variants in batch.
+Update a payment method.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateProductVariantsInBatchV1({
+await corsair.hostinger.api.ecommerce.updatePaymentMethod({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	store_payment_provider_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `store_payment_provider_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  method_type?: custom | cash-on-delivery | bank-deposit-wire-transfer,
+  express_checkout_enabled?: boolean,
+  apple_pay_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  payment_provider?: {
+    id?: string | null,
+    status?: string | null
+  } | null,
+  express_checkout_enabled?: boolean | null,
+  apple_pay?: {
+    status?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProduct
+
+`ecommerce.updateProduct`
+
+Update a product.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.updateProduct({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	product_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		variants: [{ variant_id: '01234567-89ab-4cde-8123-456789abcdef' }],
-	},
+	body: {},
 });
 ```
 
@@ -3518,18 +3261,22 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateProductVariantsInBatchV1({
 
 ```text
 {
-  variants: {
-    variant_id: string,
+  name?: string,
+  description?: string,
+  status?: draft | published | archived,
+  seo_settings?: {
     title?: string,
-    sku?: string,
-    inventory_quantity?: number,
-    manage_inventory?: boolean,
-    prices?: {
-      amount: number,
-      sale_amount?: number,
-      currency?: string
+    description?: string,
+    slug?: string
+  },
+  collection_changes?: {
+    add?: {
+      id: string
+    }[],
+    remove?: {
+      id: string
     }[]
-  }[]
+  }
 }
 ```
 </Accordion>
@@ -3541,53 +3288,23 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateProductVariantsInBatchV1({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## ecommerceUpdateQuickLinkSocialProfilesV1
-
-`ecommerce.ecommerceUpdateQuickLinkSocialProfilesV1`
-
-Update Quick Link social profiles.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateQuickLinkSocialProfilesV1({
-	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `store_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  facebook?: string,
-  instagram?: string,
-  tiktok?: string
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  thumbnail?: string | null,
+  type?: string | null,
+  variant_count?: number | string | null,
+  price_range?: {
+  } | null,
+  variants?: JsonValue[] | null,
+  media?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -3595,39 +3312,18 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateQuickLinkSocialProfilesV1({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `social_profiles` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="social_profiles full type">
-
-```text
-{
-  facebook?: string | null,
-  instagram?: string | null,
-  tiktok?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
 ---
 
-## ecommerceUpdateSalesChannelV1
+## updateSalesChannel
 
-`ecommerce.ecommerceUpdateSalesChannelV1`
+`ecommerce.updateSalesChannel`
 
 Update sales channel.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateSalesChannelV1({
+await corsair.hostinger.api.ecommerce.updateSalesChannel({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	sales_channel_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
@@ -3683,16 +3379,217 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateSalesChannelV1({
 
 ---
 
-## ecommerceUpdateStoreSettingsV1
+## updateShippingRate
 
-`ecommerce.ecommerceUpdateStoreSettingsV1`
+`ecommerce.updateShippingRate`
 
-Update store settings.
+Update a shipping rate.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreSettingsV1({
+await corsair.hostinger.api.ecommerce.updateShippingRate({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	zone_id: '01234567-89ab-4cde-8123-456789abcdef',
+	rate_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `zone_id` | `string` | Yes | — |
+| `rate_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  provider_id?: string,
+  name?: string,
+  amount?: number,
+  min_subtotal?: number,
+  max_subtotal?: number,
+  min_weight?: number,
+  max_weight?: number,
+  preselected?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | string | null,
+  min_subtotal?: number | string | null,
+  max_subtotal?: number | string | null,
+  min_weight?: number | string | null,
+  max_weight?: number | string | null,
+  preselected?: boolean | null,
+  managed_by?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShippingZone
+
+`ecommerce.updateShippingZone`
+
+Update a shipping zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.updateShippingZone({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	zone_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `zone_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  countries?: {
+    country_code: string,
+    provinces?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  currency_code?: string | null,
+  countries?: JsonValue[] | null,
+  rates?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSocialProfiles
+
+`ecommerce.updateSocialProfiles`
+
+Update Quick Link social profiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.updateSocialProfiles({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  facebook?: string,
+  instagram?: string,
+  tiktok?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_profiles` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="social_profiles full type">
+
+```text
+{
+  facebook?: string | null,
+  instagram?: string | null,
+  tiktok?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStoreSettings
+
+`ecommerce.updateStoreSettings`
+
+Update store settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.ecommerce.updateStoreSettings({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
 });
@@ -3759,18 +3656,24 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreSettingsV1({
 
 ---
 
-## ecommerceUpdateStoreV1
+## updateTaxRegion
 
-`ecommerce.ecommerceUpdateStoreV1`
+`ecommerce.updateTaxRegion`
 
-Update store.
+Update a tax region.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreV1({
+await corsair.hostinger.api.ecommerce.updateTaxRegion({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: { name: 'example' },
+	tax_region_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		countries: [{
+			country_code: 'example',
+			provinces: ['example'],
+		}],
+	},
 });
 ```
 
@@ -3779,6 +3682,7 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreV1({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `store_id` | `string` | Yes | — |
+| `tax_region_id` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3786,7 +3690,11 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreV1({
 
 ```text
 {
-  name: string
+  name?: string,
+  countries: {
+    country_code: string,
+    provinces: string[]
+  }[]
 }
 ```
 </Accordion>
@@ -3798,19 +3706,17 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreV1({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `store` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="store full type">
+<Accordion title="data full type">
 
 ```text
 {
   id?: string | null,
   name?: string | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  version?: string | null,
-  company_name?: string | null
+  countries?: JsonValue[] | null,
+  tax_rates?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -3820,19 +3726,21 @@ await corsair.hostinger.api.ecommerce.ecommerceUpdateStoreV1({
 
 ---
 
-## ecommerceUploadAndAttachAProductImageV1
+## updateVariants
 
-`ecommerce.ecommerceUploadAndAttachAProductImageV1`
+`ecommerce.updateVariants`
 
-Upload and attach a product image.
+Update product variants in batch.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.ecommerce.ecommerceUploadAndAttachAProductImageV1({
+await corsair.hostinger.api.ecommerce.updateVariants({
 	store_id: '01234567-89ab-4cde-8123-456789abcdef',
 	product_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: {
+		variants: [{ variant_id: '01234567-89ab-4cde-8123-456789abcdef' }],
+	},
 });
 ```
 
@@ -3849,9 +3757,18 @@ await corsair.hostinger.api.ecommerce.ecommerceUploadAndAttachAProductImageV1({
 
 ```text
 {
-  image_url?: string,
-  object_name?: string,
-  is_thumbnail?: boolean
+  variants: {
+    variant_id: string,
+    title?: string,
+    sku?: string,
+    inventory_quantity?: number,
+    manage_inventory?: boolean,
+    prices?: {
+      amount: number,
+      sale_amount?: number,
+      currency?: string
+    }[]
+  }[]
 }
 ```
 </Accordion>
@@ -3863,8 +3780,91 @@ await corsair.hostinger.api.ecommerce.ecommerceUploadAndAttachAProductImageV1({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | — |
-| `is_thumbnail` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhook
+
+`ecommerce.updateWebhook`
+
+Update an ecommerce webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.ecommerce.updateWebhook({
+	store_id: '01234567-89ab-4cde-8123-456789abcdef',
+	endpoint_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `string` | Yes | — |
+| `endpoint_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  events?: (order.placed | order.paid | order.cancelled | order.refunded | order.fulfilled | fulfillment.created | fulfillment.updated | fulfillment.cancelled | product.created | product.updated | product.deleted)[],
+  sales_channel_ids?: string[],
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | null,
+  store_id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  sales_channel_ids?: string[] | null,
+  enabled?: boolean | null,
+  disabled_reason?: string | null,
+  disabled_at?: string | null,
+  failing_since?: string | null,
+  last_attempted_at?: string | null,
+  last_succeeded_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

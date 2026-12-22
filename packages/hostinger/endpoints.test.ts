@@ -170,21 +170,30 @@ it('rejects empty reads and removes nested credentials', async () => {
 	if (item && typeof item === 'object')
 		expect(received).toContain('"env":"prod"');
 });
-it('returns a new PocketBase password only on creation', async () => {
-	const c = cases.find(
-		(x) => x.id === 'hosting.hostingCreatePocketBaseBackendV1',
-	)!;
+it('returns a new PocketBase password only when generated', async () => {
+	const c = cases.find((x) => x.id === 'hosting.createPocketBase')!;
 	mock.mockResolvedValueOnce(
 		Response.json({ ...(c.response as object), superuser_password: key }),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ superuser_password: key });
-	const other = cases.find(
-		(x) => x.id === 'hosting.hostingSetPocketBaseSuperuserV1',
-	)!;
+	const other = cases.find((x) => x.id === 'hosting.setPocketBaseSuperuser')!;
 	mock.mockResolvedValueOnce(
 		Response.json({ ...(other.response as object), superuser_password: key }),
 	);
-	expect(JSON.stringify(await call(other.id, other.args))).not.toContain(key);
+	expect(await call(other.id, other.args)).toMatchObject({
+		superuser_password: key,
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(other.response as object), superuser_password: key }),
+	);
+	expect(
+		JSON.stringify(
+			await call(other.id, {
+				...other.args,
+				body: { superuser_password: key },
+			}),
+		),
+	).not.toContain(key);
 });
 it('rejects a malformed token without exposing its contents', async () => {
 	const broken = key + '\ninvalid';

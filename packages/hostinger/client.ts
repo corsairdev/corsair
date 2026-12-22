@@ -156,9 +156,16 @@ export async function send(
 			typeof safe === 'object'
 		) {
 			const once =
-				id === 'hosting.hostingGenerateUploadURLV1'
+				id === 'hosting.createUploadUrl'
 					? ['auth_key', 'rest_auth_key']
-					: id === 'hosting.hostingCreatePocketBaseBackendV1'
+					: id === 'hosting.createPocketBase' ||
+							(id === 'hosting.setPocketBaseSuperuser' &&
+								!(
+									args.body &&
+									typeof args.body === 'object' &&
+									'superuser_password' in args.body &&
+									args.body.superuser_password !== undefined
+								))
 						? ['superuser_password']
 						: [];
 			for (const field of once) {

@@ -25,6 +25,9 @@ const eventSchema = z.object({
 	id: z.string().min(1),
 	store_id: z.string().min(1),
 	schema_version: z.string().min(1),
+	ordering_key: z.string().optional(),
+	version: z.string().optional(),
+	truncated: z.boolean().optional(),
 	data: z
 		.object({
 			order: z.object({ id: z.string() }).optional(),
@@ -152,6 +155,7 @@ export const webhookSchemas = Object.fromEntries(
 import type { WebhookRequest, WebhookResponse } from 'corsair/core';
 import type { HostingerPlugin, HostingerPluginOptions } from '../index';
 
+type Decision = void | { continue?: boolean; passToAfter?: string };
 type Delivery = z.output<typeof eventSchema>;
 export type DeliveryHooks = {
 	[G in keyof typeof webhooks]?: {
@@ -159,10 +163,11 @@ export type DeliveryHooks = {
 			before?: (
 				ctx: HostingerContext,
 				request: WebhookRequest<Delivery>,
-			) => void | Promise<void>;
+			) => Decision | Promise<Decision>;
 			after?: (
 				ctx: HostingerContext,
 				response: WebhookResponse<Delivery>,
+				passToAfter?: string,
 			) => void | Promise<void>;
 		};
 	};
@@ -180,20 +185,29 @@ export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
 						async before(ctx: HostingerContext, request: WebhookRequest) {
 							if (request.hubVerified === true || verify(request, ctx.key)) {
 								const payload = parse(request.rawBody ?? request.payload);
-								if (payload && events[payload.type] === group + '.' + action)
-									await hook?.before?.(ctx, {
+								if (payload && events[payload.type] === group + '.' + action) {
+									const result = await hook?.before?.(ctx, {
 										headers: { ...request.headers },
 										query: request.query,
 										payload,
 									});
+									return {
+										ctx,
+										args: { ...request, hubVerified: true },
+										continue: result?.continue !== false,
+										passToAfter: result?.passToAfter,
+									};
+								}
 							}
 							return { ctx, args: request, continue: true };
 						},
 						async after(
 							ctx: HostingerContext,
 							response: WebhookResponse<Delivery>,
+							passToAfter?: string,
 						) {
-							if (response.success) await hook?.after?.(ctx, response);
+							if (response.success)
+								await hook?.after?.(ctx, response, passToAfter);
 						},
 					},
 				]),

@@ -1,2253 +1,2225 @@
 // https://github.com/hostinger/api/blob/main/openapi.json
 export const routes = {
-	'billing.billingGetCatalogItemListV1': {
+	'billing.listCatalogItems': {
 		method: 'GET',
 		path: '/api/billing/v1/catalog',
 		description: 'Get catalog item list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.billingCreatePurchaseOrderV1': {
+	'billing.createPurchaseOrder': {
 		method: 'POST',
 		path: '/api/billing/v1/orders',
 		description: 'Create purchase order.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billing.billingClaimPromotionV1': {
+	'billing.claimPromotion': {
 		method: 'POST',
 		path: '/api/billing/v1/promotions/{promotionCode}/claim',
 		description: 'Claim promotion.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billing.billingGetClaimablePromotionListV1': {
+	'billing.listPromotions': {
 		method: 'GET',
 		path: '/api/billing/v1/promotions',
 		description: 'Get claimable promotion list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.billingGetSubscriptionListV1': {
+	'billing.listSubscriptions': {
 		method: 'GET',
 		path: '/api/billing/v1/subscriptions',
 		description: 'Get subscription list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.billingDisableAutoRenewalV1': {
+	'billing.disableAutoRenewal': {
 		method: 'DELETE',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/auto-renewal/disable',
 		description: 'Disable auto-renewal.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billing.billingEnableAutoRenewalV1': {
+	'billing.enableAutoRenewal': {
 		method: 'PATCH',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/auto-renewal/enable',
 		description: 'Enable auto-renewal.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billing.billingRenewSubscriptionV1': {
+	'billing.renewSubscription': {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/renew',
 		description: 'Renew subscription.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billing.billingEstimateSubscriptionUpgradeV1': {
+	'billing.estimateUpgrade': {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/upgrade/estimate',
 		description: 'Estimate subscription upgrade.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.billingUpgradeSubscriptionV1': {
+	'billing.upgradeSubscription': {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/upgrade',
 		description: 'Upgrade subscription.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSCheckDNSRecordPropagationV1': {
+	'dns.checkPropagation': {
 		method: 'GET',
 		path: '/api/dns/v1/propagation/{domain}/{type}',
 		description: 'Check DNS record propagation.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dNSGetDNSSnapshotV1': {
+	'dns.getSnapshot': {
 		method: 'GET',
 		path: '/api/dns/v1/snapshots/{domain}/{snapshotId}',
 		description: 'Get DNS snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dNSGetDNSSnapshotListV1': {
+	'dns.listSnapshots': {
 		method: 'GET',
 		path: '/api/dns/v1/snapshots/{domain}',
 		description: 'Get DNS snapshot list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dNSRestoreDNSSnapshotV1': {
+	'dns.restoreSnapshot': {
 		method: 'POST',
 		path: '/api/dns/v1/snapshots/{domain}/{snapshotId}/restore',
 		description: 'Restore DNS snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSGetDNSRecordsV1': {
+	'dns.listRecords': {
 		method: 'GET',
 		path: '/api/dns/v1/zones/{domain}',
 		description: 'Get DNS records.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dNSDeleteDNSRecordsV1': {
+	'dns.deleteRecords': {
 		method: 'DELETE',
 		path: '/api/dns/v1/zones/{domain}',
 		description: 'Delete DNS records.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSAddDNSRecordV1': {
+	'dns.addRecord': {
 		method: 'POST',
 		path: '/api/dns/v1/zones/{domain}/records',
 		description: 'Add DNS record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSUpdateOneDNSRecordV1': {
+	'dns.updateRecord': {
 		method: 'PATCH',
 		path: '/api/dns/v1/zones/{domain}/records',
 		description: 'Update one DNS record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSResetDNSRecordsV1': {
+	'dns.resetRecords': {
 		method: 'POST',
 		path: '/api/dns/v1/zones/{domain}/reset',
 		description: 'Reset DNS records.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dNSValidateDNSRecordsV1': {
+	'dns.validateRecords': {
 		method: 'POST',
 		path: '/api/dns/v1/zones/{domain}/validate',
 		description: 'Validate DNS records.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsSuggestDomainNamesFromADescriptionV1': {
+	'domains.suggestNamesFromDescription': {
 		method: 'POST',
 		path: '/api/domains/v1/availability/alternatives-from-description',
 		description: 'Suggest domain names from a description.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsSuggestDomainNamesFromADomainV1': {
+	'domains.suggestNamesFromDomain': {
 		method: 'POST',
 		path: '/api/domains/v1/availability/alternatives-from-domain',
 		description: 'Suggest domain names from a domain.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsCheckDomainAvailabilityV1': {
+	'domains.checkAvailability': {
 		method: 'POST',
 		path: '/api/domains/v1/availability',
 		description: 'Check domain availability.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsDeleteDomainFolderV1': {
+	'domains.deleteFolder': {
 		method: 'DELETE',
 		path: '/api/domains/v1/folders/{folderId}',
 		description: 'Delete domain folder.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsUpdateDomainFolderV1': {
+	'domains.updateFolder': {
 		method: 'PATCH',
 		path: '/api/domains/v1/folders/{folderId}',
 		description: 'Update domain folder.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsAddDomainsToFolderV1': {
+	'domains.addToFolder': {
 		method: 'POST',
 		path: '/api/domains/v1/folders/{folderId}/domains',
 		description: 'Add domains to folder.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsRemoveDomainsFromFolderV1': {
+	'domains.removeFromFolder': {
 		method: 'DELETE',
 		path: '/api/domains/v1/folders/{folderId}/domains',
 		description: 'Remove domains from folder.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsGetDomainFolderListV1': {
+	'domains.listFolders': {
 		method: 'GET',
 		path: '/api/domains/v1/folders',
 		description: 'Get domain folder list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsCreateDomainFolderV1': {
+	'domains.createFolder': {
 		method: 'POST',
 		path: '/api/domains/v1/folders',
 		description: 'Create domain folder.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsGetDomainForwardingV1': {
+	'domains.getForwarding': {
 		method: 'GET',
 		path: '/api/domains/v1/forwarding/{domain}',
 		description: 'Get domain forwarding.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsUpdateDomainForwardingV1': {
+	'domains.updateForwarding': {
 		method: 'PUT',
 		path: '/api/domains/v1/forwarding/{domain}',
 		description: 'Update domain forwarding.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsDeleteDomainForwardingV1': {
+	'domains.deleteForwarding': {
 		method: 'DELETE',
 		path: '/api/domains/v1/forwarding/{domain}',
 		description: 'Delete domain forwarding.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsCreateDomainForwardingV1': {
+	'domains.createForwarding': {
 		method: 'POST',
 		path: '/api/domains/v1/forwarding',
 		description: 'Create domain forwarding.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetPendingIRTPVerificationV1': {
+	'domains.getPendingVerification': {
 		method: 'GET',
 		path: '/api/domains/v1/irtp/{domain}',
 		description: 'Get pending IRTP verification.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsCancelPendingIRTPVerificationV1': {
+	'domains.cancelVerification': {
 		method: 'DELETE',
 		path: '/api/domains/v1/irtp/{domain}',
 		description: 'Cancel pending IRTP verification.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetIncomingDomainMoveV1': {
+	'domains.getIncomingMove': {
 		method: 'GET',
 		path: '/api/domains/v1/move/incoming/{domain}',
 		description: 'Get incoming domain move.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsAcceptIncomingDomainMoveV1': {
+	'domains.acceptMove': {
 		method: 'PUT',
 		path: '/api/domains/v1/move/incoming/{domain}',
 		description: 'Accept incoming domain move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsRejectIncomingDomainMoveV1': {
+	'domains.rejectMove': {
 		method: 'DELETE',
 		path: '/api/domains/v1/move/incoming/{domain}',
 		description: 'Reject incoming domain move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetIncomingDomainMoveListV1': {
+	'domains.listIncomingMoves': {
 		method: 'GET',
 		path: '/api/domains/v1/move/incoming',
 		description: 'Get incoming domain move list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsGetOutgoingDomainMoveV1': {
+	'domains.getOutgoingMove': {
 		method: 'GET',
 		path: '/api/domains/v1/move/outgoing/{domain}',
 		description: 'Get outgoing domain move.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsStartOutgoingDomainMoveV1': {
+	'domains.startMove': {
 		method: 'POST',
 		path: '/api/domains/v1/move/outgoing/{domain}',
 		description: 'Start outgoing domain move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsCancelOutgoingDomainMoveV1': {
+	'domains.cancelMove': {
 		method: 'DELETE',
 		path: '/api/domains/v1/move/outgoing/{domain}',
 		description: 'Cancel outgoing domain move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetOutgoingDomainMoveListV1': {
+	'domains.listOutgoingMoves': {
 		method: 'GET',
 		path: '/api/domains/v1/move/outgoing',
 		description: 'Get outgoing domain move list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsClaimFreeDomainV1': {
+	'domains.claimFreeDomain': {
 		method: 'POST',
 		path: '/api/domains/v1/portfolio/claim',
 		description: 'Claim free domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsEnableDomainLockV1': {
+	'domains.enableLock': {
 		method: 'PUT',
 		path: '/api/domains/v1/portfolio/{domain}/domain-lock',
 		description: 'Enable domain lock.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsDisableDomainLockV1': {
+	'domains.disableLock': {
 		method: 'DELETE',
 		path: '/api/domains/v1/portfolio/{domain}/domain-lock',
 		description: 'Disable domain lock.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetDomainDetailsV1': {
+	'domains.get': {
 		method: 'GET',
 		path: '/api/domains/v1/portfolio/{domain}',
 		description: 'Get domain details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsGetDomainListV1': {
+	'domains.list': {
 		method: 'GET',
 		path: '/api/domains/v1/portfolio',
 		description: 'Get domain list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsPurchaseNewDomainV1': {
+	'domains.purchase': {
 		method: 'POST',
 		path: '/api/domains/v1/portfolio',
 		description: 'Purchase new domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsEnablePrivacyProtectionV1': {
+	'domains.enablePrivacy': {
 		method: 'PUT',
 		path: '/api/domains/v1/portfolio/{domain}/privacy-protection',
 		description: 'Enable privacy protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsDisablePrivacyProtectionV1': {
+	'domains.disablePrivacy': {
 		method: 'DELETE',
 		path: '/api/domains/v1/portfolio/{domain}/privacy-protection',
 		description: 'Disable privacy protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetDomainRenewalInformationV1': {
+	'domains.getRenewalInfo': {
 		method: 'GET',
 		path: '/api/domains/v1/portfolio/{domain}/renewal',
 		description: 'Get domain renewal information.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsCompleteDomainSetupV1': {
+	'domains.completeSetup': {
 		method: 'POST',
 		path: '/api/domains/v1/portfolio/{domain}/setup',
 		description: 'Complete domain setup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsUpdateDomainNameserversV1': {
+	'domains.updateNameservers': {
 		method: 'PUT',
 		path: '/api/domains/v1/portfolio/{domain}/nameservers',
 		description: 'Update domain nameservers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsClaimFreeDomainTransferV1': {
+	'domains.claimFreeTransfer': {
 		method: 'POST',
 		path: '/api/domains/v1/transfers/claim',
 		description: 'Claim free domain transfer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetTransferV1': {
+	'domains.getTransfer': {
 		method: 'GET',
 		path: '/api/domains/v1/transfers/{domain}',
 		description: 'Get transfer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsGetTransferListV1': {
+	'domains.listTransfers': {
 		method: 'GET',
 		path: '/api/domains/v1/transfers',
 		description: 'Get transfer list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsStartDomainTransferV1': {
+	'domains.startTransfer': {
 		method: 'POST',
 		path: '/api/domains/v1/transfers',
 		description: 'Start domain transfer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsChangeWHOISProfileForDomainV1': {
+	'domains.changeWhoisProfile': {
 		method: 'PUT',
 		path: '/api/domains/v1/whois/change',
 		description: 'Change WHOIS profile for domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsSetWHOISProfileAsDefaultV1': {
+	'domains.setDefaultWhoisProfile': {
 		method: 'PUT',
 		path: '/api/domains/v1/whois/default/{whoisId}',
 		description: 'Set WHOIS profile as default.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsUnsetDefaultWHOISProfileV1': {
+	'domains.clearDefaultWhoisProfile': {
 		method: 'DELETE',
 		path: '/api/domains/v1/whois/default/{whoisId}',
 		description: 'Unset default WHOIS profile.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsGetWHOISProfileV1': {
+	'domains.getWhoisProfile': {
 		method: 'GET',
 		path: '/api/domains/v1/whois/{whoisId}',
 		description: 'Get WHOIS profile.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsDeleteWHOISProfileV1': {
+	'domains.deleteWhoisProfile': {
 		method: 'DELETE',
 		path: '/api/domains/v1/whois/{whoisId}',
 		description: 'Delete WHOIS profile.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.domainsGetWHOISProfileListV1': {
+	'domains.listWhoisProfiles': {
 		method: 'GET',
 		path: '/api/domains/v1/whois',
 		description: 'Get WHOIS profile list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.domainsCreateWHOISProfileV1': {
+	'domains.createWhoisProfile': {
 		method: 'POST',
 		path: '/api/domains/v1/whois',
 		description: 'Create WHOIS profile.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domains.domainsGetWHOISProfileUsageV1': {
+	'domains.getWhoisProfileUsage': {
 		method: 'GET',
 		path: '/api/domains/v1/whois/{whoisId}/usage',
 		description: 'Get WHOIS profile usage.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceListDiscountsV1': {
+	'ecommerce.listDiscounts': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/discounts',
 		description: 'List discounts.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateADiscountV1': {
+	'ecommerce.createDiscount': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/discounts',
 		description: 'Create a discount.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceEmailInvoiceArchiveV1': {
+	'ecommerce.emailInvoiceArchive': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/invoices/exports',
 		description: 'Email invoice archive.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetCustomStorefrontSetupInstructionsV1': {
+	'ecommerce.getStorefrontInstructions': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/miscellaneous/custom-storefront-instructions',
 		description: 'Get custom storefront setup instructions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCancelAnOrderV1': {
+	'ecommerce.cancelOrder': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/cancel',
 		description: 'Cancel an order.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateOrderDownloadsLinkV1': {
+	'ecommerce.getOrderDownloadLink': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/downloads-link',
 		description: 'Create order downloads link.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceFulfilAnOrderV1': {
+	'ecommerce.fulfillOrder': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/fulfill',
 		description: 'Fulfil an order.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListOrderInvoicesV1': {
+	'ecommerce.listOrderInvoices': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/invoices',
 		description: 'List order invoices.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceListStoreOrdersV1': {
+	'ecommerce.listOrders': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders',
 		description: 'List store orders.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceMarkAnOrderAsRefundedV1': {
+	'ecommerce.markOrderRefunded': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/mark-refunded',
 		description: 'Mark an order as refunded.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceResendOrderDigitalProductsEmailV1': {
+	'ecommerce.resendOrderEmail': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/digital-email/resend',
 		description: 'Resend order digital products email.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceRetrieveAnOrderV1': {
+	'ecommerce.getOrder': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}',
 		description: 'Retrieve an order.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateOrderTrackingV1': {
+	'ecommerce.updateOrderTracking': {
 		method: 'PUT',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking',
 		description: 'Update order tracking.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAPaymentProviderConnectLinkV1': {
+	'ecommerce.createPaymentProviderLink': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/payment-providers/{provider_id}/connect-link',
 		description: 'Create a payment provider connect link.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceRemoveAPaymentMethodV1': {
+	'ecommerce.removePaymentMethod': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/payment-providers/{store_payment_provider_id}',
 		description: 'Remove a payment method.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateAPaymentMethodV1': {
+	'ecommerce.updatePaymentMethod': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/payment-providers/{store_payment_provider_id}',
 		description: 'Update a payment method.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListStorePaymentProvidersV1': {
+	'ecommerce.listPaymentProviders': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/payment-providers',
 		description: 'List store payment providers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetPrintfulConnectionV1': {
+	'ecommerce.getPrintfulConnection': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection',
 		description: 'Get Printful connection.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceDisconnectPrintfulV1': {
+	'ecommerce.disconnectPrintful': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection',
 		description: 'Disconnect Printful.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListPrintfulProductSuggestionsV1': {
+	'ecommerce.listPrintfulSuggestions': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/product-suggestions',
 		description: 'List Printful product suggestions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceSyncProductsFromPrintfulV1': {
+	'ecommerce.syncPrintfulProducts': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync',
 		description: 'Sync products from Printful.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceChangeProductTypeV1': {
+	'ecommerce.changeProductType': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/change-type',
 		description: 'Change product type.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAProductImageUploadURLV1': {
+	'ecommerce.createImageUploadUrl': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/images/upload-url',
 		description: 'Create a product image upload URL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteAProductV1': {
+	'ecommerce.deleteProduct': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}',
 		description: 'Delete a product.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateAProductV1': {
+	'ecommerce.updateProduct': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}',
 		description: 'Update a product.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateDigitalProductV1': {
+	'ecommerce.createDigitalProduct': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/digital',
 		description: 'Create digital product.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateProductExportLinkV1': {
+	'ecommerce.getProductExportLink': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/export-url',
 		description: 'Create product export link.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceListProductsV1': {
+	'ecommerce.listProducts': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/products',
 		description: 'List products.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreatePhysicalProductV1': {
+	'ecommerce.createPhysicalProduct': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/physical',
 		description: 'Create physical product.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommercePreviewProductTypeChangeV1': {
+	'ecommerce.previewProductTypeChange': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/change-type/preview',
 		description: 'Preview product type change.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceSortAllProductsV1': {
+	'ecommerce.sortProducts': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/orders/batch',
 		description: 'Sort all products.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceUploadAndAttachAProductImageV1': {
+	'ecommerce.attachProductImage': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/images',
 		description: 'Upload and attach a product image.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceListSalesChannelsV1': {
+	'ecommerce.listSalesChannels': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/sales-channels',
 		description: 'List sales channels.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateASalesChannelV1': {
+	'ecommerce.createSalesChannel': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/sales-channels',
 		description: 'Create a sales channel.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateSalesChannelV1': {
+	'ecommerce.updateSalesChannel': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/sales-channels/{sales_channel_id}',
 		description: 'Update sales channel.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceListShippingProvidersV1': {
+	'ecommerce.listShippingProviders': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/providers',
 		description: 'List shipping providers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteAShippingRateV1': {
+	'ecommerce.deleteShippingRate': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates/{rate_id}',
 		description: 'Delete a shipping rate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateAShippingRateV1': {
+	'ecommerce.updateShippingRate': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates/{rate_id}',
 		description: 'Update a shipping rate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAShippingRateV1': {
+	'ecommerce.createShippingRate': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates',
 		description: 'Create a shipping rate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceSetStoreShippingV1': {
+	'ecommerce.setShipping': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping',
 		description: 'Set store shipping.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteAShippingZoneV1': {
+	'ecommerce.deleteShippingZone': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}',
 		description: 'Delete a shipping zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateAShippingZoneV1': {
+	'ecommerce.updateShippingZone': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}',
 		description: 'Update a shipping zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListShippingZonesV1': {
+	'ecommerce.listShippingZones': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones',
 		description: 'List shipping zones.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAShippingZoneV1': {
+	'ecommerce.createShippingZone': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones',
 		description: 'Create a shipping zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteStoreV1': {
+	'ecommerce.deleteStore': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}',
 		description: 'Delete store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateStoreV1': {
+	'ecommerce.renameStore': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}',
 		description: 'Update store.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateStoreSettingsV1': {
+	'ecommerce.updateStoreSettings': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/details',
 		description: 'Update store settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetStoresV1': {
+	'ecommerce.listStores': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores',
 		description: 'Get stores.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateStoreV1': {
+	'ecommerce.createStore': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores',
 		description: 'Create store.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetStoreMetadataV1': {
+	'ecommerce.getStoreMetadata': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/metadata',
 		description: 'Get store metadata.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetQuickLinkSocialProfilesV1': {
+	'ecommerce.getSocialProfiles': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/quick-link/social-profiles',
 		description: 'Get Quick Link social profiles.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateQuickLinkSocialProfilesV1': {
+	'ecommerce.updateSocialProfiles': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/quick-link/social-profiles',
 		description: 'Update Quick Link social profiles.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceSetStoreTaxModelV1': {
+	'ecommerce.setTaxModel': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-model',
 		description: 'Set store tax model.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListTaxRegionCountriesV1': {
+	'ecommerce.listTaxRegionCountries': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions/countries',
 		description: 'List tax region countries.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteATaxRegionV1': {
+	'ecommerce.deleteTaxRegion': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}',
 		description: 'Delete a tax region.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateATaxRegionV1': {
+	'ecommerce.updateTaxRegion': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}',
 		description: 'Update a tax region.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListTaxRegionsV1': {
+	'ecommerce.listTaxRegions': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions',
 		description: 'List tax regions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateATaxRegionV1': {
+	'ecommerce.createTaxRegion': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions',
 		description: 'Create a tax region.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceSetATaxRegionRateV1': {
+	'ecommerce.setTaxRate': {
 		method: 'PUT',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions/{tax_region_id}/tax-rate',
 		description: 'Set a tax region rate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateProductVariantsInBatchV1': {
+	'ecommerce.updateVariants': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants/batch',
 		description: 'Update product variants in batch.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteAProductVariantV1': {
+	'ecommerce.deleteVariant': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants/{variant_id}',
 		description: 'Delete a product variant.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListProductVariantsV1': {
+	'ecommerce.listVariants': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants',
 		description: 'List product variants.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAProductVariantV1': {
+	'ecommerce.createVariant': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants',
 		description: 'Create a product variant.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'ecommerce.ecommerceGetAnEcommerceWebhookV1': {
+	'ecommerce.getWebhook': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}',
 		description: 'Get an ecommerce webhook.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceDeleteAnEcommerceWebhookV1': {
+	'ecommerce.deleteWebhook': {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}',
 		description: 'Delete an ecommerce webhook.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceUpdateAnEcommerceWebhookV1': {
+	'ecommerce.updateWebhook': {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}',
 		description: 'Update an ecommerce webhook.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListEcommerceWebhooksV1': {
+	'ecommerce.listWebhooks': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks',
 		description: 'List ecommerce webhooks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceCreateAnEcommerceWebhookV1': {
+	'ecommerce.createWebhook': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks',
 		description: 'Create an ecommerce webhook.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ecommerce.ecommerceListEcommerceWebhookSamplesV1': {
+	'ecommerce.listWebhookSamples': {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/samples',
 		description: 'List ecommerce webhook samples.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ecommerce.ecommerceSendATestEcommerceWebhookEventV1': {
+	'ecommerce.sendWebhookTest': {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/test',
 		description: 'Send a test ecommerce webhook event.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gpu.gPUGetInstanceDetailsV1': {
+	'gpu.getInstance': {
 		method: 'GET',
 		path: '/api/gpu/v1/instances/{instanceId}',
 		description: 'Get instance details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUDeleteInstanceV1': {
+	'gpu.deleteInstance': {
 		method: 'DELETE',
 		path: '/api/gpu/v1/instances/{instanceId}',
 		description: 'Delete instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gpu.gPUDeleteExposedServiceV1': {
+	'gpu.deleteExposedService': {
 		method: 'DELETE',
 		path: '/api/gpu/v1/instances/{instanceId}/exposed-services/{exposedServiceId}',
 		description: 'Delete exposed service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gpu.gPUGetExposedServicesV1': {
+	'gpu.listExposedServices': {
 		method: 'GET',
 		path: '/api/gpu/v1/instances/{instanceId}/exposed-services',
 		description: 'Get exposed services.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUCreateExposedServiceV1': {
+	'gpu.exposeService': {
 		method: 'POST',
 		path: '/api/gpu/v1/instances/{instanceId}/exposed-services',
 		description: 'Create exposed service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gpu.gPUGetInstancesV1': {
+	'gpu.listInstances': {
 		method: 'GET',
 		path: '/api/gpu/v1/instances',
 		description: 'Get instances.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUCreateInstanceV1': {
+	'gpu.createInstance': {
 		method: 'POST',
 		path: '/api/gpu/v1/instances',
 		description: 'Create instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gpu.gPUGetInstanceMetricsV1': {
+	'gpu.getMetrics': {
 		method: 'GET',
 		path: '/api/gpu/v1/instances/{instanceId}/metrics',
 		description: 'Get instance metrics.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUGetPoolInstanceTypesV1': {
+	'gpu.listInstanceTypes': {
 		method: 'GET',
 		path: '/api/gpu/v1/pools/{poolId}/instances',
 		description: 'Get pool instance types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUGetPoolOSTemplatesV1': {
+	'gpu.listOsTemplates': {
 		method: 'GET',
 		path: '/api/gpu/v1/pools/{poolId}/instances/{poolInstanceId}/os-templates',
 		description: 'Get pool OS templates.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gpu.gPUGetPoolListV1': {
+	'gpu.listPools': {
 		method: 'GET',
 		path: '/api/gpu/v1/pools',
 		description: 'Get pool list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'horizons.horizonsCloneWebsiteV1': {
+	'horizons.cloneWebsite': {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/clone',
 		description: 'Clone website.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'horizons.horizonsGetWebsiteListV1': {
+	'horizons.listWebsites': {
 		method: 'GET',
 		path: '/api/horizons/v1/websites',
 		description: 'Get website list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'horizons.horizonsCreateWebsiteV1': {
+	'horizons.createWebsite': {
 		method: 'POST',
 		path: '/api/horizons/v1/websites',
 		description: 'Create website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'horizons.horizonsEditWebsiteV1': {
+	'horizons.editWebsite': {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/messages',
 		description: 'Edit website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'horizons.horizonsListWebsiteBackupsV1': {
+	'horizons.listBackups': {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/backups',
 		description: 'List website backups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'horizons.horizonsPublishWebsiteV1': {
+	'horizons.publishWebsite': {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/publish',
 		description: 'Publish website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'horizons.horizonsGetWebsiteV1': {
+	'horizons.getWebsite': {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}',
 		description: 'Get website.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'horizons.horizonsGetWebsiteDownloadV1': {
-		method: 'GET',
-		path: '/api/horizons/v1/websites/{websiteId}/downloads/current',
-		description: 'Get website download.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'horizons.horizonsGetWebsiteBuildTaskV1': {
+	'horizons.getBuildTask': {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/tasks/{taskId}',
 		description: 'Get website build task.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'horizons.horizonsStartWebsiteDownloadV1': {
-		method: 'POST',
-		path: '/api/horizons/v1/websites/{websiteId}/downloads',
-		description: 'Start website download.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'hosting.hostingCreateAccountBackupV1': {
+	'hosting.createBackup': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups',
 		description: 'Create account backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListAccountBackupRequestsV1': {
+	'hosting.listBackupRequests': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/backups/requests',
 		description: 'List account backup requests.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListAccountBackupRestoresV1': {
+	'hosting.listRestores': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores',
 		description: 'List account backup restores.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListBackupSnapshotsV1': {
+	'hosting.listBackupSnapshots': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/backups/snapshots',
 		description: 'List backup snapshots.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingRestoreDatabaseFromBackupV1': {
+	'hosting.restoreDatabase': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/databases',
 		description: 'Restore database from backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingRestoreFilesFromBackupV1': {
+	'hosting.restoreFiles': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/files',
 		description: 'Restore files from backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingClearWebsiteCacheV1': {
+	'hosting.clearCache': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cache/clear',
 		description: 'Clear website cache.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetCacheStatusV1': {
+	'hosting.getCacheStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cache/status',
 		description: 'Get cache status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingToggleCachelessModeV1': {
+	'hosting.toggleCachelessMode': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cacheless-mode/toggle',
 		description: 'Toggle cacheless mode.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingToggleWebsiteCacheV1': {
+	'hosting.toggleCache': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cache/toggle',
 		description: 'Toggle website cache.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDisableCDNV1': {
+	'hosting.disableCdn': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cdn/disable',
 		description: 'Disable CDN.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingEnableCDNV1': {
+	'hosting.enableCdn': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cdn/enable',
 		description: 'Enable CDN.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingPurgeCDNCacheV1': {
+	'hosting.purgeCdnCache': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cdn/purge',
 		description: 'Purge CDN cache.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetCDNStatusV1': {
+	'hosting.getCdnStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cdn/status',
 		description: 'Get CDN status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGenerateWebsiteImagesV1': {
+	'hosting.generateWebsiteImages': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate',
 		description: 'Generate website images.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetWebsiteImageGenerationResultV1': {
+	'hosting.getWebsiteImages': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/content/generations/{generation_id}',
 		description: 'Get website image generation result.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListAccountCronJobsV1': {
+	'hosting.listCronJobs': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/cron-jobs',
 		description: 'List account cron jobs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateAccountCronJobV1': {
+	'hosting.createCronJob': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/cron-jobs',
 		description: 'Create account cron job.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteAccountCronJobV1': {
+	'hosting.deleteCronJob': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/cron-jobs/{uid}',
 		description: 'Delete account cron job.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetCronJobOutputV1': {
+	'hosting.getCronJobOutput': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/cron-jobs/{uid}/output',
 		description: 'Get cron job output.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListAccountDatabasesV1': {
+	'hosting.listDatabases': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/databases',
 		description: 'List account databases.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateAccountDatabaseV1': {
+	'hosting.createDatabase': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/databases',
 		description: 'Create account database.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteAccountDatabaseV1': {
+	'hosting.deleteDatabase': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}',
 		description: 'Delete account database.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingCreateDatabaseRemoteConnectionV1': {
+	'hosting.createRemoteConnection': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}/remote-connections',
 		description: 'Create database remote connection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteDatabaseRemoteConnectionV1': {
+	'hosting.deleteRemoteConnection': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}/remote-connections',
 		description: 'Delete database remote connection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListDatabaseRemoteConnectionsV1': {
+	'hosting.listRemoteConnections': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/databases/remote-connections',
 		description: 'List database remote connections.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingRepairDatabaseV1': {
+	'hosting.repairDatabase': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}/repair',
 		description: 'Repair database.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetupWebsiteDatabaseV1': {
+	'hosting.setUpDatabase': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/databases/setup',
 		description: 'Setup website database.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetPhpMyAdminLinkV1': {
-		method: 'GET',
-		path: '/api/hosting/v1/accounts/{username}/databases/{name}/phpmyadmin-link',
-		description: 'Get phpMyAdmin link.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'hosting.hostingListAvailableDatacentersV1': {
+	'hosting.listDataCenters': {
 		method: 'GET',
 		path: '/api/hosting/v1/datacenters',
 		description: 'List available datacenters.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGenerateAFreeSubdomainV1': {
+	'hosting.generateFreeSubdomain': {
 		method: 'POST',
 		path: '/api/hosting/v1/domains/free-subdomains',
 		description: 'Generate a free subdomain.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteParkedDomainsV1': {
+	'hosting.listParkedDomains': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/parked-domains',
 		description: 'List website parked domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateWebsiteParkedDomainV1': {
+	'hosting.parkDomain': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/parked-domains',
 		description: 'Create website parked domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteWebsiteParkedDomainV1': {
+	'hosting.removeParkedDomain': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/parked-domains/{parkedDomain}',
 		description: 'Delete website parked domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteSubdomainsV1': {
+	'hosting.listSubdomains': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/subdomains',
 		description: 'List website subdomains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateWebsiteSubdomainV1': {
+	'hosting.createSubdomain': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/subdomains',
 		description: 'Create website subdomain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingVerifyDomainOwnershipV1': {
+	'hosting.verifyDomainOwnership': {
 		method: 'POST',
 		path: '/api/hosting/v1/domains/verify-ownership',
 		description: 'Verify domain ownership.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGenerateUploadURLV1': {
+	'hosting.createUploadUrl': {
 		method: 'POST',
 		path: '/api/hosting/v1/files/upload-urls',
 		description: 'Generate upload URL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteFilesAndDirectoriesV1': {
+	'hosting.listFiles': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/domains/{domain}/files',
 		description: 'List website files and directories.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetWebsiteFileContentV1': {
+	'hosting.getFileContent': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/domains/{domain}/files/content',
 		description: 'Get website file content.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListGitAutoDeploymentsV1': {
+	'hosting.listGitDeployments': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments',
 		description: 'List Git auto-deployments.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetGitAutoDeploymentSettingsV1': {
+	'hosting.getGitDeploymentSettings': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings',
 		description: 'Get Git auto-deployment settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdateGitAutoDeploymentSettingsV1': {
+	'hosting.updateGitDeploymentSettings': {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings',
 		description: 'Update Git auto-deployment settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteGitAutoDeploymentSettingsV1': {
+	'hosting.deleteGitDeploymentSettings': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings',
 		description: 'Delete Git auto-deployment settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetGitAutoDeploymentLogsV1': {
+	'hosting.getGitDeploymentLogs': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/{uuid}/logs',
 		description: 'Get Git auto-deployment logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListGitInstallationsV1': {
+	'hosting.listGitInstallations': {
 		method: 'GET',
 		path: '/api/hosting/v1/git/installations',
 		description: 'List Git installations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListGitInstallationRepositoriesV1': {
+	'hosting.listInstallationRepositories': {
 		method: 'GET',
 		path: '/api/hosting/v1/git/installations/{uuid}/repositories',
 		description: 'List Git installation repositories.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDeployWebsiteGitRepositoryV1': {
+	'hosting.deployGitRepository': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/repositories/deploy',
 		description: 'Deploy website Git repository.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteGitRepositoriesV1': {
+	'hosting.listGitRepositories': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/repositories',
 		description: 'List website Git repositories.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetGitSSHPublicKeyV1': {
+	'hosting.getGitPublicKey': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/git/ssh-key',
 		description: 'Get Git SSH public key.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGenerateGitSSHKeyV1': {
+	'hosting.generateGitKey': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/git/ssh-key',
 		description: 'Generate Git SSH key.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSubmitHeadlessBuildReportV1': {
+	'hosting.submitBuildReport': {
 		method: 'POST',
 		path: '/api/hosting/v1/headless/agent-reports',
 		description: 'Submit headless build report.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetJobStatusV1': {
+	'hosting.getJob': {
 		method: 'GET',
 		path: '/api/hosting/v1/jobs/{job_id}',
 		description: 'Get job status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListNodeJSBuildsV1': {
+	'hosting.listNodeBuilds': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds',
 		description: 'List NodeJS builds.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingStartNodeJsBuildV1': {
+	'hosting.startNodeBuild': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds',
 		description: 'Start Node.js build.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJsBuildSettingsV1': {
+	'hosting.getNodeBuildSettings': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings',
 		description: 'Get Node.js build settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdateNodeJsBuildSettingsV1': {
+	'hosting.replaceNodeBuildSettings': {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings',
 		description: 'Update Node.js build settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJsBuildSettingsFromArchiveV1': {
+	'hosting.getArchiveBuildSettings': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings/from-archive',
 		description: 'Get Node.js build settings from archive.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJsBuildSettingsFromRepositoryV1': {
+	'hosting.getRepositoryBuildSettings': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings/from-repository',
 		description: 'Get Node.js build settings from repository.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingAnalyseFailedNodeJsBuildV1': {
+	'hosting.analyzeBuildFailure': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/{uuid}/analysis',
 		description: 'Analyse failed Node.js build.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJsBuildDetailsV1': {
+	'hosting.getNodeBuild': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/{uuid}',
 		description: 'Get Node.js build details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJSBuildLogsV1': {
+	'hosting.getNodeBuildLogs': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/{uuid}/logs',
 		description: 'Get NodeJS build logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetNodeJsRuntimeLogsV1': {
+	'hosting.getNodeRuntimeLogs': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/runtime-logs',
 		description: 'Get Node.js runtime logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingClearNodeJsRuntimeLogsV1': {
+	'hosting.clearRuntimeLogs': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/runtime-logs',
 		description: 'Clear Node.js runtime logs.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingRestartNodeJsApplicationV1': {
+	'hosting.restartNodeApp': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/server/restart',
 		description: 'Restart Node.js application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListNodeJsVulnerabilitiesV1': {
+	'hosting.listNodeVulnerabilities': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/vulnerabilities',
 		description: 'List Node.js vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingPatchNodeJsVulnerabilitiesV1': {
+	'hosting.patchNodeVulnerabilities': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/vulnerabilities/patch',
 		description: 'Patch Node.js vulnerabilities.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteSetupsV1': {
+	'hosting.listWebsiteSetups': {
 		method: 'GET',
 		path: '/api/hosting/v1/onboardings',
 		description: 'List website setups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingStartWebsiteSetupV1': {
+	'hosting.startWebsiteSetup': {
 		method: 'POST',
 		path: '/api/hosting/v1/orders/{order_id}/onboardings',
 		description: 'Start website setup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListOrdersV1': {
+	'hosting.listOrders': {
 		method: 'GET',
 		path: '/api/hosting/v1/orders',
 		description: 'List orders.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingResetPHPExtensionsV1': {
+	'hosting.resetPhpExtensions': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/php/extensions/reset',
 		description: 'Reset PHP extensions.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetPHPDetailsV1': {
+	'hosting.getPhpDetails': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/php/details',
 		description: 'Get PHP details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdatePHPExtensionsV1': {
+	'hosting.updatePhpExtensions': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/php/extensions',
 		description: 'Update PHP extensions.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUpdatePHPOptionsV1': {
+	'hosting.updatePhpOptions': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/php/options',
 		description: 'Update PHP options.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetPocketBaseBackendV1': {
+	'hosting.getPocketBase': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description: 'Get PocketBase backend.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreatePocketBaseBackendV1': {
+	'hosting.createPocketBase': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description: 'Create PocketBase backend.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeletePocketBaseBackendV1': {
+	'hosting.deletePocketBase': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description: 'Delete PocketBase backend.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListAccountPocketBaseBackendsV1': {
+	'hosting.listPocketBaseBackends': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/pocketbase',
 		description: 'List account PocketBase backends.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingSetPocketBaseSuperuserV1': {
+	'hosting.setPocketBaseSuperuser': {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase/superuser',
 		description: 'Set PocketBase superuser.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsiteRedirectsV1': {
+	'hosting.listRedirects': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/redirects',
 		description: 'List website redirects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateWebsiteRedirectV1': {
+	'hosting.createRedirect': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/redirects',
 		description: 'Create website redirect.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteWebsiteRedirectV1': {
+	'hosting.deleteRedirect': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/redirects',
 		description: 'Delete website redirect.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListServiceNoticesV1': {
+	'hosting.listNotices': {
 		method: 'GET',
 		path: '/api/hosting/v1/service-notices',
 		description: 'List service notices.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDisableSSHAccessV1': {
+	'hosting.disableSsh': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/ssh/disable',
 		description: 'Disable SSH access.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingEnableSSHAccessV1': {
+	'hosting.enableSsh': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/ssh/enable',
 		description: 'Enable SSH access.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListSSHKeysV1': {
+	'hosting.listSshKeys': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description: 'List SSH keys.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingAddSSHKeyV1': {
+	'hosting.addSshKey': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description: 'Add SSH key.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteSSHKeyV1': {
+	'hosting.deleteSshKey': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description: 'Delete SSH key.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetSSHAccessStatusV1': {
+	'hosting.getSshStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/ssh/status',
 		description: 'Get SSH access status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingInstallSSLV1': {
+	'hosting.installSsl': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl/setup',
 		description: 'Install SSL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetSSLStatusV1': {
+	'hosting.getSslStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl/status',
 		description: 'Get SSL status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingToggleHTTPSRedirectV1': {
+	'hosting.toggleHttpsRedirect': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl/https-redirect/toggle',
 		description: 'Toggle HTTPS redirect.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUninstallSSLV1': {
+	'hosting.uninstallSsl': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl',
 		description: 'Uninstall SSL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWebsitesV1': {
+	'hosting.listWebsites': {
 		method: 'GET',
 		path: '/api/hosting/v1/websites',
 		description: 'List websites.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDeleteWebsiteV1': {
+	'hosting.deleteWebsite': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/websites/{domain}',
 		description: 'Delete website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetWebsiteErrorLogsV1': {
+	'hosting.getErrorLogs': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/error-logs',
 		description: 'Get website error logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDeleteWebsiteSubdomainV2': {
+	'hosting.deleteSubdomain': {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}',
 		description: 'Delete website subdomain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUpdatePHPVersionV2': {
+	'hosting.updatePhpVersion': {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/php/version',
 		description: 'Update PHP version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeployStaticSiteArchiveV2': {
+	'hosting.deployStaticArchive': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/deploy',
 		description: 'Deploy static site archive.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsGetActionV1': {
+	'managedApps.getAction': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}',
 		description: 'Get action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsListActionsV1': {
+	'managedApps.listActions': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions',
 		description: 'List actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsGetApplicationContainersV1': {
+	'managedApps.listContainers': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers',
 		description: 'Get application containers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsGetApplicationSettingsV1': {
-		method: 'GET',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}',
-		description: 'Get application settings.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'managedApps.managedAppsDeleteApplicationV1': {
+	'managedApps.delete': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}',
 		description: 'Delete application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsDeployApplicationV1': {
+	'managedApps.deploy': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy',
 		description: 'Deploy application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsListApplicationsV1': {
+	'managedApps.list': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications',
 		description: 'List applications.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsGetApplicationLogsV1': {
+	'managedApps.getLogs': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/logs',
 		description: 'Get application logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsRestartApplicationV1': {
+	'managedApps.restart': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart',
 		description: 'Restart application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsRunApplicationActionV1': {
+	'managedApps.runAction': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/actions/{applicationAction}',
 		description: 'Run application action.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsSaveApplicationSettingsV1': {
+	'managedApps.saveSettings': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy',
 		description: 'Save application settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsStartApplicationV1': {
+	'managedApps.start': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start',
 		description: 'Start application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsStopApplicationV1': {
+	'managedApps.stop': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop',
 		description: 'Stop application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsUpdateApplicationV1': {
+	'managedApps.update': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update',
 		description: 'Update application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsListVirtualMachineBackupsV1': {
+	'managedApps.listBackups': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups',
 		description: 'List virtual machine backups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsRestoreVirtualMachineBackupV1': {
+	'managedApps.restoreBackup': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore',
 		description: 'Restore virtual machine backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsGetCatalogAppV1': {
+	'managedApps.getCatalogItem': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}',
 		description: 'Get catalog app.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsListCatalogAppsV1': {
+	'managedApps.listCatalogItems': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog',
 		description: 'List catalog apps.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsListDataCentersV1': {
+	'managedApps.listDataCenters': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/data-centers',
 		description: 'List data centers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsRenameFirewallV1': {
+	'managedApps.renameFirewall': {
 		method: 'PUT',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
 		description: 'Rename firewall.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'managedApps.managedAppsRemoveFirewallV1': {
+	'managedApps.removeFirewall': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
 		description: 'Remove firewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsDeactivateFirewallOnVirtualMachineV1': {
+	'managedApps.deactivateFirewall': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable',
 		description: 'Deactivate firewall on virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsActivateFirewallOnVirtualMachineV1': {
+	'managedApps.activateFirewall': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable',
 		description: 'Activate firewall on virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsListFirewallsV1': {
+	'managedApps.listFirewalls': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls',
 		description: 'List firewalls.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsCreateFirewallV1': {
+	'managedApps.createFirewall': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls',
 		description: 'Create firewall.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'managedApps.managedAppsEditFirewallRuleV1': {
+	'managedApps.editFirewallRule': {
 		method: 'PUT',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}',
 		description: 'Edit firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsRemoveFirewallRuleV1': {
+	'managedApps.removeFirewallRule': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules/{ruleId}',
 		description: 'Remove firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsAddFirewallRuleV1': {
+	'managedApps.addFirewallRule': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/rules',
 		description: 'Add firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsSyncFirewallsV1': {
+	'managedApps.syncFirewalls': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync',
 		description: 'Sync firewalls.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsGetVirtualMachineSnapshotV1': {
+	'managedApps.getSnapshot': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Get virtual machine snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsTakeVirtualMachineSnapshotV1': {
+	'managedApps.takeSnapshot': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Take virtual machine snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsDeleteVirtualMachineSnapshotV1': {
+	'managedApps.deleteSnapshot': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Delete virtual machine snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsRestoreVirtualMachineSnapshotV1': {
+	'managedApps.restoreSnapshot': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore',
 		description: 'Restore virtual machine snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsGetVirtualMachineV1': {
+	'managedApps.getVirtualMachine': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}',
 		description: 'Get virtual machine.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsListVirtualMachinesV1': {
+	'managedApps.listVirtualMachines': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines',
 		description: 'List virtual machines.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsGetVirtualMachineMetricsV1': {
+	'managedApps.getMetrics': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics',
 		description: 'Get virtual machine metrics.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.managedAppsRecreateVirtualMachineWithApplicationV1': {
+	'managedApps.recreateWithApp': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate',
 		description: 'Recreate virtual machine with application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsRecreateVirtualMachineInAnotherDataCenterV1': {
+	'managedApps.moveToDataCenter': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/move',
 		description: 'Recreate virtual machine in another data center.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsRestartVirtualMachineWithoutShutdownV1': {
+	'managedApps.forceRestart': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart',
 		description: 'Restart virtual machine without shutdown.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsSetupVirtualMachineV1': {
+	'managedApps.setUpVirtualMachine': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup',
 		description: 'Setup virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.managedAppsPowerOnVirtualMachineV1': {
+	'managedApps.powerOn': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start',
 		description: 'Power on virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetDataCenterListV1': {
+	'vps.listDataCenters': {
 		method: 'GET',
 		path: '/api/vps/v1/data-centers',
 		description: 'Get data center list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSActivateFirewallV1': {
+	'vps.activateFirewall': {
 		method: 'POST',
 		path: '/api/vps/v1/firewall/{firewallId}/activate/{virtualMachineId}',
 		description: 'Activate firewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSDeactivateFirewallV1': {
+	'vps.deactivateFirewall': {
 		method: 'POST',
 		path: '/api/vps/v1/firewall/{firewallId}/deactivate/{virtualMachineId}',
 		description: 'Deactivate firewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetFirewallDetailsV1': {
+	'vps.getFirewall': {
 		method: 'GET',
 		path: '/api/vps/v1/firewall/{firewallId}',
 		description: 'Get firewall details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSDeleteFirewallV1': {
+	'vps.deleteFirewall': {
 		method: 'DELETE',
 		path: '/api/vps/v1/firewall/{firewallId}',
 		description: 'Delete firewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetFirewallListV1': {
+	'vps.listFirewalls': {
 		method: 'GET',
 		path: '/api/vps/v1/firewall',
 		description: 'Get firewall list.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSCreateNewFirewallV1': {
+	'vps.createFirewall': {
 		method: 'POST',
 		path: '/api/vps/v1/firewall',
 		description: 'Create new firewall.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vps.vPSUpdateFirewallRuleV1': {
+	'vps.updateFirewallRule': {
 		method: 'PUT',
 		path: '/api/vps/v1/firewall/{firewallId}/rules/{ruleId}',
 		description: 'Update firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSDeleteFirewallRuleV1': {
+	'vps.deleteFirewallRule': {
 		method: 'DELETE',
 		path: '/api/vps/v1/firewall/{firewallId}/rules/{ruleId}',
 		description: 'Delete firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSReplaceAllFirewallRulesInGroupV1': {
+	'vps.replaceFirewallRules': {
 		method: 'PUT',
 		path: '/api/vps/v1/firewall/{firewallId}/rules',
 		description: 'Replace all firewall rules in group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSCreateFirewallRuleV1': {
+	'vps.createFirewallRule': {
 		method: 'POST',
 		path: '/api/vps/v1/firewall/{firewallId}/rules',
 		description: 'Create firewall rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSSyncFirewallToAllAssignedVMsV1': {
+	'vps.syncFirewall': {
 		method: 'POST',
 		path: '/api/vps/v1/firewall/{firewallId}/sync',
 		description: 'Sync firewall to all assigned VMs.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetTemplateDetailsV1': {
+	'vps.getTemplate': {
 		method: 'GET',
 		path: '/api/vps/v1/templates/{templateId}',
 		description: 'Get template details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSGetTemplatesV1': {
+	'vps.listTemplates': {
 		method: 'GET',
 		path: '/api/vps/v1/templates',
 		description: 'Get templates.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSGetActionDetailsV1': {
+	'vps.getAction': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/actions/{actionId}',
 		description: 'Get action details.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSGetActionsV1': {
+	'vps.listActions': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/actions',
 		description: 'Get actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSGetOngoingActionV1': {
+	'vps.getOngoingAction': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/ongoing-action',
 		description: 'Get ongoing action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSDeleteBackupV1': {
+	'vps.deleteBackup': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}',
 		description: 'Delete backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetBackupsV1': {
+	'vps.listBackups': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/backups',
 		description: 'Get backups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSRestoreBackupV1': {
+	'vps.restoreBackup': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore',
 		description: 'Restore backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSRemoveCPULimitV1': {
+	'vps.removeCpuLimit': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-limit',
 		description: 'Remove CPU limit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetCPUUsageProcessSnapshotsV1': {
+	'vps.listCpuSnapshots': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/cpu-usage-processes',
 		description: 'Get CPU usage process snapshots.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSSetHostnameV1': {
+	'vps.setHostname': {
 		method: 'PUT',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/hostname',
 		description: 'Set hostname.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSResetHostnameV1': {
+	'vps.resetHostname': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/hostname',
 		description: 'Reset hostname.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetVirtualMachineDetailsV1': {
+	'vps.get': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}',
 		description: 'Get virtual machine details.',
@@ -2261,406 +2233,399 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSPurchaseNewVirtualMachineV1': {
+	'vps.purchase': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines',
 		description: 'Purchase new virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetScanMetricsV1': {
+	'vps.getScanMetrics': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/monarx',
 		description: 'Get scan metrics.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSInstallMonarxV1': {
+	'vps.installMonarx': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/monarx',
 		description: 'Install Monarx.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSUninstallMonarxV1': {
+	'vps.uninstallMonarx': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/monarx',
 		description: 'Uninstall Monarx.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSSetNameserversV1': {
+	'vps.setNameservers': {
 		method: 'PUT',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/nameservers',
 		description: 'Set nameservers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSCreatePTRRecordV1': {
+	'vps.createPtrRecord': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/ptr/{ipAddressId}',
 		description: 'Create PTR record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSDeletePTRRecordV1': {
+	'vps.deletePtrRecord': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/ptr/{ipAddressId}',
 		description: 'Delete PTR record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSRecreateVirtualMachineV1': {
+	'vps.recreate': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/recreate',
 		description: 'Recreate virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSRestartVirtualMachineV1': {
+	'vps.restart': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/restart',
 		description: 'Restart virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSSetupPurchasedVirtualMachineV1': {
+	'vps.setUp': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/setup',
 		description: 'Setup purchased virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetSnapshotV1': {
+	'vps.getSnapshot': {
 		method: 'GET',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Get snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vps.vPSCreateSnapshotV1': {
+	'vps.createSnapshot': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Create snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSDeleteSnapshotV1': {
+	'vps.deleteSnapshot': {
 		method: 'DELETE',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description: 'Delete snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSRestoreSnapshotV1': {
+	'vps.restoreSnapshot': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot/restore',
 		description: 'Restore snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSStartVirtualMachineV1': {
+	'vps.start': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/start',
 		description: 'Start virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSStopVirtualMachineV1': {
+	'vps.stop': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/stop',
 		description: 'Stop virtual machine.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vps.vPSGetMetricsV2': {
+	'vps.getMetrics': {
 		method: 'GET',
 		path: '/api/vps/v2/virtual-machines/{virtualMachineId}/metrics',
 		description: 'Get metrics.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGenerateImagesV1': {
+	'wordpress.generateImages': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate',
 		description: 'Generate images.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetGenerationResultV1': {
+	'wordpress.getGenerationResult': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/content/generations/{generation_id}',
 		description: 'Get generation result.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingShowAIOptionStatusV1': {
+	'wordpress.getAiStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status',
 		description: 'Show AI option status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingSetAIOptionStatusV1': {
+	'wordpress.setAiStatus': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status',
 		description: 'Set AI option status.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingCheckIfWordPressInstallationsAreValidV1': {
+	'wordpress.validateInstallations': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/installations/check-is-valid',
 		description: 'Check if WordPress installations are valid.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDetectWordPressInstallationsV1': {
+	'wordpress.detectInstallations': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/installations/detect',
 		description: 'Detect WordPress installations.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingImportWordPressWebsiteV1': {
+	'wordpress.importWebsite': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/wordpress/import',
 		description: 'Import WordPress website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingInstallWordPressV1': {
+	'wordpress.install': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/installations',
 		description: 'Install WordPress.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListWordPressInstallationsV1': {
+	'wordpress.listInstallations': {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/installations',
 		description: 'List WordPress installations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListAvailableWordPressCoreUpdatesV1': {
+	'wordpress.listCoreUpdates': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/updates',
 		description: 'List available WordPress core updates.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingResetWordPressSiteURLV1': {
+	'wordpress.resetSiteUrl': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset',
 		description: 'Reset WordPress site URL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingShowWordPressSiteURLV1': {
+	'wordpress.getSiteUrl': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url',
 		description: 'Show WordPress site URL.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingShowWordPressCoreVersionV1': {
+	'wordpress.getCoreVersion': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/version',
 		description: 'Show WordPress core version.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdateWordPressCoreV1': {
+	'wordpress.updateCore': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/update',
 		description: 'Update WordPress core.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingPurgeLiteSpeedCacheV1': {
+	'wordpress.purgeLiteSpeedCache': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/purge',
 		description: 'Purge LiteSpeed Cache.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingShowLiteSpeedCacheStatusV1': {
+	'wordpress.getLiteSpeedStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/litespeed-cache/status',
 		description: 'Show LiteSpeed Cache status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreateLoginLinksV1': {
-		method: 'POST',
-		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/login/links',
-		description: 'Create login links.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'hosting.hostingShowMaintenanceStatusV1': {
+	'wordpress.getMaintenanceStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/status',
 		description: 'Show maintenance status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingToggleMaintenanceModeV1': {
+	'wordpress.toggleMaintenance': {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle',
 		description: 'Toggle maintenance mode.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingShowMemcachedObjectCacheStatusV1': {
+	'wordpress.getMemcachedStatus': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/status',
 		description: 'Show Memcached object cache status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDeactivateWordPressPluginV1': {
+	'wordpress.deactivatePlugin': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/deactivate',
 		description: 'Deactivate WordPress plugin.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListAvailableWordPressPluginsV1': {
+	'wordpress.listAvailablePlugins': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available',
 		description: 'List available WordPress plugins.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListInstalledWordPressPluginsV1': {
+	'wordpress.listInstalledPlugins': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins',
 		description: 'List installed WordPress plugins.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingSearchWordPressPluginsV1': {
+	'wordpress.searchPlugins': {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/plugins',
 		description: 'Search WordPress plugins.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListSuggestedWordPressPluginsV1': {
+	'wordpress.listSuggestedPlugins': {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/plugins/suggested',
 		description: 'List suggested WordPress plugins.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCheckIfWooCommerceIsInstalledV1': {
+	'wordpress.checkWooCommerce': {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/plugins/is-woocommerce-installed',
 		description: 'Check if WooCommerce is installed.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdateWordPressPluginsV1': {
+	'wordpress.updatePlugins': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/update',
 		description: 'Update WordPress plugins.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingActivateWordPressThemeV1': {
+	'wordpress.activateTheme': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/activate',
 		description: 'Activate WordPress theme.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingInstallWordPressThemeV1': {
+	'wordpress.installTheme': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/install',
 		description: 'Install WordPress theme.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingListInstalledWordPressThemesV1': {
+	'wordpress.listInstalledThemes': {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes',
 		description: 'List installed WordPress themes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingListWordPressThemesV1': {
+	'wordpress.listThemes': {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/themes',
 		description: 'List WordPress themes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingUpdateWordPressThemesV1': {
+	'wordpress.updateThemes': {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/update',
 		description: 'Update WordPress themes.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteWordPressInstallationV2': {
+	'wordpress.deleteInstallation': {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}',
 		description: 'Delete WordPress installation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingToggleMemcachedObjectCacheV2': {
+	'wordpress.toggleMemcached': {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle',
 		description: 'Toggle Memcached object cache.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingActivateWordPressPluginV2': {
+	'wordpress.activatePlugin': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate',
 		description: 'Activate WordPress plugin.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeployWordPressPluginV2': {
+	'wordpress.deployPlugin': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy',
 		description: 'Deploy WordPress plugin.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingInstallWordPressPluginsV2': {
+	'wordpress.installPlugins': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install',
 		description: 'Install WordPress plugins.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUninstallWordPressPluginsV2': {
+	'wordpress.uninstallPlugins': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall',
 		description: 'Uninstall WordPress plugins.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUpdateHostingerWordPressPluginV2': {
+	'wordpress.updateHostingerPlugin': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update',
 		description: 'Update Hostinger WordPress plugin.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeployWordPressThemeV2': {
+	'wordpress.deployTheme': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy',
 		description: 'Deploy WordPress theme.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingUninstallWordPressThemesV2': {
+	'wordpress.uninstallThemes': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall',
 		description: 'Uninstall WordPress themes.',

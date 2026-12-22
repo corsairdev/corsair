@@ -9,64 +9,16 @@ robots: "noindex"
 Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## list
+## activateFirewall
 
-`vps.list`
-
-Get virtual machines.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: number | string | null,
-  firewall_group_id?: number | string | null,
-  subscription_id?: string | null,
-  data_center_id?: number | string | null,
-  plan?: string | null,
-  hostname?: string | null,
-  state?: string | null,
-  actions_lock?: string | null,
-  cpus?: number | string | null,
-  memory?: number | string | null,
-  disk?: number | string | null,
-  bandwidth?: number | string | null,
-  ns1?: string | null,
-  ns2?: string | null,
-  ipv4?: JsonValue | null,
-  ipv6?: JsonValue | null,
-  template?: JsonValue | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## vPSActivateFirewallV1
-
-`vps.vPSActivateFirewallV1`
+`vps.activateFirewall`
 
 Activate firewall.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSActivateFirewallV1({ firewallId: 1, virtualMachineId: 1 });
+await corsair.hostinger.api.vps.activateFirewall({ firewallId: 1, virtualMachineId: 1 });
 ```
 
 **Input**
@@ -92,74 +44,16 @@ await corsair.hostinger.api.vps.vPSActivateFirewallV1({ firewallId: 1, virtualMa
 
 ---
 
-## vPSCreateFirewallRuleV1
+## createFirewall
 
-`vps.vPSCreateFirewallRuleV1`
-
-Create firewall rule.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.vps.vPSCreateFirewallRuleV1({
-	firewallId: 1,
-	body: {
-		protocol: 'TCP',
-		port: 'example',
-		source: 'any',
-		source_detail: 'example',
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `firewallId` | `number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  protocol: TCP | UDP | ICMP | GRE | any | ESP | AH | ICMPv6 | SSH | HTTP | HTTPS | MySQL | PostgreSQL,
-  port: string,
-  source: any | custom,
-  source_detail: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `action` | `string \| null` | No | — |
-| `protocol` | `string \| null` | No | — |
-| `port` | `string \| null` | No | — |
-| `source` | `string \| null` | No | — |
-| `source_detail` | `string \| null` | No | — |
-
-
-
----
-
-## vPSCreateNewFirewallV1
-
-`vps.vPSCreateNewFirewallV1`
+`vps.createFirewall`
 
 Create new firewall.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.hostinger.api.vps.vPSCreateNewFirewallV1({
+await corsair.hostinger.api.vps.createFirewall({
 	body: { name: 'example' },
 });
 ```
@@ -209,16 +103,74 @@ await corsair.hostinger.api.vps.vPSCreateNewFirewallV1({
 
 ---
 
-## vPSCreatePTRRecordV1
+## createFirewallRule
 
-`vps.vPSCreatePTRRecordV1`
+`vps.createFirewallRule`
+
+Create firewall rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.vps.createFirewallRule({
+	firewallId: 1,
+	body: {
+		protocol: 'TCP',
+		port: '443',
+		source: 'any',
+		source_detail: '0.0.0.0/0',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewallId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protocol: TCP | UDP | ICMP | GRE | any | ESP | AH | ICMPv6 | SSH | HTTP | HTTPS | MySQL | PostgreSQL,
+  port: string,
+  source: any | custom,
+  source_detail: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `action` | `string \| null` | No | — |
+| `protocol` | `string \| null` | No | — |
+| `port` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `source_detail` | `string \| null` | No | — |
+
+
+
+---
+
+## createPtrRecord
+
+`vps.createPtrRecord`
 
 Create PTR record.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSCreatePTRRecordV1({
+await corsair.hostinger.api.vps.createPtrRecord({
 	virtualMachineId: 1,
 	ipAddressId: 1,
 	body: { domain: 'example.com' },
@@ -260,16 +212,16 @@ await corsair.hostinger.api.vps.vPSCreatePTRRecordV1({
 
 ---
 
-## vPSCreateSnapshotV1
+## createSnapshot
 
-`vps.vPSCreateSnapshotV1`
+`vps.createSnapshot`
 
 Create snapshot.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSCreateSnapshotV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.createSnapshot({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -294,16 +246,16 @@ await corsair.hostinger.api.vps.vPSCreateSnapshotV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSDeactivateFirewallV1
+## deactivateFirewall
 
-`vps.vPSDeactivateFirewallV1`
+`vps.deactivateFirewall`
 
 Deactivate firewall.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSDeactivateFirewallV1({ firewallId: 1, virtualMachineId: 1 });
+await corsair.hostinger.api.vps.deactivateFirewall({ firewallId: 1, virtualMachineId: 1 });
 ```
 
 **Input**
@@ -329,16 +281,16 @@ await corsair.hostinger.api.vps.vPSDeactivateFirewallV1({ firewallId: 1, virtual
 
 ---
 
-## vPSDeleteBackupV1
+## deleteBackup
 
-`vps.vPSDeleteBackupV1`
+`vps.deleteBackup`
 
 Delete backup.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSDeleteBackupV1({ virtualMachineId: 1, backupId: 1 });
+await corsair.hostinger.api.vps.deleteBackup({ virtualMachineId: 1, backupId: 1 });
 ```
 
 **Input**
@@ -364,16 +316,46 @@ await corsair.hostinger.api.vps.vPSDeleteBackupV1({ virtualMachineId: 1, backupI
 
 ---
 
-## vPSDeleteFirewallRuleV1
+## deleteFirewall
 
-`vps.vPSDeleteFirewallRuleV1`
+`vps.deleteFirewall`
+
+Delete firewall.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.vps.deleteFirewall({ firewallId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewallId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteFirewallRule
+
+`vps.deleteFirewallRule`
 
 Delete firewall rule.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSDeleteFirewallRuleV1({ firewallId: 1, ruleId: 1 });
+await corsair.hostinger.api.vps.deleteFirewallRule({ firewallId: 1, ruleId: 1 });
 ```
 
 **Input**
@@ -395,46 +377,16 @@ await corsair.hostinger.api.vps.vPSDeleteFirewallRuleV1({ firewallId: 1, ruleId:
 
 ---
 
-## vPSDeleteFirewallV1
+## deletePtrRecord
 
-`vps.vPSDeleteFirewallV1`
-
-Delete firewall.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.vps.vPSDeleteFirewallV1({ firewallId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `firewallId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-
-
-
----
-
-## vPSDeletePTRRecordV1
-
-`vps.vPSDeletePTRRecordV1`
+`vps.deletePtrRecord`
 
 Delete PTR record.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSDeletePTRRecordV1({ virtualMachineId: 1, ipAddressId: 1 });
+await corsair.hostinger.api.vps.deletePtrRecord({ virtualMachineId: 1, ipAddressId: 1 });
 ```
 
 **Input**
@@ -460,16 +412,16 @@ await corsair.hostinger.api.vps.vPSDeletePTRRecordV1({ virtualMachineId: 1, ipAd
 
 ---
 
-## vPSDeleteSnapshotV1
+## deleteSnapshot
 
-`vps.vPSDeleteSnapshotV1`
+`vps.deleteSnapshot`
 
 Delete snapshot.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSDeleteSnapshotV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.deleteSnapshot({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -494,557 +446,16 @@ await corsair.hostinger.api.vps.vPSDeleteSnapshotV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSGetActionDetailsV1
+## get
 
-`vps.vPSGetActionDetailsV1`
-
-Get action details.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetActionDetailsV1({ virtualMachineId: 1, actionId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-| `actionId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-
-
-
----
-
-## vPSGetActionsV1
-
-`vps.vPSGetActionsV1`
-
-Get actions.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetActionsV1({ virtualMachineId: 1, page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  state?: string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetBackupsV1
-
-`vps.vPSGetBackupsV1`
-
-Get backups.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetBackupsV1({ virtualMachineId: 1, page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: number | string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetCPUUsageProcessSnapshotsV1
-
-`vps.vPSGetCPUUsageProcessSnapshotsV1`
-
-Get CPU usage process snapshots.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetCPUUsageProcessSnapshotsV1({ virtualMachineId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  command?: string | null,
-  percentage?: number | string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## vPSGetDataCenterListV1
-
-`vps.vPSGetDataCenterListV1`
-
-Get data center list.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetDataCenterListV1({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  location?: string | null,
-  city?: string | null,
-  continent?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## vPSGetFirewallDetailsV1
-
-`vps.vPSGetFirewallDetailsV1`
-
-Get firewall details.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetFirewallDetailsV1({ firewallId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `firewallId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `is_synced` | `boolean \| null` | No | — |
-| `rules` | `object[] \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rules full type">
-
-```text
-{
-  id?: number | string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetFirewallListV1
-
-`vps.vPSGetFirewallListV1`
-
-Get firewall list.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetFirewallListV1({ page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  created_at?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  current_page?: number | string | null,
-  per_page?: number | string | null,
-  total?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetMetricsV2
-
-`vps.vPSGetMetricsV2`
-
-Get metrics.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetMetricsV2({ virtualMachineId: 1, period: 'daily' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-| `period` | `daily \| weekly \| monthly \| 6months` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `period` | `string` | Yes | — |
-| `resolution` | `string \| null` | No | — |
-| `points` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="points full type">
-
-```text
-{
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetOngoingActionV1
-
-`vps.vPSGetOngoingActionV1`
-
-Get ongoing action.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetOngoingActionV1({ virtualMachineId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | Yes | — |
-| `actions_lock` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  name?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## vPSGetScanMetricsV1
-
-`vps.vPSGetScanMetricsV1`
-
-Get scan metrics.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetScanMetricsV1({ virtualMachineId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `records` | `number \| string \| null` | No | — |
-| `malicious` | `number \| string \| null` | No | — |
-| `compromised` | `number \| string \| null` | No | — |
-| `scanned_files` | `number \| string \| null` | No | — |
-| `scan_started_at` | `string \| null` | No | — |
-| `scan_ended_at` | `string \| null` | No | — |
-
-
-
----
-
-## vPSGetSnapshotV1
-
-`vps.vPSGetSnapshotV1`
-
-Get snapshot.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetSnapshotV1({ virtualMachineId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `restore_time` | `number \| string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `expires_at` | `string \| null` | No | — |
-
-
-
----
-
-## vPSGetTemplateDetailsV1
-
-`vps.vPSGetTemplateDetailsV1`
-
-Get template details.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetTemplateDetailsV1({ templateId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `templateId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `documentation` | `string \| null` | No | — |
-
-
-
----
-
-## vPSGetTemplatesV1
-
-`vps.vPSGetTemplatesV1`
-
-Get templates.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.vps.vPSGetTemplatesV1({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  description?: string | null,
-  documentation?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## vPSGetVirtualMachineDetailsV1
-
-`vps.vPSGetVirtualMachineDetailsV1`
+`vps.get`
 
 Get virtual machine details.
 
 **Risk:** `read`
 
 ```ts
-await corsair.hostinger.api.vps.vPSGetVirtualMachineDetailsV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.get({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1094,16 +505,283 @@ await corsair.hostinger.api.vps.vPSGetVirtualMachineDetailsV1({ virtualMachineId
 
 ---
 
-## vPSInstallMonarxV1
+## getAction
 
-`vps.vPSInstallMonarxV1`
+`vps.getAction`
+
+Get action details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getAction({ virtualMachineId: 1, actionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+| `actionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getFirewall
+
+`vps.getFirewall`
+
+Get firewall details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getFirewall({ firewallId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firewallId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_synced` | `boolean \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`vps.getMetrics`
+
+Get metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getMetrics({ virtualMachineId: 1, period: 'daily' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+| `period` | `daily \| weekly \| monthly \| 6months` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `string` | Yes | — |
+| `resolution` | `string \| null` | No | — |
+| `points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOngoingAction
+
+`vps.getOngoingAction`
+
+Get ongoing action.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getOngoingAction({ virtualMachineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+| `actions_lock` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScanMetrics
+
+`vps.getScanMetrics`
+
+Get scan metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getScanMetrics({ virtualMachineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `number \| string \| null` | No | — |
+| `malicious` | `number \| string \| null` | No | — |
+| `compromised` | `number \| string \| null` | No | — |
+| `scanned_files` | `number \| string \| null` | No | — |
+| `scan_started_at` | `string \| null` | No | — |
+| `scan_ended_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getSnapshot
+
+`vps.getSnapshot`
+
+Get snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getSnapshot({ virtualMachineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `restore_time` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getTemplate
+
+`vps.getTemplate`
+
+Get template details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.getTemplate({ templateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `documentation` | `string \| null` | No | — |
+
+
+
+---
+
+## installMonarx
+
+`vps.installMonarx`
 
 Install Monarx.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSInstallMonarxV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.installMonarx({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1128,16 +806,338 @@ await corsair.hostinger.api.vps.vPSInstallMonarxV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSPurchaseNewVirtualMachineV1
+## list
 
-`vps.vPSPurchaseNewVirtualMachineV1`
+`vps.list`
+
+Get virtual machines.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  firewall_group_id?: number | string | null,
+  subscription_id?: string | null,
+  data_center_id?: number | string | null,
+  plan?: string | null,
+  hostname?: string | null,
+  state?: string | null,
+  actions_lock?: string | null,
+  cpus?: number | string | null,
+  memory?: number | string | null,
+  disk?: number | string | null,
+  bandwidth?: number | string | null,
+  ns1?: string | null,
+  ns2?: string | null,
+  ipv4?: JsonValue | null,
+  ipv6?: JsonValue | null,
+  template?: JsonValue | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActions
+
+`vps.listActions`
+
+Get actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listActions({ virtualMachineId: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  state?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackups
+
+`vps.listBackups`
+
+Get backups.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listBackups({ virtualMachineId: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCpuSnapshots
+
+`vps.listCpuSnapshots`
+
+Get CPU usage process snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listCpuSnapshots({ virtualMachineId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  command?: string | null,
+  percentage?: number | string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDataCenters
+
+`vps.listDataCenters`
+
+Get data center list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listDataCenters({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  location?: string | null,
+  city?: string | null,
+  continent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFirewalls
+
+`vps.listFirewalls`
+
+Get firewall list.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listFirewalls({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`vps.listTemplates`
+
+Get templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.vps.listTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  documentation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## purchase
+
+`vps.purchase`
 
 Purchase new virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSPurchaseNewVirtualMachineV1({
+await corsair.hostinger.api.vps.purchase({
 	body: {
 		item_id: '01234567-89ab-4cde-8123-456789abcdef',
 		setup: { template_id: 1, data_center_id: 1 },
@@ -1240,16 +1240,16 @@ await corsair.hostinger.api.vps.vPSPurchaseNewVirtualMachineV1({
 
 ---
 
-## vPSRecreateVirtualMachineV1
+## recreate
 
-`vps.vPSRecreateVirtualMachineV1`
+`vps.recreate`
 
 Recreate virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSRecreateVirtualMachineV1({
+await corsair.hostinger.api.vps.recreate({
 	virtualMachineId: 1,
 	body: { template_id: 1 },
 });
@@ -1293,16 +1293,16 @@ await corsair.hostinger.api.vps.vPSRecreateVirtualMachineV1({
 
 ---
 
-## vPSRemoveCPULimitV1
+## removeCpuLimit
 
-`vps.vPSRemoveCPULimitV1`
+`vps.removeCpuLimit`
 
 Remove CPU limit.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSRemoveCPULimitV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.removeCpuLimit({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1323,23 +1323,23 @@ await corsair.hostinger.api.vps.vPSRemoveCPULimitV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSReplaceAllFirewallRulesInGroupV1
+## replaceFirewallRules
 
-`vps.vPSReplaceAllFirewallRulesInGroupV1`
+`vps.replaceFirewallRules`
 
 Replace all firewall rules in group.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSReplaceAllFirewallRulesInGroupV1({
+await corsair.hostinger.api.vps.replaceFirewallRules({
 	firewallId: 1,
 	body: {
 		rules: [{
 			protocol: 'TCP',
-			port: 'example',
+			port: '443',
 			source: 'any',
-			source_detail: 'example',
+			source_detail: '0.0.0.0/0',
 		}],
 	},
 });
@@ -1397,16 +1397,16 @@ await corsair.hostinger.api.vps.vPSReplaceAllFirewallRulesInGroupV1({
 
 ---
 
-## vPSResetHostnameV1
+## resetHostname
 
-`vps.vPSResetHostnameV1`
+`vps.resetHostname`
 
 Reset hostname.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSResetHostnameV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.resetHostname({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1431,16 +1431,16 @@ await corsair.hostinger.api.vps.vPSResetHostnameV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSRestartVirtualMachineV1
+## restart
 
-`vps.vPSRestartVirtualMachineV1`
+`vps.restart`
 
 Restart virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSRestartVirtualMachineV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.restart({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1465,16 +1465,16 @@ await corsair.hostinger.api.vps.vPSRestartVirtualMachineV1({ virtualMachineId: 1
 
 ---
 
-## vPSRestoreBackupV1
+## restoreBackup
 
-`vps.vPSRestoreBackupV1`
+`vps.restoreBackup`
 
 Restore backup.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSRestoreBackupV1({ virtualMachineId: 1, backupId: 1 });
+await corsair.hostinger.api.vps.restoreBackup({ virtualMachineId: 1, backupId: 1 });
 ```
 
 **Input**
@@ -1500,16 +1500,16 @@ await corsair.hostinger.api.vps.vPSRestoreBackupV1({ virtualMachineId: 1, backup
 
 ---
 
-## vPSRestoreSnapshotV1
+## restoreSnapshot
 
-`vps.vPSRestoreSnapshotV1`
+`vps.restoreSnapshot`
 
 Restore snapshot.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSRestoreSnapshotV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.restoreSnapshot({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1534,16 +1534,16 @@ await corsair.hostinger.api.vps.vPSRestoreSnapshotV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSSetHostnameV1
+## setHostname
 
-`vps.vPSSetHostnameV1`
+`vps.setHostname`
 
 Set hostname.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSSetHostnameV1({
+await corsair.hostinger.api.vps.setHostname({
 	virtualMachineId: 1,
 	body: { hostname: 'example.com' },
 });
@@ -1583,16 +1583,16 @@ await corsair.hostinger.api.vps.vPSSetHostnameV1({
 
 ---
 
-## vPSSetNameserversV1
+## setNameservers
 
-`vps.vPSSetNameserversV1`
+`vps.setNameservers`
 
 Set nameservers.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSSetNameserversV1({
+await corsair.hostinger.api.vps.setNameservers({
 	virtualMachineId: 1,
 	body: { ns1: 'example' },
 });
@@ -1634,16 +1634,16 @@ await corsair.hostinger.api.vps.vPSSetNameserversV1({
 
 ---
 
-## vPSSetupPurchasedVirtualMachineV1
+## setUp
 
-`vps.vPSSetupPurchasedVirtualMachineV1`
+`vps.setUp`
 
 Setup purchased virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSSetupPurchasedVirtualMachineV1({
+await corsair.hostinger.api.vps.setUp({
 	virtualMachineId: 1,
 	body: { template_id: 1, data_center_id: 1 },
 });
@@ -1721,16 +1721,16 @@ await corsair.hostinger.api.vps.vPSSetupPurchasedVirtualMachineV1({
 
 ---
 
-## vPSStartVirtualMachineV1
+## start
 
-`vps.vPSStartVirtualMachineV1`
+`vps.start`
 
 Start virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSStartVirtualMachineV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.start({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1755,16 +1755,16 @@ await corsair.hostinger.api.vps.vPSStartVirtualMachineV1({ virtualMachineId: 1 }
 
 ---
 
-## vPSStopVirtualMachineV1
+## stop
 
-`vps.vPSStopVirtualMachineV1`
+`vps.stop`
 
 Stop virtual machine.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSStopVirtualMachineV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.stop({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1789,16 +1789,16 @@ await corsair.hostinger.api.vps.vPSStopVirtualMachineV1({ virtualMachineId: 1 })
 
 ---
 
-## vPSSyncFirewallToAllAssignedVMsV1
+## syncFirewall
 
-`vps.vPSSyncFirewallToAllAssignedVMsV1`
+`vps.syncFirewall`
 
 Sync firewall to all assigned VMs.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSSyncFirewallToAllAssignedVMsV1({ firewallId: 1 });
+await corsair.hostinger.api.vps.syncFirewall({ firewallId: 1 });
 ```
 
 **Input**
@@ -1819,16 +1819,16 @@ await corsair.hostinger.api.vps.vPSSyncFirewallToAllAssignedVMsV1({ firewallId: 
 
 ---
 
-## vPSUninstallMonarxV1
+## uninstallMonarx
 
-`vps.vPSUninstallMonarxV1`
+`vps.uninstallMonarx`
 
 Uninstall Monarx.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSUninstallMonarxV1({ virtualMachineId: 1 });
+await corsair.hostinger.api.vps.uninstallMonarx({ virtualMachineId: 1 });
 ```
 
 **Input**
@@ -1853,23 +1853,23 @@ await corsair.hostinger.api.vps.vPSUninstallMonarxV1({ virtualMachineId: 1 });
 
 ---
 
-## vPSUpdateFirewallRuleV1
+## updateFirewallRule
 
-`vps.vPSUpdateFirewallRuleV1`
+`vps.updateFirewallRule`
 
 Update firewall rule.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.hostinger.api.vps.vPSUpdateFirewallRuleV1({
+await corsair.hostinger.api.vps.updateFirewallRule({
 	firewallId: 1,
 	ruleId: 1,
 	body: {
 		protocol: 'TCP',
-		port: 'example',
+		port: '443',
 		source: 'any',
-		source_detail: 'example',
+		source_detail: '0.0.0.0/0',
 	},
 });
 ```
