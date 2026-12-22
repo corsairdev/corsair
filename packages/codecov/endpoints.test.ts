@@ -252,3 +252,15 @@ it('reports oversized files without reading the stream', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
 });
+
+it('returns valid report JSON and leaves file paths intact', async () => {
+	const c = cases.find((x) => x.id === 'file.downloadReport')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ name: 'src/token=fixture.ts', coverage: 98 }),
+	);
+	const file = (await call(c.id, c.args)) as { text: string };
+	expect(JSON.parse(file.text)).toEqual({
+		name: 'src/token=fixture.ts',
+		coverage: 98,
+	});
+});

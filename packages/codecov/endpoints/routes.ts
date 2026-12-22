@@ -107,7 +107,8 @@ export const routes = {
 		path: '/{service}/{owner_username}/repos/{repo_name}/compare/',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Returns a comparison for either a pair of commits or a pull.',
+		description:
+			'Compare coverage between two commits or for one pull request.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -174,7 +175,7 @@ export const routes = {
 		path: '/{service}/{owner_username}/repos/{repo_name}/components/',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Returns a list of components for the specified repository.',
+		description: 'List coverage components for a repository.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -185,8 +186,7 @@ export const routes = {
 		path: '/{service}/{owner_username}/repos/{repo_name}/coverage/',
 		method: 'GET',
 		riskLevel: 'read',
-		description:
-			'Returns a paginated list of timeseries measurements aggregated by the specified.',
+		description: 'Read coverage measurements for a repository over time.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -221,8 +221,7 @@ export const routes = {
 		path: '/{service}/{owner_username}/repos/{repo_name}/flags/{flag_name}/coverage/',
 		method: 'GET',
 		riskLevel: 'read',
-		description:
-			'Returns a paginated list of timeseries measurements aggregated by the specified.',
+		description: 'Read coverage measurements for the selected flags over time.',
 		fixed: {},
 		status: 200,
 		form: false,

@@ -18,7 +18,7 @@ const app = createCorsair({
 const result = await app.codecov.api.owners.list({"page": 1, "page_size": 1, "service": "github"});
 ```
 
-Set service to the Git provider, such as github or gitlab. The connection checks the list of owners for GitHub. Use page and page_size on paginated reads. Supply owner_username and repo_name separately, and use a commit SHA for a specific revision. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Set service to the Git provider, such as github or gitlab. The connection checks the list of owners for GitHub. Use page and page_size on paginated reads. Supply owner_username and repo_name separately, and use a commit SHA for a specific revision. Files use the Corsair file format. Download results are returned as Corsair files. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
 
 [API reference](https://docs.codecov.com/reference/overview)
 
@@ -33,17 +33,17 @@ Set service to the Git provider, such as github or gitlab. The connection checks
 | `commits.list` | read | Returns a paginated list of commits for the specified repository. |
 | `commits.get` | read | Returns a single commit by commitid (SHA). |
 | `commits.uploadsList` | read | Returns a paginated list of uploads for a single commit by commitid (SHA). |
-| `compare.get` | read | Returns a comparison for either a pair of commits or a pull. |
+| `compare.get` | read | Compare coverage between two commits or for one pull request. |
 | `compare.componentsGet` | read | Component comparison. |
 | `compare.fileGet` | read | Returns a comparison for a specific file path. |
 | `compare.flagsGet` | read | Returns flag comparisons. |
 | `compare.impactedFilesGet` | read | Returns a comparison for either a pair of commits or a pull. |
 | `compare.segmentsGet` | read | Returns a comparison for a specific file path only showing the segments. |
-| `components.list` | read | Returns a list of components for the specified repository. |
-| `coverage.list` | read | Returns a paginated list of timeseries measurements aggregated by the specified. |
+| `components.list` | read | List coverage components for a repository. |
+| `coverage.list` | read | Read coverage measurements for a repository over time. |
 | `file.reportGet` | read | Similar to the coverage report endpoint but only returns coverage info for a single. |
 | `flags.list` | read | Returns a paginated list of flags for the specified repository. |
-| `flags.coverageList` | read | Returns a paginated list of timeseries measurements aggregated by the specified. |
+| `flags.coverageList` | read | Read coverage measurements for the selected flags over time. |
 | `pulls.list` | read | Returns a paginated list of pulls for the specified repository. |
 | `pulls.get` | read | Returns a single pull by ID. |
 | `report.get` | read | Similar to the coverage totals endpoint but also returns line-by-line. |
