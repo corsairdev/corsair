@@ -97,7 +97,24 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe('Bearer ' + key);
+		expect(h.get('Authorization')).toBe(
+			[
+				'os.list',
+				'applications.list',
+				'applications.listVariables',
+				'iso.listPublic',
+				'objectStorage.listClusters',
+				'objectStorage.listTiers',
+				'objectStorage.listClusterTiers',
+				'regions.list',
+				'regions.listAvailablePlans',
+				'plans.list',
+				'plans.listBareMetal',
+				'kubernetes.listVersions',
+			].includes(c.id)
+				? null
+				: 'Bearer ' + key,
+		);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
 			mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -244,30 +261,6 @@ it.each(cases.filter((item) => item.response === null))(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 it('encodes support files and returns attachment bytes through the shared file format', async () => {
 	const c = cases.find((x) => x.id === 'tickets.create')!;
 	mock.mockResolvedValueOnce(Response.json(c.response));
@@ -332,4 +325,155 @@ it('accepts Kafka REST and registry URI strings', async () => {
 	expect(await call(c.id, c.args)).toMatchObject({
 		database: { kafka_rest_uri: 'https://kafka.example.org' },
 	});
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'cdns.listPullZones',
+	'cdns.listPushZones',
+	'vpcs.list',
+	'vpcs.listAttachments',
+	'vpcs.listNatGateways',
+	'vpcs.listNatGatewayFirewallRules',
+	'vpcs.listNatGatewayPortForwardingRules',
+	'vpcs.listNatGatewayVirtualIps',
+	'vpcs.listNatGatewayDnsOverrides',
+	'users.listIpAllowlist',
+	'users.list',
+	'sshKeys.list',
+	'snapshots.list',
+	'reservedIps.list',
+	'os.list',
+	'applications.list',
+	'applications.listVariables',
+	'account.listBgpPrefixes',
+	'account.listCustomSubscriptions',
+	'backups.list',
+	'blocks.list',
+	'blocks.listSnapshots',
+	'firewalls.listGroups',
+	'firewalls.listRules',
+	'iso.list',
+	'iso.listPublic',
+	'objectStorage.list',
+	'objectStorage.listClusters',
+	'objectStorage.listTiers',
+	'objectStorage.listClusterTiers',
+	'domains.list',
+	'domains.listRecords',
+	'regions.list',
+	'regions.listAvailablePlans',
+	'loadBalancers.list',
+	'loadBalancers.listForwardingRules',
+	'loadBalancers.listGlobalRegions',
+	'plans.list',
+	'bareMetals.list',
+	'bareMetals.listReverseIpv6',
+	'instances.list',
+	'instances.listVpcs',
+	'instances.listIpv6Reverse',
+	'instances.listUpgrades',
+	'bareMetals.listUpgrades',
+	'bareMetals.listVpcs',
+	'loadBalancers.listFirewallRules',
+	'kubernetes.listClusters',
+	'kubernetes.listResources',
+	'kubernetes.listNodes',
+	'kubernetes.listUpgrades',
+	'kubernetes.listApplications',
+	'kubernetes.listClusterApplications',
+	'kubernetes.listNodePools',
+	'kubernetes.listNodePoolNodes',
+	'kubernetes.listVersions',
+	'billing.listHistory',
+	'billing.listInvoices',
+	'billing.listInvoiceItems',
+	'databases.listPlans',
+	'databases.list',
+	'databases.listUsers',
+	'databases.listSchemas',
+	'databases.listTopics',
+	'databases.listQuotas',
+	'databases.listAvailableConnectors',
+	'databases.listConnectors',
+	'databases.listMaintenanceUpdates',
+	'databases.listConnectionPools',
+	'databases.listAdvancedOptions',
+	'databases.listAdvancedOptionsPgbouncer',
+	'databases.listAdvancedOptionsKafkaRest',
+	'databases.listAdvancedOptionsSchemaRegistry',
+	'databases.listAdvancedOptionsKafkaConnect',
+	'databases.listAvailableVersions',
+	'tickets.list',
+	'tickets.listSeverityOptions',
+	'tickets.listReplies',
+	'vfs.listRegions',
+	'vfs.list',
+	'vfs.listAttachments',
+	'policies.list',
+	'policies.listGroups',
+	'policies.listUsers',
+	'roles.list',
+	'roles.listGroups',
+	'roles.listUsers',
+	'roles.listPolicies',
+	'groups.list',
+	'groups.listMembers',
+	'groups.listRoles',
+	'groups.listPolicies',
+	'users.listCurrentGroups',
+	'users.listCurrentRoles',
+	'users.listCurrentPolicies',
+	'users.listGroups',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'domains.getRecord')!;
+	const save = cases.find((x) => x.id === 'domains.updateRecord')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					record: {
+						id: 'rec',
+						name: '@',
+						type: 'TXT',
+						data: content,
+						ttl: 600,
+					},
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		record: { data: string };
+	};
+	const value = result.record!.data!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { data: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).data).toBe(content);
 });
