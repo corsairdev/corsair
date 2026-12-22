@@ -10,6 +10,12 @@ import type {
 } from '../core/webhooks';
 import { isWebhookKeyMissing } from '../core/webhooks/bind';
 import {
+	accountsThatHandled,
+	forgetHandled,
+	rememberHandled,
+	sharedEventKey,
+} from './handled-events';
+import {
 	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
 	resolveAccountsFromWebhookLink,
@@ -493,21 +499,58 @@ export async function processWebhook(
 
 		// No linked account: the tenant the URL names, or `default`.
 		if (receivers.length === 0) return (await run(matched)).result;
-		return combineOutcomes(
-			await Promise.all(
-				receivers.map(({ tenantId, accountId }) => {
-					const scoped = corsair.withTenant?.(
-						tenantId,
-						accountId ? { accounts: { [pluginId]: accountId } } : undefined,
-					)[pluginId];
-					return run(
-						(scoped?.webhooks &&
-							findMatchingWebhook(scoped.webhooks, rawRequest)) ||
-							matched,
-					);
-				}),
-			),
+		const database = tryGetCorsairInternal(corsair)?.database;
+		const accountIds = receivers.flatMap((r) => r.accountId ?? []);
+		// Named before any handler runs, while the body is as it arrived.
+		const eventKey =
+			database && accountIds.length > 1
+				? sharedEventKey(pluginId, rawRequest)
+				: undefined;
+		const handled =
+			database && eventKey
+				? await accountsThatHandled(database, eventKey, accountIds)
+				: new Set<string>();
+
+		const outcomes = await Promise.all(
+			receivers.map(async ({ tenantId, accountId }): Promise<Outcome> => {
+				if (accountId && handled.has(accountId)) {
+					return {
+						retry: false,
+						result: {
+							plugin: pluginId,
+							action: matched.path.join('.'),
+							body: parsedBody,
+							response: { success: true },
+						},
+					};
+				}
+				const scoped = corsair.withTenant?.(
+					tenantId,
+					accountId ? { accounts: { [pluginId]: accountId } } : undefined,
+				)[pluginId];
+				return run(
+					(scoped?.webhooks &&
+						findMatchingWebhook(scoped.webhooks, rawRequest)) ||
+						matched,
+				);
+			}),
 		);
+
+		if (database && eventKey) {
+			if (outcomes.some((o) => o.retry)) {
+				const done = receivers.flatMap(({ accountId }, i) =>
+					accountId &&
+					!handled.has(accountId) &&
+					outcomes[i]?.result.response?.success
+						? accountId
+						: [],
+				);
+				await rememberHandled(database, eventKey, done);
+			} else if (handled.size > 0) {
+				await forgetHandled(database, eventKey, [...handled]);
+			}
+		}
+		return combineOutcomes(outcomes);
 	}
 
 	return {
