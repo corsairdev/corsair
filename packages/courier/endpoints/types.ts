@@ -474,7 +474,12 @@ export const courierEndpointInputSchemas = {
 			cancelation_token: z.string().min(1).optional(),
 		}),
 	}),
-	'journeys.cancel': z.strictObject({ body: z.record(z.string(), z.json()) }),
+	'journeys.cancel': z.strictObject({
+		body: z.union([
+			z.strictObject({ cancelation_token: z.string().min(1) }),
+			z.strictObject({ run_id: z.string().min(1) }),
+		]),
+	}),
 	'journeys.create': z
 		.strictObject({
 			body: z.strictObject({
@@ -2415,7 +2420,13 @@ export const courierEndpointOutputSchemas = {
 			published: z.union([z.string(), z.number()]).nullish(),
 		})
 		.refine(hasPayload),
-	'journeys.cancel': z.record(z.string(), z.json()).refine(hasPayload),
+	'journeys.cancel': z
+		.looseObject({
+			cancelation_token: z.string().nullish(),
+			run_id: z.string().nullish(),
+			status: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'journeys.create': z
 		.looseObject({
 			id: z.union([z.string(), z.number()]),
