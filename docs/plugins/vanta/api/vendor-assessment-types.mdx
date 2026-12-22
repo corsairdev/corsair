@@ -1,0 +1,145 @@
+---
+title: "Vanta API: Vendor Assessment Types"
+sidebarTitle: "Vendor Assessment Types"
+description: "Vanta API reference for Vendor Assessment Types: 3 `vanta.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vendorAssessmentTypes.get`
+
+Gets an assessment type by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendorAssessmentTypes.get({ assessmentTypeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assessmentTypeId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `audience` | `string` | Yes | — |
+
+
+
+---
+
+## getRules
+
+`vendorAssessmentTypes.getRules`
+
+Gets an assessment type's rules for each vendor risk level: the evidence and questionnaires requested from vendors at that level, and how often they are reassessed.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendorAssessmentTypes.getRules({ assessmentTypeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assessmentTypeId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assessmentTypeId` | `string` | Yes | — |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  riskLevel: string,
+  preferredEvidenceTypes: string[],
+  preferredQuestionnaireIds: string[],
+  cadence: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendorAssessmentTypes.list`
+
+Lists the domain's assessment types.
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendorAssessmentTypes.list({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `status` | `ACTIVE \| ARCHIVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    name: string,
+    description: string | null,
+    status: string,
+    audience: string
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

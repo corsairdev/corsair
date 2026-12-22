@@ -1,0 +1,1436 @@
+---
+title: "Mimecast API: Policy"
+sidebarTitle: "Policy"
+description: "Mimecast API reference for Policy: 13 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAddressAlterationDefinition
+
+`policy.createAddressAlterationDefinition`
+
+Create new Address Alteration definitions within an Address Alteration Set or at the root level for policy-less processing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.createAddressAlterationDefinition({
+	body: {
+		data: [{
+			addressAlterations: [{
+				addressType: 'all',
+				newAddress: 'example',
+				originalAddress: 'example',
+				routing: 'all',
+			}],
+		}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    addressAlterations: {
+      addressType: all | envelope_from | envelope_to | from | reply_to | to_cc_bcc | sender,
+      newAddress: string,
+      originalAddress: string,
+      routing: all | inbound | outbound
+    }[],
+    folderId?: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  success?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAddressAlterationPolicy
+
+`policy.createAddressAlterationPolicy`
+
+Create new Address Alteration policy to apply an alteration definition based on sender and recipient values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.createAddressAlterationPolicy({
+	body: {
+		data: [{
+			addressAlterationSetId: 'example',
+			policy: {},
+		}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    addressAlterationSetId: string,
+    policy: {
+      bidirectional?: boolean,
+      comment?: string,
+      conditions?: {
+        sourceIPs?: any[]
+      },
+      description?: string,
+      enabled?: boolean,
+      enforced?: boolean,
+      from?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address
+      },
+      fromDate?: string,
+      fromEternal?: boolean,
+      fromPart?: envelope_from | header_from | both,
+      override?: boolean,
+      to?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address
+      },
+      toDate?: string,
+      toEternal?: boolean
+    }
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressAlterationSetId?: string | null,
+  id?: string | null,
+  policy?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAddressAlterationSet
+
+`policy.createAddressAlterationSet`
+
+Create new Address Alteration Set, to hold a number of alteration definitions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.createAddressAlterationSet({
+	body: {
+		data: [{ description: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    description: string,
+    parentId?: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  folderCount?: number | string | null,
+  folders?: Record<string, any>[] | null,
+  id?: string | null,
+  parentId?: string | null,
+  source?: string | null,
+  userCount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUrlAllowlistPolicyWithTargets
+
+`policy.createUrlAllowlistPolicyWithTargets`
+
+Create a Web Security Block or Allow List policy for domains or URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.createUrlAllowlistPolicyWithTargets({
+	body: {
+		data: [{
+			description: 'example',
+			policies: [{}],
+			urls: [{ action: 'allow', type: 'url', value: 'example' }],
+		}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    description: string,
+    policies: {
+      bidirectional?: boolean,
+      comment?: string,
+      conditions?: {
+        hostnames?: any[],
+        sourceIPs?: any[],
+        spfDomains?: any[]
+      },
+      description?: string,
+      enabled?: boolean,
+      enforced?: boolean,
+      from?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address | free_mail_domains | header_display_name | web_device_group | web_device
+      },
+      fromDate?: string,
+      fromEternal?: boolean,
+      fromPart?: envelope_from | header_from | both,
+      override?: boolean,
+      to?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address | free_mail_domains | header_display_name | web_device_group | web_device
+      },
+      toDate?: string,
+      toEternal?: boolean
+    }[],
+    urls: {
+      action: allow | block,
+      id?: string,
+      type: url | domain,
+      value: string
+    }[]
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  policies?: Record<string, any>[] | null,
+  urls?: {
+    action: string,
+    type: string,
+    value: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAddressAlterationDefinition
+
+`policy.deleteAddressAlterationDefinition`
+
+Remove an existing Address Alteration definitions within an Address Alteration Set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.deleteAddressAlterationDefinition({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  success?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAddressAlterationPolicy
+
+`policy.deleteAddressAlterationPolicy`
+
+Remove an existing Address Alteration policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.deleteAddressAlterationPolicy({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteUrlAllowlistPolicyWithTargets
+
+`policy.deleteUrlAllowlistPolicyWithTargets`
+
+Delete an existing Web Security Block or Allow List policy for domains or URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.deleteUrlAllowlistPolicyWithTargets({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAddressAlterationDefinition
+
+`policy.getAddressAlterationDefinition`
+
+Find an existing Address Alteration Definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.policy.getAddressAlterationDefinition({
+	body: {
+		data: [{}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    folderId?: string,
+    newAddress?: string,
+    originalAddress?: string,
+    routing?: all | inbound | outbound
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAddressAlterationPolicy
+
+`policy.getAddressAlterationPolicy`
+
+Find an existing Address Alteration policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.policy.getAddressAlterationPolicy({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressAlterationSetId?: string | null,
+  id?: string | null,
+  policy?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAddressAlterationSet
+
+`policy.getAddressAlterationSet`
+
+Find an existing Address Alteration Set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.policy.getAddressAlterationSet({
+	body: {
+		data: [{ folderId: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    depth?: number,
+    folderId: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  folderCount?: number | string | null,
+  folders?: Record<string, any>[] | null,
+  id?: string | null,
+  parentId?: string | null,
+  source?: string | null,
+  userCount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUrlAllowlistPolicyWithTargets
+
+`policy.getUrlAllowlistPolicyWithTargets`
+
+Get information about an existing Web Security Block or Allow List policy for domains or URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.policy.getUrlAllowlistPolicyWithTargets({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    id: string
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  policies?: Record<string, any>[] | null,
+  urls?: {
+    action: string,
+    type: string,
+    value: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddressAlterationPolicy
+
+`policy.updateAddressAlterationPolicy`
+
+Update an existing Address Alteration policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.updateAddressAlterationPolicy({
+	body: {
+		data: [{ id: 'example' }],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    addressAlterationSetId?: string,
+    id: string,
+    policy?: {
+      bidirectional?: boolean,
+      comment?: string,
+      conditions?: {
+        sourceIPs?: any[]
+      },
+      description?: string,
+      enabled?: boolean,
+      enforced?: boolean,
+      from?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address
+      },
+      fromDate?: string,
+      fromEternal?: boolean,
+      fromPart?: envelope_from | header_from | both,
+      override?: boolean,
+      to?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address
+      },
+      toDate?: string,
+      toEternal?: boolean
+    }
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addressAlterationSetId?: string | null,
+  id?: string | null,
+  policy?: Record<string, any> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUrlAllowlistPolicyWithTargets
+
+`policy.updateUrlAllowlistPolicyWithTargets`
+
+Update an existing Web Security Block or Allow List policy for domains or URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.policy.updateUrlAllowlistPolicyWithTargets({
+	body: {
+		data: [{
+			id: 'example',
+			policies: [{}],
+		}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    description?: string,
+    id: string,
+    policies: {
+      bidirectional?: boolean,
+      comment?: string,
+      conditions?: {
+        hostnames?: any[],
+        sourceIPs?: any[],
+        spfDomains?: any[]
+      },
+      description?: string,
+      enabled?: boolean,
+      enforced?: boolean,
+      from?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address | free_mail_domains | header_display_name | web_device_group | web_device
+      },
+      fromDate?: string,
+      fromEternal?: boolean,
+      fromPart?: envelope_from | header_from | both,
+      id?: string,
+      override?: boolean,
+      to?: {
+        attribute?: {
+          id?: string,
+          name?: string,
+          value?: string
+        },
+        emailAddress?: string,
+        emailDomain?: string,
+        groupId?: string,
+        type?: everyone | internal_addresses | external_addresses | email_domain | profile_group | address_attribute_value | individual_email_address | free_mail_domains | header_display_name | web_device_group | web_device
+      },
+      toDate?: string,
+      toEternal?: boolean
+    }[],
+    urls?: {
+      action: allow | block,
+      id?: string,
+      type: url | domain,
+      value: string
+    }[]
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  policies?: Record<string, any>[] | null,
+  urls?: {
+    action: string,
+    type: string,
+    value: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

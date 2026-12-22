@@ -213,6 +213,7 @@ export const BaseProviders = [
 	'buddyworks',
 	'buffer',
 	'bugbug',
+	'bugcrowd',
 	'bugherd',
 	'bugsnag',
 	'builderio',
@@ -452,6 +453,7 @@ export const BaseProviders = [
 	'dopplermarketingautomation',
 	'dovetail',
 	'draftable',
+	'drata',
 	'dreamstudio',
 	'dribbble',
 	'dripcel',
@@ -461,6 +463,7 @@ export const BaseProviders = [
 	'dropleads',
 	'dub',
 	'dungeonfighteronline',
+	'duo',
 	'dynamicmockups',
 	'dynapictures',
 	'dynatrace',
@@ -683,6 +686,7 @@ export const BaseProviders = [
 	'gusto',
 	'habitica',
 	'hackernews',
+	'hackerone',
 	'hackerrankwork',
 	'hackmd',
 	'hail',
@@ -697,6 +701,7 @@ export const BaseProviders = [
 	'headout',
 	'healthchecks',
 	'heap',
+	'helicone',
 	'helixdb',
 	'helpdesk',
 	'helpscout',
@@ -856,6 +861,7 @@ export const BaseProviders = [
 	'leiga',
 	'lemlist',
 	'lemonsqueezy',
+	'leonardo',
 	'letta',
 	'lever',
 	'lexoffice',
@@ -965,6 +971,7 @@ export const BaseProviders = [
 	'microsofttodo',
 	'millionphones',
 	'millionverifier',
+	'mimecast',
 	'mindbody',
 	'minerstat',
 	'minimax',
@@ -1313,6 +1320,7 @@ export const BaseProviders = [
 	'sellfy',
 	'sellsy',
 	'semanticscholar',
+	'semgrep',
 	'semrush',
 	'sendbird',
 	'sendcloud',
@@ -1404,6 +1412,7 @@ export const BaseProviders = [
 	'sproutsocial',
 	'square',
 	'squarespace',
+	'stability',
 	'stackai',
 	'stackby',
 	'stackexchange',
@@ -1502,6 +1511,7 @@ export const BaseProviders = [
 	'tisane',
 	'tldv',
 	'todoist',
+	'togetherai',
 	'tomba',
 	'tomorrowio',
 	'tomtom',
@@ -1564,6 +1574,7 @@ export const BaseProviders = [
 	'userstack',
 	'usgsearthquakes',
 	'valyu',
+	'vanta',
 	'vapi',
 	'vaquill',
 	'vectorshift',
@@ -1889,6 +1900,7 @@ export const ProviderDisplayNames = {
 	buddyworks: 'Buddy',
 	buffer: 'Buffer',
 	bugbug: 'BugBug',
+	bugcrowd: 'Bugcrowd',
 	bugherd: 'BugHerd',
 	bugsnag: 'BugSnag',
 	builderio: 'Builder.io',
@@ -2128,6 +2140,7 @@ export const ProviderDisplayNames = {
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dovetail: 'Dovetail',
 	draftable: 'Draftable',
+	drata: 'Drata',
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
 	dripcel: 'Dripcel',
@@ -2137,6 +2150,7 @@ export const ProviderDisplayNames = {
 	dropleads: 'DropLeads',
 	dub: 'Dub',
 	dungeonfighteronline: 'Dungeon Fighter Online',
+	duo: 'Cisco Duo',
 	dynamicmockups: 'Dynamic Mockups',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
@@ -2359,6 +2373,7 @@ export const ProviderDisplayNames = {
 	gusto: 'Gusto',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
+	hackerone: 'HackerOne',
 	hackerrankwork: 'HackerRank Work',
 	hackmd: 'HackMD',
 	hail: 'Hail',
@@ -2373,6 +2388,7 @@ export const ProviderDisplayNames = {
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
 	heap: 'Heap',
+	helicone: 'Helicone',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
@@ -2532,6 +2548,7 @@ export const ProviderDisplayNames = {
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
 	lemonsqueezy: 'Lemon Squeezy',
+	leonardo: 'Leonardo.Ai',
 	letta: 'Letta',
 	lever: 'Lever',
 	lexoffice: 'Lexoffice',
@@ -2641,6 +2658,7 @@ export const ProviderDisplayNames = {
 	microsofttodo: 'Microsoft To Do',
 	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
+	mimecast: 'Mimecast',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -2989,6 +3007,7 @@ export const ProviderDisplayNames = {
 	sellfy: 'Sellfy',
 	sellsy: 'Sellsy',
 	semanticscholar: 'Semantic Scholar',
+	semgrep: 'Semgrep',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
 	sendcloud: 'Sendcloud',
@@ -3080,6 +3099,7 @@ export const ProviderDisplayNames = {
 	sproutsocial: 'Sprout Social',
 	square: 'Square',
 	squarespace: 'Squarespace',
+	stability: 'Stability AI',
 	stackai: 'StackAI',
 	stackby: 'Stackby',
 	stackexchange: 'Stack Exchange',
@@ -3178,6 +3198,7 @@ export const ProviderDisplayNames = {
 	tisane: 'Tisane',
 	tldv: 'tl;dv',
 	todoist: 'Todoist',
+	togetherai: 'Together AI',
 	tomba: 'Tomba',
 	tomorrowio: 'TomorrowIO',
 	tomtom: 'TomTom',
@@ -3240,6 +3261,7 @@ export const ProviderDisplayNames = {
 	userstack: 'Userstack',
 	usgsearthquakes: 'USGS Earthquakes',
 	valyu: 'Valyu',
+	vanta: 'Vanta',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
@@ -3572,6 +3594,7 @@ export type AllProviders =
 	| 'buddyworks'
 	| 'buffer'
 	| 'bugbug'
+	| 'bugcrowd'
 	| 'bugherd'
 	| 'bugsnag'
 	| 'builderio'
@@ -3811,6 +3834,7 @@ export type AllProviders =
 	| 'dopplermarketingautomation'
 	| 'dovetail'
 	| 'draftable'
+	| 'drata'
 	| 'dreamstudio'
 	| 'dribbble'
 	| 'dripcel'
@@ -3820,6 +3844,7 @@ export type AllProviders =
 	| 'dropleads'
 	| 'dub'
 	| 'dungeonfighteronline'
+	| 'duo'
 	| 'dynamicmockups'
 	| 'dynapictures'
 	| 'dynatrace'
@@ -4042,6 +4067,7 @@ export type AllProviders =
 	| 'gusto'
 	| 'habitica'
 	| 'hackernews'
+	| 'hackerone'
 	| 'hackerrankwork'
 	| 'hackmd'
 	| 'hail'
@@ -4056,6 +4082,7 @@ export type AllProviders =
 	| 'headout'
 	| 'healthchecks'
 	| 'heap'
+	| 'helicone'
 	| 'helixdb'
 	| 'helpdesk'
 	| 'helpscout'
@@ -4215,6 +4242,7 @@ export type AllProviders =
 	| 'leiga'
 	| 'lemlist'
 	| 'lemonsqueezy'
+	| 'leonardo'
 	| 'letta'
 	| 'lever'
 	| 'lexoffice'
@@ -4324,6 +4352,7 @@ export type AllProviders =
 	| 'microsofttodo'
 	| 'millionphones'
 	| 'millionverifier'
+	| 'mimecast'
 	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
@@ -4672,6 +4701,7 @@ export type AllProviders =
 	| 'sellfy'
 	| 'sellsy'
 	| 'semanticscholar'
+	| 'semgrep'
 	| 'semrush'
 	| 'sendbird'
 	| 'sendcloud'
@@ -4763,6 +4793,7 @@ export type AllProviders =
 	| 'sproutsocial'
 	| 'square'
 	| 'squarespace'
+	| 'stability'
 	| 'stackai'
 	| 'stackby'
 	| 'stackexchange'
@@ -4861,6 +4892,7 @@ export type AllProviders =
 	| 'tisane'
 	| 'tldv'
 	| 'todoist'
+	| 'togetherai'
 	| 'tomba'
 	| 'tomorrowio'
 	| 'tomtom'
@@ -4923,6 +4955,7 @@ export type AllProviders =
 	| 'userstack'
 	| 'usgsearthquakes'
 	| 'valyu'
+	| 'vanta'
 	| 'vapi'
 	| 'vaquill'
 	| 'vectorshift'

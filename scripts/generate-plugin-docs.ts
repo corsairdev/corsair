@@ -70,6 +70,7 @@ import {
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
+import { readShutDownOn } from './shut-down-date.mjs';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -122,6 +123,8 @@ type PluginDocsFile = {
 	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
 	 */
 	deprecated?: boolean;
+	/** The day the vendor's service shut down (YYYY-MM-DD), on a deprecated plugin. */
+	shutDownOn?: string;
 	/** The plugin id to use instead of a deprecated one. */
 	replacedBy?: string;
 	/**
@@ -2717,6 +2720,11 @@ export async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	try {
+		readShutDownOn(docsConfig);
+	} catch (error) {
+		configErrors.push(error instanceof Error ? error.message : String(error));
+	}
 	// Reject the same malformed or unsupported credentials as the catalog,
 	// including literal-only factories with no PickAuth type in their source.
 	if (docsConfig.connect !== undefined) {
