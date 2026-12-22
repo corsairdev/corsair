@@ -348,3 +348,25 @@ it('returns partial bulk successes with failure identifiers', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
+
+it('filters structured log credentials while preserving later records', async () => {
+	const c = cases.find((x) => x.id === 'tasks.downloadLog')!;
+	const payload = {
+		content: [
+			{ event: 'configured', password: 'private' },
+			{ event: 'token=hidden' },
+			{ event: 'Finished' },
+		],
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const file = (await call(c.id, c.args)) as { text: string };
+	expect(JSON.parse(file.text)).toMatchObject({
+		content: [
+			{ event: 'configured' },
+			{ event: 'token=[redacted]' },
+			{ event: 'Finished' },
+		],
+	});
+	expect(file.text).not.toContain('private');
+	expect(file.text).not.toContain('hidden');
+});

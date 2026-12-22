@@ -2027,7 +2027,7 @@ export const airflowEndpointInputSchemas = {
 		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: z.strictObject({
 			logical_date: z.iso.datetime({ offset: true }).nullable(),
-			dag_run_id: z.union([z.string().min(1), z.number().int()]).optional(),
+			dag_run_id: z.string().min(1).optional(),
 			conf: z.record(z.string(), z.json()).optional(),
 			note: z.string().optional(),
 		}),
