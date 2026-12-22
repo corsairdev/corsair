@@ -1,0 +1,221 @@
+---
+title: "Namecheap API: Transfer"
+sidebarTitle: "Transfer"
+description: "Namecheap API reference for Transfer: 4 `namecheap.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Namecheap API reference](/plugins/namecheap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transfer.create`
+
+Start a paid transfer and charge the balance. Check users.getPricing first. Special characters in EPPCode are encoded automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namecheap.api.transfer.create({ DomainName: 'example.com', Years: 1, EPPCode: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromotionCode` | `string` | No | — |
+| `DomainName` | `string` | Yes | — |
+| `Years` | `number` | Yes | — |
+| `EPPCode` | `string` | Yes | — |
+| `AddFreeWhoisguard` | `string` | No | — |
+| `WGenable` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `DomainTransferCreateResult` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `paging` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes: Record<string, string>,
+  text: string,
+  children: {
+    name: string,
+    text: string,
+    attributes: Record<string, string>,
+    children: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`transfer.getStatus`
+
+Gets the status of a particular transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.namecheap.api.transfer.getStatus({ TransferID: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransferID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `DomainTransferGetStatusResult` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `paging` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes: Record<string, string>,
+  text: string,
+  children: {
+    name: string,
+    text: string,
+    attributes: Record<string, string>,
+    children: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transfer.list`
+
+Gets the list of domain transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.namecheap.api.transfer.list({ Page: 1, PageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListType` | `ALL \| INPROGRESS \| CANCELLED \| COMPLETED` | No | — |
+| `SortBy` | `DOMAINNAME \| DOMAINNAME_DESC \| TRANSFERDATE \| TRANSFERDATE_DESC \| STATUSDATE \| STATUSDATE_DESC` | No | — |
+| `SearchTerm` | `string` | No | — |
+| `Page` | `number` | No | — |
+| `PageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `TransferGetListResult` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `paging` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes: Record<string, string>,
+  text: string,
+  children: {
+    name: string,
+    text: string,
+    attributes: Record<string, string>,
+    children: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`transfer.updateStatus`
+
+Updates the status of a particular transfer. Allows re-submission after releasing registry lock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.namecheap.api.transfer.updateStatus({ TransferID: '1', Resubmit: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransferID` | `string \| number` | Yes | — |
+| `Resubmit` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `DomainTransferUpdateStatusResult` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `paging` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes: Record<string, string>,
+  text: string,
+  children: {
+    name: string,
+    text: string,
+    attributes: Record<string, string>,
+    children: JsonValue[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

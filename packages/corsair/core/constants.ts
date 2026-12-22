@@ -1034,6 +1034,7 @@ export const BaseProviders = [
 	'myob',
 	'n8n',
 	'nagerdate',
+	'namecheap',
 	'namely',
 	'namsor',
 	'nango',
@@ -2756,6 +2757,7 @@ export const ProviderDisplayNames = {
 	myob: 'MYOB',
 	n8n: 'n8n',
 	nagerdate: 'Nager.Date',
+	namecheap: 'Namecheap',
 	namely: 'Namely',
 	namsor: 'Namsor',
 	nango: 'Nango',
@@ -4485,6 +4487,7 @@ export type AllProviders =
 	| 'myob'
 	| 'n8n'
 	| 'nagerdate'
+	| 'namecheap'
 	| 'namely'
 	| 'namsor'
 	| 'nango'
