@@ -16,6 +16,22 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const porkbunEndpointInputSchemas = {
 	'account.ping': z.strictObject({}),
 	'account.getIp': z.strictObject({}),
@@ -136,7 +152,7 @@ export const porkbunEndpointInputSchemas = {
 	'domain.getTransfer': z.strictObject({ domain: pathId }),
 	'domain.listTransfers': z.strictObject({}),
 	'domain.list': z.strictObject({
-		start: z.number().int().optional(),
+		start: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		includeLabels: z.enum(['yes', 'no']).optional(),
 		domain: z.string().optional(),
 		nameContains: z.string().optional(),
@@ -481,8 +497,8 @@ export const porkbunEndpointInputSchemas = {
 		priceMax: z.number().int().optional(),
 		sortName: z.string().optional(),
 		sortDirection: z.string().optional(),
-		start: z.number().int().optional(),
-		limit: z.number().int().optional(),
+		start: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'closeout.get': z.strictObject({ domain: pathId }),
 	'closeout.buy': z.strictObject({
@@ -507,7 +523,7 @@ export const porkbunEndpointInputSchemas = {
 		saleType: z.enum(['buy_now', 'make_offer', 'auction']).optional(),
 		priceMin: z.number().int().optional(),
 		priceMax: z.number().int().optional(),
-		limit: z.number().int().optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'dns.preflight': z.strictObject({
 		domain: pathId,
@@ -788,8 +804,8 @@ export const porkbunEndpointInputSchemas = {
 		sldLengthMax: z.number().int().optional(),
 		sortName: z.enum(['domain', 'tld', 'price', 'sld_length']).optional(),
 		sortDirection: z.enum(['asc', 'desc']).optional(),
-		start: z.number().int().optional(),
-		limit: z.number().int().optional(),
+		start: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'account.getAutoTopUp': z.strictObject({}),
 	'account.setAutoTopUp': z.strictObject({
@@ -867,8 +883,8 @@ export const porkbunEndpointInputSchemas = {
 	'account.getBalance': z.strictObject({}),
 	'account.listInvoices': z.strictObject({
 		year: z.number().int().optional(),
-		start: z.number().int().optional(),
-		limit: z.number().int().optional(),
+		start: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'account.getInvoice': z.strictObject({
 		orderId: z.union([
@@ -980,8 +996,8 @@ export const porkbunEndpointInputSchemas = {
 			])
 			.optional(),
 		status: z.enum(['PENDING', 'PROCESSING', 'DELIVERED', 'FAILED']).optional(),
-		start: z.number().int().optional(),
-		limit: z.number().int().optional(),
+		start: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'webhook.getDelivery': z.strictObject({
 		id: z.union([
@@ -1296,21 +1312,21 @@ export const porkbunEndpointInputSchemas = {
 		body: z.strictObject({
 			preset: z
 				.enum(['classic', 'ocean', 'midnight', 'paper', 'forest', 'sunset'])
-				.optional(),
+				.nullish(),
 			fontFamily: z
 				.enum(['inter', 'poppins', 'lora', 'mono', 'serif'])
-				.optional(),
+				.nullish(),
 			buttonStyle: z
 				.enum(['classic', 'pill', 'floating', 'hardShadow'])
-				.optional(),
-			radius: z.number().int().optional(),
-			pageBackgroundMode: z.enum(['solid', 'gradient']).optional(),
-			textAlign: z.enum(['left', 'center', 'right']).optional(),
-			pageBackgroundColor: z.string().optional(),
-			pageBackgroundColor2: z.string().optional(),
-			pageColor: z.string().optional(),
-			boxBackgroundColor: z.string().optional(),
-			borderColor: z.string().optional(),
+				.nullish(),
+			radius: z.number().int().nullish(),
+			pageBackgroundMode: z.enum(['solid', 'gradient']).nullish(),
+			textAlign: z.enum(['left', 'center', 'right']).nullish(),
+			pageBackgroundColor: z.string().nullish(),
+			pageBackgroundColor2: z.string().nullish(),
+			pageColor: z.string().nullish(),
+			boxBackgroundColor: z.string().nullish(),
+			borderColor: z.string().nullish(),
 		}),
 	}),
 	'linkinbio.updateSettings': z.strictObject({
@@ -1378,7 +1394,7 @@ export const porkbunEndpointInputSchemas = {
 	'hosting.listBackups': z.strictObject({
 		domain: pathId,
 		staging: z.boolean().optional(),
-		limit: z.number().int().optional(),
+		limit: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		type: z.enum(['files', 'database']).optional(),
 	}),
 	'hosting.createBackup': z.strictObject({
@@ -1778,104 +1794,110 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		ttlRemaining: numeric.nullish(),
 	}),
-	'domain.register': z.union([
-		z.looseObject({
-			status: z.string().nullish(),
-			domain: z.string().nullish(),
-			cost: numeric.nullish(),
-			orderId: z.union([z.string(), z.number()]).nullish(),
-			limits: z.looseObject({}).nullish(),
-			balance: numeric.nullish(),
-			ttlRemaining: numeric.nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-		z.looseObject({
-			status: z.string().nullish(),
-			dryRun: z.boolean().nullish(),
-			wouldSucceed: z.boolean().nullish(),
-			operation: z.string().nullish(),
-			domain: z.string().nullish(),
-			tld: z.string().nullish(),
-			available: z.string().nullish(),
-			premium: z.boolean().nullish(),
-			duration: numeric.nullish(),
-			cost: numeric.nullish(),
-			costDisplay: z.string().nullish(),
-			balance: numeric.nullish(),
-			sufficientFunds: z.boolean().nullish(),
-			monthlySpendLimit: numeric.nullish(),
-			monthlySpendSoFar: numeric.nullish(),
-			withinMonthlySpendLimit: z.boolean().nullish(),
-			message: z.string().nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-	]),
-	'domain.renew': z.union([
-		z.looseObject({
-			status: z.string().nullish(),
-			domain: z.string().nullish(),
-			expirationDate: z.string().nullish(),
-			cost: numeric.nullish(),
-			orderId: z.union([z.string(), z.number()]).nullish(),
-			limits: z.looseObject({}).nullish(),
-			balance: numeric.nullish(),
-			ttlRemaining: numeric.nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-		z.looseObject({
-			status: z.string().nullish(),
-			dryRun: z.boolean().nullish(),
-			wouldSucceed: z.boolean().nullish(),
-			operation: z.string().nullish(),
-			domain: z.string().nullish(),
-			tld: z.string().nullish(),
-			available: z.string().nullish(),
-			premium: z.boolean().nullish(),
-			duration: numeric.nullish(),
-			cost: numeric.nullish(),
-			costDisplay: z.string().nullish(),
-			balance: numeric.nullish(),
-			sufficientFunds: z.boolean().nullish(),
-			monthlySpendLimit: numeric.nullish(),
-			monthlySpendSoFar: numeric.nullish(),
-			withinMonthlySpendLimit: z.boolean().nullish(),
-			message: z.string().nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-	]),
-	'domain.transfer': z.union([
-		z.looseObject({
-			status: z.string().nullish(),
-			domain: z.string().nullish(),
-			orderId: z.union([z.string(), z.number()]).nullish(),
-			transferId: z.union([z.string(), z.number()]).nullish(),
-			message: z.string().nullish(),
-			balance: numeric.nullish(),
-			ttlRemaining: numeric.nullish(),
-			limits: z.looseObject({}).nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-		z.looseObject({
-			status: z.string().nullish(),
-			dryRun: z.boolean().nullish(),
-			wouldSucceed: z.boolean().nullish(),
-			operation: z.string().nullish(),
-			domain: z.string().nullish(),
-			tld: z.string().nullish(),
-			available: z.string().nullish(),
-			premium: z.boolean().nullish(),
-			duration: numeric.nullish(),
-			cost: numeric.nullish(),
-			costDisplay: z.string().nullish(),
-			balance: numeric.nullish(),
-			sufficientFunds: z.boolean().nullish(),
-			monthlySpendLimit: numeric.nullish(),
-			monthlySpendSoFar: numeric.nullish(),
-			withinMonthlySpendLimit: z.boolean().nullish(),
-			message: z.string().nullish(),
-			requestId: z.union([z.string(), z.number()]).nullish(),
-		}),
-	]),
+	'domain.register': z
+		.union([
+			z.looseObject({
+				status: z.string().nullish(),
+				domain: z.string().nullish(),
+				cost: numeric.nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
+				limits: z.looseObject({}).nullish(),
+				balance: numeric.nullish(),
+				ttlRemaining: numeric.nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+			z.looseObject({
+				status: z.string().nullish(),
+				dryRun: z.boolean().nullish(),
+				wouldSucceed: z.boolean().nullish(),
+				operation: z.string().nullish(),
+				domain: z.string().nullish(),
+				tld: z.string().nullish(),
+				available: z.string().nullish(),
+				premium: z.boolean().nullish(),
+				duration: numeric.nullish(),
+				cost: numeric.nullish(),
+				costDisplay: z.string().nullish(),
+				balance: numeric.nullish(),
+				sufficientFunds: z.boolean().nullish(),
+				monthlySpendLimit: numeric.nullish(),
+				monthlySpendSoFar: numeric.nullish(),
+				withinMonthlySpendLimit: z.boolean().nullish(),
+				message: z.string().nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+		])
+		.refine(hasResult, 'Missing response fields'),
+	'domain.renew': z
+		.union([
+			z.looseObject({
+				status: z.string().nullish(),
+				domain: z.string().nullish(),
+				expirationDate: z.string().nullish(),
+				cost: numeric.nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
+				limits: z.looseObject({}).nullish(),
+				balance: numeric.nullish(),
+				ttlRemaining: numeric.nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+			z.looseObject({
+				status: z.string().nullish(),
+				dryRun: z.boolean().nullish(),
+				wouldSucceed: z.boolean().nullish(),
+				operation: z.string().nullish(),
+				domain: z.string().nullish(),
+				tld: z.string().nullish(),
+				available: z.string().nullish(),
+				premium: z.boolean().nullish(),
+				duration: numeric.nullish(),
+				cost: numeric.nullish(),
+				costDisplay: z.string().nullish(),
+				balance: numeric.nullish(),
+				sufficientFunds: z.boolean().nullish(),
+				monthlySpendLimit: numeric.nullish(),
+				monthlySpendSoFar: numeric.nullish(),
+				withinMonthlySpendLimit: z.boolean().nullish(),
+				message: z.string().nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+		])
+		.refine(hasResult, 'Missing response fields'),
+	'domain.transfer': z
+		.union([
+			z.looseObject({
+				status: z.string().nullish(),
+				domain: z.string().nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
+				transferId: z.union([z.string(), z.number()]).nullish(),
+				message: z.string().nullish(),
+				balance: numeric.nullish(),
+				ttlRemaining: numeric.nullish(),
+				limits: z.looseObject({}).nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+			z.looseObject({
+				status: z.string().nullish(),
+				dryRun: z.boolean().nullish(),
+				wouldSucceed: z.boolean().nullish(),
+				operation: z.string().nullish(),
+				domain: z.string().nullish(),
+				tld: z.string().nullish(),
+				available: z.string().nullish(),
+				premium: z.boolean().nullish(),
+				duration: numeric.nullish(),
+				cost: numeric.nullish(),
+				costDisplay: z.string().nullish(),
+				balance: numeric.nullish(),
+				sufficientFunds: z.boolean().nullish(),
+				monthlySpendLimit: numeric.nullish(),
+				monthlySpendSoFar: numeric.nullish(),
+				withinMonthlySpendLimit: z.boolean().nullish(),
+				message: z.string().nullish(),
+				requestId: z.union([z.string(), z.number()]).nullish(),
+			}),
+		])
+		.refine(hasResult, 'Missing response fields'),
 	'domain.getTransferSetup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -1942,7 +1964,10 @@ export const porkbunEndpointOutputSchemas = {
 				.array(z.looseObject({ status: z.string().nullish() }))
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'transfers'),
+			'Expected transfers collection',
+		),
 	'domain.list': z
 		.looseObject({
 			status: z.literal('SUCCESS'),
@@ -1956,7 +1981,10 @@ export const porkbunEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'domains'),
+			'Expected domains collection',
+		),
 	'domain.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z
@@ -2064,7 +2092,10 @@ export const porkbunEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'records'),
+			'Expected records collection',
+		),
 	'dns.getRecord': z.looseObject({
 		status: z.literal('SUCCESS'),
 		cloudflare: z.string().nullish(),
@@ -2092,7 +2123,10 @@ export const porkbunEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'records'),
+			'Expected records collection',
+		),
 	'dns.createRecord': z.looseObject({
 		status: z.literal('SUCCESS'),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -2131,7 +2165,7 @@ export const porkbunEndpointOutputSchemas = {
 			limit: numeric.nullish(),
 			closeouts: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'closeout.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		available: z.boolean().nullish(),
@@ -2191,7 +2225,7 @@ export const porkbunEndpointOutputSchemas = {
 			sourcesUnavailable: z.array(z.string()).nullish(),
 			note: z.string().nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'dns.preflight': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -2285,7 +2319,10 @@ export const porkbunEndpointOutputSchemas = {
 			status: z.literal('SUCCESS'),
 			plans: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'plans'),
+			'Expected plans collection',
+		),
 	'hosting.create': z.looseObject({
 		status: z.literal('SUCCESS'),
 		orderId: z.union([z.string(), z.number()]).nullish(),
@@ -2343,7 +2380,10 @@ export const porkbunEndpointOutputSchemas = {
 			path: z.string().nullish(),
 			files: z.array(z.string()).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'files'),
+			'Expected files collection',
+		),
 	'hosting.getFile': z.looseObject({
 		status: z.literal('SUCCESS'),
 		files: z.array(
@@ -2380,7 +2420,10 @@ export const porkbunEndpointOutputSchemas = {
 				.nullish(),
 			dnsConfigured: z.boolean().nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'forwards'),
+			'Expected forwards collection',
+		),
 	'email.addForward': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -2425,7 +2468,10 @@ export const porkbunEndpointOutputSchemas = {
 				.nullish(),
 			clientSettings: z.record(z.string(), z.json()).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'mailboxes'),
+			'Expected mailboxes collection',
+		),
 	'email.setUpMailbox': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -2488,7 +2534,10 @@ export const porkbunEndpointOutputSchemas = {
 			filtered: z.boolean().nullish(),
 			domains: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'domains'),
+			'Expected domains collection',
+		),
 	'account.getAutoTopUp': z.looseObject({
 		status: z.literal('SUCCESS'),
 		enabled: z.boolean().nullish(),
@@ -2625,7 +2674,10 @@ export const porkbunEndpointOutputSchemas = {
 			limit: numeric.nullish(),
 			years: z.array(numeric).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'invoices'),
+			'Expected invoices collection',
+		),
 	'account.getInvoice': z.looseObject({
 		status: z.literal('SUCCESS'),
 		invoice: z
@@ -2679,7 +2731,10 @@ export const porkbunEndpointOutputSchemas = {
 			status: z.literal('SUCCESS'),
 			eventTypes: z.array(z.string()).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'eventTypes'),
+			'Expected eventTypes collection',
+		),
 	'webhook.list': z
 		.looseObject({
 			status: z.literal('SUCCESS'),
@@ -2692,7 +2747,10 @@ export const porkbunEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'endpoints'),
+			'Expected endpoints collection',
+		),
 	'webhook.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		endpoint: z
@@ -2764,7 +2822,10 @@ export const porkbunEndpointOutputSchemas = {
 			limit: numeric.nullish(),
 			message: z.string().nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'deliveries'),
+			'Expected deliveries collection',
+		),
 	'webhook.getDelivery': z.looseObject({
 		status: z.literal('SUCCESS'),
 		delivery: z
@@ -2841,23 +2902,60 @@ export const porkbunEndpointOutputSchemas = {
 		revoked: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'cloudflare.getConnection': z.record(z.string(), z.json()),
-	'cloudflare.getInventory': z.record(z.string(), z.json()),
-	'cloudflare.connect': z.record(z.string(), z.json()),
-	'cloudflare.getQueue': z.record(z.string(), z.json()),
-	'cloudflare.getStatus': z.record(z.string(), z.json()),
-	'cloudflare.retry': z.record(z.string(), z.json()),
-	'cloudflare.rollBack': z.record(z.string(), z.json()),
-	'cloudflare.disconnect': z.record(z.string(), z.json()),
-	'cloudflare.setProxy': z.record(z.string(), z.json()),
-	'cloudflare.listRecords': z.record(z.string(), z.json()),
-	'cloudflare.preview': z.record(z.string(), z.json()),
-	'cloudflare.getZone': z.record(z.string(), z.json()),
-	'cloudflare.getZoneSettings': z.record(z.string(), z.json()),
-	'cloudflare.updateZoneSettings': z.record(z.string(), z.json()),
-	'cloudflare.createRecord': z.record(z.string(), z.json()),
-	'cloudflare.updateRecord': z.record(z.string(), z.json()),
-	'cloudflare.deleteRecord': z.record(z.string(), z.json()),
+	'cloudflare.getConnection': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.getInventory': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.connect': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.getQueue': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.getStatus': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.retry': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.rollBack': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.disconnect': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.setProxy': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.listRecords': z
+		.record(z.string(), z.json())
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'records'),
+			'Expected records collection',
+		),
+	'cloudflare.preview': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.getZone': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.getZoneSettings': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.updateZoneSettings': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.createRecord': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.updateRecord': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'cloudflare.deleteRecord': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
 	'linkinbio.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
@@ -3160,7 +3258,10 @@ export const porkbunEndpointOutputSchemas = {
 			retention: z.string().nullish(),
 			message: z.string().nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'backups'),
+			'Expected backups collection',
+		),
 	'hosting.createBackup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -3302,7 +3403,10 @@ export const porkbunEndpointOutputSchemas = {
 				.array(z.looseObject({ status: z.string().nullish() }))
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'agents'),
+			'Expected agents collection',
+		),
 	'ans.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agent: z
@@ -3356,7 +3460,7 @@ export const porkbunEndpointOutputSchemas = {
 			results: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 			pageToken: z.string().nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'ans.rotateIdentity': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentId: z.union([z.string(), z.number()]).nullish(),
@@ -3374,7 +3478,11 @@ export const porkbunEndpointOutputSchemas = {
 			identityCertificates: z.array(z.looseObject({})).nullish(),
 			note: z.string().nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'identityCertificates'),
+			'Expected identityCertificates collection',
+		),
 	'hosting.buildManifest': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),

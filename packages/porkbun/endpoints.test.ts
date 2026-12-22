@@ -398,10 +398,10 @@ it.each([
 	'ans.list',
 	'ans.search',
 	'ans.listCertificates',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -473,3 +473,81 @@ it('masks passwords on webhook endpoints without changing other links', async ()
 		}),
 	).rejects.toThrow('real callback password');
 });
+
+it('sends null to reset an individual appearance option', async () => {
+	const c = cases.find((x) => x.id === 'linkinbio.updateAppearance')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { ...c.args, body: { radius: null } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		radius: null,
+	});
+});
+it('returns the checkout link only when starting the payment', async () => {
+	const c = cases.find((x) => x.id === 'account.fundWithCrypto')!;
+	const payUrl = 'https://example.org/checkout';
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'SUCCESS', payUrl, x402Url: null }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ payUrl });
+});
+it('downloads a text file without changing embedded login links', async () => {
+	const c = cases.find((x) => x.id === 'hosting.getFile')!;
+	const text = 'https://example.org/login/help';
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'SUCCESS', files: [{ path: 'a.txt', text }] }),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		files: [{ file: { byteLength: Buffer.byteLength(text) } }],
+	});
+});
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['domain.listTransfers', 'transfers'],
+	['domain.list', 'domains'],
+	['dns.listRecords', 'records'],
+	['dns.listByNameType', 'records'],
+	['hosting.listPlans', 'plans'],
+	['hosting.listFiles', 'files'],
+	['email.listForwards', 'forwards'],
+	['email.listMailboxes', 'mailboxes'],
+	['marketplace.list', 'domains'],
+	['account.listInvoices', 'invoices'],
+	['webhook.listEventTypes', 'eventTypes'],
+	['webhook.list', 'endpoints'],
+	['webhook.listDeliveries', 'deliveries'],
+	['cloudflare.listRecords', 'records'],
+	['hosting.listBackups', 'backups'],
+	['ans.list', 'agents'],
+	['ans.listCertificates', 'identityCertificates'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);

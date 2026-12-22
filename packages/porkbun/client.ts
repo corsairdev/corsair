@@ -293,7 +293,17 @@ export async function send(
 			);
 		}
 		const safe = scrub(decoded);
-		if (id === 'hosting.getFile') return downloads(safe);
+		if (id === 'hosting.getFile') return downloads(decoded);
+		if (
+			id === 'account.fundWithCrypto' &&
+			decoded &&
+			typeof decoded === 'object' &&
+			'payUrl' in decoded &&
+			typeof decoded.payUrl === 'string' &&
+			safe &&
+			typeof safe === 'object'
+		)
+			Object.assign(safe, { payUrl: decoded.payUrl });
 		if (id === 'account.getInvoicePdf') {
 			const pdf = z
 				.object({
