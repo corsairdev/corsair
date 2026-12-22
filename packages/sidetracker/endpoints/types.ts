@@ -18,7 +18,9 @@ const numeric = z.union([
 // Preserve both record and array responses, including pagination metadata.
 // Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
 const record = z.record(z.string(), z.unknown());
-const reply = z.union([
+const reply = z.union([record, z.array(z.unknown())]);
+// An absent list envelope must not be interpreted as an empty result.
+const collection = z.union([
 	record.refine((v) => Object.keys(v).length > 0),
 	z.array(z.unknown()),
 ]);
@@ -133,7 +135,7 @@ export const sidetrackerEndpointInputSchemas = {
 	}),
 };
 export const sidetrackerEndpointOutputSchemas = {
-	'lists.list': reply,
+	'lists.list': collection,
 	'qrcodes.create': z.union([FileOutputSchema, reply]).nullable(),
 	'lists.get': reply,
 	'rows.add': reply.nullable(),
@@ -142,19 +144,25 @@ export const sidetrackerEndpointOutputSchemas = {
 	'rows.deleteBySession': z.null(),
 	'rows.get': reply,
 	'rows.update': reply.nullable(),
-	'lists.create': reply.nullable(),
-	'sessions.listConversions': reply,
+	'lists.create': z
+		.looseObject({
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			preset: z.string().nullish(),
+		})
+		.nullable(),
+	'sessions.listConversions': collection,
 	'sessions.delete': z.null(),
 	'sessions.get': reply,
 	'notes.delete': z.null(),
 	'notes.get': reply,
 	'notes.add': reply.nullable(),
-	'notes.list': reply,
+	'notes.list': collection,
 	'sessions.update': reply.nullable(),
 	'visits.delete': z.null(),
 	'visits.get': reply,
-	'visits.list': reply,
-	'sessions.list': reply,
+	'visits.list': collection,
+	'sessions.list': collection,
 	'triggers.execute': reply.nullable(),
 };
 

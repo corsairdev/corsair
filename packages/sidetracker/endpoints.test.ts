@@ -65,3 +65,11 @@ it('removes the key from HTTP errors', async () => {
 		expect(JSON.stringify(error) + error.message).not.toContain(key);
 	}
 });
+
+it('accepts an empty write receipt but rejects an absent list envelope', async () => {
+	respond({});
+	await expect(
+		api.notes.add({ session_id: 's1', body: { note: 'Reviewed' } }),
+	).resolves.toEqual({});
+	await expect(api.lists.list({})).rejects.toThrow('Invalid or empty');
+});
