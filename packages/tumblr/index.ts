@@ -9,6 +9,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointSchemas, endpoints, meta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import { TumblrSchema } from './schema';
@@ -16,6 +17,7 @@ import { TumblrSchema } from './schema';
 const authConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 const endpointMeta = meta satisfies RequiredPluginEndpointMeta<
 	typeof endpoints
@@ -30,9 +32,10 @@ type Plugin<T extends TumblrOptions> = CorsairPlugin<
 	typeof authConfig
 >;
 export type TumblrOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** OAuth consumer key for the default tenant. */
 	key?: string;
+	/** Scopes for your own OAuth application. Hub sets the managed scopes. */
 	scopes?: readonly string[];
 	hooks?: Plugin<TumblrOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -44,7 +47,9 @@ export type TumblrContext = CorsairPluginContext<
 	undefined,
 	typeof authConfig
 >;
-type KeyContext = KeyBuilderContext<TumblrOptions, typeof authConfig>;
+type KeyContext = KeyBuilderContext<TumblrOptions, typeof authConfig> & {
+	_refreshAuth?: () => Promise<string>;
+};
 export { TumblrSchema, endpointSchemas as tumblrEndpointSchemas };
 export type {
 	TumblrEndpointInputs,
@@ -61,6 +66,11 @@ async function getKey(resolver: () => Promise<string | null | undefined>) {
 		if (error instanceof Error && /no dek found/i.test(error.message)) return;
 		throw error;
 	}
+}
+// Core hands a renewed token straight to the retried request, which needs the scheme.
+function bearerOnRetry(ctx: KeyContext) {
+	const renew = ctx._refreshAuth;
+	if (renew) ctx._refreshAuth = async () => `Bearer ${await renew()}`;
 }
 export function tumblr<const T extends TumblrOptions>(
 	incoming: TumblrOptions & T = {} as TumblrOptions & T,
@@ -82,7 +92,11 @@ export function tumblr<const T extends TumblrOptions>(
 			authUrl: 'https://www.tumblr.com/oauth2/authorize',
 			tokenUrl,
 			tokenAuthMethod: 'body',
-			scopes: [...(options.scopes ?? scopes)],
+			scopes: [
+				...(options.authType === 'managed'
+					? scopes
+					: (options.scopes ?? scopes)),
+			],
 		},
 		endpoints,
 		endpointMeta,
@@ -100,22 +114,32 @@ export function tumblr<const T extends TumblrOptions>(
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
 			if (source !== 'endpoint') return '';
+			// Corsair's Tumblr app issued the token. Core omits the key manager
+			// without a database, and a missing connection never falls back to
+			// the consumer key.
+			if (options.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('tumblr', 'managed');
+				const token = await getKey(() =>
+					resolveManagedAccessToken(ctx, 'tumblr'),
+				);
+				if (!token) throw new AuthMissingError('tumblr', 'managed');
+				bearerOnRetry(ctx);
+				return `Bearer ${token}`;
+			}
 			if (ctx.authType === 'oauth_2') {
 				const token = await getOAuthAccessToken(ctx, {
 					plugin: 'tumblr',
 					tokenUrl,
 					tokenAuthMethod: 'body',
 				});
-				const refreshable = ctx as KeyContext & {
-					_refreshAuth?: () => Promise<string>;
-				};
-				const renew = refreshable._refreshAuth;
-				if (renew)
-					refreshable._refreshAuth = async () => `Bearer ${await renew()}`;
+				bearerOnRetry(ctx);
 				return `Bearer ${token}`;
 			}
 			const key =
-				(await getKey(() => ctx.keys?.get_api_key())) ??
+				(ctx.authType === 'api_key'
+					? await getKey(() => ctx.keys?.get_api_key())
+					: undefined) ??
 				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
 			if (!key) throw new AuthMissingError('tumblr', 'api_key');
 			return `Client-ID ${key}`;
