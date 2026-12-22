@@ -10,6 +10,8 @@ import { airflow } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -90,6 +92,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -220,7 +224,7 @@ it('reads through a temporary stored account and fills missing default fields in
 
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/api/v2']) {
+	for (const suffix of ['', '/api/v2', '/home', '/dags', '/auth/login']) {
 		const base = 'https://example.org/tools';
 		const account = createCorsair({
 			plugins: [
@@ -245,28 +249,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
-});
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		password: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
 });
 it('shares password exchanges, retries once after a 401 and then fails closed', async () => {
 	const client = createCorsair({
@@ -349,7 +331,7 @@ it('returns partial bulk successes with failure identifiers', async () => {
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 
-it('filters structured log credentials while preserving later records', async () => {
+it('preserves structured log records', async () => {
 	const c = cases.find((x) => x.id === 'tasks.downloadLog')!;
 	const payload = {
 		content: [
@@ -375,7 +357,7 @@ it('filters structured log credentials while preserving later records', async ()
 			{ custom: 'password=,example value' },
 		],
 	});
-	expect(file.text).not.toContain('private');
+	expect(JSON.parse(file.text)).toEqual(payload);
 	expect(file.text).toContain('token=hidden');
 });
 
@@ -405,7 +387,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -414,13 +396,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		callback_url: 'https://name:pass@example.org/hook',
 	};
-	const secured = {
-		...fields,
-		kube_config: key,
-		kubeconfig: key,
-		connectionString: key,
-		connection_uri: key,
-	};
+	const secured = fields;
 	const data = Array.isArray(c.response)
 		? [secured]
 		: { ...(c.response as object), ...secured };
@@ -431,11 +407,8 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(JSON.stringify(item)).not.toContain(key);
-	expect(item).toMatchObject({
-		...fields,
-		callback_url: 'https://name:***@example.org/hook',
-	});
+
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'runs.trigger')!;
 	const body = { ...(save.args.body as object), note: item.description };
@@ -486,5 +459,135 @@ it('validates nullable extra link targets', () => {
 	).toBe(true);
 	expect(
 		schema.safeParse({ extra_links: { Run: 42 }, total_entries: 1 }).success,
+	).toBe(false);
+});
+
+it.each([
+	'dags.list',
+	'assets.list',
+	'assets.getAliases',
+	'assets.getEvents',
+	'assets.getQueuedEvents',
+	'assets.get',
+	'dags.getAssetQueuedEvents',
+	'backfills.list',
+	'backfills.listDagRuns',
+	'dags.getRun',
+	'dags.getRuns',
+	'dags.getUpstreamAssetEvents',
+	'dagBundles.list',
+	'dagStats.list',
+	'dagWarnings.list',
+	'dags.get',
+	'jobs.list',
+	'pools.list',
+	'assets.listStateStore',
+	'dags.listTaskStateStore',
+	'dags.getMappedTaskInstances',
+	'dags.getTaskInstanceDependenciesByMapIndex',
+	'dags.getTaskInstanceDependencies',
+	'dags.getTaskInstanceTries',
+	'dags.getMappedTaskInstanceTries',
+	'dags.getTaskInstances',
+	'dags.getTasks',
+	'dags.getTask',
+	'dagTags.list',
+	'dags.getVersionDiff',
+	'dags.getVersions',
+	'dags.getHitlDetail',
+	'dags.getHitlDetailTryDetail',
+	'dags.getHitlDetails',
+	'backfills.createDryRun',
+	'dags.listRunsBatch',
+	'dagBundles.getFiles',
+	'dags.getDetails',
+	'eventLogs.list',
+	'importErrors.list',
+	'plugins.list',
+	'plugins.importErrors',
+	'providers.list',
+	'dags.listTaskInstancesBatch',
+	'dags.patchTaskGroupInstancesDryRun',
+	'dags.patchTaskInstanceDryRunByMapIndex',
+	'dags.patchTaskInstanceDryRun',
+	'connections.list',
+	'variables.list',
+	'xcom.list',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('round trips run configuration, state and parameters', async () => {
+	const result = (await receive('dags.getRun', {
+		...(fixture('dags.getRun').response as object),
+		conf: customerFields,
+		params: customerFields,
+	})) as { conf: object };
+	expect(result).toMatchObject({
+		conf: customerFields,
+		params: customerFields,
+	});
+	expect(
+		await saveBody('runs.trigger', {
+			logical_date: null,
+			conf: result.conf,
+			run_after: null,
+			partition_key: null,
+			note: null,
+			dag_run_id: null,
+		}),
+	).toMatchObject({ conf: customerFields });
+	expect(
+		await receive('assets.getStateStore', {
+			key: 'flag',
+			value: customerFields,
+		}),
+	).toMatchObject({ value: customerFields });
+	expect(endpointSchemas['runs.trigger'].output.safeParse({}).success).toBe(
+		false,
+	);
+});
+it('omits stored connection and variable values', async () => {
+	expect(
+		await receive('connections.get', {
+			connection_id: 'db',
+			password: key,
+			extra: key,
+			connection_uri: key,
+		}),
+	).toEqual({ connection_id: 'db' });
+	expect(await receive('variables.get', { key: 'id', value: key })).toEqual({
+		key: 'id',
+	});
+});
+it.each([
+	'dags.clearDagRun',
+	'dags.clearDagRuns',
+	'dags.clearTaskInstances',
+] as const)('requires an explicit dry run choice for %s', (id) => {
+	const body = { ...(fixture(id).args.body as object), dry_run: undefined };
+	expect(
+		endpointSchemas[id].input.safeParse({ ...fixture(id).args, body }).success,
 	).toBe(false);
 });

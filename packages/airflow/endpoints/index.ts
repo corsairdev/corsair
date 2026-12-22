@@ -20,14 +20,18 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
+				throw new Error(issue.message);
 			const path =
 				issue?.path
-					.map((part) =>
+					.map((part, index) =>
 						typeof part === 'number'
 							? String(part)
-							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
-								? String(part)
-								: 'field',
+							: index > 0
+								? 'field'
+								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+									? String(part)
+									: 'field',
 					)
 					.join('.') || 'request';
 			throw new Error('Invalid ' + id + ' input at ' + path);
@@ -35,6 +39,10 @@ function operation<K extends Id>(
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
+		if (!output.success && id === 'dags.list')
+			throw new Error(
+				'Unexpected connection check response. Paste only the server address.',
+			);
 		if (!output.success)
 			throw new Error(
 				'Invalid or empty ApacheAirflow ' +
@@ -130,6 +138,7 @@ export const endpoints = {
 		getExternalLogUrl: operation('dags.getExternalLogUrl'),
 		reparse: operation('dags.reparse'),
 		updateHitlDetail: operation('dags.updateHitlDetail'),
+		updateRunNote: operation('dags.updateRunNote'),
 	},
 	assets: {
 		list: operation('assets.list'),
@@ -181,6 +190,8 @@ export const endpoints = {
 		create: operation('connections.create'),
 		bulk: operation('connections.bulk'),
 		createDefaultConnections: operation('connections.createDefaultConnections'),
+		list: operation('connections.list'),
+		get: operation('connections.get'),
 	},
 	eventLogs: {
 		get: operation('eventLogs.get'),
@@ -200,8 +211,11 @@ export const endpoints = {
 		update: operation('variables.update'),
 		create: operation('variables.create'),
 		bulk: operation('variables.bulk'),
+		list: operation('variables.list'),
+		get: operation('variables.get'),
 	},
 	monitor: { getHealth: operation('monitor.getHealth') },
 	version: { list: operation('version.list') },
 	tasks: { downloadLog: operation('tasks.downloadLog') },
+	xcom: { list: operation('xcom.list'), get: operation('xcom.get') },
 };

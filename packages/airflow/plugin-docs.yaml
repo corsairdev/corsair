@@ -2,9 +2,9 @@ displayName: Apache Airflow
 domain: airflow.apache.org
 description: Manage Airflow DAGs, runs, pools, tasks, assets, backfills and scheduling through the stable v2 API.
 category: developer
-readmeAuthLine: Use Apache Airflow 3.4.1 or later. Set the server root and username, then put the password in the key
-  field for auth managers that support POST /auth/token. To use a pasted JWT instead, omit username and renew the token
-  when it expires.
+readmeAuthLine: Use Airflow 3.0 or later. Airflow 2.x is unsupported. Some operations require 3.4.1. Set the server root
+  and username, then put the password in the key field for auth managers that support POST /auth/token. To use a pasted
+  JWT instead, omit username and renew the token when it expires.
 recommendedAuth: api_key
 connect:
   fields:
@@ -23,12 +23,13 @@ connect:
     args:
       limit: 1
       offset: 0
-overviewNote: Use Apache Airflow 3.4.1 or later. Set the server root and username, then put the password in the key field
-  for auth managers that support POST /auth/token. To use a pasted JWT instead, omit username and renew the token when
-  it expires. Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for paginated resources. Set logical_date
-  to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look it up before retrying. Resuming
-  scheduling can start queued work.  The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger
-  files use a file ID when the host provides storage, or contentOmitted otherwise. See the [Apache Airflow API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html).
+overviewNote: Use Airflow 3.0 or later. Airflow 2.x is unsupported. Some operations require 3.4.1. Set the server root
+  and username, then put the password in the key field for auth managers that support POST /auth/token. To use a pasted
+  JWT instead, omit username and renew the token when it expires. Use HTTPS or loopback HTTP. Start with dags.list. Use
+  limit and offset for paginated resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply
+  a unique dag_run_id and look it up before retrying. Resuming scheduling can start queued work.  The response limit
+  is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage,
+  or contentOmitted otherwise. See the [Apache Airflow API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html).
 examples:
   read:
     path: dags.list
@@ -362,6 +363,7 @@ apiExamples:
       dag_id: daily_report
       body:
         partition_key: sample
+        dry_run: true
   dags.clearDagRunPartitions:
     args:
       dag_id: daily_report
@@ -600,5 +602,38 @@ apiExamples:
       dag_id: daily_report
       dag_run_id: manual__daily_report
       task_id: aggregate
-      try_number: 1
+      try_number: 0
       full_content: true
+  connections.list:
+    args:
+      limit: 1
+      offset: 0
+  connections.get:
+    args:
+      connection_id: sample
+  variables.list:
+    args:
+      limit: 1
+      offset: 0
+  variables.get:
+    args:
+      variable_key: sample
+  xcom.list:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      task_id: aggregate
+      limit: 1
+      offset: 0
+  xcom.get:
+    args:
+      dag_id: daily_report
+      task_id: aggregate
+      dag_run_id: manual__daily_report
+      xcom_key: sample
+  dags.updateRunNote:
+    args:
+      dag_id: daily_report
+      dag_run_id: manual__daily_report
+      body:
+        note: Checked upstream data

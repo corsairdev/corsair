@@ -4,7 +4,7 @@ Manage Airflow DAGs, runs, pools, tasks, assets, backfills and scheduling throug
 
 Install with `pnpm add corsair @corsair-dev/airflow zod`.
 
-Use Apache Airflow 3.4.1 or later. Set the server root and username, then put the password in the key field for auth managers that support POST /auth/token. To use a pasted JWT instead, omit username and renew the token when it expires.
+Use Airflow 3.0 or later. Airflow 2.x is unsupported. Some operations require 3.4.1. Set the server root and username, then put the password in the key field for auth managers that support POST /auth/token. To use a pasted JWT instead, omit username and renew the token when it expires.
 
 ```ts
 import { createCorsair } from 'corsair/core';
@@ -86,16 +86,16 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `backfills.cancel` | destructive | Cancel Backfill. |
 | `backfills.createDryRun` | read | Create Backfill Dry Run. |
 | `connections.delete` | destructive | Delete a connection entry. |
-| `connections.update` | destructive | Update a connection entry. |
+| `connections.update` | destructive | Update a connection entry. Reads omit sensitive fields. Supply replacements explicitly or use update_mask to edit only selected fields. |
 | `connections.create` | destructive | Create connection entry. |
 | `connections.bulk` | destructive | Bulk create, update, and delete connections. |
 | `connections.createDefaultConnections` | destructive | Create default connections. |
 | `dags.deleteRun` | destructive | Delete a Dag Run entry. |
-| `dags.patchRun` | destructive | Modify a Dag Run. |
+| `dags.patchRun` | destructive | Change run state and optionally its note. Use dags.updateRunNote for a note alone. |
 | `dags.bulkRuns` | destructive | Bulk update or delete Dag Runs. |
-| `dags.clearDagRun` | destructive | Clear Dag Run. |
+| `dags.clearDagRun` | destructive | Clear Dag Run. Set dry_run to true for a preview or false to clear and retry. |
 | `dags.listRunsBatch` | read | Get List Dag Runs Batch. |
-| `dags.clearDagRuns` | destructive | Clear multiple Dag Runs in a single request. |
+| `dags.clearDagRuns` | destructive | Clear multiple Dag Runs in a single request. Set dry_run to true for a preview or false to clear and retry. |
 | `dags.clearDagRunPartitions` | destructive | Reset partition_key and partition_date fields on matching Dag Runs. |
 | `dagBundles.getFiles` | read | List the files in a Dag bundle, ordered by path. |
 | `dags.update` | destructive | Patch multiple Dags. |
@@ -112,7 +112,7 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `plugins.importErrors` | read | Import Errors. |
 | `pools.delete` | destructive | Delete a pool entry. |
 | `pools.update` | destructive | Update a Pool. |
-| `pools.create` | destructive | Create a Pool. |
+| `pools.create` | write | Create a Pool. |
 | `pools.bulk` | destructive | Bulk create, update, and delete pools. |
 | `providers.list` | read | Get providers. |
 | `assets.clearAssetStateStore` | destructive | Delete all state store keys for an asset. |
@@ -126,14 +126,14 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `dags.patchTaskInstanceByMapIndex` | destructive | Update a task instance. |
 | `dags.bulkTaskInstances` | destructive | Bulk update, and delete task instances. |
 | `dags.listTaskInstancesBatch` | read | Get Task Instances Batch. |
-| `dags.clearTaskInstances` | destructive | Clear task instances. |
+| `dags.clearTaskInstances` | destructive | Clear task instances. Set dry_run to true for a preview or false to clear and retry. |
 | `dags.patchTaskGroupInstances` | destructive | Update the state of all task instances in a task group. |
 | `dags.patchTaskGroupInstancesDryRun` | read | Dry-run of updating the state of all task instances in a task group. |
-| `dags.patchTaskInstanceDryRunByMapIndex` | destructive | Update a task instance dry_run mode. |
+| `dags.patchTaskInstanceDryRunByMapIndex` | read | Update a task instance dry_run mode. |
 | `dags.patchTaskInstanceDryRun` | read | Update a task instance dry_run mode. |
 | `variables.delete` | destructive | Delete a variable entry. |
-| `variables.update` | destructive | Update a variable by key. |
-| `variables.create` | destructive | Create a variable. |
+| `variables.update` | destructive | Update a variable by key. Reads omit sensitive fields. Supply replacements explicitly or use update_mask to edit only selected fields. |
+| `variables.create` | write | Create a variable. |
 | `variables.bulk` | destructive | Bulk create, update, and delete variables. |
 | `dags.getLog` | read | Get logs for a specific task instance. |
 | `dags.getExternalLogUrl` | read | Get external log URL for a specific task instance. |
@@ -141,4 +141,11 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `dags.updateHitlDetail` | destructive | Update a Human-in-the-loop detail. |
 | `monitor.getHealth` | read | Get Health. |
 | `version.list` | read | Get version information. |
-| `tasks.downloadLog` | read | Download a task log. Set full_content to request all available events. Log text is retained and structured credential fields are excluded. |
+| `tasks.downloadLog` | read | Download log text as returned by Airflow. Use full_content for all events. |
+| `connections.list` | read | List connection metadata without credentials or extra settings. |
+| `connections.get` | read | Get connection metadata without credentials or extra settings. |
+| `variables.list` | read | List variable keys and descriptions without their values. |
+| `variables.get` | read | Read variable metadata. Stored values are omitted. |
+| `xcom.list` | read | List XCom entries for a task instance. |
+| `xcom.get` | read | Read a task result by its XCom key. |
+| `dags.updateRunNote` | write | Update just the run note. Use dags.patchRun to change the state. |
