@@ -25,6 +25,7 @@ export async function resolveHevyTenantLink(
 			`Hevy user lookup failed (HTTP ${response.status}); workout events for this account are not delivered until keys.set_hevy_user_id stores its user id`,
 		);
 	}
+	// `unknown` because the profile is untrusted JSON: toExternalId checks the id.
 	const body = (await response.json()) as { data?: { id?: unknown } };
 	const id = toExternalId(body.data?.id);
 	return id ? { linkType: 'hevy_user_id', externalId: id } : null;
