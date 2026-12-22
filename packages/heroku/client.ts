@@ -23,7 +23,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -36,9 +36,16 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|log_input_url|attach_url|output_stream_url|logplex_token|webhook_secret|config_vars|auth_token|signed_url|download_url|blob)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|log_input_url|credential_url|attach_url|output_stream_url|logplex_token|webhook_secret|config_vars|auth_token|signed_url|download_url|blob)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -158,7 +165,8 @@ export async function send(
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
 		return scrub(decoded);
-	} catch {
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

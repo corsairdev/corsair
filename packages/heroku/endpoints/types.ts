@@ -1,7 +1,7 @@
 // https://devcenter.heroku.com/articles/platform-api-reference
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +14,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const herokuEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
 	'accountDelinquency.get': z.strictObject({}),
@@ -307,7 +308,9 @@ export const herokuEndpointInputSchemas = {
 			dyno_size: z
 				.union([
 					z.strictObject({ name: z.string().min(1) }),
-					z.strictObject({ id: z.string().min(1) }),
+					z.strictObject({
+						id: z.union([z.string().min(1), z.number().int()]),
+					}),
 				])
 				.optional(),
 		}),
@@ -578,10 +581,10 @@ export const herokuEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		email: z.string().nullish(),
 		federated: z.boolean().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		identity_provider: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				team: z.json().nullish(),
 				organization: z.json().nullish(),
@@ -609,7 +612,7 @@ export const herokuEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		doc_url: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -622,7 +625,7 @@ export const herokuEndpointOutputSchemas = {
 			description: z.string().nullish(),
 			doc_url: z.string().nullish(),
 			enabled: z.boolean().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -634,17 +637,23 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			actions: z.json().nullish(),
 			addon_service: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billing_entity: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billed_price: z
 				.looseObject({
@@ -654,12 +663,15 @@ export const herokuEndpointOutputSchemas = {
 				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			plan: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			provider_id: z.string().nullish(),
+			provider_id: z.union([z.string(), z.number()]).nullish(),
 			provision_message: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -669,17 +681,23 @@ export const herokuEndpointOutputSchemas = {
 	'addOn.get': z.looseObject({
 		actions: z.json().nullish(),
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billing_entity: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billed_price: z
 			.looseObject({
@@ -689,12 +707,15 @@ export const herokuEndpointOutputSchemas = {
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		plan: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		provider_id: z.string().nullish(),
+		provider_id: z.union([z.string(), z.number()]).nullish(),
 		provision_message: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -703,17 +724,23 @@ export const herokuEndpointOutputSchemas = {
 	'addOn.create': z.looseObject({
 		actions: z.json().nullish(),
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billing_entity: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billed_price: z
 			.looseObject({
@@ -723,12 +750,15 @@ export const herokuEndpointOutputSchemas = {
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		plan: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		provider_id: z.string().nullish(),
+		provider_id: z.union([z.string(), z.number()]).nullish(),
 		provision_message: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -737,17 +767,23 @@ export const herokuEndpointOutputSchemas = {
 	'addOn.remove': z.looseObject({
 		actions: z.json().nullish(),
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billing_entity: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billed_price: z
 			.looseObject({
@@ -757,12 +793,15 @@ export const herokuEndpointOutputSchemas = {
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		plan: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		provider_id: z.string().nullish(),
+		provider_id: z.union([z.string(), z.number()]).nullish(),
 		provision_message: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -771,17 +810,23 @@ export const herokuEndpointOutputSchemas = {
 	'addOn.getByApp': z.looseObject({
 		actions: z.json().nullish(),
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billing_entity: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billed_price: z
 			.looseObject({
@@ -791,12 +836,15 @@ export const herokuEndpointOutputSchemas = {
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		plan: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		provider_id: z.string().nullish(),
+		provider_id: z.union([z.string(), z.number()]).nullish(),
 		provision_message: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -806,17 +854,23 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			actions: z.json().nullish(),
 			addon_service: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billing_entity: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billed_price: z
 				.looseObject({
@@ -826,12 +880,15 @@ export const herokuEndpointOutputSchemas = {
 				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			plan: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			provider_id: z.string().nullish(),
+			provider_id: z.union([z.string(), z.number()]).nullish(),
 			provision_message: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -841,17 +898,23 @@ export const herokuEndpointOutputSchemas = {
 	'addOn.update': z.looseObject({
 		actions: z.json().nullish(),
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billing_entity: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		billed_price: z
 			.looseObject({
@@ -861,12 +924,15 @@ export const herokuEndpointOutputSchemas = {
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		plan: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		provider_id: z.string().nullish(),
+		provider_id: z.union([z.string(), z.number()]).nullish(),
 		provision_message: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -876,17 +942,23 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			actions: z.json().nullish(),
 			addon_service: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billing_entity: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billed_price: z
 				.looseObject({
@@ -896,12 +968,15 @@ export const herokuEndpointOutputSchemas = {
 				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			plan: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			provider_id: z.string().nullish(),
+			provider_id: z.union([z.string(), z.number()]).nullish(),
 			provision_message: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -912,17 +987,23 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			actions: z.json().nullish(),
 			addon_service: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billing_entity: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			billed_price: z
 				.looseObject({
@@ -932,12 +1013,15 @@ export const herokuEndpointOutputSchemas = {
 				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			plan: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			provider_id: z.string().nullish(),
+			provider_id: z.union([z.string(), z.number()]).nullish(),
 			provision_message: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -947,18 +1031,24 @@ export const herokuEndpointOutputSchemas = {
 	'addOnAttachment.get': z.looseObject({
 		addon: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				app: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		namespace: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -968,16 +1058,19 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			addon: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					app: z.looseObject({}).nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -988,16 +1081,19 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			addon: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					app: z.looseObject({}).nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -1008,16 +1104,19 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			addon: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					app: z.looseObject({}).nullish(),
 				})
 				.nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			namespace: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -1027,18 +1126,24 @@ export const herokuEndpointOutputSchemas = {
 	'addOnAttachment.getByApp': z.looseObject({
 		addon: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				app: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
 			})
 			.nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		namespace: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1046,14 +1151,14 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'addOnRegionCapability.list': z.array(
 		z.looseObject({
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			supports_private_networking: z.boolean().nullish(),
 			addon_service: z
 				.looseObject({
 					cli_plugin_name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					human_name: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 					supports_multiple_installations: z.boolean().nullish(),
@@ -1067,7 +1172,7 @@ export const herokuEndpointOutputSchemas = {
 					country: z.string().nullish(),
 					created_at: z.string().nullish(),
 					description: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					locale: z.string().nullish(),
 					name: z.string().nullish(),
 					private_capable: z.boolean().nullish(),
@@ -1079,14 +1184,14 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'addOnRegionCapability.listByAddOnService': z.array(
 		z.looseObject({
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			supports_private_networking: z.boolean().nullish(),
 			addon_service: z
 				.looseObject({
 					cli_plugin_name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					human_name: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 					supports_multiple_installations: z.boolean().nullish(),
@@ -1100,7 +1205,7 @@ export const herokuEndpointOutputSchemas = {
 					country: z.string().nullish(),
 					created_at: z.string().nullish(),
 					description: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					locale: z.string().nullish(),
 					name: z.string().nullish(),
 					private_capable: z.boolean().nullish(),
@@ -1112,14 +1217,14 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'addOnRegionCapability.listByRegion': z.array(
 		z.looseObject({
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			supports_private_networking: z.boolean().nullish(),
 			addon_service: z
 				.looseObject({
 					cli_plugin_name: z.string().nullish(),
 					created_at: z.string().nullish(),
 					human_name: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 					supports_multiple_installations: z.boolean().nullish(),
@@ -1133,7 +1238,7 @@ export const herokuEndpointOutputSchemas = {
 					country: z.string().nullish(),
 					created_at: z.string().nullish(),
 					description: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					locale: z.string().nullish(),
 					name: z.string().nullish(),
 					private_capable: z.boolean().nullish(),
@@ -1147,7 +1252,7 @@ export const herokuEndpointOutputSchemas = {
 		cli_plugin_name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		human_name: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		supports_multiple_installations: z.boolean().nullish(),
@@ -1155,7 +1260,10 @@ export const herokuEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		supported_generations: z
 			.array(
-				z.looseObject({ name: z.string().nullish(), id: z.string().nullish() }),
+				z.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				}),
 			)
 			.nullish(),
 	}),
@@ -1164,7 +1272,7 @@ export const herokuEndpointOutputSchemas = {
 			cli_plugin_name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			human_name: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			supports_multiple_installations: z.boolean().nullish(),
@@ -1175,10 +1283,13 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'addOnWebhook.get': z.looseObject({
 		addon: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		include: z.array(z.string()).nullish(),
 		level: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1186,10 +1297,13 @@ export const herokuEndpointOutputSchemas = {
 	'addOnWebhook.list': z.array(
 		z.looseObject({
 			addon: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			include: z.array(z.string()).nullish(),
 			level: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -1200,14 +1314,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1215,14 +1335,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1232,14 +1358,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1247,14 +1379,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1264,14 +1402,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1279,14 +1423,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1297,14 +1447,20 @@ export const herokuEndpointOutputSchemas = {
 			archived_at: z.string().nullish(),
 			buildpack_provided_description: z.string().nullish(),
 			build_stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			git_url: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			internal_routing: z.boolean().nullish(),
 			maintenance: z.boolean().nullish(),
 			name: z.string().nullish(),
@@ -1312,14 +1468,20 @@ export const herokuEndpointOutputSchemas = {
 			organization: z.json().nullish(),
 			team: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			released_at: z.string().nullish(),
 			repo_size: numeric.nullish(),
 			slug_size: numeric.nullish(),
 			space: z.json().nullish(),
 			stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
@@ -1331,14 +1493,20 @@ export const herokuEndpointOutputSchemas = {
 			archived_at: z.string().nullish(),
 			buildpack_provided_description: z.string().nullish(),
 			build_stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			git_url: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			internal_routing: z.boolean().nullish(),
 			maintenance: z.boolean().nullish(),
 			name: z.string().nullish(),
@@ -1346,14 +1514,20 @@ export const herokuEndpointOutputSchemas = {
 			organization: z.json().nullish(),
 			team: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			released_at: z.string().nullish(),
 			repo_size: numeric.nullish(),
 			slug_size: numeric.nullish(),
 			space: z.json().nullish(),
 			stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
@@ -1364,14 +1538,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1379,14 +1559,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1396,14 +1582,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1411,14 +1603,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1428,14 +1626,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1443,14 +1647,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1460,14 +1670,20 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		maintenance: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -1475,14 +1691,20 @@ export const herokuEndpointOutputSchemas = {
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -1492,7 +1714,7 @@ export const herokuEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		doc_url: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1505,7 +1727,7 @@ export const herokuEndpointOutputSchemas = {
 			description: z.string().nullish(),
 			doc_url: z.string().nullish(),
 			enabled: z.boolean().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -1518,7 +1740,7 @@ export const herokuEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		doc_url: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1527,20 +1749,26 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'appWebhook.remove': z.looseObject({
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		include: z.array(z.string()).nullish(),
 		level: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'appWebhook.get': z.looseObject({
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		include: z.array(z.string()).nullish(),
 		level: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1548,73 +1776,94 @@ export const herokuEndpointOutputSchemas = {
 	'appWebhook.list': z.array(
 		z.looseObject({
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			include: z.array(z.string()).nullish(),
 			level: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'build.get': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		buildpacks: z
 			.array(z.looseObject({ name: z.string().nullish() }))
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z.string().nullish(),
-		id: z.string(),
-		release: z.looseObject({ id: z.string() }).nullish(),
-		slug: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		release: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
+		slug: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		stack: z.string().nullish(),
 		status: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		user: z
-			.looseObject({ id: z.string(), email: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				email: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'build.list': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			buildpacks: z.array(z.looseObject({})).nullish(),
 			created_at: z.string().nullish(),
 			generation: z.string().nullish(),
-			id: z.string(),
-			release: z.looseObject({ id: z.string().nullish() }).nullish(),
-			slug: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			release: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			slug: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stack: z.string().nullish(),
 			status: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			user: z
-				.looseObject({ id: z.string().nullish(), email: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+				})
 				.nullish(),
 		}),
 	),
 	'build.removeCache': z.null(),
 	'build.cancel': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		buildpacks: z
 			.array(z.looseObject({ name: z.string().nullish() }))
 			.nullish(),
 		created_at: z.string().nullish(),
 		generation: z.string().nullish(),
-		id: z.string(),
-		release: z.looseObject({ id: z.string() }).nullish(),
-		slug: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		release: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
+		slug: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		stack: z.string().nullish(),
 		status: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		user: z
-			.looseObject({ id: z.string(), email: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				email: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'collaborator.create': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		permissions: z
 			.array(
 				z.looseObject({
@@ -1629,16 +1878,19 @@ export const herokuEndpointOutputSchemas = {
 			.looseObject({
 				email: z.string().nullish(),
 				federated: z.boolean().nullish(),
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 			})
 			.nullish(),
 	}),
 	'collaborator.remove': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		permissions: z
 			.array(
 				z.looseObject({
@@ -1653,16 +1905,19 @@ export const herokuEndpointOutputSchemas = {
 			.looseObject({
 				email: z.string().nullish(),
 				federated: z.boolean().nullish(),
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 			})
 			.nullish(),
 	}),
 	'collaborator.get': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		permissions: z
 			.array(
 				z.looseObject({
@@ -1677,17 +1932,20 @@ export const herokuEndpointOutputSchemas = {
 			.looseObject({
 				email: z.string().nullish(),
 				federated: z.boolean().nullish(),
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 			})
 			.nullish(),
 	}),
 	'collaborator.list': z.array(
 		z.looseObject({
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			permissions: z.array(z.looseObject({})).nullish(),
 			role: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -1695,7 +1953,7 @@ export const herokuEndpointOutputSchemas = {
 				.looseObject({
 					email: z.string().nullish(),
 					federated: z.boolean().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 				})
 				.nullish(),
 		}),
@@ -1704,51 +1962,69 @@ export const herokuEndpointOutputSchemas = {
 		acm_status: z.string().nullish(),
 		acm_status_reason: z.string().nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		cname: z.string().nullish(),
 		created_at: z.string().nullish(),
 		hostname: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		kind: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		status: z.string().nullish(),
 		sni_endpoint: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 	}),
 	'domain.remove': z.looseObject({
 		acm_status: z.string().nullish(),
 		acm_status_reason: z.string().nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		cname: z.string().nullish(),
 		created_at: z.string().nullish(),
 		hostname: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		kind: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		status: z.string().nullish(),
 		sni_endpoint: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 	}),
 	'domain.get': z.looseObject({
 		acm_status: z.string().nullish(),
 		acm_status_reason: z.string().nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		cname: z.string().nullish(),
 		created_at: z.string().nullish(),
 		hostname: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		kind: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		status: z.string().nullish(),
 		sni_endpoint: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 	}),
 	'domain.list': z.array(
@@ -1756,17 +2032,23 @@ export const herokuEndpointOutputSchemas = {
 			acm_status: z.string().nullish(),
 			acm_status_reason: z.string().nullish(),
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			cname: z.string().nullish(),
 			created_at: z.string().nullish(),
 			hostname: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			kind: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			status: z.string().nullish(),
 			sni_endpoint: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 		}),
 	),
@@ -1777,13 +2059,19 @@ export const herokuEndpointOutputSchemas = {
 	'dyno.stopFormation': z.null(),
 	'dyno.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		release: z
-			.looseObject({ id: z.string(), version: numeric.nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				version: numeric.nullish(),
+			})
 			.nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		size: z.string().nullish(),
 		state: z.string().nullish(),
@@ -1793,13 +2081,19 @@ export const herokuEndpointOutputSchemas = {
 	'dyno.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			release: z
-				.looseObject({ id: z.string().nullish(), version: numeric.nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					version: numeric.nullish(),
+				})
 				.nullish(),
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			size: z.string().nullish(),
 			state: z.string().nullish(),
@@ -1813,9 +2107,12 @@ export const herokuEndpointOutputSchemas = {
 		dedicated: z.boolean().nullish(),
 		precise_dyno_units: numeric.nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		memory: numeric.nullish(),
 		name: z.string().nullish(),
 		private_space_only: z.boolean().nullish(),
@@ -1827,9 +2124,12 @@ export const herokuEndpointOutputSchemas = {
 			dedicated: z.boolean().nullish(),
 			precise_dyno_units: numeric.nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			memory: numeric.nullish(),
 			name: z.string().nullish(),
 			private_space_only: z.boolean().nullish(),
@@ -1842,9 +2142,12 @@ export const herokuEndpointOutputSchemas = {
 			dedicated: z.boolean().nullish(),
 			precise_dyno_units: numeric.nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			memory: numeric.nullish(),
 			name: z.string().nullish(),
 			private_space_only: z.boolean().nullish(),
@@ -1852,13 +2155,19 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'formation.get': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		dyno_size: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		quantity: numeric.nullish(),
 		size: z.string().nullish(),
 		type: z.string().nullish(),
@@ -1867,13 +2176,19 @@ export const herokuEndpointOutputSchemas = {
 	'formation.list': z.array(
 		z.looseObject({
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			dyno_size: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			quantity: numeric.nullish(),
 			size: z.string().nullish(),
 			type: z.string().nullish(),
@@ -1882,13 +2197,19 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'formation.update': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		dyno_size: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		quantity: numeric.nullish(),
 		size: z.string().nullish(),
 		type: z.string().nullish(),
@@ -1896,14 +2217,14 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'generation.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'generation.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
@@ -1911,156 +2232,206 @@ export const herokuEndpointOutputSchemas = {
 	'generation.listByTeam': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'pipeline.create': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		owner: z.json().nullish(),
 		updated_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'pipeline.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		owner: z.json().nullish(),
 		updated_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'pipeline.remove': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		owner: z.json().nullish(),
 		updated_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'pipeline.update': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		owner: z.json().nullish(),
 		updated_at: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'pipeline.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			owner: z.json().nullish(),
 			updated_at: z.string().nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 		}),
 	),
 	'pipelineBuild.list': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			buildpacks: z.array(z.looseObject({})).nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			release: z.looseObject({ id: z.string().nullish() }).nullish(),
-			slug: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			release: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			slug: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stack: z.string().nullish(),
 			status: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			user: z
-				.looseObject({ id: z.string().nullish(), email: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+				})
 				.nullish(),
 		}),
 	),
 	'pipelineCoupling.listByPipeline': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			pipeline: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stage: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'pipelineCoupling.listByCurrentUser': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			pipeline: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stage: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'pipelineCoupling.list': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			pipeline: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stage: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'pipelineCoupling.listByTeam': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			pipeline: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			stage: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'pipelineCoupling.create': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		stage: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'pipelineCoupling.get': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		stage: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'pipelineCoupling.remove': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		stage: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'pipelineCoupling.update': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		stage: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'pipelineCoupling.getByApp': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		stage: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
@@ -2069,16 +2440,24 @@ export const herokuEndpointOutputSchemas = {
 			addon_plan_names: z.array(z.string()).nullish(),
 			artifacts: z.array(z.looseObject({})).nullish(),
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			description: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			updated_at: z.string().nullish(),
-			slug: z.looseObject({ id: z.string().nullish() }).nullish(),
+			slug: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			status: z.string().nullish(),
 			user: z
-				.looseObject({ id: z.string().nullish(), email: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+				})
 				.nullish(),
 			version: numeric.nullish(),
 			current: z.boolean().nullish(),
@@ -2087,12 +2466,18 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'pipelinePromotion.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		source: z
 			.looseObject({
-				app: z.looseObject({ id: z.string().nullish() }).nullish(),
-				release: z.looseObject({ id: z.string().nullish() }).nullish(),
+				app: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
+				release: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
 			})
 			.nullish(),
 		status: z.string().nullish(),
@@ -2100,11 +2485,17 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'pipelinePromotionTarget.list': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			error_message: z.string().nullish(),
-			id: z.string(),
-			pipeline_promotion: z.looseObject({ id: z.string().nullish() }).nullish(),
-			release: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline_promotion: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			release: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			status: z.string().nullish(),
 		}),
 	),
@@ -2113,16 +2504,24 @@ export const herokuEndpointOutputSchemas = {
 			addon_plan_names: z.array(z.string()).nullish(),
 			artifacts: z.array(z.looseObject({})).nullish(),
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			description: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			updated_at: z.string().nullish(),
-			slug: z.looseObject({ id: z.string().nullish() }).nullish(),
+			slug: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			status: z.string().nullish(),
 			user: z
-				.looseObject({ id: z.string().nullish(), email: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+				})
 				.nullish(),
 			version: numeric.nullish(),
 			current: z.boolean().nullish(),
@@ -2131,19 +2530,25 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'pipelineStack.getDefault': z.looseObject({
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'plan.get': z.looseObject({
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		compliance: z.array(z.string()).nullish(),
 		default: z.boolean().nullish(),
 		description: z.string().nullish(),
 		human_name: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		installable_inside_private_network: z.boolean().nullish(),
 		installable_outside_private_network: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -2161,14 +2566,17 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'plan.getByAddOn': z.looseObject({
 		addon_service: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		compliance: z.array(z.string()).nullish(),
 		default: z.boolean().nullish(),
 		description: z.string().nullish(),
 		human_name: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		installable_inside_private_network: z.boolean().nullish(),
 		installable_outside_private_network: z.boolean().nullish(),
 		name: z.string().nullish(),
@@ -2187,14 +2595,17 @@ export const herokuEndpointOutputSchemas = {
 	'plan.listByAddOn': z.array(
 		z.looseObject({
 			addon_service: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			compliance: z.array(z.string()).nullish(),
 			default: z.boolean().nullish(),
 			description: z.string().nullish(),
 			human_name: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			installable_inside_private_network: z.boolean().nullish(),
 			installable_outside_private_network: z.boolean().nullish(),
 			name: z.string().nullish(),
@@ -2216,7 +2627,7 @@ export const herokuEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		locale: z.string().nullish(),
 		name: z.string().nullish(),
 		private_capable: z.boolean().nullish(),
@@ -2230,7 +2641,7 @@ export const herokuEndpointOutputSchemas = {
 			country: z.string().nullish(),
 			created_at: z.string().nullish(),
 			description: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			locale: z.string().nullish(),
 			name: z.string().nullish(),
 			private_capable: z.boolean().nullish(),
@@ -2247,20 +2658,29 @@ export const herokuEndpointOutputSchemas = {
 		addon_plan_names: z.array(z.string()).nullish(),
 		artifacts: z
 			.array(
-				z.looseObject({ type: z.string().nullish(), id: z.string().nullish() }),
+				z.looseObject({
+					type: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				}),
 			)
 			.nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		updated_at: z.string().nullish(),
-		slug: z.looseObject({ id: z.string() }).nullish(),
+		slug: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		status: z.string().nullish(),
 		user: z
-			.looseObject({ id: z.string(), email: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				email: z.string().nullish(),
+			})
 			.nullish(),
 		version: numeric.nullish(),
 		current: z.boolean().nullish(),
@@ -2271,16 +2691,24 @@ export const herokuEndpointOutputSchemas = {
 			addon_plan_names: z.array(z.string()).nullish(),
 			artifacts: z.array(z.looseObject({})).nullish(),
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			description: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			updated_at: z.string().nullish(),
-			slug: z.looseObject({ id: z.string().nullish() }).nullish(),
+			slug: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			status: z.string().nullish(),
 			user: z
-				.looseObject({ id: z.string().nullish(), email: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+				})
 				.nullish(),
 			version: numeric.nullish(),
 			current: z.boolean().nullish(),
@@ -2291,20 +2719,29 @@ export const herokuEndpointOutputSchemas = {
 		addon_plan_names: z.array(z.string()).nullish(),
 		artifacts: z
 			.array(
-				z.looseObject({ type: z.string().nullish(), id: z.string().nullish() }),
+				z.looseObject({
+					type: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				}),
 			)
 			.nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		updated_at: z.string().nullish(),
-		slug: z.looseObject({ id: z.string() }).nullish(),
+		slug: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		status: z.string().nullish(),
 		user: z
-			.looseObject({ id: z.string(), email: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				email: z.string().nullish(),
+			})
 			.nullish(),
 		version: numeric.nullish(),
 		current: z.boolean().nullish(),
@@ -2314,32 +2751,45 @@ export const herokuEndpointOutputSchemas = {
 		addon_plan_names: z.array(z.string()).nullish(),
 		artifacts: z
 			.array(
-				z.looseObject({ type: z.string().nullish(), id: z.string().nullish() }),
+				z.looseObject({
+					type: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				}),
 			)
 			.nullish(),
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		updated_at: z.string().nullish(),
-		slug: z.looseObject({ id: z.string() }).nullish(),
+		slug: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
 		status: z.string().nullish(),
 		user: z
-			.looseObject({ id: z.string(), email: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				email: z.string().nullish(),
+			})
 			.nullish(),
 		version: numeric.nullish(),
 		current: z.boolean().nullish(),
 		eligible_for_rollback: z.boolean().nullish(),
 	}),
 	'reviewApp.get': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
-		app_setup: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
+		app_setup: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		branch: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		status: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		wait_for_ci: z.boolean().nullish(),
@@ -2351,12 +2801,16 @@ export const herokuEndpointOutputSchemas = {
 		pr_number: numeric.nullish(),
 	}),
 	'reviewApp.remove': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
-		app_setup: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
+		app_setup: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		branch: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		status: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		wait_for_ci: z.boolean().nullish(),
@@ -2368,12 +2822,16 @@ export const herokuEndpointOutputSchemas = {
 		pr_number: numeric.nullish(),
 	}),
 	'reviewApp.getByApp': z.looseObject({
-		app: z.looseObject({ id: z.string() }).nullish(),
-		app_setup: z.looseObject({ id: z.string() }).nullish(),
+		app: z.looseObject({ id: z.union([z.string(), z.number()]) }).nullish(),
+		app_setup: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		branch: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
-		pipeline: z.looseObject({ id: z.string() }).nullish(),
+		id: z.union([z.string(), z.number()]),
+		pipeline: z
+			.looseObject({ id: z.union([z.string(), z.number()]) })
+			.nullish(),
 		status: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		wait_for_ci: z.boolean().nullish(),
@@ -2386,12 +2844,18 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'reviewApp.list': z.array(
 		z.looseObject({
-			app: z.looseObject({ id: z.string().nullish() }).nullish(),
-			app_setup: z.looseObject({ id: z.string().nullish() }).nullish(),
+			app: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			app_setup: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			branch: z.string().nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
-			pipeline: z.looseObject({ id: z.string().nullish() }).nullish(),
+			id: z.union([z.string(), z.number()]),
+			pipeline: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			status: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			wait_for_ci: z.boolean().nullish(),
@@ -2409,24 +2873,30 @@ export const herokuEndpointOutputSchemas = {
 			.nullish(),
 		automatic_review_apps: z.boolean().nullish(),
 		deploy_target: z
-			.looseObject({ id: z.string(), type: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				type: z.string().nullish(),
+			})
 			.nullish(),
 		destroy_stale_apps: z.boolean().nullish(),
 		stale_days: z.union([z.string(), z.number().int()]).nullish(),
-		pipeline_id: z.string().nullish(),
+		pipeline_id: z.union([z.string(), z.number()]).nullish(),
 		wait_for_ci: z.boolean().nullish(),
 		base_name: z.string().nullish(),
 	}),
 	'sniEndpoint.get': z.looseObject({
 		certificate_chain: z.string().nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		display_name: z.string().nullish(),
 		domains: z.array(z.string()).nullish(),
 		app: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		ssl_cert: z
 			.looseObject({
@@ -2436,7 +2906,7 @@ export const herokuEndpointOutputSchemas = {
 				'self_signed?': z.boolean().nullish(),
 				starts_at: z.string().nullish(),
 				subject: z.string().nullish(),
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 			})
 			.nullish(),
 	}),
@@ -2444,13 +2914,16 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			certificate_chain: z.string().nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			display_name: z.string().nullish(),
 			domains: z.array(z.string()).nullish(),
 			app: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			ssl_cert: z
 				.looseObject({
@@ -2460,7 +2933,7 @@ export const herokuEndpointOutputSchemas = {
 					'self_signed?': z.boolean().nullish(),
 					starts_at: z.string().nullish(),
 					subject: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 				})
 				.nullish(),
 		}),
@@ -2468,12 +2941,15 @@ export const herokuEndpointOutputSchemas = {
 	'space.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			organization: z.json().nullish(),
 			team: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			shield: z.boolean().nullish(),
 			state: z.string().nullish(),
@@ -2481,7 +2957,10 @@ export const herokuEndpointOutputSchemas = {
 			cidr: z.string().nullish(),
 			data_cidr: z.string().nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			supported_architectures: z
 				.union([z.string(), z.array(z.string())])
@@ -2490,12 +2969,15 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'space.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		organization: z.json().nullish(),
 		team: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		shield: z.boolean().nullish(),
 		state: z.string().nullish(),
@@ -2503,7 +2985,10 @@ export const herokuEndpointOutputSchemas = {
 		cidr: z.string().nullish(),
 		data_cidr: z.string().nullish(),
 		generation: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		supported_architectures: z
 			.union([z.string(), z.array(z.string())])
@@ -2520,7 +3005,7 @@ export const herokuEndpointOutputSchemas = {
 		apps: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					domains: z.array(z.string()).nullish(),
 					formation: z.array(z.looseObject({})).nullish(),
 				}),
@@ -2530,7 +3015,7 @@ export const herokuEndpointOutputSchemas = {
 	'stack.get': z.looseObject({
 		default: z.boolean().nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2539,7 +3024,7 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			default: z.boolean().nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2549,7 +3034,7 @@ export const herokuEndpointOutputSchemas = {
 		z.looseObject({
 			default: z.boolean().nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2557,16 +3042,19 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'team.list': z.array(
 		z.looseObject({
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			created_at: z.string().nullish(),
 			credit_card_collections: z.boolean().nullish(),
 			default: z.boolean().nullish(),
 			enterprise_account: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			identity_provider: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					owner: z.json().nullish(),
 				})
@@ -2580,16 +3068,19 @@ export const herokuEndpointOutputSchemas = {
 		}),
 	),
 	'team.get': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		created_at: z.string().nullish(),
 		credit_card_collections: z.boolean().nullish(),
 		default: z.boolean().nullish(),
 		enterprise_account: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		identity_provider: z
 			.looseObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 				name: z.string().nullish(),
 				owner: z.json().nullish(),
 			})
@@ -2603,16 +3094,19 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'team.listByEnterpriseAccount': z.array(
 		z.looseObject({
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			created_at: z.string().nullish(),
 			credit_card_collections: z.boolean().nullish(),
 			default: z.boolean().nullish(),
 			enterprise_account: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			identity_provider: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					owner: z.json().nullish(),
 				})
@@ -2629,11 +3123,14 @@ export const herokuEndpointOutputSchemas = {
 		archived_at: z.string().nullish(),
 		buildpack_provided_description: z.string().nullish(),
 		build_stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 		git_url: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		internal_routing: z.boolean().nullish(),
 		joined: z.boolean().nullish(),
 		locked: z.boolean().nullish(),
@@ -2642,14 +3139,20 @@ export const herokuEndpointOutputSchemas = {
 		team: z.json().nullish(),
 		owner: z.json().nullish(),
 		region: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		released_at: z.string().nullish(),
 		repo_size: numeric.nullish(),
 		slug_size: numeric.nullish(),
 		space: z.json().nullish(),
 		stack: z
-			.looseObject({ id: z.string(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		updated_at: z.string().nullish(),
 		web_url: z.string().nullish(),
@@ -2659,11 +3162,14 @@ export const herokuEndpointOutputSchemas = {
 			archived_at: z.string().nullish(),
 			buildpack_provided_description: z.string().nullish(),
 			build_stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			git_url: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			internal_routing: z.boolean().nullish(),
 			joined: z.boolean().nullish(),
 			locked: z.boolean().nullish(),
@@ -2672,14 +3178,20 @@ export const herokuEndpointOutputSchemas = {
 			team: z.json().nullish(),
 			owner: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			released_at: z.string().nullish(),
 			repo_size: numeric.nullish(),
 			slug_size: numeric.nullish(),
 			space: z.json().nullish(),
 			stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
@@ -2687,10 +3199,13 @@ export const herokuEndpointOutputSchemas = {
 	),
 	'teamAppCollaborator.get': z.looseObject({
 		app: z
-			.looseObject({ name: z.string().nullish(), id: z.string() })
+			.looseObject({
+				name: z.string().nullish(),
+				id: z.union([z.string(), z.number()]),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		permissions: z
 			.array(
 				z.looseObject({
@@ -2705,17 +3220,20 @@ export const herokuEndpointOutputSchemas = {
 			.looseObject({
 				email: z.string().nullish(),
 				federated: z.boolean().nullish(),
-				id: z.string(),
+				id: z.union([z.string(), z.number()]),
 			})
 			.nullish(),
 	}),
 	'teamAppCollaborator.list': z.array(
 		z.looseObject({
 			app: z
-				.looseObject({ name: z.string().nullish(), id: z.string().nullish() })
+				.looseObject({
+					name: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			permissions: z.array(z.looseObject({})).nullish(),
 			role: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2723,7 +3241,7 @@ export const herokuEndpointOutputSchemas = {
 				.looseObject({
 					email: z.string().nullish(),
 					federated: z.boolean().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 				})
 				.nullish(),
 		}),
@@ -2740,7 +3258,7 @@ export const herokuEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		doc_url: z.string().nullish(),
 		enabled: z.boolean().nullish(),
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2753,7 +3271,7 @@ export const herokuEndpointOutputSchemas = {
 			description: z.string().nullish(),
 			doc_url: z.string().nullish(),
 			enabled: z.boolean().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			state: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2766,10 +3284,10 @@ export const herokuEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 			email: z.string().nullish(),
 			federated: z.boolean().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			identity_provider: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					redacted: z.boolean().nullish(),
 					owner: z.json().nullish(),
@@ -2781,7 +3299,7 @@ export const herokuEndpointOutputSchemas = {
 			user: z
 				.looseObject({
 					email: z.string().nullish(),
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 				})
 				.nullish(),
@@ -2792,11 +3310,14 @@ export const herokuEndpointOutputSchemas = {
 			archived_at: z.string().nullish(),
 			buildpack_provided_description: z.string().nullish(),
 			build_stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			git_url: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			internal_routing: z.boolean().nullish(),
 			joined: z.boolean().nullish(),
 			locked: z.boolean().nullish(),
@@ -2805,14 +3326,20 @@ export const herokuEndpointOutputSchemas = {
 			team: z.json().nullish(),
 			owner: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			released_at: z.string().nullish(),
 			repo_size: numeric.nullish(),
 			slug_size: numeric.nullish(),
 			space: z.json().nullish(),
 			stack: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			updated_at: z.string().nullish(),
 			web_url: z.string().nullish(),
@@ -2821,12 +3348,15 @@ export const herokuEndpointOutputSchemas = {
 	'teamSpace.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
-			id: z.string(),
+			id: z.union([z.string(), z.number()]),
 			name: z.string().nullish(),
 			organization: z.json().nullish(),
 			team: z.json().nullish(),
 			region: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			shield: z.boolean().nullish(),
 			state: z.string().nullish(),
@@ -2834,7 +3364,10 @@ export const herokuEndpointOutputSchemas = {
 			cidr: z.string().nullish(),
 			data_cidr: z.string().nullish(),
 			generation: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			supported_architectures: z
 				.union([z.string(), z.array(z.string())])

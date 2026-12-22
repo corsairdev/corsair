@@ -182,7 +182,8 @@ export const routes = {
 	'app.create': {
 		method: 'POST',
 		path: '/apps',
-		description: 'Create a new app.',
+		description:
+			'Create an empty Heroku app in the specified region and stack.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -553,8 +554,9 @@ export const routes = {
 	'pipelineCoupling.create': {
 		method: 'POST',
 		path: '/pipeline-couplings',
-		description: 'Create a new pipeline coupling.',
-		riskLevel: 'write',
+		description:
+			'Attach an app to a pipeline stage, changing the deployment target.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'pipelineCoupling.get': {
@@ -574,8 +576,8 @@ export const routes = {
 	'pipelineCoupling.update': {
 		method: 'PATCH',
 		path: '/pipeline-couplings/{pipeline_coupling_id}',
-		description: 'Update an existing pipeline coupling.',
-		riskLevel: 'write',
+		description: 'Move a pipeline app to another deployment stage.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'pipelineCoupling.getByApp': {
