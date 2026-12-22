@@ -1,0 +1,4209 @@
+{
+  "id": "argocd",
+  "displayName": "Argo CD",
+  "description": "Manage Argo CD applications, projects, ApplicationSets, clusters and repositories. Deploy revisions and inspect resource trees, events and logs.",
+  "npmPackageName": "@corsair-dev/argocd",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 82,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API token (User Info, Generate New Token)",
+        "required": true
+      },
+      "base_url": {
+        "label": "Server URL (copy the instance root, including any context path)",
+        "required": true,
+        "example": "https://cd.example.com"
+      }
+    },
+    "check": {
+      "op": "session.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "argocd.api.accounts.canI",
+      "shortPath": "accounts.canI",
+      "description": "CanI checks if the current account has permission to perform an action.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subresource",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Returns an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "capabilities",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "Returns the list of accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ name: string, enabled?: boolean | null, capabilities?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.create",
+      "shortPath": "applications.create",
+      "description": "Creates an application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: { name: string, namespace?: string, labels?: Record<string, string>, annotations?: Record<string, string> }, spec: { project: string, source?: { repoURL: string, path?: string, targetRevision?: string, chart?: string, helm?: Record<string, JsonValue>, kustomize?: Record<string, JsonValue> }, sources?: { repoURL: string, path?: string, targetRevision?: string, chart?: string, helm?: Record<string, JsonValue>, kustomize?: Record<string, JsonValue> }[], destination: { server?: string, name?: string, namespace?: string }, syncPolicy?: { automated?: { prune?: boolean, selfHeal?: boolean }, syncOptions?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metadata?: Record<string, JsonValue> | null, operation?: Record<string, JsonValue> | null, spec?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.applications.delete",
+      "shortPath": "applications.delete",
+      "description": "Deletes an application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cascade",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "propagationPolicy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.applications.deleteResource",
+      "shortPath": "applications.deleteResource",
+      "description": "Deletes a single application resource.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "orphan",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.applications.events",
+      "shortPath": "applications.events",
+      "description": "Returns a list of event resources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resourceNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceUID",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ reason?: string | null, type?: string | null, count?: number | null, lastTimestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.get",
+      "shortPath": "applications.get",
+      "description": "Returns an application by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projects",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "normal | hard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null }"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "{ project?: string | null, destination?: { name?: string | null, namespace?: string | null, server?: string | null } | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ health?: { status?: string | null } | null, sync?: { status?: string | null, revision?: string | null } | null, resources?: { name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null, history?: { id?: string | number | null, revision?: string | null, deployedAt?: string | null }[] | null, operationState?: { phase?: string | null, startedAt?: string | null, finishedAt?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getLogs",
+      "shortPath": "applications.getLogs",
+      "description": "Download a snapshot of application logs as a file. Optionally select a pod and container.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "podName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceSeconds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceTime.seconds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceTime.nanos",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tailLines",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "untilTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "matchCase",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getManifests",
+      "shortPath": "applications.getManifests",
+      "description": "Returns application manifests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sourcePositions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "revisions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "noCache",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commands",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "manifests",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceIntegrityResult",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verifyResult",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getManifestsWithFiles",
+      "shortPath": "applications.getManifestsWithFiles",
+      "description": "Returns application manifests using provided files to generate them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query: Record<string, JsonValue>, archive: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commands",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "manifests",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceIntegrityResult",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verifyResult",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getOciMetadata",
+      "shortPath": "applications.getOciMetadata",
+      "description": "Get the chart metadata (description, maintainers, home) for a specific revision of the application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sourceIndex",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "docsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getPodLogs",
+      "shortPath": "applications.getPodLogs",
+      "description": "Download a snapshot of log entries for the selected pod as a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "podName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "container",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceSeconds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceTime.seconds",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sinceTime.nanos",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tailLines",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "untilTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "matchCase",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.getSyncWindows",
+      "shortPath": "applications.getSyncWindows",
+      "description": "Read the configured sync windows and current sync restrictions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activeWindows",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "assignedWindows",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "canSync",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.list",
+      "shortPath": "applications.list",
+      "description": "Returns list of applications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "projects",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "normal | hard"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ metadata: { name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null }, spec?: { project?: string | null, destination?: { name?: string | null, namespace?: string | null, server?: string | null } | null } | null, status?: { health?: { status?: string | null } | null, sync?: { status?: string | null, revision?: string | null } | null, resources?: { name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null, history?: { id?: string | number | null, revision?: string | null, deployedAt?: string | null }[] | null, operationState?: { phase?: string | null, startedAt?: string | null, finishedAt?: string | null } | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.listLinks",
+      "shortPath": "applications.listLinks",
+      "description": "Returns the list of all application deep links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.listResourceActions",
+      "shortPath": "applications.listResourceActions",
+      "description": "Returns list of resource actions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.listResourceLinks",
+      "shortPath": "applications.listResourceLinks",
+      "description": "Returns the list of all resource deep links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.patch",
+      "shortPath": "applications.patch",
+      "description": "Patch patch an application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appNamespace?: string, name?: string, patch?: string, patchType?: string, project?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.patchResource",
+      "shortPath": "applications.patchResource",
+      "description": "PatchResource patch single application resource.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resourceName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "patchType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ manifest?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.applications.resources",
+      "shortPath": "applications.resources",
+      "description": "Returns resource tree.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "orphanedNodes",
+            "optional": true,
+            "type": "{ name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.revisionChartDetails",
+      "shortPath": "applications.revisionChartDetails",
+      "description": "Get the chart metadata (description, maintainers, home) for a specific revision of the application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sourceIndex",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "home",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maintainers",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.revisionMetadata",
+      "shortPath": "applications.revisionMetadata",
+      "description": "Get revision metadata. Use a commit SHA from application status or history, especially for branches with slashes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "revision",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sourceIndex",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "versionId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "signatureInfo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceIntegrityResult",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.rollback",
+      "shortPath": "applications.rollback",
+      "description": "Roll back an application to a history ID. Disable automated sync first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project?: string, appNamespace?: string, id: string | number, prune?: boolean, dryRun?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ health?: { status?: string | null } | null, sync?: { status?: string | null, revision?: string | null } | null, resources?: { name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null, history?: { id?: string | number | null, revision?: string | null, deployedAt?: string | null }[] | null, operationState?: { phase?: string | null, startedAt?: string | null, finishedAt?: string | null } | null } | null | null"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.runResourceAction",
+      "shortPath": "applications.runResourceAction",
+      "description": "Runs a resource action with parameters.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ action?: string, appNamespace?: string, group?: string, kind?: string, name?: string, namespace?: string, project?: string, resourceActionParameters?: Record<string, JsonValue>[], resourceName?: string, version?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.applications.sync",
+      "shortPath": "applications.sync",
+      "description": "Sync syncs an application to its target state.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appNamespace?: string, project?: string, resources?: { group: string, kind: string, name: string, namespace?: string }[], revisions?: string[], sourcePositions?: number[], syncOptions?: { items: string[] }, strategy?: { apply?: { force?: boolean }, hook?: { force?: boolean } }, manifests?: string[], infos?: { name: string, value: string }[], retryStrategy?: { limit?: number, refresh?: boolean, backoff?: { duration?: string, factor?: number, maxDuration?: string } }, revision?: string, prune?: boolean, dryRun?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ health?: { status?: string | null } | null, sync?: { status?: string | null, revision?: string | null } | null, resources?: { name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null, history?: { id?: string | number | null, revision?: string | null, deployedAt?: string | null }[] | null, operationState?: { phase?: string | null, startedAt?: string | null, finishedAt?: string | null } | null } | null | null"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.terminateOperation",
+      "shortPath": "applications.terminateOperation",
+      "description": "TerminateOperation terminates the currently running operation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.applications.update",
+      "shortPath": "applications.update",
+      "description": "Updates an application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application.metadata.name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue>, operation?: Record<string, JsonValue>, spec?: Record<string, JsonValue>, status?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applications.updateSpec",
+      "shortPath": "applications.updateSpec",
+      "description": "Updates an application spec.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "validate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination?: Record<string, JsonValue>, ignoreDifferences?: Record<string, JsonValue>[], info?: Record<string, JsonValue>[], project?: string, revisionHistoryLimit?: number, source?: Record<string, JsonValue>, sourceHydrator?: Record<string, JsonValue>, sources?: Record<string, JsonValue>[], syncPolicy?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "ignoreDifferences",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revisionHistoryLimit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sourceHydrator",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "syncPolicy",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.create",
+      "shortPath": "applicationSets.create",
+      "description": "Creates an applicationset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata?: Record<string, JsonValue>, spec?: Record<string, JsonValue>, status?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metadata?: Record<string, JsonValue> | null, spec?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.delete",
+      "shortPath": "applicationSets.delete",
+      "description": "Deletes an application set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appsetNamespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationset",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.events",
+      "shortPath": "applicationSets.events",
+      "description": "Returns a list of event resources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appsetNamespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ reason?: string | null, type?: string | null, count?: number | null, lastTimestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.generate",
+      "shortPath": "applicationSets.generate",
+      "description": "Generate generates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ applicationSet?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applications",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.get",
+      "shortPath": "applicationSets.get",
+      "description": "Returns an applicationset by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appsetNamespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.list",
+      "shortPath": "applicationSets.list",
+      "description": "Returns list of applicationset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appsetNamespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ metadata: { name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null } }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.applicationSets.resources",
+      "shortPath": "applicationSets.resources",
+      "description": "Returns resource tree.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "appsetNamespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "orphanedNodes",
+            "optional": true,
+            "type": "{ name?: string | null, kind?: string | null, namespace?: string | null, group?: string | null, version?: string | null, health?: { status?: string | null } | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.certificates.create",
+      "shortPath": "certificates.create",
+      "description": "Create a new set of repository certificates. Use certificates.delete followed by certificates.create to replace an existing record. Omit upsert on create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ items?: Record<string, JsonValue>[], metadata?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ items?: Record<string, JsonValue>[] | null, metadata?: Record<string, JsonValue> | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.certificates.delete",
+      "shortPath": "certificates.delete",
+      "description": "Delete the certificates that match the RepositoryCertificateQuery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostNamePattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "certType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "certSubType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "List all available repository certificates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostNamePattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "certType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "certSubType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.clusters.create",
+      "shortPath": "clusters.create",
+      "description": "Creates a cluster.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ annotations?: Record<string, JsonValue>, clusterResources?: boolean, config?: Record<string, JsonValue>, configHash?: string, connectionState?: Record<string, JsonValue>, info?: Record<string, JsonValue>, labels?: Record<string, JsonValue>, name?: string, namespaces?: string[], project?: string, refreshRequestedAt?: string, server?: string, serverVersion?: string, shard?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ clusterResources?: boolean | null, configHash?: string | null, info?: Record<string, JsonValue> | null, labels?: Record<string, JsonValue> | null, name?: string | null, namespaces?: string[] | null, project?: string | null, refreshRequestedAt?: string | null, server?: string | null, serverVersion?: string | null, shard?: number | string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.clusters.delete",
+      "shortPath": "clusters.delete",
+      "description": "Deletes a cluster.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id.value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id.type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.clusters.get",
+      "shortPath": "clusters.get",
+      "description": "Returns a cluster by server address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id.value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id.type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clusterResources",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "namespaces",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refreshRequestedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shard",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.clusters.invalidateCache",
+      "shortPath": "clusters.invalidateCache",
+      "description": "InvalidateCache invalidates cluster cache.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id.value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ clusterResources?: boolean | null, configHash?: string | null, info?: Record<string, JsonValue> | null, labels?: Record<string, JsonValue> | null, name?: string | null, namespaces?: string[] | null, project?: string | null, refreshRequestedAt?: string | null, server?: string | null, serverVersion?: string | null, shard?: number | string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.clusters.list",
+      "shortPath": "clusters.list",
+      "description": "Returns list of clusters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id.type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id.value",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ name?: string | null, server?: string | null, serverVersion?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.clusters.rotateAuth",
+      "shortPath": "clusters.rotateAuth",
+      "description": "RotateAuth rotates the bearer token used for a cluster.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id.value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.clusters.update",
+      "shortPath": "clusters.update",
+      "description": "Update a cluster. Reads omit config. Set updatedFields to change only the fields you supply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id.value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "id.type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ annotations?: Record<string, JsonValue>, clusterResources?: boolean, config?: Record<string, JsonValue>, configHash?: string, connectionState?: Record<string, JsonValue>, info?: Record<string, JsonValue>, labels?: Record<string, JsonValue>, name?: string, namespaces?: string[], project?: string, refreshRequestedAt?: string, server?: string, serverVersion?: string, shard?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clusterResources",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "namespaces",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refreshRequestedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serverVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shard",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.gpgkeys.create",
+      "shortPath": "gpgkeys.create",
+      "description": "Create one or more GPG public keys in the server's configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fingerprint?: string, keyData?: string, keyID?: string, owner?: string, subType?: string, trust?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created?: Record<string, JsonValue> | null, skipped?: string[] | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.gpgkeys.delete",
+      "shortPath": "gpgkeys.delete",
+      "description": "Delete specified GPG public key from the server's configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyID",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.gpgkeys.get",
+      "shortPath": "gpgkeys.get",
+      "description": "Get information about specified GPG public key from the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyID",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fingerprint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keyData",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keyID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trust",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.gpgkeys.list",
+      "shortPath": "gpgkeys.list",
+      "description": "List GnuPG public keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keyID",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.notifications.listServices",
+      "shortPath": "notifications.listServices",
+      "description": "Returns list of services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.notifications.listTemplates",
+      "shortPath": "notifications.listTemplates",
+      "description": "Returns list of templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.notifications.listTriggers",
+      "shortPath": "notifications.listTriggers",
+      "description": "Returns list of triggers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a new project. Use projects.update to replace an existing record. Omit upsert on create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metadata?: Record<string, JsonValue> | null, spec?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Deletes a project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.projects.events",
+      "shortPath": "projects.events",
+      "description": "Returns a list of project events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ reason?: string | null, type?: string | null, count?: number | null, lastTimestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Returns a project by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null }"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "{ destinations?: { name?: string | null, namespace?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.getDetailedProject",
+      "shortPath": "projects.getDetailedProject",
+      "description": "Returns a project that include project, global project and scoped resources by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clusters",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "globalProjects",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "repositories",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.getGlobalProjects",
+      "shortPath": "projects.getGlobalProjects",
+      "description": "Returns a virtual project by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.getSyncWindowsState",
+      "shortPath": "projects.getSyncWindowsState",
+      "description": "Read the configured sync windows and current sync restrictions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "windows",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Returns list of projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ metadata: { name: string, namespace?: string | null, uid?: string | null, creationTimestamp?: string | null }, spec?: { destinations?: { name?: string | null, namespace?: string | null }[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.listLinks",
+      "shortPath": "projects.listLinks",
+      "description": "Returns all deep links for the particular project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Updates a project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project.metadata.name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ project?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.create",
+      "shortPath": "repositories.create",
+      "description": "Create a new repository configuration. Use repositories.update to replace an existing record. Omit upsert on create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credsOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ azureActiveDirectoryEndpoint?: string, azureServicePrincipalClientId?: string | number, azureServicePrincipalClientSecret?: string, azureServicePrincipalTenantId?: string | number, bearerToken?: string, connectionState?: Record<string, JsonValue>, depth?: number, enableLfs?: boolean, enableOCI?: boolean, forceHttpBasicAuth?: boolean, gcpServiceAccountKey?: string, githubAppEnterpriseBaseUrl?: string, githubAppID?: string | number, githubAppInstallationID?: string | number, githubAppPrivateKey?: string, inheritedCreds?: boolean, insecure?: boolean, insecureIgnoreHostKey?: boolean, insecureOCIForceHttp?: boolean, name?: string, noProxy?: string, password?: string, project?: string, proxy?: string, repo?: string, sshPrivateKey?: string, tlsClientCertData?: string, tlsClientCertKey?: string, type?: string, useAzureWorkloadIdentity?: boolean, username?: string, webhookManifestCacheWarmDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ azureActiveDirectoryEndpoint?: string | null, azureServicePrincipalClientId?: string | number | null, azureServicePrincipalTenantId?: string | number | null, depth?: number | string | null, enableLfs?: boolean | null, enableOCI?: boolean | null, forceHttpBasicAuth?: boolean | null, gcpServiceAccountKey?: string | null, githubAppEnterpriseBaseUrl?: string | null, githubAppID?: number | string | null, githubAppInstallationID?: number | string | null, inheritedCreds?: boolean | null, insecure?: boolean | null, insecureIgnoreHostKey?: boolean | null, insecureOCIForceHttp?: boolean | null, name?: string | null, noProxy?: string | null, project?: string | null, proxy?: string | null, repo?: string | null, type?: string | null, useAzureWorkloadIdentity?: boolean | null, username?: string | null, webhookManifestCacheWarmDisabled?: boolean | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.repositories.delete",
+      "shortPath": "repositories.delete",
+      "description": "Deletes a repository from the configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.repositories.get",
+      "shortPath": "repositories.get",
+      "description": "Returns a repository or its credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "azureActiveDirectoryEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "azureServicePrincipalClientId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "azureServicePrincipalTenantId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableLfs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enableOCI",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceHttpBasicAuth",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "gcpServiceAccountKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppEnterpriseBaseUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "githubAppInstallationID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "inheritedCreds",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecure",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureIgnoreHostKey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureOCIForceHttp",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "noProxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "useAzureWorkloadIdentity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookManifestCacheWarmDisabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.getAppDetails",
+      "shortPath": "repositories.getAppDetails",
+      "description": "Returns application details by given path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source.repoURL",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appName?: string, appProject?: string, source?: Record<string, JsonValue>, sourceIndex?: number, versionId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "directory",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "helm",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "kustomize",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "plugin",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.getHelmCharts",
+      "shortPath": "repositories.getHelmCharts",
+      "description": "Returns list of helm charts in the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.list",
+      "shortPath": "repositories.list",
+      "description": "Gets a list of all configured repositories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.listApps",
+      "shortPath": "repositories.listApps",
+      "description": "Returns list of apps in the repo.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.listOciTags",
+      "shortPath": "repositories.listOciTags",
+      "description": "List ocitags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branches",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.listRefs",
+      "shortPath": "repositories.listRefs",
+      "description": "List refs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branches",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.repositories.update",
+      "shortPath": "repositories.update",
+      "description": "Updates a repository configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo.repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ azureActiveDirectoryEndpoint?: string, azureServicePrincipalClientId?: string | number, azureServicePrincipalClientSecret?: string, azureServicePrincipalTenantId?: string | number, bearerToken?: string, connectionState?: Record<string, JsonValue>, depth?: number, enableLfs?: boolean, enableOCI?: boolean, forceHttpBasicAuth?: boolean, gcpServiceAccountKey?: string, githubAppEnterpriseBaseUrl?: string, githubAppID?: string | number, githubAppInstallationID?: string | number, githubAppPrivateKey?: string, inheritedCreds?: boolean, insecure?: boolean, insecureIgnoreHostKey?: boolean, insecureOCIForceHttp?: boolean, name?: string, noProxy?: string, password?: string, project?: string, proxy?: string, repo?: string, sshPrivateKey?: string, tlsClientCertData?: string, tlsClientCertKey?: string, type?: string, useAzureWorkloadIdentity?: boolean, username?: string, webhookManifestCacheWarmDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "azureActiveDirectoryEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "azureServicePrincipalClientId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "azureServicePrincipalTenantId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableLfs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enableOCI",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceHttpBasicAuth",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "gcpServiceAccountKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppEnterpriseBaseUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "githubAppInstallationID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "inheritedCreds",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecure",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureIgnoreHostKey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureOCIForceHttp",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "noProxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "useAzureWorkloadIdentity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookManifestCacheWarmDisabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.server.version",
+      "shortPath": "server.version",
+      "description": "Returns version information of the API server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "BuildDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Compiler",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ExtraBuildInfo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "GitCommit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "GitTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "GitTreeState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "GoVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "HelmVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "JsonnetVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "KubectlVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "KustomizeVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.session.current",
+      "shortPath": "session.current",
+      "description": "Get the current user's info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loggedIn",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Returns Argo CD settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "additionalUrls",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "appLabelKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appsInAnyNamespaceEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configManagementPlugins",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "controllerNamespace",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dexConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "execEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "googleAnalytics",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "help",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "hydratorEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "impersonationEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "installationID",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kustomizeOptions",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "kustomizeVersions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "oidcConfig",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "plugins",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "resourceOverrides",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "resourceViewEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "statusBadgeEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "statusBadgeRootUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "syncWithReplaceAllowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trackingMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uiBannerContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uiBannerPermanent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "uiBannerPosition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uiBannerURL",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uiCssURL",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uiLoginButtonText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userLoginsDisabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.settings.getPlugins",
+      "shortPath": "settings.getPlugins",
+      "description": "Returns Argo CD plugins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plugins",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.writeRepositories.create",
+      "shortPath": "writeRepositories.create",
+      "description": "Creates a new write repository configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upsert",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "credsOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ azureActiveDirectoryEndpoint?: string, azureServicePrincipalClientId?: string | number, azureServicePrincipalClientSecret?: string, azureServicePrincipalTenantId?: string | number, bearerToken?: string, connectionState?: Record<string, JsonValue>, depth?: number, enableLfs?: boolean, enableOCI?: boolean, forceHttpBasicAuth?: boolean, gcpServiceAccountKey?: string, githubAppEnterpriseBaseUrl?: string, githubAppID?: string | number, githubAppInstallationID?: string | number, githubAppPrivateKey?: string, inheritedCreds?: boolean, insecure?: boolean, insecureIgnoreHostKey?: boolean, insecureOCIForceHttp?: boolean, name?: string, noProxy?: string, password?: string, project?: string, proxy?: string, repo?: string, sshPrivateKey?: string, tlsClientCertData?: string, tlsClientCertKey?: string, type?: string, useAzureWorkloadIdentity?: boolean, username?: string, webhookManifestCacheWarmDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ azureActiveDirectoryEndpoint?: string | null, azureServicePrincipalClientId?: string | number | null, azureServicePrincipalTenantId?: string | number | null, depth?: number | string | null, enableLfs?: boolean | null, enableOCI?: boolean | null, forceHttpBasicAuth?: boolean | null, gcpServiceAccountKey?: string | null, githubAppEnterpriseBaseUrl?: string | null, githubAppID?: number | string | null, githubAppInstallationID?: number | string | null, inheritedCreds?: boolean | null, insecure?: boolean | null, insecureIgnoreHostKey?: boolean | null, insecureOCIForceHttp?: boolean | null, name?: string | null, noProxy?: string | null, project?: string | null, proxy?: string | null, repo?: string | null, type?: string | null, useAzureWorkloadIdentity?: boolean | null, username?: string | null, webhookManifestCacheWarmDisabled?: boolean | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "argocd.api.writeRepositories.delete",
+      "shortPath": "writeRepositories.delete",
+      "description": "Deletes a write repository from the configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "argocd.api.writeRepositories.getWrite",
+      "shortPath": "writeRepositories.getWrite",
+      "description": "Returns a repository or its write credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "azureActiveDirectoryEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "azureServicePrincipalClientId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "azureServicePrincipalTenantId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableLfs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enableOCI",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceHttpBasicAuth",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "gcpServiceAccountKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppEnterpriseBaseUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "githubAppInstallationID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "inheritedCreds",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecure",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureIgnoreHostKey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureOCIForceHttp",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "noProxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "useAzureWorkloadIdentity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookManifestCacheWarmDisabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.writeRepositories.list",
+      "shortPath": "writeRepositories.list",
+      "description": "Gets a list of all configured write repositories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "forceRefresh",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "appProject",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "argocd.api.writeRepositories.update",
+      "shortPath": "writeRepositories.update",
+      "description": "Updates a write repository configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo.repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ azureActiveDirectoryEndpoint?: string, azureServicePrincipalClientId?: string | number, azureServicePrincipalClientSecret?: string, azureServicePrincipalTenantId?: string | number, bearerToken?: string, connectionState?: Record<string, JsonValue>, depth?: number, enableLfs?: boolean, enableOCI?: boolean, forceHttpBasicAuth?: boolean, gcpServiceAccountKey?: string, githubAppEnterpriseBaseUrl?: string, githubAppID?: string | number, githubAppInstallationID?: string | number, githubAppPrivateKey?: string, inheritedCreds?: boolean, insecure?: boolean, insecureIgnoreHostKey?: boolean, insecureOCIForceHttp?: boolean, name?: string, noProxy?: string, password?: string, project?: string, proxy?: string, repo?: string, sshPrivateKey?: string, tlsClientCertData?: string, tlsClientCertKey?: string, type?: string, useAzureWorkloadIdentity?: boolean, username?: string, webhookManifestCacheWarmDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "azureActiveDirectoryEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "azureServicePrincipalClientId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "azureServicePrincipalTenantId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enableLfs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "enableOCI",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceHttpBasicAuth",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "gcpServiceAccountKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppEnterpriseBaseUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "githubAppID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "githubAppInstallationID",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "inheritedCreds",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecure",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureIgnoreHostKey",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "insecureOCIForceHttp",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "noProxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "proxy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "useAzureWorkloadIdentity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhookManifestCacheWarmDisabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

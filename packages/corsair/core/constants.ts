@@ -716,6 +716,7 @@ export const BaseProviders = [
 	'helpscout',
 	'helpwise',
 	'here',
+	'heroku',
 	'hetzner',
 	'hevy',
 	'heypocket',
@@ -1320,6 +1321,7 @@ export const BaseProviders = [
 	'saucelabs',
 	'savvycal',
 	'scaleai',
+	'scaleway',
 	'scheduleonce',
 	'scrapecreators',
 	'scrapedo',
@@ -1623,6 +1625,7 @@ export const BaseProviders = [
 	'vpndetection',
 	'vtex',
 	'vtiger',
+	'vultr',
 	'waboxapp',
 	'wachete',
 	'waiverfile',
@@ -2431,6 +2434,7 @@ export const ProviderDisplayNames = {
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
+	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	hevy: 'Hevy',
 	heypocket: 'Pocket',
@@ -3035,6 +3039,7 @@ export const ProviderDisplayNames = {
 	saucelabs: 'Sauce Labs',
 	savvycal: 'SavvyCal',
 	scaleai: 'Scale AI',
+	scaleway: 'Scaleway',
 	scheduleonce: 'ScheduleOnce',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
@@ -3338,6 +3343,7 @@ export const ProviderDisplayNames = {
 	vpndetection: 'VPNDetection',
 	vtex: 'VTEX',
 	vtiger: 'Vtiger',
+	vultr: 'Vultr',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
 	waiverfile: 'WaiverFile',
@@ -4153,6 +4159,7 @@ export type AllProviders =
 	| 'helpscout'
 	| 'helpwise'
 	| 'here'
+	| 'heroku'
 	| 'hetzner'
 	| 'hevy'
 	| 'hex'
@@ -4757,6 +4764,7 @@ export type AllProviders =
 	| 'saucelabs'
 	| 'savvycal'
 	| 'scaleai'
+	| 'scaleway'
 	| 'scheduleonce'
 	| 'scrapecreators'
 	| 'scrapedo'
@@ -5060,6 +5068,7 @@ export type AllProviders =
 	| 'vpndetection'
 	| 'vtex'
 	| 'vtiger'
+	| 'vultr'
 	| 'waboxapp'
 	| 'wachete'
 	| 'waiverfile'

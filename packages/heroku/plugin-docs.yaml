@@ -1,0 +1,289 @@
+displayName: Heroku
+domain: heroku.com
+description: "Manage Heroku apps, dynos, releases, add-ons and pipelines and receive signed app events."
+category: developer
+readmeAuthLine: "Copy your API key from Heroku Account settings."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Heroku API token", "placeholder": "Copy your API key from Heroku Account settings"}}
+  check: {"op": "account.get", "args": {}}
+overviewNote: |
+  Copy your API key from Heroku Account settings. For shared applications, register an OAuth client in Account settings and request identity and write-protected for account identity and app operations. Connect reads your account. Lists return items and nextRange. Pass nextRange unchanged as range, for example "id ..; max=20". Register app webhooks with a separate signing secret per account and store it as webhook_signature. Heroku signs the raw body with HMAC-SHA256. Deduplicate deliveries by event ID. Use release.get for release status. Build and release output includes an incomplete flag when a stream times out. Recent runtime logs are unavailable for Fir apps. Config edits restart the app. Config values are never returned. Restarting dynos interrupts running work.
+
+  See the [Heroku API reference](https://devcenter.heroku.com/articles/platform-api-reference).
+examples:
+  read:
+    path: account.get
+    title: "Info for account."
+    args: {}
+apiExamples:
+  app.getLogs:
+    args: {"app_id_or_name": "example-app", "body": {"lines": 100, "tail": false}}
+  release.getOutput:
+    args: {"app_id_or_name": "example-app", "release_id_or_version": "01234567-89ab-cdef-0123-456789abcdef"}
+  build.getLog:
+    args: {"app_id_or_name": "example-app", "build_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  configVar.update:
+    args: {"app_id_or_name": "example-app", "body": {"LOG_LEVEL": "info", "OLD_FLAG": null}}
+  configVar.listNames:
+    args: {"app_id_or_name": "example-app"}
+  appWebhook.update:
+    args: {"app_id_or_name": "example-app", "app_webhook_id": "01234567-89ab-cdef-0123-456789abcdef", "body": {"level": "sync", "include": ["api:release"], "url": "https://example.org/hooks/heroku", "secret": "example-signing-value"}}
+  appWebhook.create:
+    args: {"app_id_or_name": "example-app", "body": {"level": "sync", "include": ["api:release"], "url": "https://example.org/hooks/heroku", "secret": "example-signing-value"}}
+  reviewApp.create:
+    args: {"body": {"branch": "preview", "pipeline": "01234567-89ab-cdef-0123-456789abcdef", "source_blob": {"url": "https://example.org/app.tar.gz", "version": "v1.0.0"}}}
+  source.create:
+    args: {}
+  pipelinePromotion.create:
+    args: {"body": {"pipeline": {"id": "01234567-89ab-cdef-0123-456789abcdef"}, "source": {"app": {"id": "01234567-89ab-cdef-0123-456789abcdef"}}, "targets": [{"app": {"id": "11234567-89ab-cdef-0123-456789abcdef"}}]}}
+  build.create:
+    args: {"app_id_or_name": "example-app", "body": {"source_blob": {"url": "https://example.org/app.tar.gz", "version": "v1.0.0"}}}
+  account.get:
+    args: {}
+  accountDelinquency.get:
+    args: {}
+  accountFeature.get:
+    args: {"account_feature_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  accountFeature.list:
+    args: {"range": "id ..; max=20"}
+  addOn.list:
+    args: {"range": "id ..; max=20"}
+  addOn.get:
+    args: {"add_on_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOn.create:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"plan": "heroku-postgresql:essential-0"}}
+  addOn.remove:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "add_on_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOn.getByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "add_on_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOn.listByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOn.update:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "add_on_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"plan": "heroku-postgresql:essential-1"}}
+  addOn.listByUser:
+    args: {"account_email_or_id_or_self": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOn.listByTeam:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOnAttachment.get:
+    args: {"add_on_attachment_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOnAttachment.list:
+    args: {"range": "id ..; max=20"}
+  addOnAttachment.listByAddOn:
+    args: {"add_on_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOnAttachment.listByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOnAttachment.getByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "add_on_attachment_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOnRegionCapability.list:
+    args: {"range": "id ..; max=20"}
+  addOnRegionCapability.listByAddOnService:
+    args: {"add_on_service_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOnRegionCapability.listByRegion:
+    args: {"region_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  addOnService.get:
+    args: {"add_on_service_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  addOnService.list:
+    args: {"range": "id ..; max=20"}
+  app.create:
+    args: {"body": {"name": "example-project", "region": "us", "stack": "heroku-24"}}
+  app.remove:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  app.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  app.list:
+    args: {"range": "id ..; max=20"}
+  app.listOwnedAndCollaborated:
+    args: {"account_email_or_id_or_self": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  app.update:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"maintenance": false, "name": "example-project"}}
+  app.enableAcm:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  app.disableAcm:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  app.refreshAcm:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  appFeature.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "app_feature_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  appFeature.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  appFeature.update:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "app_feature_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"enabled": true}}
+  appWebhook.remove:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "app_webhook_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  appWebhook.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "app_webhook_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  appWebhook.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  build.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "build_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  build.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  build.removeCache:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  build.cancel:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "build_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  collaborator.create:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"user": "developer@example.org"}}
+  collaborator.remove:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "collaborator_email_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  collaborator.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "collaborator_email_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  collaborator.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  domain.create:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"hostname": "app.example.org", "sni_endpoint": null}}
+  domain.remove:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "domain_id_or_hostname": "01234567-89ab-cdef-0123-456789abcdef"}
+  domain.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "domain_id_or_hostname": "01234567-89ab-cdef-0123-456789abcdef"}
+  domain.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  dyno.restart:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "dyno_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.restartFormation:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "dyno_formation_type": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.restartAll:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.stop:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "dyno_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.stopFormation:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "dyno_formation_type": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "dyno_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  dyno.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  dynoSize.get:
+    args: {"dyno_size_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  dynoSize.list:
+    args: {"range": "id ..; max=20"}
+  dynoSize.listForApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  formation.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "formation_id_or_type": "01234567-89ab-cdef-0123-456789abcdef"}
+  formation.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  formation.update:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "formation_id_or_type": "01234567-89ab-cdef-0123-456789abcdef", "body": {"quantity": 1, "dyno_size": {"name":"basic"}}}
+  generation.get:
+    args: {"stack_name_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  generation.list:
+    args: {"range": "id ..; max=20"}
+  generation.listByTeam:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipeline.create:
+    args: {"body": {"name": "example-project"}}
+  pipeline.get:
+    args: {"pipeline_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipeline.remove:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipeline.update:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "body": {"name": "example-project"}}
+  pipeline.list:
+    args: {"range": "id ..; max=20"}
+  pipelineBuild.list:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelineCoupling.listByPipeline:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelineCoupling.listByCurrentUser:
+    args: {"range": "id ..; max=20"}
+  pipelineCoupling.list:
+    args: {"range": "id ..; max=20"}
+  pipelineCoupling.listByTeam:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelineCoupling.create:
+    args: {"body": {"app": "example-project", "pipeline": "01234567-89ab-cdef-0123-456789abcdef", "stage": "staging"}}
+  pipelineCoupling.get:
+    args: {"pipeline_coupling_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipelineCoupling.remove:
+    args: {"pipeline_coupling_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipelineCoupling.update:
+    args: {"pipeline_coupling_id": "01234567-89ab-cdef-0123-456789abcdef", "body": {"stage": "production"}}
+  pipelineCoupling.getByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipelineDeployment.list:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelinePromotion.get:
+    args: {"pipeline_promotion_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  pipelinePromotionTarget.list:
+    args: {"pipeline_promotion_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelineRelease.list:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  pipelineStack.getDefault:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  plan.get:
+    args: {"plan_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  plan.getByAddOn:
+    args: {"add_on_service_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "plan_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  plan.listByAddOn:
+    args: {"add_on_service_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  rateLimit.get:
+    args: {}
+  region.get:
+    args: {"region_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  region.list:
+    args: {"range": "id ..; max=20"}
+  release.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "release_id_or_version": "01234567-89ab-cdef-0123-456789abcdef"}
+  release.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  release.create:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"slug": "01234567-89ab-cdef-0123-456789abcdef"}}
+  release.rollback:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "body": {"release": "v3"}}
+  reviewApp.get:
+    args: {"review_app_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  reviewApp.remove:
+    args: {"review_app_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  reviewApp.getByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  reviewApp.list:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  reviewApp.getConfiguration:
+    args: {"pipeline_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  sniEndpoint.get:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "sni_endpoint_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  sniEndpoint.list:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  space.list:
+    args: {"range": "id ..; max=20"}
+  space.get:
+    args: {"space_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  space.getNetworkAddressTranslation:
+    args: {"space_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  spaceTopology.get:
+    args: {"space_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  stack.get:
+    args: {"stack_name_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  stack.list:
+    args: {"range": "id ..; max=20"}
+  stack.listByApp:
+    args: {"app_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  team.list:
+    args: {"range": "id ..; max=20"}
+  team.get:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  team.listByEnterpriseAccount:
+    args: {"enterprise_account_id_or_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamApp.get:
+    args: {"team_app_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  teamApp.listByTeam:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamAppCollaborator.get:
+    args: {"team_app_name": "01234567-89ab-cdef-0123-456789abcdef", "team_app_collaborator_email": "01234567-89ab-cdef-0123-456789abcdef"}
+  teamAppCollaborator.list:
+    args: {"team_app_name": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamAppPermission.list:
+    args: {"range": "id ..; max=20"}
+  teamDelinquency.get:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef"}
+  teamFeature.get:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "team_feature_id_or_name": "01234567-89ab-cdef-0123-456789abcdef"}
+  teamFeature.list:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamMember.list:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamMember.listByMember:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "team_member_email_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
+  teamSpace.list:
+    args: {"team_name_or_id": "01234567-89ab-cdef-0123-456789abcdef", "range": "id ..; max=20"}
