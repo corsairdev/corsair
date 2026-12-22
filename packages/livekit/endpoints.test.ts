@@ -112,6 +112,36 @@ it.each(cases)(
 										: { roomAdmin: true, room: c.args.room },
 					}),
 		});
+		const grants = JSON.parse(Buffer.from(b!, 'base64url').toString());
+		const desiredVideo =
+			c.id === 'rooms.list'
+				? { roomList: true }
+				: ['rooms.create', 'rooms.remove'].includes(c.id)
+					? { roomCreate: true }
+					: c.id.startsWith('egress.')
+						? { roomRecord: true }
+						: c.id.startsWith('ingress.')
+							? { ingressAdmin: true }
+							: c.id.startsWith('sip.')
+								? c.id === 'sip.transferParticipant'
+									? { room: c.args.roomName, roomAdmin: true }
+									: {}
+								: {
+										roomAdmin: true,
+										room: c.args.room,
+										...(c.args.destinationRoom
+											? { destinationRoom: c.args.destinationRoom }
+											: {}),
+									};
+		expect(grants.video).toStrictEqual(desiredVideo);
+		expect(grants.sip).toStrictEqual(
+			c.id.startsWith('sip.')
+				? c.id.endsWith('Participant')
+					? { call: true }
+					: { admin: true }
+				: undefined,
+		);
+
 		expect(url.search).toBe('');
 		expect(JSON.parse(String(init?.body))).toEqual(c.args);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
