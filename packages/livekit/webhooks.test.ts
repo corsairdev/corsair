@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { livekit } from './index';
-import { events } from './webhooks';
+import { events, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
 const before = jest.fn((ctx, args) => ({ ctx, args }));
@@ -42,6 +42,9 @@ it.each(Object.entries(events))(
 				'.' +
 				createHmac('sha256', secret).update(token).digest('base64url'),
 		};
+		expect(
+			webhookSchemas[action]!.payload.safeParse(JSON.parse(rawBody)).success,
+		).toBe(true);
 		const req = {
 			headers,
 			rawBody,

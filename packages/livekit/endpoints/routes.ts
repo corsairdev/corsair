@@ -53,7 +53,8 @@ export const routes = {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/UpdateParticipant',
 		riskLevel: 'destructive',
-		description: 'Change a participant\u2019s name, permissions or metadata.',
+		description:
+			'Change a participant\u2019s name, permissions or metadata. A permission object replaces every permission, including omitted fields.',
 		empty: false,
 	},
 	'participants.move': {
@@ -103,224 +104,247 @@ export const routes = {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartRoomCompositeEgress',
 		riskLevel: 'destructive',
-		description: 'Start room composite egress.',
+		description:
+			'Start room composite recording or streaming. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.startWebEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartWebEgress',
 		riskLevel: 'destructive',
-		description: 'Start web egress.',
+		description:
+			'Start web recording or streaming. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.startTrackCompositeEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartTrackCompositeEgress',
 		riskLevel: 'destructive',
-		description: 'Start track composite egress.',
+		description:
+			'Start track composite recording or streaming. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.startParticipantEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartParticipantEgress',
 		riskLevel: 'destructive',
-		description: 'Start participant egress.',
+		description:
+			'Start participant recording or streaming. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.startTrackEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartTrackEgress',
 		riskLevel: 'destructive',
-		description: 'Start track egress.',
+		description:
+			'Start track recording or streaming. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.startEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StartEgress',
 		riskLevel: 'destructive',
-		description: 'Start egress.',
+		description:
+			'Start recording or streaming selected media to one or more outputs. Media processing can incur charges.',
 		empty: false,
 	},
 	'egress.updateLayout': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/UpdateLayout',
 		riskLevel: 'write',
-		description: 'Update layout.',
+		description: 'Change the layout of a running room recording.',
 		empty: false,
 	},
 	'egress.updateStream': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/UpdateStream',
 		riskLevel: 'destructive',
-		description: 'Update stream.',
+		description: 'Add or remove destinations while a stream is running.',
 		empty: false,
 	},
 	'egress.stopEgress': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/StopEgress',
 		riskLevel: 'destructive',
-		description: 'Stop egress.',
+		description: 'End a recording or stop streaming to all destinations.',
 		empty: false,
 	},
 	'egress.list': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/ListEgress',
 		riskLevel: 'read',
-		description: 'List egress.',
+		description:
+			'Find current or completed recordings and their storage locations by room or egress ID.',
 		empty: false,
 	},
 	'ingress.list': {
 		method: 'POST',
 		path: '/twirp/livekit.Ingress/ListIngress',
 		riskLevel: 'read',
-		description: 'List ingress.',
+		description:
+			'Find media inputs by room or ingress ID. Stream keys are available only at creation.',
 		empty: false,
 	},
 	'ingress.create': {
 		method: 'POST',
 		path: '/twirp/livekit.Ingress/CreateIngress',
 		riskLevel: 'destructive',
-		description: 'Create ingress.',
+		description:
+			'Publish RTMP, WHIP or URL media into a room. Save the stream key returned for a push input.',
 		empty: false,
 	},
 	'ingress.update': {
 		method: 'POST',
 		path: '/twirp/livekit.Ingress/UpdateIngress',
 		riskLevel: 'destructive',
-		description: 'Update ingress.',
+		description:
+			'Change an input\u2019s room, participant identity or transcoding settings.',
 		empty: false,
 	},
 	'ingress.delete': {
 		method: 'POST',
 		path: '/twirp/livekit.Ingress/DeleteIngress',
 		riskLevel: 'destructive',
-		description: 'Delete ingress.',
+		description: 'Remove an input and stop its media stream.',
 		empty: false,
 	},
 	'agents.createDispatch': {
 		method: 'POST',
 		path: '/twirp/livekit.AgentDispatchService/CreateDispatch',
 		riskLevel: 'destructive',
-		description: 'Create dispatch.',
+		description: 'Start a named agent in a room. This can run a paid worker.',
 		empty: false,
 	},
 	'agents.deleteDispatch': {
 		method: 'POST',
 		path: '/twirp/livekit.AgentDispatchService/DeleteDispatch',
 		riskLevel: 'destructive',
-		description: 'Delete dispatch.',
+		description: 'Stop an agent dispatch by room and dispatch ID.',
 		empty: false,
 	},
 	'agents.listDispatch': {
 		method: 'POST',
 		path: '/twirp/livekit.AgentDispatchService/ListDispatch',
 		riskLevel: 'read',
-		description: 'List dispatch.',
+		description:
+			'Find the agents dispatched to a room or look up one dispatch ID.',
 		empty: false,
 	},
 	'sip.createInboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/CreateSIPInboundTrunk',
 		riskLevel: 'destructive',
-		description: 'Create SIP inbound trunk.',
+		description:
+			'Configure phone numbers and authentication for incoming SIP calls.',
 		empty: false,
 	},
 	'sip.updateInboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/UpdateSIPInboundTrunk',
 		riskLevel: 'destructive',
-		description: 'Update SIP inbound trunk.',
+		description:
+			'Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.',
 		empty: false,
 	},
 	'sip.listInboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/ListSIPInboundTrunk',
 		riskLevel: 'read',
-		description: 'List SIP inbound trunk.',
+		description:
+			'List configured inbound trunks. Pass page.afterId to continue.',
 		empty: false,
 	},
 	'sip.getInboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/GetSIPInboundTrunk',
 		riskLevel: 'read',
-		description: 'Get SIP inbound trunk.',
+		description:
+			'Read inbound SIP routing and allowed callers without the trunk password.',
 		empty: false,
 	},
 	'sip.createOutboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/CreateSIPOutboundTrunk',
 		riskLevel: 'destructive',
-		description: 'Create SIP outbound trunk.',
+		description:
+			'Configure a SIP gateway and caller numbers for outbound calls.',
 		empty: false,
 	},
 	'sip.updateOutboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/UpdateSIPOutboundTrunk',
 		riskLevel: 'destructive',
-		description: 'Update SIP outbound trunk.',
+		description:
+			'Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.',
 		empty: false,
 	},
 	'sip.listOutboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/ListSIPOutboundTrunk',
 		riskLevel: 'read',
-		description: 'List SIP outbound trunk.',
+		description:
+			'List configured outbound trunks. Pass page.afterId to continue.',
 		empty: false,
 	},
 	'sip.getOutboundTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/GetSIPOutboundTrunk',
 		riskLevel: 'read',
-		description: 'Get SIP outbound trunk.',
+		description:
+			'Read SIP gateway and caller settings without the trunk password.',
 		empty: false,
 	},
 	'sip.createDispatchRule': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/CreateSIPDispatchRule',
 		riskLevel: 'destructive',
-		description: 'Create SIP dispatch rule.',
+		description:
+			'Choose which room should receive calls from an inbound trunk.',
 		empty: false,
 	},
 	'sip.updateDispatchRule': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/UpdateSIPDispatchRule',
 		riskLevel: 'destructive',
-		description: 'Update SIP dispatch rule.',
+		description: 'Change how incoming calls are assigned to rooms.',
 		empty: false,
 	},
 	'sip.listDispatchRule': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/ListSIPDispatchRule',
 		riskLevel: 'read',
-		description: 'List SIP dispatch rule.',
+		description:
+			'List configured dispatch rules. Pass page.afterId to continue.',
 		empty: false,
 	},
 	'sip.deleteDispatchRule': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/DeleteSIPDispatchRule',
 		riskLevel: 'destructive',
-		description: 'Delete SIP dispatch rule.',
+		description: 'Remove an incoming call routing rule by ID.',
 		empty: false,
 	},
 	'sip.deleteTrunk': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/DeleteSIPTrunk',
 		riskLevel: 'destructive',
-		description: 'Delete SIP trunk.',
+		description: 'Remove a SIP gateway or inbound trunk by ID.',
 		empty: false,
 	},
 	'sip.createParticipant': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/CreateSIPParticipant',
 		riskLevel: 'destructive',
-		description: 'Create SIP participant.',
+		description:
+			'Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again.',
 		empty: false,
 	},
 	'sip.transferParticipant': {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/TransferSIPParticipant',
 		riskLevel: 'destructive',
-		description: 'Transfer SIP participant.',
+		description:
+			'Transfer a connected SIP participant to a phone number or SIP address.',
 		empty: false,
 	},
 	'rooms.createWithPreset': {

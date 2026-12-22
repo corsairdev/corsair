@@ -1,3 +1,5 @@
+// The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
+
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -5,9 +7,28 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 	if (!value || typeof value !== 'object') return false;
 	return Object.entries(value).some(
 		([k, v]) =>
-			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+			v !== undefined &&
+			![
+				'meta',
+				'metadata',
+				'variables',
+				'data',
+				'properties',
+				'customData',
+			].includes(k) &&
+			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
 }
+// An absent response payload is different from a collection with zero entries.
+function hasPayload(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
+
 const roomInfo = z.looseObject({
 	name: z.string(),
 	sid: z.string().nullish(),
@@ -27,20 +48,14 @@ export const livekitEndpointInputSchemas = {
 	'rooms.list': z.strictObject({
 		names: z.array(z.string().min(1)).min(1).optional(),
 	}),
-	'rooms.create': z
-		.strictObject({
-			name: z.string().min(1),
-			emptyTimeout: z.number().int().nonnegative().optional(),
-			departureTimeout: z.number().int().nonnegative().optional(),
-			maxParticipants: z.number().int().nonnegative().optional(),
-			metadata: z.string().optional(),
-			roomPreset: z.string().min(1).optional(),
-			tags: z.record(z.string(), z.string()).optional(),
-		})
-		.refine(
-			(v) => !hasSensitiveSetting(v, /^(roomPreset|egress|agents)$/i),
-			'Use rooms.createWithPreset for live settings.',
-		),
+	'rooms.create': z.strictObject({
+		name: z.string().min(1),
+		emptyTimeout: z.number().int().nonnegative().optional(),
+		departureTimeout: z.number().int().nonnegative().optional(),
+		maxParticipants: z.number().int().nonnegative().optional(),
+		metadata: z.string().optional(),
+		tags: z.record(z.string(), z.string()).optional(),
+	}),
 	'rooms.remove': z.strictObject({ room: z.string().min(1) }),
 	'rooms.updateMetadata': z.strictObject({
 		room: z.string().min(1),
@@ -63,6 +78,17 @@ export const livekitEndpointInputSchemas = {
 		attributes: z.record(z.string(), z.string()).optional(),
 		permission: z
 			.strictObject({
+				canPublishSources: z
+					.array(
+						z.enum([
+							'CAMERA',
+							'MICROPHONE',
+							'SCREEN_SHARE',
+							'SCREEN_SHARE_AUDIO',
+						]),
+					)
+					.optional(),
+				canUpdateMetadata: z.boolean().optional(),
 				canPublish: z.boolean().optional(),
 				canSubscribe: z.boolean().optional(),
 				canPublishData: z.boolean().optional(),
@@ -346,6 +372,15 @@ export const livekitEndpointInputSchemas = {
 		]),
 	}),
 	'sip.createParticipant': z.strictObject({
+		sipNumber: z.string().optional(),
+		dtmf: z.string().optional(),
+		participantMetadata: z.string().optional(),
+		participantAttributes: z.record(z.string(), z.string()).optional(),
+		headers: z.record(z.string(), z.string()).optional(),
+		ringingTimeout: z.string().optional(),
+		maxCallDuration: z.string().optional(),
+		hidePhoneNumber: z.boolean().optional(),
+		displayName: z.string().optional(),
 		sipTrunkId: z.union([
 			z.string().min(1),
 			z.number().int().transform(String),
@@ -363,6 +398,8 @@ export const livekitEndpointInputSchemas = {
 		transferTo: z.string().min(1),
 	}),
 	'rooms.createWithPreset': z.strictObject({
+		egress: z.record(z.string(), z.json()).optional(),
+		agents: z.array(z.looseObject({ agentName: z.string() })).optional(),
 		name: z.string().min(1),
 		emptyTimeout: z.number().int().nonnegative().optional(),
 		departureTimeout: z.number().int().nonnegative().optional(),
@@ -389,66 +426,88 @@ export const livekitEndpointOutputSchemas = {
 	'participants.update': participant,
 	'participants.move': z.strictObject({}),
 	'participants.forward': z.strictObject({}),
-	'tracks.mute': z.looseObject({
-		track: z.looseObject({ sid: z.string(), muted: z.boolean().nullish() }),
-	}),
+	'tracks.mute': z
+		.looseObject({
+			track: z.looseObject({ sid: z.string(), muted: z.boolean().nullish() }),
+		})
+		.refine(hasPayload),
 	'tracks.updateSubscriptions': z.strictObject({}),
 	'rooms.sendData': z.strictObject({}),
-	'rooms.performRpc': z.looseObject({ payload: z.string().nullish() }),
-	'egress.startRoomCompositeEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.startWebEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.startTrackCompositeEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.startParticipantEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.startTrackEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.startEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.updateLayout': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.updateStream': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
-	'egress.stopEgress': z.looseObject({
-		egressId: z.string(),
-		status: z.union([z.number(), z.string()]).nullish(),
-		roomName: z.string().nullish(),
-		startedAt: z.union([z.number(), z.string()]).nullish(),
-	}),
+	'rooms.performRpc': z
+		.looseObject({ payload: z.string().nullish() })
+		.refine(hasPayload),
+	'egress.startRoomCompositeEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.startWebEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.startTrackCompositeEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.startParticipantEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.startTrackEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.startEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.updateLayout': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.updateStream': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
+	'egress.stopEgress': z
+		.looseObject({
+			egressId: z.string(),
+			status: z.union([z.number(), z.string()]).nullish(),
+			roomName: z.string().nullish(),
+			startedAt: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
 	'egress.list': z.looseObject({
 		items: z
 			.array(
@@ -475,32 +534,42 @@ export const livekitEndpointOutputSchemas = {
 			.nullish(),
 		nextPageToken: z.looseObject({ token: z.string() }).nullish(),
 	}),
-	'ingress.create': z.looseObject({
-		ingressId: z.string(),
-		name: z.string().nullish(),
-		roomName: z.string().nullish(),
-		streamKey: z.string().nullish(),
-	}),
-	'ingress.update': z.looseObject({
-		ingressId: z.string(),
-		name: z.string().nullish(),
-		roomName: z.string().nullish(),
-	}),
-	'ingress.delete': z.looseObject({
-		ingressId: z.string(),
-		name: z.string().nullish(),
-		roomName: z.string().nullish(),
-	}),
-	'agents.createDispatch': z.looseObject({
-		id: z.string(),
-		room: z.string().nullish(),
-		agentName: z.string().nullish(),
-	}),
-	'agents.deleteDispatch': z.looseObject({
-		id: z.string(),
-		room: z.string().nullish(),
-		agentName: z.string().nullish(),
-	}),
+	'ingress.create': z
+		.looseObject({
+			ingressId: z.string(),
+			name: z.string().nullish(),
+			roomName: z.string().nullish(),
+			streamKey: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'ingress.update': z
+		.looseObject({
+			ingressId: z.string(),
+			name: z.string().nullish(),
+			roomName: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'ingress.delete': z
+		.looseObject({
+			ingressId: z.string(),
+			name: z.string().nullish(),
+			roomName: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'agents.createDispatch': z
+		.looseObject({
+			id: z.string(),
+			room: z.string().nullish(),
+			agentName: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'agents.deleteDispatch': z
+		.looseObject({
+			id: z.string(),
+			room: z.string().nullish(),
+			agentName: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'agents.listDispatch': z.looseObject({
 		agentDispatches: z
 			.array(
@@ -512,78 +581,109 @@ export const livekitEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'sip.createInboundTrunk': z.looseObject({
-		sipTrunkId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
-	'sip.updateInboundTrunk': z.looseObject({
-		sipTrunkId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
+	'sip.createInboundTrunk': z
+		.looseObject({
+			sipTrunkId: z.string(),
+			name: z.string().nullish(),
+			metadata: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'sip.updateInboundTrunk': z
+		.looseObject({
+			sipTrunkId: z.string(),
+			name: z.string().nullish(),
+			metadata: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'sip.listInboundTrunk': z.looseObject({
 		items: z
 			.array(z.looseObject({ name: z.string().nullish() }).nullable())
 			.nullish(),
 	}),
-	'sip.getInboundTrunk': z.looseObject({
-		trunk: z.looseObject({
+	'sip.getInboundTrunk': z
+		.looseObject({
+			trunk: z.looseObject({
+				sipTrunkId: z.string(),
+				name: z.string().nullish(),
+				metadata: z.string().nullish(),
+			}),
+		})
+		.refine(hasPayload),
+	'sip.createOutboundTrunk': z
+		.looseObject({
 			sipTrunkId: z.string(),
 			name: z.string().nullish(),
 			metadata: z.string().nullish(),
-		}),
-	}),
-	'sip.createOutboundTrunk': z.looseObject({
-		sipTrunkId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
-	'sip.updateOutboundTrunk': z.looseObject({
-		sipTrunkId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
+		})
+		.refine(hasPayload),
+	'sip.updateOutboundTrunk': z
+		.looseObject({
+			sipTrunkId: z.string(),
+			name: z.string().nullish(),
+			metadata: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'sip.listOutboundTrunk': z.looseObject({
 		items: z
 			.array(z.looseObject({ name: z.string().nullish() }).nullable())
 			.nullish(),
 	}),
-	'sip.getOutboundTrunk': z.looseObject({
-		trunk: z.looseObject({
-			sipTrunkId: z.string(),
+	'sip.getOutboundTrunk': z
+		.looseObject({
+			trunk: z.looseObject({
+				sipTrunkId: z.string(),
+				name: z.string().nullish(),
+				metadata: z.string().nullish(),
+			}),
+		})
+		.refine(hasPayload),
+	'sip.createDispatchRule': z
+		.looseObject({
+			sipDispatchRuleId: z.string(),
 			name: z.string().nullish(),
 			metadata: z.string().nullish(),
-		}),
-	}),
-	'sip.createDispatchRule': z.looseObject({
-		sipDispatchRuleId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
-	'sip.updateDispatchRule': z.looseObject({
-		sipDispatchRuleId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
+		})
+		.refine(hasPayload),
+	'sip.updateDispatchRule': z
+		.looseObject({
+			sipDispatchRuleId: z.string(),
+			name: z.string().nullish(),
+			metadata: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'sip.listDispatchRule': z.looseObject({
 		items: z
 			.array(z.looseObject({ name: z.string().nullish() }).nullable())
 			.nullish(),
 	}),
-	'sip.deleteDispatchRule': z.looseObject({
-		sipDispatchRuleId: z.string(),
-		name: z.string().nullish(),
-		metadata: z.string().nullish(),
-	}),
-	'sip.deleteTrunk': z.looseObject({ sipTrunkId: z.string() }),
-	'sip.createParticipant': z.looseObject({
-		participantId: z.string().nullish(),
-		participantIdentity: z.string().nullish(),
-		roomName: z.string().nullish(),
-		sipCallId: z.string().nullish(),
-	}),
+	'sip.deleteDispatchRule': z
+		.looseObject({
+			sipDispatchRuleId: z.string(),
+			name: z.string().nullish(),
+			metadata: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'sip.deleteTrunk': z
+		.looseObject({ sipTrunkId: z.string() })
+		.refine(hasPayload),
+	'sip.createParticipant': z
+		.looseObject({
+			participantId: z.string().nullish(),
+			participantIdentity: z.string().nullish(),
+			roomName: z.string().nullish(),
+			sipCallId: z.string().nullish(),
+		})
+		.refine(hasPayload),
 	'sip.transferParticipant': z.strictObject({}),
 	'rooms.createWithPreset': roomInfo,
-	'egress.downloadRecording': FileOutputSchema,
+	'egress.downloadRecording': z
+		.union([
+			FileOutputSchema,
+			z.object({
+				location: z.string(),
+				size: z.number().optional(),
+				message: z.string(),
+			}),
+		])
+		.refine(hasPayload),
 };

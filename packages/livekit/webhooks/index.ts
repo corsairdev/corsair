@@ -28,12 +28,16 @@ type Event = keyof typeof events;
 const ref = z
 	.string()
 	.regex(/^[A-Za-z0-9_-]{1,150}$/)
-	.optional();
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
 	eventId: ref,
 	roomSid: ref,
 	participantSid: ref,
+	trackSid: ref,
+	egressId: ref,
+	ingressId: ref,
 });
 function parse(body: unknown) {
 	try {
@@ -43,6 +47,9 @@ function parse(body: unknown) {
 			eventId: x?.id,
 			roomSid: x?.room?.sid,
 			participantSid: x?.participant?.sid,
+			trackSid: x?.track?.sid,
+			egressId: x?.egressInfo?.egressId,
+			ingressId: x?.ingressInfo?.ingressId,
 		}).data;
 	} catch {
 		return undefined;
@@ -144,10 +151,17 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				event: z.literal(event),
+				id: z.string().optional(),
+				room: z.looseObject({}).optional(),
+				participant: z.looseObject({}).optional(),
+				egressInfo: z.looseObject({}).optional(),
+				ingressInfo: z.looseObject({}).optional(),
+				track: z.looseObject({}).optional(),
+			}),
 			response: eventSchema,
-			description:
-				'LiveKit ' + event + ' notification with sensitive fields omitted.',
+			description: 'LiveKit ' + event + ' notification.',
 		},
 	]),
 );

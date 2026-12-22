@@ -1,3 +1,4 @@
+import { routes } from './endpoints/routes';
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
 	resolveFileInput: jest.fn(async () => ({
@@ -222,6 +223,49 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([
+		'agents.listDispatch',
+		'egress.list',
+		'ingress.list',
+		'participants.forward',
+		'participants.list',
+		'participants.move',
+		'participants.remove',
+		'rooms.list',
+		'rooms.remove',
+		'rooms.sendData',
+		'sip.listDispatchRule',
+		'sip.listInboundTrunk',
+		'sip.listOutboundTrunk',
+		'sip.transferParticipant',
+		'tracks.updateSubscriptions',
+	]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
+it('uses the returned media page token without reformatting it', async () => {
+	const token = { token: 'next-page' };
+	mock
+		.mockResolvedValueOnce(reply({ items: [], next_page_token: token }, 200))
+		.mockResolvedValueOnce(reply({ items: [] }, 200));
+	const page = await api.egress.list({});
+	await api.egress.list({ pageToken: page.nextPageToken ?? undefined });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).pageToken).toEqual(
+		token,
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'rooms.list')!;
 	const content = {
@@ -271,7 +315,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'rooms.list')!;
 	const text =
@@ -280,4 +332,126 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it('R8 accepts Twirp egress and SIP fields and leaves attribute keys alone', async () => {
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				items: [
+					{
+						egress_id: 'EG_1',
+						room_name: 'room',
+						started_at: '0',
+						attributes: { room_name: 'custom' },
+					},
+				],
+			},
+			200,
+		),
+	);
+	expect(await call('egress.list', {})).toMatchObject({
+		items: [
+			{
+				egressId: 'EG_1',
+				roomName: 'room',
+				attributes: { room_name: 'custom' },
+			},
+		],
+	});
+});
+it('R8 returns an ingress stream key once', async () => {
+	mock.mockResolvedValueOnce(
+		reply({ ingress_id: 'IN_1', stream_key: 'once' }, 200),
+	);
+	expect(await call('ingress.create', { inputType: 'WHIP_INPUT' })).toEqual({
+		ingressId: 'IN_1',
+		streamKey: 'once',
+	});
+});
+it('R8 finds file_results and reports missing files clearly', async () => {
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				items: [
+					{
+						egress_id: 'EG_1',
+						file_results: [{ location: 'https://media.example.org/room.mp4' }],
+					},
+				],
+			},
+			200,
+		),
+	);
+	expect(
+		await call('egress.downloadRecording', { egressId: 'EG_1' }),
+	).toMatchObject({ byteLength: 3 });
+	mock.mockResolvedValueOnce(reply({ items: [] }, 200));
+	await expect(
+		call('egress.downloadRecording', { egressId: 'EG_1' }),
+	).rejects.toThrow('No downloadable recording');
+});
+it('R8 keeps TURN passwords and storage credentials private', async () => {
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				rooms: [
+					{
+						name: 'sale',
+						turn_password: 'omit',
+						access_key: 'omit',
+						session_token: 'omit',
+						account_key: 'omit',
+						assume_role_external_id: 'omit',
+					},
+				],
+			},
+			200,
+		),
+	);
+	expect(await call('rooms.list', {})).toEqual({ rooms: [{ name: 'sale' }] });
+});
+it('R8 reports the original location and size of oversized files', async () => {
+	const location = 'https://media.example.org/meeting.mp4';
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				items: [
+					{
+						egress_id: 'EG_1',
+						file_results: [{ location, size: '300000000' }],
+					},
+				],
+			},
+			200,
+		),
+	);
+	expect(
+		await call('egress.downloadRecording', { egressId: 'EG_1' }),
+	).toMatchObject({
+		location,
+		size: 300000000,
+		message: expect.stringContaining('too large'),
+	});
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });
