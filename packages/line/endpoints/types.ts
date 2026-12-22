@@ -341,6 +341,7 @@ export const lineEndpointInputSchemas = {
 			z
 				.string()
 				.regex(/^[0-9]+$/)
+				.refine((x) => Number.isSafeInteger(Number(x)))
 				.transform(Number),
 		]),
 	}),
@@ -771,6 +772,6 @@ export const lineEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'menus.applyBatch': z
-		.strictObject({ requestId: z.string().optional() })
+		.looseObject({ requestId: z.string().optional() })
 		.nullable(),
 };

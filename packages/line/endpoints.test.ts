@@ -194,6 +194,19 @@ it.each(['text/plain', 'application/json'])(
 		});
 	},
 );
+it.each(['{}', ''])(
+	'keeps the request ID for an accepted rich menu batch',
+	async (body) => {
+		const c = cases.find((c) => c.id === 'menus.applyBatch')!;
+		mock.mockResolvedValueOnce(
+			new Response(body, {
+				status: 202,
+				headers: { 'X-Line-Request-Id': 'menu-1' },
+			}),
+		);
+		expect(await call(c.id, c.args)).toMatchObject({ requestId: 'menu-1' });
+	},
+);
 it('reports an oversized response explicitly', async () => {
 	const c = cases[0]!;
 	mock.mockResolvedValueOnce(
@@ -287,5 +300,23 @@ it('keeps non-UTF-8 attachment bytes intact', async () => {
 	);
 	expect(await call('files.content', { messageId: '123' })).toMatchObject({
 		contentBase64: Buffer.from(bytes).toString('base64'),
+	});
+});
+it('preserves ordinary public links and the rest of a redacted sentence', async () => {
+	const c = cases[0]!;
+	const publicUrl = 'https://example.org/shop?key=title';
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				publicUrl,
+				note: 'Your OTP is 123456, meet at 7',
+			},
+			200,
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		publicUrl,
+		note: 'Your OTP is [private code omitted], meet at 7',
 	});
 });

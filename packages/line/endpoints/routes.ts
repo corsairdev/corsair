@@ -498,6 +498,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.',
-		empty: true,
+		empty: false,
 	},
 } as const;
