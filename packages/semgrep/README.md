@@ -79,7 +79,7 @@ Web API token from Semgrep Settings → Tokens.
 
 ## Webhooks
 
-No webhooks.
+Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

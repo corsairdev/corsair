@@ -14,6 +14,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { SemgrepSchema } from './schema';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 export const semgrepAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
@@ -22,6 +29,8 @@ export type SemgrepPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** Semgrep API key. A stored account key takes precedence. */
 	key?: string;
+	webhookSecret?: string;
+	webhookHooks?: SemgrepPlugin<SemgrepPluginOptions>['webhookHooks'];
 	hooks?: SemgrepPlugin<SemgrepPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -39,7 +48,7 @@ export type SemgrepPlugin<T extends SemgrepPluginOptions> = CorsairPlugin<
 	'semgrep',
 	typeof SemgrepSchema,
 	typeof endpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof semgrepAuthConfig
@@ -75,9 +84,13 @@ export function semgrep<const T extends SemgrepPluginOptions>(
 		schema: SemgrepSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
-		webhooks: {},
+		webhooks,
+		webhookSchemas,
+		webhookContract,
+		pluginWebhookMatcher: match,
 
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
@@ -99,6 +112,13 @@ export function semgrep<const T extends SemgrepPluginOptions>(
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			if (source === 'webhook') {
+				const secret =
+					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
+					(fallback ? options.webhookSecret?.trim() : undefined);
+				if (!secret) throw new AuthMissingError('semgrep', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
