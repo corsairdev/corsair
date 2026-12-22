@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's own MCP server, by app id. Checked 16 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -52,6 +52,47 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'How do I load fewer GitHub MCP tools?',
 			answer:
 				"GitHub's remote server loaded 46 tools by default on 16 December 2026. The header `X-MCP-Toolsets` picks groups of tools, and `X-MCP-Tools` picks single ones. Corsair gives your client at most 11 tools however many apps you connect, and your agent looks up GitHub operations when it needs them.",
+		},
+	],
+	apollo: [
+		{
+			id: 'find-work-emails',
+			question: 'Can Claude find work emails with Apollo?',
+			answer:
+				"Yes. With Apollo connected in Corsair, Claude can search people and companies in Apollo's data and enrich a person by name, email, LinkedIn URL or Apollo id. It runs on Corsair's account, so you need no Apollo account, and each call uses Corsair credits.",
+		},
+		{
+			id: 'corsair-people',
+			question: 'What is the difference between Apollo and Corsair People?',
+			answer:
+				"Both run on Corsair's account and work in Claude, ChatGPT and other MCP clients through the same link. Apollo searches people and companies by filters and also has job postings and company news. Corsair People starts from LinkedIn: from a company page it lists who works there, filtered by job level, job function and country, and from a person's profile URL it finds their work email. It costs 2 credits for each person or email it finds, and a miss is free.",
+		},
+		{
+			id: 'free-alternative',
+			question: 'Is there a free Apollo alternative in Claude?',
+			answer:
+				"Corsair's Free plan has 1,000 credits a month. Corsair People costs 2 credits per person or email found, so that is up to 500 lookups that find someone, or about 250 people with work emails, since listing a person and finding their email are two lookups. It does not find everyone's email, and it has no phone numbers or email sequences.",
+		},
+	],
+	linkedin: [
+		{
+			id: 'other-profiles',
+			question:
+				"Can a LinkedIn MCP server look up other people's profiles or emails?",
+			answer:
+				"Not through LinkedIn's own sign-in. With LinkedIn connected in Corsair, your agent can read your own profile and post, comment and react as you. To look someone up, add Corsair People to the same link: give it a person's LinkedIn profile URL and it returns their profile or work email, for 2 credits when it finds one. A miss is free.",
+		},
+		{
+			id: 'company-employees',
+			question: 'Can Claude list who works at a company on LinkedIn?',
+			answer:
+				"Yes, with Corsair People. Give it the company's LinkedIn page and it lists the people who work there, filtered by job level, job function and country, for 2 credits per person. Check the page URL if a list comes back empty: a wrong URL returns no people and no error.",
+		},
+		{
+			id: 'post-from-claude',
+			question: 'Can I post to LinkedIn from Claude or ChatGPT?',
+			answer:
+				'Yes. Connect LinkedIn in Corsair, add Corsair to your client and ask in plain words. Your agent can publish posts with images or video, comment and react as you. Put LinkedIn on a link in Strict mode and every post waits for your approval.',
 		},
 	],
 };
