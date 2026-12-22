@@ -33,7 +33,7 @@ pnpm add @corsair-dev/sinch
 | `conversations.list` | `sinch.api.conversations.list` | `read` | List conversations. |
 | `conversations.listRecent` | `sinch.api.conversations.listRecent` | `read` | List recent conversations. |
 | `conversations.stopActiveConversation` | `sinch.api.conversations.stopActiveConversation` | `destructive` | Stop conversation. |
-| `conversations.update` | `sinch.api.conversations.update` | `write` | Update a conversation. |
+| `conversations.update` | `sinch.api.conversations.update` | `destructive` | Update a conversation. |
 | `events.injectEvent` | `sinch.api.events.injectEvent` | `destructive` | Inject an event. |
 | `events.send` | `sinch.api.events.send` | `destructive` | Send an event. |
 | `fax.addCoverPage` | `sinch.api.fax.addCoverPage` | `write` | Add cover page. |
@@ -46,7 +46,7 @@ pnpm add @corsair-dev/sinch
 | `fax.deleteCoverPage` | `sinch.api.fax.deleteCoverPage` | `destructive` | Delete a cover page. |
 | `fax.deleteDomain` | `sinch.api.fax.deleteDomain` | `destructive` | Delete domain. |
 | `fax.deleteEmail` | `sinch.api.fax.deleteEmail` | `destructive` | Remove email. |
-| `fax.download` | `sinch.api.fax.download` | `read` | Download a fax PDF up to 25 MiB as base64. |
+| `fax.download` | `sinch.api.fax.download` | `read` | Download a fax PDF up to 128 MiB as a file. |
 | `fax.getBlockRule` | `sinch.api.fax.getBlockRule` | `read` | Get a number blocking rule. |
 | `fax.getCoverPage` | `sinch.api.fax.getCoverPage` | `read` | Get a cover page. |
 | `fax.getDomain` | `sinch.api.fax.getDomain` | `read` | Get domain. |
@@ -120,7 +120,7 @@ pnpm add @corsair-dev/sinch
 | `sms.retrieveInboundMessage` | `sinch.api.sms.retrieveInboundMessage` | `read` | Retrieve inbound message. |
 | `sms.send` | `sinch.api.sms.send` | `destructive` | Send. |
 | `sms.updateBatchMessage` | `sinch.api.sms.updateBatchMessage` | `destructive` | Update a Batch message. |
-| `sms.updateGroup` | `sinch.api.sms.updateGroup` | `write` | Update a group. |
+| `sms.updateGroup` | `sinch.api.sms.updateGroup` | `destructive` | Update a group. |
 | `transcoding.transcodeMessage` | `sinch.api.transcoding.transcodeMessage` | `read` | Transcode a message. |
 | `verification.getStatusById` | `sinch.api.verification.getStatusById` | `read` | Get verification by ID. |
 | `verification.getStatusByIdentity` | `sinch.api.verification.getStatusByIdentity` | `read` | Get verification by Identity. |
