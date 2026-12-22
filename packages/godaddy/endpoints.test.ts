@@ -631,3 +631,19 @@ it('masks the complete callback password but keeps caller query settings intact'
 		],
 	});
 });
+it('uses one comma-separated parameter for v1 statuses and v2 notification types', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json([]))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await call('domainsV1.list', { statuses: ['ACTIVE', 'CANCELLED'] });
+	await call('domainsV2.setNotificationPreferences', {
+		customerId: '01234567-89ab-4cde-8123-456789abcdef',
+		types: ['AUTO_RENEWAL', 'REGISTER'],
+	});
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('statuses'),
+	).toEqual(['ACTIVE,CANCELLED']);
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.getAll('types'),
+	).toEqual(['AUTO_RENEWAL,REGISTER']);
+});
