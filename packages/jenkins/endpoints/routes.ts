@@ -437,7 +437,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'Read console output with common credential assignments masked.',
+			'Read the console log as a text file. Jenkins controls which secrets it masks in the log.',
 		fixed: {},
 		status: 200,
 		form: false,

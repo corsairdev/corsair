@@ -288,7 +288,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=' + key,
+		link: 'https://example.org/file?X-Amz-Signature=customer-text',
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -348,4 +348,121 @@ it('reports oversized files without reading the stream', async () => {
 		}),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
+});
+
+it('finds a job, queues a parameterized build, follows it and downloads its console', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({ jobs: [{ name: 'Verify' }] }))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 201,
+				headers: { Location: '/queue/item/41/' },
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ id: 41, executable: { number: 7 } }))
+		.mockResolvedValueOnce(
+			Response.json({ number: 7, building: false, result: 'SUCCESS' }),
+		)
+		.mockResolvedValueOnce(new Response('token=customer-text\nDone'));
+	const jobs = await api.jobs.list({});
+	const jobPath = ('jobs' in jobs ? jobs.jobs?.[0]?.name : undefined) ?? '';
+	expect(jobPath).toBe('Verify');
+	const queued = await api.jobs.buildWithParameters({
+		jobPath,
+		body: { BRANCH: 'main' },
+	});
+	if (!('queueId' in queued)) throw new Error('Expected queue location');
+	const item = await api.queue.get({ id: queued.queueId });
+	const number = item.executable!.number;
+	expect(await api.builds.get({ jobPath, number })).toMatchObject({
+		result: 'SUCCESS',
+	});
+	expect(await api.builds.console({ jobPath, number })).toMatchObject({
+		text: 'token=customer-text\nDone',
+	});
+	expect(mock).toHaveBeenCalledTimes(5);
+});
+it('reports an accepted build even if a proxy omits Location', async () => {
+	mock.mockResolvedValueOnce(new Response(null, { status: 201 }));
+	expect(await api.jobs.build({ jobPath: 'Verify' })).toEqual({
+		status: 'accepted',
+	});
+});
+
+it('keeps a provider error code and status without echoing its message', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'INVALID_ARGUMENT', message: key }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400, code: 'INVALID_ARGUMENT' });
+	expect(String(error)).not.toContain(key);
+	expect(String(error)).not.toContain('Check the outcome');
+});
+it('recognizes sign-in errors sent inside successful HTTP responses', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: false,
+			error: { code: 'invalid_token', message: key },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 401,
+		code: 'invalid_token',
+	});
+});
+
+it('preserves customer text and only masks the password in named callback URLs', async () => {
+	const c = cases[0]!;
+	const message =
+		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
+	const fields = {
+		description: message,
+		link: 'https://example.org/?code=abc',
+		remoteUrl: 'https://name:pass@example.org/hook',
+	};
+	const data = Array.isArray(c.response)
+		? [fields]
+		: { ...(c.response as object), ...fields };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
+	const result = await call(c.id, c.args);
+	const item = (Array.isArray(result) ? result[0] : result) as Record<
+		string,
+		unknown
+	>;
+	expect(item).toMatchObject({
+		...fields,
+		remoteUrl: 'https://name:***@example.org/hook',
+	});
+
+	const save = cases.find((x) => x.id === 'jobs.buildWithParameters')!;
+	const body = { ...(save.args.body as object), NOTE: item.description };
+
+	mock.mockResolvedValueOnce(reply(save));
+	await call(save.id, { ...save.args, body });
+	const payload = String(mock.mock.calls.at(-1)![1]?.body);
+	expect(
+		save.form ? new URLSearchParams(payload).get('NOTE') : payload,
+	).toContain(message);
+});
+
+it('accepts an empty account without count or items', async () => {
+	const c = cases.find((x) => x.id === 'jobs.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	expect(await call(c.id, c.args)).toEqual({});
+});
+
+it('names an invalid input without echoing its contents', async () => {
+	const c = cases.find((x) => x.id === 'jobs.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		jobPath: { sensitive: key },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('jobPath');
+	expect(String(error)).not.toContain(key);
 });

@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.jenkins.api.account.current({});
 ```
 
-Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action.  The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. A queue receipt without a location returns status accepted. Check queue.list before another attempt.
 
 [API reference](https://www.jenkins.io/doc/book/using/remote-access-api/)
 
@@ -63,7 +63,7 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `builds.remove` | destructive | Remove a build by number. |
 | `builds.artifacts` | read | List archived artifacts for a build. |
 | `builds.download` | read | Download a build artifact up to 256 MiB. Returns a file. |
-| `builds.console` | read | Read console output with common credential assignments masked. |
+| `builds.console` | read | Read the console log as a text file. Jenkins controls which secrets it masks in the log. |
 | `queue.cancel` | destructive | Cancel an item that has not started. |
 | `agents.create` | destructive | Register an agent with Jenkins form JSON. |
 | `agents.toggleOffline` | destructive | Toggleoffline a Jenkins agent. |
