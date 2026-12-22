@@ -52,6 +52,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'

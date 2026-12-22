@@ -329,7 +329,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'service.usersPartialUpdate': {
+	'users.setActivation': {
 		path: '/{service}/{owner_username}/users/{user_username_or_ownerid}/',
 		method: 'PATCH',
 		riskLevel: 'destructive',

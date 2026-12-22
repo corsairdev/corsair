@@ -54,4 +54,4 @@ Set service to the Git provider, such as github or gitlab. The connection checks
 | `totals.get` | read | Commit coverage totals. |
 | `users.list` | read | User list. |
 | `users.get` | read | User detail. |
-| `service.usersPartialUpdate` | destructive | Update a user. |
+| `users.setActivation` | destructive | Update a user. |

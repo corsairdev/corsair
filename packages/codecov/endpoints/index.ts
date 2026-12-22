@@ -87,6 +87,9 @@ export const endpoints = {
 		resultsGet: operation('test.resultsGet'),
 	},
 	totals: { get: operation('totals.get') },
-	users: { list: operation('users.list'), get: operation('users.get') },
-	service: { usersPartialUpdate: operation('service.usersPartialUpdate') },
+	users: {
+		list: operation('users.list'),
+		get: operation('users.get'),
+		setActivation: operation('users.setActivation'),
+	},
 };

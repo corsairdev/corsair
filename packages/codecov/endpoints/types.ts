@@ -1020,7 +1020,7 @@ export const codecovEndpointInputSchemas = {
 		]),
 		user_username_or_ownerid: z.string().min(1),
 	}),
-	'service.usersPartialUpdate': z.strictObject({
+	'users.setActivation': z.strictObject({
 		owner_username: z.string().min(1),
 		service: z.string().min(1),
 		user_username_or_ownerid: z.string().min(1),
@@ -1058,5 +1058,5 @@ export const codecovEndpointOutputSchemas = {
 	'totals.get': modelCoverageReport,
 	'users.list': modelPaginatedUserList,
 	'users.get': modelUser,
-	'service.usersPartialUpdate': responseUser,
+	'users.setActivation': responseUser,
 };
