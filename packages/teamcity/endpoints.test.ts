@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { teamcity } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -483,4 +484,47 @@ it('allows project selection, an empty text reply and a build without cancellati
 	const info = fixture('builds.getCanceledInfo');
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await call(info.id, info.args)).toBeNull();
+});
+
+it.each([
+	'projects.add',
+	'projects.addBuildType',
+	'projects.addTemplate',
+] as const)('refuses source and copy settings for %s', async (id) => {
+	const args = fixture(id).args;
+	for (const [name, value] of Object.entries({
+		sourceProject: { locator: 'Prod' },
+		sourceProjectLocator: 'Prod',
+		sourceBuildType: { id: 'Build' },
+		sourceBuildTypeLocator: 'Build',
+		copyAllAssociatedSettings: true,
+		projectsIdsMap: {},
+		buildTypesIdsMap: {},
+		vcsRootsIdsMap: {},
+	})) {
+		await expect(
+			call(id, { ...args, body: { ...(args.body as object), [name]: value } }),
+		).rejects.toThrow();
+	}
+	expect(mock).not.toHaveBeenCalled();
+});
+it('names buildType in an invalid queue request', async () => {
+	await expect(call('buildQueue.add', { body: {} })).rejects.toThrow(
+		'body.buildType',
+	);
+});
+it('explains both ways to use a branch with a slash', async () => {
+	await expect(
+		call('builds.get', {
+			buildLocator: 'buildType:Example,branch:feature/login',
+		}),
+	).rejects.toThrow(/builds.list.*Base64url/);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('handles a streamed empty acceptance without retrying', async () => {
+	mock.mockResolvedValueOnce(new Response('', { status: 202 }));
+	expect(await call('buildQueue.add', fixture('buildQueue.add').args)).toEqual({
+		status: 'accepted',
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
 });

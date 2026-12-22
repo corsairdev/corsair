@@ -1,3 +1,4 @@
+// TeamCity returns different fields depending on the requested projection.
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -1260,17 +1261,9 @@ const responsemutes = z.looseObject({
 	href: z.string().nullish(),
 	mute: z.array(jsonObject).nullish(),
 });
-const requestnewProjectDescription = z.looseObject({
-	copyAllAssociatedSettings: z.boolean().optional(),
-	projectsIdsMap: jsonObject.optional(),
-	buildTypesIdsMap: jsonObject.optional(),
-	vcsRootsIdsMap: jsonObject.optional(),
+const requestnewProjectDescription = z.strictObject({
 	name: z.string().optional(),
 	id: z.union([z.string().min(1), z.number().int()]).optional(),
-	sourceProjectLocator: z
-		.union([z.string().min(1), z.number().int()])
-		.optional(),
-	sourceProject: jsonObject.optional(),
 	parentProject: jsonObject.optional(),
 	description: z.string().optional(),
 });
@@ -1340,17 +1333,9 @@ const requestagentPools = z.looseObject({
 	prevHref: z.string().optional(),
 	agentPool: z.array(jsonObject).optional(),
 });
-const requestnewBuildTypeDescription = z.looseObject({
-	copyAllAssociatedSettings: z.boolean().optional(),
-	projectsIdsMap: jsonObject.optional(),
-	buildTypesIdsMap: jsonObject.optional(),
-	vcsRootsIdsMap: jsonObject.optional(),
+const requestnewBuildTypeDescription = z.strictObject({
 	name: z.string().optional(),
 	id: z.union([z.string().min(1), z.number().int()]).optional(),
-	sourceBuildTypeLocator: z
-		.union([z.string().min(1), z.number().int()])
-		.optional(),
-	sourceBuildType: jsonObject.optional(),
 });
 const responsetypedValueSets = z.looseObject({
 	valueSet: z.array(jsonObject).nullish(),
@@ -2054,7 +2039,7 @@ export const teamcityEndpointInputSchemas = {
 				].some((key) => v.body && Object.hasOwn(v.body, key)),
 			{
 				message:
-					'Use buildTypes.createWithAutomation to change paused, triggers, features, steps, template, templates, project, settings, vcs-root-entries, snapshot-dependencies, artifact-dependencies, parameters, projectIdOverride, externalStatusAllowed, agent-requirements, vcsRootInstances',
+					'Use buildTypes.createWithAutomation to change paused, triggers, features, steps, template, templates, settings, vcs-root-entries, snapshot-dependencies, artifact-dependencies, parameters, projectIdOverride, externalStatusAllowed, agent-requirements, vcsRootInstances',
 			},
 		),
 	'buildTypes.delete': z.strictObject({

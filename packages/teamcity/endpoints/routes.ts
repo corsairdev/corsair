@@ -198,7 +198,8 @@ export const routes = {
 		path: '/app/rest/buildTypes/{btLocator}/builds',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Get builds of the matching build configuration.',
+		description:
+			'Get builds for this build configuration. Use builds.list with a locator for paging.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1242,7 +1243,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'write',
 		description:
-			'Create a new build configuration. Use buildTypes.createWithAutomation for paused, triggers, features, steps, template, templates, project, settings, vcs-root-entries, snapshot-dependencies, artifact-dependencies, parameters, projectIdOverride, externalStatusAllowed, agent-requirements, vcsRootInstances.',
+			'Create a paused configuration in a project. Use buildTypes.createWithAutomation to supply triggers, steps, templates or other automation settings.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1625,7 +1626,7 @@ export const routes = {
 		method: 'PUT',
 		riskLevel: 'destructive',
 		description:
-			'Update a parameter of a build feature of the matching build configuration.',
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1719,7 +1720,8 @@ export const routes = {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Update build parameters.',
+		description:
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1837,7 +1839,7 @@ export const routes = {
 		method: 'PUT',
 		riskLevel: 'destructive',
 		description:
-			'Replace the whole parameter set. Supply all parameters you want to keep.',
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -2131,7 +2133,7 @@ export const routes = {
 		method: 'PUT',
 		riskLevel: 'destructive',
 		description:
-			'Replace the whole parameter set. Supply all parameters you want to keep.',
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -3691,7 +3693,8 @@ export const routes = {
 		path: '/app/rest/projects',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Create a new project.',
+		description:
+			'Create a new project without copying settings or triggers from an existing one.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -3824,7 +3827,8 @@ export const routes = {
 		path: '/app/rest/projects/{locator}/versionedSettings/contextParameters',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Set Versioned Settings Context Parameters.',
+		description:
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -3941,7 +3945,8 @@ export const routes = {
 		path: '/app/rest/projects/{projectLocator}/buildTypes',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Add a build configuration to the matching project.',
+		description:
+			'Create a new build configuration without copying settings or triggers from an existing one.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -4115,7 +4120,7 @@ export const routes = {
 		method: 'PUT',
 		riskLevel: 'destructive',
 		description:
-			'Replace the whole parameter set. Supply all parameters you want to keep.',
+			'Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -4323,7 +4328,8 @@ export const routes = {
 		path: '/app/rest/projects/{projectLocator}/templates',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Add a build configuration template to the matching project.',
+		description:
+			'Create a new template without copying settings or triggers from an existing one.',
 		fixed: {},
 		status: 200,
 		form: false,

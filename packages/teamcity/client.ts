@@ -83,6 +83,8 @@ function server(raw: string) {
 	return url.origin + path;
 }
 
+// Each route has its own input and response schema. The shared transport
+// handles their values as unknown until the selected schema validates them.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -100,6 +102,10 @@ export async function send(
 		delete fields[name];
 		if (typeof value !== 'string' && typeof value !== 'number')
 			throw new Error('Invalid path');
+		if (name.endsWith('Locator') && String(value).includes('/'))
+			throw new Error(
+				'Use builds.list with the branch locator or encode the branch in Base64url as branch:($base64:...).',
+			);
 		const parts =
 			name === 'path' ||
 			name === 'fileName' ||
@@ -193,28 +199,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -273,6 +265,10 @@ export async function send(
 			route.riskLevel === 'destructive'
 		)
 			return { status: 'accepted' };
+		if (id === 'buildQueue.add' && response.status === 202) {
+			const raw = await read(response);
+			return raw.trim() ? sanitize(decode(raw), 0, id) : { status: 'accepted' };
+		}
 		const acceptsEmpty: readonly string[] = [];
 		if (acceptsEmpty.includes(id)) {
 			if (response.status === 204 || !response.body) return null;

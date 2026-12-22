@@ -40,7 +40,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildQueue.compatibleAgents` | read | Get compatible agents for a queued matching build. |
 | `buildTypes.list` | read | Get all build configurations. |
 | `buildTypes.get` | read | Get build configuration matching the locator. |
-| `buildTypes.builds` | read | Get builds of the matching build configuration. |
+| `buildTypes.builds` | read | Get builds for this build configuration. Use builds.list with a locator for paging. |
 | `buildTypes.investigations` | read | Get all investigations of the matching build configuration. |
 | `buildTypes.templates` | read | Get all build templates of the matching build configuration. |
 | `builds.list` | read | Get all builds. |
@@ -120,7 +120,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildQueue.cancelQueuedBuild` | destructive | Cancel a queued matching build. |
 | `buildQueue.deleteQueuedBuild` | destructive | Delete a queued matching build. |
 | `buildQueue.getCompatibilitiesForQueuedBuild` | read | Get compatibility of a queued matching build with the agents and the agent types of the server. |
-| `buildTypes.create` | write | Create a new build configuration. Use buildTypes.createWithAutomation for paused, triggers, features, steps, template, templates, project, settings, vcs-root-entries, snapshot-dependencies, artifact-dependencies, parameters, projectIdOverride, externalStatusAllowed, agent-requirements, vcsRootInstances. |
+| `buildTypes.create` | write | Create a paused configuration in a project. Use buildTypes.createWithAutomation to supply triggers, steps, templates or other automation settings. |
 | `buildTypes.delete` | destructive | Delete build configuration matching the locator. |
 | `buildTypes.getAllAgentRequirements` | read | Get all agent requirements of the matching build configuration. |
 | `buildTypes.addAgentRequirement` | destructive | Add an agent requirement to the matching build configuration. |
@@ -148,14 +148,14 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildTypes.replaceBuildFeature` | destructive | Update a build feature of the matching build configuration. |
 | `buildTypes.deleteFeature` | destructive | Remove a build feature of the matching build configuration. |
 | `buildTypes.getAllBuildFeatureParameters` | read | Get all parameters of a build feature of the matching build configuration. |
-| `buildTypes.replaceBuildFeatureParameters` | destructive | Update a parameter of a build feature of the matching build configuration. |
+| `buildTypes.replaceBuildFeatureParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `buildTypes.addParameterToBuildFeature` | destructive | Update build feature parameter for the matching build configuration. |
 | `buildTypes.getBuildFeatureSetting` | read | Get the setting of a build feature of the matching build configuration. |
 | `buildTypes.setBuildFeatureParameter` | destructive | Update a parameter of a build feature of the matching build configuration. |
 | `buildTypes.move` | destructive | Move build type to another project. |
 | `buildTypes.getOutputParameters` | read | Get build parameters. |
 | `buildTypes.createOutputParameter` | destructive | Create a build parameter. |
-| `buildTypes.updateOutputParameters` | destructive | Update build parameters. |
+| `buildTypes.updateOutputParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `buildTypes.deleteOutputParameters` | destructive | Delete all build parameters. |
 | `buildTypes.getOutputParameter` | read | Get build parameter. |
 | `buildTypes.updateOutputParameter` | destructive | Update build parameter. |
@@ -164,7 +164,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildTypes.updateOutputParameterValue` | destructive | Update value of build parameter. |
 | `buildTypes.getBuildParameters` | read | Get build parameters. |
 | `buildTypes.createBuildParameter` | destructive | Create a build parameter. |
-| `buildTypes.updateBuildParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
+| `buildTypes.updateBuildParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `buildTypes.deleteBuildParameters` | destructive | Delete all build parameters. |
 | `buildTypes.updateBuildParameter` | destructive | Update build parameter. |
 | `buildTypes.deleteBuildParameter` | destructive | Delete build parameter. |
@@ -186,7 +186,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildTypes.replaceBuildStep` | destructive | Replace a build step of the matching build configuration. |
 | `buildTypes.deleteBuildStep` | destructive | Delete a build step of the matching build configuration. |
 | `buildTypes.getAllBuildStepParameters` | read | Get all parameters of a build step of the matching build configuration. |
-| `buildTypes.deleteBuildStepParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
+| `buildTypes.deleteBuildStepParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `buildTypes.addParameterToBuildStep` | destructive | Add a parameter to a build step of the matching build configuration. |
 | `buildTypes.getBuildStepSetting` | read | Get the setting of a build step of the matching build configuration. |
 | `buildTypes.setBuildStepParameter` | destructive | Update a parameter of a build step of the matching build configuration. |
@@ -305,7 +305,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `mutes.addBatch` | write | Mute multiple tests. |
 | `mutes.removeBatch` | write | Unmute multiple tests. |
 | `mutes.remove` | write | Unmute the matching test. |
-| `projects.add` | write | Create a new project. |
+| `projects.add` | write | Create a new project without copying settings or triggers from an existing one. |
 | `projects.getVersionedSettingsProjectsToLoad` | read | Get a list of projects that are affected by Load Settings from VCS action. |
 | `projects.checkForVersionedSettingsChanges` | read | Check for changes in Versioned Settings. |
 | `projects.commitCurrentSettings` | destructive | Perform Versioned Settings action: Commit current settings to VCS. |
@@ -315,7 +315,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.setVersionedSettingsConfigParameter` | destructive | Set Versioned Settings config parameter value. |
 | `projects.deleteVersionedSettingsConfigParameter` | destructive | Delete Versioned Settings config parameter value. |
 | `projects.getVersionedSettingsContextParameters` | read | Get Versioned Settings Context Parameters. |
-| `projects.setVersionedSettingsContextParameters` | destructive | Set Versioned Settings Context Parameters. |
+| `projects.setVersionedSettingsContextParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `projects.loadSettingsFromVcs` | destructive | Perform Versioned Settings action: Load Setting from VCS. |
 | `projects.getVersionedSettingsStatus` | read | Get current status of Versioned Settings. |
 | `projects.delete` | destructive | Delete project matching the locator. |
@@ -324,7 +324,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.setAgentPoolsProject` | destructive | Update agent pools apppointed to the matching project. |
 | `projects.removeFromAgentPool` | destructive | Unassign a project from the matching agent pool. |
 | `projects.getAllBranches` | read | Get all branches of the matching project. |
-| `projects.addBuildType` | write | Add a build configuration to the matching project. |
+| `projects.addBuildType` | write | Create a new build configuration without copying settings or triggers from an existing one. |
 | `projects.getDefaultTemplate` | read | Get the default template of the matching project. |
 | `projects.setDefaultTemplate` | destructive | Update the default template of the matching project. |
 | `projects.removeDefaultTemplate` | destructive | Remove the default template from the matching project. |
@@ -337,7 +337,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.setSubprojectsOrder` | write | Update custom ordering of subprojects of the matching project. |
 | `projects.getBuildParameters` | read | Get build parameters. |
 | `projects.createBuildParameter` | destructive | Create a build parameter. |
-| `projects.updateBuildParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
+| `projects.updateBuildParameters` | destructive | Replace the full parameter set. Re-enter password values because reads omit them. Omitted parameters are removed. |
 | `projects.deleteBuildParameters` | destructive | Delete all build parameters. |
 | `projects.updateBuildParameter` | destructive | Update build parameter. |
 | `projects.deleteBuildParameter` | destructive | Delete build parameter. |
@@ -353,7 +353,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.updateFeature` | destructive | Update a matching feature. |
 | `projects.deleteFeature` | destructive | Delete a matching feature. |
 | `projects.getSettingsFile` | read | Get the settings file of the matching build configuration. |
-| `projects.addTemplate` | write | Add a build configuration template to the matching project. |
+| `projects.addTemplate` | write | Create a new template without copying settings or triggers from an existing one. |
 | `projects.setField` | destructive | Update a field of the matching project. |
 | `roles.create` | destructive | Create a new role. |
 | `roles.delete` | destructive | Delete a role matching the id. |
