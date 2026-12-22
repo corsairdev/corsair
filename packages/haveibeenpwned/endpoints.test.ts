@@ -277,7 +277,9 @@ it.each(['accounts.listBreaches', 'accounts.listPastes'] as const)(
 	},
 );
 
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://haveibeenpwned.com/API/v3
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>(['domains.listBreaches']);
 	for (const id of [
 		'domains.list',
 		'breaches.list',
@@ -287,8 +289,24 @@ it('accepts empty accounts with no result collection or count', () => {
 		'accounts.listPastes',
 		'domains.listBreaches',
 		'accounts.searchRange',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['domains.sendEmail', 'subscription.getStatus'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'domains.sendEmail',
+		);
+	}
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'subscription.getStatus')!;

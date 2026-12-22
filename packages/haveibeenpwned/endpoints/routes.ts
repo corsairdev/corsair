@@ -2,14 +2,16 @@ export const routes = {
 	'subscription.getStatus': {
 		method: 'GET',
 		path: '/subscription/status',
-		description: 'Available on Core, Pro, and High RPM subscriptions.',
+		description:
+			'Check the current subscription and its usage limits. Available on Core, Pro, and High RPM subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'domains.list': {
 		method: 'GET',
 		path: '/subscribeddomains',
-		description: 'Available on Core and Pro subscriptions.',
+		description:
+			'List the domains monitored by this subscription. Available on Core and Pro subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -54,35 +56,40 @@ export const routes = {
 	'accounts.listBreaches': {
 		method: 'GET',
 		path: '/breachedaccount/{account}',
-		description: 'Available on Core, Pro and High RPM subscriptions.',
+		description:
+			'Find breaches affecting an email address. Available on Core, Pro and High RPM subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'accounts.listPastes': {
 		method: 'GET',
 		path: '/pasteaccount/{account}',
-		description: 'Available on Core, Pro, and High RPM subscriptions.',
+		description:
+			'List pastes containing an email address. Available on Core, Pro, and High RPM subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'domains.listBreaches': {
 		method: 'GET',
 		path: '/breacheddomain/{domain}',
-		description: 'Available on Core and Pro subscriptions.',
+		description:
+			'Find breached accounts on a verified domain. Available on Core and Pro subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'accounts.searchRange': {
 		method: 'GET',
 		path: '/breachedaccount/range/{prefix}',
-		description: 'Available on Pro and High RPM subscriptions.',
+		description:
+			'Look up breaches using the first six characters of an account hash. Available on Pro and High RPM subscriptions.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'domains.verifyDns': {
 		method: 'POST',
 		path: '/domainverification/verifydnstoken',
-		description: 'Available on Pro subscriptions.',
+		description:
+			'Verify domain control using the published DNS record. Available on Pro subscriptions.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -97,7 +104,8 @@ export const routes = {
 	'domains.sendEmail': {
 		method: 'POST',
 		path: '/domainverification/sendemail',
-		description: 'Available on Pro subscriptions.',
+		description:
+			'Send a domain verification email to an approved mailbox. Available on Pro subscriptions.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
