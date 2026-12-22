@@ -54,6 +54,7 @@ export const BaseProviders = [
 	'aimlapi',
 	'aimtell',
 	'aircall',
+	'airflow',
 	'airparser',
 	'airtable',
 	'airtop',
@@ -305,6 +306,7 @@ export const BaseProviders = [
 	'coassemble',
 	'coda',
 	'codacy',
+	'codecov',
 	'codeinterpreter',
 	'codemagic',
 	'codereadr',
@@ -517,6 +519,7 @@ export const BaseProviders = [
 	'exceptionless',
 	'exist',
 	'expensify',
+	'expo',
 	'extractaai',
 	'facebook',
 	'facebookleadads',
@@ -825,6 +828,7 @@ export const BaseProviders = [
 	'keen',
 	'keenable',
 	'kernel',
+	'keycloak',
 	'keyword',
 	'kibana',
 	'kick',
@@ -837,6 +841,7 @@ export const BaseProviders = [
 	'kling',
 	'klipfolio',
 	'knack',
+	'knock',
 	'knowbe4',
 	'kobotoolbox',
 	'kofi',
@@ -1205,6 +1210,7 @@ export const BaseProviders = [
 	'proofly',
 	'prospeo',
 	'publora',
+	'pulumi',
 	'pumble',
 	'pushbullet',
 	'pushbytechulus',
@@ -1753,6 +1759,7 @@ export const ProviderDisplayNames = {
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
 	aircall: 'Aircall',
+	airflow: 'Apache Airflow',
 	airparser: 'Airparser',
 	airtable: 'Airtable',
 	airtop: 'Airtop',
@@ -2004,6 +2011,7 @@ export const ProviderDisplayNames = {
 	coassemble: 'Coassemble',
 	coda: 'Coda',
 	codacy: 'Codacy',
+	codecov: 'Codecov',
 	codeinterpreter: 'CodeInterpreter',
 	codemagic: 'Codemagic',
 	codereadr: 'CodeREADr',
@@ -2216,6 +2224,7 @@ export const ProviderDisplayNames = {
 	exceptionless: 'Exceptionless',
 	exist: 'Exist',
 	expensify: 'Expensify',
+	expo: 'Expo',
 	extractaai: 'Extracta.ai',
 	facebook: 'Facebook',
 	facebookleadads: 'Facebook Lead Ads',
@@ -2524,6 +2533,7 @@ export const ProviderDisplayNames = {
 	keen: 'Keen',
 	keenable: 'Keenable',
 	kernel: 'Kernel',
+	keycloak: 'Keycloak',
 	keyword: 'Keyword',
 	kibana: 'Kibana',
 	kick: 'Kick',
@@ -2536,6 +2546,7 @@ export const ProviderDisplayNames = {
 	kling: 'Kling',
 	klipfolio: 'Klipfolio',
 	knack: 'Knack',
+	knock: 'Knock',
 	knowbe4: 'KnowBe4',
 	kobotoolbox: 'KoboToolbox',
 	kofi: 'Ko-fi',
@@ -2904,6 +2915,7 @@ export const ProviderDisplayNames = {
 	proofly: 'Proofly',
 	prospeo: 'Prospeo',
 	publora: 'Publora',
+	pulumi: 'Pulumi',
 	pumble: 'Pumble',
 	pushbullet: 'Pushbullet',
 	pushbytechulus: 'Push by Techulus',
@@ -3459,6 +3471,7 @@ export type AllProviders =
 	| 'aimlapi'
 	| 'aimtell'
 	| 'aircall'
+	| 'airflow'
 	| 'airparser'
 	| 'airtable'
 	| 'airtop'
@@ -3710,6 +3723,7 @@ export type AllProviders =
 	| 'coassemble'
 	| 'coda'
 	| 'codacy'
+	| 'codecov'
 	| 'codeinterpreter'
 	| 'codemagic'
 	| 'codereadr'
@@ -3922,6 +3936,7 @@ export type AllProviders =
 	| 'exceptionless'
 	| 'exist'
 	| 'expensify'
+	| 'expo'
 	| 'extractaai'
 	| 'facebook'
 	| 'facebookleadads'
@@ -4230,6 +4245,7 @@ export type AllProviders =
 	| 'keen'
 	| 'keenable'
 	| 'kernel'
+	| 'keycloak'
 	| 'keyword'
 	| 'kibana'
 	| 'kick'
@@ -4242,6 +4258,7 @@ export type AllProviders =
 	| 'kling'
 	| 'klipfolio'
 	| 'knack'
+	| 'knock'
 	| 'knowbe4'
 	| 'kobotoolbox'
 	| 'kofi'
@@ -4610,6 +4627,7 @@ export type AllProviders =
 	| 'proofly'
 	| 'prospeo'
 	| 'publora'
+	| 'pulumi'
 	| 'pumble'
 	| 'pushbullet'
 	| 'pushbytechulus'
