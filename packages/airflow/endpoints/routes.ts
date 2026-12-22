@@ -1276,7 +1276,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'Download a redacted task attempt log. With full_content, request all events from Airflow before redaction.',
+			'Download a task log. Set full_content to request all available events. Log text is retained and structured credential fields are excluded.',
 		fixed: {},
 		status: 200,
 		form: false,

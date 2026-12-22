@@ -249,7 +249,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=' + key,
+		link: 'https://example.org/file?X-Amz-Signature=customer-text',
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -356,6 +356,8 @@ it('filters structured log credentials while preserving later records', async ()
 			{ event: 'configured', password: 'private' },
 			{ event: 'token=hidden' },
 			{ event: 'Finished' },
+			'token=hidden',
+			{ custom: 'password=,example value' },
 		],
 	};
 	mock.mockResolvedValueOnce(Response.json(payload));
@@ -363,10 +365,90 @@ it('filters structured log credentials while preserving later records', async ()
 	expect(JSON.parse(file.text)).toMatchObject({
 		content: [
 			{ event: 'configured' },
-			{ event: 'token=[redacted]' },
+			{ event: 'token=hidden' },
 			{ event: 'Finished' },
+			'token=hidden',
+			{ custom: 'password=,example value' },
 		],
 	});
 	expect(file.text).not.toContain('private');
-	expect(file.text).not.toContain('hidden');
+	expect(file.text).toContain('token=hidden');
+});
+
+it('keeps a provider error code and status without echoing its message', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'INVALID_ARGUMENT', message: key }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400, code: 'INVALID_ARGUMENT' });
+	expect(String(error)).not.toContain(key);
+	expect(String(error)).not.toContain('Check the outcome');
+});
+it('recognizes sign-in errors sent inside successful HTTP responses', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: false,
+			error: { code: 'invalid_token', message: key },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 401,
+		code: 'invalid_token',
+	});
+});
+
+it('preserves customer text and only masks the password in named callback URLs', async () => {
+	const c = cases[0]!;
+	const message =
+		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
+	const fields = {
+		description: message,
+		link: 'https://example.org/?code=abc',
+		callback_url: 'https://name:pass@example.org/hook',
+	};
+	const data = Array.isArray(c.response)
+		? [fields]
+		: { ...(c.response as object), ...fields };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
+	const result = await call(c.id, c.args);
+	const item = (Array.isArray(result) ? result[0] : result) as Record<
+		string,
+		unknown
+	>;
+	expect(item).toMatchObject({
+		...fields,
+		callback_url: 'https://name:***@example.org/hook',
+	});
+
+	const save = cases.find((x) => x.id === 'runs.trigger')!;
+	const body = { ...(save.args.body as object), note: item.description };
+
+	mock.mockResolvedValueOnce(reply(save));
+	await call(save.id, { ...save.args, body });
+	const payload = String(mock.mock.calls.at(-1)![1]?.body);
+	expect(
+		save.form ? new URLSearchParams(payload).get('note') : payload,
+	).toContain(message);
+});
+
+it('accepts an empty account without count or items', async () => {
+	const c = cases.find((x) => x.id === 'dags.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	expect(await call(c.id, c.args)).toEqual({});
+});
+
+it('names an invalid input without echoing its contents', async () => {
+	const c = cases.find((x) => x.id === 'assets.getQueuedEvents')!;
+	const error = await call(c.id, {
+		...c.args,
+		asset_id: { sensitive: key },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('asset_id');
+	expect(String(error)).not.toContain(key);
 });

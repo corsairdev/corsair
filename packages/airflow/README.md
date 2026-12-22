@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.airflow.api.dags.list({"limit": 1, "offset": 0});
 ```
 
-Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for paginated resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look it up before retrying. Resuming scheduling can start queued work. Files use the Corsair file format. Download results are returned as Corsair files. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for paginated resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look it up before retrying. Resuming scheduling can start queued work.  The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html)
 
@@ -141,4 +141,4 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `dags.updateHitlDetail` | destructive | Update a Human-in-the-loop detail. |
 | `monitor.getHealth` | read | Get Health. |
 | `version.list` | read | Get version information. |
-| `tasks.downloadLog` | read | Download a redacted task attempt log. With full_content, request all events from Airflow before redaction. |
+| `tasks.downloadLog` | read | Download a task log. Set full_content to request all available events. Log text is retained and structured credential fields are excluded. |
