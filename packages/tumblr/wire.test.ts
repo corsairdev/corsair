@@ -293,7 +293,7 @@ describe('managed Tumblr connections', () => {
 					: calls(url, init),
 			);
 	});
-	const reply = (body: unknown, status = 200) =>
+	const reply = (body: object, status = 200) =>
 		calls.mockResolvedValueOnce(Response.json(body, { status }));
 	const urls = () => calls.mock.calls.map(([url]) => String(url));
 	const bearer = (n: number) =>
@@ -315,15 +315,17 @@ describe('managed Tumblr connections', () => {
 		plugins: [tumblr({ authType: 'managed', key: publicKey })],
 	});
 	const tenant = (id: string) => client.withTenant(id).tumblr;
-	const hour = () => String(Date.now() + 3_600_000);
+	const inSeconds = (seconds: number) =>
+		String(Math.floor(Date.now() / 1000) + seconds);
 	beforeAll(async () => {
-		for (const id of ['default', 'writer', 'stale', 'revoked']) {
+		for (const id of ['default', 'writer', 'stale', 'expiring', 'revoked']) {
 			await setupCorsair(client, { tenantId: id, silent: true });
 			if (id === 'default') continue;
 			const { keys } = tenant(id);
 			await keys.set_access_token(`mock-${id}`);
 			await keys.set_refresh_token(`mock-${id}-refresh`);
-			await keys.set_expires_at(id === 'stale' ? '1' : hour());
+			const left = { stale: -60, expiring: 120 }[id] ?? 2520;
+			await keys.set_expires_at(inSeconds(left));
 		}
 	});
 	afterAll(async () => database.cleanup());
@@ -338,15 +340,19 @@ describe('managed Tumblr connections', () => {
 		);
 	});
 
-	it('never falls back to the consumer key without a database', async () => {
-		const bare = createCorsair({
-			plugins: [tumblr({ authType: 'managed', key: publicKey })],
-		});
-		await expect(bare.tumblr.api.users.getCurrent({})).rejects.toThrow(
-			'auth-missing:tumblr:managed',
-		);
-		expect(calls).not.toHaveBeenCalled();
-	});
+	it.each(['managed', 'oauth_2'] as const)(
+		'never falls back to the consumer key without a database for %s',
+		async (authType) => {
+			const bare = createCorsair({
+				plugins: [tumblr({ authType, key: publicKey })],
+			});
+			// A public read, which the consumer key alone could answer.
+			await expect(bare.tumblr.api.blogs.get(blog)).rejects.toThrow(
+				`auth-missing:tumblr:${authType}`,
+			);
+			expect(calls).not.toHaveBeenCalled();
+		},
+	);
 
 	it("sends the tenant's own bearer token", async () => {
 		reply({ meta, response: { user: { name: 'writer' } } });
@@ -357,25 +363,36 @@ describe('managed Tumblr connections', () => {
 		expect(bearer(0)).toBe('Bearer mock-writer');
 	});
 
-	it('renews an expired token through Hub before the call', async () => {
+	it.each([
+		['an expired token', 'stale'],
+		['a token with two minutes left', 'expiring'],
+	])('renews %s through Hub before the call', async (_, id) => {
 		reply({
 			access_token: 'renewed',
 			refresh_token: 'rotated',
 			expires_in: 2520,
 		});
-		reply({ meta, response: { user: { name: 'stale' } } });
-		await tenant('stale').api.users.getCurrent({});
+		reply({ meta, response: { user: { name: id } } });
+		await tenant(id).api.users.getCurrent({});
 		expect(urls()).toEqual([
 			'https://hub.test/oauth/refresh',
 			'https://api.tumblr.com/v2/user/info',
 		]);
 		expect(JSON.parse(String(calls.mock.calls[0]?.[1]?.body))).toEqual({
 			plugin: 'tumblr',
-			tenantId: 'stale',
-			refresh_token: 'mock-stale-refresh',
+			tenantId: id,
+			refresh_token: `mock-${id}-refresh`,
 		});
 		expect(bearer(1)).toBe('Bearer renewed');
-		expect(await tenant('stale').keys.get_refresh_token()).toBe('rotated');
+		expect(await tenant(id).keys.get_refresh_token()).toBe('rotated');
+	});
+
+	it('never replays a write after a 401', async () => {
+		reply({ meta: { status: 401, msg: 'Unauthorized' }, response: [] }, 401);
+		await expect(
+			tenant('writer').api.users.follow({ url: 'https://staff.tumblr.com/' }),
+		).rejects.toMatchObject({ status: 401 });
+		expect(urls()).toEqual(['https://api.tumblr.com/v2/user/follow']);
 	});
 
 	it('renews after a 401 and retries the read with the Bearer scheme', async () => {

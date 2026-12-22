@@ -136,6 +136,10 @@ export function tumblr<const T extends TumblrOptions>(
 				bearerOnRetry(ctx);
 				return `Bearer ${token}`;
 			}
+			// Core leaves ctx.authType unset without a database, which would
+			// otherwise send the consumer key for an account call.
+			if (options.authType === 'oauth_2')
+				throw new AuthMissingError('tumblr', 'oauth_2');
 			const key =
 				(ctx.authType === 'api_key'
 					? await getKey(() => ctx.keys?.get_api_key())
