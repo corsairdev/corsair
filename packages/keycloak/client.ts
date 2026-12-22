@@ -72,7 +72,7 @@ export function server(raw: string) {
 	const path = url.pathname
 		.replace(/\/+$/, '')
 		.replace(
-			/\/(?:admin\/[^/]+\/console(?:\/.*)?|realms\/[^/]+(?:\/.*)?)$/,
+			/\/(?:admin(?:\/[^/]+\/console(?:\/.*)?)?|realms\/[^/]+(?:\/.*)?)$/,
 			'',
 		);
 	return url.origin + path;
@@ -180,7 +180,7 @@ export async function send(
 		realm: string;
 		baseUrl: string;
 	} = JSON.parse(resolved);
-	if (!/^[a-zA-Z0-9_.-]+$/.test(realm) || realm === '.' || realm === '..')
+	if (/[\\/\u0000-\u001f\u007f]/.test(realm) || realm === '.' || realm === '..')
 		throw new Error('Invalid authentication realm');
 	const { token, fingerprint } = oauth
 		? { token: key, fingerprint: '' }
@@ -194,7 +194,7 @@ export async function send(
 				scope,
 			);
 	const route = routes[id];
-	checkDestinations(args, id);
+
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -287,11 +287,13 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
-			effective >= 500 && route.riskLevel !== 'read'
-				? '. Check the outcome before retrying.'
-				: '';
+			effective === 404 && id === 'realms.list'
+				? '. Paste only the server address.'
+				: effective >= 500 && route.riskLevel !== 'read'
+					? '. Check the outcome before retrying.'
+					: '';
 		const error = new ApiError(
 			{ method, url: id },
 			{
@@ -334,6 +336,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -450,75 +455,55 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
+	if (op.startsWith('localization.') || op === 'users.getUnmanagedAttributes')
+		return value;
+	if (depth > 50) throw new Error('Response nesting limit exceeded');
+	if (Array.isArray(value))
+		return value.map((x) => sanitize(x, depth + 1, op, parent));
+	if (!value || typeof value !== 'object') return value;
+	const client =
+		op.startsWith('clients.') ||
+		parent === 'clients' ||
+		Object.hasOwn(value, 'clientId');
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-
-				return !/^(?:inviteLink|secret|clientSecret|registrationAccessToken|password|credentials|accessToken|refreshToken|client_secret|privateKey|secretData|recoveryCodes|bindCredential|smtpPassword|secretKey|privateKeyPem|keystorePassword|keyPassword)$/i.test(
-					k,
-				);
+		Object.entries(value)
+			.filter(([name, item]) => {
+				if (name === 'inviteLink' && op.startsWith('organizations.'))
+					return false;
+				if (item === '**********') return true;
+				if (client && ['secret', 'registrationAccessToken'].includes(name))
+					return false;
+				if (parent === 'smtpServer' && name === 'password') return false;
+				if (
+					parent === 'config' &&
+					/^(clientSecret|client_secret|privateKey|privateKeyPem|bindCredential|keystorePassword|keyPassword|secret|password)$/i.test(
+						name,
+					)
+				)
+					return false;
+				if (
+					(op.startsWith('users.') || parent === 'users') &&
+					name === 'credentials'
+				)
+					return false;
+				return true;
 			})
-			.map(([k, v]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
-					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
+			.map(([name, item]) => {
+				if (name === 'attributes' && item && typeof item === 'object') {
+					if (!client) return [name, item];
+					return [
+						name,
+						Object.fromEntries(
+							Object.entries(item).filter(
+								([key]) =>
+									key !== 'client.secret.rotated' &&
+									!key.endsWith('private.key'),
+							),
+						),
+					];
+				}
+				return [name, sanitize(item, depth + 1, op, name)];
+			}),
 	);
-}
-
-const destinationFields = new Set(['webhookUrl', 'callbackUrl']);
-function destination(name: string, op: string) {
-	return (
-		destinationFields.has(name) ||
-		(name === 'url' &&
-			/^(?:webhooks|connections|repositories|subscriptions|hooks)\./.test(op))
-	);
-}
-function checkDestinations(value: unknown, op: string, depth = 0) {
-	if (depth > 40) throw new Error('Request nesting limit exceeded');
-	if (!value || typeof value !== 'object') return;
-	for (const [field, item] of Object.entries(value)) {
-		if (
-			destination(field, op) &&
-			typeof item === 'string' &&
-			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
-		)
-			throw new Error('Enter the real password for ' + field);
-		if (
-			![
-				'labels',
-				'tags',
-				'properties',
-				'metadata',
-				'attributes',
-				'preferences',
-			].includes(field)
-		)
-			checkDestinations(item, op, depth + 1);
-	}
-}
-function protectDestination(name: string, value: unknown, op: string): unknown {
-	if (typeof value !== 'string' || !destination(name, op)) return value;
-	return value.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@');
 }

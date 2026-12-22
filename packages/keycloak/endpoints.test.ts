@@ -10,6 +10,8 @@ import { keycloak } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -95,6 +97,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	if (c.encoding === 'multipart') {
 		expect(init?.body).toBeInstanceOf(FormData);
 		expect((init?.body as FormData).has('keystoreFormat')).toBe(true);
@@ -294,7 +298,7 @@ it('reads through a temporary stored account and fills missing default fields in
 
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/admin/master/console/']) {
+	for (const suffix of ['', '/admin', '/admin/master/console/']) {
 		const base = 'https://example.org/tools';
 		const account = createCorsair({
 			plugins: [
@@ -320,37 +324,15 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		inviteLink: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-	grant();
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
-it('reads a nested group and drops invitation links', async () => {
+it('reads a nested group', async () => {
 	const c = cases.find((x) => x.path.includes('/group-by-path/'))!;
 	grant();
-	mock.mockResolvedValueOnce(Response.json({ id: 'g', inviteLink: key }));
+	mock.mockResolvedValueOnce(Response.json({ id: 'g' }));
 	const result = await call(c.id, { ...c.args, path: 'parent/child' });
 	expect(String(mock.mock.calls.at(-1)![0])).toContain(
 		'/group-by-path/parent/child',
 	);
-	expect(result).not.toHaveProperty('inviteLink');
+	expect(result).toMatchObject({ id: 'g' });
 });
 it('extracts the new object ID without following Location', async () => {
 	const c = cases.find((x) => x.reply === 'created')!;
@@ -433,7 +415,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -452,10 +434,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		webhookUrl: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'realms.create')!;
 	const body = { ...(save.args.body as object), displayName: item.description };
@@ -544,4 +523,96 @@ it('warns before retrying a disconnected write', async () => {
 	await expect(call(c.id, c.args)).rejects.toThrow(
 		/check the outcome before retrying/i,
 	);
+});
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	grant();
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+	grant();
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('removes rotated secrets and private keys from clients while preserving ordinary attributes', async () => {
+	const attributes = {
+		...customerFields,
+		'client.secret.rotated': key,
+		'saml.encryption.private.key': key,
+	};
+	const client = (await receive('clients.get', {
+		attributes,
+		secret: key,
+	})) as { attributes: object };
+	expect(client).toEqual({ attributes: customerFields });
+	expect(await saveBody('clients.update', client)).toMatchObject({
+		attributes: customerFields,
+	});
+	const invitations = await receive('organizations.listInvitations', [
+		{ id: 'invite', inviteLink: key },
+	]);
+	expect(invitations).toEqual([{ id: 'invite' }]);
+});
+it('keeps masked SMTP and provider secrets on replacement', async () => {
+	const mask = '**********';
+	const smtp = (await receive('realms.get', {
+		smtpServer: { password: mask, host: 'mail.example' },
+	})) as object;
+	expect(await saveBody('realms.update', smtp)).toMatchObject({
+		smtpServer: { password: mask },
+	});
+	const provider = (await receive('identityProviders.getInstances', {
+		config: { clientSecret: mask },
+	})) as object;
+	expect(
+		await saveBody('identityProviders.updateInstances', provider),
+	).toMatchObject({ config: { clientSecret: mask } });
+});
+it('preserves translations and unmanaged attributes', async () => {
+	expect(await receive('localization.getLocale', customerFields)).toEqual(
+		customerFields,
+	);
+	expect(
+		await receive('users.getUnmanagedAttributes', { secret: ['x'] }),
+	).toEqual({ secret: ['x'] });
+});
+it('encodes the issuer realm and never echoes the new password on failure', async () => {
+	const app = createCorsair({
+		plugins: [
+			keycloak({
+				...settings,
+				baseUrl: 'https://login.example/auth/admin',
+				realm: 'my realm',
+				key,
+				permissions: { mode: 'open' },
+			}),
+		],
+	});
+	grant();
+	mock.mockResolvedValueOnce(Response.json({ message: key }, { status: 400 }));
+	const err = await app.keycloak.api.users
+		.resetPassword({
+			realm: 'my realm',
+			'user-id': 'user',
+			body: { type: 'password', temporary: true, value: key },
+		})
+		.catch((e: unknown) => e);
+	expect(String(mock.mock.calls[0]![0])).toContain(
+		'/auth/realms/my%20realm/protocol/',
+	);
+	expect(String(err)).not.toContain(key);
+	expect(JSON.stringify(err)).not.toContain(key);
 });

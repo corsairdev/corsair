@@ -172,7 +172,7 @@ function identityProvider(options: KeycloakPluginOptions) {
 	if (
 		!options.baseUrl ||
 		!options.realm ||
-		!/^[a-zA-Z0-9_.-]+$/.test(options.realm) ||
+		/[\\/\u0000-\u001f\u007f]/.test(options.realm) ||
 		['.', '..'].includes(options.realm)
 	)
 		throw new Error('Keycloak OAuth requires a server URL and realm');

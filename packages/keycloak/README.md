@@ -4,7 +4,7 @@ Manage Keycloak realms, clients, roles, groups, organizations, users and session
 
 Install with `pnpm add corsair @corsair-dev/keycloak zod`.
 
-Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the minimum realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client secret.
+Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the minimum realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client secret. Hub can connect to other servers and realms with client credentials only. Interactive login uses the server and realm set by the plugin owner.
 
 ```ts
 import { createCorsair } from 'corsair/core';
@@ -188,7 +188,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clientTypes.get` | read | This endpoint returns a list of both global and realm level client types and the attributes they set. |
 | `clientTypes.update` | destructive | This endpoint allows you to update a realm level client type. |
 | `clients.create` | destructive | Create a new client Client’s client_id must be unique!. |
-| `clients.update` | destructive | Update the client. |
+| `clients.update` | destructive | Replace client settings. Reads omit client.secret.rotated and private.key attributes. Preserve those settings separately when replacing attributes. |
 | `clients.remove` | destructive | Delete the client. |
 | `clients.updateDefaultClientScopes` | destructive | Update clients default client scopes. |
 | `clients.removeDefaultClientScopes` | destructive | Remove clients default client scopes. |
@@ -210,7 +210,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.removeProtocolMappersModels` | destructive | Delete the mapper. |
 | `clients.getProtocolMappersProtocol` | read | Get mappers by name for a specific protocol. |
 | `clients.createPushRevocation` | destructive | Push the client's revocation policy to its admin URL If the client has an admin URL, push revocation policy to it. |
-| `clients.createRoles` | destructive | Create a new role for the realm or client. |
+| `clients.createRoles` | write | Create a new role for the realm or client. |
 | `clients.updateRoles` | destructive | Update a role by name. |
 | `clients.removeRoles` | destructive | Delete a role by name. |
 | `clients.createRolesComposites` | destructive | Add a composite to the role. |
@@ -242,11 +242,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `events.getConfig` | read | Get the events provider configuration Returns JSON object with events provider configuration. |
 | `events.updateConfig` | destructive | Update the events provider Change the events provider and/or its configuration. |
 | `groupByPath.get` | read | Get group by path. |
-| `groups.create` | destructive | This will update the group and set the parent if it exists. |
+| `groups.create` | write | This will update the group and set the parent if it exists. |
 | `groups.getCount` | read | Returns the groups counts. |
 | `groups.update` | destructive | Update group, ignores subgroups. |
 | `groups.remove` | destructive | Remove groups. |
-| `groups.createChildren` | destructive | This will just set the parent if it exists. |
+| `groups.createChildren` | write | This will just set the parent if it exists. |
 | `groups.getManagementPermissions` | read | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
 | `groups.updateManagementPermissions` | destructive | Return object stating whether client Authorization permissions have been initialized or not and a reference. |
 | `groups.createRoleMappingsClients` | destructive | Add client-level roles to the user or group role mapping. |
@@ -272,7 +272,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `identityProviders.createUploadCertificate` | destructive | Uploads a certificate, prepares the jwks or public key associated, and returns the certificate representation. |
 | `localization.listLocales` | read | Get localization. |
 | `localization.getLocale` | read | Get localization. |
-| `localization.create` | destructive | Import localization from uploaded JSON file. |
+| `localization.create` | write | Import localization from uploaded JSON file. |
 | `localization.deleteLocale` | destructive | Remove localization. |
 | `localization.getTranslation` | read | Get localization. |
 | `localization.update` | write | Update localization. |
@@ -281,7 +281,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.create` | destructive | Creates a new organization. |
 | `organizations.update` | destructive | Updates the organization. |
 | `organizations.remove` | destructive | Deletes the organization. |
-| `organizations.createGroups` | destructive | Creates a new top-level group in the organization. |
+| `organizations.createGroups` | write | Creates a new top-level group in the organization. |
 | `organizations.updateGroups` | destructive | Updates the organization group's name, description, and attributes. |
 | `organizations.removeGroups` | destructive | Deletes the organization group and all its subgroups. |
 | `organizations.createGroupsChildren` | destructive | Creates a new subgroup under this organization group. |
@@ -307,7 +307,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.getMembersOrganizations` | read | Returns the organizations associated with the user that has the specified id. |
 | `partialImport.create` | destructive | Partial import from a JSON file to an existing realm. |
 | `pushRevocation.create` | destructive | Push the realm's revocation policy to any client that has an admin url associated with it. |
-| `roles.create` | destructive | Create a new role for the realm or client. |
+| `roles.create` | write | Create a new role for the realm or client. |
 | `rolesById.updateRoles` | destructive | Update the role. |
 | `rolesById.removeRoles` | destructive | Delete the role. |
 | `rolesById.createComposites` | destructive | Make the role a composite role by associating some child roles. |
@@ -386,3 +386,5 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.getAuthzResourceServerScopePermissions` | read | Get clients authz resource server scope permissions. |
 | `clients.listAuthzResourceServerScopeResources` | read | Get clients authz resource server scope resources. |
 | `clients.getAuthzResourceServerSettings` | read | Get clients authz resource server settings. |
+| `users.resetPassword` | destructive | Set a password for this user. Set temporary to require a change at the next login. |
+| `users.deleteCredential` | destructive | Delete a user credential by its credential ID. This can remove a sign-in method. |

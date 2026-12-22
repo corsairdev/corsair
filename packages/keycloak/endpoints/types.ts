@@ -955,6 +955,28 @@ const responseScopeRepresentation = z.looseObject({
 	displayName: z.string().nullish(),
 });
 
+const requestCredentialRepresentation = z.looseObject({
+	id: z.union([z.string().min(1), z.number().int()]).optional(),
+	type: z.string().optional(),
+	userLabel: z.string().optional(),
+	createdDate: z.number().int().optional(),
+	secretData: z.string().optional(),
+	credentialData: z.string().optional(),
+	priority: z.number().int().optional(),
+	value: z.string().optional(),
+	temporary: z.boolean().optional(),
+	device: z.string().optional(),
+	hashedSaltedValue: z.string().optional(),
+	salt: z.string().optional(),
+	hashIterations: z.number().int().optional(),
+	counter: z.number().int().optional(),
+	algorithm: z.string().optional(),
+	digits: z.number().int().optional(),
+	period: z.number().int().optional(),
+	config: jsonObject.optional(),
+	federationLink: z.string().optional(),
+});
+
 export const keycloakEndpointInputSchemas = {
 	'realms.list': z.strictObject({
 		briefRepresentation: z.boolean().optional(),
@@ -1500,6 +1522,7 @@ export const keycloakEndpointInputSchemas = {
 	'sessions.remove': z.strictObject({
 		realm: z.string().min(1),
 		session: z.string().min(1),
+		isOffline: z.boolean().optional(),
 	}),
 	'realms.create': z.strictObject({
 		body: requestRealmRepresentation.extend({ realm: z.string().min(1) }),
@@ -2871,6 +2894,20 @@ export const keycloakEndpointInputSchemas = {
 		realm: z.string().min(1),
 		'client-uuid': z.string().min(1),
 	}),
+	'users.resetPassword': z.strictObject({
+		realm: z.string().min(1),
+		'user-id': z.union([z.string().min(1), z.number().int()]),
+		body: z.strictObject({
+			type: z.literal('password'),
+			value: z.string().min(1),
+			temporary: z.boolean(),
+		}),
+	}),
+	'users.deleteCredential': z.strictObject({
+		realm: z.string().min(1),
+		'user-id': z.union([z.string().min(1), z.number().int()]),
+		credentialId: z.union([z.string().min(1), z.number().int()]),
+	}),
 };
 export const keycloakEndpointOutputSchemas = {
 	'realms.list': z.array(modelRealmRepresentation),
@@ -2900,7 +2937,13 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.get': modelClientRepresentation,
 	'clients.listDefaultClientScopes': z.array(modelClientScopeRepresentation),
 	'clients.listEvaluateScopesGenerateExampleSamlResponse':
-		modelSamlExampleResponse,
+		modelSamlExampleResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'clients.listEvaluateScopesScopeMappingsGranted': z.array(
 		modelRoleRepresentation,
 	),
@@ -2921,15 +2964,33 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.listScopeMappingsRealm': z.array(modelRoleRepresentation),
 	'clients.listScopeMappingsRealmAvailable': z.array(modelRoleRepresentation),
 	'clients.listScopeMappingsRealmComposite': z.array(modelRoleRepresentation),
-	'clients.listServiceAccountUser': modelUserRepresentation,
-	'clients.listTestNodesAvailable': modelGlobalRequestResult,
+	'clients.listServiceAccountUser': modelUserRepresentation.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'clients.listTestNodesAvailable': modelGlobalRequestResult.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'clients.listUserSessions': z.array(modelUserSessionRepresentation),
 	'defaultGroups.list': z.array(modelGroupRepresentation),
 	'groups.list': z.array(modelGroupRepresentation),
 	'groups.get': modelGroupRepresentation,
 	'groups.listChildren': z.array(modelGroupRepresentation),
 	'groups.listMembers': z.array(modelUserRepresentation),
-	'groups.listRoleMappings': modelMappingsRepresentation,
+	'groups.listRoleMappings': modelMappingsRepresentation.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'groups.getRoleMappingsClients': z.array(modelRoleRepresentation),
 	'groups.listRoleMappingsClientsAvailable': z.array(modelRoleRepresentation),
 	'groups.listRoleMappingsClientsComposite': z.array(modelRoleRepresentation),
@@ -2947,7 +3008,13 @@ export const keycloakEndpointOutputSchemas = {
 	'organizations.getGroups': modelGroupRepresentation,
 	'organizations.listGroupsChildren': z.array(modelGroupRepresentation),
 	'organizations.listGroupsMembers': z.array(modelMemberRepresentation),
-	'organizations.listGroupsRoleMappings': modelMappingsRepresentation,
+	'organizations.listGroupsRoleMappings': modelMappingsRepresentation.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'organizations.getGroupsRoleMappingsClients': z.array(
 		modelRoleRepresentation,
 	),
@@ -2987,7 +3054,13 @@ export const keycloakEndpointOutputSchemas = {
 	'users.listCount': numeric,
 	'users.get': modelUserRepresentation,
 	'users.listGroups': z.array(modelGroupRepresentation),
-	'users.listRoleMappings': modelMappingsRepresentation,
+	'users.listRoleMappings': modelMappingsRepresentation.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'users.getRoleMappingsClients': z.array(modelRoleRepresentation),
 	'users.listRoleMappingsClientsAvailable': z.array(modelRoleRepresentation),
 	'users.listRoleMappingsClientsComposite': z.array(modelRoleRepresentation),
@@ -3420,4 +3493,6 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.listAuthzResourceServerScopeResources': z.array(jsonObject),
 	'clients.getAuthzResourceServerSettings':
 		responseResourceServerRepresentation,
+	'users.resetPassword': z.null(),
+	'users.deleteCredential': z.null(),
 };

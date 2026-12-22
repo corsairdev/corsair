@@ -4,7 +4,8 @@ description: Manage Keycloak realms, clients, roles, groups, organizations, user
 category: developer
 readmeAuthLine: Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the
   minimum realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client
-  secret.
+  secret. Hub can connect to other servers and realms with client credentials only. Interactive login uses the server
+  and realm set by the plugin owner.
 recommendedAuth: api_key
 connect:
   fields:
@@ -29,13 +30,14 @@ connect:
       briefRepresentation: true
 overviewNote: Use Keycloak 26.8.3 or later. Create a confidential client with service accounts enabled. Assign the minimum
   realm-management roles needed for each read. Enter the server URL, authentication realm, client ID and client secret.
-  Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm in an operation selects the
-  resource. Pass the realm name and the internal client or user ID where the route calls for it. Use first and max on
-  paginated lists. Logout operations require manage-users and terminate active access.  File inputs accept public URLs
-  or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32 MiB. For interactive sign-in
-  use authType oauth_2 with the baseUrl and realm options for the registered confidential client. Enable Standard Flow
-  and PKCE S256. Register the redirect URI and grant the signed-in user the required realm-management roles. Use one
-  plugin configuration per issuer. See [client registration](https://www.keycloak.org/securing-apps/client-registration).
+  Hub can connect to other servers and realms with client credentials only. Interactive login uses the server and realm
+  set by the plugin owner. Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm
+  in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls
+  for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access.  File
+  inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32
+  MiB. For interactive sign-in use authType oauth_2 with the baseUrl and realm options for the registered confidential
+  client. Enable Standard Flow and PKCE S256. Register the redirect URI and grant the signed-in user the required realm-management
+  roles. Use one plugin configuration per issuer. See [client registration](https://www.keycloak.org/securing-apps/client-registration).
   See the [Keycloak API reference](https://www.keycloak.org/docs-api/latest/rest-api/index.html).
 examples:
   read:
@@ -494,6 +496,7 @@ apiExamples:
     args:
       realm: acme
       session: session-id
+      isOffline: true
   realms.create:
     args:
       body:
@@ -1852,3 +1855,16 @@ apiExamples:
     args:
       realm: acme
       client-uuid: sample
+  users.resetPassword:
+    args:
+      realm: acme
+      user-id: sample
+      body:
+        type: password
+        value: replace-with-a-new-password
+        temporary: true
+  users.deleteCredential:
+    args:
+      realm: acme
+      user-id: sample
+      credentialId: sample
