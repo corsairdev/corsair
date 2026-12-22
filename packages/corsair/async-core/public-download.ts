@@ -565,7 +565,13 @@ export async function downloadPublicFile(
 	const signal = AbortSignal.timeout(options.timeoutMs ?? DOWNLOAD_TIMEOUT_MS);
 
 	const vet = async (url: string) => {
-		if (options.httpsOnly && /^http:/i.test(url.trim()))
+		// The parsed protocol, not the text: the parser drops control characters
+		// and line breaks, so "\0http://" is plain http too.
+		if (
+			options.httpsOnly &&
+			URL.canParse(url) &&
+			new URL(url).protocol !== 'https:'
+		)
 			throw new UnsafeUrlError('The file URL must stay on https.');
 		return resolvePublicUrl(url, deps, signal);
 	};

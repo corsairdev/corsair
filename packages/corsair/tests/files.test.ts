@@ -160,13 +160,15 @@ describe('downloadPublicFile', () => {
 		expect(strict.cancelled()).toBeGreaterThanOrEqual(1);
 
 		const plain = serving({ body: PDF });
-		await expect(
-			downloadPublicFile(
-				'http://a.example.com/x',
-				{ httpsOnly: true },
-				plain.deps,
-			),
-		).rejects.toThrow(/stay on https/);
+		for (const url of [
+			'http://a.example.com/x',
+			'\u0000http://a.example.com/x',
+			'ht\ntp://a.example.com/x',
+			' HTTP://a.example.com/x',
+		])
+			await expect(
+				downloadPublicFile(url, { httpsOnly: true }, plain.deps),
+			).rejects.toThrow(/stay on https/);
 		expect(plain.asked).toEqual([]);
 
 		// Without the option a redirect to http still works, as before.
