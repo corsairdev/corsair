@@ -211,14 +211,14 @@ export const routes = {
 	'applications.getManifestsWithFiles': {
 		path: '/api/v1/applications/manifestsWithFiles',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'GetManifestsWithFiles returns application manifests using provided files to generate them.',
 		fixed: {},
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'stream',
 	},
 	'applications.update': {
 		path: '/api/v1/applications/{application.metadata.name}',
@@ -264,7 +264,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applications.podLogs2': {
+	'applications.getLogs': {
 		path: '/api/v1/applications/{name}/logs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -299,7 +299,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applications.podLogs': {
+	'applications.getPodLogs': {
 		path: '/api/v1/applications/{name}/pods/{podName}/logs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -345,17 +345,6 @@ export const routes = {
 		encoding: 'json',
 	},
 	'applications.runResourceAction': {
-		path: '/api/v1/applications/{name}/resource/actions',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'RunResourceAction runs a resource action.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'applications.runResourceActionV2': {
 		path: '/api/v1/applications/{name}/resource/actions/v2',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -402,7 +391,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applications.getOCIMetadata': {
+	'applications.getOciMetadata': {
 		path: '/api/v1/applications/{name}/revisions/{revision}/ocimetadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -425,18 +414,19 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applications.getApplicationSyncWindows': {
+	'applications.getSyncWindows': {
 		path: '/api/v1/applications/{name}/syncwindows',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Get returns sync windows of the application.',
+		description:
+			'Read the configured sync windows and current sync restrictions.',
 		fixed: {},
 		status: 200,
 		form: false,
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applicationsets.create': {
+	'applicationSets.create': {
 		path: '/api/v1/applicationsets',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -447,10 +437,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applicationsets.generate': {
+	'applicationSets.generate': {
 		path: '/api/v1/applicationsets/generate',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Generate generates.',
 		fixed: {},
 		status: 200,
@@ -458,7 +448,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'applicationsets.delete': {
+	'applicationSets.delete': {
 		path: '/api/v1/applicationsets/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -469,7 +459,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.listCertificates': {
+	'certificates.list': {
 		path: '/api/v1/certificates',
 		method: 'GET',
 		riskLevel: 'read',
@@ -480,7 +470,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.createCertificate': {
+	'certificates.create': {
 		path: '/api/v1/certificates',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -491,7 +481,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.deleteCertificate': {
+	'certificates.delete': {
 		path: '/api/v1/certificates',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -573,7 +563,7 @@ export const routes = {
 		path: '/api/v1/gpgkeys',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'List all available repository certificates.',
+		description: 'List GnuPG public keys.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -710,7 +700,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'GetSchedulesState returns true if there are any active sync syncWindows.',
+			'Read the configured sync windows and current sync restrictions.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -728,7 +718,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'repositories.listRepositories': {
+	'repositories.list': {
 		path: '/api/v1/repositories',
 		method: 'GET',
 		riskLevel: 'read',
@@ -739,7 +729,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'repositories.createRepository': {
+	'repositories.create': {
 		path: '/api/v1/repositories',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -750,7 +740,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'repositories.updateRepository': {
+	'repositories.update': {
 		path: '/api/v1/repositories/{repo.repo}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -772,7 +762,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'repositories.deleteRepository': {
+	'repositories.delete': {
 		path: '/api/v1/repositories/{repo}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -807,7 +797,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'repositories.listOCITags': {
+	'repositories.listOciTags': {
 		path: '/api/v1/repositories/{repo}/oci-tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -832,7 +822,7 @@ export const routes = {
 	'repositories.getAppDetails': {
 		path: '/api/v1/repositories/{source.repoURL}/appdetails',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'GetAppDetails returns application details by given path.',
 		fixed: {},
 		status: 200,
@@ -862,7 +852,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'writeRepositories.listWriteRepositories': {
+	'writeRepositories.list': {
 		path: '/api/v1/write-repositories',
 		method: 'GET',
 		riskLevel: 'read',
@@ -874,7 +864,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'writeRepositories.createWriteRepository': {
+	'writeRepositories.create': {
 		path: '/api/v1/write-repositories',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -886,7 +876,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'writeRepositories.updateWriteRepository': {
+	'writeRepositories.update': {
 		path: '/api/v1/write-repositories/{repo.repo}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -909,7 +899,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'writeRepositories.deleteWriteRepository': {
+	'writeRepositories.delete': {
 		path: '/api/v1/write-repositories/{repo}',
 		method: 'DELETE',
 		riskLevel: 'destructive',

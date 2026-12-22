@@ -10,7 +10,7 @@ Use Argo CD 3.4 or later. Generate a token in User Info for an account with apiK
 
 **What you get:**
 
-- 83 typed API operations
+- 82 typed API operations
 
 ## Setup
 
@@ -114,7 +114,12 @@ await tenant.argocd.api.session.current({});
 const tenant = corsair.withTenant('acme');
 await tenant.argocd.api.applications.create({
 	body: {
-		metadata: {},
+		metadata: { name: 'guestbook' },
+		spec: {
+			project: 'default',
+			source: { repoURL: 'https://github.com/argoproj/argocd-example-apps.git', path: 'guestbook', targetRevision: 'HEAD' },
+			destination: { server: 'https://kubernetes.default.svc', namespace: 'guestbook' },
+		},
 	},
 });
 ```

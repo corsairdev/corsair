@@ -543,7 +543,10 @@ export const argocdEndpointInputSchemas = {
 		body: requestv1alpha1Application,
 	}),
 	'applications.getManifestsWithFiles': z.strictObject({
-		body: requestapplicationApplicationManifestQueryWithFilesWrapper,
+		body: z.strictObject({
+			query: jsonObject,
+			chunks: z.array(z.base64()).min(1),
+		}),
 	}),
 	'applications.update': z.strictObject({
 		'application.metadata.name': z.string().min(1),
@@ -567,7 +570,7 @@ export const argocdEndpointInputSchemas = {
 		namespace: z.string().optional(),
 		project: z.string().optional(),
 	}),
-	'applications.podLogs2': z.strictObject({
+	'applications.getLogs': z.strictObject({
 		name: z.string().min(1),
 		namespace: z.string().optional(),
 		podName: z.string().optional(),
@@ -601,7 +604,7 @@ export const argocdEndpointInputSchemas = {
 		appNamespace: z.string().optional(),
 		project: z.string().optional(),
 	}),
-	'applications.podLogs': z.strictObject({
+	'applications.getPodLogs': z.strictObject({
 		name: z.string().min(1),
 		podName: z.string().min(1),
 		namespace: z.string().optional(),
@@ -657,17 +660,6 @@ export const argocdEndpointInputSchemas = {
 	}),
 	'applications.runResourceAction': z.strictObject({
 		name: z.string().min(1),
-		namespace: z.string().optional(),
-		resourceName: z.string().optional(),
-		version: z.string().optional(),
-		group: z.string().optional(),
-		kind: z.string().optional(),
-		appNamespace: z.string().optional(),
-		project: z.string().optional(),
-		body: z.string(),
-	}),
-	'applications.runResourceActionV2': z.strictObject({
-		name: z.string().min(1),
 		body: requestapplicationResourceActionRunRequestV2,
 	}),
 	'applications.listResourceLinks': z.strictObject({
@@ -696,7 +688,7 @@ export const argocdEndpointInputSchemas = {
 		sourceIndex: z.number().int().optional(),
 		versionId: z.number().int().optional(),
 	}),
-	'applications.getOCIMetadata': z.strictObject({
+	'applications.getOciMetadata': z.strictObject({
 		name: z.string().min(1),
 		revision: z.string().min(1),
 		appNamespace: z.string().optional(),
@@ -711,33 +703,33 @@ export const argocdEndpointInputSchemas = {
 		project: z.string().optional(),
 		body: requestv1alpha1ApplicationSpec,
 	}),
-	'applications.getApplicationSyncWindows': z.strictObject({
+	'applications.getSyncWindows': z.strictObject({
 		name: z.string().min(1),
 		appNamespace: z.string().optional(),
 		project: z.string().optional(),
 	}),
-	'applicationsets.create': z.strictObject({
+	'applicationSets.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		dryRun: z.boolean().optional(),
 		body: requestv1alpha1ApplicationSet,
 	}),
-	'applicationsets.generate': z.strictObject({
+	'applicationSets.generate': z.strictObject({
 		body: requestapplicationsetApplicationSetGenerateRequest,
 	}),
-	'applicationsets.delete': z.strictObject({
+	'applicationSets.delete': z.strictObject({
 		name: z.string().min(1),
 		appsetNamespace: z.string().optional(),
 	}),
-	'certificates.listCertificates': z.strictObject({
+	'certificates.list': z.strictObject({
 		hostNamePattern: z.string().optional(),
 		certType: z.string().optional(),
 		certSubType: z.string().optional(),
 	}),
-	'certificates.createCertificate': z.strictObject({
+	'certificates.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		body: requestv1alpha1RepositoryCertificateList,
 	}),
-	'certificates.deleteCertificate': z.strictObject({
+	'certificates.delete': z.strictObject({
 		hostNamePattern: z.string().optional(),
 		certType: z.string().optional(),
 		certSubType: z.string().optional(),
@@ -788,17 +780,17 @@ export const argocdEndpointInputSchemas = {
 		'project.metadata.name': z.string().min(1),
 		body: requestprojectProjectUpdateRequest,
 	}),
-	'repositories.listRepositories': z.strictObject({
+	'repositories.list': z.strictObject({
 		repo: z.string().optional(),
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
 	}),
-	'repositories.createRepository': z.strictObject({
+	'repositories.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		credsOnly: z.boolean().optional(),
 		body: requestv1alpha1Repository,
 	}),
-	'repositories.updateRepository': z.strictObject({
+	'repositories.update': z.strictObject({
 		'repo.repo': z.string().min(1),
 		body: requestv1alpha1Repository,
 	}),
@@ -807,7 +799,7 @@ export const argocdEndpointInputSchemas = {
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
 	}),
-	'repositories.deleteRepository': z.strictObject({
+	'repositories.delete': z.strictObject({
 		repo: z.string().min(1),
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
@@ -823,7 +815,7 @@ export const argocdEndpointInputSchemas = {
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
 	}),
-	'repositories.listOCITags': z.strictObject({
+	'repositories.listOciTags': z.strictObject({
 		repo: z.string().min(1),
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
@@ -839,17 +831,17 @@ export const argocdEndpointInputSchemas = {
 	}),
 	'settings.get': z.strictObject({}),
 	'settings.getPlugins': z.strictObject({}),
-	'writeRepositories.listWriteRepositories': z.strictObject({
+	'writeRepositories.list': z.strictObject({
 		repo: z.string().optional(),
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
 	}),
-	'writeRepositories.createWriteRepository': z.strictObject({
+	'writeRepositories.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		credsOnly: z.boolean().optional(),
 		body: requestv1alpha1Repository,
 	}),
-	'writeRepositories.updateWriteRepository': z.strictObject({
+	'writeRepositories.update': z.strictObject({
 		'repo.repo': z.string().min(1),
 		body: requestv1alpha1Repository,
 	}),
@@ -858,7 +850,7 @@ export const argocdEndpointInputSchemas = {
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
 	}),
-	'writeRepositories.deleteWriteRepository': z.strictObject({
+	'writeRepositories.delete': z.strictObject({
 		repo: z.string().min(1),
 		forceRefresh: z.boolean().optional(),
 		appProject: z.string().optional(),
@@ -900,30 +892,29 @@ export const argocdEndpointOutputSchemas = {
 	'applications.delete': jsonObject,
 	'applications.patch': responsev1alpha1Application,
 	'applications.listLinks': responseapplicationLinksResponse,
-	'applications.podLogs2': z.looseObject({ entries: z.array(jsonObject) }),
+	'applications.getLogs': z.looseObject({ entries: z.array(jsonObject) }),
 	'applications.getManifests': responserepositoryManifestResponse,
 	'applications.terminateOperation': jsonObject,
-	'applications.podLogs': z.looseObject({ entries: z.array(jsonObject) }),
+	'applications.getPodLogs': z.looseObject({ entries: z.array(jsonObject) }),
 	'applications.patchResource': responseapplicationApplicationResourceResponse,
 	'applications.deleteResource': jsonObject,
 	'applications.listResourceActions':
 		responseapplicationResourceActionsListResponse,
 	'applications.runResourceAction': jsonObject,
-	'applications.runResourceActionV2': jsonObject,
 	'applications.listResourceLinks': responseapplicationLinksResponse,
 	'applications.revisionChartDetails': responsev1alpha1ChartDetails,
 	'applications.revisionMetadata': responsev1alpha1RevisionMetadata,
-	'applications.getOCIMetadata': responsev1alpha1OCIMetadata,
+	'applications.getOciMetadata': responsev1alpha1OCIMetadata,
 	'applications.updateSpec': responsev1alpha1ApplicationSpec,
-	'applications.getApplicationSyncWindows':
+	'applications.getSyncWindows':
 		responseapplicationApplicationSyncWindowsResponse,
-	'applicationsets.create': responsev1alpha1ApplicationSet,
-	'applicationsets.generate':
+	'applicationSets.create': responsev1alpha1ApplicationSet,
+	'applicationSets.generate':
 		responseapplicationsetApplicationSetGenerateResponse,
-	'applicationsets.delete': responseapplicationsetApplicationSetResponse,
-	'certificates.listCertificates': responsev1alpha1RepositoryCertificateList,
-	'certificates.createCertificate': responsev1alpha1RepositoryCertificateList,
-	'certificates.deleteCertificate': responsev1alpha1RepositoryCertificateList,
+	'applicationSets.delete': responseapplicationsetApplicationSetResponse,
+	'certificates.list': responsev1alpha1RepositoryCertificateList,
+	'certificates.create': responsev1alpha1RepositoryCertificateList,
+	'certificates.delete': responsev1alpha1RepositoryCertificateList,
 	'clusters.create': responsev1alpha1Cluster,
 	'clusters.get': responsev1alpha1Cluster,
 	'clusters.update': responsev1alpha1Cluster,
@@ -944,22 +935,22 @@ export const argocdEndpointOutputSchemas = {
 	'projects.listLinks': responseapplicationLinksResponse,
 	'projects.getSyncWindowsState': responseprojectSyncWindowsResponse,
 	'projects.update': responsev1alpha1AppProject,
-	'repositories.listRepositories': responsev1alpha1RepositoryList,
-	'repositories.createRepository': responsev1alpha1Repository,
-	'repositories.updateRepository': responsev1alpha1Repository,
+	'repositories.list': responsev1alpha1RepositoryList,
+	'repositories.create': responsev1alpha1Repository,
+	'repositories.update': responsev1alpha1Repository,
 	'repositories.get': responsev1alpha1Repository,
-	'repositories.deleteRepository': jsonObject,
+	'repositories.delete': jsonObject,
 	'repositories.listApps': responserepositoryRepoAppsResponse,
 	'repositories.getHelmCharts': responserepositoryHelmChartsResponse,
-	'repositories.listOCITags': responserepositoryRefs,
+	'repositories.listOciTags': responserepositoryRefs,
 	'repositories.listRefs': responserepositoryRefs,
 	'repositories.getAppDetails': responserepositoryRepoAppDetailsResponse,
 	'settings.get': responseclusterSettings,
 	'settings.getPlugins': responseclusterSettingsPluginsResponse,
-	'writeRepositories.listWriteRepositories': responsev1alpha1RepositoryList,
-	'writeRepositories.createWriteRepository': responsev1alpha1Repository,
-	'writeRepositories.updateWriteRepository': responsev1alpha1Repository,
+	'writeRepositories.list': responsev1alpha1RepositoryList,
+	'writeRepositories.create': responsev1alpha1Repository,
+	'writeRepositories.update': responsev1alpha1Repository,
 	'writeRepositories.getWrite': responsev1alpha1Repository,
-	'writeRepositories.deleteWriteRepository': jsonObject,
+	'writeRepositories.delete': jsonObject,
 	'server.version': responseversionVersionMessage,
 };

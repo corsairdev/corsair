@@ -1,7 +1,7 @@
 ---
 title: "Argo CD API: Applications"
 sidebarTitle: "Applications"
-description: "Argo CD API reference for Applications: 27 `argocd.api.*` operations with input and output types."
+description: "Argo CD API reference for Applications: 26 `argocd.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -20,7 +20,12 @@ Create creates an application.
 ```ts
 await corsair.argocd.api.applications.create({
 	body: {
-		metadata: {},
+		metadata: { name: 'guestbook' },
+		spec: {
+			project: 'default',
+			source: { repoURL: 'https://github.com/argoproj/argocd-example-apps.git', path: 'guestbook', targetRevision: 'HEAD' },
+			destination: { server: 'https://kubernetes.default.svc', namespace: 'guestbook' },
+		},
 	},
 });
 ```
@@ -275,16 +280,16 @@ await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'arg
 
 ---
 
-## getApplicationSyncWindows
+## getLogs
 
-`applications.getApplicationSyncWindows`
+`applications.getLogs`
 
-Get returns sync windows of the application.
+PodLogs returns stream of log entries for the specified pod. Pod.
 
 **Risk:** `read`
 
 ```ts
-await corsair.argocd.api.applications.getApplicationSyncWindows({ name: 'frontend' });
+await corsair.argocd.api.applications.getLogs({ name: 'frontend' });
 ```
 
 **Input**
@@ -292,8 +297,23 @@ await corsair.argocd.api.applications.getApplicationSyncWindows({ name: 'fronten
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `podName` | `string` | No | — |
+| `container` | `string` | No | — |
+| `sinceSeconds` | `string` | No | — |
+| `sinceTime.seconds` | `string` | No | — |
+| `sinceTime.nanos` | `number` | No | — |
+| `tailLines` | `string` | No | — |
+| `follow` | `boolean` | No | — |
+| `untilTime` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `group` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `previous` | `boolean` | No | — |
 | `appNamespace` | `string` | No | — |
 | `project` | `string` | No | — |
+| `matchCase` | `boolean` | No | — |
 
 
 
@@ -301,9 +321,7 @@ await corsair.argocd.api.applications.getApplicationSyncWindows({ name: 'fronten
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `activeWindows` | `Record<string, JsonValue>[] \| null` | No | — |
-| `assignedWindows` | `Record<string, JsonValue>[] \| null` | No | — |
-| `canSync` | `boolean \| null` | No | — |
+| `entries` | `Record<string, JsonValue>[]` | Yes | — |
 
 
 
@@ -358,12 +376,13 @@ await corsair.argocd.api.applications.getManifests({ name: 'frontend' });
 
 GetManifestsWithFiles returns application manifests using provided files to generate them.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.argocd.api.applications.getManifestsWithFiles({
 	body: {
-		chunk: {},
+		query: { name: 'guestbook' },
+		chunks: ['ZmlsZQ=='],
 	},
 });
 ```
@@ -379,8 +398,8 @@ await corsair.argocd.api.applications.getManifestsWithFiles({
 
 ```text
 {
-  chunk?: Record<string, JsonValue>,
-  query?: Record<string, JsonValue>
+  query: Record<string, JsonValue>,
+  chunks: string[]
 }
 ```
 </Accordion>
@@ -405,16 +424,16 @@ await corsair.argocd.api.applications.getManifestsWithFiles({
 
 ---
 
-## getOCIMetadata
+## getOciMetadata
 
-`applications.getOCIMetadata`
+`applications.getOciMetadata`
 
 Get the chart metadata (description, maintainers, home) for a specific revision of the application.
 
 **Risk:** `read`
 
 ```ts
-await corsair.argocd.api.applications.getOCIMetadata({ name: 'frontend', revision: 'sample' });
+await corsair.argocd.api.applications.getOciMetadata({ name: 'frontend', revision: 'sample' });
 ```
 
 **Input**
@@ -441,6 +460,87 @@ await corsair.argocd.api.applications.getOCIMetadata({ name: 'frontend', revisio
 | `imageUrl` | `string \| null` | No | — |
 | `sourceUrl` | `string \| null` | No | — |
 | `version` | `string \| null` | No | — |
+
+
+
+---
+
+## getPodLogs
+
+`applications.getPodLogs`
+
+PodLogs returns stream of log entries for the specified pod. Pod.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.getPodLogs({ name: 'frontend', podName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `podName` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `container` | `string` | No | — |
+| `sinceSeconds` | `string` | No | — |
+| `sinceTime.seconds` | `string` | No | — |
+| `sinceTime.nanos` | `number` | No | — |
+| `tailLines` | `string` | No | — |
+| `follow` | `boolean` | No | — |
+| `untilTime` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `kind` | `string` | No | — |
+| `group` | `string` | No | — |
+| `resourceName` | `string` | No | — |
+| `previous` | `boolean` | No | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+| `matchCase` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## getSyncWindows
+
+`applications.getSyncWindows`
+
+Read the configured sync windows and current sync restrictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.argocd.api.applications.getSyncWindows({ name: 'frontend' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `appNamespace` | `string` | No | — |
+| `project` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeWindows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `assignedWindows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `canSync` | `boolean \| null` | No | — |
 
 
 
@@ -732,100 +832,6 @@ await corsair.argocd.api.applications.patchResource({ name: 'frontend', body: 's
 
 ---
 
-## podLogs
-
-`applications.podLogs`
-
-PodLogs returns stream of log entries for the specified pod. Pod.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.podLogs({ name: 'frontend', podName: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `podName` | `string` | Yes | — |
-| `namespace` | `string` | No | — |
-| `container` | `string` | No | — |
-| `sinceSeconds` | `string` | No | — |
-| `sinceTime.seconds` | `string` | No | — |
-| `sinceTime.nanos` | `number` | No | — |
-| `tailLines` | `string` | No | — |
-| `follow` | `boolean` | No | — |
-| `untilTime` | `string` | No | — |
-| `filter` | `string` | No | — |
-| `kind` | `string` | No | — |
-| `group` | `string` | No | — |
-| `resourceName` | `string` | No | — |
-| `previous` | `boolean` | No | — |
-| `appNamespace` | `string` | No | — |
-| `project` | `string` | No | — |
-| `matchCase` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entries` | `Record<string, JsonValue>[]` | Yes | — |
-
-
-
----
-
-## podLogs2
-
-`applications.podLogs2`
-
-PodLogs returns stream of log entries for the specified pod. Pod.
-
-**Risk:** `read`
-
-```ts
-await corsair.argocd.api.applications.podLogs2({ name: 'frontend' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `namespace` | `string` | No | — |
-| `podName` | `string` | No | — |
-| `container` | `string` | No | — |
-| `sinceSeconds` | `string` | No | — |
-| `sinceTime.seconds` | `string` | No | — |
-| `sinceTime.nanos` | `number` | No | — |
-| `tailLines` | `string` | No | — |
-| `follow` | `boolean` | No | — |
-| `untilTime` | `string` | No | — |
-| `filter` | `string` | No | — |
-| `kind` | `string` | No | — |
-| `group` | `string` | No | — |
-| `resourceName` | `string` | No | — |
-| `previous` | `boolean` | No | — |
-| `appNamespace` | `string` | No | — |
-| `project` | `string` | No | — |
-| `matchCase` | `boolean` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `entries` | `Record<string, JsonValue>[]` | Yes | — |
-
-
-
----
-
 ## resources
 
 `applications.resources`
@@ -1096,45 +1102,12 @@ await corsair.argocd.api.applications.rollback({
 
 `applications.runResourceAction`
 
-RunResourceAction runs a resource action.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.argocd.api.applications.runResourceAction({ name: 'frontend', body: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `namespace` | `string` | No | — |
-| `resourceName` | `string` | No | — |
-| `version` | `string` | No | — |
-| `group` | `string` | No | — |
-| `kind` | `string` | No | — |
-| `appNamespace` | `string` | No | — |
-| `project` | `string` | No | — |
-| `body` | `string` | Yes | — |
-
-
-
-**Output:** `Record<string, JsonValue>`
-
-
----
-
-## runResourceActionV2
-
-`applications.runResourceActionV2`
-
 RunResourceActionV2 runs a resource action with parameters.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.argocd.api.applications.runResourceActionV2({
+await corsair.argocd.api.applications.runResourceAction({
 	name: 'frontend',
 	body: { name: 'frontend' },
 });

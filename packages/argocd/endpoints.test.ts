@@ -90,21 +90,35 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
-	expect(
-		init?.body
-			? ['xml', 'text'].includes(c.encoding)
-				? init.body
-				: c.form
-					? Object.fromEntries(new URLSearchParams(String(init.body)))
-					: JSON.parse(String(init.body))
-			: undefined,
-	).toEqual(
-		c.form
-			? Object.fromEntries(
-					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
-				)
-			: c.args.body,
-	);
+	if (c.encoding === 'stream') {
+		expect(
+			String(init?.body)
+				.trim()
+				.split('\n')
+				.map((line) => JSON.parse(line)),
+		).toEqual([
+			{ query: { name: 'guestbook' } },
+			{ chunk: { chunk: 'ZmlsZQ==' } },
+		]);
+	} else
+		expect(
+			init?.body
+				? ['xml', 'text'].includes(c.encoding)
+					? init.body
+					: c.form
+						? Object.fromEntries(new URLSearchParams(String(init.body)))
+						: JSON.parse(String(init.body))
+				: undefined,
+		).toEqual(
+			c.form
+				? Object.fromEntries(
+						Object.entries(c.args.body as object).map(([k, v]) => [
+							k,
+							String(v),
+						]),
+					)
+				: c.args.body,
+		);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 	mock.mockResolvedValueOnce(

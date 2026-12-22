@@ -90,11 +90,24 @@ apiExamples:
   applications.create:
     args:
       body:
-        metadata: {}
+        metadata:
+          name: guestbook
+        spec:
+          project: default
+          source:
+            repoURL: https://github.com/argoproj/argocd-example-apps.git
+            path: guestbook
+            targetRevision: HEAD
+          destination:
+            server: https://kubernetes.default.svc
+            namespace: guestbook
   applications.getManifestsWithFiles:
     args:
       body:
-        chunk: {}
+        query:
+          name: guestbook
+        chunks:
+        - ZmlsZQ==
   applications.update:
     args:
       application.metadata.name: sample
@@ -111,7 +124,7 @@ apiExamples:
   applications.listLinks:
     args:
       name: frontend
-  applications.podLogs2:
+  applications.getLogs:
     args:
       name: frontend
   applications.getManifests:
@@ -120,7 +133,7 @@ apiExamples:
   applications.terminateOperation:
     args:
       name: frontend
-  applications.podLogs:
+  applications.getPodLogs:
     args:
       name: frontend
       podName: sample
@@ -137,10 +150,6 @@ apiExamples:
   applications.runResourceAction:
     args:
       name: frontend
-      body: sample
-  applications.runResourceActionV2:
-    args:
-      name: frontend
       body:
         name: frontend
   applications.listResourceLinks:
@@ -154,7 +163,7 @@ apiExamples:
     args:
       name: frontend
       revision: sample
-  applications.getOCIMetadata:
+  applications.getOciMetadata:
     args:
       name: frontend
       revision: sample
@@ -163,28 +172,28 @@ apiExamples:
       name: frontend
       body:
         destination: {}
-  applications.getApplicationSyncWindows:
+  applications.getSyncWindows:
     args:
       name: frontend
-  applicationsets.create:
+  applicationSets.create:
     args:
       body:
         metadata: {}
-  applicationsets.generate:
+  applicationSets.generate:
     args:
       body:
         applicationSet: {}
-  applicationsets.delete:
+  applicationSets.delete:
     args:
       name: frontend
-  certificates.listCertificates:
+  certificates.list:
     args: {}
-  certificates.createCertificate:
+  certificates.create:
     args:
       body:
         items:
         - {}
-  certificates.deleteCertificate:
+  certificates.delete:
     args: {}
   clusters.create:
     args:
@@ -248,13 +257,13 @@ apiExamples:
       project.metadata.name: sample
       body:
         project: {}
-  repositories.listRepositories:
+  repositories.list:
     args: {}
-  repositories.createRepository:
+  repositories.create:
     args:
       body:
         name: frontend
-  repositories.updateRepository:
+  repositories.update:
     args:
       repo.repo: sample
       body:
@@ -262,7 +271,7 @@ apiExamples:
   repositories.get:
     args:
       repo: https://git.example/project
-  repositories.deleteRepository:
+  repositories.delete:
     args:
       repo: https://git.example/project
   repositories.listApps:
@@ -271,7 +280,7 @@ apiExamples:
   repositories.getHelmCharts:
     args:
       repo: https://git.example/project
-  repositories.listOCITags:
+  repositories.listOciTags:
     args:
       repo: https://git.example/project
   repositories.listRefs:
@@ -286,13 +295,13 @@ apiExamples:
     args: {}
   settings.getPlugins:
     args: {}
-  writeRepositories.listWriteRepositories:
+  writeRepositories.list:
     args: {}
-  writeRepositories.createWriteRepository:
+  writeRepositories.create:
     args:
       body:
         name: frontend
-  writeRepositories.updateWriteRepository:
+  writeRepositories.update:
     args:
       repo.repo: sample
       body:
@@ -300,7 +309,7 @@ apiExamples:
   writeRepositories.getWrite:
     args:
       repo: https://git.example/project
-  writeRepositories.deleteWriteRepository:
+  writeRepositories.delete:
     args:
       repo: https://git.example/project
   server.version:

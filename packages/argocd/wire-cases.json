@@ -411,7 +411,21 @@
     "path": "/api/v1/applications",
     "args": {
       "body": {
-        "metadata": {}
+        "metadata": {
+          "name": "guestbook"
+        },
+        "spec": {
+          "project": "default",
+          "source": {
+            "repoURL": "https://github.com/argoproj/argocd-example-apps.git",
+            "path": "guestbook",
+            "targetRevision": "HEAD"
+          },
+          "destination": {
+            "server": "https://kubernetes.default.svc",
+            "namespace": "guestbook"
+          }
+        }
       }
     },
     "method": "POST",
@@ -432,11 +446,14 @@
     "path": "/api/v1/applications/manifestsWithFiles",
     "args": {
       "body": {
-        "chunk": {}
+        "query": {
+          "name": "guestbook"
+        },
+        "chunks": ["ZmlsZQ=="]
       }
     },
     "method": "POST",
-    "risk": "destructive",
+    "risk": "read",
     "response": {
       "commands": [],
       "manifests": []
@@ -446,7 +463,7 @@
     "form": false,
     "location": null,
     "reply": "json",
-    "encoding": "json"
+    "encoding": "stream"
   },
   {
     "id": "applications.update",
@@ -527,7 +544,7 @@
     "encoding": "json"
   },
   {
-    "id": "applications.podLogs2",
+    "id": "applications.getLogs",
     "path": "/api/v1/applications/frontend/logs",
     "args": {
       "name": "frontend"
@@ -582,7 +599,7 @@
     "encoding": "json"
   },
   {
-    "id": "applications.podLogs",
+    "id": "applications.getPodLogs",
     "path": "/api/v1/applications/frontend/pods/sample/logs",
     "args": {
       "name": "frontend",
@@ -657,23 +674,6 @@
   },
   {
     "id": "applications.runResourceAction",
-    "path": "/api/v1/applications/frontend/resource/actions",
-    "args": {
-      "name": "frontend",
-      "body": "sample"
-    },
-    "method": "POST",
-    "risk": "destructive",
-    "response": {},
-    "status": 200,
-    "query": {},
-    "form": false,
-    "location": null,
-    "reply": "json",
-    "encoding": "json"
-  },
-  {
-    "id": "applications.runResourceActionV2",
     "path": "/api/v1/applications/frontend/resource/actions/v2",
     "args": {
       "name": "frontend",
@@ -750,7 +750,7 @@
     "encoding": "json"
   },
   {
-    "id": "applications.getOCIMetadata",
+    "id": "applications.getOciMetadata",
     "path": "/api/v1/applications/frontend/revisions/sample/ocimetadata",
     "args": {
       "name": "frontend",
@@ -792,7 +792,7 @@
     "encoding": "json"
   },
   {
-    "id": "applications.getApplicationSyncWindows",
+    "id": "applications.getSyncWindows",
     "path": "/api/v1/applications/frontend/syncwindows",
     "args": {
       "name": "frontend"
@@ -811,7 +811,7 @@
     "encoding": "json"
   },
   {
-    "id": "applicationsets.create",
+    "id": "applicationSets.create",
     "path": "/api/v1/applicationsets",
     "args": {
       "body": {
@@ -832,7 +832,7 @@
     "encoding": "json"
   },
   {
-    "id": "applicationsets.generate",
+    "id": "applicationSets.generate",
     "path": "/api/v1/applicationsets/generate",
     "args": {
       "body": {
@@ -840,7 +840,7 @@
       }
     },
     "method": "POST",
-    "risk": "destructive",
+    "risk": "read",
     "response": {
       "applications": []
     },
@@ -852,7 +852,7 @@
     "encoding": "json"
   },
   {
-    "id": "applicationsets.delete",
+    "id": "applicationSets.delete",
     "path": "/api/v1/applicationsets/frontend",
     "args": {
       "name": "frontend"
@@ -871,7 +871,7 @@
     "encoding": "json"
   },
   {
-    "id": "certificates.listCertificates",
+    "id": "certificates.list",
     "path": "/api/v1/certificates",
     "args": {},
     "method": "GET",
@@ -888,7 +888,7 @@
     "encoding": "json"
   },
   {
-    "id": "certificates.createCertificate",
+    "id": "certificates.create",
     "path": "/api/v1/certificates",
     "args": {
       "body": {
@@ -909,7 +909,7 @@
     "encoding": "json"
   },
   {
-    "id": "certificates.deleteCertificate",
+    "id": "certificates.delete",
     "path": "/api/v1/certificates",
     "args": {},
     "method": "DELETE",
@@ -1290,7 +1290,7 @@
     "encoding": "json"
   },
   {
-    "id": "repositories.listRepositories",
+    "id": "repositories.list",
     "path": "/api/v1/repositories",
     "args": {},
     "method": "GET",
@@ -1307,7 +1307,7 @@
     "encoding": "json"
   },
   {
-    "id": "repositories.createRepository",
+    "id": "repositories.create",
     "path": "/api/v1/repositories",
     "args": {
       "body": {
@@ -1328,7 +1328,7 @@
     "encoding": "json"
   },
   {
-    "id": "repositories.updateRepository",
+    "id": "repositories.update",
     "path": "/api/v1/repositories/sample",
     "args": {
       "repo.repo": "sample",
@@ -1369,7 +1369,7 @@
     "encoding": "json"
   },
   {
-    "id": "repositories.deleteRepository",
+    "id": "repositories.delete",
     "path": "/api/v1/repositories/https%3A%2F%2Fgit.example%2Fproject",
     "args": {
       "repo": "https://git.example/project"
@@ -1421,7 +1421,7 @@
     "encoding": "json"
   },
   {
-    "id": "repositories.listOCITags",
+    "id": "repositories.listOciTags",
     "path": "/api/v1/repositories/https%3A%2F%2Fgit.example%2Fproject/oci-tags",
     "args": {
       "repo": "https://git.example/project"
@@ -1468,7 +1468,7 @@
       }
     },
     "method": "POST",
-    "risk": "destructive",
+    "risk": "read",
     "response": {
       "directory": {},
       "helm": {}
@@ -1514,7 +1514,7 @@
     "encoding": "json"
   },
   {
-    "id": "writeRepositories.listWriteRepositories",
+    "id": "writeRepositories.list",
     "path": "/api/v1/write-repositories",
     "args": {},
     "method": "GET",
@@ -1531,7 +1531,7 @@
     "encoding": "json"
   },
   {
-    "id": "writeRepositories.createWriteRepository",
+    "id": "writeRepositories.create",
     "path": "/api/v1/write-repositories",
     "args": {
       "body": {
@@ -1552,7 +1552,7 @@
     "encoding": "json"
   },
   {
-    "id": "writeRepositories.updateWriteRepository",
+    "id": "writeRepositories.update",
     "path": "/api/v1/write-repositories/sample",
     "args": {
       "repo.repo": "sample",
@@ -1593,7 +1593,7 @@
     "encoding": "json"
   },
   {
-    "id": "writeRepositories.deleteWriteRepository",
+    "id": "writeRepositories.delete",
     "path": "/api/v1/write-repositories/https%3A%2F%2Fgit.example%2Fproject",
     "args": {
       "repo": "https://git.example/project"

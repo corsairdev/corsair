@@ -44,39 +44,38 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `applications.sync` | destructive | Start an application sync. |
 | `applications.rollback` | destructive | Start an application rollback. |
 | `applications.create` | destructive | Create creates an application. |
-| `applications.getManifestsWithFiles` | destructive | GetManifestsWithFiles returns application manifests using provided files to generate them. |
+| `applications.getManifestsWithFiles` | read | GetManifestsWithFiles returns application manifests using provided files to generate them. |
 | `applications.update` | destructive | Update updates an application. |
 | `applications.delete` | destructive | Delete deletes an application. |
 | `applications.patch` | destructive | Patch patch an application. |
 | `applications.listLinks` | read | ListLinks returns the list of all application deep links. |
-| `applications.podLogs2` | read | PodLogs returns stream of log entries for the specified pod. Pod. |
+| `applications.getLogs` | read | PodLogs returns stream of log entries for the specified pod. Pod. |
 | `applications.getManifests` | read | GetManifests returns application manifests. |
 | `applications.terminateOperation` | destructive | TerminateOperation terminates the currently running operation. |
-| `applications.podLogs` | read | PodLogs returns stream of log entries for the specified pod. Pod. |
+| `applications.getPodLogs` | read | PodLogs returns stream of log entries for the specified pod. Pod. |
 | `applications.patchResource` | destructive | PatchResource patch single application resource. |
 | `applications.deleteResource` | destructive | DeleteResource deletes a single application resource. |
 | `applications.listResourceActions` | read | ListResourceActions returns list of resource actions. |
-| `applications.runResourceAction` | destructive | RunResourceAction runs a resource action. |
-| `applications.runResourceActionV2` | destructive | RunResourceActionV2 runs a resource action with parameters. |
+| `applications.runResourceAction` | destructive | RunResourceActionV2 runs a resource action with parameters. |
 | `applications.listResourceLinks` | read | ListResourceLinks returns the list of all resource deep links. |
 | `applications.revisionChartDetails` | read | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
 | `applications.revisionMetadata` | read | Get the meta-data (author, date, tags, message) for a specific revision of the application. |
-| `applications.getOCIMetadata` | read | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
+| `applications.getOciMetadata` | read | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
 | `applications.updateSpec` | destructive | UpdateSpec updates an application spec. |
-| `applications.getApplicationSyncWindows` | read | Get returns sync windows of the application. |
-| `applicationsets.create` | destructive | Create creates an applicationset. |
-| `applicationsets.generate` | destructive | Generate generates. |
-| `applicationsets.delete` | destructive | Delete deletes an application set. |
-| `certificates.listCertificates` | read | List all available repository certificates. |
-| `certificates.createCertificate` | destructive | Creates repository certificates on the server. |
-| `certificates.deleteCertificate` | destructive | Delete the certificates that match the RepositoryCertificateQuery. |
+| `applications.getSyncWindows` | read | Read the configured sync windows and current sync restrictions. |
+| `applicationSets.create` | destructive | Create creates an applicationset. |
+| `applicationSets.generate` | read | Generate generates. |
+| `applicationSets.delete` | destructive | Delete deletes an application set. |
+| `certificates.list` | read | List all available repository certificates. |
+| `certificates.create` | destructive | Creates repository certificates on the server. |
+| `certificates.delete` | destructive | Delete the certificates that match the RepositoryCertificateQuery. |
 | `clusters.create` | destructive | Create creates a cluster. |
 | `clusters.get` | read | Get returns a cluster by server address. |
 | `clusters.update` | destructive | Update updates a cluster. |
 | `clusters.delete` | destructive | Delete deletes a cluster. |
 | `clusters.invalidateCache` | destructive | InvalidateCache invalidates cluster cache. |
 | `clusters.rotateAuth` | destructive | RotateAuth rotates the bearer token used for a cluster. |
-| `gpgkeys.list` | read | List all available repository certificates. |
+| `gpgkeys.list` | read | List GnuPG public keys. |
 | `gpgkeys.create` | destructive | Create one or more GPG public keys in the server's configuration. |
 | `gpgkeys.delete` | destructive | Delete specified GPG public key from the server's configuration. |
 | `gpgkeys.get` | read | Get information about specified GPG public key from the server. |
@@ -88,23 +87,23 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `projects.getDetailedProject` | read | GetDetailedProject returns a project that include project, global project and scoped resources by name. |
 | `projects.getGlobalProjects` | read | Get returns a virtual project by name. |
 | `projects.listLinks` | read | ListLinks returns all deep links for the particular project. |
-| `projects.getSyncWindowsState` | read | GetSchedulesState returns true if there are any active sync syncWindows. |
+| `projects.getSyncWindowsState` | read | Read the configured sync windows and current sync restrictions. |
 | `projects.update` | destructive | Update updates a project. |
-| `repositories.listRepositories` | read | ListRepositories gets a list of all configured repositories. |
-| `repositories.createRepository` | destructive | CreateRepository creates a new repository configuration. |
-| `repositories.updateRepository` | destructive | UpdateRepository updates a repository configuration. |
+| `repositories.list` | read | ListRepositories gets a list of all configured repositories. |
+| `repositories.create` | destructive | CreateRepository creates a new repository configuration. |
+| `repositories.update` | destructive | UpdateRepository updates a repository configuration. |
 | `repositories.get` | read | Get returns a repository or its credentials. |
-| `repositories.deleteRepository` | destructive | DeleteRepository deletes a repository from the configuration. |
+| `repositories.delete` | destructive | DeleteRepository deletes a repository from the configuration. |
 | `repositories.listApps` | read | ListApps returns list of apps in the repo. |
 | `repositories.getHelmCharts` | read | GetHelmCharts returns list of helm charts in the specified repository. |
-| `repositories.listOCITags` | read | List ocitags. |
+| `repositories.listOciTags` | read | List ocitags. |
 | `repositories.listRefs` | read | List refs. |
-| `repositories.getAppDetails` | destructive | GetAppDetails returns application details by given path. |
+| `repositories.getAppDetails` | read | GetAppDetails returns application details by given path. |
 | `settings.get` | read | Get returns Argo CD settings. |
 | `settings.getPlugins` | read | Get returns Argo CD plugins. |
-| `writeRepositories.listWriteRepositories` | read | ListWriteRepositories gets a list of all configured write repositories. |
-| `writeRepositories.createWriteRepository` | destructive | CreateWriteRepository creates a new write repository configuration. |
-| `writeRepositories.updateWriteRepository` | destructive | UpdateWriteRepository updates a write repository configuration. |
+| `writeRepositories.list` | read | ListWriteRepositories gets a list of all configured write repositories. |
+| `writeRepositories.create` | destructive | CreateWriteRepository creates a new write repository configuration. |
+| `writeRepositories.update` | destructive | UpdateWriteRepository updates a write repository configuration. |
 | `writeRepositories.getWrite` | read | GetWrite returns a repository or its write credentials. |
-| `writeRepositories.deleteWriteRepository` | destructive | DeleteWriteRepository deletes a write repository from the configuration. |
+| `writeRepositories.delete` | destructive | DeleteWriteRepository deletes a write repository from the configuration. |
 | `server.version` | read | Version returns version information of the API server. |

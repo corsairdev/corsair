@@ -78,6 +78,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'
@@ -131,17 +132,19 @@ export async function send(
 			method,
 			headers,
 			body:
-				body === undefined
-					? undefined
-					: ['text', 'xml'].includes(route.encoding)
-						? String(body)
-						: String(route.encoding) === 'form'
-							? new URLSearchParams(
-									Object.entries(body as Record<string, unknown>)
-										.filter(([, v]) => v !== undefined)
-										.map(([k, v]): [string, string] => [k, String(v)]),
-								).toString()
-							: JSON.stringify(body),
+				String(route.encoding) === 'stream'
+					? manifestStream(body)
+					: body === undefined
+						? undefined
+						: ['text', 'xml'].includes(route.encoding)
+							? String(body)
+							: String(route.encoding) === 'form'
+								? new URLSearchParams(
+										Object.entries(body as Record<string, unknown>)
+											.filter(([, v]) => v !== undefined)
+											.map(([k, v]): [string, string] => [k, String(v)]),
+									).toString()
+								: JSON.stringify(body),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -219,14 +222,24 @@ function sanitize(value: unknown, depth = 0): unknown {
 			return '[unparsed manifest]';
 		}
 	}
-	if (typeof value === 'string')
-		return value.replace(
-			/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
-			'$1[redacted]',
-		);
+
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
-	if (Reflect.get(value, 'kind') === 'Secret') return { kind: 'Secret' };
+	if (Reflect.get(value, 'kind') === 'Secret')
+		return Object.fromEntries(
+			fields.filter(([key]) =>
+				[
+					'kind',
+					'namespace',
+					'name',
+					'uid',
+					'group',
+					'version',
+					'health',
+					'status',
+				].includes(key),
+			),
+		);
 
 	const sensitive = fields.some(
 		([k, v]) =>
@@ -263,5 +276,14 @@ function sanitize(value: unknown, depth = 0): unknown {
 					? v
 					: sanitize(v, depth + 1),
 			]),
+	);
+}
+
+function manifestStream(body: unknown) {
+	const { query, chunks } = body as { query: object; chunks: string[] };
+	return (
+		[{ query }, ...chunks.map((chunk) => ({ chunk: { chunk } }))]
+			.map((x) => JSON.stringify(x))
+			.join('\n') + '\n'
 	);
 }
