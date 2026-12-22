@@ -319,12 +319,18 @@ it('keeps explicitly public variable values but drops marked and inferred secret
 	const Variables = [
 		{ Name: 'TokenLifetime', IsSensitive: false, Value: '60' },
 		{ Name: 'Test', IsSensitive: true, Value: key },
-		{ Name: 'Password', Value: key },
+		{ Name: 'Password', IsSensitive: false, Value: key },
+		{ Name: 'Retry', IsSensitive: true, Value: 42 },
 	];
 	mock.mockResolvedValueOnce(Response.json({ Id: 'Users-1', Variables }));
 	const result = await call(c.id, c.args);
 	expect(result).toMatchObject({
-		Variables: [{ Value: '60' }, { Name: 'Test' }, { Name: 'Password' }],
+		Variables: [
+			{ Value: '60' },
+			{ Name: 'Test' },
+			{ Name: 'Password' },
+			{ Name: 'Retry' },
+		],
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
 });
@@ -381,4 +387,19 @@ it('routes privileged settings away from projects.createRunbookSnapshot', () => 
 			body: { ...(c.args.body as object), ['Publish']: true },
 		}).success,
 	).toBe(false);
+});
+
+it('drops marked primitive values and credentials even with a false flag', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			Id: 'Users-1',
+			Variables: [
+				{ Name: 'Password', Value: key, IsSensitive: false },
+				{ Name: 'x', Value: false, IsSensitive: true },
+			],
+		}),
+	);
+	const result = (await call(cases[0]!.id, {})) as { Variables: object[] };
+	for (const entry of result.Variables)
+		expect(entry).not.toHaveProperty('Value');
 });

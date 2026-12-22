@@ -295,6 +295,19 @@ function sanitize(value: unknown, depth = 0): unknown {
 		fields
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (
+					k === 'Value' &&
+					(Reflect.get(value, 'IsSensitive') === true ||
+						fields.some(
+							([name, item]) =>
+								name === 'Name' &&
+								typeof item === 'string' &&
+								/(?:^|[_.:-])(?:password|api[-_]?key|secret|private[-_]?key|access[-_]?token|token)$/i.test(
+									item,
+								),
+						))
+				)
+					return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
 				if (
