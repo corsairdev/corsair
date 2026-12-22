@@ -18,7 +18,20 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Pulumi ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path
+					.map((part) =>
+						typeof part === 'number'
+							? String(part)
+							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+								? String(part)
+								: 'field',
+					)
+					.join('.') || 'request';
+			throw new Error('Invalid ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);

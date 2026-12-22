@@ -310,7 +310,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			"Returns custom roles for an organization filtered by their UX purpose (e.g., 'organization', 'team', or 'token').",
+			'List custom organization roles for the selected purpose. Use role, role_private or policy.',
 		fixed: {},
 		status: 200,
 		form: false,

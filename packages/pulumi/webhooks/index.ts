@@ -17,6 +17,9 @@ export const events = {
 } as const;
 type Event = keyof typeof events;
 const normalized = z.object({
+	orgName: z.string().optional(),
+	projectName: z.string().optional(),
+	stackName: z.string().optional(),
 	deliveryId: z.string().optional(),
 	resourceId: z.string().optional(),
 	kind: z.enum([
@@ -32,7 +35,9 @@ const normalized = z.object({
 });
 const eventSchema = z
 	.object({
-		organization: z.object({}),
+		organization: z.object({
+			githubLogin: z.string().optional().catch(undefined),
+		}),
 		projectName: z.string().optional(),
 		stackName: z.string().optional(),
 		action: z.string().optional(),
@@ -42,7 +47,7 @@ const eventSchema = z
 		updateVersion: z.number().optional(),
 		updateUrl: z.string().optional(),
 		deploymentUrl: z.string().optional(),
-		driftRunId: z.string().optional(),
+		driftRunId: z.string().optional().catch(undefined),
 		transition: z.string().optional(),
 		referenceUrl: z.string().optional(),
 	})
@@ -68,12 +73,12 @@ const eventSchema = z
 			?.split('/')
 			.at(-1);
 		const ref = v.driftRunId ?? suffix ?? v.updateVersion ?? v.version;
-		const resourceId =
-			ref && /^[A-Za-z0-9_-]{1,120}$/.test(String(ref))
-				? String(ref)
-				: undefined;
+		const resourceId = ref === undefined ? undefined : String(ref);
 		return normalized.parse({
 			kind,
+			orgName: v.organization.githubLogin,
+			projectName: v.projectName,
+			stackName: v.stackName,
 			resourceId,
 			status: v.status ?? v.result ?? v.action ?? v.transition,
 			version: v.version,

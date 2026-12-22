@@ -140,6 +140,7 @@ export async function send(
 	const { key }: { key: string } = JSON.parse(resolved);
 
 	const route = routes[id];
+	checkDestinations(args, id);
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const files = new Map<string, File>();
@@ -205,11 +206,86 @@ export async function send(
 						: 'application/json',
 		);
 	for (const [k, v] of Object.entries(fields))
-		if (v !== undefined)
-			for (const item of Array.isArray(v) ? v : [v])
+		if (v != null)
+			for (const item of Array.isArray(v) ? v : [v]) {
+				if (item == null) continue;
 				url.searchParams.append(k, String(item));
+			}
 	if (String(route.encoding) === 'yaml')
 		headers.set('Content-Type', 'application/x-yaml');
+	function codeOf(data: unknown): string | undefined {
+		if (!data || typeof data !== 'object') return;
+		const info =
+			Reflect.get(data, 'error') ?? Reflect.get(data, 'errors')?.[0] ?? data;
+		const code =
+			typeof info === 'string'
+				? info
+				: (info?.code ??
+					info?.errorcode ??
+					info?.errorCode ??
+					info?.type ??
+					info?.extensions?.code);
+		if (
+			(typeof code === 'string' || typeof code === 'number') &&
+			/^[A-Za-z0-9_.:-]{1,96}$/.test(String(code)) &&
+			String(code) !== key
+		)
+			return String(code);
+		return;
+	}
+	function failure(status: number, code?: string) {
+		const bad =
+			code &&
+			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
+				code,
+			);
+		const effective = bad ? 401 : status;
+		const hint =
+			effective >= 500 && route.riskLevel !== 'read'
+				? '. Check the outcome before retrying.'
+				: '';
+		const error = new ApiError(
+			{ method, url: id },
+			{
+				status: effective,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: undefined,
+			},
+			id + ' failed (' + effective + ')' + (code ? ' ' + code : '') + hint,
+			{ retryAfter: retryAfter(response) },
+		);
+		if (code) Object.assign(error, { code });
+		return error;
+	}
+	function decode(text: string) {
+		const data = JSON.parse(text);
+		if (data && typeof data === 'object') {
+			const code = codeOf(data);
+			if (
+				(data.success === false ||
+					data.ok === false ||
+					data.errorcode ||
+					data.errorCode ||
+					data.status === 'error' ||
+					(data.error &&
+						Object.keys(data).every((k) =>
+							[
+								'error',
+								'code',
+								'message',
+								'status',
+								'type',
+								'details',
+							].includes(k),
+						))) &&
+				code
+			)
+				throw failure(400, code);
+		}
+		return data;
+	}
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -223,7 +299,7 @@ export async function send(
 						: String(route.encoding) === 'form'
 							? new URLSearchParams(
 									Object.entries(body as Record<string, unknown>)
-										.filter(([, v]) => v !== undefined)
+										.filter(([, v]) => v != null)
 										.map(([k, v]): [string, string] => [k, String(v)]),
 								).toString()
 							: JSON.stringify(body),
@@ -240,26 +316,17 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
-		throw new ApiError(
-			{ method, url: id },
-			{
-				status: response.status,
-				ok: false,
-				statusText: 'Request failed',
-				url: id,
-				body: undefined,
+		const body = await read(response).then(
+			(text) => {
+				try {
+					return JSON.parse(text);
+				} catch {
+					return undefined;
+				}
 			},
-			'Pulumi ' +
-				id +
-				' failed (' +
-				response.status +
-				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
-			{ retryAfter: retryAfter(response) },
+			() => undefined,
 		);
+		throw failure(response.status, codeOf(body));
 	}
 	try {
 		if (
@@ -267,6 +334,14 @@ export async function send(
 			path.endsWith('/cancel')
 		)
 			drop(cacheId);
+		if (
+			String(route.reply) === 'json' &&
+			method === 'POST' &&
+			response.status === 202 &&
+			!response.body &&
+			route.riskLevel === 'destructive'
+		)
+			return { status: 'accepted' };
 		const acceptsEmpty: readonly string[] = [
 			'organizations.getUsageSummaryDeployCompute',
 			'organizations.getUsageSummaryDiscoveredResourceHours',
@@ -278,7 +353,7 @@ export async function send(
 		if (acceptsEmpty.includes(id)) {
 			if (response.status === 204 || !response.body) return null;
 			const raw = await read(response);
-			return raw.trim() ? sanitize(JSON.parse(raw)) : null;
+			return raw.trim() ? sanitize(decode(raw), 0, id) : null;
 		}
 		const format = String(route.reply);
 		if (format === 'optional' && response.status === 204) return null;
@@ -296,7 +371,7 @@ export async function send(
 			return { base64: Buffer.from(data).toString('base64') };
 		}
 
-		const data = JSON.parse(await read(response));
+		const data = decode(await read(response));
 		if (id === 'stacks.beginUpdate' || id.startsWith('stacks.startUpdateFor')) {
 			const update = args.updateID ?? data.updateID;
 			if (
@@ -375,32 +450,18 @@ export async function send(
 			data.uploadURI = undefined;
 			data.requiredHeaders = undefined;
 		}
-		return sanitize(data);
+		return sanitize(data, 0, id);
 	} catch (error) {
-		if (error instanceof OversizeError) throw error;
+		if (error instanceof OversizeError || error instanceof ApiError)
+			throw error;
 		return undefined;
 	}
 }
 
 // Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0): unknown {
+function sanitize(value: unknown, depth = 0, op = ''): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
-
-	if (typeof value === 'string') {
-		if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(value))
-			return '[redacted]';
-		return value.replace(/https?:\/\/[^\s"'<>]+/gi, (link) => {
-			if (
-				/[?&](?:X-Amz-Signature|X-Goog-Signature|sig|signature|token|secret|access_token|invitation|activationCode|oneTimeCode|code|key)=/i.test(
-					link,
-				) ||
-				/\/(?:invite|activate|reset-password)\/[A-Za-z0-9_-]{10,}/i.test(link)
-			)
-				return '[redacted link]';
-			return link;
-		});
-	}
+	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 
@@ -410,9 +471,18 @@ function sanitize(value: unknown, depth = 0): unknown {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
+				if (
+					[
+						'organizations.getOrgTemplates',
+						'registry.listTemplates',
+						'template.getProjectTemplate',
+					].includes(op) &&
+					(k === 'config' || k === 'downloadURL')
+				)
+					return false;
 				if (k === 'value' && Reflect.get(value, 'secret') === true)
 					return false;
-				return !/^(?:password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken|webhookUrl)$/i.test(
+				return !/^(?:acceptInviteUrl|password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken|webhookUrl)$/i.test(
 					k,
 				);
 			})
@@ -430,7 +500,48 @@ function sanitize(value: unknown, depth = 0): unknown {
 				typeof v === 'object' &&
 				!Array.isArray(v)
 					? v
-					: sanitize(v, depth + 1),
+					: sanitize(protectDestination(k, v, op), depth + 1, op),
 			]),
 	);
+}
+
+const destinationFields = new Set([
+	'callbackUrl',
+	'payloadUrl',
+	'repositoryUrl',
+	'webhookUrl',
+]);
+function destination(name: string, op: string) {
+	return (
+		destinationFields.has(name) ||
+		(name === 'url' &&
+			/^(?:webhooks|connections|repositories|subscriptions|hooks)\./.test(op))
+	);
+}
+function checkDestinations(value: unknown, op: string, depth = 0) {
+	if (depth > 40) throw new Error('Request nesting limit exceeded');
+	if (!value || typeof value !== 'object') return;
+	for (const [field, item] of Object.entries(value)) {
+		if (
+			destination(field, op) &&
+			typeof item === 'string' &&
+			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
+		)
+			throw new Error('Enter the real password for ' + field);
+		if (
+			![
+				'labels',
+				'tags',
+				'properties',
+				'metadata',
+				'attributes',
+				'preferences',
+			].includes(field)
+		)
+			checkDestinations(item, op, depth + 1);
+	}
+}
+function protectDestination(name: string, value: unknown, op: string): unknown {
+	if (typeof value !== 'string' || !destination(name, op)) return value;
+	return value.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@');
 }
