@@ -34,7 +34,8 @@ export const routes = {
 	'registrations.create': {
 		method: 'POST',
 		path: '/v3/domains/registrations',
-		description: 'Executes a previously quoted domain registration.',
+		description:
+			'Buy the quoted registration and charge the account. Use the current registrations.quote token and agreements. If pending check registrations.get before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -65,7 +66,8 @@ export const routes = {
 	'renewals.create': {
 		method: 'POST',
 		path: '/v3/domains/renewals',
-		description: 'Executes a previously quoted domain renewal.',
+		description:
+			'Charge the billing method for the quoted renewal. Read renewals.quote first. If pending check renewals.get before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -196,7 +198,8 @@ export const routes = {
 	'domainsV1.purchase': {
 		method: 'POST',
 		path: '/v1/domains/purchase',
-		description: 'Registers the specified domain.',
+		description:
+			'Register a domain and charge the account billing method. Check registrations.quote and agreements first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -273,7 +276,8 @@ export const routes = {
 	'domainsV1.replaceRecords': {
 		method: 'PUT',
 		path: '/v1/domains/{domain}/records',
-		description: 'Replaces the entire DNS record set for the domain.',
+		description:
+			'Replace the entire DNS zone. An empty array clears all records. Read zones.listRecords first because domainsV1.listRecords cannot list the entire zone.',
 		riskLevel: 'destructive',
 		empty: 200,
 	},
@@ -311,14 +315,15 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/domains/{domain}/renew',
 		description:
-			'Renews the domain for the specified period, extending the expiration date.',
+			'Renew a domain and charge the account billing method. Check renewals.quote first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'domainsV1.transferIn': {
 		method: 'POST',
 		path: '/v1/domains/{domain}/transfer',
-		description: 'Initiates an inbound domain transfer from another registrar.',
+		description:
+			'Transfer a domain to GoDaddy and charge the account. Confirm transfer pricing and consent before submitting.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -507,7 +512,7 @@ export const routes = {
 		path: '/v2/customers/{customerId}/domains/notifications/optIn',
 		description:
 			'Opts the account in to receiving the specified notification types.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: 204,
 	},
 	'domainsV2.getNotificationSchema': {
@@ -528,7 +533,8 @@ export const routes = {
 	'domainsV2.register': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/register',
-		description: 'Registers the specified domain.',
+		description:
+			'Register the domain for the selected customer and charge the billing method. Check price and consent first. HTTP 202 means pending. Check domainsV2.listActions.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
@@ -632,7 +638,8 @@ export const routes = {
 	'certificates.create': {
 		method: 'POST',
 		path: '/v1/certificates',
-		description: 'Create a pending order for certificate.',
+		description:
+			'Purchase an SSL certificate and charge the account. Check the price and run certificates.validate first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -723,7 +730,8 @@ export const routes = {
 	'certificates.renew': {
 		method: 'POST',
 		path: '/v1/certificates/{certificateId}/renew',
-		description: 'Renew active certificate.',
+		description:
+			'Renew the certificate and charge the account. Confirm the renewal price first.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
@@ -747,5 +755,13 @@ export const routes = {
 		description: 'Check Domain Control.',
 		riskLevel: 'destructive',
 		empty: 204,
+	},
+	'shoppers.getCustomerId': {
+		method: 'GET',
+		path: '/v1/shoppers/MY',
+		description:
+			'Look up your own customer UUID using a classic key pair. Pass it as customerId to domainsV2 operations.',
+		riskLevel: 'read',
+		empty: false,
 	},
 } as const;

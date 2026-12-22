@@ -35,7 +35,10 @@ const primary = createCorsair({ plugins: [plugin] }).godaddy.api;
 // Fixtures include deliberately malformed inputs. Resolve the public operation
 // at runtime and let its own schema validate the values and response.
 function call(id: Id, args: object): Promise<unknown> {
-	const api = id.startsWith('certificates.') ? certApi : primary;
+	const api =
+		id.startsWith('certificates.') || id === 'shoppers.getCustomerId'
+			? certApi
+			: primary;
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
@@ -128,7 +131,7 @@ it.each(cases)(
 			c.args.body === undefined ? null : 'application/json',
 		);
 		expect(h.get('Authorization')).toBe(
-			c.id.startsWith('certificates.')
+			c.id.startsWith('certificates.') || c.id === 'shoppers.getCustomerId'
 				? 'sso-key ' + key + ':' + key
 				: 'Bearer ' + key,
 		);
@@ -510,3 +513,50 @@ it.each(requestExamples)(
 		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 	},
 );
+
+it('requires contact and term on a new certificate and explains the key type', async () => {
+	for (const id of ['certificates.create', 'certificates.validate'] as const) {
+		const item = cases.find((x) => x.id === id)!;
+		for (const k of ['productType', 'period', 'contact']) {
+			const body = { ...(item.args.body as object), [k]: undefined };
+			expect(endpointSchemas[id].input.safeParse({ body }).success).toBe(false);
+		}
+	}
+	await expect(
+		primary.certificates.get({ certificateId: 'cert' }),
+	).rejects.toThrow('classic');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('looks up the customer ID with the includes query even when omitted', async () => {
+	mock.mockResolvedValueOnce(Response.json({ customerId: 'customer' }));
+	expect(await call('shoppers.getCustomerId', {})).toEqual({
+		customerId: 'customer',
+	});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://api.godaddy.com/v1/shoppers/MY?includes=customerId',
+	);
+});
+it('saves an edited DNS record without sending its server-generated ID in the body', async () => {
+	const item = {
+		name: '@',
+		type: 'A',
+		data: '192.0.2.1',
+		ttl: 600,
+		recordId: 'rr',
+	};
+	mock
+		.mockResolvedValueOnce(Response.json({ items: [item] }))
+		.mockResolvedValueOnce(Response.json(item));
+	const page = await primary.zones.listRecords({ zone: 'example.org' });
+	await call('zones.replaceRecord', {
+		zone: 'example.org',
+		recordId: 'rr',
+		body: { ...page.items[0], data: '192.0.2.2' },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		name: '@',
+		type: 'A',
+		data: '192.0.2.2',
+		ttl: 600,
+	});
+});

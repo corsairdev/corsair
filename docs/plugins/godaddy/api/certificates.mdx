@@ -76,13 +76,24 @@ await corsair.godaddy.api.certificates.cancel({ certificateId: 'example' });
 
 `certificates.create`
 
-Create a pending order for certificate.
+Purchase an SSL certificate and charge the account. Check the price and run certificates.validate first.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.godaddy.api.certificates.create({
-	body: { csr: 'PEM-encoded CSR', commonName: 'example.com' },
+	body: {
+		csr: 'PEM-encoded CSR',
+		commonName: 'example.com',
+		period: 1,
+		productType: 'DV_SSL',
+		contact: {
+			nameFirst: 'Alex',
+			nameLast: 'Smith',
+			email: 'admin@example.org',
+			phone: '+1.2025550100',
+		},
+	},
 });
 ```
 
@@ -100,7 +111,17 @@ await corsair.godaddy.api.certificates.create({
   csr: string,
   commonName?: string,
   subjectAlternativeNames?: string[],
-  productType?: string
+  productType: string,
+  period: number,
+  contact: {
+    nameFirst: string,
+    nameLast: string,
+    email: string,
+    phone: string,
+    nameMiddle?: string,
+    jobTitle?: string,
+    suffix?: string
+  }
 }
 ```
 </Accordion>
@@ -400,10 +421,10 @@ await corsair.godaddy.api.certificates.reissue({
 
 ```text
 {
-  csr: string,
+  csr?: string,
   commonName?: string,
   subjectAlternativeNames?: string[],
-  productType?: string
+  period?: number
 }
 ```
 </Accordion>
@@ -445,7 +466,7 @@ await corsair.godaddy.api.certificates.removeCallback({ certificateId: 'example'
 
 `certificates.renew`
 
-Renew active certificate.
+Renew the certificate and charge the account. Confirm the renewal price first.
 
 **Risk:** `destructive`
 
@@ -468,10 +489,10 @@ await corsair.godaddy.api.certificates.renew({
 
 ```text
 {
-  csr: string,
+  csr?: string,
   commonName?: string,
   subjectAlternativeNames?: string[],
-  productType?: string
+  period?: number
 }
 ```
 </Accordion>
@@ -613,7 +634,18 @@ Validate a pending order for certificate.
 
 ```ts
 await corsair.godaddy.api.certificates.validate({
-	body: { csr: 'PEM-encoded CSR', commonName: 'example.com' },
+	body: {
+		csr: 'PEM-encoded CSR',
+		commonName: 'example.com',
+		period: 1,
+		productType: 'DV_SSL',
+		contact: {
+			nameFirst: 'Alex',
+			nameLast: 'Smith',
+			email: 'admin@example.org',
+			phone: '+1.2025550100',
+		},
+	},
 });
 ```
 
@@ -631,7 +663,17 @@ await corsair.godaddy.api.certificates.validate({
   csr: string,
   commonName?: string,
   subjectAlternativeNames?: string[],
-  productType?: string
+  productType: string,
+  period: number,
+  contact: {
+    nameFirst: string,
+    nameLast: string,
+    email: string,
+    phone: string,
+    nameMiddle?: string,
+    jobTitle?: string,
+    suffix?: string
+  }
 }
 ```
 </Accordion>

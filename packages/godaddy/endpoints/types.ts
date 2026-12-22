@@ -392,6 +392,7 @@ export const godaddyEndpointInputSchemas = {
 		zone: pathId,
 		recordId: pathId,
 		body: z.strictObject({
+			recordId: pathId.optional(),
 			name: z.string(),
 			type: z.enum([
 				'A',
@@ -10513,7 +10514,17 @@ export const godaddyEndpointInputSchemas = {
 			csr: z.string().min(1),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
-			productType: z.string().optional(),
+			productType: z.string().min(1),
+			period: z.number().int().positive(),
+			contact: z.strictObject({
+				nameFirst: z.string().min(1),
+				nameLast: z.string().min(1),
+				email: z.string().min(1),
+				phone: z.string().min(1),
+				nameMiddle: z.string().optional(),
+				jobTitle: z.string().optional(),
+				suffix: z.string().optional(),
+			}),
 		}),
 	}),
 	'certificates.validate': z.strictObject({
@@ -10521,7 +10532,17 @@ export const godaddyEndpointInputSchemas = {
 			csr: z.string().min(1),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
-			productType: z.string().optional(),
+			productType: z.string().min(1),
+			period: z.number().int().positive(),
+			contact: z.strictObject({
+				nameFirst: z.string().min(1),
+				nameLast: z.string().min(1),
+				email: z.string().min(1),
+				phone: z.string().min(1),
+				nameMiddle: z.string().optional(),
+				jobTitle: z.string().optional(),
+				suffix: z.string().optional(),
+			}),
 		}),
 	}),
 	'certificates.get': z.strictObject({ certificateId: pathId }),
@@ -10550,19 +10571,19 @@ export const godaddyEndpointInputSchemas = {
 	'certificates.reissue': z.strictObject({
 		certificateId: pathId,
 		body: z.looseObject({
-			csr: z.string().min(1),
+			csr: z.string().min(1).optional(),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
-			productType: z.string().optional(),
+			period: z.number().int().positive().optional(),
 		}),
 	}),
 	'certificates.renew': z.strictObject({
 		certificateId: pathId,
 		body: z.looseObject({
-			csr: z.string().min(1),
+			csr: z.string().min(1).optional(),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
-			productType: z.string().optional(),
+			period: z.number().int().positive().optional(),
 		}),
 	}),
 	'certificates.revoke': z.strictObject({
@@ -10571,6 +10592,9 @@ export const godaddyEndpointInputSchemas = {
 	}),
 	'certificates.getSiteSeal': z.strictObject({ certificateId: pathId }),
 	'certificates.verifyDomainControl': z.strictObject({ certificateId: pathId }),
+	'shoppers.getCustomerId': z.strictObject({
+		includes: z.literal('customerId').default('customerId'),
+	}),
 };
 export const godaddyEndpointOutputSchemas = {
 	'domains.suggest': z.looseObject({
@@ -10904,6 +10928,8 @@ export const godaddyEndpointOutputSchemas = {
 		.looseObject({
 			items: z.array(
 				z.looseObject({
+					recordId: pathId.optional(),
+					ttl: numeric.nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 					data: z.string().nullish(),
@@ -11661,4 +11687,8 @@ export const godaddyEndpointOutputSchemas = {
 		.looseObject({ html: z.string().nullish() })
 		.refine(hasResult, 'Missing response fields'),
 	'certificates.verifyDomainControl': z.null(),
+	'shoppers.getCustomerId': z.object({
+		customerId: z.string().min(1),
+		shopperId: z.union([z.string(), z.number()]).optional(),
+	}),
 };

@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Personal access token or classic key pair", "placeholder": "Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon"}}
   check: {"op": "domainsV1.list", "args": {"limit": 1}}
 overviewNote: |
-  Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and are marked destructive because they can contain mutations. Configure a restrictive permissions mode to require approval.
+  Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. Use a classic developer key and secret for certificates and shoppers.getCustomerId. Domains v3 requires a personal access token. Grant domains.domain:read and only needed scopes such as domains.domain:create, domains.domain:update, domains.domain:delete, domains.dns:update, domains.nameserver:update, domains.forward:update, domains.contact:update and domains.transfer:execute. Management requires a domain or eligible plan. Purchases require a valid billing method or funded balance. Only production is supported, not OTE. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and are marked destructive because they can contain mutations. Configure a restrictive permissions mode to require approval.
 
   See the [GoDaddy API reference](https://developer.godaddy.com/en/docs/references/rest).
 examples:
@@ -17,6 +17,8 @@ examples:
     title: "Retrieve a list of Domains for the specified Shopper."
     args: {"limit": 1}
 apiExamples:
+  shoppers.getCustomerId:
+    args: {"includes": "customerId"}
   domains.suggest:
     args: {"pageSize": 1}
   domains.checkAvailability:
@@ -184,9 +186,9 @@ apiExamples:
   orders.execute:
     args: {"body": {"query": "query Store { __typename }"}, "storeIdHeader": "example-store"}
   certificates.create:
-    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com", "period": 1, "productType": "DV_SSL", "contact": {"nameFirst": "Alex", "nameLast": "Smith", "email": "admin@example.org", "phone": "+1.2025550100"}}}
   certificates.validate:
-    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
+    args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com", "period": 1, "productType": "DV_SSL", "contact": {"nameFirst": "Alex", "nameLast": "Smith", "email": "admin@example.org", "phone": "+1.2025550100"}}}
   certificates.get:
     args: {"certificateId": "example"}
   certificates.listActions:

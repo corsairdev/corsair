@@ -123,8 +123,15 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('godaddy', 'api_key');
 	const classic = key.includes(':');
-	if (id.startsWith('certificates.') && !classic)
-		throw new AuthMissingError('godaddy', 'api_key');
+	if (
+		(id.startsWith('certificates.') || id === 'shoppers.getCustomerId') &&
+		!classic
+	)
+		throw new Error(
+			'Use a classic GoDaddy developer key and secret pair for ' + id,
+		);
+	if (classic && target.startsWith('/v3/'))
+		throw new Error('GoDaddy Domains v3 requires a personal access token');
 	headers.set('Authorization', (classic ? 'sso-key ' : 'Bearer ') + key);
 	if (typeof fields.idempotencyKey === 'string') {
 		headers.set('Idempotency-Key', fields.idempotencyKey);
@@ -135,6 +142,19 @@ export async function send(
 		fields.storeIdHeader = undefined;
 	}
 	const body = fields.body;
+	if (
+		id === 'zones.replaceRecord' &&
+		body &&
+		typeof body === 'object' &&
+		'recordId' in body
+	) {
+		if (
+			body.recordId !== undefined &&
+			String(body.recordId) !== String(args.recordId)
+		)
+			throw new Error('Record ID in body does not match recordId');
+		Reflect.deleteProperty(body, 'recordId');
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {

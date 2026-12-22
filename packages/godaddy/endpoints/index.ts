@@ -208,4 +208,7 @@ export const endpoints = {
 		getSiteSeal: operation('certificates.getSiteSeal'),
 		verifyDomainControl: operation('certificates.verifyDomainControl'),
 	},
+	shoppers: {
+		getCustomerId: operation('shoppers.getCustomerId'),
+	},
 };
