@@ -28,8 +28,12 @@ export async function POST(request: Request) {
     // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
     // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
-    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
-    const body = await request.text();
+    // Vonage signs the sorted URL-encoded fields. Reject ambiguous duplicate keys.
+    const form = new URLSearchParams(await request.text());
+    if (new Set(form.keys()).size !== form.size) {
+        return new Response(null, { status: 400 });
+    }
+    const body = Object.fromEntries(form);
     const result = await processWebhook(corsair, headers, body, query);
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
@@ -59,6 +63,7 @@ Vonage delivery notification with sensitive fields omitted.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_type` | `delivery \| inbound` | Yes | — |
+| `messageId` | `string` | Yes | — |
 
 
 
@@ -67,7 +72,8 @@ Vonage delivery notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: delivery | inbound
+  event_type: delivery | inbound,
+  messageId: string
 }
 ```
 </Accordion>
@@ -104,6 +110,7 @@ Vonage inbound notification with sensitive fields omitted.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `event_type` | `delivery \| inbound` | Yes | — |
+| `messageId` | `string` | Yes | — |
 
 
 
@@ -112,7 +119,8 @@ Vonage inbound notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: delivery | inbound
+  event_type: delivery | inbound,
+  messageId: string
 }
 ```
 </Accordion>
