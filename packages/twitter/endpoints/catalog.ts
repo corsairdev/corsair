@@ -85,14 +85,6 @@ export const twitterGeneratedEndpointsNested = {
 		get: op('calls.get'),
 		join: op('calls.join'),
 		leave: op('calls.leave'),
-		scheduled: {
-			cancel: op('calls.scheduled.cancel'),
-			create: op('calls.scheduled.create'),
-			get: op('calls.scheduled.get'),
-			list: op('calls.scheduled.list'),
-			respond: op('calls.scheduled.respond'),
-			update: op('calls.scheduled.update'),
-		},
 	},
 	chat: {
 		conversations: {
@@ -268,11 +260,6 @@ export const twitterGeneratedEndpointsNested = {
 		},
 		create: op('posts.create'),
 		delete: op('posts.delete'),
-		drafts: {
-			create: op('posts.drafts.create'),
-			delete: op('posts.drafts.delete'),
-			list: op('posts.drafts.list'),
-		},
 		get: op('posts.get'),
 		getMany: op('posts.getMany'),
 		hideReply: op('posts.hideReply'),
@@ -314,7 +301,6 @@ export const twitterGeneratedEndpointsNested = {
 	},
 	trends: {
 		byWoeid: op('trends.byWoeid'),
-		locations: op('trends.locations'),
 		personalized: op('trends.personalized'),
 	},
 	usage: {
@@ -333,7 +319,6 @@ export const twitterGeneratedEndpointsNested = {
 			create: op('users.bookmarks.create'),
 			delete: op('users.bookmarks.delete'),
 			folders: {
-				create: op('users.bookmarks.folders.create'),
 				list: op('users.bookmarks.folders.list'),
 				listPosts: op('users.bookmarks.folders.listPosts'),
 			},
@@ -504,12 +489,6 @@ export const twitterGeneratedEndpointSchemas = {
 	'calls.get': twitterSchemaEntry('calls.get'),
 	'calls.join': twitterSchemaEntry('calls.join'),
 	'calls.leave': twitterSchemaEntry('calls.leave'),
-	'calls.scheduled.cancel': twitterSchemaEntry('calls.scheduled.cancel'),
-	'calls.scheduled.create': twitterSchemaEntry('calls.scheduled.create'),
-	'calls.scheduled.get': twitterSchemaEntry('calls.scheduled.get'),
-	'calls.scheduled.list': twitterSchemaEntry('calls.scheduled.list'),
-	'calls.scheduled.respond': twitterSchemaEntry('calls.scheduled.respond'),
-	'calls.scheduled.update': twitterSchemaEntry('calls.scheduled.update'),
 	'chat.conversations.addKeys': twitterSchemaEntry(
 		'chat.conversations.addKeys',
 	),
@@ -695,9 +674,6 @@ export const twitterGeneratedEndpointSchemas = {
 	'posts.counts.recent': twitterSchemaEntry('posts.counts.recent'),
 	'posts.create': twitterSchemaEntry('posts.create'),
 	'posts.delete': twitterSchemaEntry('posts.delete'),
-	'posts.drafts.create': twitterSchemaEntry('posts.drafts.create'),
-	'posts.drafts.delete': twitterSchemaEntry('posts.drafts.delete'),
-	'posts.drafts.list': twitterSchemaEntry('posts.drafts.list'),
 	'posts.get': twitterSchemaEntry('posts.get'),
 	'posts.getMany': twitterSchemaEntry('posts.getMany'),
 	'posts.hideReply': twitterSchemaEntry('posts.hideReply'),
@@ -727,7 +703,6 @@ export const twitterGeneratedEndpointSchemas = {
 	'spaces.listPosts': twitterSchemaEntry('spaces.listPosts'),
 	'spaces.search': twitterSchemaEntry('spaces.search'),
 	'trends.byWoeid': twitterSchemaEntry('trends.byWoeid'),
-	'trends.locations': twitterSchemaEntry('trends.locations'),
 	'trends.personalized': twitterSchemaEntry('trends.personalized'),
 	'usage.credits': twitterSchemaEntry('usage.credits'),
 	'usage.get': twitterSchemaEntry('usage.get'),
@@ -738,9 +713,6 @@ export const twitterGeneratedEndpointSchemas = {
 	'users.blocking.unblock': twitterSchemaEntry('users.blocking.unblock'),
 	'users.bookmarks.create': twitterSchemaEntry('users.bookmarks.create'),
 	'users.bookmarks.delete': twitterSchemaEntry('users.bookmarks.delete'),
-	'users.bookmarks.folders.create': twitterSchemaEntry(
-		'users.bookmarks.folders.create',
-	),
 	'users.bookmarks.folders.list': twitterSchemaEntry(
 		'users.bookmarks.folders.list',
 	),
@@ -1055,37 +1027,6 @@ export const twitterGeneratedEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			"Ends the authenticated user's media session in the call (its WebSocket receives session.ended with reason left) and removes the user from the call. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.join (pass scopes to the plugin).",
-	},
-	'calls.scheduled.cancel': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			"Cancels a scheduled call the authenticated user organizes, and takes it off invitees' calendars. For a recurring call, scope and occurrence_start_time pick the occurrences: all of them (the default), one, or one and every one after it. Cancelling what is already cancelled succeeds. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.write (pass scopes to the plugin).",
-	},
-	'calls.scheduled.create': {
-		riskLevel: 'destructive',
-		description:
-			"Puts an X call on the authenticated user's X Calls calendar, with them as its organizer, and invites people to it. The call exists right away: share its join_url, or put an agent in it at start time with POST /2/calls/:id/join. A recurrence (an RFC 5545 RRULE) repeats it. Invitees get an email unless notify_invitees is false. Invitees get an email unless notify_invitees is false. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.write (pass scopes to the plugin).",
-	},
-	'calls.scheduled.get': {
-		riskLevel: 'read',
-		description:
-			'Returns a scheduled call the authenticated user organizes or is invited to, at its occurrence running now or its next one within a year: its time, call, recurrence and who is invited and how they answered. Changes can take a few seconds to show here. Use scheduled_call.fields to select which fields are returned. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.read (pass scopes to the plugin).',
-	},
-	'calls.scheduled.list': {
-		riskLevel: 'read',
-		description:
-			"Returns the X calls on the authenticated user's calendar, earliest first: events on their X Calls calendar, and events on the Microsoft Outlook calendars they linked to X whose conference is an X call. Calls still running at start_time are included. The window defaults to the next 24 hours and may span at most 7 days. Use scheduled_call.fields to select which fields are returned. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.read (pass scopes to the plugin).",
-	},
-	'calls.scheduled.respond': {
-		riskLevel: 'write',
-		description:
-			'Accepts, declines or tentatively accepts an invitation to a scheduled call for the authenticated user. For a recurring call, scope and occurrence_start_time pick the occurrences the answer is for: all of them (the default), one, or one and every one after it. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.write (pass scopes to the plugin).',
-	},
-	'calls.scheduled.update': {
-		riskLevel: 'destructive',
-		description:
-			'Moves, renames or re-invites a scheduled call the authenticated user organizes. Only the fields sent change. For a recurring call, scope and occurrence_start_time pick the occurrences: all of them (the default), one, or one and every one after it. Invitees get an email about the change unless notify_invitees is false. Needs a user (OAuth 2.0) token. Needs the extra OAuth scope calls.write (pass scopes to the plugin).',
 	},
 	'chat.conversations.addKeys': {
 		riskLevel: 'write',
@@ -1618,22 +1559,6 @@ export const twitterGeneratedEndpointMeta = {
 		description:
 			'Deletes a specific Post by its ID, if owned by the authenticated user. Needs a user (OAuth 2.0) token.',
 	},
-	'posts.drafts.create': {
-		riskLevel: 'write',
-		description:
-			"Saves a Post draft to the authenticated user's X account without publishing it. Takes the body of Create or Edit Post, of which a draft stores text, media with tagged users, a reply and the AI and paid partnership disclosures. Any other field that is set is a 400 that names it. Needs a user (OAuth 2.0) token.",
-	},
-	'posts.drafts.delete': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			"Deletes one of the authenticated user's Post drafts by its ID. The whole draft is deleted, including any part Get Post Drafts does not list, and cannot be restored. An ID that is not one of the user's drafts also returns deleted: true. Needs a user (OAuth 2.0) token.",
-	},
-	'posts.drafts.list': {
-		riskLevel: 'read',
-		description:
-			"Returns the authenticated user's Post drafts, newest first, in the fields of the Create or Edit Post body. thread holds the Posts after the first. A draft with unsupported_content is not listed in full: do not publish it from this list or delete it unless the user asks. Needs the tweet.write scope. Needs a user (OAuth 2.0) token.",
-	},
 	'posts.get': {
 		riskLevel: 'read',
 		description: 'Retrieves details of a specific Post by its ID.',
@@ -1776,11 +1701,6 @@ export const twitterGeneratedEndpointMeta = {
 		description:
 			'Retrieves trending topics for a specific location identified by its WOEID. `meta.location` describes that location: its `woeid` and `name`, and when they are known its `country`, `country_code`, `place_type` (`town`, `country` or `supername`) and `parent_id`, the WOEID of the place that contains it.',
 	},
-	'trends.locations': {
-		riskLevel: 'read',
-		description:
-			'Retrieves every location that has trends. Each location has a WOEID to pass to `GET /2/trends/by/woeid/{woeid}`. The list is short and is returned whole, so the route takes no paging parameters.',
-	},
 	'trends.personalized': {
 		riskLevel: 'read',
 		description:
@@ -1830,11 +1750,6 @@ export const twitterGeneratedEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			"Removes a Post from the authenticated user's Bookmarks by its ID. Needs a user (OAuth 2.0) token.",
-	},
-	'users.bookmarks.folders.create': {
-		riskLevel: 'write',
-		description:
-			'Creates a new Bookmark folder for the authenticated user. Needs a user (OAuth 2.0) token.',
 	},
 	'users.bookmarks.folders.list': {
 		riskLevel: 'read',
