@@ -34,6 +34,7 @@ describe('twitter-manifest.json', () => {
 			'/2/posts/drafts/{id}',
 			'/2/calls/scheduled',
 			'/2/calls/scheduled/{id}',
+			'/2/calls/scheduled/{id}/rsvp',
 			'/2/trends/locations',
 		]) {
 			expect(paths).not.toContain(dead);
