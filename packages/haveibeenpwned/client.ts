@@ -137,7 +137,7 @@ export async function send(
 		response.status === 404 &&
 		(id === 'accounts.listBreaches' || id === 'accounts.listPastes')
 	) {
-		await response.body?.cancel();
+		await response.body?.cancel().catch(() => undefined);
 		return [];
 	}
 	if (!response.ok) {

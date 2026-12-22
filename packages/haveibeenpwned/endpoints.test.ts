@@ -253,6 +253,21 @@ it('retains the public TXT value and rejects unverified domains', async () => {
 	).rejects.toMatchObject({ status: 403 });
 });
 
+it.each(['accounts.listBreaches', 'accounts.listPastes'] as const)(
+	'keeps a 404 result if the body stream has failed on %s',
+	async (id) => {
+		const body = new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.error(new Error('stream closed'));
+			},
+		});
+		mock.mockResolvedValueOnce(new Response(body, { status: 404 }));
+		await expect(call(id, { account: 'user@example.org' })).resolves.toEqual(
+			[],
+		);
+	},
+);
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'subscription.getStatus')!;
 	const wire = {
