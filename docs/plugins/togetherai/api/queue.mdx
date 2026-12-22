@@ -1,7 +1,7 @@
 ---
 title: "Together AI API: Queue"
 sidebarTitle: "Queue"
-description: "Together AI API reference for Queue: 2 `togetherai.api.*` operations with input and output types."
+description: "Together AI API reference for Queue: 5 `togetherai.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,103 @@ robots: "noindex"
 Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getQueueJobStatus
+## cancelJob
 
-`queue.getQueueJobStatus`
+`queue.cancelJob`
+
+Cancel a queued job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.queue.cancelJob({
+	body: { model: 'example', request_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: string,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## clear
+
+`queue.clear`
+
+Clear a model's pending jobs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.queue.clear({
+	body: { model: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## getJobStatus
+
+`queue.getJobStatus`
 
 Get job status
 
 **Risk:** `read`
 
 ```ts
-await corsair.togetherai.api.queue.getQueueJobStatus({ request_id: 'example', model: 'example' });
+await corsair.togetherai.api.queue.getJobStatus({ request_id: 'example', model: 'example' });
 ```
 
 **Input**
@@ -51,16 +138,16 @@ await corsair.togetherai.api.queue.getQueueJobStatus({ request_id: 'example', mo
 
 ---
 
-## getQueueMetrics
+## getMetrics
 
-`queue.getQueueMetrics`
+`queue.getMetrics`
 
 Get queue metrics
 
 **Risk:** `read`
 
 ```ts
-await corsair.togetherai.api.queue.getQueueMetrics({ model: 'example' });
+await corsair.togetherai.api.queue.getMetrics({ model: 'example' });
 ```
 
 **Input**
@@ -78,6 +165,55 @@ await corsair.togetherai.api.queue.getQueueMetrics({ model: 'example' });
 | `messages_running` | `number \| string` | Yes | — |
 | `messages_waiting` | `number \| string` | Yes | — |
 | `total_jobs` | `number \| string` | Yes | — |
+
+
+
+---
+
+## submitJob
+
+`queue.submitJob`
+
+Submit a queued job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.queue.submitJob({
+	body: {
+		model: 'example',
+		payload: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  info?: Record<string, any>,
+  model: string,
+  payload: Record<string, any>,
+  priority?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
 
 
 

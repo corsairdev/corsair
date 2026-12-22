@@ -2,6 +2,53 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+const multipart = new Set<string>([
+	'files.upload',
+	'audio.transcribe',
+	'audio.translate',
+]);
+const binaryDownloads = new Set<string>([
+	'files.download',
+	'finetune.downloadModel',
+	'audio.synthesizeSpeech',
+]);
+const binaryUploads = new Set<string>([]);
+function encodePayload(id: string, body: unknown, headers: Headers) {
+	if (body === undefined) return;
+	if (binaryUploads.has(id)) {
+		const file = body as { contentType: string; contentBase64: string };
+		headers.set('Content-Type', file.contentType);
+		return Buffer.from(file.contentBase64, 'base64');
+	}
+	if (!multipart.has(id)) return JSON.stringify(body);
+	headers.delete('Content-Type');
+	const form = new FormData();
+	for (const [key, input] of Object.entries(body as Record<string, unknown>)) {
+		if (input == null) continue;
+		for (const value of Array.isArray(input) ? input : [input]) {
+			if (value && typeof value === 'object' && 'contentBase64' in value) {
+				const file = value as {
+					contentType: string;
+					contentBase64: string;
+					fileName: string;
+				};
+				form.append(
+					key,
+					new Blob([Buffer.from(file.contentBase64, 'base64')], {
+						type: file.contentType,
+					}),
+					file.fileName,
+				);
+			} else
+				form.append(
+					key,
+					typeof value === 'object' ? JSON.stringify(value) : String(value),
+				);
+		}
+	}
+	return form;
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -12,7 +59,7 @@ function retryAfter(response: Response) {
 }
 
 async function read(response: Response) {
-	if (!response.body) return '';
+	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
 	let size = 0;
@@ -27,24 +74,50 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
 }
 
-// Responses can include credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|.*(?:secret|password|private[_-]?key|access[_-]?token|api[_-]?key|recovery[_-]?codes?|session[_-]?token|refresh[_-]?token|credentials|auth[_-]?headers?)|env|environment_variables|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+// Preserve user-defined map keys even when they overlap an account field.
+const credentialFields = new Set([
+	'apikey',
+	'accesstoken',
+	'privatekey',
+	'secretkey',
+	'environmentvariables',
+	'envvars',
+	'secrets',
+]);
+const ownedMaps = new Set([
+	'metadata',
+	'labels',
+	'tags',
+	'properties',
+	'preferences',
+	'custom_fields',
+	'custom_attributes',
+	'customFields',
+	'attributes',
+]);
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(([key, field]) => {
+				if (['__proto__', 'prototype', 'constructor'].includes(key))
+					return false;
+				if (
+					field == null ||
+					typeof field === 'boolean' ||
+					typeof field === 'number'
+				)
+					return true;
+				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
+			})
+			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -62,7 +135,7 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid TogetherAI path');
 		delete fields[name];
@@ -80,18 +153,20 @@ export async function send(
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		for (const item of Array.isArray(value) ? value : [value])
-			url.searchParams.append(
-				k,
-				typeof item === 'object' ? JSON.stringify(item) : String(item),
-			);
+			if (item != null)
+				url.searchParams.append(
+					k,
+					typeof item === 'object' ? JSON.stringify(item) : String(item),
+				);
 	}
 
+	if (binaryDownloads.has(id)) headers.set('Accept', '*/*');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
+			body: encodePayload(id, body, headers),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
@@ -127,7 +202,14 @@ export async function send(
 		);
 	}
 	try {
-		const text = await read(response);
+		const bytes = await read(response);
+		if (binaryDownloads.has(id))
+			return {
+				contentBase64: bytes.toString('base64'),
+				contentType:
+					response.headers.get('content-type') || 'application/octet-stream',
+			};
+		const text = bytes.toString('utf8');
 		return scrub(JSON.parse(text));
 	} catch {
 		return undefined;

@@ -19,6 +19,18 @@ type Case = {
 	status: number;
 	risk: string;
 };
+
+const multipart = new Set<string>([
+	'files.upload',
+	'audio.transcribe',
+	'audio.translate',
+]);
+const binaryDownloads = new Set<string>([
+	'files.download',
+	'finetune.downloadModel',
+	'audio.synthesizeSpeech',
+]);
+const binaryUploads = new Set<string>([]);
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -52,7 +64,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -62,7 +77,13 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			binaryDownloads.has(c.id)
+				? new Response('test', {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -90,13 +111,44 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
+		if (multipart.has(c.id)) {
+			const form = init?.body;
+			if (!(form instanceof FormData))
+				throw new Error('Missing multipart body');
+			const expected = c.args.body as Record<string, unknown>;
+			for (const [name, input] of Object.entries(expected)) {
+				const values = form.getAll(name);
+				const items = Array.isArray(input) ? input : [input];
+				expect(values).toHaveLength(items.length);
+				for (const [idx, v] of values.entries()) {
+					const item = items[idx];
+					if (typeof v === 'string')
+						expect(v).toBe(
+							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else
+						expect({
+							fileName: v.name,
+							contentType: v.type,
+							contentBase64: Buffer.from(await v.arrayBuffer()).toString(
+								'base64',
+							),
+						}).toEqual(item);
+				}
+			}
+		} else if (binaryUploads.has(c.id)) {
+			expect(Buffer.isBuffer(init?.body)).toBe(true);
+			expect(String(init?.body)).toBe('test');
+		} else
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(
+			new Response(binaryDownloads.has(c.id) ? '' : 'invalid JSON'),
+		);
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -106,17 +158,23 @@ const examples: Partial<Record<Id, unknown[]>> = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 for (const [id, samples] of Object.entries(examples)) {
-	it('accepts the published examples for ' + id, () => {
-		for (const data of samples)
+	it('accepts the published examples for ' + id, async () => {
+		for (const data of samples) {
+			const c = cases.find((c) => c.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(data));
+
+			const result = await call(c.id, c.args);
+			expect(result).toBeDefined();
 			expect(endpointSchemas[id as Id].output.safeParse(data).success).toBe(
 				true,
 			);
+		}
 	});
 }
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'account.identity') =>
+	const resolve = (s: object, keys?: object, op = 'account.getIdentity') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -161,7 +219,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -186,7 +244,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 		});
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
-		const result = await account.api.account.identity({});
+		const result = await account.api.account.getIdentity({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
@@ -201,27 +259,37 @@ it('omits API key metadata from identity results', async () => {
 			organization: { id: 'example' },
 		}),
 	);
-	expect(await api.account.identity({})).toEqual({
+	expect(await api.account.getIdentity({})).toEqual({
 		type: 'project_api_key',
 		organization: { id: 'example' },
 	});
 });
 
+it('continues an assistant tool call with no text', async () => {
+	const c = cases.find((c) => c.id === 'chat.complete')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	const messages = [
+		{
+			role: 'assistant' as const,
+			tool_calls: [
+				{
+					id: 'call',
+					type: 'function',
+					function: { name: 'weather', arguments: '{}' },
+				},
+			],
+		},
+	];
+	await api.chat.complete({ body: { model: 'model', messages } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).messages).toEqual(
+		messages,
+	);
+});
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find(
-		(c) => c.id === 'projects.endpointServiceListEndpoints',
-	)!;
+	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;
 	const wire = {
 		...(c.response as object),
-		more: {
-			count: 123,
-			private_key: key,
-			accessToken: key,
-			clientSecret: key,
-			password: key,
-			apiKey: key,
-			authorization: key,
-		},
+		more: { count: 123, api_key: key },
 	};
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
@@ -237,9 +305,50 @@ it.each(['123', '!!!'])(
 		}).togetherai;
 		mock.mockResolvedValueOnce(new Response(secret, { status: 403 }));
 		const e = await client.api.account
-			.identity({})
+			.getIdentity({})
 			.catch((failure: unknown) => failure);
 		expect(e).toBeInstanceOf(ApiError);
 		expect(String(e)).not.toContain(secret);
 	},
 );
+
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'projects.listEndpoints')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, projectId: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [togetherai({ key: invalid })],
+	}).togetherai;
+	const error = await client.api.account
+		.getIdentity({})
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('preserves customer map keys and content but strips credential fields', async () => {
+	const c = cases.find((x) => x.id === 'account.getIdentity')!;
+	const metadata = { password: 'label', api_key: 'column', token: 'name' };
+	const payload = {
+		...(c.response as object),
+		metadata,
+		details: {
+			api_key: key,
+			body: 'content',
+			has_password: true,
+			headers: { count: 1 },
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(payload));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		metadata,
+		details: { body: 'content', has_password: true, headers: { count: 1 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});

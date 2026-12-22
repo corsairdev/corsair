@@ -1,0 +1,221 @@
+---
+title: "Together AI API: Audio"
+sidebarTitle: "Audio"
+description: "Together AI API reference for Audio: 3 `togetherai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## synthesizeSpeech
+
+`audio.synthesizeSpeech`
+
+Create audio generation request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.audio.synthesizeSpeech({
+	body: { model: 'cartesia/sonic', input: 'example', voice: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: cartesia/sonic | hexgrad/Kokoro-82M | string,
+  input: string,
+  voice: string,
+  response_format?: mp3 | wav | raw,
+  language?: string,
+  response_encoding?: pcm_f32le | pcm_s16le | pcm_mulaw | pcm_alaw,
+  sample_rate?: number,
+  bit_rate?: number | string,
+  stream?: false,
+  extra_params?: {
+    pronunciation_dict?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+---
+
+## transcribe
+
+`audio.transcribe`
+
+Create audio transcription request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.audio.transcribe({
+	body: { file: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | string,
+  model?: openai/whisper-large-v3,
+  language?: string,
+  prompt?: string,
+  response_format?: json | verbose_json,
+  temperature?: number,
+  timestamp_granularities?: segment | word | (segment | word)[],
+  diarize?: boolean,
+  min_speakers?: number,
+  max_speakers?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string
+} | {
+  language: string,
+  duration: number | string,
+  text: string,
+  segments: {
+    id: number | string,
+    start: number | string,
+    end: number | string,
+    text: string
+  }[],
+  words?: {
+    word: string,
+    start: number | string,
+    end: number | string
+  }[] | null,
+  speaker_segments?: {
+    speaker_id: string,
+    start: number | string,
+    end: number | string,
+    words: {
+      word: string,
+      start: number | string,
+      end: number | string
+    }[],
+    text: string,
+    id: number | string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translate
+
+`audio.translate`
+
+Create audio translation request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.audio.translate({
+	body: { file: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | string,
+  model?: openai/whisper-large-v3,
+  language?: string,
+  prompt?: string,
+  response_format?: json | verbose_json,
+  temperature?: number,
+  timestamp_granularities?: segment | word | (segment | word)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  text: string
+} | {
+  language: string,
+  duration: number | string,
+  text: string,
+  segments: {
+    id: number | string,
+    start: number | string,
+    end: number | string,
+    text: string
+  }[],
+  words?: {
+    word: string,
+    start: number | string,
+    end: number | string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

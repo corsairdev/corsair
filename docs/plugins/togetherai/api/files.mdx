@@ -1,7 +1,7 @@
 ---
 title: "Together AI API: Files"
 sidebarTitle: "Files"
-description: "Together AI API reference for Files: 3 `togetherai.api.*` operations with input and output types."
+description: "Together AI API reference for Files: 5 `togetherai.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteAFile
+## delete
 
-`files.deleteAFile`
+`files.delete`
 
 Delete a file
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.togetherai.api.files.deleteAFile({ id: 'example' });
+await corsair.togetherai.api.files.delete({ id: 'example' });
 ```
 
 **Input**
@@ -40,16 +40,107 @@ await corsair.togetherai.api.files.deleteAFile({ id: 'example' });
 
 ---
 
-## listAllFiles
+## download
 
-`files.listAllFiles`
+`files.download`
+
+Get file contents
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.files.download({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Retrieve file metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.files.get({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `any` | Yes | — |
+| `created_at` | `number \| string` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `bytes` | `number \| string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `FileType` | `string` | Yes | — |
+| `processing_status` | `string \| null` | No | — |
+| `validation_report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="validation_report full type">
+
+```text
+{
+  valid: boolean,
+  dataset_format?: string | null,
+  dataset_has_sample_weights?: boolean | null,
+  dataset_has_message_weights?: boolean | null,
+  dataset_is_multimodal?: boolean | null,
+  dataset_has_tools?: boolean | null,
+  dataset_has_parallel_tool_calls?: boolean | null,
+  dataset_has_reasoning?: boolean | null,
+  nlines?: number | string | null,
+  file_id?: string | null,
+  error_type?: string | null,
+  error?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
 
 List all files
 
 **Risk:** `read`
 
 ```ts
-await corsair.togetherai.api.files.listAllFiles({});
+await corsair.togetherai.api.files.list({});
 ```
 
 **Input:** _empty object_
@@ -82,23 +173,47 @@ await corsair.togetherai.api.files.listAllFiles({});
 
 ---
 
-## retrieveFileMetadata
+## upload
 
-`files.retrieveFileMetadata`
+`files.upload`
 
-Retrieve file metadata
+Upload a file
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
-await corsair.togetherai.api.files.retrieveFileMetadata({ id: 'example' });
+await corsair.togetherai.api.files.upload({
+	body: {
+		purpose: 'fine-tune',
+		file_name: 'example',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  purpose: fine-tune | calibration | eval | batch-api,
+  file_name: string,
+  file_type?: csv | jsonl | parquet,
+  file: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

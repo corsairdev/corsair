@@ -1,13 +1,752 @@
 ---
 title: "Together AI API: Rl"
 sidebarTitle: "Rl"
-description: "Together AI API reference for Rl: 7 `togetherai.api.*` operations with input and output types."
+description: "Together AI API reference for Rl: 30 `togetherai.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createInferenceCheckpoint
+
+`rl.createInferenceCheckpoint`
+
+Create inference checkpoint
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.createInferenceCheckpoint({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  checkpoint: {
+    id: string,
+    step: string | number | string,
+    created_at: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createModelResources
+
+`rl.createModelResources`
+
+Create model resources
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.createModelResources({
+	body: { base_model: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  base_model: string,
+  base_weights_ref?: string,
+  compute_config?: {
+    num_generator_replicas?: number,
+    gpu_type?: B200-SXM,
+    num_trainer_replicas?: number
+  },
+  lora_enabled?: boolean,
+  optimizer_config?: {
+    adam?: Record<string, any>,
+    muon?: {
+      scaling_strategy?: MUON_SCALING_STRATEGY_UNSPECIFIED | MUON_SCALING_STRATEGY_MATCH_ADAM | MUON_SCALING_STRATEGY_ORIGINAL
+    }
+  },
+  inactive_timeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `status_details` | `object` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `base_weights_ref` | `string \| null` | No | — |
+| `compute_config` | `object` | Yes | — |
+| `lora_enabled` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `optimizer_config` | `object` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `inactive_timeout` | `number \| string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  queue_position?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="compute_config full type">
+
+```text
+{
+  num_generator_replicas: number | string,
+  gpu_type?: string | null,
+  num_trainer_replicas: number | string
+}
+```
+</Accordion>
+
+<Accordion title="optimizer_config full type">
+
+```text
+{
+  adam?: Record<string, any> | null,
+  muon?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrainingCheckpoint
+
+`rl.createTrainingCheckpoint`
+
+Save training checkpoint
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.createTrainingCheckpoint({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  checkpoint: {
+    id: string,
+    step: string | number | string,
+    created_at: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customForwardBackward
+
+`rl.customForwardBackward`
+
+Custom forward-backward pass
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.customForwardBackward({
+	session_id: 'example',
+	body: {
+		samples: [{
+			model_input: {
+				chunks: [{
+					encoded_text: {
+						tokens: {},
+					},
+				}],
+			},
+			loss_fn_inputs: {},
+		}],
+		gradients: [{
+			data: [1],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  samples: {
+    model_input: {
+      chunks: {
+        encoded_text: {
+          tokens: any
+        }
+      }[]
+    },
+    loss_fn_inputs: Record<string, any>,
+    routed_experts_key?: string,
+    stability_info_segments?: {
+      key: string,
+      offset: number,
+      length?: number
+    }[]
+  }[],
+  gradients: {
+    data: number[],
+    dtype?: D_TYPE_UNSPECIFIED | D_TYPE_INT64 | D_TYPE_FLOAT32 | D_TYPE_BFLOAT16
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `Record<string, any> \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadCheckpoint
+
+`rl.downloadCheckpoint`
+
+Download checkpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.downloadCheckpoint({ id: 'example', variant: 'CHECKPOINT_VARIANT_UNSPECIFIED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `variant` | `CHECKPOINT_VARIANT_UNSPECIFIED \| CHECKPOINT_VARIANT_MERGED \| CHECKPOINT_VARIANT_ADAPTER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  filename: string,
+  url: string,
+  size: string | number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateModelResourcesCost
+
+`rl.estimateModelResourcesCost`
+
+Estimate on-demand model resource cost
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.estimateModelResourcesCost({
+	body: { base_model: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  base_model: string,
+  base_weights_ref?: string,
+  compute_config?: {
+    num_generator_replicas?: number,
+    gpu_type?: B200-SXM,
+    num_trainer_replicas?: number
+  },
+  lora_enabled?: boolean,
+  optimizer_config?: {
+    adam?: Record<string, any>,
+    muon?: {
+      scaling_strategy?: MUON_SCALING_STRATEGY_UNSPECIFIED | MUON_SCALING_STRATEGY_MATCH_ADAM | MUON_SCALING_STRATEGY_ORIGINAL
+    }
+  },
+  inactive_timeout?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_per_hour` | `number \| string` | Yes | — |
+| `currency` | `string` | Yes | — |
+
+
+
+---
+
+## estimateRollout
+
+`rl.estimateRollout`
+
+Estimate rollout time and price
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.estimateRollout({
+	body: {
+		episodes: 1,
+		concurrency: 1,
+		prompt_tokens: 1,
+		turns: 1,
+		added_tokens_per_turn: 1,
+		generated_tokens_per_turn: 1,
+		base_model: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  episodes: number,
+  concurrency: number,
+  prompt_tokens: number,
+  turns: number,
+  added_tokens_per_turn: number,
+  generated_tokens_per_turn: number,
+  distinct_prompts_per_replica?: number,
+  episodes_per_prompt?: number,
+  shared_prefix_tokens?: number,
+  base_model: string,
+  compute_config?: {
+    num_generator_replicas?: number,
+    gpu_type?: B200-SXM,
+    num_trainer_replicas?: number
+  },
+  lora_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wall_seconds` | `number \| string` | Yes | — |
+| `allocated_gpu_hours` | `number \| string` | Yes | — |
+| `submitted_prompt_tokens` | `string \| number \| string` | Yes | — |
+| `generated_tokens` | `string \| number \| string` | Yes | — |
+| `effective_decode_tokens_per_second` | `number \| string` | Yes | — |
+| `effective_distinct_prompts_per_replica` | `number \| string` | Yes | — |
+| `effective_episodes_per_prompt` | `number \| string` | Yes | — |
+| `effective_shared_prefix_tokens` | `number \| string` | Yes | — |
+| `lora_enabled` | `boolean` | Yes | — |
+| `billed_gpu_hours` | `number \| string` | Yes | — |
+| `estimated_price` | `number \| string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `effective_prefill_tokens_per_second` | `number \| string` | Yes | — |
+
+
+
+---
+
+## extendModelResourcesExpiry
+
+`rl.extendModelResourcesExpiry`
+
+Extend model resources expiry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.extendModelResourcesExpiry({
+	model_resources_id: 'example',
+	body: { seconds: 60 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_resources_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  seconds: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `status_details` | `object` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `base_weights_ref` | `string \| null` | No | — |
+| `compute_config` | `object` | Yes | — |
+| `lora_enabled` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `optimizer_config` | `object` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `inactive_timeout` | `number \| string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  queue_position?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="compute_config full type">
+
+```text
+{
+  num_generator_replicas: number | string,
+  gpu_type?: string | null,
+  num_trainer_replicas: number | string
+}
+```
+</Accordion>
+
+<Accordion title="optimizer_config full type">
+
+```text
+{
+  adam?: Record<string, any> | null,
+  muon?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forwardBackward
+
+`rl.forwardBackward`
+
+Forward-backward pass
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.forwardBackward({
+	session_id: 'example',
+	body: {
+		samples: [{
+			model_input: {
+				chunks: [{
+					encoded_text: {
+						tokens: {},
+					},
+				}],
+			},
+			loss_fn_inputs: {},
+		}],
+		loss: { type: 'LOSS_TYPE_UNSPECIFIED' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  samples: {
+    model_input: {
+      chunks: {
+        encoded_text: {
+          tokens: any
+        }
+      }[]
+    },
+    loss_fn_inputs: Record<string, any>,
+    routed_experts_key?: string,
+    stability_info_segments?: {
+      key: string,
+      offset: number,
+      length?: number
+    }[]
+  }[],
+  loss: {
+    type: LOSS_TYPE_UNSPECIFIED | LOSS_TYPE_CROSS_ENTROPY | LOSS_TYPE_GRPO | LOSS_TYPE_IMPORTANCE_SAMPLING | LOSS_TYPE_PPO | LOSS_TYPE_CISPO | LOSS_TYPE_DRO | LOSS_TYPE_DPPO | LOSS_TYPE_SCORE_CENTERING,
+    cross_entropy_params?: Record<string, any>,
+    grpo_params?: {
+      clip_low_threshold?: number,
+      clip_high_threshold?: number,
+      beta?: number,
+      agg_type?: GRPO_LOSS_AGGREGATION_TYPE_UNSPECIFIED | GRPO_LOSS_AGGREGATION_TYPE_FIXED_HORIZON | GRPO_LOSS_AGGREGATION_TYPE_TOKEN_MEAN | GRPO_LOSS_AGGREGATION_TYPE_SEQUENCE_MEAN,
+      ratio_type?: GRPO_LOSS_RATIO_TYPE_TOKEN | GRPO_LOSS_RATIO_TYPE_SEQUENCE
+    },
+    ppo_params?: {
+      clip_low_threshold?: number,
+      clip_high_threshold?: number
+    },
+    cispo_params?: {
+      clip_low_threshold?: number,
+      clip_high_threshold?: number
+    },
+    dro_params?: {
+      beta: number
+    },
+    dppo_params?: {
+      delta_low?: number,
+      delta_high?: number
+    },
+    score_centering_params?: {
+      importance_weighting?: SCORE_CENTERING_IMPORTANCE_WEIGHTING_UNSPECIFIED | SCORE_CENTERING_IMPORTANCE_WEIGHTING_NONE | SCORE_CENTERING_IMPORTANCE_WEIGHTING_TIS | SCORE_CENTERING_IMPORTANCE_WEIGHTING_MIS,
+      tis_clip?: number,
+      mis_low?: number,
+      mis_high?: number,
+      kl_coeff?: number,
+      kl_estimator?: SCORE_CENTERING_KL_ESTIMATOR_UNSPECIFIED | SCORE_CENTERING_KL_ESTIMATOR_K3 | SCORE_CENTERING_KL_ESTIMATOR_K1
+    }
+  },
+  return_loss_fn_outputs?: boolean,
+  forward_only?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  loss: number | string,
+  metrics?: Record<string, any> | null,
+  loss_fn_outputs?: {
+    tensors: Record<string, any>
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## getCheckpoint
 
@@ -66,6 +805,170 @@ await corsair.togetherai.api.rl.getCheckpoint({ id: 'example' });
 {
   id: string,
   revision_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomForwardBackwardOperation
+
+`rl.getCustomForwardBackwardOperation`
+
+Get custom forward-backward operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getCustomForwardBackwardOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `Record<string, any> \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForwardBackwardOperation
+
+`rl.getForwardBackwardOperation`
+
+Get forward-backward operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getForwardBackwardOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  loss: number | string,
+  metrics?: Record<string, any> | null,
+  loss_fn_outputs?: {
+    tensors: Record<string, any>
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInferenceCheckpointOperation
+
+`rl.getInferenceCheckpointOperation`
+
+Get inference checkpoint operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getInferenceCheckpointOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  checkpoint: {
+    id: string,
+    step: string | number | string,
+    created_at: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
 } | null
 ```
 </Accordion>
@@ -153,6 +1056,185 @@ await corsair.togetherai.api.rl.getModelResources({ model_resources_id: 'example
   adam?: Record<string, any> | null,
   muon?: Record<string, any> | null
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptimStepOperation
+
+`rl.getOptimStepOperation`
+
+Get optim-step operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getOptimStepOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  step: string | number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSample
+
+`rl.getSample`
+
+Get sample operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getSample({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  results: {
+    sequences: {
+      tokens: any[],
+      stop_reason: string,
+      prompt_cache_hit_tokens: number | string
+    }[],
+    policy_segments: {
+      version: number | string,
+      start_token: number | string
+    }[]
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrainingCheckpointOperation
+
+`rl.getTrainingCheckpointOperation`
+
+Get save training checkpoint operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getTrainingCheckpointOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  checkpoint: {
+    id: string,
+    step: string | number | string,
+    created_at: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -267,6 +1349,61 @@ await corsair.togetherai.api.rl.getTrainingSession({ session_id: 'example' });
   applied_weights_version: string | number | string,
   pending_publish: boolean
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWeightsSyncOperation
+
+`rl.getWeightsSyncOperation`
+
+Get weights-sync operation
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.rl.getWeightsSyncOperation({ session_id: 'example', operation_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `operation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  weights_version: string | number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -493,6 +1630,759 @@ await corsair.togetherai.api.rl.listTrainingSessions({ limit: 1 });
   limit?: number | string | null,
   has_more?: boolean | null,
   next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## optimStep
+
+`rl.optimStep`
+
+Optimizer step
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.optimStep({
+	session_id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adam_params?: {
+    learning_rate?: number,
+    beta1?: number,
+    beta2?: number,
+    eps?: number,
+    weight_decay?: number,
+    grad_clip_norm?: number
+  },
+  muon_params?: {
+    learning_rate?: number,
+    momentum?: number,
+    newton_schulz_steps?: number,
+    weight_decay?: number,
+    grad_clip_norm?: number,
+    adam?: {
+      learning_rate?: number,
+      beta1?: number,
+      beta2?: number,
+      eps?: number,
+      weight_decay?: number,
+      grad_clip_norm?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  step: string | number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sample
+
+`rl.sample`
+
+Sample
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.sample({
+	session_id: 'example',
+	body: {
+		model_inputs: [{
+			chunks: [{
+				encoded_text: {
+					tokens: [{}],
+				},
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model_inputs: {
+    chunks: {
+      encoded_text: {
+        tokens: any[]
+      }
+    }[]
+  }[],
+  sampling_params?: {
+    max_tokens?: number,
+    temperature?: number,
+    top_p?: number,
+    top_k?: number,
+    stop?: string[],
+    seed?: string | number
+  },
+  num_samples?: number,
+  prompt_logprobs?: boolean,
+  topk_prompt_logprobs?: number,
+  return_routed_experts?: boolean,
+  capture_stability_info?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  results: {
+    sequences: {
+      tokens: any[],
+      stop_reason: string,
+      prompt_cache_hit_tokens: number | string
+    }[],
+    policy_segments: {
+      version: number | string,
+      start_token: number | string
+    }[]
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startTrainingSession
+
+`rl.startTrainingSession`
+
+Create training session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.startTrainingSession({
+	body: { model_resources_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  resume_from_checkpoint_id?: string,
+  lora_config?: {
+    rank?: number,
+    alpha?: number,
+    dropout?: number,
+    seed?: string | number,
+    train_unembed?: boolean
+  },
+  model_resources_id: string,
+  display_name?: string,
+  metadata?: {
+    wandb?: {
+      entity?: string,
+      project?: string,
+      group?: string,
+      run_name?: string,
+      run_id?: string,
+      url?: string
+    }
+  },
+  load_optimizer?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `display_name` | `string \| null` | No | — |
+| `metadata` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `inference_checkpoints` | `object[]` | Yes | — |
+| `training_checkpoints` | `object[]` | Yes | — |
+| `resume_from_checkpoint_id` | `string \| null` | No | — |
+| `step` | `string \| number \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `lora_config` | `object \| null` | No | — |
+| `model_resources_id` | `string` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `policy_state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  wandb?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="inference_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="training_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lora_config full type">
+
+```text
+{
+  rank?: number | string | null,
+  alpha?: number | string | null,
+  dropout?: number | string | null,
+  seed?: string | number | string | null,
+  train_unembed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy_state full type">
+
+```text
+{
+  trainer_step: string | number | string,
+  target_weights_version: string | number | string,
+  applied_weights_version: string | number | string,
+  pending_publish: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopModelResources
+
+`rl.stopModelResources`
+
+Stop model resources
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.stopModelResources({ model_resources_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_resources_id` | `string` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `status_details` | `object` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `base_weights_ref` | `string \| null` | No | — |
+| `compute_config` | `object` | Yes | — |
+| `lora_enabled` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `optimizer_config` | `object` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `inactive_timeout` | `number \| string` | Yes | — |
+| `expires_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  queue_position?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="compute_config full type">
+
+```text
+{
+  num_generator_replicas: number | string,
+  gpu_type?: string | null,
+  num_trainer_replicas: number | string
+}
+```
+</Accordion>
+
+<Accordion title="optimizer_config full type">
+
+```text
+{
+  adam?: Record<string, any> | null,
+  muon?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopTrainingSession
+
+`rl.stopTrainingSession`
+
+Stop training session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.stopTrainingSession({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `display_name` | `string \| null` | No | — |
+| `metadata` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `inference_checkpoints` | `object[]` | Yes | — |
+| `training_checkpoints` | `object[]` | Yes | — |
+| `resume_from_checkpoint_id` | `string \| null` | No | — |
+| `step` | `string \| number \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `lora_config` | `object \| null` | No | — |
+| `model_resources_id` | `string` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `policy_state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  wandb?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="inference_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="training_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lora_config full type">
+
+```text
+{
+  rank?: number | string | null,
+  alpha?: number | string | null,
+  dropout?: number | string | null,
+  seed?: string | number | string | null,
+  train_unembed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy_state full type">
+
+```text
+{
+  trainer_step: string | number | string,
+  target_weights_version: string | number | string,
+  applied_weights_version: string | number | string,
+  pending_publish: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTrainingSession
+
+`rl.updateTrainingSession`
+
+Update a training session
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.updateTrainingSession({
+	session_id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  display_name?: string,
+  metadata?: {
+    wandb?: {
+      entity?: string,
+      project?: string,
+      group?: string,
+      run_name?: string,
+      run_id?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `display_name` | `string \| null` | No | — |
+| `metadata` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+| `error` | `object \| null` | No | — |
+| `inference_checkpoints` | `object[]` | Yes | — |
+| `training_checkpoints` | `object[]` | Yes | — |
+| `resume_from_checkpoint_id` | `string \| null` | No | — |
+| `step` | `string \| number \| string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `lora_config` | `object \| null` | No | — |
+| `model_resources_id` | `string` | Yes | — |
+| `base_model` | `string` | Yes | — |
+| `created_by` | `string` | Yes | — |
+| `policy_state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  wandb?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code: string,
+  message: string,
+  occurred_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="inference_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="training_checkpoints full type">
+
+```text
+{
+  id: string,
+  step: string | number | string,
+  created_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="lora_config full type">
+
+```text
+{
+  rank?: number | string | null,
+  alpha?: number | string | null,
+  dropout?: number | string | null,
+  seed?: string | number | string | null,
+  train_unembed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy_state full type">
+
+```text
+{
+  trainer_step: string | number | string,
+  target_weights_version: string | number | string,
+  applied_weights_version: string | number | string,
+  pending_publish: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## weightsSync
+
+`rl.weightsSync`
+
+Weights sync
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.rl.weightsSync({
+	session_id: 'example',
+	body: { weight_sync_type: 'WEIGHT_SYNC_TYPE_SYNCHRONOUS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  weight_sync_type: WEIGHT_SYNC_TYPE_SYNCHRONOUS | WEIGHT_SYNC_TYPE_BACKGROUND_PUBLISH | WEIGHT_SYNC_TYPE_PIPELINE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `output` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  weights_version: string | number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
 } | null
 ```
 </Accordion>
