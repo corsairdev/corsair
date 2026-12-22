@@ -152,7 +152,7 @@ pnpm add @corsair-dev/hackerone
 
 ## Auth
 
-automations-get-automation-run-logs.
+API token from HackerOne organization settings.
 
 ## Webhooks
 
