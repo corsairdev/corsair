@@ -4768,7 +4768,7 @@ export const sonarqubeEndpointOutputSchemas = {
 			Reflect.get(value, 'jobs') != null,
 		'Missing jobs list',
 	),
-	'agentic.downloadJobLogs': jsonObject,
+	'agentic.downloadJobLogs': FileOutputSchema,
 	'mcpOauth.revokeMcpOAuthAuthorizations': z.null(),
 	'authorizations.removeGroupMembership': z.null(),
 	'almIntegrations.listAzureProjects': jsonObject.refine(

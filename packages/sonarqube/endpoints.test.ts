@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { sonarqube } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -499,4 +500,26 @@ it('masks only webhook credentials and refuses to save a placeholder', async () 
 		call('webhooks.update', { body: { name: 'ci', webhook: 'id', url } }),
 	).rejects.toThrow(/real password/i);
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('downloads job logs as ZIP bytes', async () => {
+	const bytes = Buffer.from([80, 75, 3, 4, 255, 0]);
+	mock.mockResolvedValueOnce(
+		new Response(bytes, { headers: { 'Content-Type': 'application/zip' } }),
+	);
+	expect(await call('agentic.downloadJobLogs', { jobId: 'job' })).toMatchObject(
+		{
+			contentBase64: bytes.toString('base64'),
+			byteLength: bytes.length,
+			contentType: 'application/zip',
+		},
+	);
+	expect(new Headers(mock.mock.calls[0]![1]?.headers).get('Accept')).toBe(
+		'application/zip',
+	);
+});
+it('names the invalid project field', async () => {
+	await expect(
+		call('projects.create', { body: { name: 'example', project: 9 } }),
+	).rejects.toThrow('body.project');
 });

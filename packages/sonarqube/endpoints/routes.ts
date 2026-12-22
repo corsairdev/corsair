@@ -2087,7 +2087,7 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'binary',
 		encoding: 'json',
 		accept: 'application/zip',
 		contentType: null,

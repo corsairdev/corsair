@@ -28,6 +28,7 @@ const eventSchema = wireSchema.transform((data) => ({
 	...data,
 	kind: 'analysis' as const,
 }));
+// Webhooks arrive as JSON text or an unvalidated object. Both need wire validation.
 function parse(body: unknown) {
 	try {
 		return eventSchema.parse(

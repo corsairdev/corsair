@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { send } from '../client';
 import type { SonarQubeContext } from '../index';
 import { routes } from './routes';
@@ -12,6 +12,37 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Record keys can contain caller data. Only expose names declared by
+// the schema, treating the remaining path as unknown.
+function inputPath(schema: z.ZodType, path: PropertyKey[]) {
+	let current: unknown = schema;
+	return (
+		path
+			.map((part) => {
+				while (
+					current instanceof z.ZodOptional ||
+					current instanceof z.ZodNullable
+				)
+					current = current.unwrap();
+				if (current instanceof z.ZodArray && typeof part === 'number') {
+					current = current.element;
+					return String(part);
+				}
+				if (
+					current instanceof z.ZodObject &&
+					typeof part === 'string' &&
+					Object.hasOwn(current.shape, part)
+				) {
+					current = current.shape[part];
+					return part;
+				}
+				current = undefined;
+				return 'field';
+			})
+			.join('.') || 'request'
+	);
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<SonarQubeContext, Input<K>, Output<K>> {
@@ -22,18 +53,7 @@ function operation<K extends Id>(
 			const issue = input.error.issues[0];
 			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
 				throw new Error(issue.message);
-			const path =
-				issue?.path
-					.map((part, index) =>
-						typeof part === 'number'
-							? String(part)
-							: index > 0
-								? 'field'
-								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
-									? String(part)
-									: 'field',
-					)
-					.join('.') || 'request';
+			const path = inputPath(inputs[id], issue?.path ?? []);
 			throw new Error('Invalid ' + id + ' input at ' + path);
 		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
