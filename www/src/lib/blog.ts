@@ -1,5 +1,5 @@
 import type { PortableTextBlock } from '@portabletext/types';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 
 import { db } from '@/db';
@@ -65,6 +65,8 @@ function toPostMeta(row: MetaRow): BlogPostMeta {
 }
 
 const isPublished = eq(blogPost.status, 'published');
+// The slug decides between posts published at the same moment.
+const newestFirst = [desc(blogPost.publishedAt), asc(blogPost.slug)];
 
 /** Every published post without its body, newest first. */
 export async function getAllPosts(): Promise<BlogPostMeta[]> {
@@ -76,7 +78,7 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
 				.select(metaColumns)
 				.from(blogPost)
 				.where(isPublished)
-				.orderBy(desc(blogPost.publishedAt));
+				.orderBy(...newestFirst);
 			return rows.map(toPostMeta);
 		},
 		['blog-posts'],
@@ -106,7 +108,7 @@ export async function getAllPostsWithBody(): Promise<
 		.select({ ...metaColumns, body: blogPost.body })
 		.from(blogPost)
 		.where(isPublished)
-		.orderBy(desc(blogPost.publishedAt));
+		.orderBy(...newestFirst);
 	return rows.map((row) => ({ ...toPostMeta(row), body: row.body }));
 }
 

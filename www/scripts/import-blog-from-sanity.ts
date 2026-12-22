@@ -75,7 +75,13 @@ function rendition(url: string): Promise<string> {
 	return saved;
 }
 
-async function toRow(post: SanityPost) {
+async function toRow(post: SanityPost, _index: number, posts: SanityPost[]) {
+	// Sanity lists posts that share a publish time by id. A millisecond apart,
+	// they stay in the order the site shows today.
+	const after = posts.filter(
+		(other) => other.publishedAt === post.publishedAt && other._id > post._id,
+	).length;
+
 	const share = [post.socialShareImage, post.coverImage].find(
 		(image) => image?.asset?._ref,
 	);
@@ -105,7 +111,7 @@ async function toRow(post: SanityPost) {
 		author: post.author,
 		body: body as (typeof blogPost.$inferInsert)['body'],
 		status: 'published' as const,
-		publishedAt: new Date(post.publishedAt),
+		publishedAt: new Date(Date.parse(post.publishedAt) + after),
 		updatedAt: new Date(post._updatedAt),
 		metaTitle: post.metaTitle?.trim() || null,
 		metaDescription: post.metaDescription?.trim() || null,
