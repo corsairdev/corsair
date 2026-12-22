@@ -1,7 +1,7 @@
 ---
 title: "SonarQube API: Issues"
 sidebarTitle: "Issues"
-description: "SonarQube API reference for Issues: 10 `sonarqube.api.*` operations with input and output types."
+description: "SonarQube API reference for Issues: 14 `sonarqube.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -15,7 +15,7 @@ Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every
 
 Add a comment.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonarqube.api.issues.addComment({
@@ -317,6 +317,52 @@ await corsair.sonarqube.api.issues.authors({ organization: 'my-org', ps: 10 });
 
 ---
 
+## bulkChange
+
+`issues.bulkChange`
+
+Bulk change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.issues.bulkChange({
+	body: { comment: 'sample', issues: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add_tags?: string,
+  assign?: string,
+  comment?: string,
+  do_transition?: accept | confirm | falsepositive | reopen | resetastoreview | resolve | resolveasreviewed | unconfirm | wontfix,
+  issues: string,
+  remove_tags?: string,
+  sendNotifications?: boolean,
+  set_severity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  set_type?: BUG | CODE_SMELL | SECURITY_HOTSPOT | VULNERABILITY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
 ## changelog
 
 `issues.changelog`
@@ -504,7 +550,7 @@ await corsair.sonarqube.api.issues.deleteComment({
 
 Do workflow transition on an issue.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sonarqube.api.issues.doTransition({
@@ -775,6 +821,71 @@ await corsair.sonarqube.api.issues.editComment({
 
 ---
 
+## gitlabSastExport
+
+`issues.gitlabSastExport`
+
+Gitlab sast export.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.issues.gitlabSastExport({ projectKey: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `projectKey` | `string` | Yes | — |
+| `pullRequest` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## reindex
+
+`issues.reindex`
+
+Reindex for issues.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.issues.reindex({
+	body: { project: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  project: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
 ## search
 
 `issues.search`
@@ -937,6 +1048,46 @@ await corsair.sonarqube.api.issues.search({ organization: 'my-org', p: 1, ps: 10
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## setSeverity
+
+`issues.setSeverity`
+
+Set severity.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.issues.setSeverity({
+	body: { issue: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  impact?: string,
+  issue: string,
+  severity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
 
 
 ---

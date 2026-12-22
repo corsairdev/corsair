@@ -1,16 +1,16 @@
 ---
 title: "SonarQube plugin"
 sidebarTitle: "Overview"
-description: "Read SonarQube issues, measures, analyses and quality profiles. Update issue assignments and comments and receive signed analysis results."
+description: "Manage SonarQube projects, quality gates, profiles, rules, issues, permissions and webhooks. Review analysis and branch results."
 ---
 
 Use **SonarQube** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Create a user token under My Account, Security. Set the base URL to https://sonarcloud.io, your regional Cloud URL or a SonarQube Server 2025.1 LTA or later instance. The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. See the [SonarQube API reference](https://sonarcloud.io/web_api). Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
+Create a user token under My Account, Security. Set the base URL to https://sonarcloud.io, your regional Cloud URL or a SonarQube Server 2025.1 LTA or later instance. The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version. See the [SonarQube API reference](https://sonarcloud.io/web_api). Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
 
 **What you get:**
 
-- 38 typed API operations
+- 308 typed API operations
 - 1 incoming webhook event types
 
 ## Setup
@@ -109,12 +109,12 @@ await tenant.sonarqube.api.favorites.search({ p: 1, ps: 10 });
 ```
 
 
-**`issues.addComment`**
+**`a3s.createPrivateAnalysis`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sonarqube.api.issues.addComment({
-	body: { issue: 'AU-Tpxb--iU5OvuD2FLy', text: 'Won\'t fix because it doesn\'t apply to the context' },
+await tenant.sonarqube.api.a3s.createPrivateAnalysis({
+	body: { organizationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' },
 });
 ```
 

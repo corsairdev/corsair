@@ -1,5 +1,594 @@
 import { z } from 'zod';
 
+const numeric = z.union([z.number(), z.string()]);
+
+const jsonValue = z.json();
+const jsonObject = z.record(z.string(), jsonValue);
+const requestBoundProjectCreateRestRequest = z.looseObject({
+	projectKey: z.string(),
+	projectName: z.string(),
+	devOpsPlatformSettingId: z.string(),
+	repositoryIdentifier: z.string(),
+	projectIdentifier: z.string().optional(),
+	newCodeDefinitionType: z.string().optional(),
+	newCodeDefinitionValue: z.string().optional(),
+	monorepo: z.boolean(),
+	summaryCommentEnabled: z.boolean().optional(),
+	inlineAnnotationsEnabled: z.boolean().optional(),
+});
+const responseBoundProjectCreateRestResponse = z.looseObject({
+	projectId: z.string().nullish(),
+	bindingId: z.string().nullish(),
+	newProjectCreated: z.boolean().nullish(),
+});
+const responseUsersSearchRestResponse = z.looseObject({
+	users: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestUserCreateRestRequest = z.looseObject({
+	email: z.string().optional(),
+	local: z.boolean().optional(),
+	login: z.string(),
+	name: z.string(),
+	password: z.string().optional(),
+	scmAccounts: z.array(z.string()).optional(),
+});
+const responseUserRestResponseForAdmins = z.looseObject({
+	id: z.string().nullish(),
+	login: z.string().nullish(),
+	name: z.string().nullish(),
+	email: z.string().nullish(),
+	active: z.boolean().nullish(),
+	local: z.boolean().nullish(),
+	managed: z.boolean().nullish(),
+	externalLogin: z.string().nullish(),
+	externalProvider: z.string().nullish(),
+	externalId: z.string().nullish(),
+	avatar: z.string().nullish(),
+	sonarQubeLastConnectionDate: z.string().nullish(),
+	sonarLintLastConnectionDate: z.string().nullish(),
+	scmAccounts: z.array(z.string()).nullish(),
+});
+const requestCreatePullRequestJobRequest = z.looseObject({
+	projectKey: z.string(),
+	pullRequestKey: z.string(),
+	repositoryUrl: z.string().optional(),
+	issueKeys: z.array(z.string()),
+});
+const responseJob = z.looseObject({
+	id: z.string().nullish(),
+	projectId: z.string().nullish(),
+	branchId: z.string().nullish(),
+	status: z.string().nullish(),
+	subStatus: z.string().nullish(),
+	analysisType: z.string().nullish(),
+	triggerType: z.string().nullish(),
+	startTime: numeric.nullish(),
+	durationSeconds: numeric.nullish(),
+	consumedCredits: numeric.nullish(),
+	requestTime: numeric.nullish(),
+	updatedAt: numeric.nullish(),
+});
+const requestCreateBacklogJobRequest = z.looseObject({
+	projectKey: z.string(),
+	repositoryUrl: z.string().optional(),
+	branch: z.string().optional(),
+	issueKeys: z.array(z.string()),
+	agentTask: z.enum(['SONAR_REPORT', 'HUNTER_FIX']).optional(),
+});
+const requestFixSuggestionPostRequest = z.looseObject({
+	projectKey: z.string().optional(),
+	issueId: z.string().optional(),
+	issue: jsonObject.optional(),
+});
+const responseFixSuggestionResponse = z.looseObject({
+	id: z.string().nullish(),
+	issueId: z.string().nullish(),
+	explanation: z.string().nullish(),
+	changes: z.array(jsonObject).nullish(),
+});
+const responseDashboardsResponse = z.looseObject({
+	dashboards: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestCreateDashboardRequest = z.looseObject({
+	name: z.string(),
+	layout: z.string(),
+	resourceType: z.enum(['project', 'portfolio']),
+	resourceId: z.string(),
+	description: z.string().optional(),
+});
+const responseDashboardResponse = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	layout: z.string().nullish(),
+	description: z.string().nullish(),
+	createdAt: numeric.nullish(),
+	updatedAt: numeric.nullish(),
+	createdById: z.string().nullish(),
+	resourceType: z.string().nullish(),
+	resourceId: z.string().nullish(),
+	updatedById: z.string().nullish(),
+});
+const responseGroupsSearchRestResponse = z.looseObject({
+	groups: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestGroupCreateRestRequest = z.looseObject({
+	name: z.string(),
+	description: z.string().optional(),
+});
+const responseGroupRestResponse = z.looseObject({
+	id: z.string().nullish(),
+	name: z.string().nullish(),
+	description: z.string().nullish(),
+	managed: z.boolean().nullish(),
+	default: z.boolean().nullish(),
+});
+const responseGroupsMembershipSearchRestResponse = z.looseObject({
+	groupMemberships: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestGroupMembershipCreateRestRequest = z.looseObject({
+	userId: z.string().optional(),
+	groupId: z.string().optional(),
+});
+const responseGroupMembershipRestResponse = z.looseObject({
+	id: z.string().nullish(),
+	groupId: z.string().nullish(),
+	userId: z.string().nullish(),
+});
+const responseSdkListResponse = z.looseObject({
+	sdks: z.array(jsonObject).nullish(),
+});
+const requestPostSdkBody = z.looseObject({
+	organizationId: z.string().optional(),
+	name: z.string(),
+	targetComponentId: z.string(),
+	sdkKey: z.string(),
+	sdkBoundaryDescriptors: z.array(jsonObject),
+});
+const responseSdk = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	name: z.string().nullish(),
+	targetComponentId: z.string().nullish(),
+	sdkKey: z.string().nullish(),
+	sdkBoundaryDescriptors: z.array(jsonObject).nullish(),
+});
+const responseProjectRelationshipPagedResponse = z.looseObject({
+	projectRelationships: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestPostProjectRelationshipBody = z.looseObject({
+	projectId: z.string(),
+	boundaryKey: z.string(),
+	targetComponentId: z.string(),
+	targetEntryPointKey: z.string(),
+});
+const responseProjectRelationship = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	projectId: z.string().nullish(),
+	boundaryKey: z.string().nullish(),
+	targetComponentId: z.string().nullish(),
+	targetEntryPointKey: z.string().nullish(),
+	origin: z.string().nullish(),
+});
+const responseGetProjectIntendedArchitecturesResponse = z.looseObject({
+	intendedArchitectures: z.array(jsonObject).nullish(),
+});
+const requestCreateProjectIntendedArchitecturesRequest = z.looseObject({
+	projectId: z.string(),
+	perspectives: z.array(jsonObject),
+});
+const responseIntendedArchitectureResource = z.looseObject({
+	id: z.string().nullish(),
+	perspectives: z.array(jsonObject).nullish(),
+});
+const responseGetProjectDirectivesResponse = z.looseObject({
+	projectDirectives: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestCreateProjectDirectiveRequest = z.looseObject({
+	projectId: z.string(),
+	type: z.enum(['REMOVE_EDGE', 'RENAME_NODE', 'MOVE_NODE']),
+	ecosystem: z.enum([
+		'java',
+		'js',
+		'ts',
+		'py',
+		'cs',
+		'go',
+		'rust',
+		'kotlin',
+		'c',
+		'cpp',
+	]),
+	graphType: z.enum(['file_graph', 'namespace_graph']),
+	fromNodeKey: z.string(),
+	toNodeKey: z.string(),
+	graphPerspective: z.string().optional(),
+	description: z.string().optional(),
+	origin: z.string().optional(),
+});
+const responseProjectDirective = z.looseObject({
+	id: z.string().nullish(),
+	projectId: z.string().nullish(),
+	type: z.string().nullish(),
+	ecosystem: z.string().nullish(),
+	graphType: z.string().nullish(),
+	fromNodeKey: z.string().nullish(),
+	toNodeKey: z.string().nullish(),
+	graphPerspective: z.string().nullish(),
+	description: z.string().nullish(),
+	origin: z.string().nullish(),
+});
+const requestPostPattern = z.looseObject({
+	organizationId: z.string(),
+	name: z.string(),
+	pattern: jsonObject,
+});
+const responseArchitecturePattern = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	name: z.string().nullish(),
+	pattern: jsonObject.nullish(),
+});
+const responseOrganizationPlaceholderListResponse = z.looseObject({
+	placeholders: z.array(jsonObject).nullish(),
+});
+const requestPostOrganizationPlaceholderBody = z.looseObject({
+	organizationId: z.string().optional(),
+	displayName: z.string(),
+	type: z.enum(['APP', 'DB', 'QUEUE', 'OTHER']).optional(),
+});
+const responseOrganizationPlaceholder = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	displayName: z.string().nullish(),
+	type: z.string().nullish(),
+});
+const responseOrganizationModelsResponse = z.looseObject({
+	results: z.array(jsonObject).nullish(),
+});
+const requestPostOrganizationModel = z.looseObject({
+	organizationId: z.string(),
+	graph: jsonObject,
+});
+const responseOrganizationModel = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	graph: jsonObject.nullish(),
+	lastUpdate: z.string().nullish(),
+});
+const responseDirectivePagedResponse = z.looseObject({
+	directives: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestPostDirectiveBody = z.looseObject({
+	projectId: z.string(),
+	directiveData: jsonObject,
+	origin: z.string().optional(),
+});
+const responseDirective = z.looseObject({
+	id: z.string().nullish(),
+	projectId: z.string().nullish(),
+	directiveData: jsonObject.nullish(),
+	origin: z.string().nullish(),
+});
+const responseBoundaryDescriptorPagedResponse = z.looseObject({
+	boundaryDescriptors: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const requestPostBoundaryDescriptorBody = z.looseObject({
+	projectId: z.string(),
+	name: z.string(),
+	ecosystem: z.enum([
+		'java',
+		'js',
+		'ts',
+		'py',
+		'cs',
+		'go',
+		'rust',
+		'kotlin',
+		'c',
+		'cpp',
+	]),
+	direction: z.enum(['EXIT_POINT', 'ENTRY_POINT']),
+	query: z.string(),
+	keyTemplate: z.string(),
+});
+const responseBoundaryDescriptor = z.looseObject({
+	id: z.string().nullish(),
+	projectId: z.string().nullish(),
+	name: z.string().nullish(),
+	ecosystem: z.string().nullish(),
+	direction: z.string().nullish(),
+	query: z.string().nullish(),
+	keyTemplate: z.string().nullish(),
+});
+const responseAssertionListResponse = z.looseObject({
+	assertions: z.array(jsonObject).nullish(),
+});
+const requestPostAssertionBody = z.looseObject({
+	organizationId: z.string().optional(),
+	name: z.string(),
+	message: z.string(),
+	kind: z.enum(['DENY', 'EXCLUSIVE_ALLOW']),
+	fromToConditions: z.array(jsonObject).optional(),
+});
+const responseAssertion = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	name: z.string().nullish(),
+	message: z.string().nullish(),
+	kind: z.string().nullish(),
+	fromToConditions: z.array(jsonObject).nullish(),
+});
+const requestPostAnalysisBody = z.looseObject({
+	analysisId: z.string().optional(),
+	ceTaskId: z.string().optional(),
+});
+const requestPrivateAnalysisCreationRequest = z.looseObject({
+	organizationId: z.string(),
+	projectId: z.string().optional(),
+	projectKey: z.string().optional(),
+	branchId: z.string().optional(),
+	branchName: z.string().optional(),
+	filePath: z.string().optional(),
+	fileContent: z.string().optional(),
+	patchContent: z.string().optional(),
+	fileScope: z.enum(['MAIN', 'TEST']).optional(),
+	files: z.array(jsonObject).optional(),
+	analysisDepth: z.enum(['STANDARD', 'DEEP']).optional(),
+	internalContextMode: z.enum(['AUTO', 'DISABLED']).optional(),
+});
+const responseAnalysis = z.looseObject({
+	id: z.string().nullish(),
+	issues: z.array(jsonObject).nullish(),
+	patchResult: jsonObject.nullish(),
+	errors: z.array(jsonObject).nullish(),
+});
+const requestUserUpdateRestRequest = z.looseObject({
+	login: z.string().optional(),
+	name: z.string().optional(),
+	email: z.string().optional(),
+	scmAccounts: jsonObject.optional(),
+	externalProvider: z.string().optional(),
+	externalLogin: z.string().optional(),
+	externalId: z.string().optional(),
+	local: z.boolean().optional(),
+});
+const requestUpdateDashboardRequest = z.looseObject({
+	name: z.string().optional(),
+	layout: z.string().optional(),
+	description: z.string().optional(),
+});
+const requestGroupUpdateRestRequest = z.looseObject({
+	name: z.string().optional(),
+	description: z.string().optional(),
+});
+const requestPatchSdkBody = z.looseObject({
+	name: z.string().optional(),
+	targetComponentId: z.string().optional(),
+	sdkBoundaryDescriptors: z.array(jsonObject).optional(),
+});
+const requestPatchProjectRelationshipBody = z.looseObject({
+	boundaryKey: z.string().optional(),
+	targetComponentId: z.string().optional(),
+	targetEntryPointKey: z.string().optional(),
+});
+const requestPatchProjectIntendedArchitecturesRequest = z.looseObject({
+	perspectives: z.array(jsonObject),
+});
+const requestUpdateProjectDirectiveRequest = z.looseObject({
+	type: z.enum(['REMOVE_EDGE', 'RENAME_NODE', 'MOVE_NODE']),
+	ecosystem: z.enum([
+		'java',
+		'js',
+		'ts',
+		'py',
+		'cs',
+		'go',
+		'rust',
+		'kotlin',
+		'c',
+		'cpp',
+	]),
+	graphType: z.enum(['file_graph', 'namespace_graph']),
+	fromNodeKey: z.string(),
+	toNodeKey: z.string(),
+	graphPerspective: z.string().optional(),
+	description: z.string().optional(),
+	origin: z.string().optional(),
+});
+const requestPatchPattern = z.looseObject({
+	name: z.string().optional(),
+	pattern: jsonObject.optional(),
+});
+const requestPatchOrganizationPlaceholderBody = z.looseObject({
+	displayName: z.string().optional(),
+	type: z.enum(['APP', 'DB', 'QUEUE', 'OTHER']).optional(),
+});
+const requestPatchOrganizationModel = z.looseObject({ graph: jsonObject });
+const requestPatchBoundaryDescriptor = z.looseObject({
+	name: z.string(),
+	ecosystem: z.enum([
+		'java',
+		'js',
+		'ts',
+		'py',
+		'cs',
+		'go',
+		'rust',
+		'kotlin',
+		'c',
+		'cpp',
+	]),
+	direction: z.enum(['EXIT_POINT', 'ENTRY_POINT']),
+	query: z.string(),
+	keyTemplate: z.string(),
+});
+const requestPatchAssertionBody = z.looseObject({
+	name: z.string().optional(),
+	message: z.string().optional(),
+	kind: z.enum(['DENY', 'EXCLUSIVE_ALLOW']).optional(),
+	fromToConditions: z.array(jsonObject).optional(),
+});
+const responseBlockedRules = z.looseObject({
+	rules: z.array(z.string()).nullish(),
+	ruleRepositories: z.array(z.string()).nullish(),
+});
+const responseOnboardingStatisticsResponse = z.looseObject({
+	discoveredTotal: numeric.nullish(),
+	timeline: z.array(jsonObject).nullish(),
+	devopsPlatforms: jsonObject.nullish(),
+	coverage: jsonObject.nullish(),
+});
+const responseOnboardingProjectsResponse = z.looseObject({
+	page: jsonObject.nullish(),
+	projects: z.array(jsonObject).nullish(),
+});
+const responseOnboardingOverviewResponse = z.looseObject({
+	progressPct: numeric.nullish(),
+	steps: jsonObject.nullish(),
+	coverage: jsonObject.nullish(),
+});
+const responseOnboardingOrganizationsResponse = z.looseObject({
+	page: jsonObject.nullish(),
+	organizations: z.array(jsonObject).nullish(),
+	coverage: jsonObject.nullish(),
+});
+const responseScaResolutionHistoryResponse = z.looseObject({
+	statistic: z.string().nullish(),
+	scaResolutionHistory: z.array(jsonObject).nullish(),
+});
+const responseProjectScaResolutionResponse = z.looseObject({
+	hiddenProjectCount: numeric.nullish(),
+	statistic: z.string().nullish(),
+	projectScaResolution: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseProjectMeasuresResponse = z.looseObject({
+	hiddenProjectCount: numeric.nullish(),
+	projectMeasures: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseProjectIssueResolutionResponse = z.looseObject({
+	statistic: z.string().nullish(),
+	projectIssueResolution: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseProjectIssueCountsResponse = z.looseObject({
+	hiddenProjectCount: numeric.nullish(),
+	projectIssueCounts: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseMeasuresHistoryResponse = z.looseObject({
+	measuresHistory: z.array(jsonObject).nullish(),
+});
+const responseIssueResolutionHistoryResponse = z.looseObject({
+	statistic: z.string().nullish(),
+	issueResolutionHistory: z.array(jsonObject).nullish(),
+});
+const responseIssueDensityHistoryResponse = z.looseObject({
+	issueDensityHistory: z.array(jsonObject).nullish(),
+});
+const responseIssueCountHistoryResponse = z.looseObject({
+	issueCountHistory: z.array(jsonObject).nullish(),
+});
+const responseFixSuggestionIssueResponse = z.looseObject({
+	issueId: z.string().nullish(),
+	aiSuggestion: z.string().nullish(),
+});
+const responseSonarQubeStatement = z.looseObject({
+	_type: z.string().nullish(),
+	predicateType: z.string().nullish(),
+	predicate: jsonObject.nullish(),
+	createdAt: z.string().nullish(),
+	createdBy: z.string().nullish(),
+	markdown: z.string().nullish(),
+});
+const responseDopSettingsRestResponse = z.looseObject({
+	dopSettings: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseBuiltInDashboardsResponse = z.looseObject({
+	dashboards: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseBuiltInDashboardResponse = z.looseObject({
+	key: z.string().nullish(),
+	name: z.string().nullish(),
+	layout: z.string().nullish(),
+	description: z.string().nullish(),
+	updatedAt: numeric.nullish(),
+	resourceType: z.string().nullish(),
+});
+const responseProjectsSearchRestResponse = z.looseObject({
+	projects: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseUdgBundlesResponse = z.looseObject({
+	udgBundles: z.array(jsonObject).nullish(),
+});
+const responseSnapshotPagedResponse = z.looseObject({
+	snapshots: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseGetProjectSummariesResponse = z.looseObject({
+	projectSummaries: z.array(jsonObject).nullish(),
+});
+const responseGetProjectFindingsResponse = z.looseObject({
+	findings: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseOrganizationFindingsResponse = z.looseObject({
+	organizationFindings: z.array(jsonObject).nullish(),
+});
+const responseOrganizationComponentListResponse = z.looseObject({
+	components: z.array(jsonObject).nullish(),
+});
+const responseOrganizationComponent = z.looseObject({
+	id: z.string().nullish(),
+	organizationId: z.string().nullish(),
+	displayName: z.string().nullish(),
+	type: z.string().nullish(),
+	projectId: z.string().nullish(),
+});
+const responseOrganizationArchitectureResponse = z.looseObject({
+	organizationArchitectures: z.array(jsonObject).nullish(),
+});
+const responseExternalInterfaceListResponse = z.looseObject({
+	externalInterfaces: z.array(jsonObject).nullish(),
+});
+const responseGetCurrentArchitecturesResponse = z.looseObject({
+	currentArchitectures: z.array(jsonObject).nullish(),
+});
+const responseJreInfoRestResponse = z.looseObject({
+	id: z.string().nullish(),
+	filename: z.string().nullish(),
+	sha256: z.string().nullish(),
+	javaPath: z.string().nullish(),
+	os: z.string().nullish(),
+	arch: z.string().nullish(),
+});
+const responseEngineInfoRestResponse = z.looseObject({
+	filename: z.string().nullish(),
+	sha256: z.string().nullish(),
+});
+const responseAgenticJobsSearchRestResponse = z.looseObject({
+	jobs: z.array(jsonObject).nullish(),
+	page: jsonObject.nullish(),
+});
+const responseOrgEntitlement = z.looseObject({
+	id: z.string().nullish(),
+	allowed: z.boolean().nullish(),
+	hasEntitlement: z.boolean().nullish(),
+});
+
 export const sonarqubeEndpointInputSchemas = {
 	'favorites.search': z.strictObject({
 		p: z.number().int().positive().optional(),
@@ -21,6 +610,7 @@ export const sonarqubeEndpointInputSchemas = {
 	'ce.component': z.strictObject({ component: z.string().min(1).optional() }),
 	'ce.task': z.strictObject({ id: z.string().min(1) }),
 	'components.search': z.strictObject({
+		qualifiers: z.string().optional(),
 		organization: z.string().min(1).optional(),
 		p: z.number().int().positive().optional(),
 		ps: z.number().int().positive().optional(),
@@ -139,7 +729,7 @@ export const sonarqubeEndpointInputSchemas = {
 	}),
 	'languages.list': z.strictObject({
 		organization: z.string().min(1).optional(),
-		ps: z.number().int().positive().optional(),
+		ps: z.number().int().nonnegative().optional(),
 		q: z.string().min(1).optional(),
 	}),
 	'measures.component': z.strictObject({
@@ -286,6 +876,1651 @@ export const sonarqubeEndpointInputSchemas = {
 		organization: z.string().min(1).optional(),
 		ps: z.number().int().positive().optional(),
 		q: z.string().min(1).optional(),
+	}),
+	'dopTranslation.createOrUpdateBoundProject': z.strictObject({
+		body: requestBoundProjectCreateRestRequest,
+	}),
+	'dopTranslation.createBoundProject': z.strictObject({
+		body: requestBoundProjectCreateRestRequest,
+	}),
+	'usersManagement.searchUsers': z.strictObject({
+		active: z.boolean().optional(),
+		managed: z.boolean().optional(),
+		q: z.string().optional(),
+		externalIdentity: z.string().optional(),
+		sonarQubeLastConnectionDateFrom: z.string().optional(),
+		sonarQubeLastConnectionDateTo: z.string().optional(),
+		sonarLintLastConnectionDateFrom: z.string().optional(),
+		sonarLintLastConnectionDateTo: z.string().optional(),
+		groupId: z.string().optional(),
+		pageSize: z.number().int().min(0).max(500).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+	}),
+	'usersManagement.createUser': z.strictObject({
+		body: requestUserCreateRestRequest,
+	}),
+	'remediationAgent.createPullRequestJob': z.strictObject({
+		body: requestCreatePullRequestJobRequest,
+	}),
+	'remediationAgent.createBacklogJob': z.strictObject({
+		body: requestCreateBacklogJobRequest,
+	}),
+	'fixSuggestions.createAiFixSuggestion': z.strictObject({
+		body: requestFixSuggestionPostRequest,
+	}),
+	'dashboards.listDashboards': z.strictObject({
+		resourceId: z.string(),
+		resourceType: z.enum(['project', 'portfolio']),
+		q: z.string().optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+	}),
+	'dashboards.createDashboard': z.strictObject({
+		body: requestCreateDashboardRequest,
+	}),
+	'authorizations.searchGroups': z.strictObject({
+		managed: z.boolean().optional(),
+		q: z.string().optional(),
+		userId: z.string().optional(),
+		pageSize: z.number().int().min(0).max(500).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+	}),
+	'authorizations.createGroup': z.strictObject({
+		body: requestGroupCreateRestRequest,
+	}),
+	'authorizations.searchGroupMemberships': z.strictObject({
+		userId: z.string().optional(),
+		groupId: z.string().optional(),
+		pageSize: z.number().int().min(0).max(500).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+	}),
+	'authorizations.addGroupMembership': z.strictObject({
+		body: requestGroupMembershipCreateRestRequest,
+	}),
+	'architecture.sdksGet': z.strictObject({ organizationId: z.string() }),
+	'architecture.sdksPost': z.strictObject({ body: requestPostSdkBody }),
+	'architecture.projectRelationshipsGet': z.strictObject({
+		projectId: z.string(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.projectRelationshipsPost': z.strictObject({
+		body: requestPostProjectRelationshipBody,
+	}),
+	'architecture.getProjectIntendedArchitectures': z.strictObject({
+		projectId: z.string(),
+	}),
+	'architecture.createProjectIntendedArchitecture': z.strictObject({
+		body: requestCreateProjectIntendedArchitecturesRequest,
+	}),
+	'architecture.getProjectDirectives': z.strictObject({
+		projectId: z.string(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.createProjectDirective': z.strictObject({
+		body: requestCreateProjectDirectiveRequest,
+	}),
+	'architecture.patternsGet': z.strictObject({ organizationId: z.string() }),
+	'architecture.patternsPost': z.strictObject({ body: requestPostPattern }),
+	'architecture.organizationPlaceholdersGet': z.strictObject({
+		organizationId: z.string(),
+	}),
+	'architecture.organizationPlaceholdersPost': z.strictObject({
+		body: requestPostOrganizationPlaceholderBody,
+	}),
+	'architecture.organizationModelsGet': z.strictObject({
+		organizationId: z.string(),
+	}),
+	'architecture.organizationModelsPost': z.strictObject({
+		body: requestPostOrganizationModel,
+	}),
+	'architecture.directivesGet': z.strictObject({
+		projectId: z.string(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.directivesPost': z.strictObject({
+		body: requestPostDirectiveBody,
+	}),
+	'architecture.boundaryDescriptorsGet': z.strictObject({
+		projectId: z.string(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.boundaryDescriptorsPost': z.strictObject({
+		body: requestPostBoundaryDescriptorBody,
+	}),
+	'architecture.assertionsGet': z.strictObject({ organizationId: z.string() }),
+	'architecture.assertionsPost': z.strictObject({
+		body: requestPostAssertionBody,
+	}),
+	'architecture.analysisPost': z.strictObject({
+		body: requestPostAnalysisBody,
+	}),
+	'a3s.createPrivateAnalysis': z.strictObject({
+		body: requestPrivateAnalysisCreationRequest,
+	}),
+	'usersManagement.fetchUser': z.strictObject({ id: z.string().min(1) }),
+	'usersManagement.deactivateUser': z.strictObject({
+		id: z.string().min(1),
+		anonymize: z.boolean().optional(),
+	}),
+	'usersManagement.updateUser': z.strictObject({
+		id: z.string().min(1),
+		body: requestUserUpdateRestRequest,
+	}),
+	'dashboards.getDashboard': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.deleteDashboard': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.updateDashboard': z.strictObject({
+		id: z.string().min(1),
+		body: requestUpdateDashboardRequest,
+	}),
+	'authorizations.fetchGroup': z.strictObject({ id: z.string().min(1) }),
+	'authorizations.deleteGroup': z.strictObject({ id: z.string().min(1) }),
+	'authorizations.updateGroup': z.strictObject({
+		id: z.string().min(1),
+		body: requestGroupUpdateRestRequest,
+	}),
+	'architecture.sdksIdGet': z.strictObject({ id: z.string().min(1) }),
+	'architecture.sdksIdDelete': z.strictObject({ id: z.string().min(1) }),
+	'architecture.sdksIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchSdkBody,
+	}),
+	'architecture.projectRelationshipsIdGet': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.projectRelationshipsIdDelete': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.projectRelationshipsIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchProjectRelationshipBody,
+	}),
+	'architecture.deleteProjectIntendedArchitecture': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.updateProjectIntendedArchitecture': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchProjectIntendedArchitecturesRequest,
+	}),
+	'architecture.getProjectDirective': z.strictObject({ id: z.string().min(1) }),
+	'architecture.deleteProjectDirective': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.updateProjectDirective': z.strictObject({
+		id: z.string().min(1),
+		body: requestUpdateProjectDirectiveRequest,
+	}),
+	'architecture.patternsIdGet': z.strictObject({ id: z.string().min(1) }),
+	'architecture.patternsIdDelete': z.strictObject({ id: z.string().min(1) }),
+	'architecture.patternsIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchPattern,
+	}),
+	'architecture.organizationPlaceholdersIdGet': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.organizationPlaceholdersIdDelete': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.organizationPlaceholdersIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchOrganizationPlaceholderBody,
+	}),
+	'architecture.organizationModelsIdGet': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.organizationModelsIdDelete': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.organizationModelsIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchOrganizationModel,
+	}),
+	'architecture.boundaryDescriptorsIdGet': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.boundaryDescriptorsIdDelete': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.boundaryDescriptorsIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchBoundaryDescriptor,
+	}),
+	'architecture.assertionsIdGet': z.strictObject({ id: z.string().min(1) }),
+	'architecture.assertionsIdDelete': z.strictObject({ id: z.string().min(1) }),
+	'architecture.assertionsIdPatch': z.strictObject({
+		id: z.string().min(1),
+		body: requestPatchAssertionBody,
+	}),
+	'sca.getSbomReport': z.strictObject({
+		component: z.string(),
+		branch: z.string().optional(),
+		pullRequestKey: z.string().optional(),
+		type: z.enum(['cyclonedx', 'cyclonedx_16', 'spdx_23', 'spdx_30']),
+		onlyProductionScope: z.boolean().optional(),
+	}),
+	'sca.getScaRiskReport': z.strictObject({
+		component: z.string(),
+		branch: z.string().optional(),
+		pullRequestKey: z.string().optional(),
+		riskType: z.array(z.string()).optional(),
+	}),
+	'remediationAgent.getPullRequestJob': z.strictObject({
+		jobId: z.string().min(1),
+	}),
+	'remediationAgent.getBlockedRules': z.strictObject({}),
+	'remediationAgent.getBacklogJob': z.strictObject({
+		jobId: z.string().min(1),
+	}),
+	'onboarding.getOnboardingStatistics': z.strictObject({
+		organizationKey: z.string().optional(),
+		enterpriseId: z.string().optional(),
+		startDate: z.string().optional(),
+		endDate: z.string().optional(),
+	}),
+	'onboarding.getOnboardingProjects': z.strictObject({
+		organizationKey: z.string().optional(),
+		q: z.string().optional(),
+		scanStatus: z.enum(['SCANNED', 'NOT_SCANNED']).optional(),
+		analysisMode: z.enum(['CI', 'AUTOMATIC', 'NONE']).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(1).max(500).optional(),
+	}),
+	'onboarding.getOnboardingOverview': z.strictObject({
+		organizationKey: z.string().optional(),
+		enterpriseId: z.string().optional(),
+	}),
+	'onboarding.getOnboardingOrganizations': z.strictObject({
+		enterpriseId: z.string(),
+		q: z.string().optional(),
+		sort: z.enum(['NAME', 'PROGRESS']).optional(),
+		direction: z.enum(['ASC', 'DESC']).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(1).max(250).optional(),
+	}),
+	'history.getScaResolutionHistory': z.strictObject({
+		entityId: z.string(),
+		entityType: z.enum(['PORTFOLIO', 'PROJECT_BRANCH', 'APPLICATION']),
+		statistic: z.enum(['SCA_MTTR']),
+		startDate: z.string(),
+		endDate: z.string().optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		sliceBy: z.enum(['SEVERITY']).optional(),
+		windowDays: z.number().int().optional(),
+	}),
+	'history.getProjectScaResolution': z.strictObject({
+		statistic: z.enum(['SCA_MTTR']),
+		portfolioId: z.string().optional(),
+		entityType: z.enum(['PORTFOLIO', 'APPLICATION']).optional(),
+		entityId: z.string().optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		nameContains: z.string().optional(),
+		trendSince: z.string().optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+	}),
+	'history.getProjectMeasures': z.strictObject({
+		metricKey: z.string(),
+		metricValue: z.string().optional(),
+		nameContains: z.string().optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+		portfolioId: z.string().optional(),
+		entityType: z.enum(['PORTFOLIO', 'APPLICATION']).optional(),
+		entityId: z.string().optional(),
+		referenceDate: z.string().optional(),
+		sort: z.array(z.string()).optional(),
+		requireValue: z.boolean().optional(),
+	}),
+	'history.getProjectIssueResolution': z.strictObject({
+		statistic: z.enum(['MTTR', 'RECENT_MTTR', 'RESOLVED_ISSUES']),
+		portfolioId: z.string().optional(),
+		entityType: z.enum(['PORTFOLIO', 'APPLICATION']).optional(),
+		entityId: z.string().optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		typeSeverities: z
+			.array(z.enum(['INFO', 'MINOR', 'MAJOR', 'CRITICAL', 'BLOCKER']))
+			.optional(),
+		issueTypes: z
+			.array(z.enum(['BUG', 'CODE_SMELL', 'VULNERABILITY']))
+			.optional(),
+		impacts: z.array(z.string()).optional(),
+		nameContains: z.string().optional(),
+		trendSince: z.string().optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+	}),
+	'history.getProjectIssueCounts': z.strictObject({
+		portfolioId: z.string().optional(),
+		entityType: z.enum(['PORTFOLIO', 'APPLICATION']).optional(),
+		entityId: z.string().optional(),
+		ruleKeys: z.array(z.string()).optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		typeSeverities: z
+			.array(z.enum(['INFO', 'MINOR', 'MAJOR', 'CRITICAL', 'BLOCKER']))
+			.optional(),
+		issueTypes: z
+			.array(z.enum(['BUG', 'CODE_SMELL', 'VULNERABILITY']))
+			.optional(),
+		statuses: z
+			.array(
+				z.enum(['ACCEPTED', 'CONFIRMED', 'FALSE_POSITIVE', 'FIXED', 'OPEN']),
+			)
+			.optional(),
+		impacts: z.array(z.string()).optional(),
+		nameContains: z.string().optional(),
+		referenceDate: z.string().optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+		sort: z.array(z.string()).optional(),
+		requireIssues: z.boolean().optional(),
+	}),
+	'history.getMeasuresHistory': z.strictObject({
+		entityType: z.enum([
+			'PORTFOLIO',
+			'PROJECT_BRANCH',
+			'APPLICATION',
+			'ORGANIZATION',
+		]),
+		entityId: z.string(),
+		metricKeys: z.array(z.string()),
+		startDate: z.string(),
+		endDate: z.string().optional(),
+	}),
+	'history.getIssueResolutionHistory': z.strictObject({
+		entityId: z.string(),
+		entityType: z.enum([
+			'PORTFOLIO',
+			'PROJECT_BRANCH',
+			'APPLICATION',
+			'ORGANIZATION',
+		]),
+		statistic: z.enum(['MTTR', 'RECENT_MTTR', 'RESOLVED_ISSUES']),
+		startDate: z.string(),
+		endDate: z.string().optional(),
+		impacts: z.array(z.string()).optional(),
+		issueTypes: z
+			.array(z.enum(['BUG', 'CODE_SMELL', 'VULNERABILITY']))
+			.optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		typeSeverities: z
+			.array(z.enum(['INFO', 'MINOR', 'MAJOR', 'CRITICAL', 'BLOCKER']))
+			.optional(),
+		sliceBy: z
+			.enum(['SEVERITY', 'TYPE_SEVERITY', 'SOFTWARE_QUALITY', 'TYPE'])
+			.optional(),
+		windowDays: z.number().int().optional(),
+	}),
+	'history.getIssueDensityHistory': z.strictObject({
+		entityId: z.string(),
+		entityType: z.enum([
+			'PORTFOLIO',
+			'PROJECT_BRANCH',
+			'APPLICATION',
+			'ORGANIZATION',
+		]),
+		startDate: z.string(),
+		endDate: z.string().optional(),
+		impacts: z.array(z.string()).optional(),
+		issueTypes: z
+			.array(z.enum(['BUG', 'CODE_SMELL', 'VULNERABILITY']))
+			.optional(),
+		ruleKeys: z.array(z.string()).optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		typeSeverities: z
+			.array(z.enum(['INFO', 'MINOR', 'MAJOR', 'CRITICAL', 'BLOCKER']))
+			.optional(),
+		sliceBy: z
+			.enum([
+				'RULE_KEY',
+				'SEVERITY',
+				'TYPE_SEVERITY',
+				'SOFTWARE_QUALITY',
+				'STATUS',
+				'TYPE',
+			])
+			.optional(),
+		statuses: z
+			.array(
+				z.enum(['ACCEPTED', 'CONFIRMED', 'FALSE_POSITIVE', 'FIXED', 'OPEN']),
+			)
+			.optional(),
+	}),
+	'history.getIssueCountHistory': z.strictObject({
+		entityId: z.string(),
+		entityType: z.enum([
+			'PORTFOLIO',
+			'PROJECT_BRANCH',
+			'APPLICATION',
+			'ORGANIZATION',
+		]),
+		startDate: z.string(),
+		endDate: z.string().optional(),
+		impacts: z.array(z.string()).optional(),
+		issueTypes: z
+			.array(z.enum(['BUG', 'CODE_SMELL', 'VULNERABILITY']))
+			.optional(),
+		ruleKeys: z.array(z.string()).optional(),
+		severities: z
+			.array(z.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM']))
+			.optional(),
+		typeSeverities: z
+			.array(z.enum(['INFO', 'MINOR', 'MAJOR', 'CRITICAL', 'BLOCKER']))
+			.optional(),
+		sliceBy: z
+			.enum([
+				'RULE_KEY',
+				'SEVERITY',
+				'TYPE_SEVERITY',
+				'SOFTWARE_QUALITY',
+				'STATUS',
+				'TYPE',
+			])
+			.optional(),
+		statuses: z
+			.array(
+				z.enum(['ACCEPTED', 'CONFIRMED', 'FALSE_POSITIVE', 'FIXED', 'OPEN']),
+			)
+			.optional(),
+	}),
+	'fixSuggestions.getIssueAiFixSuggestionAvailability': z.strictObject({
+		issueId: z.string().min(1),
+	}),
+	'dopTranslation.getJFrogEvidence': z.strictObject({
+		taskId: z.string().min(1),
+	}),
+	'dopTranslation.fetchAllDopSettings': z.strictObject({}),
+	'dashboards.listBuiltInDashboards': z.strictObject({
+		q: z.string().optional(),
+		resourceType: z.enum(['project', 'portfolio']).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+	}),
+	'dashboards.getBuiltInDashboard': z.strictObject({ key: z.string().min(1) }),
+	'components.getProjects': z.strictObject({
+		ids: z.array(z.string()).optional(),
+		keys: z.array(z.string()).optional(),
+		tags: z.array(z.string()).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(5000).optional(),
+	}),
+	'architecture.udgBundlesGet': z.strictObject({
+		projectId: z.string(),
+		branchId: z.string().optional(),
+		analysisId: z.string().optional(),
+	}),
+	'architecture.snapshotsGet': z.strictObject({
+		organizationId: z.string(),
+		branchId: z.string(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.getProjectSummaries': z.strictObject({
+		organizationId: z.string(),
+		branchId: z.string(),
+		language: z
+			.enum([
+				'java',
+				'js',
+				'ts',
+				'py',
+				'cs',
+				'go',
+				'rust',
+				'kotlin',
+				'c',
+				'cpp',
+			])
+			.optional(),
+	}),
+	'architecture.getProjectFindings': z.strictObject({
+		organizationId: z.string(),
+		branchId: z.string(),
+		language: z
+			.enum([
+				'java',
+				'js',
+				'ts',
+				'py',
+				'cs',
+				'go',
+				'rust',
+				'kotlin',
+				'c',
+				'cpp',
+			])
+			.optional(),
+		type: z
+			.enum([
+				'structuralDeviation',
+				'relationshipDeviation',
+				'assertionDeviation',
+				'tangle',
+				'oversizedComponent',
+				'weakTangle',
+				'splitResponsibility',
+			])
+			.optional(),
+		category: z.enum(['deviation', 'flaw', 'smell']).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+		pageSize: z.number().int().min(0).max(1000).optional(),
+	}),
+	'architecture.projectConfigurationsGet': z.strictObject({
+		projectId: z.string().optional(),
+		projectKey: z.string().optional(),
+	}),
+	'architecture.organizationFindingsGet': z.strictObject({
+		organizationId: z.string(),
+	}),
+	'architecture.organizationComponentsGet': z.strictObject({
+		organizationId: z.string(),
+	}),
+	'architecture.organizationComponentsIdGet': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'architecture.organizationArchitecturesGet': z.strictObject({
+		organizationId: z.string(),
+	}),
+	'architecture.externalInterfacesGet': z.strictObject({
+		organizationId: z.string(),
+		componentId: z.string().optional(),
+		direction: z.enum(['EXIT_POINT', 'ENTRY_POINT']).optional(),
+	}),
+	'architecture.directivesIdGet': z.strictObject({ id: z.string().min(1) }),
+	'architecture.directivesIdDelete': z.strictObject({ id: z.string().min(1) }),
+	'architecture.getCurrentArchitectures': z.strictObject({
+		organizationId: z.string(),
+		branchId: z.string(),
+		language: z.enum([
+			'java',
+			'js',
+			'ts',
+			'py',
+			'cs',
+			'go',
+			'rust',
+			'kotlin',
+			'c',
+			'cpp',
+		]),
+	}),
+	'analysis.getVersion': z.strictObject({}),
+	'analysis.getJresMetadata': z.strictObject({
+		os: z.string().optional(),
+		arch: z.string().optional(),
+	}),
+	'analysis.downloadJre': z.strictObject({ id: z.string().min(1) }),
+	'analysis.downloadScannerEngine': z.strictObject({}),
+	'analysis.getActiveRules': z.strictObject({ projectKey: z.string() }),
+	'agentic.searchAgenticJobs': z.strictObject({
+		id: z.string().optional(),
+		status: z
+			.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED'])
+			.optional(),
+		type: z.enum(['HUNTER', 'REMEDIATION']).optional(),
+		createdAfter: z.string().optional(),
+		createdBefore: z.string().optional(),
+		pageSize: z.number().int().min(0).max(500).optional(),
+		pageIndex: z.number().int().min(1).optional(),
+	}),
+	'agentic.downloadJobLogs': z.strictObject({ jobId: z.string() }),
+	'a3s.getPrivateOrgEntitlement': z.strictObject({ id: z.string().min(1) }),
+	'mcpOauth.revokeMcpOAuthAuthorizations': z.strictObject({
+		userLogin: z.string().optional(),
+	}),
+	'authorizations.removeGroupMembership': z.strictObject({
+		id: z.string().min(1),
+	}),
+	'almIntegrations.listAzureProjects': z.strictObject({
+		almSetting: z.string(),
+	}),
+	'almIntegrations.listBitbucketserverProjects': z.strictObject({
+		almSetting: z.string(),
+		pageSize: z.number().int().max(100).optional(),
+		start: z.string().optional(),
+	}),
+	'almIntegrations.searchAzureRepos': z.strictObject({
+		almSetting: z.string(),
+		projectName: z.string().optional(),
+		searchQuery: z.string().optional(),
+	}),
+	'almIntegrations.searchBitbucketcloudRepos': z.strictObject({
+		almSetting: z.string(),
+		p: z.number().int().optional(),
+		ps: z.number().int().max(100).optional(),
+		repositoryName: z.string().optional(),
+	}),
+	'almIntegrations.searchBitbucketserverRepos': z.strictObject({
+		almSetting: z.string(),
+		pageSize: z.number().int().max(100).optional(),
+		projectName: z.string().optional(),
+		repositoryName: z.string().optional(),
+		start: z.string().optional(),
+	}),
+	'almIntegrations.searchGitlabRepos': z.strictObject({
+		almSetting: z.string(),
+		p: z.number().int().optional(),
+		projectName: z.string().optional(),
+		ps: z.number().int().max(100).optional(),
+	}),
+	'almIntegrations.setPat': z.strictObject({
+		body: z.looseObject({
+			almSetting: z.string().optional(),
+			pat: z.string(),
+			username: z.string().optional(),
+		}),
+	}),
+	'almSettings.countBinding': z.strictObject({ almSetting: z.string() }),
+	'almSettings.createAzure': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			personalAccessToken: z.string(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.createBitbucket': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			personalAccessToken: z.string(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.createBitbucketcloud': z.strictObject({
+		body: z.looseObject({
+			clientId: z.string(),
+			clientSecret: z.string(),
+			key: z.string(),
+			workspace: z.string(),
+		}),
+	}),
+	'almSettings.createGithub': z.strictObject({
+		body: z.looseObject({
+			appId: z.string(),
+			clientId: z.string(),
+			clientSecret: z.string(),
+			key: z.string(),
+			privateKey: z.string(),
+			url: z.string(),
+			webhookSecret: z.string().optional(),
+		}),
+	}),
+	'almSettings.createGitlab': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			personalAccessToken: z.string(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.delete': z.strictObject({
+		body: z.looseObject({ key: z.string() }),
+	}),
+	'almSettings.deleteBinding': z.strictObject({
+		body: z.looseObject({ project: z.string() }),
+	}),
+	'almSettings.getBinding': z.strictObject({ project: z.string() }),
+	'almSettings.list': z.strictObject({ project: z.string().optional() }),
+	'almSettings.listDefinitions': z.strictObject({}),
+	'almSettings.updateAzure': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			newKey: z.string().optional(),
+			personalAccessToken: z.string().optional(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.updateBitbucket': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			newKey: z.string().optional(),
+			personalAccessToken: z.string().optional(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.updateBitbucketcloud': z.strictObject({
+		body: z.looseObject({
+			clientId: z.string(),
+			clientSecret: z.string().optional(),
+			key: z.string(),
+			newKey: z.string().optional(),
+			workspace: z.string(),
+		}),
+	}),
+	'almSettings.updateGithub': z.strictObject({
+		body: z.looseObject({
+			appId: z.string(),
+			clientId: z.string(),
+			clientSecret: z.string().optional(),
+			key: z.string(),
+			newKey: z.string().optional(),
+			privateKey: z.string().optional(),
+			url: z.string(),
+			webhookSecret: z.string().optional(),
+		}),
+	}),
+	'almSettings.updateGitlab': z.strictObject({
+		body: z.looseObject({
+			key: z.string(),
+			newKey: z.string().optional(),
+			personalAccessToken: z.string().optional(),
+			url: z.string(),
+		}),
+	}),
+	'almSettings.validate': z.strictObject({ key: z.string() }),
+	'analysisCache.get': z.strictObject({
+		branch: z.string().optional(),
+		project: z.string(),
+	}),
+	'applications.addProject': z.strictObject({
+		body: z.looseObject({ application: z.string(), project: z.string() }),
+	}),
+	'applications.create': z.strictObject({
+		body: z.looseObject({
+			description: z.string().optional(),
+			key: z.string().optional(),
+			name: z.string(),
+			visibility: z.enum(['private', 'public']).optional(),
+		}),
+	}),
+	'applications.createBranch': z.strictObject({
+		body: z.looseObject({
+			application: z.string(),
+			branch: z.string(),
+			project: z.string(),
+			projectBranch: z.string(),
+		}),
+	}),
+	'applications.delete': z.strictObject({
+		body: z.looseObject({ application: z.string() }),
+	}),
+	'applications.deleteBranch': z.strictObject({
+		body: z.looseObject({ application: z.string(), branch: z.string() }),
+	}),
+	'applications.removeProject': z.strictObject({
+		body: z.looseObject({ application: z.string(), project: z.string() }),
+	}),
+	'applications.setTags': z.strictObject({
+		body: z.looseObject({ application: z.string(), tags: z.string() }),
+	}),
+	'applications.show': z.strictObject({
+		application: z.string(),
+		branch: z.string().optional(),
+	}),
+	'applications.update': z.strictObject({
+		body: z.looseObject({
+			application: z.string(),
+			description: z.string().optional(),
+			name: z.string(),
+		}),
+	}),
+	'applications.updateBranch': z.strictObject({
+		body: z.looseObject({
+			application: z.string(),
+			branch: z.string(),
+			name: z.string(),
+			project: z.string(),
+			projectBranch: z.string(),
+		}),
+	}),
+	'auditLogs.download': z.strictObject({ from: z.string(), to: z.string() }),
+	'editions.activateGracePeriod': z.strictObject({}),
+	'favorites.add': z.strictObject({
+		body: z.looseObject({ component: z.string() }),
+	}),
+	'favorites.remove': z.strictObject({
+		body: z.looseObject({ component: z.string() }),
+	}),
+	'issues.bulkChange': z.strictObject({
+		body: z.looseObject({
+			add_tags: z.string().optional(),
+			assign: z.string().optional(),
+			comment: z.string().optional(),
+			do_transition: z
+				.enum([
+					'accept',
+					'confirm',
+					'falsepositive',
+					'reopen',
+					'resetastoreview',
+					'resolve',
+					'resolveasreviewed',
+					'unconfirm',
+					'wontfix',
+				])
+				.optional(),
+			issues: z.string(),
+			remove_tags: z.string().optional(),
+			sendNotifications: z.boolean().optional(),
+			set_severity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			set_type: z
+				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.optional(),
+		}),
+	}),
+	'issues.gitlabSastExport': z.strictObject({
+		branch: z.string().optional(),
+		projectKey: z.string(),
+		pullRequest: z.string().optional(),
+	}),
+	'issues.reindex': z.strictObject({
+		body: z.looseObject({ project: z.string() }),
+	}),
+	'issues.setSeverity': z.strictObject({
+		body: z.looseObject({
+			impact: z.string().optional(),
+			issue: z.string(),
+			severity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+		}),
+	}),
+	'newCodePeriods.list': z.strictObject({ project: z.string() }),
+	'newCodePeriods.set': z.strictObject({
+		body: z.looseObject({
+			branch: z.string().optional(),
+			project: z.string().optional(),
+			type: z.string(),
+			value: z.string().optional(),
+		}),
+	}),
+	'newCodePeriods.show': z.strictObject({
+		branch: z.string().optional(),
+		project: z.string().optional(),
+	}),
+	'newCodePeriods.unset': z.strictObject({
+		body: z.looseObject({
+			branch: z.string().optional(),
+			project: z.string().optional(),
+		}),
+	}),
+	'notifications.add': z.strictObject({
+		body: z.looseObject({
+			channel: z.enum(['EmailNotificationChannel']).optional(),
+			login: z.string().optional(),
+			project: z.string().optional(),
+			type: z.string(),
+		}),
+	}),
+	'notifications.list': z.strictObject({
+		filter: z.enum(['all', 'groupSubscription', 'user']).optional(),
+		login: z.string().optional(),
+	}),
+	'notifications.remove': z.strictObject({
+		body: z.looseObject({
+			channel: z.enum(['EmailNotificationChannel']).optional(),
+			login: z.string().optional(),
+			project: z.string().optional(),
+			type: z.string(),
+		}),
+	}),
+	'permissions.addGroup': z.strictObject({
+		body: z.looseObject({
+			groupName: z.string(),
+			permission: z.string(),
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+		}),
+	}),
+	'permissions.addGroupToTemplate': z.strictObject({
+		body: z.looseObject({
+			groupName: z.string(),
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.addProjectCreatorToTemplate': z.strictObject({
+		body: z.looseObject({
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.addUser': z.strictObject({
+		body: z.looseObject({
+			login: z.string(),
+			permission: z.string(),
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+		}),
+	}),
+	'permissions.addUserToTemplate': z.strictObject({
+		body: z.looseObject({
+			login: z.string(),
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.applyTemplate': z.strictObject({
+		body: z.looseObject({
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.bulkApplyTemplate': z.strictObject({
+		body: z.looseObject({
+			analyzedBefore: z.string().optional(),
+			onProvisionedOnly: z.boolean().optional(),
+			projects: z.array(z.string()).optional(),
+			q: z.string().optional(),
+			qualifiers: z.enum(['APP', 'TRK', 'VW']).optional(),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+			visibility: z.enum(['private', 'public']).optional(),
+		}),
+	}),
+	'permissions.createTemplate': z.strictObject({
+		body: z.looseObject({
+			description: z.string().optional(),
+			name: z.string(),
+			projectKeyPattern: z.string().optional(),
+		}),
+	}),
+	'permissions.deleteTemplate': z.strictObject({
+		body: z.looseObject({
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.removeGroup': z.strictObject({
+		body: z.looseObject({
+			groupName: z.string(),
+			permission: z.string(),
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+		}),
+	}),
+	'permissions.removeGroupFromTemplate': z.strictObject({
+		body: z.looseObject({
+			groupName: z.string(),
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.removeProjectCreatorFromTemplate': z.strictObject({
+		body: z.looseObject({
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.removeUser': z.strictObject({
+		body: z.looseObject({
+			login: z.string(),
+			permission: z.string(),
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+		}),
+	}),
+	'permissions.removeUserFromTemplate': z.strictObject({
+		body: z.looseObject({
+			login: z.string(),
+			permission: z.enum([
+				'admin',
+				'architectureadmin',
+				'codeviewer',
+				'issueadmin',
+				'scan',
+				'securityhotspotadmin',
+				'user',
+			]),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.searchTemplates': z.strictObject({
+		p: z.number().int().optional(),
+		ps: z.number().int().optional(),
+		q: z.string().optional(),
+	}),
+	'permissions.setDefaultTemplate': z.strictObject({
+		body: z.looseObject({
+			qualifier: z.enum(['APP', 'TRK', 'VW']).optional(),
+			templateId: z.string().optional(),
+			templateName: z.string().optional(),
+		}),
+	}),
+	'permissions.updateTemplate': z.strictObject({
+		body: z.looseObject({
+			description: z.string().optional(),
+			id: z.string(),
+			name: z.string().optional(),
+			projectKeyPattern: z.string().optional(),
+		}),
+	}),
+	'projectAnalyses.createEvent': z.strictObject({
+		body: z.looseObject({
+			analysis: z.string(),
+			category: z.enum(['OTHER', 'VERSION']).optional(),
+			name: z.string(),
+		}),
+	}),
+	'projectAnalyses.delete': z.strictObject({
+		body: z.looseObject({ analysis: z.string() }),
+	}),
+	'projectAnalyses.deleteEvent': z.strictObject({
+		body: z.looseObject({ event: z.string() }),
+	}),
+	'projectAnalyses.updateEvent': z.strictObject({
+		body: z.looseObject({ event: z.string(), name: z.string() }),
+	}),
+	'projectBranches.delete': z.strictObject({
+		body: z.looseObject({ branch: z.string(), project: z.string() }),
+	}),
+	'projectBranches.rename': z.strictObject({
+		body: z.looseObject({ name: z.string(), project: z.string() }),
+	}),
+	'projectBranches.setAutomaticDeletionProtection': z.strictObject({
+		body: z.looseObject({
+			branch: z.string(),
+			project: z.string(),
+			value: z.boolean(),
+		}),
+	}),
+	'projectBranches.setMain': z.strictObject({
+		body: z.looseObject({ branch: z.string(), project: z.string() }),
+	}),
+	'projectLinks.create': z.strictObject({
+		body: z.looseObject({
+			name: z.string(),
+			projectId: z.string().optional(),
+			projectKey: z.string().optional(),
+			url: z.string(),
+		}),
+	}),
+	'projectLinks.delete': z.strictObject({
+		body: z.looseObject({ id: z.string() }),
+	}),
+	'projectLinks.search': z.strictObject({
+		projectId: z.string().optional(),
+		projectKey: z.string().optional(),
+	}),
+	'projectPullRequests.delete': z.strictObject({
+		body: z.looseObject({ project: z.string(), pullRequest: z.string() }),
+	}),
+	'projectTags.set': z.strictObject({
+		body: z.looseObject({ project: z.string(), tags: z.string() }),
+	}),
+	'projects.bulkDelete': z.strictObject({
+		body: z.looseObject({
+			analyzedBefore: z.string().optional(),
+			onProvisionedOnly: z.boolean().optional(),
+			projects: z.string().optional(),
+			q: z.string().optional(),
+			qualifiers: z.enum(['APP', 'TRK', 'VW']).optional(),
+			visibility: z.enum(['private', 'public']).optional(),
+		}),
+	}),
+	'projects.create': z.strictObject({
+		body: z.looseObject({
+			mainBranch: z.string().optional(),
+			name: z.string(),
+			newCodeDefinitionType: z.string().optional(),
+			newCodeDefinitionValue: z.string().optional(),
+			project: z.string(),
+			visibility: z.enum(['private', 'public']).optional(),
+		}),
+	}),
+	'projects.delete': z.strictObject({
+		body: z.looseObject({ project: z.string() }),
+	}),
+	'projects.exportFindings': z.strictObject({
+		branch: z.string().optional(),
+		project: z.string(),
+		pullRequest: z.string().optional(),
+	}),
+	'projects.getContainsAiCode': z.strictObject({ project: z.string() }),
+	'projects.licenseUsage': z.strictObject({}),
+	'projects.setContainsAiCode': z.strictObject({
+		body: z.looseObject({ contains_ai_code: z.string(), project: z.string() }),
+	}),
+	'projects.updateKey': z.strictObject({
+		body: z.looseObject({ from: z.string(), to: z.string() }),
+	}),
+	'projects.updateVisibility': z.strictObject({
+		body: z.looseObject({
+			project: z.string(),
+			visibility: z.enum(['private', 'public']),
+		}),
+	}),
+	'qualitygates.addGroup': z.strictObject({
+		body: z.looseObject({ gateName: z.string(), groupName: z.string() }),
+	}),
+	'qualitygates.addUser': z.strictObject({
+		body: z.looseObject({ gateName: z.string(), login: z.string() }),
+	}),
+	'qualitygates.copy': z.strictObject({
+		body: z.looseObject({ name: z.string(), sourceName: z.string() }),
+	}),
+	'qualitygates.create': z.strictObject({
+		body: z.looseObject({ name: z.string() }),
+	}),
+	'qualitygates.createCondition': z.strictObject({
+		body: z.looseObject({
+			error: z.string(),
+			gateName: z.string(),
+			metric: z.string(),
+			op: z.enum(['GT', 'LT']).optional(),
+		}),
+	}),
+	'qualitygates.deleteCondition': z.strictObject({
+		body: z.looseObject({ id: z.string() }),
+	}),
+	'qualitygates.deselect': z.strictObject({
+		body: z.looseObject({ projectKey: z.string() }),
+	}),
+	'qualitygates.destroy': z.strictObject({
+		body: z.looseObject({ name: z.string() }),
+	}),
+	'qualitygates.getByProject': z.strictObject({ project: z.string() }),
+	'qualitygates.list': z.strictObject({}),
+	'qualitygates.projectStatus': z.strictObject({
+		analysisId: z.string().optional(),
+		branch: z.string().optional(),
+		projectId: z.string().optional(),
+		projectKey: z.string().optional(),
+		pullRequest: z.string().optional(),
+	}),
+	'qualitygates.removeGroup': z.strictObject({
+		body: z.looseObject({ gateName: z.string(), groupName: z.string() }),
+	}),
+	'qualitygates.removeUser': z.strictObject({
+		body: z.looseObject({ gateName: z.string(), login: z.string() }),
+	}),
+	'qualitygates.rename': z.strictObject({
+		body: z.looseObject({ currentName: z.string(), name: z.string() }),
+	}),
+	'qualitygates.search': z.strictObject({
+		gateName: z.string(),
+		page: z.number().int().optional(),
+		pageSize: z.string().optional(),
+		query: z.string().optional(),
+		selected: z.enum(['all', 'deselected', 'selected']).optional(),
+	}),
+	'qualitygates.searchGroups': z.strictObject({
+		gateName: z.string(),
+		p: z.number().int().optional(),
+		ps: z.number().int().optional(),
+		q: z.string().optional(),
+		selected: z.enum(['all', 'deselected', 'selected']).optional(),
+	}),
+	'qualitygates.searchUsers': z.strictObject({
+		gateName: z.string(),
+		p: z.number().int().optional(),
+		ps: z.number().int().optional(),
+		q: z.string().optional(),
+		selected: z.enum(['all', 'deselected', 'selected']).optional(),
+	}),
+	'qualitygates.select': z.strictObject({
+		body: z.looseObject({ gateName: z.string(), projectKey: z.string() }),
+	}),
+	'qualitygates.setAsDefault': z.strictObject({
+		body: z.looseObject({ name: z.string() }),
+	}),
+	'qualitygates.show': z.strictObject({ name: z.string() }),
+	'qualitygates.updateCondition': z.strictObject({
+		body: z.looseObject({
+			error: z.string(),
+			id: z.string(),
+			metric: z.string(),
+			op: z.enum(['GT', 'LT']).optional(),
+		}),
+	}),
+	'qualityprofiles.activateRule': z.strictObject({
+		body: z.looseObject({
+			impacts: z.string().optional(),
+			key: z.string(),
+			params: z.string().optional(),
+			prioritizedRule: z.boolean().optional(),
+			reset: z.boolean().optional(),
+			rule: z.string(),
+			severity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+		}),
+	}),
+	'qualityprofiles.activateRules': z.strictObject({
+		body: z.looseObject({
+			activation: z.boolean().optional(),
+			active_impactSeverities: z
+				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.optional(),
+			active_severities: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			asc: z.boolean().optional(),
+			available_since: z.string().optional(),
+			cleanCodeAttributeCategories: z
+				.enum(['ADAPTABLE', 'CONSISTENT', 'INTENTIONAL', 'RESPONSIBLE'])
+				.optional(),
+			compareToProfile: z.string().optional(),
+			cwe: z.string().optional(),
+			impactSeverities: z
+				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.optional(),
+			impactSoftwareQualities: z
+				.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+				.optional(),
+			inheritance: z.enum(['INHERITED', 'NONE', 'OVERRIDES']).optional(),
+			is_template: z.boolean().optional(),
+			languages: z.string().optional(),
+			'owaspMobileTop10-2024': z
+				.enum(['m1', 'm10', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9'])
+				.optional(),
+			owaspTop10: z
+				.enum(['a1', 'a10', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'])
+				.optional(),
+			'owaspTop10-2021': z
+				.enum(['a1', 'a10', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'])
+				.optional(),
+			prioritizedRule: z.boolean().optional(),
+			q: z.string().optional(),
+			qprofile: z.string().optional(),
+			repositories: z.string().optional(),
+			rule_key: z.string().optional(),
+			s: z.enum(['createdAt', 'key', 'name', 'updatedAt']).optional(),
+			sansTop25: z
+				.enum(['insecure-interaction', 'porous-defenses', 'risky-resource'])
+				.optional(),
+			severities: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			sonarsourceSecurity: z
+				.enum([
+					'auth',
+					'buffer-overflow',
+					'command-injection',
+					'csrf',
+					'dos',
+					'encrypt-data',
+					'file-manipulation',
+					'http-response-splitting',
+					'insecure-conf',
+					'ldap-injection',
+					'log-injection',
+					'malicious-dependencies',
+					'object-injection',
+					'open-redirect',
+					'others',
+					'path-traversal-injection',
+					'permission',
+					'rce',
+					'sql-injection',
+					'ssrf',
+					'traceability',
+					'weak-cryptography',
+					'xpath-injection',
+					'xss',
+					'xxe',
+				])
+				.optional(),
+			statuses: z.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED']).optional(),
+			tags: z.string().optional(),
+			targetKey: z.string(),
+			targetSeverity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			template_key: z.string().optional(),
+			types: z
+				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.optional(),
+		}),
+	}),
+	'qualityprofiles.addProject': z.strictObject({
+		body: z.looseObject({
+			language: z.string(),
+			project: z.string(),
+			qualityProfile: z.string(),
+		}),
+	}),
+	'qualityprofiles.changeParent': z.strictObject({
+		body: z.looseObject({
+			language: z.string(),
+			parentQualityProfile: z.string().optional(),
+			qualityProfile: z.string(),
+		}),
+	}),
+	'qualityprofiles.copy': z.strictObject({
+		body: z.looseObject({ fromKey: z.string(), toName: z.string() }),
+	}),
+	'qualityprofiles.create': z.strictObject({
+		body: z.looseObject({ language: z.string(), name: z.string() }),
+	}),
+	'qualityprofiles.deactivateRule': z.strictObject({
+		body: z.looseObject({ key: z.string(), rule: z.string() }),
+	}),
+	'qualityprofiles.deactivateRules': z.strictObject({
+		body: z.looseObject({
+			activation: z.boolean().optional(),
+			active_impactSeverities: z
+				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.optional(),
+			active_severities: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			asc: z.boolean().optional(),
+			available_since: z.string().optional(),
+			cleanCodeAttributeCategories: z
+				.enum(['ADAPTABLE', 'CONSISTENT', 'INTENTIONAL', 'RESPONSIBLE'])
+				.optional(),
+			compareToProfile: z.string().optional(),
+			cwe: z.string().optional(),
+			impactSeverities: z
+				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.optional(),
+			impactSoftwareQualities: z
+				.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+				.optional(),
+			inheritance: z.enum(['INHERITED', 'NONE', 'OVERRIDES']).optional(),
+			is_template: z.boolean().optional(),
+			languages: z.string().optional(),
+			'owaspMobileTop10-2024': z
+				.enum(['m1', 'm10', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9'])
+				.optional(),
+			owaspTop10: z
+				.enum(['a1', 'a10', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'])
+				.optional(),
+			'owaspTop10-2021': z
+				.enum(['a1', 'a10', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9'])
+				.optional(),
+			q: z.string().optional(),
+			qprofile: z.string().optional(),
+			repositories: z.string().optional(),
+			rule_key: z.string().optional(),
+			s: z.enum(['createdAt', 'key', 'name', 'updatedAt']).optional(),
+			sansTop25: z
+				.enum(['insecure-interaction', 'porous-defenses', 'risky-resource'])
+				.optional(),
+			severities: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			sonarsourceSecurity: z
+				.enum([
+					'auth',
+					'buffer-overflow',
+					'command-injection',
+					'csrf',
+					'dos',
+					'encrypt-data',
+					'file-manipulation',
+					'http-response-splitting',
+					'insecure-conf',
+					'ldap-injection',
+					'log-injection',
+					'malicious-dependencies',
+					'object-injection',
+					'open-redirect',
+					'others',
+					'path-traversal-injection',
+					'permission',
+					'rce',
+					'sql-injection',
+					'ssrf',
+					'traceability',
+					'weak-cryptography',
+					'xpath-injection',
+					'xss',
+					'xxe',
+				])
+				.optional(),
+			statuses: z.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED']).optional(),
+			tags: z.string().optional(),
+			targetKey: z.string(),
+			template_key: z.string().optional(),
+			types: z
+				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.optional(),
+		}),
+	}),
+	'qualityprofiles.delete': z.strictObject({
+		body: z.looseObject({ language: z.string(), qualityProfile: z.string() }),
+	}),
+	'qualityprofiles.removeProject': z.strictObject({
+		body: z.looseObject({
+			language: z.string(),
+			project: z.string(),
+			qualityProfile: z.string(),
+		}),
+	}),
+	'qualityprofiles.rename': z.strictObject({
+		body: z.looseObject({ key: z.string(), name: z.string() }),
+	}),
+	'qualityprofiles.setDefault': z.strictObject({
+		body: z.looseObject({ language: z.string(), qualityProfile: z.string() }),
+	}),
+	'rules.create': z.strictObject({
+		body: z.looseObject({
+			cleanCodeAttribute: z
+				.enum([
+					'CLEAR',
+					'COMPLETE',
+					'CONVENTIONAL',
+					'DISTINCT',
+					'EFFICIENT',
+					'FOCUSED',
+					'FORMATTED',
+					'IDENTIFIABLE',
+					'LAWFUL',
+					'LOGICAL',
+					'MODULAR',
+					'RESPECTFUL',
+					'TESTED',
+					'TRUSTWORTHY',
+				])
+				.optional(),
+			customKey: z.string(),
+			impacts: z.string().optional(),
+			markdownDescription: z.string(),
+			name: z.string(),
+			params: z.string().optional(),
+			preventReactivation: z.boolean().optional(),
+			severity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			status: z.enum(['BETA', 'DEPRECATED', 'READY']).optional(),
+			templateKey: z.string(),
+			type: z
+				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.optional(),
+		}),
+	}),
+	'rules.delete': z.strictObject({ body: z.looseObject({ key: z.string() }) }),
+	'rules.update': z.strictObject({
+		body: z.looseObject({
+			impacts: z.string().optional(),
+			key: z.string(),
+			markdownDescription: z.string().optional(),
+			markdown_note: z.string().optional(),
+			name: z.string().optional(),
+			params: z.string().optional(),
+			remediation_fn_base_effort: z.string().optional(),
+			remediation_fn_type: z
+				.enum(['CONSTANT_ISSUE', 'LINEAR', 'LINEAR_OFFSET'])
+				.optional(),
+			remediation_fy_gap_multiplier: z.string().optional(),
+			severity: z
+				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.optional(),
+			status: z.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED']).optional(),
+			tags: z.string().optional(),
+		}),
+	}),
+	'views.addApplication': z.strictObject({
+		body: z.looseObject({ application: z.string(), portfolio: z.string() }),
+	}),
+	'views.addApplicationBranch': z.strictObject({
+		body: z.looseObject({
+			application: z.string(),
+			branch: z.string(),
+			key: z.string(),
+		}),
+	}),
+	'views.addPortfolio': z.strictObject({
+		body: z.looseObject({ portfolio: z.string(), reference: z.string() }),
+	}),
+	'views.addProject': z.strictObject({
+		body: z.looseObject({ key: z.string(), project: z.string() }),
+	}),
+	'views.addProjectBranch': z.strictObject({
+		body: z.looseObject({
+			branch: z.string(),
+			key: z.string(),
+			project: z.string(),
+		}),
+	}),
+	'views.applications': z.strictObject({ portfolio: z.string() }),
+	'views.create': z.strictObject({
+		body: z.looseObject({
+			description: z.string().optional(),
+			key: z.string().optional(),
+			name: z.string(),
+			parent: z.string().optional(),
+			visibility: z.enum(['private', 'public']).optional(),
+		}),
+	}),
+	'views.delete': z.strictObject({ body: z.looseObject({ key: z.string() }) }),
+	'views.list': z.strictObject({}),
+	'views.move': z.strictObject({
+		body: z.looseObject({ destination: z.string(), key: z.string() }),
+	}),
+	'views.moveOptions': z.strictObject({ key: z.string() }),
+	'views.portfolios': z.strictObject({ portfolio: z.string() }),
+	'views.removeApplication': z.strictObject({
+		body: z.looseObject({ application: z.string(), portfolio: z.string() }),
+	}),
+	'views.removeApplicationBranch': z.strictObject({
+		body: z.looseObject({
+			application: z.string(),
+			branch: z.string(),
+			key: z.string(),
+		}),
+	}),
+	'views.removePortfolio': z.strictObject({
+		body: z.looseObject({ portfolio: z.string(), reference: z.string() }),
+	}),
+	'views.removeProject': z.strictObject({
+		body: z.looseObject({ key: z.string(), project: z.string() }),
+	}),
+	'views.removeProjectBranch': z.strictObject({
+		body: z.looseObject({
+			branch: z.string(),
+			key: z.string(),
+			project: z.string(),
+		}),
+	}),
+	'views.setManualMode': z.strictObject({
+		body: z.looseObject({ portfolio: z.string() }),
+	}),
+	'views.setNoneMode': z.strictObject({
+		body: z.looseObject({ portfolio: z.string() }),
+	}),
+	'views.setRegexpMode': z.strictObject({
+		body: z.looseObject({
+			branch: z.string().optional(),
+			portfolio: z.string(),
+			regexp: z.string(),
+		}),
+	}),
+	'views.setRemainingProjectsMode': z.strictObject({
+		body: z.looseObject({
+			branch: z.string().optional(),
+			portfolio: z.string(),
+		}),
+	}),
+	'views.setTagsMode': z.strictObject({
+		body: z.looseObject({
+			branch: z.string().optional(),
+			portfolio: z.string(),
+			tags: z.string(),
+		}),
+	}),
+	'views.show': z.strictObject({ key: z.string() }),
+	'views.update': z.strictObject({
+		body: z.looseObject({
+			description: z.string().optional(),
+			key: z.string(),
+			name: z.string(),
+		}),
+	}),
+	'webhooks.create': z.strictObject({
+		body: z.looseObject({
+			name: z.string(),
+			project: z.string().optional(),
+			secret: z.string().optional(),
+			url: z.string(),
+		}),
+	}),
+	'webhooks.delete': z.strictObject({
+		body: z.looseObject({ webhook: z.string() }),
+	}),
+	'webhooks.list': z.strictObject({ project: z.string().optional() }),
+	'webhooks.update': z.strictObject({
+		body: z.looseObject({
+			name: z.string(),
+			secret: z.string().optional(),
+			url: z.string(),
+			webhook: z.string(),
+		}),
 	}),
 };
 export const sonarqubeEndpointOutputSchemas = {
@@ -1636,4 +3871,288 @@ export const sonarqubeEndpointOutputSchemas = {
 		actives: z.array(z.unknown()).optional(),
 	}),
 	'rules.tags': z.looseObject({ tags: z.array(z.string()).optional() }),
+	'dopTranslation.createOrUpdateBoundProject':
+		responseBoundProjectCreateRestResponse,
+	'dopTranslation.createBoundProject': responseBoundProjectCreateRestResponse,
+	'usersManagement.searchUsers': responseUsersSearchRestResponse,
+	'usersManagement.createUser': responseUserRestResponseForAdmins,
+	'remediationAgent.createPullRequestJob': responseJob,
+	'remediationAgent.createBacklogJob': responseJob,
+	'fixSuggestions.createAiFixSuggestion': responseFixSuggestionResponse,
+	'dashboards.listDashboards': responseDashboardsResponse,
+	'dashboards.createDashboard': responseDashboardResponse,
+	'authorizations.searchGroups': responseGroupsSearchRestResponse,
+	'authorizations.createGroup': responseGroupRestResponse,
+	'authorizations.searchGroupMemberships':
+		responseGroupsMembershipSearchRestResponse,
+	'authorizations.addGroupMembership': responseGroupMembershipRestResponse,
+	'architecture.sdksGet': responseSdkListResponse,
+	'architecture.sdksPost': responseSdk,
+	'architecture.projectRelationshipsGet':
+		responseProjectRelationshipPagedResponse,
+	'architecture.projectRelationshipsPost': responseProjectRelationship,
+	'architecture.getProjectIntendedArchitectures':
+		responseGetProjectIntendedArchitecturesResponse,
+	'architecture.createProjectIntendedArchitecture':
+		responseIntendedArchitectureResource,
+	'architecture.getProjectDirectives': responseGetProjectDirectivesResponse,
+	'architecture.createProjectDirective': responseProjectDirective,
+	'architecture.patternsGet': z.array(jsonObject),
+	'architecture.patternsPost': responseArchitecturePattern,
+	'architecture.organizationPlaceholdersGet':
+		responseOrganizationPlaceholderListResponse,
+	'architecture.organizationPlaceholdersPost': responseOrganizationPlaceholder,
+	'architecture.organizationModelsGet': responseOrganizationModelsResponse,
+	'architecture.organizationModelsPost': responseOrganizationModel,
+	'architecture.directivesGet': responseDirectivePagedResponse,
+	'architecture.directivesPost': responseDirective,
+	'architecture.boundaryDescriptorsGet':
+		responseBoundaryDescriptorPagedResponse,
+	'architecture.boundaryDescriptorsPost': responseBoundaryDescriptor,
+	'architecture.assertionsGet': responseAssertionListResponse,
+	'architecture.assertionsPost': responseAssertion,
+	'architecture.analysisPost': z.string(),
+	'a3s.createPrivateAnalysis': responseAnalysis,
+	'usersManagement.fetchUser': responseUserRestResponseForAdmins,
+	'usersManagement.deactivateUser': z.null(),
+	'usersManagement.updateUser': responseUserRestResponseForAdmins,
+	'dashboards.getDashboard': responseDashboardResponse,
+	'dashboards.deleteDashboard': z.null(),
+	'dashboards.updateDashboard': responseDashboardResponse,
+	'authorizations.fetchGroup': responseGroupRestResponse,
+	'authorizations.deleteGroup': z.null(),
+	'authorizations.updateGroup': responseGroupRestResponse,
+	'architecture.sdksIdGet': responseSdk,
+	'architecture.sdksIdDelete': z.null(),
+	'architecture.sdksIdPatch': responseSdk,
+	'architecture.projectRelationshipsIdGet': responseProjectRelationship,
+	'architecture.projectRelationshipsIdDelete': z.null(),
+	'architecture.projectRelationshipsIdPatch': responseProjectRelationship,
+	'architecture.deleteProjectIntendedArchitecture': z.null(),
+	'architecture.updateProjectIntendedArchitecture':
+		responseIntendedArchitectureResource,
+	'architecture.getProjectDirective': responseProjectDirective,
+	'architecture.deleteProjectDirective': z.null(),
+	'architecture.updateProjectDirective': responseProjectDirective,
+	'architecture.patternsIdGet': responseArchitecturePattern,
+	'architecture.patternsIdDelete': z.null(),
+	'architecture.patternsIdPatch': responseArchitecturePattern,
+	'architecture.organizationPlaceholdersIdGet': responseOrganizationPlaceholder,
+	'architecture.organizationPlaceholdersIdDelete': z.null(),
+	'architecture.organizationPlaceholdersIdPatch':
+		responseOrganizationPlaceholder,
+	'architecture.organizationModelsIdGet': responseOrganizationModel,
+	'architecture.organizationModelsIdDelete': z.null(),
+	'architecture.organizationModelsIdPatch': responseOrganizationModel,
+	'architecture.boundaryDescriptorsIdGet': responseBoundaryDescriptor,
+	'architecture.boundaryDescriptorsIdDelete': z.null(),
+	'architecture.boundaryDescriptorsIdPatch': responseBoundaryDescriptor,
+	'architecture.assertionsIdGet': responseAssertion,
+	'architecture.assertionsIdDelete': z.null(),
+	'architecture.assertionsIdPatch': responseAssertion,
+	'sca.getSbomReport': jsonObject,
+	'sca.getScaRiskReport': z.array(jsonObject),
+	'remediationAgent.getPullRequestJob': responseJob,
+	'remediationAgent.getBlockedRules': responseBlockedRules,
+	'remediationAgent.getBacklogJob': responseJob,
+	'onboarding.getOnboardingStatistics': responseOnboardingStatisticsResponse,
+	'onboarding.getOnboardingProjects': responseOnboardingProjectsResponse,
+	'onboarding.getOnboardingOverview': responseOnboardingOverviewResponse,
+	'onboarding.getOnboardingOrganizations':
+		responseOnboardingOrganizationsResponse,
+	'history.getScaResolutionHistory': responseScaResolutionHistoryResponse,
+	'history.getProjectScaResolution': responseProjectScaResolutionResponse,
+	'history.getProjectMeasures': responseProjectMeasuresResponse,
+	'history.getProjectIssueResolution': responseProjectIssueResolutionResponse,
+	'history.getProjectIssueCounts': responseProjectIssueCountsResponse,
+	'history.getMeasuresHistory': responseMeasuresHistoryResponse,
+	'history.getIssueResolutionHistory': responseIssueResolutionHistoryResponse,
+	'history.getIssueDensityHistory': responseIssueDensityHistoryResponse,
+	'history.getIssueCountHistory': responseIssueCountHistoryResponse,
+	'fixSuggestions.getIssueAiFixSuggestionAvailability':
+		responseFixSuggestionIssueResponse,
+	'dopTranslation.getJFrogEvidence': responseSonarQubeStatement,
+	'dopTranslation.fetchAllDopSettings': responseDopSettingsRestResponse,
+	'dashboards.listBuiltInDashboards': responseBuiltInDashboardsResponse,
+	'dashboards.getBuiltInDashboard': responseBuiltInDashboardResponse,
+	'components.getProjects': responseProjectsSearchRestResponse,
+	'architecture.udgBundlesGet': responseUdgBundlesResponse,
+	'architecture.snapshotsGet': responseSnapshotPagedResponse,
+	'architecture.getProjectSummaries': responseGetProjectSummariesResponse,
+	'architecture.getProjectFindings': responseGetProjectFindingsResponse,
+	'architecture.projectConfigurationsGet': z.array(jsonObject),
+	'architecture.organizationFindingsGet': responseOrganizationFindingsResponse,
+	'architecture.organizationComponentsGet':
+		responseOrganizationComponentListResponse,
+	'architecture.organizationComponentsIdGet': responseOrganizationComponent,
+	'architecture.organizationArchitecturesGet':
+		responseOrganizationArchitectureResponse,
+	'architecture.externalInterfacesGet': responseExternalInterfaceListResponse,
+	'architecture.directivesIdGet': responseDirective,
+	'architecture.directivesIdDelete': z.null(),
+	'architecture.getCurrentArchitectures':
+		responseGetCurrentArchitecturesResponse,
+	'analysis.getVersion': z.string(),
+	'analysis.getJresMetadata': z.array(jsonObject),
+	'analysis.downloadJre': responseJreInfoRestResponse,
+	'analysis.downloadScannerEngine': responseEngineInfoRestResponse,
+	'analysis.getActiveRules': z.array(jsonObject),
+	'agentic.searchAgenticJobs': responseAgenticJobsSearchRestResponse,
+	'agentic.downloadJobLogs': jsonObject,
+	'a3s.getPrivateOrgEntitlement': responseOrgEntitlement,
+	'mcpOauth.revokeMcpOAuthAuthorizations': z.null(),
+	'authorizations.removeGroupMembership': z.null(),
+	'almIntegrations.listAzureProjects': jsonObject,
+	'almIntegrations.listBitbucketserverProjects': jsonObject,
+	'almIntegrations.searchAzureRepos': jsonObject,
+	'almIntegrations.searchBitbucketcloudRepos': jsonObject,
+	'almIntegrations.searchBitbucketserverRepos': jsonObject,
+	'almIntegrations.searchGitlabRepos': jsonObject,
+	'almIntegrations.setPat': z.null(),
+	'almSettings.countBinding': jsonObject,
+	'almSettings.createAzure': z.null(),
+	'almSettings.createBitbucket': z.null(),
+	'almSettings.createBitbucketcloud': z.null(),
+	'almSettings.createGithub': z.null(),
+	'almSettings.createGitlab': z.null(),
+	'almSettings.delete': z.null(),
+	'almSettings.deleteBinding': z.null(),
+	'almSettings.getBinding': jsonObject,
+	'almSettings.list': jsonObject,
+	'almSettings.listDefinitions': jsonObject,
+	'almSettings.updateAzure': z.null(),
+	'almSettings.updateBitbucket': z.null(),
+	'almSettings.updateBitbucketcloud': z.null(),
+	'almSettings.updateGithub': z.null(),
+	'almSettings.updateGitlab': z.null(),
+	'almSettings.validate': jsonObject,
+	'analysisCache.get': z.looseObject({ base64: z.string() }),
+	'applications.addProject': z.null(),
+	'applications.create': jsonObject,
+	'applications.createBranch': z.null(),
+	'applications.delete': z.null(),
+	'applications.deleteBranch': z.null(),
+	'applications.removeProject': z.null(),
+	'applications.setTags': z.null(),
+	'applications.show': jsonObject,
+	'applications.update': z.null(),
+	'applications.updateBranch': z.null(),
+	'auditLogs.download': jsonObject,
+	'editions.activateGracePeriod': z.null(),
+	'favorites.add': z.null(),
+	'favorites.remove': z.null(),
+	'issues.bulkChange': jsonObject,
+	'issues.gitlabSastExport': jsonObject,
+	'issues.reindex': z.null(),
+	'issues.setSeverity': jsonObject,
+	'newCodePeriods.list': jsonObject,
+	'newCodePeriods.set': z.null(),
+	'newCodePeriods.show': jsonObject,
+	'newCodePeriods.unset': z.null(),
+	'notifications.add': z.null(),
+	'notifications.list': jsonObject,
+	'notifications.remove': z.null(),
+	'permissions.addGroup': z.null(),
+	'permissions.addGroupToTemplate': z.null(),
+	'permissions.addProjectCreatorToTemplate': z.null(),
+	'permissions.addUser': z.null(),
+	'permissions.addUserToTemplate': z.null(),
+	'permissions.applyTemplate': z.null(),
+	'permissions.bulkApplyTemplate': z.null(),
+	'permissions.createTemplate': jsonObject,
+	'permissions.deleteTemplate': z.null(),
+	'permissions.removeGroup': z.null(),
+	'permissions.removeGroupFromTemplate': z.null(),
+	'permissions.removeProjectCreatorFromTemplate': z.null(),
+	'permissions.removeUser': z.null(),
+	'permissions.removeUserFromTemplate': z.null(),
+	'permissions.searchTemplates': jsonObject,
+	'permissions.setDefaultTemplate': z.null(),
+	'permissions.updateTemplate': jsonObject,
+	'projectAnalyses.createEvent': jsonObject,
+	'projectAnalyses.delete': z.null(),
+	'projectAnalyses.deleteEvent': z.null(),
+	'projectAnalyses.updateEvent': jsonObject,
+	'projectBranches.delete': z.null(),
+	'projectBranches.rename': z.null(),
+	'projectBranches.setAutomaticDeletionProtection': z.null(),
+	'projectBranches.setMain': z.null(),
+	'projectLinks.create': jsonObject,
+	'projectLinks.delete': z.null(),
+	'projectLinks.search': jsonObject,
+	'projectPullRequests.delete': z.null(),
+	'projectTags.set': z.null(),
+	'projects.bulkDelete': z.null(),
+	'projects.create': jsonObject,
+	'projects.delete': z.null(),
+	'projects.exportFindings': jsonObject,
+	'projects.getContainsAiCode': jsonObject,
+	'projects.licenseUsage': jsonObject,
+	'projects.setContainsAiCode': z.null(),
+	'projects.updateKey': z.null(),
+	'projects.updateVisibility': z.null(),
+	'qualitygates.addGroup': z.null(),
+	'qualitygates.addUser': z.null(),
+	'qualitygates.copy': z.null(),
+	'qualitygates.create': jsonObject,
+	'qualitygates.createCondition': jsonObject,
+	'qualitygates.deleteCondition': z.null(),
+	'qualitygates.deselect': z.null(),
+	'qualitygates.destroy': z.null(),
+	'qualitygates.getByProject': jsonObject,
+	'qualitygates.list': jsonObject,
+	'qualitygates.projectStatus': jsonObject,
+	'qualitygates.removeGroup': z.null(),
+	'qualitygates.removeUser': z.null(),
+	'qualitygates.rename': z.null(),
+	'qualitygates.search': jsonObject,
+	'qualitygates.searchGroups': jsonObject,
+	'qualitygates.searchUsers': jsonObject,
+	'qualitygates.select': z.null(),
+	'qualitygates.setAsDefault': z.null(),
+	'qualitygates.show': jsonObject,
+	'qualitygates.updateCondition': z.null(),
+	'qualityprofiles.activateRule': z.null(),
+	'qualityprofiles.activateRules': z.null(),
+	'qualityprofiles.addProject': z.null(),
+	'qualityprofiles.changeParent': z.null(),
+	'qualityprofiles.copy': jsonObject,
+	'qualityprofiles.create': jsonObject,
+	'qualityprofiles.deactivateRule': z.null(),
+	'qualityprofiles.deactivateRules': z.null(),
+	'qualityprofiles.delete': z.null(),
+	'qualityprofiles.removeProject': z.null(),
+	'qualityprofiles.rename': z.null(),
+	'qualityprofiles.setDefault': z.null(),
+	'rules.create': jsonObject,
+	'rules.delete': z.null(),
+	'rules.update': jsonObject,
+	'views.addApplication': z.null(),
+	'views.addApplicationBranch': z.null(),
+	'views.addPortfolio': z.null(),
+	'views.addProject': z.null(),
+	'views.addProjectBranch': z.null(),
+	'views.applications': jsonObject,
+	'views.create': z.null(),
+	'views.delete': z.null(),
+	'views.list': jsonObject,
+	'views.move': z.null(),
+	'views.moveOptions': jsonObject,
+	'views.portfolios': jsonObject,
+	'views.removeApplication': z.null(),
+	'views.removeApplicationBranch': z.null(),
+	'views.removePortfolio': z.null(),
+	'views.removeProject': z.null(),
+	'views.removeProjectBranch': z.null(),
+	'views.setManualMode': z.null(),
+	'views.setNoneMode': z.null(),
+	'views.setRegexpMode': z.null(),
+	'views.setRemainingProjectsMode': z.null(),
+	'views.setTagsMode': z.null(),
+	'views.show': jsonObject,
+	'views.update': z.null(),
+	'webhooks.create': jsonObject,
+	'webhooks.delete': z.null(),
+	'webhooks.list': jsonObject,
+	'webhooks.update': z.null(),
 };

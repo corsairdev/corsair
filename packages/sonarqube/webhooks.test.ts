@@ -63,3 +63,17 @@ it('rejects forgeries, malformed JSON, duplicate and missing signature headers',
 	expect(contract.eventName({ ...req, rawBody: '{}' })).toBeNull();
 	expect(await contract.verify({ ...req, rawBody: '{' }, secret)).toBe(false);
 });
+it('invokes the configured event callback through core', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			sonarqube({
+				webhookSecret: secret,
+				webhookHooks: { analysis: { completed: { after } } },
+			}),
+		],
+	});
+	const req = delivery('analysis');
+	await processWebhook(app, req.headers, req.rawBody);
+	expect(after).toHaveBeenCalledTimes(1);
+});

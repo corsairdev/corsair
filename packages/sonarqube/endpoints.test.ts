@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { endpointMeta, endpointSchemas } from './endpoints';
 
 import { sonarqube } from './index';
@@ -16,6 +17,8 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -56,7 +59,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -71,7 +80,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe('https://sonarcloud.io' + c.path);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
@@ -79,14 +92,24 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
+			? ['xml', 'text'].includes(c.encoding)
+				? init.body
+				: c.form
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: JSON.parse(String(init.body))
 			: undefined,
-	).toEqual(c.args.body);
+	).toEqual(
+		c.form
+			? Object.fromEntries(
+					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
+				)
+			: c.args.body,
+	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -132,24 +155,129 @@ it.each([301, 401, 403, 429, 500])(
 	},
 );
 
-it.each([
-	'http://outside.example',
-	'https://name@host',
-	'https://host?x',
-	'https://host#fragment',
-])('refuses %s before transport', async (baseUrl) => {
-	const account = createCorsair({
-		plugins: [sonarqube({ key, ...settings, baseUrl })],
-	}).sonarqube;
-	await expect(
-		account.api.favorites.search({ p: 1, ps: 10 }),
-	).rejects.toThrow();
-	expect(mock).not.toHaveBeenCalled();
-});
+it.each(['http://outside.example', 'https://name@host'])(
+	'refuses %s before transport',
+	async (baseUrl) => {
+		const account = createCorsair({
+			plugins: [sonarqube({ key, ...settings, baseUrl })],
+		}).sonarqube;
+		await expect(
+			account.api.favorites.search({ p: 1, ps: 10 }),
+		).rejects.toThrow();
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
 
 const published: { id: Id; value: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
-it.each(published)('$id parses the published example', ({ id, value }) => {
-	expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
+it.each(published)(
+	'$id parses the published example',
+	async ({ id, value }) => {
+		expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
+		const c = cases.find((x) => x.id === id)!;
+
+		mock.mockResolvedValueOnce(reply({ ...c, response: value }));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+
+it('reads through a temporary stored account and fills missing default fields independently', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'sonarqube');
+		const account = createCorsair({
+			plugins: [
+				sonarqube({ key: randomBytes(12).toString('hex'), ...settings }),
+			],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		}).sonarqube;
+		await account.keys.issue_new_dek();
+		await account.keys.set_api_key(key);
+
+		mock.mockResolvedValueOnce(reply(cases[0]!));
+		expect(await account.api.favorites.search({ p: 1, ps: 10 })).toBeDefined();
+		expect(
+			new Headers(mock.mock.calls.at(-1)![1]?.headers).get('Authorization'),
+		).toBe('Bearer ' + key);
+	} finally {
+		cleanup();
+	}
+});
+
+it('rejects a malformed key without echoing it', async () => {
+	const malformed = key + 'é';
+	const account = createCorsair({
+		plugins: [sonarqube({ ...settings, key: malformed })],
+	}).sonarqube;
+	const error = await account.api.favorites
+		.search({ p: 1, ps: 10 })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('ignores browser query and hash while preserving a real context path', async () => {
+	const c = cases[0]!;
+	for (const suffix of ['', '/project/overview']) {
+		const base = 'https://example.org/projects/sonar';
+		const account = createCorsair({
+			plugins: [
+				sonarqube({
+					...settings,
+					key,
+					baseUrl: base + suffix + '?tab=1#/details',
+				}),
+			],
+		}).sonarqube;
+
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.favorites.search({ p: 1, ps: 10 });
+		const url = new URL(String(mock.mock.calls.at(-1)![0]));
+		expect(url.origin + url.pathname).toBe(base + c.path);
+		expect(url.searchParams.has('tab')).toBe(false);
+		expect(url.hash).toBe('');
+	}
+});
+it('accepts a documented empty response on a different 2xx status', async () => {
+	const c = cases.find((x) => x.reply === 'empty')!;
+
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
+	const c = cases[0]!;
+	const sample = {
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+		token: key,
+	};
+	const wire = Array.isArray(c.response)
+		? [sample]
+		: { ...(c.response as object), ...sample };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
+	const value = await call(c.id, c.args);
+	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
+		message: 'review',
+		metadata: { secret: 'label' },
+		description: 'notes',
+	});
+	expect(JSON.stringify(value)).not.toContain(key);
+});
+it('defaults qualifiers only on Server and omits an undefined assignee', async () => {
+	const server = createCorsair({
+		plugins: [sonarqube({ key, baseUrl: 'https://sonar.example' })],
+	}).sonarqube;
+	mock.mockResolvedValueOnce(Response.json({ components: [] }));
+	await server.api.components.search({ organization: 'example' });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.get('qualifiers'),
+	).toBe('TRK');
+	const c = cases.find((x) => x.id === 'issues.assign')!;
+	mock.mockResolvedValueOnce(reply(c));
+	await api.issues.assign({ body: { issue: 'a', assignee: undefined } });
+	expect(String(mock.mock.calls[1]![1]?.body)).toBe('issue=a');
 });

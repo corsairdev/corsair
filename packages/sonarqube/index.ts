@@ -23,6 +23,7 @@ export type SonarQubePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: SonarQubePlugin<SonarQubePluginOptions>['webhookHooks'];
 	baseUrl?: string;
 	hooks?: SonarQubePlugin<SonarQubePluginOptions>['hooks'];
 
@@ -79,6 +80,7 @@ export function sonarqube<const T extends SonarQubePluginOptions>(
 		hooks: options.hooks,
 
 		endpoints,
+		webhookHooks: options.webhookHooks,
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,

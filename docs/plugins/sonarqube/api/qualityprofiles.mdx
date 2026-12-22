@@ -1,13 +1,165 @@
 ---
 title: "SonarQube API: Qualityprofiles"
 sidebarTitle: "Qualityprofiles"
-description: "SonarQube API reference for Qualityprofiles: 4 `sonarqube.api.*` operations with input and output types."
+description: "SonarQube API reference for Qualityprofiles: 16 `sonarqube.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## activateRule
+
+`qualityprofiles.activateRule`
+
+Activate rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.activateRule({
+	body: { key: 'sample', rule: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  impacts?: string,
+  key: string,
+  params?: string,
+  prioritizedRule?: boolean,
+  reset?: boolean,
+  rule: string,
+  severity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## activateRules
+
+`qualityprofiles.activateRules`
+
+Activate rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.activateRules({
+	body: { targetKey: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activation?: boolean,
+  active_impactSeverities?: BLOCKER | HIGH | INFO | LOW | MEDIUM,
+  active_severities?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  asc?: boolean,
+  available_since?: string,
+  cleanCodeAttributeCategories?: ADAPTABLE | CONSISTENT | INTENTIONAL | RESPONSIBLE,
+  compareToProfile?: string,
+  cwe?: string,
+  impactSeverities?: BLOCKER | HIGH | INFO | LOW | MEDIUM,
+  impactSoftwareQualities?: MAINTAINABILITY | RELIABILITY | SECURITY,
+  inheritance?: INHERITED | NONE | OVERRIDES,
+  is_template?: boolean,
+  languages?: string,
+  owaspMobileTop10-2024?: m1 | m10 | m2 | m3 | m4 | m5 | m6 | m7 | m8 | m9,
+  owaspTop10?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  owaspTop10-2021?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  prioritizedRule?: boolean,
+  q?: string,
+  qprofile?: string,
+  repositories?: string,
+  rule_key?: string,
+  s?: createdAt | key | name | updatedAt,
+  sansTop25?: insecure-interaction | porous-defenses | risky-resource,
+  severities?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  sonarsourceSecurity?: auth | buffer-overflow | command-injection | csrf | dos | encrypt-data | file-manipulation | http-response-splitting | insecure-conf | ldap-injection | log-injection | malicious-dependencies | object-injection | open-redirect | others | path-traversal-injection | permission | rce | sql-injection | ssrf | traceability | weak-cryptography | xpath-injection | xss | xxe,
+  statuses?: BETA | DEPRECATED | READY | REMOVED,
+  tags?: string,
+  targetKey: string,
+  targetSeverity?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  template_key?: string,
+  types?: BUG | CODE_SMELL | SECURITY_HOTSPOT | VULNERABILITY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## addProject
+
+`qualityprofiles.addProject`
+
+Add project.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.addProject({
+	body: { language: 'sample', project: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  project: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
 
 ## changelog
 
@@ -18,7 +170,13 @@ Get the history of changes on a quality profile: rule activation/deactivation, c
 **Risk:** `read`
 
 ```ts
-await corsair.sonarqube.api.qualityprofiles.changelog({ organization: 'my-org', p: 1, ps: 10 });
+await corsair.sonarqube.api.qualityprofiles.changelog({
+	organization: 'my-org',
+	p: 1,
+	ps: 10,
+	qualityProfile: 'Default',
+	language: 'java',
+});
 ```
 
 **Input**
@@ -70,6 +228,268 @@ await corsair.sonarqube.api.qualityprofiles.changelog({ organization: 'my-org', 
 
 ---
 
+## changeParent
+
+`qualityprofiles.changeParent`
+
+Change parent.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.changeParent({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  parentQualityProfile?: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## copy
+
+`qualityprofiles.copy`
+
+Copy for qualityprofiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.copy({
+	body: { fromKey: 'sample', toName: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromKey: string,
+  toName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## create
+
+`qualityprofiles.create`
+
+Create for qualityprofiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.create({
+	body: { language: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deactivateRule
+
+`qualityprofiles.deactivateRule`
+
+Deactivate rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.deactivateRule({
+	body: { key: 'sample', rule: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  rule: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deactivateRules
+
+`qualityprofiles.deactivateRules`
+
+Deactivate rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.deactivateRules({
+	body: { targetKey: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activation?: boolean,
+  active_impactSeverities?: BLOCKER | HIGH | INFO | LOW | MEDIUM,
+  active_severities?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  asc?: boolean,
+  available_since?: string,
+  cleanCodeAttributeCategories?: ADAPTABLE | CONSISTENT | INTENTIONAL | RESPONSIBLE,
+  compareToProfile?: string,
+  cwe?: string,
+  impactSeverities?: BLOCKER | HIGH | INFO | LOW | MEDIUM,
+  impactSoftwareQualities?: MAINTAINABILITY | RELIABILITY | SECURITY,
+  inheritance?: INHERITED | NONE | OVERRIDES,
+  is_template?: boolean,
+  languages?: string,
+  owaspMobileTop10-2024?: m1 | m10 | m2 | m3 | m4 | m5 | m6 | m7 | m8 | m9,
+  owaspTop10?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  owaspTop10-2021?: a1 | a10 | a2 | a3 | a4 | a5 | a6 | a7 | a8 | a9,
+  q?: string,
+  qprofile?: string,
+  repositories?: string,
+  rule_key?: string,
+  s?: createdAt | key | name | updatedAt,
+  sansTop25?: insecure-interaction | porous-defenses | risky-resource,
+  severities?: BLOCKER | CRITICAL | INFO | MAJOR | MINOR,
+  sonarsourceSecurity?: auth | buffer-overflow | command-injection | csrf | dos | encrypt-data | file-manipulation | http-response-splitting | insecure-conf | ldap-injection | log-injection | malicious-dependencies | object-injection | open-redirect | others | path-traversal-injection | permission | rce | sql-injection | ssrf | traceability | weak-cryptography | xpath-injection | xss | xxe,
+  statuses?: BETA | DEPRECATED | READY | REMOVED,
+  tags?: string,
+  targetKey: string,
+  template_key?: string,
+  types?: BUG | CODE_SMELL | SECURITY_HOTSPOT | VULNERABILITY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`qualityprofiles.delete`
+
+Delete for qualityprofiles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.delete({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
 ## inheritance
 
 `qualityprofiles.inheritance`
@@ -79,7 +499,7 @@ Show a quality profile's ancestors and children.
 **Risk:** `read`
 
 ```ts
-await corsair.sonarqube.api.qualityprofiles.inheritance({ organization: 'my-org' });
+await corsair.sonarqube.api.qualityprofiles.inheritance({ organization: 'my-org', qualityProfile: 'Default', language: 'java' });
 ```
 
 **Input**
@@ -205,6 +625,85 @@ await corsair.sonarqube.api.qualityprofiles.projects({ key: 'AU-Tpxb--iU5OvuD2FL
 
 ---
 
+## removeProject
+
+`qualityprofiles.removeProject`
+
+Remove project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.removeProject({
+	body: { language: 'sample', project: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  project: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## rename
+
+`qualityprofiles.rename`
+
+Rename for qualityprofiles.
+
+**Risk:** `write`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.rename({
+	body: { key: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
 ## search
 
 `qualityprofiles.search`
@@ -273,6 +772,45 @@ await corsair.sonarqube.api.qualityprofiles.search({ organization: 'my-org' });
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## setDefault
+
+`qualityprofiles.setDefault`
+
+Set default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.qualityprofiles.setDefault({
+	body: { language: 'sample', qualityProfile: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language: string,
+  qualityProfile: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---
