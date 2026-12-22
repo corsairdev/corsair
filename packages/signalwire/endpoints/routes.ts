@@ -139,6 +139,104 @@ export const routes = {
 		description: 'List Resources.',
 		empty: false,
 	},
+	'fabric.listAiAgents': {
+		method: 'GET',
+		path: '/api/fabric/resources/ai_agents',
+		riskLevel: 'read',
+		description: 'List AI agents.',
+		empty: false,
+	},
+	'fabric.createAiAgent': {
+		method: 'POST',
+		path: '/api/fabric/resources/ai_agents',
+		riskLevel: 'destructive',
+		description: 'Create AI agent.',
+		empty: false,
+	},
+	'fabric.listAiAgentAddresses': {
+		method: 'GET',
+		path: '/api/fabric/resources/ai_agents/{ai_agent_id}/addresses',
+		riskLevel: 'read',
+		description: 'List AI agent Addresses.',
+		empty: false,
+	},
+	'fabric.getAiAgent': {
+		method: 'GET',
+		path: '/api/fabric/resources/ai_agents/{id}',
+		riskLevel: 'read',
+		description: 'Get AI agent.',
+		empty: false,
+	},
+	'fabric.updateAiAgent': {
+		method: 'PATCH',
+		path: '/api/fabric/resources/ai_agents/{id}',
+		riskLevel: 'destructive',
+		description: 'Update AI agent.',
+		empty: false,
+	},
+	'fabric.deleteAiAgent': {
+		method: 'DELETE',
+		path: '/api/fabric/resources/ai_agents/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete AI agent.',
+		empty: true,
+	},
+	'fabric.listCallFlows': {
+		method: 'GET',
+		path: '/api/fabric/resources/call_flows',
+		riskLevel: 'read',
+		description: 'List call flows.',
+		empty: false,
+	},
+	'fabric.createCallFlow': {
+		method: 'POST',
+		path: '/api/fabric/resources/call_flows',
+		riskLevel: 'destructive',
+		description: 'Create call flow.',
+		empty: false,
+	},
+	'fabric.getCallFlow': {
+		method: 'GET',
+		path: '/api/fabric/resources/call_flows/{id}',
+		riskLevel: 'read',
+		description: 'Get call flow.',
+		empty: false,
+	},
+	'fabric.updateCallFlow': {
+		method: 'PUT',
+		path: '/api/fabric/resources/call_flows/{id}',
+		riskLevel: 'destructive',
+		description: 'Update call flow.',
+		empty: false,
+	},
+	'fabric.deleteCallFlow': {
+		method: 'DELETE',
+		path: '/api/fabric/resources/call_flows/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete call flow.',
+		empty: true,
+	},
+	'fabric.listCallFlowAddresses': {
+		method: 'GET',
+		path: '/api/fabric/resources/call_flows/{id}/addresses',
+		riskLevel: 'read',
+		description: 'List call flow Addresses.',
+		empty: false,
+	},
+	'fabric.listCallFlowVersions': {
+		method: 'GET',
+		path: '/api/fabric/resources/call_flows/{id}/versions',
+		riskLevel: 'read',
+		description: 'List call flow versions.',
+		empty: false,
+	},
+	'fabric.deployCallFlowVersion': {
+		method: 'POST',
+		path: '/api/fabric/resources/call_flows/{id}/versions',
+		riskLevel: 'destructive',
+		description: 'Deploy call flow version.',
+		empty: false,
+	},
 	'fabric.listConferenceRooms': {
 		method: 'GET',
 		path: '/api/fabric/resources/conference_rooms',
@@ -463,6 +561,48 @@ export const routes = {
 		description: 'List SIP gateway Addresses.',
 		empty: false,
 	},
+	'fabric.listSwmlScripts': {
+		method: 'GET',
+		path: '/api/fabric/resources/swml_scripts',
+		riskLevel: 'read',
+		description: 'List SWML Scripts.',
+		empty: false,
+	},
+	'fabric.createSwmlScript': {
+		method: 'POST',
+		path: '/api/fabric/resources/swml_scripts',
+		riskLevel: 'destructive',
+		description: 'Create SWML Script.',
+		empty: false,
+	},
+	'fabric.getSwmlScript': {
+		method: 'GET',
+		path: '/api/fabric/resources/swml_scripts/{id}',
+		riskLevel: 'read',
+		description: 'Get SWML Script.',
+		empty: false,
+	},
+	'fabric.updateSwmlScript': {
+		method: 'PUT',
+		path: '/api/fabric/resources/swml_scripts/{id}',
+		riskLevel: 'destructive',
+		description: 'Update SWML Script.',
+		empty: false,
+	},
+	'fabric.deleteSwmlScript': {
+		method: 'DELETE',
+		path: '/api/fabric/resources/swml_scripts/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete SWML Script.',
+		empty: true,
+	},
+	'fabric.listSwmlScriptAddresses': {
+		method: 'GET',
+		path: '/api/fabric/resources/swml_scripts/{id}/addresses',
+		riskLevel: 'read',
+		description: 'List SWML Script Addresses.',
+		empty: false,
+	},
 	'fabric.listSwmlWebhooks': {
 		method: 'GET',
 		path: '/api/fabric/resources/swml_webhooks',
@@ -629,13 +769,6 @@ export const routes = {
 		path: '/api/messaging/messages',
 		riskLevel: 'destructive',
 		description: 'Send a message.',
-		empty: false,
-	},
-	'messaging.updateMessage': {
-		method: 'PATCH',
-		path: '/api/messaging/messages/{message_id}',
-		riskLevel: 'destructive',
-		description: 'Redact a message.',
 		empty: false,
 	},
 	'messaging.listWhatsappBusinesses': {
@@ -926,7 +1059,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/calling/calls',
 		riskLevel: 'destructive',
-		description: 'Send call commands.',
+		description:
+			'Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID.',
 		empty: false,
 	},
 	'addresses.list': {
@@ -954,9 +1088,9 @@ export const routes = {
 	'addresses.update': {
 		method: 'PUT',
 		path: '/api/relay/rest/addresses/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update E911 address. Use addresses.updateWithLiveSettings to change live settings.',
+			'Change an E911 service address. Emergency responders use the new location for numbers linked to this address.',
 		empty: false,
 	},
 	'addresses.delete': {
@@ -1155,20 +1289,6 @@ export const routes = {
 		description: 'Get queue member.',
 		empty: false,
 	},
-	'recordings.listCall': {
-		method: 'GET',
-		path: '/api/relay/rest/recordings',
-		riskLevel: 'read',
-		description: 'List recordings.',
-		empty: false,
-	},
-	'recordings.getCall': {
-		method: 'GET',
-		path: '/api/relay/rest/recordings/{id}',
-		riskLevel: 'read',
-		description: 'Get recording.',
-		empty: false,
-	},
 	'recordings.deleteCall': {
 		method: 'DELETE',
 		path: '/api/relay/rest/recordings/{id}',
@@ -1237,7 +1357,7 @@ export const routes = {
 		path: '/api/fabric/resources/conference_rooms',
 		riskLevel: 'destructive',
 		description:
-			'Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+			'Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at.',
 		empty: false,
 	},
 	'fabric.updateConferenceRoomWithLiveSettings': {
@@ -1245,7 +1365,7 @@ export const routes = {
 		path: '/api/fabric/resources/conference_rooms/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+			'Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at.',
 		empty: false,
 	},
 	'video.createVideoConferenceWithLiveSettings': {
@@ -1269,7 +1389,7 @@ export const routes = {
 		path: '/api/video/rooms',
 		riskLevel: 'destructive',
 		description:
-			'Create room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+			'Create room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at.',
 		empty: false,
 	},
 	'video.updateRoomWithLiveSettings': {
@@ -1277,7 +1397,7 @@ export const routes = {
 		path: '/api/video/rooms/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Update room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+			'Update room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at.',
 		empty: false,
 	},
 	'addresses.createWithLiveSettings': {
@@ -1287,18 +1407,41 @@ export const routes = {
 		description: 'Create E911 address. Allows changes to emergency_enabled.',
 		empty: false,
 	},
-	'addresses.updateWithLiveSettings': {
-		method: 'PUT',
-		path: '/api/relay/rest/addresses/{id}',
-		riskLevel: 'destructive',
-		description: 'Update E911 address. Allows changes to emergency_enabled.',
-		empty: false,
-	},
 	'recordings.download': {
 		method: 'GET',
 		path: '/api/relay/rest/recordings/{id}.{format}',
 		riskLevel: 'read',
-		description: 'Download a finished voice recording as MP3 or WAV.',
+		description:
+			'Download a WAV or MP3 call recording. Choose MP3 for long calls to stay within the 128 MiB limit.',
+		empty: false,
+	},
+	'video.downloadRoomRecording': {
+		method: 'GET',
+		path: '/api/video/room_recordings/{id}',
+		riskLevel: 'read',
+		description:
+			'Download a finished video from its temporary HTTPS address without sending credentials to storage.',
+		empty: false,
+	},
+	'messaging.redact': {
+		method: 'PATCH',
+		path: '/api/messaging/messages/{message_id}',
+		riskLevel: 'destructive',
+		description: 'Redact a message.',
+		empty: false,
+	},
+	'recordings.list': {
+		method: 'GET',
+		path: '/api/relay/rest/recordings',
+		riskLevel: 'read',
+		description: 'List recordings.',
+		empty: false,
+	},
+	'recordings.get': {
+		method: 'GET',
+		path: '/api/relay/rest/recordings/{id}',
+		riskLevel: 'read',
+		description: 'Get recording.',
 		empty: false,
 	},
 } as const;

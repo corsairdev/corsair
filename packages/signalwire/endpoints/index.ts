@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid SignalWire ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid SignalWire ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -82,6 +91,20 @@ export const endpoints = {
 		updatePhoneNumberAddress: operation('fabric.updatePhoneNumberAddress'),
 		deletePhoneNumberAddress: operation('fabric.deletePhoneNumberAddress'),
 		listResources: operation('fabric.listResources'),
+		listAiAgents: operation('fabric.listAiAgents'),
+		createAiAgent: operation('fabric.createAiAgent'),
+		listAiAgentAddresses: operation('fabric.listAiAgentAddresses'),
+		getAiAgent: operation('fabric.getAiAgent'),
+		updateAiAgent: operation('fabric.updateAiAgent'),
+		deleteAiAgent: operation('fabric.deleteAiAgent'),
+		listCallFlows: operation('fabric.listCallFlows'),
+		createCallFlow: operation('fabric.createCallFlow'),
+		getCallFlow: operation('fabric.getCallFlow'),
+		updateCallFlow: operation('fabric.updateCallFlow'),
+		deleteCallFlow: operation('fabric.deleteCallFlow'),
+		listCallFlowAddresses: operation('fabric.listCallFlowAddresses'),
+		listCallFlowVersions: operation('fabric.listCallFlowVersions'),
+		deployCallFlowVersion: operation('fabric.deployCallFlowVersion'),
 		listConferenceRooms: operation('fabric.listConferenceRooms'),
 		createConferenceRoom: operation('fabric.createConferenceRoom'),
 		getConferenceRoom: operation('fabric.getConferenceRoom'),
@@ -138,6 +161,12 @@ export const endpoints = {
 		updateSipGateway: operation('fabric.updateSipGateway'),
 		deleteSipGateway: operation('fabric.deleteSipGateway'),
 		listSipGatewayAddresses: operation('fabric.listSipGatewayAddresses'),
+		listSwmlScripts: operation('fabric.listSwmlScripts'),
+		createSwmlScript: operation('fabric.createSwmlScript'),
+		getSwmlScript: operation('fabric.getSwmlScript'),
+		updateSwmlScript: operation('fabric.updateSwmlScript'),
+		deleteSwmlScript: operation('fabric.deleteSwmlScript'),
+		listSwmlScriptAddresses: operation('fabric.listSwmlScriptAddresses'),
 		listSwmlWebhooks: operation('fabric.listSwmlWebhooks'),
 		createSwmlWebhook: operation('fabric.createSwmlWebhook'),
 		getSwmlWebhook: operation('fabric.getSwmlWebhook'),
@@ -178,7 +207,6 @@ export const endpoints = {
 		listMessageLogs: operation('messaging.listMessageLogs'),
 		getMessageLog: operation('messaging.getMessageLog'),
 		createMessage: operation('messaging.createMessage'),
-		updateMessage: operation('messaging.updateMessage'),
 		listWhatsappBusinesses: operation('messaging.listWhatsappBusinesses'),
 		listWhatsappNumbers: operation('messaging.listWhatsappNumbers'),
 		retrieveWhatsappNumber: operation('messaging.retrieveWhatsappNumber'),
@@ -187,6 +215,7 @@ export const endpoints = {
 		retrieveWhatsappTemplate: operation('messaging.retrieveWhatsappTemplate'),
 		updateWhatsappTemplate: operation('messaging.updateWhatsappTemplate'),
 		deleteWhatsappTemplate: operation('messaging.deleteWhatsappTemplate'),
+		redact: operation('messaging.redact'),
 	},
 	addresses: {
 		list: operation('addresses.list'),
@@ -195,7 +224,6 @@ export const endpoints = {
 		update: operation('addresses.update'),
 		delete: operation('addresses.delete'),
 		createWithLiveSettings: operation('addresses.createWithLiveSettings'),
-		updateWithLiveSettings: operation('addresses.updateWithLiveSettings'),
 	},
 	domainApplications: {
 		list: operation('domainApplications.list'),
@@ -229,10 +257,10 @@ export const endpoints = {
 		retrieveMember: operation('queues.retrieveMember'),
 	},
 	recordings: {
-		listCall: operation('recordings.listCall'),
-		getCall: operation('recordings.getCall'),
 		deleteCall: operation('recordings.deleteCall'),
 		download: operation('recordings.download'),
+		list: operation('recordings.list'),
+		get: operation('recordings.get'),
 	},
 	shortCodes: {
 		list: operation('shortCodes.list'),
@@ -283,6 +311,7 @@ export const endpoints = {
 		),
 		createRoomWithLiveSettings: operation('video.createRoomWithLiveSettings'),
 		updateRoomWithLiveSettings: operation('video.updateRoomWithLiveSettings'),
+		downloadRoomRecording: operation('video.downloadRoomRecording'),
 	},
 	voice: {
 		listVoiceLogs: operation('voice.listVoiceLogs'),

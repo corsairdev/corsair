@@ -9,28 +9,44 @@ import { z } from 'zod';
 import type { SignalWireContext, SignalWirePluginOptions } from '../index';
 export const events = { notification: 'events.notification' } as const;
 type Event = keyof typeof events;
+const ref = z.string().min(1).max(512).optional().catch(undefined);
 const eventSchema = z.object({
 	event_type: z.literal('notification'),
-	eventId: z
-		.string()
-		.regex(/^[a-z0-9_-]{1,150}$/i)
-		.optional(),
-	resourceId: z
-		.string()
-		.regex(/^[a-z0-9_-]{1,150}$/i)
-		.optional(),
+	eventType: ref,
+	eventId: ref,
+	resourceId: ref,
+	callId: ref,
+	callState: ref,
+	status: ref,
+	roomId: ref,
+	messageId: ref,
+	message: z.record(z.string(), z.unknown()).optional(),
+	sender: ref,
+	text: z.string().optional(),
 });
 function parse(body: unknown) {
 	try {
-		const data = typeof body === 'string' ? JSON.parse(body) : body;
-		if (data && typeof data === 'object' && !Array.isArray(data))
-			return eventSchema.parse({
-				event_type: 'notification',
-				eventId: data.event_id ?? data.id,
-				resourceId: data.message_id ?? data.call_id ?? data.room_id,
-			});
+		const x = typeof body === 'string' ? JSON.parse(body) : body;
+		if (!x || typeof x !== 'object' || Array.isArray(x)) return;
+		const callId = x.params?.call_id ?? x.call_id;
+		const message = x.message;
+		const messageId = message?.message_id ?? x.message_id;
+		return eventSchema.safeParse({
+			event_type: 'notification',
+			eventType: x.event_type ?? x.type,
+			eventId: x.event_id ?? x.id,
+			callId,
+			callState: x.params?.call_state ?? x.call_state,
+			status: x.status ?? x.params?.status ?? message?.status,
+			roomId: x.room_id,
+			resourceId: messageId ?? callId ?? x.room_id,
+			messageId,
+			message: typeof message === 'object' ? message : undefined,
+			sender: message?.from,
+			text: message?.body,
+		}).data;
 	} catch {
-		return undefined;
+		return;
 	}
 }
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -42,7 +58,8 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 }
 export function match(request: RawWebhookRequest) {
 	return Boolean(
-		header(request.headers, 'x-signalwire-sha256-signature') &&
+		(header(request.headers, 'x-signalwire-sha256-signature') ||
+			header(request.headers, 'x-signalwire-signature')) &&
 			parse(request.body),
 	);
 }
@@ -55,18 +72,20 @@ function verify(
 	secret: string,
 ) {
 	const { rawBody, headers } = request;
-	const sig = header(headers, 'x-signalwire-sha256-signature');
+	const strong = 'x-signalwire-sha256-signature';
+	const modern = Object.keys(headers).some((k) => k.toLowerCase() === strong);
+	const sig = header(headers, modern ? strong : 'x-signalwire-signature');
 	if (
 		!secret?.trim() ||
 		!request.url ||
 		!rawBody ||
 		!sig ||
-		!/^[a-f0-9]{64}$/.test(sig) ||
+		!(modern ? /^[a-f0-9]{64}$/i : /^[a-f0-9]{40}$/i).test(sig) ||
 		!parse(rawBody)
 	)
 		return false;
 	return timingSafeEqual(
-		createHmac('sha256', secret)
+		createHmac(modern ? 'sha256' : 'sha1', secret)
 			.update(request.url + rawBody)
 			.digest(),
 		Buffer.from(sig, 'hex'),

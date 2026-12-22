@@ -1,3 +1,11 @@
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	resolveFileInput: jest.fn(async () => ({
+		bytes: new Uint8Array([1, 2, 3]),
+		contentType: 'video/mp4',
+	})),
+}));
+
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
@@ -176,13 +184,13 @@ it('accepts a phone identifier and checks the message redaction and template com
 			.success,
 	).toBe(false);
 	expect(
-		endpointSchemas['messaging.updateMessage'].input.safeParse({
+		endpointSchemas['messaging.redact'].input.safeParse({
 			message_id: 'a',
 			body: { body: '' },
 		}).success,
 	).toBe(true);
 	expect(
-		endpointSchemas['messaging.updateMessage'].input.safeParse({
+		endpointSchemas['messaging.redact'].input.safeParse({
 			message_id: 'a',
 			body: { body: 'invalid' },
 		}).success,
@@ -220,6 +228,22 @@ it('reports an oversized response explicitly', async () => {
 		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'phoneNumbers.list')!;
@@ -283,7 +307,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'phoneNumbers.list')!;
 	const text =
@@ -292,4 +324,135 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+import { createHmac } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { match } from './webhooks';
+
+it.each([
+	{ message: { message_id: 'msg_1', from: '15550000', body: 'hello' } },
+	{
+		event_type: 'calling.call.state',
+		params: { call_id: 'call_1', call_state: 'ending' },
+	},
+])(
+	'R8 verifies legacy status signatures and delivers nested IDs %#',
+	async (data) => {
+		const rawBody = JSON.stringify(data);
+		const url = 'https://example.org/hook';
+		const headers = {
+			'x-signalwire-signature': createHmac('sha1', key)
+				.update(url + rawBody)
+				.digest('hex'),
+		};
+		const after = jest.fn();
+		const receiver = signalwire({
+			webhookSecret: key,
+			webhookHooks: { events: { notification: { after } } },
+		});
+		const client = createCorsair({ plugins: [receiver] });
+		const req = { headers, rawBody, url, query: {} };
+		expect(match({ ...req, body: data })).toBe(true);
+		expect(await receiver.webhookContract!.verify(req, key)).toBe(true);
+		expect(
+			await receiver.webhookContract!.verify(
+				{
+					...req,
+					headers: { ...headers, 'x-signalwire-sha256-signature': 'broken' },
+				},
+				key,
+			),
+		).toBe(false);
+		await processWebhook(
+			client,
+			headers,
+			rawBody,
+			{},
+			{ plugin: 'signalwire', hubVerified: true },
+		);
+		expect(after.mock.calls[0]?.[1].data).toMatchObject(
+			data.message
+				? { messageId: 'msg_1', text: 'hello' }
+				: {
+						eventType: 'calling.call.state',
+						callId: 'call_1',
+						callState: 'ending',
+					},
+		);
+	},
+);
+it('R8 protects E911 address changes', () =>
+	expect(endpointMeta['addresses.update'].riskLevel).toBe('destructive'));
+it.each([
+	'video.createRoom',
+	'video.updateRoom',
+	'fabric.createConferenceRoom',
+	'fabric.updateConferenceRoom',
+] as const)('R8 blocks scheduled removals on %s', (id) => {
+	const args = cases.find((x) => x.id === id)!.args;
+	for (const [field, value] of Object.entries({
+		remove_at: '2030-01-01T10:00:00Z',
+		remove_after_seconds_elapsed: 10,
+	}))
+		expect(
+			endpointSchemas[id].input.safeParse({
+				...args,
+				body: { ...(args.body as object), [field]: value },
+			}).success,
+		).toBe(false);
+});
+it('R8 masks only the callback password and preserves user scripts', async () => {
+	const c = cases.find((x) => x.id === 'phoneNumbers.retrieve')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				call_request_url: 'https://user:pw@example.org/cb',
+				set: { token: 'label' },
+			},
+			200,
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		call_request_url: 'https://user:***@example.org/cb',
+		set: { token: 'label' },
+	});
+});
+it('R8 follows a recording redirect without authorization', async () => {
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { location: 'https://media.example.org/clip.mp3' },
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response('audio', { headers: { 'Content-Type': 'audio/mpeg' } }),
+		);
+	await call('recordings.download', { id: 'call', format: 'mp3' });
+	expect(
+		new Headers(mock.mock.calls[1]![1]?.headers).has('authorization'),
+	).toBe(false);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });
