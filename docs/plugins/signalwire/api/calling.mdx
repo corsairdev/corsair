@@ -13,7 +13,7 @@ Part of the [SignalWire API reference](/plugins/signalwire/api), which lists eve
 
 `calling.executeCommand`
 
-Send call commands.
+Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID.
 
 **Risk:** `destructive`
 
@@ -37,8 +37,327 @@ await corsair.signalwire.api.calling.executeCommand({
 
 ```text
 {
-  command: string,
-  params?: Record<string, JsonValue>
+  command: dial,
+  params: {
+    from: string,
+    to: string,
+    url?: string,
+    swml?: JsonValue,
+    status_url?: string
+  }
+} | {
+  command: update,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.end,
+  id: string,
+  params: {
+    reason?: hangup | cancel | busy | noAnswer | decline | error
+  }
+} | {
+  command: calling.disconnect,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.ai_hold,
+  id: string,
+  params: {
+    timeout?: JsonValue,
+    prompt?: string
+  }
+} | {
+  command: calling.ai_unhold,
+  id: string,
+  params: {
+    prompt?: string
+  }
+} | {
+  command: calling.ai_message,
+  id: string,
+  params: {
+    role?: system | user | assistant,
+    message_text?: string,
+    reset?: {
+      full_reset?: boolean,
+      user_prompt?: string,
+      system_prompt?: string
+    },
+    global_data?: Record<string, JsonValue>
+  }
+} | {
+  command: calling.ai.stop,
+  id: string,
+  params: {
+    control_id?: string | number
+  }
+} | {
+  command: calling.ai_sidecar,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.ai_sidecar.poke,
+  id: string,
+  params: {
+    text: string
+  }
+} | {
+  command: calling.ai_sidecar.ask,
+  id: string,
+  params: {
+    text: string
+  }
+} | {
+  command: calling.ai_sidecar.stop,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.ai_sidecar.status,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.play,
+  id: string,
+  params: {
+    control_id: string | number,
+    play: Record<string, JsonValue>[],
+    volume?: number,
+    direction?: listen | speak | both,
+    loop?: number,
+    language?: string,
+    voice?: string,
+    gender?: male | female,
+    status_url?: string
+  }
+} | {
+  command: calling.play.pause,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.play.resume,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.play.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.play.volume,
+  id: string,
+  params: {
+    control_id: string | number,
+    volume: number
+  }
+} | {
+  command: calling.record,
+  id: string,
+  params: {
+    control_id: string | number,
+    record: {
+      audio: {
+        beep?: boolean,
+        format?: mp3 | wav | mp4,
+        stereo?: boolean,
+        direction?: listen | speak | both,
+        initial_timeout?: number,
+        end_silence_timeout?: number,
+        max_length?: number,
+        terminators?: string,
+        input_sensitivity?: number
+      }
+    },
+    status_url?: string
+  }
+} | {
+  command: calling.record.pause,
+  id: string,
+  params: {
+    control_id: string | number,
+    behavior?: skip | silence
+  }
+} | {
+  command: calling.record.resume,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.record.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.collect,
+  id: string,
+  params: {
+    control_id: string | number,
+    initial_timeout?: number,
+    digits?: {
+      max: number,
+      terminators?: string,
+      digit_timeout?: number
+    },
+    speech?: {
+      end_silence_timeout?: number,
+      speech_timeout?: number,
+      language?: string,
+      hints?: string[],
+      model?: string,
+      engine?: Google | Google.V2 | Deepgram
+    },
+    continuous?: boolean,
+    partial_results?: boolean,
+    send_start_of_input?: boolean,
+    start_input_timers?: boolean,
+    status_url?: string
+  }
+} | {
+  command: calling.collect.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.collect.start_input_timers,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.detect,
+  id: string,
+  params: {
+    control_id: string | number,
+    detect: Record<string, JsonValue>,
+    timeout?: number,
+    status_url?: string
+  }
+} | {
+  command: calling.detect.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.tap,
+  id: string,
+  params: {
+    control_id: string | number,
+    tap: {
+      type: audio,
+      params: {
+        direction: listen | speak | both
+      }
+    },
+    device: Record<string, JsonValue>,
+    status_url?: string
+  }
+} | {
+  command: calling.tap.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.transcribe,
+  id: string,
+  params: {
+    control_id: string | number,
+    status_url?: string
+  }
+} | {
+  command: calling.transcribe.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.stream,
+  id: string,
+  params: {
+    control_id: string | number,
+    url: string,
+    name?: string,
+    codec?: string,
+    track?: inbound_track | outbound_track | both_tracks,
+    authorization_bearer_token?: string,
+    custom_parameters?: Record<string, JsonValue>,
+    status_url?: string,
+    status_url_method?: GET | POST
+  }
+} | {
+  command: calling.stream.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.denoise,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.denoise.stop,
+  id: string,
+  params: Record<string, JsonValue>
+} | {
+  command: calling.live_transcribe,
+  id: string,
+  params: {
+    action: JsonValue
+  }
+} | {
+  command: calling.live_translate,
+  id: string,
+  params: {
+    action: JsonValue,
+    status_url?: string
+  }
+} | {
+  command: calling.transfer,
+  id: string,
+  params: {
+    dest: JsonValue
+  }
+} | {
+  command: calling.send_fax.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.receive_fax.stop,
+  id: string,
+  params: {
+    control_id: string | number
+  }
+} | {
+  command: calling.refer,
+  id: string,
+  params: {
+    device: {
+      type: sip,
+      params: {
+        to: string,
+        from?: string,
+        username?: string,
+        password?: string
+      }
+    },
+    status_url?: string
+  }
+} | {
+  command: calling.user_event,
+  id: string,
+  params: {
+    event: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>

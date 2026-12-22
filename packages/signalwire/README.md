@@ -17,9 +17,8 @@ pnpm add @corsair-dev/signalwire
 | `addresses.delete` | `signalwire.api.addresses.delete` | `destructive` | Delete E911 address. |
 | `addresses.get` | `signalwire.api.addresses.get` | `read` | Get E911 address. |
 | `addresses.list` | `signalwire.api.addresses.list` | `read` | List E911 addresses. |
-| `addresses.update` | `signalwire.api.addresses.update` | `write` | Update E911 address. Use addresses.updateWithLiveSettings to change live settings. |
-| `addresses.updateWithLiveSettings` | `signalwire.api.addresses.updateWithLiveSettings` | `destructive` | Update E911 address. Allows changes to emergency_enabled. |
-| `calling.executeCommand` | `signalwire.api.calling.executeCommand` | `destructive` | Send call commands. |
+| `addresses.update` | `signalwire.api.addresses.update` | `destructive` | Change an E911 service address. Emergency responders use the new location for numbers linked to this address. |
+| `calling.executeCommand` | `signalwire.api.calling.executeCommand` | `destructive` | Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID. |
 | `datasphere.createDocument` | `signalwire.api.datasphere.createDocument` | `destructive` | Create document. |
 | `datasphere.deleteDocument` | `signalwire.api.datasphere.deleteDocument` | `destructive` | Delete document. |
 | `datasphere.deleteDocumentChunk` | `signalwire.api.datasphere.deleteDocumentChunk` | `destructive` | Delete chunk. |
@@ -38,9 +37,11 @@ pnpm add @corsair-dev/signalwire
 | `fabric.assignResourcePhoneRoute` | `signalwire.api.fabric.assignResourcePhoneRoute` | `destructive` | Assign Resource to phone route. |
 | `fabric.assignResourceToSipCredential` | `signalwire.api.fabric.assignResourceToSipCredential` | `destructive` | Assign Resource to SIP credential. |
 | `fabric.assignResourceWhatsappNumber` | `signalwire.api.fabric.assignResourceWhatsappNumber` | `destructive` | Assign Resource to WhatsApp number. |
+| `fabric.createAiAgent` | `signalwire.api.fabric.createAiAgent` | `destructive` | Create AI agent. |
 | `fabric.createAliasAddress` | `signalwire.api.fabric.createAliasAddress` | `destructive` | Create alias address. |
+| `fabric.createCallFlow` | `signalwire.api.fabric.createCallFlow` | `destructive` | Create call flow. |
 | `fabric.createConferenceRoom` | `signalwire.api.fabric.createConferenceRoom` | `write` | Create conference room. Use fabric.createConferenceRoomWithLiveSettings to change live settings. |
-| `fabric.createConferenceRoomWithLiveSettings` | `signalwire.api.fabric.createConferenceRoomWithLiveSettings` | `destructive` | Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
+| `fabric.createConferenceRoomWithLiveSettings` | `signalwire.api.fabric.createConferenceRoomWithLiveSettings` | `destructive` | Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at. |
 | `fabric.createCxmlWebhook` | `signalwire.api.fabric.createCxmlWebhook` | `destructive` | Create cXML webhook. |
 | `fabric.createFreeswitchConnector` | `signalwire.api.fabric.createFreeswitchConnector` | `destructive` | Create FreeSWITCH connector. |
 | `fabric.createPhoneNumberAddress` | `signalwire.api.fabric.createPhoneNumberAddress` | `destructive` | Link a resource to a phone number. |
@@ -48,8 +49,11 @@ pnpm add @corsair-dev/signalwire
 | `fabric.createSipAddress` | `signalwire.api.fabric.createSipAddress` | `destructive` | Create SIP address. |
 | `fabric.createSipCredential` | `signalwire.api.fabric.createSipCredential` | `destructive` | Create SIP credential. |
 | `fabric.createSipGateway` | `signalwire.api.fabric.createSipGateway` | `destructive` | Create SIP gateway. |
+| `fabric.createSwmlScript` | `signalwire.api.fabric.createSwmlScript` | `destructive` | Create SWML Script. |
 | `fabric.createSwmlWebhook` | `signalwire.api.fabric.createSwmlWebhook` | `destructive` | Create SWML webhook. |
+| `fabric.deleteAiAgent` | `signalwire.api.fabric.deleteAiAgent` | `destructive` | Delete AI agent. |
 | `fabric.deleteAliasAddress` | `signalwire.api.fabric.deleteAliasAddress` | `destructive` | Delete alias address. |
+| `fabric.deleteCallFlow` | `signalwire.api.fabric.deleteCallFlow` | `destructive` | Delete call flow. |
 | `fabric.deleteConferenceRoom` | `signalwire.api.fabric.deleteConferenceRoom` | `destructive` | Delete conference room. |
 | `fabric.deleteCxmlApplication` | `signalwire.api.fabric.deleteCxmlApplication` | `destructive` | Delete cXML application. |
 | `fabric.deleteCxmlWebhook` | `signalwire.api.fabric.deleteCxmlWebhook` | `destructive` | Delete cXML webhook. |
@@ -61,8 +65,12 @@ pnpm add @corsair-dev/signalwire
 | `fabric.deleteSipAddress` | `signalwire.api.fabric.deleteSipAddress` | `destructive` | Delete SIP address. |
 | `fabric.deleteSipCredential` | `signalwire.api.fabric.deleteSipCredential` | `destructive` | Delete SIP credential. |
 | `fabric.deleteSipGateway` | `signalwire.api.fabric.deleteSipGateway` | `destructive` | Delete SIP gateway. |
+| `fabric.deleteSwmlScript` | `signalwire.api.fabric.deleteSwmlScript` | `destructive` | Delete SWML Script. |
 | `fabric.deleteSwmlWebhook` | `signalwire.api.fabric.deleteSwmlWebhook` | `destructive` | Delete SWML webhook. |
+| `fabric.deployCallFlowVersion` | `signalwire.api.fabric.deployCallFlowVersion` | `destructive` | Deploy call flow version. |
+| `fabric.getAiAgent` | `signalwire.api.fabric.getAiAgent` | `read` | Get AI agent. |
 | `fabric.getAliasAddress` | `signalwire.api.fabric.getAliasAddress` | `read` | Get alias address. |
+| `fabric.getCallFlow` | `signalwire.api.fabric.getCallFlow` | `read` | Get call flow. |
 | `fabric.getConferenceRoom` | `signalwire.api.fabric.getConferenceRoom` | `read` | Get conference room. |
 | `fabric.getCxmlApplication` | `signalwire.api.fabric.getCxmlApplication` | `read` | Get cXML application. |
 | `fabric.getCxmlWebhook` | `signalwire.api.fabric.getCxmlWebhook` | `read` | Get cXML webhook. |
@@ -74,8 +82,14 @@ pnpm add @corsair-dev/signalwire
 | `fabric.getSipAddress` | `signalwire.api.fabric.getSipAddress` | `read` | Get SIP address. |
 | `fabric.getSipCredential` | `signalwire.api.fabric.getSipCredential` | `read` | Get SIP credential. |
 | `fabric.getSipGateway` | `signalwire.api.fabric.getSipGateway` | `read` | Get SIP gateway. |
+| `fabric.getSwmlScript` | `signalwire.api.fabric.getSwmlScript` | `read` | Get SWML Script. |
 | `fabric.getSwmlWebhook` | `signalwire.api.fabric.getSwmlWebhook` | `read` | Get SWML webhook. |
+| `fabric.listAiAgentAddresses` | `signalwire.api.fabric.listAiAgentAddresses` | `read` | List AI agent Addresses. |
+| `fabric.listAiAgents` | `signalwire.api.fabric.listAiAgents` | `read` | List AI agents. |
 | `fabric.listAliasAddresses` | `signalwire.api.fabric.listAliasAddresses` | `read` | List alias addresses. |
+| `fabric.listCallFlowAddresses` | `signalwire.api.fabric.listCallFlowAddresses` | `read` | List call flow Addresses. |
+| `fabric.listCallFlows` | `signalwire.api.fabric.listCallFlows` | `read` | List call flows. |
+| `fabric.listCallFlowVersions` | `signalwire.api.fabric.listCallFlowVersions` | `read` | List call flow versions. |
 | `fabric.listConferenceRoomAddresses` | `signalwire.api.fabric.listConferenceRoomAddresses` | `read` | List conference room Addresses. |
 | `fabric.listConferenceRooms` | `signalwire.api.fabric.listConferenceRooms` | `read` | List conference rooms. |
 | `fabric.listCxmlApplicationAddresses` | `signalwire.api.fabric.listCxmlApplicationAddresses` | `read` | List cXML application Addresses. |
@@ -96,11 +110,15 @@ pnpm add @corsair-dev/signalwire
 | `fabric.listSipCredentials` | `signalwire.api.fabric.listSipCredentials` | `read` | List SIP credentials. |
 | `fabric.listSipGatewayAddresses` | `signalwire.api.fabric.listSipGatewayAddresses` | `read` | List SIP gateway Addresses. |
 | `fabric.listSipGateways` | `signalwire.api.fabric.listSipGateways` | `read` | List SIP gateways. |
+| `fabric.listSwmlScriptAddresses` | `signalwire.api.fabric.listSwmlScriptAddresses` | `read` | List SWML Script Addresses. |
+| `fabric.listSwmlScripts` | `signalwire.api.fabric.listSwmlScripts` | `read` | List SWML Scripts. |
 | `fabric.listSwmlWebhookAddresses` | `signalwire.api.fabric.listSwmlWebhookAddresses` | `read` | List SWML webhook Addresses. |
 | `fabric.listSwmlWebhooks` | `signalwire.api.fabric.listSwmlWebhooks` | `read` | List SWML webhooks. |
+| `fabric.updateAiAgent` | `signalwire.api.fabric.updateAiAgent` | `destructive` | Update AI agent. |
 | `fabric.updateAliasAddress` | `signalwire.api.fabric.updateAliasAddress` | `destructive` | Update alias address. |
+| `fabric.updateCallFlow` | `signalwire.api.fabric.updateCallFlow` | `destructive` | Update call flow. |
 | `fabric.updateConferenceRoom` | `signalwire.api.fabric.updateConferenceRoom` | `write` | Update conference room. Use fabric.updateConferenceRoomWithLiveSettings to change live settings. |
-| `fabric.updateConferenceRoomWithLiveSettings` | `signalwire.api.fabric.updateConferenceRoomWithLiveSettings` | `destructive` | Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
+| `fabric.updateConferenceRoomWithLiveSettings` | `signalwire.api.fabric.updateConferenceRoomWithLiveSettings` | `destructive` | Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at. |
 | `fabric.updateCxmlApplication` | `signalwire.api.fabric.updateCxmlApplication` | `destructive` | Update cXML application. |
 | `fabric.updateCxmlWebhook` | `signalwire.api.fabric.updateCxmlWebhook` | `destructive` | Update cXML webhook. |
 | `fabric.updateDialogflowAgent` | `signalwire.api.fabric.updateDialogflowAgent` | `destructive` | Update Dialogflow agent. |
@@ -110,6 +128,7 @@ pnpm add @corsair-dev/signalwire
 | `fabric.updateSipAddress` | `signalwire.api.fabric.updateSipAddress` | `destructive` | Update SIP address. |
 | `fabric.updateSipCredential` | `signalwire.api.fabric.updateSipCredential` | `destructive` | Update SIP credential. |
 | `fabric.updateSipGateway` | `signalwire.api.fabric.updateSipGateway` | `destructive` | Update SIP gateway. |
+| `fabric.updateSwmlScript` | `signalwire.api.fabric.updateSwmlScript` | `destructive` | Update SWML Script. |
 | `fabric.updateSwmlWebhook` | `signalwire.api.fabric.updateSwmlWebhook` | `destructive` | Update SWML webhook. |
 | `fax.getFaxLog` | `signalwire.api.fax.getFaxLog` | `read` | Get fax log. |
 | `fax.listFaxLogs` | `signalwire.api.fax.listFaxLogs` | `read` | List fax logs. |
@@ -123,9 +142,9 @@ pnpm add @corsair-dev/signalwire
 | `messaging.listWhatsappBusinesses` | `signalwire.api.messaging.listWhatsappBusinesses` | `read` | List WhatsApp Business Accounts. |
 | `messaging.listWhatsappNumbers` | `signalwire.api.messaging.listWhatsappNumbers` | `read` | List WhatsApp numbers. |
 | `messaging.listWhatsappTemplates` | `signalwire.api.messaging.listWhatsappTemplates` | `read` | List message templates. |
+| `messaging.redact` | `signalwire.api.messaging.redact` | `destructive` | Redact a message. |
 | `messaging.retrieveWhatsappNumber` | `signalwire.api.messaging.retrieveWhatsappNumber` | `read` | Get a WhatsApp number. |
 | `messaging.retrieveWhatsappTemplate` | `signalwire.api.messaging.retrieveWhatsappTemplate` | `read` | Get a message template. |
-| `messaging.updateMessage` | `signalwire.api.messaging.updateMessage` | `destructive` | Redact a message. |
 | `messaging.updateWhatsappTemplate` | `signalwire.api.messaging.updateWhatsappTemplate` | `destructive` | Update a message template. |
 | `numberGroupMemberships.delete` | `signalwire.api.numberGroupMemberships.delete` | `destructive` | Delete number group membership. |
 | `numberGroupMemberships.retrieve` | `signalwire.api.numberGroupMemberships.retrieve` | `read` | Get number group membership. |
@@ -154,9 +173,9 @@ pnpm add @corsair-dev/signalwire
 | `queues.retrieveMember` | `signalwire.api.queues.retrieveMember` | `read` | Get queue member. |
 | `queues.update` | `signalwire.api.queues.update` | `destructive` | Update queue. |
 | `recordings.deleteCall` | `signalwire.api.recordings.deleteCall` | `destructive` | Delete recording. |
-| `recordings.download` | `signalwire.api.recordings.download` | `read` | Download a finished voice recording as MP3 or WAV. |
-| `recordings.getCall` | `signalwire.api.recordings.getCall` | `read` | Get recording. |
-| `recordings.listCall` | `signalwire.api.recordings.listCall` | `read` | List recordings. |
+| `recordings.download` | `signalwire.api.recordings.download` | `read` | Download a WAV or MP3 call recording. Choose MP3 for long calls to stay within the 128 MiB limit. |
+| `recordings.get` | `signalwire.api.recordings.get` | `read` | Get recording. |
+| `recordings.list` | `signalwire.api.recordings.list` | `read` | List recordings. |
 | `shortCodes.list` | `signalwire.api.shortCodes.list` | `read` | List short codes. |
 | `shortCodes.retrieve` | `signalwire.api.shortCodes.retrieve` | `read` | Get short code. |
 | `shortCodes.update` | `signalwire.api.shortCodes.update` | `destructive` | Update short code. |
@@ -168,12 +187,13 @@ pnpm add @corsair-dev/signalwire
 | `verifiedCallerIds.update` | `signalwire.api.verifiedCallerIds.update` | `destructive` | Update verified caller ID. |
 | `verifiedCallerIds.validateVerificationCode` | `signalwire.api.verifiedCallerIds.validateVerificationCode` | `destructive` | Validate verification code. |
 | `video.createRoom` | `signalwire.api.video.createRoom` | `write` | Create room. Use video.createRoomWithLiveSettings to change live settings. |
-| `video.createRoomWithLiveSettings` | `signalwire.api.video.createRoomWithLiveSettings` | `destructive` | Create room. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
+| `video.createRoomWithLiveSettings` | `signalwire.api.video.createRoomWithLiveSettings` | `destructive` | Create room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at. |
 | `video.createVideoConference` | `signalwire.api.video.createVideoConference` | `write` | Create video conference. Use video.createVideoConferenceWithLiveSettings to change live settings. |
 | `video.createVideoConferenceWithLiveSettings` | `signalwire.api.video.createVideoConferenceWithLiveSettings` | `destructive` | Create video conference. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
 | `video.deleteRoom` | `signalwire.api.video.deleteRoom` | `destructive` | Delete room. |
 | `video.deleteRoomRecording` | `signalwire.api.video.deleteRoomRecording` | `destructive` | Delete room recording. |
 | `video.deleteVideoConference` | `signalwire.api.video.deleteVideoConference` | `destructive` | Delete video conference. |
+| `video.downloadRoomRecording` | `signalwire.api.video.downloadRoomRecording` | `read` | Download a finished video from its temporary HTTPS address without sending credentials to storage. |
 | `video.getLog` | `signalwire.api.video.getLog` | `read` | Get video log. |
 | `video.getRoom` | `signalwire.api.video.getRoom` | `read` | Get room. |
 | `video.getRoomByName` | `signalwire.api.video.getRoomByName` | `read` | Get room by name. |
@@ -190,7 +210,7 @@ pnpm add @corsair-dev/signalwire
 | `video.listRoomSessions` | `signalwire.api.video.listRoomSessions` | `read` | List room sessions. |
 | `video.listVideoConferences` | `signalwire.api.video.listVideoConferences` | `read` | List video conferences. |
 | `video.updateRoom` | `signalwire.api.video.updateRoom` | `write` | Update room. Use video.updateRoomWithLiveSettings to change live settings. |
-| `video.updateRoomWithLiveSettings` | `signalwire.api.video.updateRoomWithLiveSettings` | `destructive` | Update room. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
+| `video.updateRoomWithLiveSettings` | `signalwire.api.video.updateRoomWithLiveSettings` | `destructive` | Update room. Allows changes to enable_room_previews, join_from, join_until, record_on_start, remove_after_seconds_elapsed, remove_at. |
 | `video.updateVideoConference` | `signalwire.api.video.updateVideoConference` | `write` | Update video conference. Use video.updateVideoConferenceWithLiveSettings to change live settings. |
 | `video.updateVideoConferenceWithLiveSettings` | `signalwire.api.video.updateVideoConferenceWithLiveSettings` | `destructive` | Update video conference. Allows changes to enable_room_previews, join_from, join_until, record_on_start. |
 | `voice.getVoiceLog` | `signalwire.api.voice.getVoiceLog` | `read` | Get voice log. |
