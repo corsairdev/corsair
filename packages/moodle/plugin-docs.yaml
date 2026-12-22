@@ -7,12 +7,12 @@ readmeAuthLine: "On Moodle 4.5 or later, enable web services and the REST protoc
 connect:
   fields:
     api_key: {"required": true, "label": "Web service token from Site administration, Server, Web services, Manage tokens"}
-    base_url: {"required": true, "label": "Moodle site URL from your browser, including any installation subfolder", "example": "https://shop.example.org/sub/"}
+    base_url: {"required": true, "label": "Moodle site URL from your browser, including any installation subfolder", "example": "https://learn.example.org/sub/"}
   check:
     op: site.info
     args: {}
 overviewNote: |
-  On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
+  On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Enroll users with enrollments.enrol and list assignments with assignments.list. File downloads accept a same-site fileurl from courses.contents. Admins must enable file downloads on the service. Course copies are hidden and omit users by default. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
 examples:
   read:
     path: site.info
@@ -116,7 +116,7 @@ apiExamples:
   course.deleteModules:
     args: {"cmids": [3]}
   course.duplicateCourse:
-    args: {"courseid": 3, "fullname": "sample", "shortname": "sample", "categoryid": 3}
+    args: {"courseid": 3, "fullname": "Statistics copy", "shortname": "STATS2", "categoryid": 3}
   course.getModule:
     args: {"id": 2}
   course.editModule:
@@ -451,69 +451,45 @@ apiExamples:
     args: {"courseid": 3, "settings": "sample"}
   competency.deleteEvidence:
     args: {"id": 3}
-  calendar.updateEventStartDayWithVisibility:
-    args: {"eventid": 3, "daytimestamp": 3}
-  course.createCategoriesWithVisibility:
-    args: {"categories": [{"name": "Science"}]}
   course.createCoursesWithVisibility:
     args: {"courses": [{"fullname": "Statistics", "shortname": "Stats", "categoryid": 1}]}
-  course.updateCategoriesWithVisibility:
-    args: {"categories": [{"id": 2, "name": "Science"}]}
   course.updateCoursesWithVisibility:
     args: {"courses": [{"id": 2}]}
-  competency.setParentCompetencyWithVisibility:
-    args: {"competencyid": 3, "parentid": 3}
-  competency.addCompetencyToCourseWithVisibility:
-    args: {"courseid": 3, "competencyid": 3}
-  competency.addCompetencyToTemplateWithVisibility:
-    args: {"templateid": 3, "competencyid": 3}
-  competency.removeCompetencyFromCourseWithVisibility:
-    args: {"courseid": 3, "competencyid": 3}
-  competency.setCourseCompetencyRuleoutcomeWithVisibility:
-    args: {"coursecompetencyid": 3, "ruleoutcome": "sample"}
-  competency.removeCompetencyFromTemplateWithVisibility:
-    args: {"templateid": 3, "competencyid": 3}
-  competency.reorderCourseCompetencyWithVisibility:
-    args: {"courseid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
-  competency.reorderTemplateCompetencyWithVisibility:
-    args: {"templateid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
   competency.createTemplateWithVisibility:
     args: {"template": {"id": 2}}
-  competency.duplicateTemplateWithVisibility:
-    args: {"id": 3}
   competency.updateTemplateWithVisibility:
     args: {"template": {"id": 2}}
   competency.createPlanWithVisibility:
     args: {"plan": {"id": 2}}
   competency.updatePlanWithVisibility:
     args: {"plan": {"id": 2}}
-  competency.completePlanWithVisibility:
-    args: {"planid": 3}
-  competency.reopenPlanWithVisibility:
-    args: {"planid": 3}
-  competency.addCompetencyToPlanWithVisibility:
-    args: {"planid": 3, "competencyid": 3}
-  competency.removeCompetencyFromPlanWithVisibility:
-    args: {"planid": 3, "competencyid": 3}
-  competency.reorderPlanCompetencyWithVisibility:
-    args: {"planid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
-  competency.addRelatedCompetencyWithVisibility:
-    args: {"competencyid": 3, "relatedcompetencyid": 3}
-  competency.removeRelatedCompetencyWithVisibility:
-    args: {"competencyid": 3, "relatedcompetencyid": 3}
-  competency.createUserEvidenceCompetencyWithVisibility:
-    args: {"userevidenceid": 3, "competencyid": 3}
-  competency.updateCourseCompetencySettingsWithVisibility:
-    args: {"courseid": 3, "settings": "sample"}
   competency.createFrameworkWithVisibility:
     args: {"competencyframework": {"shortname": "Statistics", "idnumber": "STAT-01", "description": "Interpret test data", "descriptionformat": 1, "contextid": 1, "scaleid": 1, "scaleconfiguration": "[{\"id\":1,\"scaledefault\":1,\"proficient\":1}]"}}
-  competency.duplicateFrameworkWithVisibility:
-    args: {"id": 3}
   competency.updateFrameworkWithVisibility:
     args: {"competencyframework": {"id": 2}}
-  competency.createWithVisibility:
-    args: {"competency": {"shortname": "Statistics", "idnumber": "STAT-01", "description": "Interpret test data", "descriptionformat": 1, "competencyframeworkid": 2}}
-  competency.updateWithVisibility:
-    args: {"competency": {"id": 2}}
   files.download:
     args: {"contextId": 5, "component": "mod_resource", "fileArea": "content", "itemId": 1, "filename": "syllabus.pdf"}
+  course.duplicateWithUsers:
+    args: {"courseid": 3, "fullname": "Statistics copy", "shortname": "STATS2", "categoryid": 3, "visible": 1, "options": [{"name": "users", "value": 1}]}
+  enrollments.enrol:
+    args: {"enrolments": [{"courseid": 2, "userid": 3, "roleid": 5}]}
+  enrollments.unenrol:
+    args: {"enrolments": [{"courseid": 2, "userid": 3, "roleid": 5}]}
+  users.create:
+    args: {"users": [{"username": "alex", "firstname": "Alex", "lastname": "Smith", "email": "alex@example.org", "createpassword": true}]}
+  users.update:
+    args: {"users": [{"id": 3, "firstname": "Alex"}]}
+  groups.update:
+    args: {"groups": [{"id": 4, "name": "Morning group"}]}
+  notes.update:
+    args: {"notes": [{"id": 8, "publishstate": "personal", "text": "Review chapter 3.", "format": 1}]}
+  grades.listItems:
+    args: {"courseid": 2}
+  grades.update:
+    args: {"source": "course", "courseid": 2, "component": "mod_assign", "activityid": 4, "itemnumber": 0, "grades": [{"studentid": 3, "grade": 85}]}
+  assignments.list:
+    args: {"courseids": [2]}
+  assignments.submissions:
+    args: {"assignmentids": [2]}
+  assignments.grades:
+    args: {"assignmentids": [2]}

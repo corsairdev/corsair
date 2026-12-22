@@ -6,6 +6,7 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests'; // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 
 import { moodle } from './index';
 
@@ -26,7 +27,7 @@ const key = randomBytes(24).toString('hex');
 const expected: Record<string, Record<string, string>> = JSON.parse(
 	readFileSync(join(__dirname, 'form-cases.json'), 'utf8'),
 );
-const baseUrl = 'https://shop.example.org/sub/';
+const baseUrl = 'https://learn.example.org/sub/';
 const plugin = moodle({
 	key,
 	baseUrl,
@@ -91,7 +92,7 @@ it.each(cases)(
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			'https://shop.example.org/sub' + c.path,
+			'https://learn.example.org/sub' + c.path,
 		);
 		expect(init).toMatchObject({
 			method: c.method,
@@ -181,7 +182,7 @@ it('removes the private file key and rejects application errors in HTTP 200', as
 	mock.mockResolvedValueOnce(
 		reply({ exception: 'webservice_access_exception', message: key }, 200),
 	);
-	await expect(call(c.id, {})).rejects.toThrow('Invalid or empty');
+	await expect(call(c.id, {})).rejects.toThrow('request_failed');
 });
 it('rejects missing Moodle arguments and incorrect scalar response types', () => {
 	for (const key of [
@@ -224,6 +225,22 @@ it('reports an oversized response explicitly', async () => {
 		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'site.info')!;
@@ -297,7 +314,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'site.info')!;
 	const text =
@@ -306,4 +331,100 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it.each([
+	'site.updateInplaceEditable',
+	'user.updateUserPreferences',
+	'competency.removeCompetencyFromCourse',
+	'competency.removeCompetencyFromTemplate',
+	'competency.removeCompetencyFromPlan',
+	'competency.completePlan',
+	'competency.reopenPlan',
+] as const)('R9 restricts %s', (k) =>
+	expect(endpointMeta[k].riskLevel).toBe('destructive'),
+);
+it.each(['site.info', 'files.download'] as const)(
+	'R9 surfaces a bad Moodle token from HTTP 200 on %s',
+	async (id) => {
+		mock.mockResolvedValueOnce(
+			reply({ error: 'private data', errorcode: 'invalidtoken' }, 200),
+		);
+		const error = await call(id, cases.find((c) => c.id === id)!.args).catch(
+			(e: unknown) => e,
+		);
+		expect(String(error)).toContain('invalidtoken');
+		expect(String(error)).not.toContain('private data');
+		expect(error).toMatchObject({ status: 401 });
+	},
+);
+it.each([
+	['course.createCourses', 'courses[0][visible]'],
+	['course.duplicateCourse', 'visible'],
+	['competency.createTemplate', 'template[visible]'],
+	['competency.createFramework', 'competencyframework[visible]'],
+] as const)('R9 sends hidden visibility for %s', async (id, field) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(id, c.args);
+	const body = new URLSearchParams(String(mock.mock.calls[0]![1]?.body));
+	expect(body.get(field)).toBe('0');
+	if (id === 'course.duplicateCourse')
+		expect(body.get('options[0][value]')).toBe('0');
+});
+it('R9 omits null summaries', async () => {
+	const c = cases.find((x) => x.id === 'course.updateCourses')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { courses: [{ id: 2, summary: null }] });
+	expect(String(mock.mock.calls[0]![1]?.body)).not.toContain('null');
+});
+it('R9 drops unsupported category visibility and sends numeric note formats', async () => {
+	expect(Object.keys(endpointMeta)).not.toContain(
+		'course.createCategoriesWithVisibility',
+	);
+	const c = cases.find((x) => x.id === 'notes.createNotes')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, c.args);
+	expect(
+		new URLSearchParams(String(mock.mock.calls[0]![1]?.body)).get(
+			'notes[0][format]',
+		),
+	).toBe('1');
+});
+it('R9 accepts same-site nested files, including empty ones, and refuses other sites', async () => {
+	const id = 'files.download';
+	const fileurl =
+		baseUrl + 'pluginfile.php/2/course/overviewfiles/folder/one.txt';
+	mock.mockResolvedValueOnce(
+		new Response('', { headers: { 'Content-Type': 'text/plain' } }),
+	);
+	expect(await call(id, { fileurl })).toMatchObject({ byteLength: 0 });
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toContain(
+		'/webservice/pluginfile.php/2/course/overviewfiles/folder/one.txt',
+	);
+	await expect(
+		call(id, { fileurl: 'https://outside.example.org/pluginfile.php/1' }),
+	).rejects.toThrow();
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

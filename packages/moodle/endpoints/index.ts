@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Moodle ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid Moodle ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -68,8 +77,15 @@ export const endpoints = {
 		courses: operation('enrollments.courses'),
 		users: operation('enrollments.users'),
 		methods: operation('enrollments.methods'),
+		enrol: operation('enrollments.enrol'),
+		unenrol: operation('enrollments.unenrol'),
 	},
-	users: { find: operation('users.find'), search: operation('users.search') },
+	users: {
+		find: operation('users.find'),
+		search: operation('users.search'),
+		create: operation('users.create'),
+		update: operation('users.update'),
+	},
 	completion: {
 		course: operation('completion.course'),
 		activities: operation('completion.activities'),
@@ -82,6 +98,7 @@ export const endpoints = {
 		addMembers: operation('groups.addMembers'),
 		deleteMembers: operation('groups.deleteMembers'),
 		remove: operation('groups.remove'),
+		update: operation('groups.update'),
 	},
 	calendar: {
 		getCalendarMonthlyView: operation('calendar.getCalendarMonthlyView'),
@@ -106,9 +123,6 @@ export const endpoints = {
 			'calendar.getCalendarAccessInformation',
 		),
 		getAllowedEventTypes: operation('calendar.getAllowedEventTypes'),
-		updateEventStartDayWithVisibility: operation(
-			'calendar.updateEventStartDayWithVisibility',
-		),
 	},
 	cohort: {
 		addCohortMembers: operation('cohort.addCohortMembers'),
@@ -152,18 +166,13 @@ export const endpoints = {
 		toggleActivityRecommendation: operation(
 			'course.toggleActivityRecommendation',
 		),
-		createCategoriesWithVisibility: operation(
-			'course.createCategoriesWithVisibility',
-		),
 		createCoursesWithVisibility: operation(
 			'course.createCoursesWithVisibility',
-		),
-		updateCategoriesWithVisibility: operation(
-			'course.updateCategoriesWithVisibility',
 		),
 		updateCoursesWithVisibility: operation(
 			'course.updateCoursesWithVisibility',
 		),
+		duplicateWithUsers: operation('course.duplicateWithUsers'),
 	},
 	enrol: {
 		getEnrolledUsersWithCapability: operation(
@@ -243,6 +252,7 @@ export const endpoints = {
 		getCourseNotes: operation('notes.getCourseNotes'),
 		getNotes: operation('notes.getNotes'),
 		viewNotes: operation('notes.viewNotes'),
+		update: operation('notes.update'),
 	},
 	role: {
 		assignRoles: operation('role.assignRoles'),
@@ -369,76 +379,28 @@ export const endpoints = {
 			'competency.updateCourseCompetencySettings',
 		),
 		deleteEvidence: operation('competency.deleteEvidence'),
-		setParentCompetencyWithVisibility: operation(
-			'competency.setParentCompetencyWithVisibility',
-		),
-		addCompetencyToCourseWithVisibility: operation(
-			'competency.addCompetencyToCourseWithVisibility',
-		),
-		addCompetencyToTemplateWithVisibility: operation(
-			'competency.addCompetencyToTemplateWithVisibility',
-		),
-		removeCompetencyFromCourseWithVisibility: operation(
-			'competency.removeCompetencyFromCourseWithVisibility',
-		),
-		setCourseCompetencyRuleoutcomeWithVisibility: operation(
-			'competency.setCourseCompetencyRuleoutcomeWithVisibility',
-		),
-		removeCompetencyFromTemplateWithVisibility: operation(
-			'competency.removeCompetencyFromTemplateWithVisibility',
-		),
-		reorderCourseCompetencyWithVisibility: operation(
-			'competency.reorderCourseCompetencyWithVisibility',
-		),
-		reorderTemplateCompetencyWithVisibility: operation(
-			'competency.reorderTemplateCompetencyWithVisibility',
-		),
 		createTemplateWithVisibility: operation(
 			'competency.createTemplateWithVisibility',
-		),
-		duplicateTemplateWithVisibility: operation(
-			'competency.duplicateTemplateWithVisibility',
 		),
 		updateTemplateWithVisibility: operation(
 			'competency.updateTemplateWithVisibility',
 		),
 		createPlanWithVisibility: operation('competency.createPlanWithVisibility'),
 		updatePlanWithVisibility: operation('competency.updatePlanWithVisibility'),
-		completePlanWithVisibility: operation(
-			'competency.completePlanWithVisibility',
-		),
-		reopenPlanWithVisibility: operation('competency.reopenPlanWithVisibility'),
-		addCompetencyToPlanWithVisibility: operation(
-			'competency.addCompetencyToPlanWithVisibility',
-		),
-		removeCompetencyFromPlanWithVisibility: operation(
-			'competency.removeCompetencyFromPlanWithVisibility',
-		),
-		reorderPlanCompetencyWithVisibility: operation(
-			'competency.reorderPlanCompetencyWithVisibility',
-		),
-		addRelatedCompetencyWithVisibility: operation(
-			'competency.addRelatedCompetencyWithVisibility',
-		),
-		removeRelatedCompetencyWithVisibility: operation(
-			'competency.removeRelatedCompetencyWithVisibility',
-		),
-		createUserEvidenceCompetencyWithVisibility: operation(
-			'competency.createUserEvidenceCompetencyWithVisibility',
-		),
-		updateCourseCompetencySettingsWithVisibility: operation(
-			'competency.updateCourseCompetencySettingsWithVisibility',
-		),
 		createFrameworkWithVisibility: operation(
 			'competency.createFrameworkWithVisibility',
-		),
-		duplicateFrameworkWithVisibility: operation(
-			'competency.duplicateFrameworkWithVisibility',
 		),
 		updateFrameworkWithVisibility: operation(
 			'competency.updateFrameworkWithVisibility',
 		),
-		createWithVisibility: operation('competency.createWithVisibility'),
-		updateWithVisibility: operation('competency.updateWithVisibility'),
+	},
+	grades: {
+		listItems: operation('grades.listItems'),
+		update: operation('grades.update'),
+	},
+	assignments: {
+		list: operation('assignments.list'),
+		submissions: operation('assignments.submissions'),
+		grades: operation('assignments.grades'),
 	},
 };

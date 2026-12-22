@@ -1,10 +1,13 @@
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
 function append(form: URLSearchParams, k: string, value: unknown) {
-	if (value === undefined) return;
+	if (value == null) return;
 	if (value && typeof value === 'object') {
-		for (const [field, item] of Object.entries(value))
+		for (const [field, item] of Object.entries(value)) {
+			if (!/^[a-zA-Z0-9_]+$/.test(field))
+				throw new Error('Invalid Moodle parameter name at ' + k);
 			append(form, k + '[' + field + ']', item);
+		}
 	} else
 		form.set(
 			k,
@@ -88,17 +91,19 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
-		const value = fields[name];
-		if (
-			(typeof value !== 'string' && typeof value !== 'number') ||
-			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
-		)
-			throw new Error('Invalid Moodle path');
-		delete fields[name];
-		return encodeURIComponent(String(value));
-	});
+	const target = fields.fileurl
+		? ''
+		: path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
+				const value = fields[name];
+				if (
+					(typeof value !== 'string' && typeof value !== 'number') ||
+					!String(value) ||
+					/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
+				)
+					throw new Error('Invalid Moodle path');
+				delete fields[name];
+				return encodeURIComponent(String(value));
+			});
 	const { key, baseUrl } = JSON.parse(resolved) as {
 		key: string;
 		baseUrl: string;
@@ -125,10 +130,29 @@ export async function send(
 		server.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:webservice\/rest\/server|login\/index|course\/view|my\/index)\.php$/i,
+				/\/(?:webservice\/rest\/server\.php|course\/view\.php|index\.php|(?:login|my)(?:\/(?:index|courses)\.php)?|admin(?:\/.*)?)$/i,
 				'',
 			);
 	const url = new URL(root + target);
+	if (id === 'files.download' && typeof fields.fileurl === 'string') {
+		const source = new URL(fields.fileurl);
+		const prefix = new URL(root).pathname.replace(/\/$/, '') + '/';
+		const relative = source.pathname.slice(prefix.length);
+		if (
+			source.origin !== server.origin ||
+			source.username ||
+			source.password ||
+			!source.pathname.startsWith(prefix) ||
+			!/^(?:webservice\/)?pluginfile\.php\/.+/.test(relative) ||
+			/%(?:2e|2f|5c)/i.test(relative)
+		)
+			throw new Error('Use a Moodle fileurl from this site.');
+		url.pathname =
+			prefix +
+			relative.replace(/^pluginfile\.php\//, 'webservice/pluginfile.php/');
+		fields.fileurl = undefined;
+	}
+
 	headers.set('Content-Type', 'application/x-www-form-urlencoded');
 	if (id === 'files.upload') {
 		const upload = await resolveFileInput(
@@ -169,7 +193,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -184,17 +208,29 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
 	try {
 		if (isDownload) {
 			const bytes = await readBytes(response);
-			if (!bytes.length) return undefined;
+			const contentType = response.headers.get('content-type');
+			if (!bytes.length && !contentType) return undefined;
+			if (contentType?.includes('json') || bytes[0] === 123) {
+				let payload;
+				try {
+					payload = JSON.parse(bytes.toString('utf8'));
+				} catch {
+					/* Non-JSON file */
+				}
+				checkMoodle(payload, id, method);
+			}
 			return toFileOutput(bytes, response.headers.get('content-type'), {
+				filename: downloadName(id, args),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -207,10 +243,82 @@ export async function send(
 		}
 		const text = await read(response);
 		const payload = JSON.parse(text);
-		if (payload?.exception || payload?.errorcode) return undefined;
+		checkMoodle(payload, id, method);
 		return scrub(payload);
 	} catch (error) {
-		if (error instanceof ResponseTooLarge) throw error;
+		if (error instanceof ApiError || error instanceof ResponseTooLarge)
+			throw error;
 		return undefined;
 	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
+	}
+}
+
+function checkMoodle(payload: unknown, id: string, method: 'GET' | 'POST') {
+	if (
+		!payload ||
+		typeof payload !== 'object' ||
+		!('errorcode' in payload || 'exception' in payload)
+	)
+		return;
+	const code = details(payload) || 'request_failed';
+	const status = code === 'invalidtoken' ? 401 : 200;
+	throw new ApiError(
+		{ method, url: id },
+		{
+			status,
+			ok: false,
+			statusText: 'Moodle request failed',
+			url: id,
+			body: undefined,
+		},
+		'Moodle ' + id + ' failed (200) ' + code,
+	);
 }

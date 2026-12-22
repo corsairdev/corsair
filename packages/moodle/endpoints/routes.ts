@@ -213,7 +213,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day. Use calendar.updateEventStartDayWithVisibility to change live settings.',
+			'Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day.',
 		empty: false,
 		fn: 'core_calendar_update_event_start_day',
 	},
@@ -379,7 +379,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Create course categories. Calls core_course_create_categories. Use course.createCategoriesWithVisibility to change live settings.',
+			'Create course categories. Calls core_course_create_categories.',
 		empty: false,
 		fn: 'core_course_create_categories',
 	},
@@ -388,7 +388,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Create new courses. Calls core_course_create_courses. Use course.createCoursesWithVisibility to change live settings.',
+			'Create hidden records. Use course.createCoursesWithVisibility to publish.',
 		empty: false,
 		fn: 'core_course_create_courses',
 	},
@@ -424,7 +424,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Duplicate an existing course (creating a new one). Calls core_course_duplicate_course.',
+			'Copy a hidden course without users. Use course.duplicateWithUsers to include users or publish.',
 		empty: false,
 		fn: 'core_course_duplicate_course',
 	},
@@ -468,8 +468,7 @@ export const routes = {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
-		description:
-			'Update categories. Calls core_course_update_categories. Use course.updateCategoriesWithVisibility to change live settings.',
+		description: 'Update categories. Calls core_course_update_categories.',
 		empty: true,
 		fn: 'core_course_update_categories',
 	},
@@ -1120,8 +1119,9 @@ export const routes = {
 	'user.updateUserPreferences': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description: 'Update a user\\. Calls core_user_update_user_preferences.',
+		riskLevel: 'destructive',
+		description:
+			'Update user preferences. Calls core_user_update_user_preferences.',
 		empty: true,
 		fn: 'core_user_update_user_preferences',
 	},
@@ -1164,7 +1164,7 @@ export const routes = {
 	'user.setUserPreferences': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set user preferences. Calls core_user_set_user_preferences.',
 		empty: false,
 		fn: 'core_user_set_user_preferences',
@@ -1192,7 +1192,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Set a new parent for a competency. Calls core_competency_set_parent_competency. Use competency.setParentCompetencyWithVisibility to change live settings.',
+			'Set a new parent for a competency. Calls core_competency_set_parent_competency.',
 		empty: false,
 		fn: 'core_competency_set_parent_competency',
 	},
@@ -1219,7 +1219,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Add the competency to a course. Calls core_competency_add_competency_to_course. Use competency.addCompetencyToCourseWithVisibility to change live settings.',
+			'Add the competency to a course. Calls core_competency_add_competency_to_course.',
 		empty: false,
 		fn: 'core_competency_add_competency_to_course',
 	},
@@ -1228,16 +1228,16 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Add the competency to a template. Calls core_competency_add_competency_to_template. Use competency.addCompetencyToTemplateWithVisibility to change live settings.',
+			'Add the competency to a template. Calls core_competency_add_competency_to_template.',
 		empty: false,
 		fn: 'core_competency_add_competency_to_template',
 	},
 	'competency.removeCompetencyFromCourse': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Remove a competency from a course. Calls core_competency_remove_competency_from_course. Use competency.removeCompetencyFromCourseWithVisibility to change live settings.',
+			'Remove a competency from a course. Calls core_competency_remove_competency_from_course.',
 		empty: false,
 		fn: 'core_competency_remove_competency_from_course',
 	},
@@ -1246,16 +1246,16 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. Use competency.setCourseCompetencyRuleoutcomeWithVisibility to change live settings.',
+			'Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome.',
 		empty: false,
 		fn: 'core_competency_set_course_competency_ruleoutcome',
 	},
 	'competency.removeCompetencyFromTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Remove a competency from a template. Calls core_competency_remove_competency_from_template. Use competency.removeCompetencyFromTemplateWithVisibility to change live settings.',
+			'Remove a competency from a template. Calls core_competency_remove_competency_from_template.',
 		empty: false,
 		fn: 'core_competency_remove_competency_from_template',
 	},
@@ -1264,7 +1264,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. Use competency.reorderCourseCompetencyWithVisibility to change live settings.',
+			'Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency.',
 		empty: false,
 		fn: 'core_competency_reorder_course_competency',
 	},
@@ -1273,7 +1273,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. Use competency.reorderTemplateCompetencyWithVisibility to change live settings.',
+			'Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency.',
 		empty: false,
 		fn: 'core_competency_reorder_template_competency',
 	},
@@ -1282,16 +1282,16 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Creates new learning plan templates. Calls core_competency_create_template. Use competency.createTemplateWithVisibility to change live settings.',
+			'Create hidden records. Use competency.createTemplateWithVisibility to publish.',
 		empty: false,
 		fn: 'core_competency_create_template',
 	},
 	'competency.duplicateTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Duplicate learning plan template. Calls core_competency_duplicate_template. Use competency.duplicateTemplateWithVisibility to change live settings.',
+			'Duplicate learning plan template. Calls core_competency_duplicate_template.',
 		empty: false,
 		fn: 'core_competency_duplicate_template',
 	},
@@ -1361,18 +1361,16 @@ export const routes = {
 	'competency.completePlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Complete learning plan. Calls core_competency_complete_plan. Use competency.completePlanWithVisibility to change live settings.',
+		riskLevel: 'destructive',
+		description: 'Complete learning plan. Calls core_competency_complete_plan.',
 		empty: false,
 		fn: 'core_competency_complete_plan',
 	},
 	'competency.reopenPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Reopen learning plan. Calls core_competency_reopen_plan. Use competency.reopenPlanWithVisibility to change live settings.',
+		riskLevel: 'destructive',
+		description: 'Reopen learning plan. Calls core_competency_reopen_plan.',
 		empty: false,
 		fn: 'core_competency_reopen_plan',
 	},
@@ -1396,7 +1394,7 @@ export const routes = {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
 		riskLevel: 'read',
-		description: 'List a user\\. Calls core_competency_list_user_plans.',
+		description: 'List user plans. Calls core_competency_list_user_plans.',
 		empty: false,
 		fn: 'core_competency_list_user_plans',
 	},
@@ -1414,16 +1412,16 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Add the competency to a learning plan. Calls core_competency_add_competency_to_plan. Use competency.addCompetencyToPlanWithVisibility to change live settings.',
+			'Add the competency to a learning plan. Calls core_competency_add_competency_to_plan.',
 		empty: false,
 		fn: 'core_competency_add_competency_to_plan',
 	},
 	'competency.removeCompetencyFromPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan. Use competency.removeCompetencyFromPlanWithVisibility to change live settings.',
+			'Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan.',
 		empty: false,
 		fn: 'core_competency_remove_competency_from_plan',
 	},
@@ -1432,7 +1430,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. Use competency.reorderPlanCompetencyWithVisibility to change live settings.',
+			'Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency.',
 		empty: false,
 		fn: 'core_competency_reorder_plan_competency',
 	},
@@ -1458,16 +1456,16 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Adds a related competency. Calls core_competency_add_related_competency. Use competency.addRelatedCompetencyWithVisibility to change live settings.',
+			'Adds a related competency. Calls core_competency_add_related_competency.',
 		empty: false,
 		fn: 'core_competency_add_related_competency',
 	},
 	'competency.removeRelatedCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Remove a related competency. Calls core_competency_remove_related_competency. Use competency.removeRelatedCompetencyWithVisibility to change live settings.',
+			'Remove a related competency. Calls core_competency_remove_related_competency.',
 		empty: false,
 		fn: 'core_competency_remove_related_competency',
 	},
@@ -1494,7 +1492,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. Use competency.createUserEvidenceCompetencyWithVisibility to change live settings.',
+			'Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency.',
 		empty: false,
 		fn: 'core_competency_create_user_evidence_competency',
 	},
@@ -1548,7 +1546,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Update the course competency settings. Calls core_competency_update_course_competency_settings. Use competency.updateCourseCompetencySettingsWithVisibility to change live settings.',
+			'Update the course competency settings. Calls core_competency_update_course_competency_settings.',
 		empty: false,
 		fn: 'core_competency_update_course_competency_settings',
 	},
@@ -1634,7 +1632,7 @@ export const routes = {
 	'site.updateInplaceEditable': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Generic service to update title. Calls core_update_inplace_editable.',
 		empty: false,
@@ -1645,7 +1643,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Creates new competency frameworks. Calls core_competency_create_competency_framework. Use competency.createFrameworkWithVisibility to change live settings.',
+			'Create hidden records. Use competency.createFrameworkWithVisibility to publish.',
 		empty: false,
 		fn: 'core_competency_create_competency_framework',
 	},
@@ -1661,9 +1659,9 @@ export const routes = {
 	'competency.duplicateFramework': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. Use competency.duplicateFrameworkWithVisibility to change live settings.',
+			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework.',
 		empty: false,
 		fn: 'core_competency_duplicate_competency_framework',
 	},
@@ -1717,7 +1715,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Creates new competencies. Calls core_competency_create_competency. Use competency.createWithVisibility to change live settings.',
+			'Creates new competencies. Calls core_competency_create_competency.',
 		empty: false,
 		fn: 'core_competency_create_competency',
 	},
@@ -1753,7 +1751,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'write',
 		description:
-			'Update a competency. Calls core_competency_update_competency. Use competency.updateWithVisibility to change live settings.',
+			'Update a competency. Calls core_competency_update_competency.',
 		empty: false,
 		fn: 'core_competency_update_competency',
 	},
@@ -1909,24 +1907,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_competency_template_viewed',
 	},
-	'calendar.updateEventStartDayWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_calendar_update_event_start_day',
-	},
-	'course.createCategoriesWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Create course categories. Calls core_course_create_categories. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_course_create_categories',
-	},
 	'course.createCoursesWithVisibility': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -1935,15 +1915,6 @@ export const routes = {
 			'Create new courses. Calls core_course_create_courses. Allows changes to visibility, status or notifications.',
 		empty: false,
 		fn: 'core_course_create_courses',
-	},
-	'course.updateCategoriesWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Update categories. Calls core_course_update_categories. Allows changes to visibility, status or notifications.',
-		empty: true,
-		fn: 'core_course_update_categories',
 	},
 	'course.updateCoursesWithVisibility': {
 		method: 'POST',
@@ -1954,78 +1925,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_course_update_courses',
 	},
-	'competency.setParentCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Set a new parent for a competency. Calls core_competency_set_parent_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_set_parent_competency',
-	},
-	'competency.addCompetencyToCourseWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Add the competency to a course. Calls core_competency_add_competency_to_course. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_add_competency_to_course',
-	},
-	'competency.addCompetencyToTemplateWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Add the competency to a template. Calls core_competency_add_competency_to_template. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_add_competency_to_template',
-	},
-	'competency.removeCompetencyFromCourseWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Remove a competency from a course. Calls core_competency_remove_competency_from_course. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_remove_competency_from_course',
-	},
-	'competency.setCourseCompetencyRuleoutcomeWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_set_course_competency_ruleoutcome',
-	},
-	'competency.removeCompetencyFromTemplateWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Remove a competency from a template. Calls core_competency_remove_competency_from_template. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_remove_competency_from_template',
-	},
-	'competency.reorderCourseCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_reorder_course_competency',
-	},
-	'competency.reorderTemplateCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_reorder_template_competency',
-	},
 	'competency.createTemplateWithVisibility': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -2034,15 +1933,6 @@ export const routes = {
 			'Creates new learning plan templates. Calls core_competency_create_template. Allows changes to visibility, status or notifications.',
 		empty: false,
 		fn: 'core_competency_create_template',
-	},
-	'competency.duplicateTemplateWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Duplicate learning plan template. Calls core_competency_duplicate_template. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_duplicate_template',
 	},
 	'competency.updateTemplateWithVisibility': {
 		method: 'POST',
@@ -2071,87 +1961,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_competency_update_plan',
 	},
-	'competency.completePlanWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Complete learning plan. Calls core_competency_complete_plan. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_complete_plan',
-	},
-	'competency.reopenPlanWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Reopen learning plan. Calls core_competency_reopen_plan. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_reopen_plan',
-	},
-	'competency.addCompetencyToPlanWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Add the competency to a learning plan. Calls core_competency_add_competency_to_plan. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_add_competency_to_plan',
-	},
-	'competency.removeCompetencyFromPlanWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_remove_competency_from_plan',
-	},
-	'competency.reorderPlanCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_reorder_plan_competency',
-	},
-	'competency.addRelatedCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Adds a related competency. Calls core_competency_add_related_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_add_related_competency',
-	},
-	'competency.removeRelatedCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Remove a related competency. Calls core_competency_remove_related_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_remove_related_competency',
-	},
-	'competency.createUserEvidenceCompetencyWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_create_user_evidence_competency',
-	},
-	'competency.updateCourseCompetencySettingsWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Update the course competency settings. Calls core_competency_update_course_competency_settings. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_update_course_competency_settings',
-	},
 	'competency.createFrameworkWithVisibility': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -2160,15 +1969,6 @@ export const routes = {
 			'Creates new competency frameworks. Calls core_competency_create_competency_framework. Allows changes to visibility, status or notifications.',
 		empty: false,
 		fn: 'core_competency_create_competency_framework',
-	},
-	'competency.duplicateFrameworkWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_duplicate_competency_framework',
 	},
 	'competency.updateFrameworkWithVisibility': {
 		method: 'POST',
@@ -2179,24 +1979,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_competency_update_competency_framework',
 	},
-	'competency.createWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Creates new competencies. Calls core_competency_create_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_create_competency',
-	},
-	'competency.updateWithVisibility': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Update a competency. Calls core_competency_update_competency. Allows changes to visibility, status or notifications.',
-		empty: false,
-		fn: 'core_competency_update_competency',
-	},
 	'files.download': {
 		method: 'GET',
 		path: '/webservice/pluginfile.php/{contextId}/{component}/{fileArea}/{itemId}/{filename}',
@@ -2205,5 +1987,112 @@ export const routes = {
 			'Fetch a course resource with the current web service token. Requires file download permission.',
 		empty: false,
 		fn: 'pluginfile',
+	},
+	'course.duplicateWithUsers': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description: 'Duplicate a course with enrollment or publication settings.',
+		empty: false,
+		fn: 'core_course_duplicate_course',
+	},
+	'enrollments.enrol': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Assign a user to a course with manual enrollment. Calls enrol_manual_enrol_users.',
+		empty: true,
+		fn: 'enrol_manual_enrol_users',
+	},
+	'enrollments.unenrol': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Remove a manual course enrollment. Calls enrol_manual_unenrol_users.',
+		empty: true,
+		fn: 'enrol_manual_unenrol_users',
+	},
+	'users.create': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Create user accounts. Auto-generated passwords can trigger an email. Calls core_user_create_users.',
+		empty: false,
+		fn: 'core_user_create_users',
+	},
+	'users.update': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Change account details or suspension status. Calls core_user_update_users.',
+		empty: true,
+		fn: 'core_user_update_users',
+	},
+	'groups.update': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Update a study group name or description. Calls core_group_update_groups.',
+		empty: true,
+		fn: 'core_group_update_groups',
+	},
+	'notes.update': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Update note text and who can read it. Calls core_notes_update_notes.',
+		empty: false,
+		fn: 'core_notes_update_notes',
+	},
+	'grades.listItems': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'List a course\u2019s grade items. Calls core_grades_get_gradeitems.',
+		empty: false,
+		fn: 'core_grades_get_gradeitems',
+	},
+	'grades.update': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Update student grades. A return code of zero indicates success. Calls core_grades_update_grades.',
+		empty: false,
+		fn: 'core_grades_update_grades',
+	},
+	'assignments.list': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Read assignments for the selected courses. Calls mod_assign_get_assignments.',
+		empty: false,
+		fn: 'mod_assign_get_assignments',
+	},
+	'assignments.submissions': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Read submissions for the selected assignments. Calls mod_assign_get_submissions.',
+		empty: false,
+		fn: 'mod_assign_get_submissions',
+	},
+	'assignments.grades': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Read grades for the selected assignments. Calls mod_assign_get_grades.',
+		empty: false,
+		fn: 'mod_assign_get_grades',
 	},
 } as const;

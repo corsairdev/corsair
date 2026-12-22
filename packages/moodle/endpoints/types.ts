@@ -1,3 +1,5 @@
+// The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
+
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -17,6 +19,16 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
 }
+// An absent response payload is different from a collection with zero entries.
+function hasPayload(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
+
 export const moodleEndpointInputSchemas = {
 	'site.info': z.strictObject({}),
 	'courses.list': z.strictObject({
@@ -248,16 +260,10 @@ export const moodleEndpointInputSchemas = {
 		courseid: z.number().int(),
 		categoryid: z.number().int(),
 	}),
-	'calendar.updateEventStartDay': z
-		.strictObject({ eventid: z.number().int(), daytimestamp: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use calendar.updateEventStartDayWithVisibility for live settings.',
-		),
+	'calendar.updateEventStartDay': z.strictObject({
+		eventid: z.number().int(),
+		daytimestamp: z.number().int(),
+	}),
 	'calendar.createCalendarEvents': z.strictObject({
 		events: z
 			.array(
@@ -327,7 +333,17 @@ export const moodleEndpointInputSchemas = {
 		members: z.array(z.record(z.string(), z.unknown())).min(1),
 	}),
 	'cohort.createCohorts': z.strictObject({
-		cohorts: z.array(z.record(z.string(), z.unknown())).min(1),
+		cohorts: z
+			.array(
+				z.looseObject({
+					name: z.string().min(1),
+					idnumber: z.string().optional(),
+					categorytype: z
+						.strictObject({ type: z.string().min(1), value: z.string().min(1) })
+						.optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'cohort.deleteCohortMembers': z.strictObject({
 		members: z.array(z.record(z.string(), z.unknown())).min(1),
@@ -371,23 +387,47 @@ export const moodleEndpointInputSchemas = {
 		cohortids: z.array(z.number().int().positive()).min(1).optional(),
 	}),
 	'cohort.updateCohorts': z.strictObject({
-		cohorts: z.array(z.record(z.string(), z.unknown())).min(1),
+		cohorts: z
+			.array(
+				z.looseObject({
+					id: z.number().int().positive(),
+					name: z.string().min(1).optional(),
+					idnumber: z.string().optional(),
+					categorytype: z
+						.strictObject({ type: z.string().min(1), value: z.string().min(1) })
+						.optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'course.createCategories': z
 		.strictObject({
-			categories: z.array(z.record(z.string(), z.unknown())).min(1),
+			categories: z
+				.array(
+					z.looseObject({
+						name: z.string().min(1),
+						parent: z.number().int().nonnegative().optional(),
+						description: z.string().optional(),
+					}),
+				)
+				.min(1),
 		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use course.createCategoriesWithVisibility for live settings.',
-		),
+		.refine((v) => v.categories.every((x) => !('visible' in x))),
 	'course.createCourses': z
 		.strictObject({
-			courses: z.array(z.record(z.string(), z.unknown())).min(1),
+			courses: z
+				.array(
+					z.looseObject({
+						fullname: z.string().min(1),
+						shortname: z.string().min(1),
+						categoryid: z.number().int().positive(),
+						summary: z.string().nullable().optional(),
+						visible: z
+							.union([z.boolean(), z.literal(0), z.literal(1)])
+							.optional(),
+					}),
+				)
+				.min(1),
 		})
 		.refine(
 			(v) =>
@@ -396,7 +436,10 @@ export const moodleEndpointInputSchemas = {
 					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
 				),
 			'Use course.createCoursesWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			courses: v.courses.map((c) => ({ ...c, visible: 0 })),
+		})),
 	'course.deleteCategories': z.strictObject({
 		categories: z.array(z.record(z.string(), z.unknown())).min(1),
 	}),
@@ -406,14 +449,18 @@ export const moodleEndpointInputSchemas = {
 	'course.deleteModules': z.strictObject({
 		cmids: z.array(z.number().int().positive()).min(1),
 	}),
-	'course.duplicateCourse': z.strictObject({
-		courseid: z.number().int(),
-		fullname: z.string(),
-		shortname: z.string(),
-		categoryid: z.number().int(),
-		visible: z.number().int().optional(),
-		options: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
-	}),
+	'course.duplicateCourse': z
+		.strictObject({
+			courseid: z.number().int().positive(),
+			fullname: z.string().min(1),
+			shortname: z.string().min(1),
+			categoryid: z.number().int().positive(),
+		})
+		.transform((v) => ({
+			...v,
+			visible: 0,
+			options: [{ name: 'users', value: 0 }],
+		})),
 	'course.getModule': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -454,19 +501,34 @@ export const moodleEndpointInputSchemas = {
 	}),
 	'course.updateCategories': z
 		.strictObject({
-			categories: z.array(z.record(z.string(), z.unknown())).min(1),
+			categories: z
+				.array(
+					z.looseObject({
+						id: z.number().int().positive(),
+						name: z.string().min(1).optional(),
+						parent: z.number().int().nonnegative().optional(),
+						description: z.string().optional(),
+					}),
+				)
+				.min(1),
 		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use course.updateCategoriesWithVisibility for live settings.',
-		),
+		.refine((v) => v.categories.every((x) => !('visible' in x))),
 	'course.updateCourses': z
 		.strictObject({
-			courses: z.array(z.record(z.string(), z.unknown())).min(1),
+			courses: z
+				.array(
+					z.looseObject({
+						id: z.number().int().positive(),
+						fullname: z.string().min(1).optional(),
+						shortname: z.string().min(1).optional(),
+						categoryid: z.number().int().positive().optional(),
+						summary: z.string().nullable().optional(),
+						visible: z
+							.union([z.boolean(), z.literal(0), z.literal(1)])
+							.optional(),
+					}),
+				)
+				.min(1),
 		})
 		.refine(
 			(v) =>
@@ -779,7 +841,10 @@ export const moodleEndpointInputSchemas = {
 					]),
 					text: z.string().min(1),
 					format: z
-						.union([z.number().int(), z.enum(['text', 'html'])])
+						.union([z.number().int(), z.enum(['text', 'html', 'markdown'])])
+						.transform((v) =>
+							typeof v === 'number' ? v : { text: 2, html: 1, markdown: 4 }[v],
+						)
 						.optional(),
 					clientnoteid: z.string().min(1).optional(),
 				}),
@@ -798,10 +863,30 @@ export const moodleEndpointInputSchemas = {
 		userid: z.number().int().optional(),
 	}),
 	'role.assignRoles': z.strictObject({
-		assignments: z.array(z.record(z.string(), z.unknown())).min(1),
+		assignments: z
+			.array(
+				z.looseObject({
+					roleid: z.number().int().positive(),
+					userid: z.number().int().positive(),
+					contextid: z.number().int().positive().optional(),
+					contextlevel: z.string().min(1).optional(),
+					instanceid: z.number().int().positive().optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'role.unassignRoles': z.strictObject({
-		unassignments: z.array(z.record(z.string(), z.unknown())).min(1),
+		unassignments: z
+			.array(
+				z.looseObject({
+					roleid: z.number().int().positive(),
+					userid: z.number().int().positive(),
+					contextid: z.number().int().positive().optional(),
+					contextlevel: z.string().min(1).optional(),
+					instanceid: z.number().int().positive().optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'tag.getTagindex': z.strictObject({
 		tagindex: z.strictObject({
@@ -908,136 +993,64 @@ export const moodleEndpointInputSchemas = {
 	'user.getPrivateFilesInfo': z.strictObject({
 		userid: z.number().int().optional(),
 	}),
-	'competency.setParentCompetency': z
-		.strictObject({
-			competencyid: z.number().int(),
-			parentid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.setParentCompetencyWithVisibility for live settings.',
-		),
+	'competency.setParentCompetency': z.strictObject({
+		competencyid: z.number().int(),
+		parentid: z.number().int(),
+	}),
 	'competency.listCourseModuleCompetencies': z.strictObject({
 		cmid: z.number().int(),
 	}),
 	'competency.countCourseModuleCompetencies': z.strictObject({
 		cmid: z.number().int(),
 	}),
-	'competency.addCompetencyToCourse': z
-		.strictObject({
-			courseid: z.number().int(),
-			competencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.addCompetencyToCourseWithVisibility for live settings.',
-		),
-	'competency.addCompetencyToTemplate': z
-		.strictObject({
-			templateid: z.number().int(),
-			competencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.addCompetencyToTemplateWithVisibility for live settings.',
-		),
-	'competency.removeCompetencyFromCourse': z
-		.strictObject({
-			courseid: z.number().int(),
-			competencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.removeCompetencyFromCourseWithVisibility for live settings.',
-		),
-	'competency.setCourseCompetencyRuleoutcome': z
-		.strictObject({
-			coursecompetencyid: z.number().int(),
-			ruleoutcome: z.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			]),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.setCourseCompetencyRuleoutcomeWithVisibility for live settings.',
-		),
-	'competency.removeCompetencyFromTemplate': z
-		.strictObject({
-			templateid: z.number().int(),
-			competencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.removeCompetencyFromTemplateWithVisibility for live settings.',
-		),
-	'competency.reorderCourseCompetency': z
-		.strictObject({
-			courseid: z.number().int(),
-			competencyidfrom: z.number().int(),
-			competencyidto: z.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			]),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.reorderCourseCompetencyWithVisibility for live settings.',
-		),
-	'competency.reorderTemplateCompetency': z
-		.strictObject({
-			templateid: z.number().int(),
-			competencyidfrom: z.number().int(),
-			competencyidto: z.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			]),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.reorderTemplateCompetencyWithVisibility for live settings.',
-		),
+	'competency.addCompetencyToCourse': z.strictObject({
+		courseid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.addCompetencyToTemplate': z.strictObject({
+		templateid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.removeCompetencyFromCourse': z.strictObject({
+		courseid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.setCourseCompetencyRuleoutcome': z.strictObject({
+		coursecompetencyid: z.number().int(),
+		ruleoutcome: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
+	'competency.removeCompetencyFromTemplate': z.strictObject({
+		templateid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.reorderCourseCompetency': z.strictObject({
+		courseid: z.number().int(),
+		competencyidfrom: z.number().int(),
+		competencyidto: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
+	'competency.reorderTemplateCompetency': z.strictObject({
+		templateid: z.number().int(),
+		competencyidfrom: z.number().int(),
+		competencyidto: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
 	'competency.createTemplate': z
 		.strictObject({ template: z.record(z.string(), z.unknown()) })
 		.refine(
@@ -1047,17 +1060,9 @@ export const moodleEndpointInputSchemas = {
 					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
 				),
 			'Use competency.createTemplateWithVisibility for live settings.',
-		),
-	'competency.duplicateTemplate': z
-		.strictObject({ id: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.duplicateTemplateWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({ ...v, template: { ...v.template, visible: 0 } })),
+	'competency.duplicateTemplate': z.strictObject({ id: z.number().int() }),
 	'competency.readTemplate': z.strictObject({ id: z.number().int() }),
 	'competency.deleteTemplate': z.strictObject({
 		id: z.number().int(),
@@ -1150,113 +1155,47 @@ export const moodleEndpointInputSchemas = {
 				),
 			'Use competency.updatePlanWithVisibility for live settings.',
 		),
-	'competency.completePlan': z
-		.strictObject({ planid: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.completePlanWithVisibility for live settings.',
-		),
-	'competency.reopenPlan': z
-		.strictObject({ planid: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.reopenPlanWithVisibility for live settings.',
-		),
+	'competency.completePlan': z.strictObject({ planid: z.number().int() }),
+	'competency.reopenPlan': z.strictObject({ planid: z.number().int() }),
 	'competency.readPlan': z.strictObject({ id: z.number().int() }),
 	'competency.deletePlan': z.strictObject({ id: z.number().int() }),
 	'competency.listUserPlans': z.strictObject({ userid: z.number().int() }),
 	'competency.listPlanCompetencies': z.strictObject({ id: z.number().int() }),
-	'competency.addCompetencyToPlan': z
-		.strictObject({ planid: z.number().int(), competencyid: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.addCompetencyToPlanWithVisibility for live settings.',
-		),
-	'competency.removeCompetencyFromPlan': z
-		.strictObject({ planid: z.number().int(), competencyid: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.removeCompetencyFromPlanWithVisibility for live settings.',
-		),
-	'competency.reorderPlanCompetency': z
-		.strictObject({
-			planid: z.number().int(),
-			competencyidfrom: z.number().int(),
-			competencyidto: z.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			]),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.reorderPlanCompetencyWithVisibility for live settings.',
-		),
+	'competency.addCompetencyToPlan': z.strictObject({
+		planid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.removeCompetencyFromPlan': z.strictObject({
+		planid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.reorderPlanCompetency': z.strictObject({
+		planid: z.number().int(),
+		competencyidfrom: z.number().int(),
+		competencyidto: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
 	'competency.approvePlan': z.strictObject({ id: z.number().int() }),
 	'competency.getScaleValues': z.strictObject({ scaleid: z.number().int() }),
-	'competency.addRelatedCompetency': z
-		.strictObject({
-			competencyid: z.number().int(),
-			relatedcompetencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.addRelatedCompetencyWithVisibility for live settings.',
-		),
-	'competency.removeRelatedCompetency': z
-		.strictObject({
-			competencyid: z.number().int(),
-			relatedcompetencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.removeRelatedCompetencyWithVisibility for live settings.',
-		),
+	'competency.addRelatedCompetency': z.strictObject({
+		competencyid: z.number().int(),
+		relatedcompetencyid: z.number().int(),
+	}),
+	'competency.removeRelatedCompetency': z.strictObject({
+		competencyid: z.number().int(),
+		relatedcompetencyid: z.number().int(),
+	}),
 	'competency.readUserEvidence': z.strictObject({ id: z.number().int() }),
 	'competency.deleteUserEvidence': z.strictObject({ id: z.number().int() }),
-	'competency.createUserEvidenceCompetency': z
-		.strictObject({
-			userevidenceid: z.number().int(),
-			competencyid: z.number().int(),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.createUserEvidenceCompetencyWithVisibility for live settings.',
-		),
+	'competency.createUserEvidenceCompetency': z.strictObject({
+		userevidenceid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
 	'competency.deleteUserEvidenceCompetency': z.strictObject({
 		userevidenceid: z.number().int(),
 		competencyid: z.number().int(),
@@ -1308,25 +1247,16 @@ export const moodleEndpointInputSchemas = {
 	'competency.requestReviewOfUserEvidenceLinkedCompetencies': z.strictObject({
 		id: z.number().int(),
 	}),
-	'competency.updateCourseCompetencySettings': z
-		.strictObject({
-			courseid: z.number().int(),
-			settings: z.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			]),
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.updateCourseCompetencySettingsWithVisibility for live settings.',
-		),
+	'competency.updateCourseCompetencySettings': z.strictObject({
+		courseid: z.number().int(),
+		settings: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
 	'competency.deleteEvidence': z.strictObject({ id: z.number().int() }),
 	'notifications.list': z.strictObject({ contextid: z.number().int() }),
 	'site.getComponentStrings': z.strictObject({
@@ -1380,18 +1310,13 @@ export const moodleEndpointInputSchemas = {
 					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
 				),
 			'Use competency.createFrameworkWithVisibility for live settings.',
-		),
+		)
+		.transform((v) => ({
+			...v,
+			competencyframework: { ...v.competencyframework, visible: 0 },
+		})),
 	'competency.readFramework': z.strictObject({ id: z.number().int() }),
-	'competency.duplicateFramework': z
-		.strictObject({ id: z.number().int() })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.duplicateFrameworkWithVisibility for live settings.',
-		),
+	'competency.duplicateFramework': z.strictObject({ id: z.number().int() }),
 	'competency.deleteFramework': z.strictObject({ id: z.number().int() }),
 	'competency.updateFramework': z
 		.strictObject({ competencyframework: z.record(z.string(), z.unknown()) })
@@ -1462,29 +1387,15 @@ export const moodleEndpointInputSchemas = {
 		]),
 	}),
 	'competency.viewFramework': z.strictObject({ id: z.number().int() }),
-	'competency.create': z
-		.strictObject({ competency: z.record(z.string(), z.unknown()) })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.createWithVisibility for live settings.',
-		),
+	'competency.create': z.strictObject({
+		competency: z.record(z.string(), z.unknown()),
+	}),
 	'competency.read': z.strictObject({ id: z.number().int() }),
 	'competency.view': z.strictObject({ id: z.number().int() }),
 	'competency.delete': z.strictObject({ id: z.number().int() }),
-	'competency.update': z
-		.strictObject({ competency: z.record(z.string(), z.unknown()) })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v,
-					/^(visible|visibility|notify|sendmessage|sendnotification|published|status|enablecompletion|visibleold|startdate|eventtype|groupid)$/i,
-				),
-			'Use competency.updateWithVisibility for live settings.',
-		),
+	'competency.update': z.strictObject({
+		competency: z.record(z.string(), z.unknown()),
+	}),
 	'competency.list': z.strictObject({
 		filters: z
 			.array(z.object({ column: z.string(), value: z.string() }))
@@ -1570,79 +1481,39 @@ export const moodleEndpointInputSchemas = {
 			.optional(),
 	}),
 	'competency.viewTemplate': z.strictObject({ id: z.number().int() }),
-	'calendar.updateEventStartDayWithVisibility': z.strictObject({
-		eventid: z.number().int(),
-		daytimestamp: z.number().int(),
-	}),
-	'course.createCategoriesWithVisibility': z.strictObject({
-		categories: z.array(z.record(z.string(), z.unknown())).min(1),
-	}),
 	'course.createCoursesWithVisibility': z.strictObject({
-		courses: z.array(z.record(z.string(), z.unknown())).min(1),
-	}),
-	'course.updateCategoriesWithVisibility': z.strictObject({
-		categories: z.array(z.record(z.string(), z.unknown())).min(1),
+		courses: z
+			.array(
+				z.looseObject({
+					fullname: z.string().min(1),
+					shortname: z.string().min(1),
+					categoryid: z.number().int().positive(),
+					summary: z.string().nullable().optional(),
+					visible: z
+						.union([z.boolean(), z.literal(0), z.literal(1)])
+						.optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'course.updateCoursesWithVisibility': z.strictObject({
-		courses: z.array(z.record(z.string(), z.unknown())).min(1),
-	}),
-	'competency.setParentCompetencyWithVisibility': z.strictObject({
-		competencyid: z.number().int(),
-		parentid: z.number().int(),
-	}),
-	'competency.addCompetencyToCourseWithVisibility': z.strictObject({
-		courseid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.addCompetencyToTemplateWithVisibility': z.strictObject({
-		templateid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.removeCompetencyFromCourseWithVisibility': z.strictObject({
-		courseid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.setCourseCompetencyRuleoutcomeWithVisibility': z.strictObject({
-		coursecompetencyid: z.number().int(),
-		ruleoutcome: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-	}),
-	'competency.removeCompetencyFromTemplateWithVisibility': z.strictObject({
-		templateid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.reorderCourseCompetencyWithVisibility': z.strictObject({
-		courseid: z.number().int(),
-		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-	}),
-	'competency.reorderTemplateCompetencyWithVisibility': z.strictObject({
-		templateid: z.number().int(),
-		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		courses: z
+			.array(
+				z.looseObject({
+					id: z.number().int().positive(),
+					fullname: z.string().min(1).optional(),
+					shortname: z.string().min(1).optional(),
+					categoryid: z.number().int().positive().optional(),
+					summary: z.string().nullable().optional(),
+					visible: z
+						.union([z.boolean(), z.literal(0), z.literal(1)])
+						.optional(),
+				}),
+			)
+			.min(1),
 	}),
 	'competency.createTemplateWithVisibility': z.strictObject({
 		template: z.record(z.string(), z.unknown()),
-	}),
-	'competency.duplicateTemplateWithVisibility': z.strictObject({
-		id: z.number().int(),
 	}),
 	'competency.updateTemplateWithVisibility': z.strictObject({
 		template: z.record(z.string(), z.unknown()),
@@ -1653,620 +1524,837 @@ export const moodleEndpointInputSchemas = {
 	'competency.updatePlanWithVisibility': z.strictObject({
 		plan: z.record(z.string(), z.unknown()),
 	}),
-	'competency.completePlanWithVisibility': z.strictObject({
-		planid: z.number().int(),
-	}),
-	'competency.reopenPlanWithVisibility': z.strictObject({
-		planid: z.number().int(),
-	}),
-	'competency.addCompetencyToPlanWithVisibility': z.strictObject({
-		planid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.removeCompetencyFromPlanWithVisibility': z.strictObject({
-		planid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.reorderPlanCompetencyWithVisibility': z.strictObject({
-		planid: z.number().int(),
-		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-	}),
-	'competency.addRelatedCompetencyWithVisibility': z.strictObject({
-		competencyid: z.number().int(),
-		relatedcompetencyid: z.number().int(),
-	}),
-	'competency.removeRelatedCompetencyWithVisibility': z.strictObject({
-		competencyid: z.number().int(),
-		relatedcompetencyid: z.number().int(),
-	}),
-	'competency.createUserEvidenceCompetencyWithVisibility': z.strictObject({
-		userevidenceid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.updateCourseCompetencySettingsWithVisibility': z.strictObject({
-		courseid: z.number().int(),
-		settings: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-	}),
 	'competency.createFrameworkWithVisibility': z.strictObject({
 		competencyframework: z.record(z.string(), z.unknown()),
-	}),
-	'competency.duplicateFrameworkWithVisibility': z.strictObject({
-		id: z.number().int(),
 	}),
 	'competency.updateFrameworkWithVisibility': z.strictObject({
 		competencyframework: z.record(z.string(), z.unknown()),
 	}),
-	'competency.createWithVisibility': z.strictObject({
-		competency: z.record(z.string(), z.unknown()),
+	'files.download': z.union([
+		z.strictObject({
+			contextId: z.number().int().positive(),
+			component: z.string().min(1),
+			fileArea: z.string().min(1),
+			itemId: z.number().int().nonnegative(),
+			filename: z.string().min(1),
+		}),
+		z.strictObject({ fileurl: z.url() }),
+	]),
+	'course.duplicateWithUsers': z.strictObject({
+		courseid: z.number().int(),
+		fullname: z.string(),
+		shortname: z.string(),
+		categoryid: z.number().int(),
+		visible: z.number().int().optional(),
+		options: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
 	}),
-	'competency.updateWithVisibility': z.strictObject({
-		competency: z.record(z.string(), z.unknown()),
+	'enrollments.enrol': z.strictObject({
+		enrolments: z
+			.array(
+				z.strictObject({
+					courseid: z.number().int().positive(),
+					userid: z.number().int().positive(),
+					roleid: z.number().int().positive(),
+					timestart: z.number().int().nonnegative().optional(),
+					timeend: z.number().int().nonnegative().optional(),
+					suspend: z.boolean().optional(),
+				}),
+			)
+			.min(1),
 	}),
-	'files.download': z.strictObject({
-		contextId: z.number().int().positive(),
+	'enrollments.unenrol': z.strictObject({
+		enrolments: z
+			.array(
+				z.strictObject({
+					courseid: z.number().int().positive(),
+					userid: z.number().int().positive(),
+					roleid: z.number().int().positive().optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'users.create': z.strictObject({
+		users: z
+			.array(
+				z.strictObject({
+					username: z.string().min(1),
+					firstname: z.string().min(1),
+					lastname: z.string().min(1),
+					email: z.email(),
+					password: z.string().min(1).optional(),
+					auth: z.string().min(1).optional(),
+					createpassword: z.boolean().optional(),
+					lang: z.string().min(1).optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'users.update': z.strictObject({
+		users: z
+			.array(
+				z.strictObject({
+					id: z.number().int().positive(),
+					username: z.string().min(1).optional(),
+					firstname: z.string().min(1).optional(),
+					lastname: z.string().min(1).optional(),
+					email: z.email().optional(),
+					suspended: z.boolean().optional(),
+					lang: z.string().min(1).optional(),
+					timezone: z.string().min(1).optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'groups.update': z.strictObject({
+		groups: z
+			.array(
+				z.strictObject({
+					id: z.number().int().positive(),
+					name: z.string().min(1).optional(),
+					description: z.string().optional(),
+					descriptionformat: z.number().int().nonnegative().optional(),
+					idnumber: z.string().min(1).optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'notes.update': z.strictObject({
+		notes: z
+			.array(
+				z.strictObject({
+					id: z.number().int().positive(),
+					publishstate: z.enum(['personal', 'course', 'site']),
+					text: z.string().min(1),
+					format: z
+						.union([z.number().int(), z.enum(['text', 'html', 'markdown'])])
+						.transform((v) =>
+							typeof v === 'number' ? v : { text: 2, html: 1, markdown: 4 }[v],
+						)
+						.optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'grades.listItems': z.strictObject({ courseid: z.number().int().positive() }),
+	'grades.update': z.strictObject({
+		source: z.string().min(1),
+		courseid: z.number().int().positive(),
 		component: z.string().min(1),
-		fileArea: z.string().min(1),
-		itemId: z.number().int().nonnegative(),
-		filename: z.string().min(1),
+		activityid: z.number().int().positive(),
+		itemnumber: z.number().int().nonnegative().optional(),
+		grades: z
+			.array(
+				z.strictObject({
+					studentid: z.number().int().positive(),
+					grade: z.number(),
+					str_feedback: z.string().optional(),
+				}),
+			)
+			.min(1),
+	}),
+	'assignments.list': z.strictObject({
+		courseids: z.array(z.number().int().positive()).min(1),
+		includenotenrolledcourses: z.boolean().optional(),
+	}),
+	'assignments.submissions': z.strictObject({
+		assignmentids: z.array(z.number().int().positive()).min(1),
+		since: z.number().int().nonnegative().optional(),
+	}),
+	'assignments.grades': z.strictObject({
+		assignmentids: z.array(z.number().int().positive()).min(1),
+		since: z.number().int().nonnegative().optional(),
 	}),
 };
 export const moodleEndpointOutputSchemas = {
-	'site.info': z.looseObject({
-		sitename: z.string(),
-		userid: z.union([z.number(), z.string()]),
-		siteurl: z.string(),
-		functions: z.array(z.looseObject({ name: z.string() })),
-	}),
-	'courses.list': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			fullname: z.string(),
-			shortname: z.string().nullish(),
-			categoryid: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
-	'courses.find': z.looseObject({
-		courses: z.array(
+	'site.info': z
+		.looseObject({
+			sitename: z.string(),
+			userid: z.union([z.number(), z.string()]),
+			siteurl: z.string(),
+			functions: z.array(z.looseObject({ name: z.string() })),
+		})
+		.refine(hasPayload),
+	'courses.list': z
+		.array(
 			z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				fullname: z.string(),
 				shortname: z.string().nullish(),
 				categoryid: z.union([z.number(), z.string()]).nullish(),
 			}),
-		),
-		warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
-	}),
-	'courses.search': z.looseObject({
-		courses: z.array(
+		)
+		.refine(hasPayload),
+	'courses.find': z
+		.looseObject({
+			courses: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					fullname: z.string(),
+					shortname: z.string().nullish(),
+					categoryid: z.union([z.number(), z.string()]).nullish(),
+				}),
+			),
+			warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
+		})
+		.refine(hasPayload),
+	'courses.search': z
+		.looseObject({
+			courses: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					fullname: z.string(),
+					shortname: z.string().nullish(),
+					categoryid: z.union([z.number(), z.string()]).nullish(),
+				}),
+			),
+			total: z.union([z.number(), z.string()]),
+		})
+		.refine(hasPayload),
+	'courses.categories': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string(),
+				parent: z.union([z.number(), z.string()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'courses.contents': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string(),
+				modules: z
+					.array(
+						z.looseObject({
+							id: z.union([z.number(), z.string()]),
+							name: z.string(),
+							modname: z.string(),
+						}),
+					)
+					.nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'courses.module': z
+		.looseObject({
+			cm: z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string().nullish(),
+			}),
+		})
+		.refine(hasPayload),
+	'enrollments.courses': z
+		.array(
 			z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				fullname: z.string(),
 				shortname: z.string().nullish(),
 				categoryid: z.union([z.number(), z.string()]).nullish(),
 			}),
-		),
-		total: z.union([z.number(), z.string()]),
-	}),
-	'courses.categories': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string(),
-			parent: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
-	'courses.contents': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string(),
-			modules: z
-				.array(
-					z.looseObject({
-						id: z.union([z.number(), z.string()]),
-						name: z.string(),
-						modname: z.string(),
-					}),
-				)
-				.nullish(),
-		}),
-	),
-	'courses.module': z.looseObject({
-		cm: z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string().nullish(),
-		}),
-	}),
-	'enrollments.courses': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			fullname: z.string(),
-			shortname: z.string().nullish(),
-			categoryid: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
-	'enrollments.users': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			fullname: z.string().nullish(),
-			firstname: z.string().nullish(),
-			lastname: z.string().nullish(),
-		}),
-	),
-	'enrollments.methods': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			type: z.string(),
-			name: z.string().nullish(),
-		}),
-	),
-	'users.find': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			fullname: z.string().nullish(),
-			firstname: z.string().nullish(),
-			lastname: z.string().nullish(),
-		}),
-	),
-	'users.search': z.looseObject({
-		users: z.array(
+		)
+		.refine(hasPayload),
+	'enrollments.users': z
+		.array(
 			z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				fullname: z.string().nullish(),
 				firstname: z.string().nullish(),
 				lastname: z.string().nullish(),
 			}),
-		),
-	}),
-	'completion.course': z.looseObject({
-		completionstatus: z.looseObject({ completed: z.boolean() }),
-	}),
-	'completion.activities': z.looseObject({
-		statuses: z.array(
+		)
+		.refine(hasPayload),
+	'enrollments.methods': z
+		.array(
 			z.looseObject({
-				cmid: z.union([z.number(), z.string()]),
-				state: z.union([z.number(), z.string()]),
+				id: z.union([z.number(), z.string()]),
+				type: z.string(),
+				name: z.string().nullish(),
 			}),
-		),
-	}),
-	'groups.list': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string(),
-			courseid: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
-	'groups.get': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string(),
-			courseid: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
-	'groups.members': z.array(
-		z.looseObject({
-			groupid: z.union([z.number(), z.string()]),
-			userids: z.array(z.union([z.number(), z.string()])),
-		}),
-	),
-	'groups.create': z.array(
-		z.looseObject({
-			id: z.union([z.number(), z.string()]),
-			name: z.string(),
-			courseid: z.union([z.number(), z.string()]).nullish(),
-		}),
-	),
+		)
+		.refine(hasPayload),
+	'users.find': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				fullname: z.string().nullish(),
+				firstname: z.string().nullish(),
+				lastname: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'users.search': z
+		.looseObject({
+			users: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					fullname: z.string().nullish(),
+					firstname: z.string().nullish(),
+					lastname: z.string().nullish(),
+				}),
+			),
+		})
+		.refine(hasPayload),
+	'completion.course': z
+		.looseObject({
+			completionstatus: z.looseObject({ completed: z.boolean() }),
+		})
+		.refine(hasPayload),
+	'completion.activities': z
+		.looseObject({
+			statuses: z.array(
+				z.looseObject({
+					cmid: z.union([z.number(), z.string()]),
+					state: z.union([z.number(), z.string()]),
+				}),
+			),
+		})
+		.refine(hasPayload),
+	'groups.list': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string(),
+				courseid: z.union([z.number(), z.string()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'groups.get': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string(),
+				courseid: z.union([z.number(), z.string()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'groups.members': z
+		.array(
+			z.looseObject({
+				groupid: z.union([z.number(), z.string()]),
+				userids: z.array(z.union([z.number(), z.string()])),
+			}),
+		)
+		.refine(hasPayload),
+	'groups.create': z
+		.array(
+			z.looseObject({
+				id: z.union([z.number(), z.string()]),
+				name: z.string(),
+				courseid: z.union([z.number(), z.string()]).nullish(),
+			}),
+		)
+		.refine(hasPayload),
 	'groups.addMembers': z.null(),
 	'groups.deleteMembers': z.null(),
 	'groups.remove': z.null(),
-	'calendar.getCalendarMonthlyView': z.record(z.string(), z.unknown()),
-	'calendar.getCalendarDayView': z.record(z.string(), z.unknown()),
-	'calendar.getCalendarUpcomingView': z.record(z.string(), z.unknown()),
-	'calendar.updateEventStartDay': z.record(z.string(), z.unknown()),
-	'calendar.createCalendarEvents': z.looseObject({
-		events: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		format: z.json().nullish(),
-		courseid: z.union([z.number(), z.string()]).nullish(),
-		groupid: z.union([z.number(), z.string()]).nullish(),
-		userid: z.union([z.number(), z.string()]).nullish(),
-		repeatid: z.union([z.number(), z.string()]).nullish(),
-		modulename: z.json().nullish(),
-		instance: z.json().nullish(),
-		eventtype: z.json().nullish(),
-	}),
+	'calendar.getCalendarMonthlyView': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.getCalendarDayView': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.getCalendarUpcomingView': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.updateEventStartDay': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.createCalendarEvents': z
+		.looseObject({
+			events: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			format: z.json().nullish(),
+			courseid: z.union([z.number(), z.string()]).nullish(),
+			groupid: z.union([z.number(), z.string()]).nullish(),
+			userid: z.union([z.number(), z.string()]).nullish(),
+			repeatid: z.union([z.number(), z.string()]).nullish(),
+			modulename: z.json().nullish(),
+			instance: z.json().nullish(),
+			eventtype: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'calendar.deleteCalendarEvents': z.null(),
-	'calendar.getCalendarEvents': z.looseObject({
-		events: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		name: z.string().nullish(),
-		description: z.string().nullish(),
-		format: z.json().nullish(),
-		courseid: z.union([z.number(), z.string()]).nullish(),
-		categoryid: z.union([z.number(), z.string()]).nullish(),
-		groupid: z.union([z.number(), z.string()]).nullish(),
-		userid: z.union([z.number(), z.string()]).nullish(),
-		repeatid: z.union([z.number(), z.string()]).nullish(),
-		modulename: z.json().nullish(),
-		instance: z.json().nullish(),
-	}),
-	'calendar.getCalendarActionEventsByTimesort': z.record(
-		z.string(),
-		z.unknown(),
-	),
-	'calendar.getCalendarActionEventsByCourse': z.record(z.string(), z.unknown()),
-	'calendar.getCalendarActionEventsByCourses': z.record(
-		z.string(),
-		z.unknown(),
-	),
-	'calendar.getCalendarEventById': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'calendar.submitCreateUpdateForm': z.looseObject({
-		validationerror: z.boolean().nullish(),
-	}),
-	'calendar.getCalendarAccessInformation': z.looseObject({
-		canmanageentries: z.boolean().nullish(),
-		canmanageownentries: z.boolean().nullish(),
-		canmanagegroupentries: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'calendar.getAllowedEventTypes': z.looseObject({
-		allowedeventtypes: z.array(z.json()).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'cohort.addCohortMembers': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'calendar.getCalendarEvents': z
+		.looseObject({
+			events: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			format: z.json().nullish(),
+			courseid: z.union([z.number(), z.string()]).nullish(),
+			categoryid: z.union([z.number(), z.string()]).nullish(),
+			groupid: z.union([z.number(), z.string()]).nullish(),
+			userid: z.union([z.number(), z.string()]).nullish(),
+			repeatid: z.union([z.number(), z.string()]).nullish(),
+			modulename: z.json().nullish(),
+			instance: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'calendar.getCalendarActionEventsByTimesort': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.getCalendarActionEventsByCourse': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.getCalendarActionEventsByCourses': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'calendar.getCalendarEventById': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'calendar.submitCreateUpdateForm': z
+		.looseObject({ validationerror: z.boolean().nullish() })
+		.refine(hasPayload),
+	'calendar.getCalendarAccessInformation': z
+		.looseObject({
+			canmanageentries: z.boolean().nullish(),
+			canmanageownentries: z.boolean().nullish(),
+			canmanagegroupentries: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'calendar.getAllowedEventTypes': z
+		.looseObject({
+			allowedeventtypes: z.array(z.json()).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'cohort.addCohortMembers': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
 	'cohort.createCohorts': z.array(z.json()),
 	'cohort.deleteCohortMembers': z.null(),
 	'cohort.deleteCohorts': z.null(),
 	'cohort.getCohortMembers': z.array(z.json()),
-	'cohort.searchCohorts': z.looseObject({
-		cohorts: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		name: z.string().nullish(),
-		idnumber: z.json().nullish(),
-		description: z.string().nullish(),
-		descriptionformat: z.json().nullish(),
-		visible: z.json().nullish(),
-		theme: z.json().nullish(),
-	}),
+	'cohort.searchCohorts': z
+		.looseObject({
+			cohorts: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			name: z.string().nullish(),
+			idnumber: z.json().nullish(),
+			description: z.string().nullish(),
+			descriptionformat: z.json().nullish(),
+			visible: z.json().nullish(),
+			theme: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'cohort.getCohorts': z.array(z.json()),
 	'cohort.updateCohorts': z.null(),
 	'course.createCategories': z.array(z.json()),
 	'course.createCourses': z.array(z.json()),
 	'course.deleteCategories': z.null(),
-	'course.deleteCourses': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'course.deleteCourses': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
 	'course.deleteModules': z.null(),
-	'course.duplicateCourse': z.looseObject({
-		id: z.number().int(),
-		shortname: z.string(),
-	}),
+	'course.duplicateCourse': z
+		.looseObject({ id: z.number().int(), shortname: z.string() })
+		.refine(hasPayload),
 	'course.getModule': z.string(),
 	'course.editModule': z.string(),
 	'course.editSection': z.string(),
 	'course.importCourse': z.null(),
 	'course.updateCategories': z.null(),
-	'course.updateCourses': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.viewCourse': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.getUserNavigationOptions': z.looseObject({
-		courses: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		options: z.json().nullish(),
-		name: z.string().nullish(),
-		available: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.checkUpdates': z.looseObject({
-		instances: z.array(z.json()).nullish(),
-		contextlevel: z.json().nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		updates: z.json().nullish(),
-		name: z.string().nullish(),
-		timeupdated: z.json().nullish(),
-		itemids: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.getEnrolledCoursesByTimelineClassification': z.looseObject({
-		courses: z.array(z.json()).nullish(),
-		nextoffset: z.json().nullish(),
-	}),
+	'course.updateCourses': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'course.viewCourse': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'course.getUserNavigationOptions': z
+		.looseObject({
+			courses: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			options: z.json().nullish(),
+			name: z.string().nullish(),
+			available: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'course.checkUpdates': z
+		.looseObject({
+			instances: z.array(z.json()).nullish(),
+			contextlevel: z.json().nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			updates: z.json().nullish(),
+			name: z.string().nullish(),
+			timeupdated: z.json().nullish(),
+			itemids: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'course.getEnrolledCoursesByTimelineClassification': z
+		.looseObject({
+			courses: z.array(z.json()).nullish(),
+			nextoffset: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'course.getRecentCourses': z.array(z.json()),
-	'course.setFavouriteCourses': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.getEnrolledUsersByCmid': z.looseObject({
-		users: z.array(z.json()).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'course.addContentItemToUserFavourites': z.record(z.string(), z.unknown()),
-	'course.removeContentItemFromUserFavourites': z.record(
-		z.string(),
-		z.unknown(),
-	),
-	'course.getCourseContentItems': z.looseObject({
-		content_items: z.array(z.json()).nullish(),
-	}),
-	'course.toggleActivityRecommendation': z.looseObject({
-		id: z.union([z.number(), z.string()]).nullish(),
-		area: z.json().nullish(),
-		status: z.boolean().nullish(),
-	}),
+	'course.setFavouriteCourses': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'course.getEnrolledUsersByCmid': z
+		.looseObject({
+			users: z.array(z.json()).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'course.addContentItemToUserFavourites': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'course.removeContentItemFromUserFavourites': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'course.getCourseContentItems': z
+		.looseObject({ content_items: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'course.toggleActivityRecommendation': z
+		.looseObject({
+			id: z.union([z.number(), z.string()]).nullish(),
+			area: z.json().nullish(),
+			status: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
 	'enrol.getEnrolledUsersWithCapability': z.array(z.json()),
 	'enrol.getPotentialUsers': z.array(z.json()),
 	'enrol.searchUsers': z.array(z.json()),
-	'enrol.submitUserEnrolmentForm': z.looseObject({
-		result: z.boolean().nullish(),
-		validationerror: z.boolean().nullish(),
-	}),
-	'enrol.unenrolUserEnrolment': z.looseObject({
-		result: z.boolean().nullish(),
-		errors: z.json().nullish(),
-		key: z.json().nullish(),
-		message: z.json().nullish(),
-	}),
-	'files.getFiles': z.looseObject({
-		parents: z.array(z.json()).nullish(),
-		contextid: z.union([z.number(), z.string()]).nullish(),
-		component: z.json().nullish(),
-		filearea: z.json().nullish(),
-		itemid: z.union([z.number(), z.string()]).nullish(),
-		filepath: z.json().nullish(),
-		filename: z.json().nullish(),
-		files: z.json().nullish(),
-	}),
-	'files.upload': z.looseObject({
-		contextid: z.union([z.number(), z.string()]).nullish(),
-		component: z.json().nullish(),
-		filearea: z.json().nullish(),
-		itemid: z.union([z.number(), z.string()]).nullish(),
-		filepath: z.json().nullish(),
-		filename: z.json().nullish(),
-		url: z.json().nullish(),
-	}),
+	'enrol.submitUserEnrolmentForm': z
+		.looseObject({
+			result: z.boolean().nullish(),
+			validationerror: z.boolean().nullish(),
+		})
+		.refine(hasPayload),
+	'enrol.unenrolUserEnrolment': z
+		.looseObject({
+			result: z.boolean().nullish(),
+			errors: z.json().nullish(),
+			key: z.json().nullish(),
+			message: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'files.getFiles': z
+		.looseObject({
+			parents: z.array(z.json()).nullish(),
+			contextid: z.union([z.number(), z.string()]).nullish(),
+			component: z.json().nullish(),
+			filearea: z.json().nullish(),
+			itemid: z.union([z.number(), z.string()]).nullish(),
+			filepath: z.json().nullish(),
+			filename: z.json().nullish(),
+			files: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'files.upload': z
+		.looseObject({
+			contextid: z.union([z.number(), z.string()]).nullish(),
+			component: z.json().nullish(),
+			filearea: z.json().nullish(),
+			itemid: z.union([z.number(), z.string()]).nullish(),
+			filepath: z.json().nullish(),
+			filename: z.json().nullish(),
+			url: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'group.assignGrouping': z.null(),
 	'group.createGroupings': z.array(z.json()),
 	'group.deleteGroupings': z.null(),
-	'group.getActivityAllowedGroups': z.looseObject({
-		groups: z.array(z.json()).nullish(),
-		canaccessallgroups: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'group.getActivityGroupmode': z.looseObject({
-		groupmode: z.union([z.number(), z.string()]).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'group.getActivityAllowedGroups': z
+		.looseObject({
+			groups: z.array(z.json()).nullish(),
+			canaccessallgroups: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'group.getActivityGroupmode': z
+		.looseObject({
+			groupmode: z.union([z.number(), z.string()]).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'group.getCourseGroupings': z.array(z.json()),
-	'group.getCourseUserGroups': z.looseObject({
-		groups: z.array(z.json()).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'group.getCourseUserGroups': z
+		.looseObject({
+			groups: z.array(z.json()).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'group.getGroupings': z.array(z.json()),
 	'group.unassignGrouping': z.null(),
 	'group.updateGroupings': z.null(),
 	'message.getContactRequests': z.array(z.json()),
-	'message.createContactRequest': z.looseObject({
-		request: z.json().nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		userid: z.union([z.number(), z.string()]).nullish(),
-		requesteduserid: z.union([z.number(), z.string()]).nullish(),
-		timecreated: z.union([z.number(), z.string()]).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'message.getReceivedContactRequestsCount': z.union([z.number(), z.string()]),
+	'message.createContactRequest': z
+		.looseObject({
+			request: z.json().nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			userid: z.union([z.number(), z.string()]).nullish(),
+			requesteduserid: z.union([z.number(), z.string()]).nullish(),
+			timecreated: z.union([z.number(), z.string()]).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'message.getReceivedContactRequestsCount': z
+		.union([z.number(), z.string()])
+		.refine(hasPayload),
 	'message.deleteContacts': z.null(),
-	'message.deleteMessage': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'message.getBlockedUsers': z.looseObject({
-		users: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		fullname: z.json().nullish(),
-		profileimageurl: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'message.dataForMessageareaSearchMessages': z.looseObject({
-		contacts: z.json().nullish(),
-	}),
+	'message.deleteMessage': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'message.getBlockedUsers': z
+		.looseObject({
+			users: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			fullname: z.json().nullish(),
+			profileimageurl: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'message.dataForMessageareaSearchMessages': z
+		.looseObject({ contacts: z.json().nullish() })
+		.refine(hasPayload),
 	'message.getUserContacts': z.array(z.json()),
-	'message.getConversations': z.looseObject({
-		conversations: z.array(z.json()).nullish(),
-	}),
-	'message.getConversation': z.record(z.string(), z.unknown()),
-	'message.getConversationBetweenUsers': z.record(z.string(), z.unknown()),
-	'message.getSelfConversation': z.record(z.string(), z.unknown()),
-	'message.getMessages': z.looseObject({
-		messages: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		useridfrom: z.json().nullish(),
-		useridto: z.json().nullish(),
-		subject: z.json().nullish(),
-		text: z.string().nullish(),
-		fullmessage: z.json().nullish(),
-		fullmessageformat: z.json().nullish(),
-		fullmessagehtml: z.json().nullish(),
-		smallmessage: z.json().nullish(),
-		notification: z.json().nullish(),
-		contexturl: z.json().nullish(),
-	}),
-	'message.getConversationCounts': z.looseObject({
-		favourites: z.union([z.number(), z.string()]).nullish(),
-		types: z.json().nullish(),
-	}),
-	'message.getUnreadConversationCounts': z.looseObject({
-		favourites: z.union([z.number(), z.string()]).nullish(),
-		types: z.json().nullish(),
-	}),
+	'message.getConversations': z
+		.looseObject({ conversations: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'message.getConversation': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'message.getConversationBetweenUsers': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'message.getSelfConversation': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'message.getMessages': z
+		.looseObject({
+			messages: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			useridfrom: z.json().nullish(),
+			useridto: z.json().nullish(),
+			subject: z.json().nullish(),
+			text: z.string().nullish(),
+			fullmessage: z.json().nullish(),
+			fullmessageformat: z.json().nullish(),
+			fullmessagehtml: z.json().nullish(),
+			smallmessage: z.json().nullish(),
+			notification: z.json().nullish(),
+			contexturl: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'message.getConversationCounts': z
+		.looseObject({
+			favourites: z.union([z.number(), z.string()]).nullish(),
+			types: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'message.getUnreadConversationCounts': z
+		.looseObject({
+			favourites: z.union([z.number(), z.string()]).nullish(),
+			types: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'message.getConversationMembers': z.array(z.json()),
 	'message.getMemberInfo': z.array(z.json()),
-	'message.getUnreadConversationsCount': z.union([z.number(), z.string()]),
+	'message.getUnreadConversationsCount': z
+		.union([z.number(), z.string()])
+		.refine(hasPayload),
 	'message.markAllNotificationsAsRead': z.boolean(),
 	'message.markAllConversationMessagesAsRead': z.null(),
-	'message.markMessageRead': z.looseObject({
-		messageid: z.union([z.number(), z.string()]).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'message.markNotificationRead': z.looseObject({
-		notificationid: z.union([z.number(), z.string()]).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'message.markMessageRead': z
+		.looseObject({
+			messageid: z.union([z.number(), z.string()]).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'message.markNotificationRead': z
+		.looseObject({
+			notificationid: z.union([z.number(), z.string()]).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'message.searchContacts': z.array(z.json()),
 	'message.sendInstantMessages': z.array(z.json()),
 	'message.sendMessagesToConversation': z.array(z.json()),
-	'message.getConversationMessages': z.looseObject({
-		id: z.union([z.number(), z.string()]).nullish(),
-		members: z.json().nullish(),
-		messages: z.array(z.json()).nullish(),
-	}),
-	'message.getUserNotificationPreferences': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'message.getUserMessagePreferences': z.looseObject({
-		blocknoncontacts: z.boolean().nullish(),
-		entertosend: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'message.getConversationMessages': z
+		.looseObject({
+			id: z.union([z.number(), z.string()]).nullish(),
+			members: z.json().nullish(),
+			messages: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'message.getUserNotificationPreferences': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'message.getUserMessagePreferences': z
+		.looseObject({
+			blocknoncontacts: z.boolean().nullish(),
+			entertosend: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'notes.createNotes': z.array(z.json()),
-	'notes.getCourseNotes': z.looseObject({
-		sitenotes: z.array(z.json()).nullish(),
-		coursenotes: z.json().nullish(),
-		personalnotes: z.json().nullish(),
-		canmanagesystemnotes: z.boolean().nullish(),
-		canmanagecoursenotes: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'notes.getNotes': z.looseObject({
-		notes: z.array(z.json()).nullish(),
-		noteid: z.union([z.number(), z.string()]).nullish(),
-		userid: z.union([z.number(), z.string()]).nullish(),
-		publishstate: z.json().nullish(),
-		courseid: z.union([z.number(), z.string()]).nullish(),
-		text: z.string().nullish(),
-		format: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'notes.viewNotes': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'notes.getCourseNotes': z
+		.looseObject({
+			sitenotes: z.array(z.json()).nullish(),
+			coursenotes: z.json().nullish(),
+			personalnotes: z.json().nullish(),
+			canmanagesystemnotes: z.boolean().nullish(),
+			canmanagecoursenotes: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'notes.getNotes': z
+		.looseObject({
+			notes: z.array(z.json()).nullish(),
+			noteid: z.union([z.number(), z.string()]).nullish(),
+			userid: z.union([z.number(), z.string()]).nullish(),
+			publishstate: z.json().nullish(),
+			courseid: z.union([z.number(), z.string()]).nullish(),
+			text: z.string().nullish(),
+			format: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'notes.viewNotes': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'role.assignRoles': z.null(),
 	'role.unassignRoles': z.null(),
-	'tag.getTagindex': z.looseObject({
-		tagid: z.union([z.number(), z.string()]).nullish(),
-		ta: z.json().nullish(),
-		component: z.json().nullish(),
-		itemtype: z.json().nullish(),
-		nextpageurl: z.json().nullish(),
-		prevpageurl: z.json().nullish(),
-		exclusiveurl: z.json().nullish(),
-		exclusivetext: z.json().nullish(),
-		title: z.json().nullish(),
-		content: z.string().nullish(),
-		hascontent: z.boolean().nullish(),
-		anchor: z.json().nullish(),
-	}),
-	'tag.getTags': z.looseObject({
-		tags: z.array(z.json()).nullish(),
-		id: z.union([z.number(), z.string()]).nullish(),
-		tagcollid: z.union([z.number(), z.string()]).nullish(),
-		name: z.string().nullish(),
-		rawname: z.json().nullish(),
-		description: z.string().nullish(),
-		descriptionformat: z.json().nullish(),
-		flag: z.json().nullish(),
-		official: z.json().nullish(),
-		isstandard: z.boolean().nullish(),
-		viewurl: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'tag.updateTags': z.looseObject({ warnings: z.array(z.json()).nullish() }),
+	'tag.getTagindex': z
+		.looseObject({
+			tagid: z.union([z.number(), z.string()]).nullish(),
+			ta: z.json().nullish(),
+			component: z.json().nullish(),
+			itemtype: z.json().nullish(),
+			nextpageurl: z.json().nullish(),
+			prevpageurl: z.json().nullish(),
+			exclusiveurl: z.json().nullish(),
+			exclusivetext: z.json().nullish(),
+			title: z.json().nullish(),
+			content: z.string().nullish(),
+			hascontent: z.boolean().nullish(),
+			anchor: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'tag.getTags': z
+		.looseObject({
+			tags: z.array(z.json()).nullish(),
+			id: z.union([z.number(), z.string()]).nullish(),
+			tagcollid: z.union([z.number(), z.string()]).nullish(),
+			name: z.string().nullish(),
+			rawname: z.json().nullish(),
+			description: z.string().nullish(),
+			descriptionformat: z.json().nullish(),
+			flag: z.json().nullish(),
+			official: z.json().nullish(),
+			isstandard: z.boolean().nullish(),
+			viewurl: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'tag.updateTags': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
 	'tag.getTagindexPerArea': z.array(z.json()),
-	'tag.getTagAreas': z.looseObject({
-		areas: z.array(z.json()).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'tag.getTagCollections': z.looseObject({
-		collections: z.array(z.json()).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'tag.getTagCloud': z.looseObject({
-		tags: z.array(z.json()).nullish(),
-		name: z.string().nullish(),
-		viewurl: z.json().nullish(),
-		flag: z.json().nullish(),
-		isstandard: z.boolean().nullish(),
-		count: z.union([z.number(), z.string()]).nullish(),
-		size: z.json().nullish(),
-		tagscount: z.json().nullish(),
-		totalcount: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'tag.getTagAreas': z
+		.looseObject({
+			areas: z.array(z.json()).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'tag.getTagCollections': z
+		.looseObject({
+			collections: z.array(z.json()).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'tag.getTagCloud': z
+		.looseObject({
+			tags: z.array(z.json()).nullish(),
+			name: z.string().nullish(),
+			viewurl: z.json().nullish(),
+			flag: z.json().nullish(),
+			isstandard: z.boolean().nullish(),
+			count: z.union([z.number(), z.string()]).nullish(),
+			size: z.json().nullish(),
+			tagscount: z.json().nullish(),
+			totalcount: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'user.addUserPrivateFiles': z.null(),
 	'user.getCourseUserProfiles': z.array(z.json()),
-	'user.removeUserDevice': z.looseObject({
-		removed: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
+	'user.removeUserDevice': z
+		.looseObject({
+			removed: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
 	'user.updateUserPreferences': z.null(),
-	'user.viewUserList': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.viewUserProfile': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.getUserPreferences': z.looseObject({
-		preferences: z.json().nullish(),
-		name: z.string().nullish(),
-		value: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.updatePicture': z.looseObject({
-		success: z.json().nullish(),
-		profileimageurl: z.json().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.setUserPreferences': z.looseObject({
-		saved: z.json().nullish(),
-		name: z.string().nullish(),
-		userid: z.union([z.number(), z.string()]).nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.agreeSitePolicy': z.looseObject({
-		status: z.boolean().nullish(),
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'user.getPrivateFilesInfo': z.looseObject({
-		filecount: z.union([z.number(), z.string()]),
-		foldercount: z.union([z.number(), z.string()]).nullish(),
-		filesize: z.union([z.number(), z.string()]).nullish(),
-	}),
+	'user.viewUserList': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.viewUserProfile': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.getUserPreferences': z
+		.looseObject({
+			preferences: z.json().nullish(),
+			name: z.string().nullish(),
+			value: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.updatePicture': z
+		.looseObject({
+			success: z.json().nullish(),
+			profileimageurl: z.json().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.setUserPreferences': z
+		.looseObject({
+			saved: z.json().nullish(),
+			name: z.string().nullish(),
+			userid: z.union([z.number(), z.string()]).nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.agreeSitePolicy': z
+		.looseObject({
+			status: z.boolean().nullish(),
+			warnings: z.array(z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'user.getPrivateFilesInfo': z
+		.looseObject({
+			filecount: z.union([z.number(), z.string()]),
+			foldercount: z.union([z.number(), z.string()]).nullish(),
+			filesize: z.union([z.number(), z.string()]).nullish(),
+		})
+		.refine(hasPayload),
 	'competency.setParentCompetency': z.boolean(),
 	'competency.listCourseModuleCompetencies': z.array(z.json()),
-	'competency.countCourseModuleCompetencies': z.union([z.number(), z.string()]),
+	'competency.countCourseModuleCompetencies': z
+		.union([z.number(), z.string()])
+		.refine(hasPayload),
 	'competency.addCompetencyToCourse': z.boolean(),
 	'competency.addCompetencyToTemplate': z.boolean(),
 	'competency.removeCompetencyFromCourse': z.boolean(),
@@ -2274,18 +2362,26 @@ export const moodleEndpointOutputSchemas = {
 	'competency.removeCompetencyFromTemplate': z.boolean(),
 	'competency.reorderCourseCompetency': z.boolean(),
 	'competency.reorderTemplateCompetency': z.boolean(),
-	'competency.createTemplate': z.record(z.string(), z.unknown()),
-	'competency.duplicateTemplate': z.record(z.string(), z.unknown()),
-	'competency.readTemplate': z.record(z.string(), z.unknown()),
+	'competency.createTemplate': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.duplicateTemplate': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.readTemplate': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.deleteTemplate': z.boolean(),
 	'competency.updateTemplate': z.boolean(),
 	'competency.listTemplates': z.array(z.json()),
-	'competency.countTemplates': z.union([z.number(), z.string()]),
-	'competency.createPlan': z.record(z.string(), z.unknown()),
-	'competency.updatePlan': z.record(z.string(), z.unknown()),
+	'competency.countTemplates': z
+		.union([z.number(), z.string()])
+		.refine(hasPayload),
+	'competency.createPlan': z.record(z.string(), z.unknown()).refine(hasPayload),
+	'competency.updatePlan': z.record(z.string(), z.unknown()).refine(hasPayload),
 	'competency.completePlan': z.boolean(),
 	'competency.reopenPlan': z.boolean(),
-	'competency.readPlan': z.record(z.string(), z.unknown()),
+	'competency.readPlan': z.record(z.string(), z.unknown()).refine(hasPayload),
 	'competency.deletePlan': z.boolean(),
 	'competency.listUserPlans': z.array(z.json()),
 	'competency.listPlanCompetencies': z.array(z.json()),
@@ -2296,49 +2392,67 @@ export const moodleEndpointOutputSchemas = {
 	'competency.getScaleValues': z.array(z.json()),
 	'competency.addRelatedCompetency': z.boolean(),
 	'competency.removeRelatedCompetency': z.boolean(),
-	'competency.readUserEvidence': z.record(z.string(), z.unknown()),
+	'competency.readUserEvidence': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.deleteUserEvidence': z.boolean(),
-	'competency.createUserEvidenceCompetency': z.record(z.string(), z.unknown()),
+	'competency.createUserEvidenceCompetency': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.deleteUserEvidenceCompetency': z.boolean(),
-	'competency.gradeCompetencyInPlan': z.record(z.string(), z.unknown()),
-	'competency.gradeCompetencyInCourse': z.record(z.string(), z.unknown()),
+	'competency.gradeCompetencyInPlan': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.gradeCompetencyInCourse': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.unlinkPlanFromTemplate': z.boolean(),
 	'competency.requestReviewOfUserEvidenceLinkedCompetencies': z.boolean(),
 	'competency.updateCourseCompetencySettings': z.boolean(),
 	'competency.deleteEvidence': z.boolean(),
 	'notifications.list': z.array(z.json()),
 	'site.getComponentStrings': z.array(z.json()),
-	'site.getFragment': z.looseObject({
-		html: z.string().nullish(),
-		javascript: z.json().nullish(),
-	}),
+	'site.getFragment': z
+		.looseObject({ html: z.string().nullish(), javascript: z.json().nullish() })
+		.refine(hasPayload),
 	'site.getString': z.string(),
 	'site.getStrings': z.array(z.json()),
-	'site.getUserDates': z.looseObject({ dates: z.array(z.json()).nullish() }),
-	'message.searchUsers': z.looseObject({
-		contacts: z.json().nullish(),
-		noncontacts: z.json().nullish(),
-	}),
+	'site.getUserDates': z
+		.looseObject({ dates: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'message.searchUsers': z
+		.looseObject({
+			contacts: z.json().nullish(),
+			noncontacts: z.json().nullish(),
+		})
+		.refine(hasPayload),
 	'message.configureProcessor': z.null(),
-	'site.updateInplaceEditable': z.looseObject({
-		displayvalue: z.string(),
-		value: z.string().nullish(),
-	}),
-	'competency.createFramework': z.record(z.string(), z.unknown()),
-	'competency.readFramework': z.record(z.string(), z.unknown()),
-	'competency.duplicateFramework': z.record(z.string(), z.unknown()),
+	'site.updateInplaceEditable': z
+		.looseObject({ displayvalue: z.string(), value: z.string().nullish() })
+		.refine(hasPayload),
+	'competency.createFramework': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.readFramework': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.duplicateFramework': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.deleteFramework': z.boolean(),
 	'competency.updateFramework': z.boolean(),
 	'competency.listFrameworks': z.array(z.json()),
-	'competency.countFrameworks': z.union([z.number(), z.string()]),
+	'competency.countFrameworks': z
+		.union([z.number(), z.string()])
+		.refine(hasPayload),
 	'competency.viewFramework': z.boolean(),
-	'competency.create': z.record(z.string(), z.unknown()),
-	'competency.read': z.record(z.string(), z.unknown()),
+	'competency.create': z.record(z.string(), z.unknown()).refine(hasPayload),
+	'competency.read': z.record(z.string(), z.unknown()).refine(hasPayload),
 	'competency.view': z.boolean(),
 	'competency.delete': z.boolean(),
 	'competency.update': z.boolean(),
 	'competency.list': z.array(z.json()),
-	'competency.count': z.union([z.number(), z.string()]),
+	'competency.count': z.union([z.number(), z.string()]).refine(hasPayload),
 	'competency.search': z.array(z.json()),
 	'competency.requestReviewForPlan': z.boolean(),
 	'competency.startReviewForPlan': z.boolean(),
@@ -2352,53 +2466,68 @@ export const moodleEndpointOutputSchemas = {
 	'competency.viewUserCompetencyInPlan': z.boolean(),
 	'competency.viewUserCompetencyInCourse': z.boolean(),
 	'competency.viewUserPlan': z.boolean(),
-	'competency.grade': z.record(z.string(), z.unknown()),
+	'competency.grade': z.record(z.string(), z.unknown()).refine(hasPayload),
 	'competency.viewTemplate': z.boolean(),
-	'calendar.updateEventStartDayWithVisibility': z.record(
-		z.string(),
-		z.unknown(),
-	),
-	'course.createCategoriesWithVisibility': z.array(z.json()),
 	'course.createCoursesWithVisibility': z.array(z.json()),
-	'course.updateCategoriesWithVisibility': z.null(),
-	'course.updateCoursesWithVisibility': z.looseObject({
-		warnings: z.array(z.json()).nullish(),
-	}),
-	'competency.setParentCompetencyWithVisibility': z.boolean(),
-	'competency.addCompetencyToCourseWithVisibility': z.boolean(),
-	'competency.addCompetencyToTemplateWithVisibility': z.boolean(),
-	'competency.removeCompetencyFromCourseWithVisibility': z.boolean(),
-	'competency.setCourseCompetencyRuleoutcomeWithVisibility': z.boolean(),
-	'competency.removeCompetencyFromTemplateWithVisibility': z.boolean(),
-	'competency.reorderCourseCompetencyWithVisibility': z.boolean(),
-	'competency.reorderTemplateCompetencyWithVisibility': z.boolean(),
-	'competency.createTemplateWithVisibility': z.record(z.string(), z.unknown()),
-	'competency.duplicateTemplateWithVisibility': z.record(
-		z.string(),
-		z.unknown(),
-	),
+	'course.updateCoursesWithVisibility': z
+		.looseObject({ warnings: z.array(z.json()).nullish() })
+		.refine(hasPayload),
+	'competency.createTemplateWithVisibility': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.updateTemplateWithVisibility': z.boolean(),
-	'competency.createPlanWithVisibility': z.record(z.string(), z.unknown()),
-	'competency.updatePlanWithVisibility': z.record(z.string(), z.unknown()),
-	'competency.completePlanWithVisibility': z.boolean(),
-	'competency.reopenPlanWithVisibility': z.boolean(),
-	'competency.addCompetencyToPlanWithVisibility': z.boolean(),
-	'competency.removeCompetencyFromPlanWithVisibility': z.boolean(),
-	'competency.reorderPlanCompetencyWithVisibility': z.boolean(),
-	'competency.addRelatedCompetencyWithVisibility': z.boolean(),
-	'competency.removeRelatedCompetencyWithVisibility': z.boolean(),
-	'competency.createUserEvidenceCompetencyWithVisibility': z.record(
-		z.string(),
-		z.unknown(),
-	),
-	'competency.updateCourseCompetencySettingsWithVisibility': z.boolean(),
-	'competency.createFrameworkWithVisibility': z.record(z.string(), z.unknown()),
-	'competency.duplicateFrameworkWithVisibility': z.record(
-		z.string(),
-		z.unknown(),
-	),
+	'competency.createPlanWithVisibility': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.updatePlanWithVisibility': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
+	'competency.createFrameworkWithVisibility': z
+		.record(z.string(), z.unknown())
+		.refine(hasPayload),
 	'competency.updateFrameworkWithVisibility': z.boolean(),
-	'competency.createWithVisibility': z.record(z.string(), z.unknown()),
-	'competency.updateWithVisibility': z.boolean(),
 	'files.download': FileOutputSchema,
+	'course.duplicateWithUsers': z
+		.looseObject({ id: z.number().int(), shortname: z.string() })
+		.refine(hasPayload),
+	'enrollments.enrol': z.null(),
+	'enrollments.unenrol': z.null(),
+	'users.create': z
+		.array(
+			z.looseObject({ id: z.number().int().positive(), username: z.string() }),
+		)
+		.refine(hasPayload),
+	'users.update': z.null(),
+	'groups.update': z.null(),
+	'notes.update': z.array(z.record(z.string(), z.unknown())),
+	'grades.listItems': z
+		.looseObject({
+			gradeItems: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					itemname: z.string(),
+				}),
+			),
+			warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
+		})
+		.refine(hasPayload),
+	'grades.update': z.number().int(),
+	'assignments.list': z
+		.looseObject({
+			courses: z.array(z.record(z.string(), z.unknown())),
+			warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
+		})
+		.refine(hasPayload),
+	'assignments.submissions': z
+		.looseObject({
+			assignments: z.array(z.record(z.string(), z.unknown())),
+			warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
+		})
+		.refine(hasPayload),
+	'assignments.grades': z
+		.looseObject({
+			assignments: z.array(z.record(z.string(), z.unknown())),
+			warnings: z.array(z.record(z.string(), z.unknown())).nullish(),
+		})
+		.refine(hasPayload),
 };
