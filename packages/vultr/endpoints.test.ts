@@ -255,12 +255,16 @@ it('keeps ordinary messages and removes signed URLs and one-time codes', async (
 	const data = {
 		...(c.response as object),
 		extraNote: 'normal notice',
+		guide: 'See https://example.org/docs/auth/guide',
+		repeated: 'https://'.repeat(12000),
 		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
 		notice: 'Your transfer code is ' + key,
 	};
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = JSON.stringify(await call(c.id, c.args));
 	expect(result).toContain('normal notice');
+	expect(result).toContain('/docs/auth/guide');
+	expect(result).toContain('https://'.repeat(12000));
 	expect(result).not.toContain(key);
 });
 
@@ -302,3 +306,30 @@ it.each(providerSamples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it.each([
+	'vpcs.listNatGateways',
+	'vpcs.listNatGatewayFirewallRules',
+	'vpcs.listNatGatewayPortForwardingRules',
+	'vpcs.listNatGatewayVirtualIps',
+	'vpcs.listNatGatewayDnsOverrides',
+] as const)('sends the cursor and page size for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(id, { ...c.args, per_page: 5, cursor: 'next' });
+	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(q.get('cursor')).toBe('next');
+	expect(q.get('per_page')).toBe('5');
+});
+it('accepts Kafka REST and registry URI strings', async () => {
+	const c = cases.find((x) => x.id === 'databases.get')!;
+	const data = structuredClone(c.response) as {
+		database: Record<string, unknown>;
+	};
+	data.database.kafka_rest_uri = 'https://kafka.example.org';
+	data.database.schema_registry_uri = 'https://registry.example.org';
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(await call(c.id, c.args)).toMatchObject({
+		database: { kafka_rest_uri: 'https://kafka.example.org' },
+	});
+});

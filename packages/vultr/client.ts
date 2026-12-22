@@ -43,14 +43,26 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|access_key|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (
-		typeof value === 'string' &&
-		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+// Match credential markers directly. Searching forward from every URL
+// prefix would repeatedly traverse the same log or configuration text.
+function hasCredential(value: string) {
+	return (
+		/(?:transfer|validation|activation|verification|one[- ]time|recovery|login)\s{1,16}(?:code|password|token)\s{0,16}(?:is|:|=)\s{0,16}\S/i.test(
 			value,
-		)
-	)
-		return '[redacted]';
+		) ||
+		(/https?:\/\//i.test(value) &&
+			(/[?&#](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=/i.test(
+				value,
+			) ||
+				/\/(?:activate|invitation|accept-invite|reset-password|magic-link)\/[^\s/?#]+/i.test(
+					value,
+				) ||
+				/\/(?:auth|login)\/[a-z0-9_-]{24,}/i.test(value) ||
+				/https?:\/\/[^/\s:@]+:[^/\s@]+@/i.test(value)))
+	);
+}
+function scrub(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string' && hasCredential(value)) return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -239,7 +251,12 @@ export async function send(
 		}
 		return safe;
 	} catch (error) {
-		if (error instanceof RangeError) throw error;
+		if (error instanceof RangeError) {
+			if (route.riskLevel === 'read') throw error;
+			throw new RangeError(
+				id + ': ' + error.message + '. Check the outcome before retrying.',
+			);
+		}
 		return undefined;
 	}
 }
