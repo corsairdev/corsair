@@ -1,7 +1,7 @@
 // https://www.backblaze.com/apidocs/b2-authorize-account
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -41,88 +41,97 @@ const part = z.looseObject({
 	contentSha1: z.string(),
 });
 
+const pathId = z.union([segment, z.number().int()]);
 export const backblazeEndpointInputSchemas = {
 	'buckets.list': z.strictObject({
 		body: z.strictObject({
-			bucketId: z.string().min(1).optional(),
+			bucketId: z.union([z.string().min(1), z.number().int()]).optional(),
 			bucketName: z.string().min(1).optional(),
 		}),
 	}),
 	'buckets.create': z.strictObject({
 		body: z.strictObject({
 			bucketName: z.string().min(1),
-			bucketType: z.enum(['allPrivate', 'allPublic']),
+			bucketType: z.literal('allPrivate'),
 		}),
 	}),
 	'buckets.update': z.strictObject({
 		body: z.strictObject({
-			bucketId: z.string().min(1),
+			bucketId: z.union([z.string().min(1), z.number().int()]),
 			bucketType: z.enum(['allPrivate', 'allPublic']),
 		}),
 	}),
 	'buckets.remove': z.strictObject({
-		body: z.strictObject({ bucketId: z.string().min(1) }),
+		body: z.strictObject({
+			bucketId: z.union([z.string().min(1), z.number().int()]),
+		}),
 	}),
 	'files.list': z.strictObject({
-		bucketId: z.string().min(1),
+		bucketId: z.union([z.string().min(1), z.number().int()]),
 		maxFileCount: z.number().int().positive().optional(),
 		prefix: z.string().min(1).optional(),
 		startFileName: z.string().min(1).optional(),
 		delimiter: z.string().min(1).optional(),
 	}),
 	'files.listVersions': z.strictObject({
-		bucketId: z.string().min(1),
+		bucketId: z.union([z.string().min(1), z.number().int()]),
 		maxFileCount: z.number().int().positive().optional(),
 		prefix: z.string().min(1).optional(),
 		startFileName: z.string().min(1).optional(),
 		delimiter: z.string().min(1).optional(),
-		startFileId: z.string().min(1).optional(),
+		startFileId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'files.listUnfinished': z.strictObject({
-		bucketId: z.string().min(1),
+		bucketId: z.union([z.string().min(1), z.number().int()]),
 		maxFileCount: z.number().int().positive().optional(),
 		namePrefix: z.string().min(1).optional(),
-		startFileId: z.string().min(1).optional(),
+		startFileId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
-	'files.get': z.strictObject({ fileId: z.string().min(1) }),
+	'files.get': z.strictObject({
+		fileId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'files.listParts': z.strictObject({
-		fileId: z.string().min(1),
+		fileId: z.union([z.string().min(1), z.number().int()]),
 		startPartNumber: z.number().int().positive().optional(),
 		maxPartCount: z.number().int().positive().optional(),
 	}),
 	'files.removeVersion': z.strictObject({
 		body: z.strictObject({
 			fileName: z.string().min(1),
-			fileId: z.string().min(1),
+			fileId: z.union([z.string().min(1), z.number().int()]),
 		}),
 	}),
 	'files.hide': z.strictObject({
 		body: z.strictObject({
-			bucketId: z.string().min(1),
+			bucketId: z.union([z.string().min(1), z.number().int()]),
 			fileName: z.string().min(1),
 		}),
 	}),
 	'files.copy': z.strictObject({
 		body: z.strictObject({
-			sourceFileId: z.string().min(1),
+			sourceFileId: z.union([z.string().min(1), z.number().int()]),
 			fileName: z.string().min(1),
-			destinationBucketId: z.string().min(1).optional(),
+			destinationBucketId: z
+				.union([z.string().min(1), z.number().int()])
+				.optional(),
 		}),
 	}),
 	'files.cancelUpload': z.strictObject({
-		body: z.strictObject({ fileId: z.string().min(1) }),
+		body: z.strictObject({
+			fileId: z.union([z.string().min(1), z.number().int()]),
+		}),
 	}),
 	'files.setLegalHold': z.strictObject({
 		body: z.strictObject({
 			fileName: z.string().min(1),
-			fileId: z.string().min(1),
+			fileId: z.union([z.string().min(1), z.number().int()]),
 			legalHold: z.enum(['on', 'off']),
 		}),
 	}),
 	'files.setRetention': z.strictObject({
 		body: z.strictObject({
 			fileName: z.string().min(1),
-			fileId: z.string().min(1),
+			fileId: z.union([z.string().min(1), z.number().int()]),
 			fileRetention: z.strictObject({
 				mode: z.enum(['governance', 'compliance']),
 				retainUntilTimestamp: z.number().int().positive(),
@@ -130,7 +139,7 @@ export const backblazeEndpointInputSchemas = {
 		}),
 	}),
 	'buckets.getNotificationRules': z.strictObject({
-		bucketId: z.string().min(1),
+		bucketId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'keys.create': z.strictObject({
 		body: z.strictObject({
@@ -142,15 +151,17 @@ export const backblazeEndpointInputSchemas = {
 		}),
 	}),
 	'keys.remove': z.strictObject({
-		body: z.strictObject({ applicationKeyId: z.string().min(1) }),
+		body: z.strictObject({
+			applicationKeyId: z.union([z.string().min(1), z.number().int()]),
+		}),
 	}),
 	'keys.list': z.strictObject({
 		maxKeyCount: z.number().int().positive().optional(),
-		startApplicationKeyId: z.string().optional(),
+		startApplicationKeyId: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'files.startLargeFile': z.strictObject({
 		body: z.strictObject({
-			bucketId: z.string(),
+			bucketId: z.union([z.string(), z.number().int()]),
 			fileName: z.string(),
 			contentType: z.string(),
 			fileInfo: z.record(z.string(), z.string()).optional(),
@@ -158,21 +169,21 @@ export const backblazeEndpointInputSchemas = {
 	}),
 	'files.finishLargeFile': z.strictObject({
 		body: z.strictObject({
-			fileId: z.string(),
+			fileId: z.union([z.string(), z.number().int()]),
 			partSha1Array: z.array(z.string().regex(/^[a-f0-9]{40}$/i)).min(1),
 		}),
 	}),
 	'files.copyPart': z.strictObject({
 		body: z.strictObject({
-			sourceFileId: z.string(),
-			largeFileId: z.string(),
+			sourceFileId: z.union([z.string(), z.number().int()]),
+			largeFileId: z.union([z.string(), z.number().int()]),
 			partNumber: z.number().int().min(1).max(10000),
 			range: z.string().optional(),
 		}),
 	}),
 	'buckets.setNotificationRules': z.strictObject({
 		body: z.strictObject({
-			bucketId: z.string(),
+			bucketId: z.union([z.string(), z.number().int()]),
 			eventNotificationRules: z.array(
 				z.object({
 					name: z.string(),
@@ -201,10 +212,18 @@ export const backblazeEndpointInputSchemas = {
 		partNumber: z.number().int().min(1).max(10000),
 		file: FileInputSchema,
 	}),
-	'files.download': z.strictObject({ fileId: z.string().min(1) }),
+	'files.download': z.strictObject({
+		fileId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'files.downloadByName': z.strictObject({
 		bucketName: pathId,
 		fileName: z.string().min(1),
+	}),
+	'buckets.createPublic': z.strictObject({
+		body: z.strictObject({
+			bucketName: z.string().min(1),
+			bucketType: z.literal('allPublic'),
+		}),
 	}),
 };
 export const backblazeEndpointOutputSchemas = {
@@ -215,17 +234,17 @@ export const backblazeEndpointOutputSchemas = {
 	'files.list': z.looseObject({
 		files: z.array(file),
 		nextFileName: z.string().nullish(),
-		nextFileId: z.string().nullish(),
+		nextFileId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'files.listVersions': z.looseObject({
 		files: z.array(file),
 		nextFileName: z.string().nullish(),
-		nextFileId: z.string().nullish(),
+		nextFileId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'files.listUnfinished': z.looseObject({
 		files: z.array(file),
 		nextFileName: z.string().nullish(),
-		nextFileId: z.string().nullish(),
+		nextFileId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'files.get': file,
 	'files.listParts': z.looseObject({
@@ -241,7 +260,7 @@ export const backblazeEndpointOutputSchemas = {
 	'buckets.getNotificationRules': z.union([
 		z.array(
 			z.looseObject({
-				bucketId: z.string(),
+				bucketId: z.union([z.string(), z.number()]),
 				eventNotificationRules: z.array(z.json()),
 			}),
 		),
@@ -251,7 +270,7 @@ export const backblazeEndpointOutputSchemas = {
 	'keys.remove': keyMeta,
 	'keys.list': z.looseObject({
 		keys: z.array(keyMeta),
-		nextApplicationKeyId: z.string().nullish(),
+		nextApplicationKeyId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'files.startLargeFile': file,
 	'files.finishLargeFile': file,
@@ -259,7 +278,7 @@ export const backblazeEndpointOutputSchemas = {
 	'buckets.setNotificationRules': z.union([
 		z.array(
 			z.looseObject({
-				bucketId: z.string(),
+				bucketId: z.union([z.string(), z.number()]),
 				eventNotificationRules: z.array(z.json()),
 			}),
 		),
@@ -269,4 +288,5 @@ export const backblazeEndpointOutputSchemas = {
 	'files.uploadPart': part,
 	'files.download': FileOutputSchema,
 	'files.downloadByName': FileOutputSchema,
+	'buckets.createPublic': bucket,
 };

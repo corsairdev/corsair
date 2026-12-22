@@ -13,8 +13,9 @@ async function send(
 	url: string,
 	token: string,
 	upload?: { bytes: Uint8Array; headers: Record<string, string> },
+	headOnly = false,
 ) {
-	const method = upload ? 'POST' : 'GET';
+	const method = headOnly ? 'HEAD' : upload ? 'POST' : 'GET';
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -70,7 +71,23 @@ export async function transfer(
 					encodeURIComponent(String(args.bucketName)) +
 					'/' +
 					String(args.fileName).split('/').map(encodeURIComponent).join('/');
+		const head = await send(
+			session.downloadUrl + target,
+			session.token,
+			undefined,
+			true,
+		);
+		const size = head.headers.get('content-length');
+		await head.body?.cancel();
+		if (!size || !/^\d+$/.test(size))
+			throw new Error('Unable to verify B2 download size');
+		if (Number(size) > limit)
+			throw new RangeError('B2 download exceeds 25 MiB');
 		const response = await send(session.downloadUrl + target, session.token);
+		if (Number(response.headers.get('content-length')) > limit) {
+			await response.body?.cancel().catch(() => undefined);
+			throw new RangeError('B2 download exceeds 25 MiB');
+		}
 		const reader = response.body?.getReader();
 		if (!reader) throw new Error('Missing B2 file');
 		const chunks: Uint8Array[] = [];

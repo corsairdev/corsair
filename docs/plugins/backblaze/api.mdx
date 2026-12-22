@@ -14,7 +14,7 @@ description: "API reference for the Backblaze B2 plugin in Corsair: every `backb
 
 `buckets.create`
 
-Create bucket.
+Create a private B2 bucket.
 
 **Risk:** `write`
 
@@ -36,7 +36,54 @@ await corsair.backblaze.api.buckets.create({
 ```text
 {
   bucketName: string,
-  bucketType: allPrivate | allPublic
+  bucketType: allPrivate
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `string` | Yes | — |
+| `bucketName` | `string \| null` | No | — |
+| `bucketType` | `string \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### createPublic
+
+`buckets.createPublic`
+
+Create a public bucket whose files can be downloaded without credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.backblaze.api.buckets.createPublic({
+	body: { bucketName: 'public-assets', bucketType: 'allPublic' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bucketName: string,
+  bucketType: allPublic
 }
 ```
 </Accordion>
@@ -73,7 +120,7 @@ await corsair.backblaze.api.buckets.getNotificationRules({ bucketId: 'example' }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketId` | `string` | Yes | — |
+| `bucketId` | `string \| number` | Yes | — |
 
 
 
@@ -84,7 +131,7 @@ await corsair.backblaze.api.buckets.getNotificationRules({ bucketId: 'example' }
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   eventNotificationRules: JsonValue[]
 }[] | {
   eventNotificationRules: JsonValue[]
@@ -100,7 +147,7 @@ await corsair.backblaze.api.buckets.getNotificationRules({ bucketId: 'example' }
 
 `buckets.list`
 
-List buckets.
+List buckets the application key can access.
 
 **Risk:** `read`
 
@@ -121,7 +168,7 @@ await corsair.backblaze.api.buckets.list({
 
 ```text
 {
-  bucketId?: string,
+  bucketId?: string | number,
   bucketName?: string
 }
 ```
@@ -179,7 +226,7 @@ await corsair.backblaze.api.buckets.remove({
 
 ```text
 {
-  bucketId: string
+  bucketId: string | number
 }
 ```
 </Accordion>
@@ -204,7 +251,7 @@ await corsair.backblaze.api.buckets.remove({
 
 `buckets.setNotificationRules`
 
-Set bucket notification rules.
+Replace all notification rules for a bucket.
 
 **Risk:** `destructive`
 
@@ -228,7 +275,7 @@ await corsair.backblaze.api.buckets.setNotificationRules({
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   eventNotificationRules: {
     name: string,
     isEnabled: boolean,
@@ -258,7 +305,7 @@ await corsair.backblaze.api.buckets.setNotificationRules({
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   eventNotificationRules: JsonValue[]
 }[] | {
   eventNotificationRules: JsonValue[]
@@ -295,7 +342,7 @@ await corsair.backblaze.api.buckets.update({
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   bucketType: allPrivate | allPublic
 }
 ```
@@ -344,7 +391,7 @@ await corsair.backblaze.api.files.cancelUpload({
 
 ```text
 {
-  fileId: string
+  fileId: string | number
 }
 ```
 </Accordion>
@@ -391,9 +438,9 @@ await corsair.backblaze.api.files.copy({
 
 ```text
 {
-  sourceFileId: string,
+  sourceFileId: string | number,
   fileName: string,
-  destinationBucketId?: string
+  destinationBucketId?: string | number
 }
 ```
 </Accordion>
@@ -419,7 +466,7 @@ await corsair.backblaze.api.files.copy({
 
 `files.copyPart`
 
-Copy part.
+Copy bytes from an existing file into a numbered part of a large upload.
 
 **Risk:** `destructive`
 
@@ -440,8 +487,8 @@ await corsair.backblaze.api.files.copyPart({
 
 ```text
 {
-  sourceFileId: string,
-  largeFileId: string,
+  sourceFileId: string | number,
+  largeFileId: string | number,
   partNumber: number,
   range?: string
 }
@@ -467,7 +514,7 @@ await corsair.backblaze.api.files.copyPart({
 
 `files.download`
 
-Download file by id.
+Download up to 25 MiB by file ID as a Corsair file.
 
 **Risk:** `read`
 
@@ -479,7 +526,7 @@ await corsair.backblaze.api.files.download({ fileId: 'file-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileId` | `string` | Yes | — |
+| `fileId` | `string \| number` | Yes | — |
 
 
 
@@ -505,7 +552,7 @@ await corsair.backblaze.api.files.download({ fileId: 'file-1' });
 
 `files.downloadByName`
 
-Download file by name.
+Download a named object as a Corsair file, keeping folder separators.
 
 **Risk:** `read`
 
@@ -517,7 +564,7 @@ await corsair.backblaze.api.files.downloadByName({ bucketName: 'example-bucket',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketName` | `string` | Yes | — |
+| `bucketName` | `string \| number` | Yes | — |
 | `fileName` | `string` | Yes | — |
 
 Slash separators in file names are preserved. Use download by file ID for names with a literal dot or dot-dot segment, since URL clients normalize those paths.
@@ -546,7 +593,7 @@ Slash separators in file names are preserved. Use download by file ID for names 
 
 `files.finishLargeFile`
 
-Finish large file.
+Assemble uploaded parts in the order of their checksums and publish the file.
 
 **Risk:** `destructive`
 
@@ -570,7 +617,7 @@ await corsair.backblaze.api.files.finishLargeFile({
 
 ```text
 {
-  fileId: string,
+  fileId: string | number,
   partSha1Array: string[]
 }
 ```
@@ -597,7 +644,7 @@ await corsair.backblaze.api.files.finishLargeFile({
 
 `files.get`
 
-Get file info.
+Read metadata for one file version by file ID.
 
 **Risk:** `read`
 
@@ -609,7 +656,7 @@ await corsair.backblaze.api.files.get({ fileId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileId` | `string` | Yes | — |
+| `fileId` | `string \| number` | Yes | — |
 
 
 
@@ -631,7 +678,7 @@ await corsair.backblaze.api.files.get({ fileId: 'example' });
 
 `files.hide`
 
-Hide file.
+Create a hide marker that makes the current version unavailable by name.
 
 **Risk:** `destructive`
 
@@ -652,7 +699,7 @@ await corsair.backblaze.api.files.hide({
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   fileName: string
 }
 ```
@@ -691,7 +738,7 @@ await corsair.backblaze.api.files.list({ bucketId: 'example', maxFileCount: 1 })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketId` | `string` | Yes | — |
+| `bucketId` | `string \| number` | Yes | — |
 | `maxFileCount` | `number` | No | — |
 | `prefix` | `string` | No | — |
 | `startFileName` | `string` | No | — |
@@ -705,7 +752,7 @@ await corsair.backblaze.api.files.list({ bucketId: 'example', maxFileCount: 1 })
 |------|------|----------|-------------|
 | `files` | `object[]` | Yes | — |
 | `nextFileName` | `string \| null` | No | — |
-| `nextFileId` | `string \| null` | No | — |
+| `nextFileId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="files full type">
@@ -742,7 +789,7 @@ await corsair.backblaze.api.files.listParts({ fileId: 'example', startPartNumber
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileId` | `string` | Yes | — |
+| `fileId` | `string \| number` | Yes | — |
 | `startPartNumber` | `number` | No | — |
 | `maxPartCount` | `number` | No | — |
 
@@ -774,7 +821,7 @@ await corsair.backblaze.api.files.listParts({ fileId: 'example', startPartNumber
 
 `files.listUnfinished`
 
-List unfinished large files.
+List unfinished large uploads in a bucket, optionally filtered by name prefix.
 
 **Risk:** `read`
 
@@ -786,10 +833,10 @@ await corsair.backblaze.api.files.listUnfinished({ bucketId: 'example', maxFileC
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketId` | `string` | Yes | — |
+| `bucketId` | `string \| number` | Yes | — |
 | `maxFileCount` | `number` | No | — |
 | `namePrefix` | `string` | No | — |
-| `startFileId` | `string` | No | — |
+| `startFileId` | `string \| number` | No | — |
 
 
 
@@ -799,7 +846,7 @@ await corsair.backblaze.api.files.listUnfinished({ bucketId: 'example', maxFileC
 |------|------|----------|-------------|
 | `files` | `object[]` | Yes | — |
 | `nextFileName` | `string \| null` | No | — |
-| `nextFileId` | `string \| null` | No | — |
+| `nextFileId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="files full type">
@@ -836,12 +883,12 @@ await corsair.backblaze.api.files.listVersions({ bucketId: 'example', maxFileCou
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketId` | `string` | Yes | — |
+| `bucketId` | `string \| number` | Yes | — |
 | `maxFileCount` | `number` | No | — |
 | `prefix` | `string` | No | — |
 | `startFileName` | `string` | No | — |
 | `delimiter` | `string` | No | — |
-| `startFileId` | `string` | No | — |
+| `startFileId` | `string \| number` | No | — |
 
 
 
@@ -851,7 +898,7 @@ await corsair.backblaze.api.files.listVersions({ bucketId: 'example', maxFileCou
 |------|------|----------|-------------|
 | `files` | `object[]` | Yes | — |
 | `nextFileName` | `string \| null` | No | — |
-| `nextFileId` | `string \| null` | No | — |
+| `nextFileId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="files full type">
@@ -876,7 +923,7 @@ await corsair.backblaze.api.files.listVersions({ bucketId: 'example', maxFileCou
 
 `files.removeVersion`
 
-Delete file version.
+Permanently delete a specific file version.
 
 **Risk:** `destructive`
 
@@ -898,7 +945,7 @@ await corsair.backblaze.api.files.removeVersion({
 ```text
 {
   fileName: string,
-  fileId: string
+  fileId: string | number
 }
 ```
 </Accordion>
@@ -946,7 +993,7 @@ await corsair.backblaze.api.files.setLegalHold({
 ```text
 {
   fileName: string,
-  fileId: string,
+  fileId: string | number,
   legalHold: on | off
 }
 ```
@@ -999,7 +1046,7 @@ await corsair.backblaze.api.files.setRetention({
 ```text
 {
   fileName: string,
-  fileId: string,
+  fileId: string | number,
   fileRetention: {
     mode: governance | compliance,
     retainUntilTimestamp: number
@@ -1029,7 +1076,7 @@ await corsair.backblaze.api.files.setRetention({
 
 `files.startLargeFile`
 
-Start large file.
+Start a multipart upload and reserve a file ID for its parts.
 
 **Risk:** `destructive`
 
@@ -1050,7 +1097,7 @@ await corsair.backblaze.api.files.startLargeFile({
 
 ```text
 {
-  bucketId: string,
+  bucketId: string | number,
   fileName: string,
   contentType: string,
   fileInfo?: Record<string, string>
@@ -1079,7 +1126,7 @@ await corsair.backblaze.api.files.startLargeFile({
 
 `files.upload`
 
-Upload file.
+Upload a file of up to 25 MiB to the bucket, creating a new version.
 
 **Risk:** `destructive`
 
@@ -1095,7 +1142,7 @@ await corsair.backblaze.api.files.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `bucketId` | `string` | Yes | — |
+| `bucketId` | `string \| number` | Yes | — |
 | `fileName` | `string` | Yes | — |
 | `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
@@ -1136,7 +1183,7 @@ string | {
 
 `files.uploadPart`
 
-Upload part.
+Upload a numbered part of up to 25 MiB for an unfinished large file.
 
 **Risk:** `destructive`
 
@@ -1152,7 +1199,7 @@ await corsair.backblaze.api.files.uploadPart({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fileId` | `string` | Yes | — |
+| `fileId` | `string \| number` | Yes | — |
 | `partNumber` | `number` | Yes | — |
 | `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
@@ -1193,7 +1240,7 @@ string | {
 
 `keys.create`
 
-Create key.
+Create an application key and return its secret once.
 
 **Risk:** `destructive`
 
@@ -1260,7 +1307,7 @@ await corsair.backblaze.api.keys.list({ maxKeyCount: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `maxKeyCount` | `number` | No | — |
-| `startApplicationKeyId` | `string` | No | — |
+| `startApplicationKeyId` | `string \| number` | No | — |
 
 
 
@@ -1269,7 +1316,7 @@ await corsair.backblaze.api.keys.list({ maxKeyCount: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `keys` | `object[]` | Yes | — |
-| `nextApplicationKeyId` | `string \| null` | No | — |
+| `nextApplicationKeyId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="keys full type">
@@ -1314,7 +1361,7 @@ await corsair.backblaze.api.keys.remove({
 
 ```text
 {
-  applicationKeyId: string
+  applicationKeyId: string | number
 }
 ```
 </Accordion>

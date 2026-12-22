@@ -72,12 +72,21 @@ it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
 		if (c.id === 'files.download' || c.id === 'files.downloadByName') {
-			mock.mockResolvedValueOnce(
-				new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
-			);
+			mock
+				.mockResolvedValueOnce(
+					new Response(null, { headers: { 'Content-Length': '2' } }),
+				)
+				.mockResolvedValueOnce(
+					new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
+				);
 			const data = await call(c.id, c.args);
 			expect(data).toMatchObject({ byteLength: 2, contentType: 'text/plain' });
-			const [url, init] = mock.mock.calls[0]!;
+			const [url, init] = mock.mock.calls[1]!;
+			expect(mock.mock.calls[0]![0]).toBe(url);
+			expect(mock.mock.calls[0]![1]?.method).toBe('HEAD');
+			expect(
+				new Headers(mock.mock.calls[0]![1]?.headers).get('Authorization'),
+			).toBe(sessionToken);
 			expect(url).toBe(
 				'https://f001.backblazeb2.com' +
 					c.path +
@@ -171,6 +180,7 @@ it.each(cases)(
 			[
 				'buckets.list',
 				'buckets.create',
+				'buckets.createPublic',
 				'buckets.update',
 				'buckets.remove',
 				'keys.create',
@@ -345,9 +355,13 @@ it('keeps nested B2 object separators and refuses URL normalization', async () =
 			call('files.downloadByName', { bucketName: 'example-bucket', fileName }),
 		).rejects.toThrow('file ID');
 	expect(mock).not.toHaveBeenCalled();
-	mock.mockResolvedValueOnce(
-		new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
-	);
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, { headers: { 'Content-Length': '2' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
+		);
 	await call('files.downloadByName', {
 		bucketName: 'example-bucket',
 		fileName: 'reports/daily #1.txt',
@@ -355,4 +369,45 @@ it('keeps nested B2 object separators and refuses URL normalization', async () =
 	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
 		'/file/example-bucket/reports/daily%20%231.txt',
 	);
+});
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates buckets.createPublic inputs from ordinary edits', () => {
+	const args = cases.find((item) => item.id === 'buckets.createPublic')!.args;
+	expect(endpointSchemas['buckets.create'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['buckets.createPublic'].riskLevel).toBe('destructive');
+});
+
+it('reports the download limit rather than an invalid response', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('', {
+			headers: { 'content-length': String(26 * 1024 * 1024) },
+		}),
+	);
+	await expect(call('files.download', { fileId: 'file-1' })).rejects.toThrow(
+		'25 MiB',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock.mock.calls[0]![1]?.method).toBe('HEAD');
 });

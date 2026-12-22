@@ -54,6 +54,7 @@ export const endpoints = {
 		remove: operation('buckets.remove'),
 		getNotificationRules: operation('buckets.getNotificationRules'),
 		setNotificationRules: operation('buckets.setNotificationRules'),
+		createPublic: operation('buckets.createPublic'),
 	},
 	files: {
 		list: operation('files.list'),
