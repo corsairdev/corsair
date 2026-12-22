@@ -9,16 +9,113 @@ robots: "noindex"
 Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createOrder
+## addServices
 
-`orders.createOrder`
+`orders.addServices`
+
+Add a service to an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.duffel.api.orders.addServices({
+	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
+	body: {
+		data: {
+			payment: { type: 'balance', currency: 'GBP', amount: '30.20' },
+			add_services: [{ quantity: 1, id: 'ase_00009hj8USM7Ncg31cB123' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    add_services: {
+      id: string,
+      quantity: number
+    }[],
+    payment?: {
+      amount: string,
+      currency: string,
+      type: balance
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  services?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  metadata?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  booking_reference?: string | null,
+  base_amount?: number | string | null,
+  available_actions?: JsonValue | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
 
 Create an order.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.duffel.api.orders.createOrder({
+await corsair.duffel.api.orders.create({
 	body: {
 		data: {
 			users: ['icu_00009htyDGjIfajdNBZRlw'],
@@ -149,169 +246,16 @@ await corsair.duffel.api.orders.createOrder({
 
 ---
 
-## createOrderServices
+## get
 
-`orders.createOrderServices`
-
-Add a service to an order.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.duffel.api.orders.createOrderServices({
-	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
-	body: {
-		data: {
-			payment: { type: 'balance', currency: 'GBP', amount: '30.20' },
-			add_services: [{ quantity: 1, id: 'ase_00009hj8USM7Ncg31cB123' }],
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: {
-    add_services: {
-      id: string,
-      quantity: number
-    }[],
-    payment?: {
-      amount: string,
-      currency: string,
-      type: balance
-    }
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  type?: string | null,
-  total_currency?: string | null,
-  total_amount?: number | string | null,
-  slices?: JsonValue | null,
-  services?: JsonValue | null,
-  passengers?: JsonValue | null,
-  owner?: JsonValue | null,
-  metadata?: JsonValue | null,
-  live_mode?: boolean | null,
-  id: string,
-  created_at?: string | null,
-  conditions?: JsonValue | null,
-  booking_reference?: string | null,
-  base_amount?: number | string | null,
-  available_actions?: JsonValue | null
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  after?: string | null,
-  before?: string | null,
-  limit?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getOrderAvailableServices
-
-`orders.getOrderAvailableServices`
-
-List available services for an order.
-
-**Risk:** `read`
-
-```ts
-await corsair.duffel.api.orders.getOrderAvailableServices({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  type?: string | null,
-  total_currency?: string | null,
-  total_amount?: number | string | null,
-  id: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  after?: string | null,
-  before?: string | null,
-  limit?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getOrderById
-
-`orders.getOrderById`
+`orders.get`
 
 Get a single order.
 
 **Risk:** `read`
 
 ```ts
-await corsair.duffel.api.orders.getOrderById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+await corsair.duffel.api.orders.get({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
 ```
 
 **Input**
@@ -369,16 +313,16 @@ await corsair.duffel.api.orders.getOrderById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' 
 
 ---
 
-## getOrders
+## list
 
-`orders.getOrders`
+`orders.list`
 
 List orders.
 
 **Risk:** `read`
 
 ```ts
-await corsair.duffel.api.orders.getOrders({ limit: 1 });
+await corsair.duffel.api.orders.list({ limit: 1 });
 ```
 
 **Input**
@@ -483,16 +427,72 @@ await corsair.duffel.api.orders.getOrders({ limit: 1 });
 
 ---
 
-## priceOrder
+## listAvailableServices
 
-`orders.priceOrder`
+`orders.listAvailableServices`
+
+List available services for an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.orders.listAvailableServices({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price
+
+`orders.price`
 
 Price an order with an intended payment method.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.duffel.api.orders.priceOrder({
+await corsair.duffel.api.orders.price({
 	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
 	body: {
 		data: {
@@ -571,16 +571,16 @@ await corsair.duffel.api.orders.priceOrder({
 
 ---
 
-## updateOrderById
+## update
 
-`orders.updateOrderById`
+`orders.update`
 
 Update a single order.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.duffel.api.orders.updateOrderById({
+await corsair.duffel.api.orders.update({
 	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
 	body: {
 		data: {

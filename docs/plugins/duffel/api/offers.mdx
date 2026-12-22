@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Duffel API reference](/plugins/duffel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getOfferById
+## get
 
-`offers.getOfferById`
+`offers.get`
 
 Get a single offer.
 
 **Risk:** `read`
 
 ```ts
-await corsair.duffel.api.offers.getOfferById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
+await corsair.duffel.api.offers.get({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
 ```
 
 **Input**
@@ -74,81 +74,13 @@ await corsair.duffel.api.offers.getOfferById({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' 
 
 ---
 
-## getOffers
-
-`offers.getOffers`
-
-List offers.
-
-**Risk:** `read`
-
-```ts
-await corsair.duffel.api.offers.getOffers({ limit: 1, offer_request_id: 'orq_00009htyDGjIfajdNBZRlw' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `after` | `string` | No | — |
-| `before` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offer_request_id` | `string` | Yes | — |
-| `sort` | `total_amount \| total_duration` | No | — |
-| `max_connections` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  total_currency?: string | null,
-  total_amount?: number | string | null,
-  slices?: JsonValue | null,
-  passengers?: JsonValue | null,
-  owner?: JsonValue | null,
-  live_mode?: boolean | null,
-  id: string,
-  expires_at?: string | null,
-  created_at?: string | null,
-  conditions?: JsonValue | null,
-  base_amount?: number | string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  after?: string | null,
-  before?: string | null,
-  limit?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## getUpsellOffers
 
 `offers.getUpsellOffers`
 
 Get upsell offers for an offer.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.duffel.api.offers.getUpsellOffers({ id: 'xxx_00009hthhsUZ8W4LxQgkjo' });
@@ -206,16 +138,84 @@ await corsair.duffel.api.offers.getUpsellOffers({ id: 'xxx_00009hthhsUZ8W4LxQgkj
 
 ---
 
-## priceOffer
+## list
 
-`offers.priceOffer`
+`offers.list`
+
+List offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.duffel.api.offers.list({ limit: 1, offer_request_id: 'orq_00009htyDGjIfajdNBZRlw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offer_request_id` | `string` | Yes | — |
+| `sort` | `total_amount \| total_duration \| -total_amount \| -total_duration` | No | — |
+| `max_connections` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_currency?: string | null,
+  total_amount?: number | string | null,
+  slices?: JsonValue | null,
+  passengers?: JsonValue | null,
+  owner?: JsonValue | null,
+  live_mode?: boolean | null,
+  id: string,
+  expires_at?: string | null,
+  created_at?: string | null,
+  conditions?: JsonValue | null,
+  base_amount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  after?: string | null,
+  before?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## price
+
+`offers.price`
 
 Price an offer with intended payment methods.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.duffel.api.offers.priceOffer({
+await corsair.duffel.api.offers.price({
 	id: 'xxx_00009hthhsUZ8W4LxQgkjo',
 	body: {
 		data: {
@@ -302,7 +302,7 @@ await corsair.duffel.api.offers.priceOffer({
 
 Update a single offer passenger.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.duffel.api.offers.updateOfferPassengerById({
