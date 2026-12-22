@@ -5471,34 +5471,46 @@ export const drataEndpointInputSchemas = {
 			url: z.string().min(1).optional(),
 		}),
 	}),
-	'evidenceLibrary.update': z.strictObject({
-		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
-		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
-		body: z.strictObject({
-			base64File: z.string().min(1).optional(),
-			controlIds: z.array(z.number()).optional(),
-			description: z.string().min(1).nullish(),
-			filedAt: z.string().min(1).optional(),
-			file: binaryFile.optional(),
-			implementationGuidance: z.string().min(1).nullish(),
-			name: z.string().min(1).optional(),
-			ownerId: z.number().optional(),
-			renewalDate: z.string().min(1).nullish(),
-			renewalScheduleType: z
-				.enum([
-					'ONE_MONTH',
-					'TWO_MONTHS',
-					'THREE_MONTHS',
-					'SIX_MONTHS',
-					'ONE_YEAR',
-					'CUSTOM',
-					'NONE',
-				])
-				.nullish(),
-			ticketUrl: z.string().min(1).nullish(),
-			url: z.string().min(1).nullish(),
-		}),
-	}),
+	'evidenceLibrary.update': z
+		.strictObject({
+			workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+			evidenceLibraryId: z.union([
+				z.number().min(1),
+				z.string().regex(/^\d+$/),
+			]),
+			body: z.strictObject({
+				base64File: z.string().min(1).optional(),
+				controlIds: z.array(z.number()).optional(),
+				description: z.string().min(1).nullish(),
+				filedAt: z.string().min(1).optional(),
+				file: binaryFile.optional(),
+				implementationGuidance: z.string().min(1).nullish(),
+				name: z.string().min(1).optional(),
+				ownerId: z.number().optional(),
+				renewalDate: z.string().min(1).nullish(),
+				renewalScheduleType: z
+					.enum([
+						'ONE_MONTH',
+						'TWO_MONTHS',
+						'THREE_MONTHS',
+						'SIX_MONTHS',
+						'ONE_YEAR',
+						'CUSTOM',
+						'NONE',
+					])
+					.nullish(),
+				ticketUrl: z.string().min(1).nullish(),
+				url: z.string().min(1).nullish(),
+			}),
+		})
+		.refine(
+			({ body }) =>
+				!body.file ||
+				!Object.values(body).some(
+					(value) => value === null || (Array.isArray(value) && !value.length),
+				),
+			'Clear fields in a separate JSON update without a file',
+		),
 	'evidenceLibrary.delete': z.strictObject({
 		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),

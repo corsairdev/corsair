@@ -122,7 +122,24 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id) && init?.body instanceof FormData) {
+		const supportsJson = new Set<string>([
+			'controls.create',
+			'deviceDocuments.uploadDocumentForDevice',
+			'evidenceLibrary.create',
+			'evidenceLibrary.update',
+			'policies.create',
+			'policies.createVersion',
+			'policies.replacePolicyVersionFile',
+			'userDocuments.upload',
+		]);
+		const requestBody = c.args.body as Record<string, unknown> | undefined;
+		if (
+			multipart.has(c.id) &&
+			(!supportsJson.has(c.id) ||
+				requestBody?.file ||
+				requestBody?.externalEvidence ||
+				requestBody?.files)
+		) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -422,6 +439,37 @@ it('requires full date-times on both boundaries of a review window', () => {
 			}).success,
 		).toBe(false);
 	}
+});
+
+it('rejects clears that multipart evidence cannot express before starting an upload', async () => {
+	const file = {
+		base64: 'dGVzdA==',
+		filename: 'evidence.txt',
+		contentType: 'text/plain',
+	};
+	const id = 'evidenceLibrary.update';
+	const args = { workspaceId: 1, evidenceLibraryId: 2 };
+	for (const field of [
+		'description',
+		'implementationGuidance',
+		'url',
+		'ticketUrl',
+		'renewalDate',
+		'renewalScheduleType',
+	]) {
+		await expect(
+			call(id, { ...args, body: { file, [field]: null } }),
+		).rejects.toThrow();
+	}
+	await expect(
+		call(id, { ...args, body: { file, controlIds: [] } }),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(
+		Response.json(cases.find((v) => v.id === id)!.response),
+	);
+	await call(id, { ...args, body: { file } });
+	expect(mock.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData);
 });
 
 it('drops nested access credentials without changing numeric values', async () => {
