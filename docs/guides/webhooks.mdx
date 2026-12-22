@@ -191,7 +191,7 @@ Every plugin shares the same endpoint. You never write routing logic.
 
 Set `responseHeaders` on the HTTP response too: a few providers (Asana's `X-Hook-Secret` handshake) need them.
 
-With `multiTenancy`, a URL that names no `tenantId` doesn't fall back to the `default` tenant blindly. Corsair asks the plugin that matched which account the delivery belongs to and uses the tenant linked to it. It uses `default` only when no tenant is linked, and refuses the delivery with a 500 if the lookup itself fails.
+With `multiTenancy`, a URL that names no `tenantId` doesn't fall back to the `default` tenant blindly. Corsair asks the plugin that matched which account the delivery belongs to and uses the tenant linked to it. When several accounts are linked to it, such as two users in one Slack workspace, your handler and hooks run once for each. If one of those runs fails with a 5xx, the sender gets the 5xx and may deliver again, so make hooks safe to run twice. An account with no webhook key is skipped when another one accepts the event. It uses `default` only when no tenant is linked, and refuses the delivery with a 500 if the lookup itself fails.
 
 
 ## What's next

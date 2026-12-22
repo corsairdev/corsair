@@ -194,14 +194,14 @@ export type ResolveAccountFromWebhookLinkInput = {
 };
 
 /**
- * Resolves the matching corsair_accounts row for a webhook tenant link.
+ * The accounts whose stored link matches, in query order.
  *
  * Runs one SQL query scoped to the plugin, then decrypts only the requested
  * link field per account using the account DEK and KEK.
  */
-export async function resolveAccountFromWebhookLink(
-	options: ResolveAccountFromWebhookLinkInput,
-): Promise<CorsairAccount | null> {
+async function* matchingAccounts(
+	options: Omit<ResolveAccountFromWebhookLinkInput, 'requireUnique'>,
+): AsyncGenerator<CorsairAccount> {
 	const { database, kek, pluginId, linkType, externalId, tenantId } = options;
 
 	let query = database.db
@@ -214,10 +214,8 @@ export async function resolveAccountFromWebhookLink(
 		.selectAll('accounts')
 		.where('integrations.name', '=', pluginId);
 	if (tenantId) query = query.where('accounts.tenant_id', '=', tenantId);
-	const accounts = await query.execute();
 
-	let match: CorsairAccount | null = null;
-	for (const account of accounts) {
+	for (const account of await query.execute()) {
 		if (!account.dek) continue;
 
 		try {
@@ -234,12 +232,31 @@ export async function resolveAccountFromWebhookLink(
 		} catch {
 			continue;
 		}
-		if (!options.requireUnique) return account;
-		if (match) throw new AmbiguousWebhookAccountError(pluginId);
-		match = account;
+		yield account;
 	}
+}
 
-	return match;
+/** Every account a webhook tenant link matches, such as two users in one Slack workspace. */
+export async function resolveAccountsFromWebhookLink(
+	options: ResolveAccountFromWebhookLinkInput,
+): Promise<CorsairAccount[]> {
+	const matches: CorsairAccount[] = [];
+	for await (const account of matchingAccounts(options)) {
+		if (options.requireUnique && matches.length > 0)
+			throw new AmbiguousWebhookAccountError(options.pluginId);
+		matches.push(account);
+	}
+	return matches;
+}
+
+/** The first corsair_accounts row a webhook tenant link matches. */
+export async function resolveAccountFromWebhookLink(
+	options: ResolveAccountFromWebhookLinkInput,
+): Promise<CorsairAccount | null> {
+	if (options.requireUnique)
+		return (await resolveAccountsFromWebhookLink(options))[0] ?? null;
+	for await (const account of matchingAccounts(options)) return account;
+	return null;
 }
 
 export async function resolveTenantIdFromWebhookLink(options: {

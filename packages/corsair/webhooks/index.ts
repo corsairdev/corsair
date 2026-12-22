@@ -8,9 +8,11 @@ import type {
 	RawWebhookRequest,
 	WebhookResponse,
 } from '../core/webhooks';
+import { isWebhookKeyMissing } from '../core/webhooks/bind';
 import {
 	AmbiguousWebhookAccountError,
 	resolveAccountFromWebhookLink,
+	resolveAccountsFromWebhookLink,
 } from './tenant-links';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -166,30 +168,30 @@ function buildGoogleChannelBody(
 }
 
 /**
- * The tenant a delivery belongs to, for the plugin that matched it, when its
- * URL names none on a multi-tenant instance: the plugin's tenant matcher reads
- * the provider's account id from the delivery, and the stored webhook link maps
- * it to a tenant (the lookup the tunnel does with Hub's routing). `failed`
- * means the lookup itself errored, which must not be read as "no link". With
- * an explicit `tenantId` the lookup is scoped to it, to find the account.
+ * The accounts a delivery is for, for the plugin that matched it, when its URL
+ * names no tenant on a multi-tenant instance: the plugin's tenant matcher reads
+ * the provider's account id from the delivery, and the stored webhook links map
+ * it to accounts. Several can match, such as two users in one Slack workspace,
+ * and each gets the event, as Hub's routing does. `failed` means the lookup
+ * itself errored, which must not be read as "no link". With an explicit
+ * `tenantId` the lookup finds one account within it.
  */
-async function resolveTenantForPlugin(
+async function resolveReceivers(
 	corsair: CorsairInstance,
 	pluginId: string,
 	request: RawWebhookRequest,
 	tenantId?: string,
 ): Promise<{
-	tenantId?: string;
-	accountId?: string;
+	receivers: Receiver[];
 	failed?: { error: string; statusCode: number };
 }> {
 	const internal = tryGetCorsairInternal(corsair);
-	if (!internal?.multiTenancy || !internal.database) return {};
+	if (!internal?.multiTenancy || !internal.database) return { receivers: [] };
 	const plugin = internal.plugins.find((p) => p.id === pluginId);
 	const tenantMatch = plugin?.pluginTenantWebhookMatcher?.(request);
-	if (!tenantMatch) return {};
+	if (!tenantMatch) return { receivers: [] };
 	try {
-		const account = await resolveAccountFromWebhookLink({
+		const link = {
 			database: internal.database,
 			kek: internal.kek,
 			pluginId,
@@ -197,23 +199,48 @@ async function resolveTenantForPlugin(
 			externalId: tenantMatch.externalId,
 			requireUnique: plugin?.requireUniqueWebhookAccount,
 			tenantId,
-		});
-		return account
-			? { tenantId: account.tenant_id, accountId: account.id }
-			: {};
+		};
+		const accounts = tenantId
+			? [await resolveAccountFromWebhookLink(link)]
+			: await resolveAccountsFromWebhookLink(link);
+		return {
+			receivers: accounts.flatMap((account) =>
+				account ? [{ tenantId: account.tenant_id, accountId: account.id }] : [],
+			),
+		};
 	} catch (error) {
 		// A 4xx: the same delivery would be just as ambiguous next time.
 		if (error instanceof AmbiguousWebhookAccountError)
-			return { failed: { error: error.message, statusCode: 409 } };
+			return {
+				receivers: [],
+				failed: { error: error.message, statusCode: 409 },
+			};
 		// An explicit tenant normally allows a best-effort account lookup.
-		if (tenantId && !plugin?.requireUniqueWebhookAccount) return {};
+		if (tenantId && !plugin?.requireUniqueWebhookAccount)
+			return { receivers: [] };
 		return {
+			receivers: [],
 			failed: {
 				error: 'Could not look up the tenant for this delivery',
 				statusCode: 500,
 			},
 		};
 	}
+}
+
+type Receiver = { tenantId: string; accountId?: string };
+
+type Outcome = { result: WebhookFilterResult; retry: boolean };
+
+/** One answer for a delivery several accounts received. */
+function combineOutcomes(outcomes: Outcome[]): WebhookFilterResult {
+	const chosen =
+		// Our own failure for any account: the sender has to deliver again.
+		outcomes.find((o) => o.retry) ??
+		// Any other failure counts only when no account accepted the delivery.
+		outcomes.find((o) => o.result.response?.success) ??
+		outcomes[0]!;
+	return chosen.result;
 }
 
 /**
@@ -321,11 +348,11 @@ export async function processWebhook(
 		}
 
 		// If no pluginWebhookMatcher defined, or if it matched, search individual webhooks
-		let matched = findMatchingWebhook(plugin.webhooks, rawRequest);
+		const matched = findMatchingWebhook(plugin.webhooks, rawRequest);
 
 		if (!matched) continue;
 
-		let boundTenantId = explicitTenantId;
+		let receivers: Receiver[] = [];
 		let boundAccountId = options?.accountId;
 		if (explicitTenantId && boundAccountId) {
 			const internal = tryGetCorsairInternal(corsair);
@@ -355,7 +382,7 @@ export async function processWebhook(
 			if (!owned) boundAccountId = undefined;
 		}
 		if (corsair.withTenant && (!explicitTenantId || !boundAccountId)) {
-			const resolved = await resolveTenantForPlugin(
+			const resolved = await resolveReceivers(
 				corsair,
 				pluginId,
 				rawRequest,
@@ -371,28 +398,11 @@ export async function processWebhook(
 					response: { success: false, ...resolved.failed },
 				};
 			}
-			// `?tenantId=` names no tenant, so an empty one falls back too.
-			boundTenantId = explicitTenantId || resolved.tenantId;
-			boundAccountId = resolved.accountId;
+			// `?tenantId=` names no tenant, so an empty one gets every receiver too.
+			receivers = resolved.receivers;
+		} else if (explicitTenantId && boundAccountId && corsair.withTenant) {
+			receivers = [{ tenantId: explicitTenantId, accountId: boundAccountId }];
 		}
-		if (
-			boundTenantId &&
-			corsair.withTenant &&
-			(!explicitTenantId || boundAccountId)
-		) {
-			const scoped = corsair.withTenant(
-				boundTenantId,
-				boundAccountId
-					? { accounts: { [pluginId]: boundAccountId } }
-					: undefined,
-			)[pluginId];
-			matched =
-				(scoped?.webhooks &&
-					findMatchingWebhook(scoped.webhooks, rawRequest)) ||
-				matched;
-		}
-
-		const action = matched.path.join('.');
 
 		const webhookRequest = {
 			payload: parsedBody,
@@ -402,64 +412,102 @@ export async function processWebhook(
 			...(options?.hubVerified ? { hubVerified: true } : {}),
 		};
 
-		try {
-			const response = await matched.webhook.handler(webhookRequest);
+		const run = async (match: MatchedWebhook): Promise<Outcome> => {
+			const action = match.path.join('.');
+			try {
+				const response = await match.webhook.handler(
+					// One account's handler or hooks must not change what the next one reads.
+					receivers.length > 1
+						? structuredClone(webhookRequest)
+						: webhookRequest,
+				);
 
-			const returnToSenderObjectExists = !!Object.keys(
-				response.returnToSender || {},
-			)?.length;
+				const returnToSenderObjectExists = !!Object.keys(
+					response.returnToSender || {},
+				)?.length;
 
-			// A handler that refused the delivery (a wrong secret, a failed
-			// signature check) says so with success: false. Report that, with
-			// its error and status, instead of a success the sender never earned.
-			if (response.success === false) {
+				// A handler that refused the delivery (a wrong secret, a failed
+				// signature check) says so with success: false. Report that, with
+				// its error and status, instead of a success the sender never earned.
+				if (response.success === false) {
+					return {
+						retry: (response.statusCode ?? 0) >= 500,
+						result: {
+							plugin: pluginId,
+							action,
+							body: parsedBody,
+							response: {
+								success: false,
+								...(response.error ? { error: response.error } : {}),
+								...(response.statusCode
+									? { statusCode: response.statusCode }
+									: {}),
+							},
+							...(response.responseHeaders && {
+								responseHeaders: response.responseHeaders,
+							}),
+						},
+					};
+				}
+
 				return {
-					plugin: pluginId,
-					action,
-					body: parsedBody,
-					response: {
-						success: false,
-						...(response.error ? { error: response.error } : {}),
-						...(response.statusCode ? { statusCode: response.statusCode } : {}),
+					retry: false,
+					result: {
+						plugin: pluginId,
+						action,
+						body: parsedBody,
+						response: returnToSenderObjectExists
+							? { ...response?.returnToSender, success: true }
+							: { success: true },
+						...(returnToSenderObjectExists && {
+							returnToSender: response.returnToSender,
+						}),
+						...(response.responseHeaders && {
+							responseHeaders: response.responseHeaders,
+						}),
 					},
-					...(response.responseHeaders && {
-						responseHeaders: response.responseHeaders,
-					}),
+				};
+			} catch (error) {
+				console.error(
+					`Error executing webhook handler for ${pluginId}.${action}:`,
+					error,
+				);
+				return {
+					// Sending it again can't connect the account.
+					retry: !isWebhookKeyMissing(error),
+					result: {
+						plugin: pluginId,
+						action,
+						body: parsedBody,
+						response: {
+							success: false,
+							error: error instanceof Error ? error.message : 'Unknown error',
+							// A handler that threw failed on our side, not on the sender's:
+							// a 5xx keeps the delivery retryable.
+							statusCode: 500,
+						},
+					},
 				};
 			}
+		};
 
-			return {
-				plugin: pluginId,
-				action,
-				body: parsedBody,
-				response: returnToSenderObjectExists
-					? { ...response?.returnToSender, success: true }
-					: { success: true },
-				...(returnToSenderObjectExists && {
-					returnToSender: response.returnToSender,
+		// No linked account: the tenant the URL names, or `default`.
+		if (receivers.length === 0) return (await run(matched)).result;
+		return combineOutcomes(
+			await Promise.all(
+				receivers.map(({ tenantId, accountId }) => {
+					const scoped = corsair.withTenant?.(
+						tenantId,
+						accountId ? { accounts: { [pluginId]: accountId } } : undefined,
+					)[pluginId];
+					return run(
+						(scoped?.webhooks &&
+							findMatchingWebhook(scoped.webhooks, rawRequest)) ||
+							matched,
+					);
 				}),
-				...(response.responseHeaders && {
-					responseHeaders: response.responseHeaders,
-				}),
-			};
-		} catch (error) {
-			console.error(
-				`Error executing webhook handler for ${pluginId}.${action}:`,
-				error,
-			);
-			return {
-				plugin: pluginId,
-				action,
-				body: parsedBody,
-				response: {
-					success: false,
-					error: error instanceof Error ? error.message : 'Unknown error',
-					// A handler that threw failed on our side, not on the sender's:
-					// a 5xx keeps the delivery retryable.
-					statusCode: 500,
-				},
-			};
-		}
+			),
+		);
 	}
 
 	return {

@@ -135,6 +135,88 @@ describe('webhooks run as the account the delivery matched', () => {
 		expect(await entityAccounts()).toEqual(['acct-a']);
 	});
 
+	it('a delivery several accounts share stores under each of them', async () => {
+		await addAccount('acct-a', 't1', 'TA');
+		await addAccount('acct-b', 't1', 'TA');
+		await addAccount('acct-c', 't2', 'TA');
+		await addAccount('acct-d', 't2', 'TB');
+		await processWebhook(corsair, headers, { team_id: 'TA' });
+		expect((await entityAccounts()).sort()).toEqual([
+			'acct-a',
+			'acct-b',
+			'acct-c',
+		]);
+	});
+
+	describe('when one of the accounts sharing it is not connected', () => {
+		const missing = (plugin: string) =>
+			new Error(`[auth-missing:${plugin}] Direct the user to connect`);
+		const deliver = async (extra: Record<string, unknown>) => {
+			await addAccount('acct-a', 't1', 'TA');
+			await addAccount('acct-b', 't2', 'TA');
+			const client = createCorsair({
+				plugins: [{ ...slack, ...extra } as unknown as CorsairPlugin],
+				database: env.db,
+				kek: KEK,
+				multiTenancy: true,
+				multiAccount: true,
+			});
+			getCorsairInternal(client).database!.isPg = false;
+			return processWebhook(client, headers, { team_id: 'TA' });
+		};
+		type Ctx = { $getAccountId: () => Promise<string> };
+		const keyExceptFor =
+			(...accounts: string[]) =>
+			async (ctx: Ctx) => {
+				if (accounts.includes(await ctx.$getAccountId()))
+					throw missing('slack');
+				return 'key';
+			};
+
+		it.each([
+			['acct-a', 'acct-b'],
+			['acct-b', 'acct-a'],
+		])(
+			'accepts it when %s has no webhook key, which no retry can fix',
+			async (without, other) => {
+				const result = await deliver({ keyBuilder: keyExceptFor(without) });
+				expect(result.response).toEqual({ success: true });
+				expect(await entityAccounts()).toEqual([other]);
+			},
+		);
+
+		it('fails when neither has a webhook key', async () => {
+			const result = await deliver({
+				keyBuilder: keyExceptFor('acct-a', 'acct-b'),
+			});
+			expect(result.response).toMatchObject({ statusCode: 500 });
+		});
+
+		it.each(['before', 'after'])(
+			'asks for a retry when a %s hook calls an app that is not connected',
+			async (when) => {
+				const result = await deliver({
+					keyBuilder: async () => 'key',
+					webhookHooks: {
+						events: {
+							message: {
+								[when]: async (ctx: Ctx, args: unknown) => {
+									if ((await ctx.$getAccountId()) === 'acct-b')
+										throw missing('linear');
+									return { ctx, args };
+								},
+							},
+						},
+					},
+				});
+				expect(result.response).toMatchObject({
+					success: false,
+					statusCode: 500,
+				});
+			},
+		);
+	});
+
 	it('a delivery whose link matches no account for an explicit tenant behaves as today', async () => {
 		await addAccount('acct-a', 't1', 'TA');
 		await addAccount('acct-b', 't1', 'TB');
