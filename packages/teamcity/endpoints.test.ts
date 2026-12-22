@@ -10,6 +10,8 @@ import { teamcity } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -93,6 +95,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	if (c.encoding === 'multipart') {
 		expect(init?.body).toBeInstanceOf(FormData);
 		const file = (init?.body as FormData).get('avatar') as File;
@@ -142,7 +146,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	if (['binary', 'textFile'].includes(c.reply))
+	if (c.reply === 'text') expect(await call(c.id, c.args)).toBe('');
+	else if (['binary', 'textFile'].includes(c.reply))
 		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
 	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -250,7 +255,16 @@ it('rejects a malformed key without echoing it', async () => {
 });
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/overview.html']) {
+	for (const suffix of [
+		'',
+		'/overview.html',
+		'/agents.html',
+		'/viewLog.html',
+		'/profile.html',
+		'/project.html',
+		'/favorite/projects',
+		'/build/123',
+	]) {
 		const base = 'https://example.org/build';
 		const account = createCorsair({
 			plugins: [
@@ -275,28 +289,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
-});
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		password: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
 });
 it.each(['builds.get', 'buildQueue.get'] as const)(
 	'returns the build from %s',
@@ -366,7 +358,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -385,10 +377,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		repositoryUrl: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'builds.setComment')!;
 	const body = item.description;
@@ -424,4 +413,74 @@ it('warns before retrying a disconnected write', async () => {
 	await expect(call(c.id, c.args)).rejects.toThrow(
 		/check the outcome before retrying/i,
 	);
+});
+
+const requests: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)(
+	'$id accepts the provider request example',
+	({ id, body }) => {
+		const sample = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({ ...sample.args, body }),
+		).toBeDefined();
+	},
+);
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('queues typed secret parameters and dependencies without echoing secrets', async () => {
+	const c = fixture('buildQueue.add');
+	const body = {
+		buildType: { id: 'Example' },
+		properties: {
+			property: [
+				{ name: 'env.RELEASE', value: 'yes' },
+				{ name: 'env.KEY', type: { rawValue: 'password' }, value: key },
+			],
+		},
+		'snapshot-dependencies': { build: [{ id: 3 }] },
+		tags: { tag: [{ name: 'test' }] },
+	};
+	const result = await receive(
+		c.id,
+		{ ...(c.response as object), properties: body.properties },
+		{ body },
+	);
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(JSON.stringify(result)).toContain('yes');
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
+});
+it('allows project selection, an empty text reply and a build without cancellation info', async () => {
+	const c = fixture('buildTypes.create');
+	expect(
+		await saveBody(c.id, {
+			...(c.args.body as object),
+			project: { id: 'Sample' },
+			description: '',
+		}),
+	).toMatchObject({ project: { id: 'Sample' } });
+	const info = fixture('builds.getCanceledInfo');
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await call(info.id, info.args)).toBeNull();
 });

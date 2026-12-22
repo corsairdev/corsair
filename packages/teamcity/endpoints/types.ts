@@ -1558,176 +1558,324 @@ const responsevcsroot = z.looseObject({
 
 export const teamcityEndpointInputSchemas = {
 	'account.current': z.strictObject({}),
-	'agentPools.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'agentPools.get': z.strictObject({
-		agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'agentPools.agents': z.strictObject({
-		agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
-		locator: z.string().min(1).optional(),
-	}),
-	'agentPools.projects': z.strictObject({
-		agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'agentTypes.get': z.strictObject({
-		agentTypeLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'agents.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'agents.get': z.strictObject({
-		agentLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'agents.compatibleBuildTypes': z.strictObject({
-		agentLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'agents.pool': z.strictObject({
-		agentLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildQueue.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'buildQueue.get': z.strictObject({
-		queuedBuildLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildQueue.compatibleAgents': z.strictObject({
-		queuedBuildLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildTypes.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'buildTypes.get': z.strictObject({
-		btLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildTypes.builds': z.strictObject({
-		btLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildTypes.investigations': z.strictObject({
-		btLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'buildTypes.templates': z.strictObject({
-		btLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'builds.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'builds.get': z.strictObject({
-		buildLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'changes.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'changes.get': z.strictObject({
-		changeLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'investigations.list': z.strictObject({
-		locator: z.string().min(1).optional(),
-	}),
-	'investigations.get': z.strictObject({
-		investigationLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'mutes.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'mutes.get': z.strictObject({
-		muteLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'problemOccurrences.list': z.strictObject({
-		locator: z.string().min(1).optional(),
-	}),
-	'problemOccurrences.get': z.strictObject({
-		problemLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'problems.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'problems.get': z.strictObject({
-		problemLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'projects.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'projects.get': z.strictObject({
-		projectLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'projects.parentProject': z.strictObject({
-		projectLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'projects.templates': z.strictObject({
-		projectLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'roles.list': z.strictObject({}),
-	'roles.get': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'server.get': z.strictObject({}),
-	'server.nodes': z.strictObject({ locator: z.string().min(1).optional() }),
-	'server.plugins': z.strictObject({ locator: z.string().min(1).optional() }),
-	'testOccurrences.list': z.strictObject({
-		locator: z.string().min(1).optional(),
-	}),
-	'testOccurrences.get': z.strictObject({
-		testLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'tests.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'tests.get': z.strictObject({
-		testLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'userGroups.list': z.strictObject({}),
-	'userGroups.get': z.strictObject({
-		groupLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
+	'agentPools.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'agentPools.get': z
+		.strictObject({
+			agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agentPools.agents': z
+		.strictObject({
+			agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
+			locator: z.string().min(1).optional(),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agentPools.projects': z
+		.strictObject({
+			agentPoolLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agentTypes.get': z
+		.strictObject({
+			agentTypeLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agents.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'agents.get': z
+		.strictObject({
+			agentLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agents.compatibleBuildTypes': z
+		.strictObject({
+			agentLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'agents.pool': z
+		.strictObject({
+			agentLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'buildQueue.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'buildQueue.get': z
+		.strictObject({
+			queuedBuildLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'buildQueue.compatibleAgents': z
+		.strictObject({
+			queuedBuildLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'buildTypes.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'buildTypes.get': z
+		.strictObject({ btLocator: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ fields: z.string().optional() }),
+	'buildTypes.builds': z
+		.strictObject({ btLocator: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ fields: z.string().optional() }),
+	'buildTypes.investigations': z
+		.strictObject({ btLocator: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ fields: z.string().optional() }),
+	'buildTypes.templates': z
+		.strictObject({ btLocator: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ fields: z.string().optional() }),
+	'builds.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'builds.get': z
+		.strictObject({
+			buildLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'changes.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'changes.get': z
+		.strictObject({
+			changeLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'investigations.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'investigations.get': z
+		.strictObject({
+			investigationLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'mutes.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'mutes.get': z
+		.strictObject({
+			muteLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'problemOccurrences.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'problemOccurrences.get': z
+		.strictObject({
+			problemLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'problems.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'problems.get': z
+		.strictObject({
+			problemLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'projects.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'projects.get': z
+		.strictObject({
+			projectLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'projects.parentProject': z
+		.strictObject({
+			projectLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'projects.templates': z
+		.strictObject({
+			projectLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'roles.list': z.strictObject({}).extend({ fields: z.string().optional() }),
+	'roles.get': z
+		.strictObject({ id: z.union([z.string().min(1), z.number().int()]) })
+		.extend({ fields: z.string().optional() }),
+	'server.get': z.strictObject({}).extend({ fields: z.string().optional() }),
+	'server.nodes': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'server.plugins': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'testOccurrences.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'testOccurrences.get': z
+		.strictObject({
+			testLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'tests.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'tests.get': z
+		.strictObject({
+			testLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'userGroups.list': z
+		.strictObject({})
+		.extend({ fields: z.string().optional() }),
+	'userGroups.get': z
+		.strictObject({
+			groupLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
 	'userGroups.roles': z.strictObject({
 		groupLocator: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'users.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'users.get': z.strictObject({
-		userLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'users.groups': z.strictObject({
-		userLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
+	'users.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'users.get': z
+		.strictObject({
+			userLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'users.groups': z
+		.strictObject({
+			userLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
 	'users.roles': z.strictObject({
 		userLocator: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'vcsRootInstances.list': z.strictObject({
-		locator: z.string().min(1).optional(),
-	}),
-	'vcsRootInstances.get': z.strictObject({
-		vcsRootInstanceLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'vcsRoots.list': z.strictObject({ locator: z.string().min(1).optional() }),
-	'vcsRoots.get': z.strictObject({
-		vcsRootLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'vcsRoots.instances': z.strictObject({
-		vcsRootLocator: z.union([z.string().min(1), z.number().int()]),
-	}),
+	'vcsRootInstances.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'vcsRootInstances.get': z
+		.strictObject({
+			vcsRootInstanceLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'vcsRoots.list': z
+		.strictObject({ locator: z.string().min(1).optional() })
+		.extend({ fields: z.string().optional() }),
+	'vcsRoots.get': z
+		.strictObject({
+			vcsRootLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
+	'vcsRoots.instances': z
+		.strictObject({
+			vcsRootLocator: z.union([z.string().min(1), z.number().int()]),
+		})
+		.extend({ fields: z.string().optional() }),
 	'buildQueue.add': z.strictObject({
 		moveToTop: z.boolean().optional(),
-		body: z.strictObject({
-			buildType: z.strictObject({
+		body: z.looseObject({
+			id: z.union([z.string().min(1), z.number().int()]).optional(),
+			taskId: z.union([z.string().min(1), z.number().int()]).optional(),
+			buildTypeId: z.union([z.string().min(1), z.number().int()]).optional(),
+			buildTypeInternalId: z
+				.union([z.string().min(1), z.number().int()])
+				.optional(),
+			number: z.string().optional(),
+			status: z.string().optional(),
+			state: z
+				.enum(['queued', 'finished', 'running', 'deleted', 'unknown'])
+				.optional(),
+			running: z.boolean().optional(),
+			composite: z.boolean().optional(),
+			failedToStart: z.boolean().optional(),
+			personal: z.boolean().optional(),
+			percentageComplete: z.number().int().optional(),
+			branchName: z.string().optional(),
+			defaultBranch: z.boolean().optional(),
+			unspecifiedBranch: z.boolean().optional(),
+			history: z.boolean().optional(),
+			pinned: z.boolean().optional(),
+			href: z.string().optional(),
+			webUrl: z.string().optional(),
+			queuePosition: z.number().int().optional(),
+			limitedChangesCount: z.number().int().optional(),
+			artifactsDirectory: z.string().optional(),
+			links: jsonObject.optional(),
+			statusText: z.string().optional(),
+			buildType: z.looseObject({
 				id: z.union([z.string().min(1), z.number().int()]),
 			}),
-			branchName: z.string().optional(),
-			personal: z.boolean().optional(),
-			comment: z.strictObject({ text: z.string() }).optional(),
-			agent: z
-				.strictObject({ id: z.union([z.string(), z.number().int()]) })
-				.optional(),
+			comment: jsonObject.optional(),
+			tags: jsonObject.optional(),
+			pinInfo: jsonObject.optional(),
+			user: jsonObject.optional(),
+			startEstimate: z.string().optional(),
+			waitReason: z.string().optional(),
+			finishEstimate: z.string().optional(),
+			delayedByBuild: jsonObject.optional(),
+			plannedAgent: jsonObject.optional(),
+			approvalInfo: jsonObject.optional(),
+			'running-info': jsonObject.optional(),
+			canceledInfo: jsonObject.optional(),
+			queuedDate: z.string().optional(),
+			startDate: z.string().optional(),
+			finishDate: z.string().optional(),
+			triggered: jsonObject.optional(),
+			lastChanges: jsonObject.optional(),
+			changes: jsonObject.optional(),
+			revisions: jsonObject.optional(),
+			versionedSettingsRevision: jsonObject.optional(),
+			artifactDependencyChanges: jsonObject.optional(),
+			agent: jsonObject.optional(),
+			compatibleAgents: jsonObject.optional(),
+			compatibleCloudImages: jsonObject.optional(),
+			testOccurrences: jsonObject.optional(),
+			problemOccurrences: jsonObject.optional(),
+			artifacts: jsonObject.optional(),
+			relatedIssues: jsonObject.optional(),
 			properties: z
-				.strictObject({
+				.looseObject({
 					property: z.array(
-						z.strictObject({ name: z.string().min(1), value: z.string() }),
-					),
-				})
-				.optional(),
-			triggeringOptions: z
-				.strictObject({
-					cleanSources: z.boolean().optional(),
-					rebuildAllDependencies: z.boolean().optional(),
-					queueAtTop: z.boolean().optional(),
-					enforceCleanCheckout: z.boolean().optional(),
-					rebuildFailedOrIncompleteDependencies: z.boolean().optional(),
-				})
-				.optional(),
-			revisions: z
-				.strictObject({
-					revision: z.array(
-						z.strictObject({
-							version: z.string(),
-							vcsBranchName: z.string().optional(),
-							'vcs-root-instance': z
-								.looseObject({ id: z.union([z.string(), z.number()]) })
-								.optional(),
+						z.looseObject({
+							name: z.string().min(1),
+							value: z.string(),
+							type: z.looseObject({ rawValue: z.string() }).optional(),
 						}),
 					),
 				})
 				.optional(),
+			resultingProperties: jsonObject.optional(),
+			originalProperties: jsonObject.optional(),
+			startProperties: jsonObject.optional(),
+			attributes: jsonObject.optional(),
+			statistics: jsonObject.optional(),
+			metadata: jsonObject.optional(),
+			'snapshot-dependencies': jsonObject.optional(),
+			'artifact-dependencies': jsonObject.optional(),
+			'custom-artifact-dependencies': jsonObject.optional(),
+			settingsHash: z.string().optional(),
+			currentSettingsHash: z.string().optional(),
+			modificationId: z.union([z.string().min(1), z.number().int()]).optional(),
+			chainModificationId: z
+				.union([z.string().min(1), z.number().int()])
+				.optional(),
+			replacementIds: jsonObject.optional(),
+			related: jsonObject.optional(),
+			triggeringOptions: jsonObject.optional(),
+			usedByOtherBuilds: z.boolean().optional(),
+			statusChangeComment: jsonObject.optional(),
+			vcsLabels: z.array(jsonObject).optional(),
+			detachedFromAgent: z.boolean().optional(),
+			finishOnAgentDate: z.string().optional(),
+			customized: z.boolean().optional(),
+			customization: jsonObject.optional(),
+			changesCollectingInProgress: z.boolean().optional(),
+			queuedWaitReasons: jsonObject.optional(),
+			downloadedArtifacts: jsonObject.optional(),
+			parallelized: z.boolean().optional(),
+			matrixConfiguration: jsonObject.optional(),
+			firstBuildWithSameChanges: jsonObject.optional(),
+			executor: jsonObject.optional(),
+			anchorBuild: jsonObject.optional(),
+			locator: z.string().optional(),
 		}),
 	}),
 	'builds.cancel': z.strictObject({
@@ -1894,7 +2042,6 @@ export const teamcityEndpointInputSchemas = {
 					'steps',
 					'template',
 					'templates',
-					'project',
 					'settings',
 					'vcs-root-entries',
 					'snapshot-dependencies',
@@ -3241,6 +3388,9 @@ export const teamcityEndpointInputSchemas = {
 		fields: z.string().optional(),
 		body: requestbuildType,
 	}),
+	'builds.downloadLog': z.strictObject({
+		buildId: z.union([z.string().min(1), z.number().int()]),
+	}),
 };
 export const teamcityEndpointOutputSchemas = {
 	'account.current': z.looseObject({
@@ -3869,7 +4019,7 @@ export const teamcityEndpointOutputSchemas = {
 	'builds.getFilesListForSubpath': responsefiles,
 	'builds.getArtifactsDirectory': z.string(),
 	'builds.resetBuildFinishProperties': z.null(),
-	'builds.getCanceledInfo': responsecomment,
+	'builds.getCanceledInfo': responsecomment.nullable(),
 	'builds.setComment': z.null(),
 	'builds.deleteComment': z.null(),
 	'builds.setFinishedTime': z.string(),
@@ -3965,7 +4115,7 @@ export const teamcityEndpointOutputSchemas = {
 	'health.getCategories': responsehealthCategories,
 	'health.getSingleCategory': responsehealthCategory,
 	'health.getSingleHealthItem': responsehealthItem,
-	'info.getPluginInfo': responseplugin,
+	'info.getPluginInfo': z.string(),
 	'investigations.add': responseinvestigation,
 	'investigations.addMultipleInvestigations': responseinvestigations,
 	'investigations.replace': responseinvestigation,
@@ -4173,4 +4323,5 @@ export const teamcityEndpointOutputSchemas = {
 		responsebuildType,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
+	'builds.downloadLog': FileOutputSchema,
 };

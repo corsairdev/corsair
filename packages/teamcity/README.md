@@ -105,7 +105,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `audit.getAllAuditEvents` | read | Get all audit events. |
 | `audit.getEvent` | read | Get audit event matching the locator. |
 | `avatars.replace` | write | Update a users avatar. |
-| `avatars.delete` | destructive | Delete a users avatar. |
+| `avatars.delete` | write | Delete a users avatar. |
 | `avatars.get` | read | Get a users avatar. Returns a file. |
 | `avatars.getWithHash` | read | Get a users avatar. Returns a file. |
 | `buildQueue.deleteAllQueuedBuilds` | destructive | Delete all queued builds. |
@@ -164,7 +164,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildTypes.updateOutputParameterValue` | destructive | Update value of build parameter. |
 | `buildTypes.getBuildParameters` | read | Get build parameters. |
 | `buildTypes.createBuildParameter` | destructive | Create a build parameter. |
-| `buildTypes.updateBuildParameters` | destructive | Update build parameters. |
+| `buildTypes.updateBuildParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
 | `buildTypes.deleteBuildParameters` | destructive | Delete all build parameters. |
 | `buildTypes.updateBuildParameter` | destructive | Update build parameter. |
 | `buildTypes.deleteBuildParameter` | destructive | Delete build parameter. |
@@ -186,7 +186,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `buildTypes.replaceBuildStep` | destructive | Replace a build step of the matching build configuration. |
 | `buildTypes.deleteBuildStep` | destructive | Delete a build step of the matching build configuration. |
 | `buildTypes.getAllBuildStepParameters` | read | Get all parameters of a build step of the matching build configuration. |
-| `buildTypes.deleteBuildStepParameters` | destructive | Update a parameter of a build step of the matching build configuration. |
+| `buildTypes.deleteBuildStepParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
 | `buildTypes.addParameterToBuildStep` | destructive | Add a parameter to a build step of the matching build configuration. |
 | `buildTypes.getBuildStepSetting` | read | Get the setting of a build step of the matching build configuration. |
 | `buildTypes.setBuildStepParameter` | destructive | Update a parameter of a build step of the matching build configuration. |
@@ -235,7 +235,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `builds.resetBuildFinishProperties` | destructive | Remove build parameters from the matching build. |
 | `builds.getCanceledInfo` | read | Check if the matching build is canceled. |
 | `builds.setComment` | write | Update the comment on the matching build. |
-| `builds.deleteComment` | destructive | Remove the build comment matching the locator. |
+| `builds.deleteComment` | write | Remove the build comment matching the locator. |
 | `builds.setFinishedTime` | destructive | Marks the running build as finished by passing agent the current time of the build to finish. |
 | `builds.getFinishDate` | read | Get the finish date of the matching build. |
 | `builds.setFinishDate` | destructive | Marks the running build as finished by passing agent the current time of the build to finish. |
@@ -247,7 +247,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `builds.getPinInfo` | read | Check if the matching build is pinned. |
 | `builds.setPinInfo` | write | Update the pin info of the matching build. |
 | `builds.getProblems` | read | Get build problems of the matching build. |
-| `builds.addProblem` | write | Add a build problem to the matching build. |
+| `builds.addProblem` | destructive | Add a build problem to the matching build. |
 | `builds.getRelatedIssues` | read | Get related issues of the matching build. |
 | `builds.getResolved` | read | Get the resolvement status of the matching build. |
 | `builds.getActualParameters` | read | Get actual build parameters of the matching build. |
@@ -299,13 +299,13 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `info.getPluginInfo` | read | Get the plugin info. |
 | `investigations.add` | write | Create a new investigation. |
 | `investigations.addMultipleInvestigations` | write | Create multiple new investigations. |
-| `investigations.replace` | destructive | Update investigation matching the locator. |
-| `investigations.delete` | destructive | Delete investigation matching the locator. |
+| `investigations.replace` | write | Update investigation matching the locator. |
+| `investigations.delete` | write | Delete investigation matching the locator. |
 | `mutes.add` | write | Mute a test. |
 | `mutes.addBatch` | write | Mute multiple tests. |
 | `mutes.removeBatch` | write | Unmute multiple tests. |
 | `mutes.remove` | write | Unmute the matching test. |
-| `projects.add` | destructive | Create a new project. |
+| `projects.add` | write | Create a new project. |
 | `projects.getVersionedSettingsProjectsToLoad` | read | Get a list of projects that are affected by Load Settings from VCS action. |
 | `projects.checkForVersionedSettingsChanges` | read | Check for changes in Versioned Settings. |
 | `projects.commitCurrentSettings` | destructive | Perform Versioned Settings action: Commit current settings to VCS. |
@@ -324,7 +324,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.setAgentPoolsProject` | destructive | Update agent pools apppointed to the matching project. |
 | `projects.removeFromAgentPool` | destructive | Unassign a project from the matching agent pool. |
 | `projects.getAllBranches` | read | Get all branches of the matching project. |
-| `projects.addBuildType` | destructive | Add a build configuration to the matching project. |
+| `projects.addBuildType` | write | Add a build configuration to the matching project. |
 | `projects.getDefaultTemplate` | read | Get the default template of the matching project. |
 | `projects.setDefaultTemplate` | destructive | Update the default template of the matching project. |
 | `projects.removeDefaultTemplate` | destructive | Remove the default template from the matching project. |
@@ -332,12 +332,12 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.getDeploymentDashboardsInProject` | read | Get deployment dashboards in project for projects. |
 | `projects.getDeploymentDashboardInProject` | read | Get deployment dashboard in project for projects. |
 | `projects.getAllBuildTypesOrdered` | read | Get all build configurations from the matching project, with custom ordering applied. |
-| `projects.setBuildTypesOrder` | destructive | Update custom ordering of build configurations of the matching project. |
+| `projects.setBuildTypesOrder` | write | Update custom ordering of build configurations of the matching project. |
 | `projects.getAllSubprojectsOrdered` | read | Get all subprojects of the matching project, with custom ordering applied. |
-| `projects.setSubprojectsOrder` | destructive | Update custom ordering of subprojects of the matching project. |
+| `projects.setSubprojectsOrder` | write | Update custom ordering of subprojects of the matching project. |
 | `projects.getBuildParameters` | read | Get build parameters. |
 | `projects.createBuildParameter` | destructive | Create a build parameter. |
-| `projects.updateBuildParameters` | destructive | Update build parameters. |
+| `projects.updateBuildParameters` | destructive | Replace the whole parameter set. Supply all parameters you want to keep. |
 | `projects.deleteBuildParameters` | destructive | Delete all build parameters. |
 | `projects.updateBuildParameter` | destructive | Update build parameter. |
 | `projects.deleteBuildParameter` | destructive | Delete build parameter. |
@@ -353,7 +353,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `projects.updateFeature` | destructive | Update a matching feature. |
 | `projects.deleteFeature` | destructive | Delete a matching feature. |
 | `projects.getSettingsFile` | read | Get the settings file of the matching build configuration. |
-| `projects.addTemplate` | destructive | Add a build configuration template to the matching project. |
+| `projects.addTemplate` | write | Add a build configuration template to the matching project. |
 | `projects.setField` | destructive | Update a field of the matching project. |
 | `roles.create` | destructive | Create a new role. |
 | `roles.delete` | destructive | Delete a role matching the id. |
@@ -412,7 +412,7 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `vcsRootInstances.getCreationDate` | read | Get the creation date of the matching VCS root instance. |
 | `vcsRootInstances.setField` | destructive | Update a field of the matching VCS root instance. |
 | `vcsRootInstances.deleteField` | destructive | Remove a field of the matching VCS root instance. |
-| `vcsRoots.add` | destructive | Add a new VCS root. |
+| `vcsRoots.add` | write | Add a new VCS root. |
 | `vcsRoots.delete` | destructive | Remove VCS root matching the locator. |
 | `vcsRoots.getAllVcsRootProperties` | read | Get all properties of the matching VCS root. |
 | `vcsRoots.setProperties` | destructive | Update all properties of the matching VCS root. |
@@ -423,3 +423,4 @@ Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a TeamCity locator 
 | `vcsRoots.setField` | destructive | Update a field of the matching VCS root. |
 | `version.get` | read | Get the TeamCity server version. |
 | `buildTypes.createWithAutomation` | destructive | Create a new build configuration. Can change paused, triggers, features, steps, template, templates, project, settings, vcs-root-entries, snapshot-dependencies, artifact-dependencies, parameters, projectIdOverride, externalStatusAllowed, agent-requirements, vcsRootInstances. |
+| `builds.downloadLog` | read | Download the build log as a plain text file. |

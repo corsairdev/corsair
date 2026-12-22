@@ -77,7 +77,7 @@ function server(raw: string) {
 	const path = url.pathname
 		.replace(/\/+$/, '')
 		.replace(
-			/\/(?:app\/rest(?:\/.*)?|(?:project|buildConfiguration)\/[^/]+(?:\/.*)?|(?:admin\/[^/]+|overview|login)\.html)$/,
+			/\/(?:app\/rest(?:\/.*)?|(?:project|buildConfiguration)\/[^/]+(?:\/.*)?|(?:admin\/[^/]+|overview|login|agents|viewLog|project|profile)\.html|favorite\/projects|build\/\d+)$/,
 			'',
 		);
 	return url.origin + path;
@@ -92,7 +92,7 @@ export async function send(
 		JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -135,30 +135,14 @@ export async function send(
 		upload = new FormData();
 		upload.append('avatar', file.file, file.filename);
 	}
-	if (!upload && body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
 				if (item == null) continue;
 				url.searchParams.append(k, String(item));
 			}
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -185,11 +169,13 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
-			effective >= 500 && route.riskLevel !== 'read'
-				? '. Check the outcome before retrying.'
-				: '';
+			effective === 404 && id === 'account.current'
+				? '. Paste only the server address.'
+				: effective >= 500 && route.riskLevel !== 'read'
+					? '. Check the outcome before retrying.'
+					: '';
 		const error = new ApiError(
 			{ method, url: id },
 			{
@@ -232,6 +218,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -322,7 +311,7 @@ export async function send(
 		}
 		if (format === 'text') {
 			const value = await read(response);
-			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
+			if (/^\s*<(?:!doctype|html)/i.test(value)) return;
 			return value;
 		}
 
@@ -334,75 +323,30 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
 function sanitize(value: unknown, depth = 0, op = ''): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+	if (depth > 48) throw new Error('Response nesting limit exceeded');
+	if (Array.isArray(value))
+		return value.map((item) => sanitize(item, depth + 1, op));
+	if (!value || typeof value !== 'object') return value;
+	const type = Reflect.get(value, 'type');
+	const secure =
+		Reflect.get(value, 'secure') === true ||
+		/^password(?:\s|$)/i.test(
+			typeof type === 'string' ? type : String(type?.rawValue ?? ''),
+		);
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-				if (
-					k === 'value' &&
-					(Reflect.get(value, 'secure') === true ||
-						/^password(?:\s|$)/i.test(String(Reflect.get(value, 'type') ?? '')))
-				)
-					return false;
-				return !/^(?:password|accessToken|secureValue|privateKey|secret|authToken|apiKey|passphrase)$/i.test(
-					k,
-				);
-			})
-			.map(([k, v]) => [
-				k,
-				['labels', 'tags', 'metadata', 'preferences', 'attributes'].includes(
-					k,
-				) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
-					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
+		Object.entries(value)
+			.filter(
+				([k]) =>
+					!(secure && k === 'value') &&
+					![
+						'password',
+						'privateKey',
+						'accessToken',
+						'authToken',
+						'secureValue',
+					].includes(k),
+			)
+			.map(([k, v]) => [k, sanitize(v, depth + 1, op)]),
 	);
-}
-
-const destinationFields = new Set(['repositoryUrl', 'vcsRootUrl']);
-function destination(name: string, op: string) {
-	return (
-		destinationFields.has(name) ||
-		(name === 'url' &&
-			/^(?:webhooks|connections|repositories|subscriptions|hooks)\./.test(op))
-	);
-}
-function checkDestinations(value: unknown, op: string, depth = 0) {
-	if (depth > 40) throw new Error('Request nesting limit exceeded');
-	if (!value || typeof value !== 'object') return;
-	for (const [field, item] of Object.entries(value)) {
-		if (
-			destination(field, op) &&
-			typeof item === 'string' &&
-			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
-		)
-			throw new Error('Enter the real password for ' + field);
-		if (
-			![
-				'labels',
-				'tags',
-				'properties',
-				'metadata',
-				'attributes',
-				'preferences',
-			].includes(field)
-		)
-			checkDestinations(item, op, depth + 1);
-	}
-}
-function protectDestination(name: string, value: unknown, op: string): unknown {
-	if (typeof value !== 'string' || !destination(name, op)) return value;
-	return value.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@');
 }
