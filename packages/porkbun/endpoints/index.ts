@@ -53,7 +53,6 @@ export const endpoints = {
 		getAutoTopUp: operation('account.getAutoTopUp'),
 		setAutoTopUp: operation('account.setAutoTopUp'),
 		topUp: operation('account.topUp'),
-		invite: operation('account.invite'),
 		getInviteStatus: operation('account.getInviteStatus'),
 		getBalance: operation('account.getBalance'),
 		listInvoices: operation('account.listInvoices'),
@@ -62,7 +61,9 @@ export const endpoints = {
 		fundWithCrypto: operation('account.fundWithCrypto'),
 		getCryptoPaymentStatus: operation('account.getCryptoPaymentStatus'),
 	},
-	pricing: { get: operation('pricing.get') },
+	pricing: {
+		get: operation('pricing.get'),
+	},
 	domain: {
 		checkBulk: operation('domain.checkBulk'),
 		check: operation('domain.check'),
@@ -117,7 +118,9 @@ export const endpoints = {
 		get: operation('closeout.get'),
 		buy: operation('closeout.buy'),
 	},
-	aftermarket: { search: operation('aftermarket.search') },
+	aftermarket: {
+		search: operation('aftermarket.search'),
+	},
 	hosting: {
 		listPlans: operation('hosting.listPlans'),
 		create: operation('hosting.create'),
@@ -160,7 +163,9 @@ export const endpoints = {
 		renewMailbox: operation('email.renewMailbox'),
 		setPassword: operation('email.setPassword'),
 	},
-	marketplace: { list: operation('marketplace.list') },
+	marketplace: {
+		list: operation('marketplace.list'),
+	},
 	webhook: {
 		listEventTypes: operation('webhook.listEventTypes'),
 		list: operation('webhook.list'),
@@ -203,6 +208,8 @@ export const endpoints = {
 		updateSocials: operation('linkinbio.updateSocials'),
 		updateAppearance: operation('linkinbio.updateAppearance'),
 		updateSettings: operation('linkinbio.updateSettings'),
+		addScheduledLink: operation('linkinbio.addScheduledLink'),
+		setLinkVisibility: operation('linkinbio.setLinkVisibility'),
 	},
 	ans: {
 		register: operation('ans.register'),

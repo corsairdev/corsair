@@ -97,7 +97,9 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+			c.id === 'hosting.uploadWordPressMedia'
+				? { data: 'SGk=', filename: 'note.txt' }
+				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('X-API-Key')).toBe('' + key);
@@ -283,3 +285,94 @@ it('limits short POST throttling retries to lookups', async () => {
 		await errorHandlers.RATE_LIMIT.handler(problem('domain.register')),
 	).toMatchObject({ maxRetries: 0 });
 });
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates linkinbio.addScheduledLink inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'linkinbio.addScheduledLink',
+	)!.args;
+	expect(
+		endpointSchemas['linkinbio.addLink'].input.safeParse(args).success,
+	).toBe(false);
+	expect(endpointMeta['linkinbio.addScheduledLink'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('isolates linkinbio.setLinkVisibility inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'linkinbio.setLinkVisibility',
+	)!.args;
+	expect(
+		endpointSchemas['linkinbio.updateLink'].input.safeParse(args).success,
+	).toBe(false);
+	expect(endpointMeta['linkinbio.setLinkVisibility'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('retains per-file errors and successful file bytes together', async () => {
+	const c = cases.find((x) => x.id === 'hosting.getFile')!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	expect(await call(c.id, c.args)).toMatchObject({
+		files: [
+			{ path: 'index.html', file: { byteLength: 5 } },
+			{ path: 'style.css', error: 'File not found' },
+		],
+	});
+});
+it('encodes static file input and keeps partial deployment results', async () => {
+	const data = {
+		status: 'SUCCESS',
+		deployed: ['a'],
+		skipped: [{ path: 'b', reason: 'not supported' }],
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	expect(
+		await call('hosting.deploy', {
+			domain: 'example.org',
+			body: {
+				files: [
+					{ path: 'a', file: { base64: 'SGk=' } },
+					{ path: 'b', text: 'x' },
+				],
+			},
+		}),
+	).toEqual(data);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).files[0]).toEqual({
+		path: 'a',
+		content: 'SGk=',
+	});
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

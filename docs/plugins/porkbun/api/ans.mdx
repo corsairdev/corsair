@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `ans.advance`
 
-Advance an agent toward ACTIVE.
+One validation round: publishes the DNS records the registry wants now (challenge, then discovery records: SVCB or `_ans` TXT, plus `_ans-badge`; no TLSA, which is the operator's choice under the ANS specs) and asks it to check them.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.porkbun.api.ans.advance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -73,7 +73,7 @@ await corsair.porkbun.api.ans.advance({
 
 `ans.check`
 
-Verify an agent independently.
+The independent check anyone can run, from public data only: discovery records, a transparency log we trust (only logs on Porkbun's allowlist count, ANS-6 section 4.2), the entry and its Merkle inclusion proof, the log's signed checkpoint, the certificate the host serves, and DANE.
 
 **Risk:** `read`
 
@@ -85,7 +85,7 @@ await corsair.porkbun.api.ans.check({ agentId: '01234567-89ab-4cde-8123-456789ab
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 
 
 
@@ -127,7 +127,7 @@ await corsair.porkbun.api.ans.check({ agentId: '01234567-89ab-4cde-8123-456789ab
 
 ```text
 {
-  id?: string | null
+  id?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -141,7 +141,7 @@ await corsair.porkbun.api.ans.check({ agentId: '01234567-89ab-4cde-8123-456789ab
 
 `ans.enableDnssec`
 
-Turn on DNSSEC for an agent's domain.
+Signs the agent domain's zone and publishes the DS record at the registry in one step, so callers can authenticate the agent's DNS records and the registry records that they were DNSSEC-validated.
 
 **Risk:** `destructive`
 
@@ -156,7 +156,7 @@ await corsair.porkbun.api.ans.enableDnssec({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -188,7 +188,7 @@ await corsair.porkbun.api.ans.enableDnssec({
 
 `ans.get`
 
-Get an AI agent.
+One agent, with status refreshed from the registry.
 
 **Risk:** `read`
 
@@ -200,7 +200,7 @@ await corsair.porkbun.api.ans.get({ agentId: '01234567-89ab-4cde-8123-456789abcd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 
 
 
@@ -216,7 +216,7 @@ await corsair.porkbun.api.ans.get({ agentId: '01234567-89ab-4cde-8123-456789abcd
 
 ```text
 {
-  agentId?: string | null,
+  agentId?: string | number | null,
   ansName?: string | null,
   host?: string | null,
   version?: string | null,
@@ -236,7 +236,7 @@ await corsair.porkbun.api.ans.get({ agentId: '01234567-89ab-4cde-8123-456789abcd
 
 `ans.list`
 
-List your AI agents.
+Every agent registered from this account, newest first: agentId, ansName, host, version, status (in each agent: `PENDING_VALIDATION`, `PENDING_DNS`, `ACTIVE`, `REVOKED`, or `LEGACY` for a retired test registry) and certificate expiry.
 
 **Risk:** `read`
 
@@ -285,7 +285,7 @@ await corsair.porkbun.api.ans.listCertificates({ agentId: '01234567-89ab-4cde-81
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 
 
 
@@ -294,7 +294,7 @@ await corsair.porkbun.api.ans.listCertificates({ agentId: '01234567-89ab-4cde-81
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `agentId` | `string \| null` | No | — |
+| `agentId` | `string \| number \| null` | No | — |
 | `ansName` | `string \| null` | No | — |
 | `identityRootUrl` | `string \| null` | No | — |
 | `identityCertificates` | `object[] \| null` | No | — |
@@ -367,7 +367,7 @@ await corsair.porkbun.api.ans.register({
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
 | `agentStatus` | `string \| null` | No | — |
-| `agentId` | `string \| null` | No | — |
+| `agentId` | `string \| number \| null` | No | — |
 | `ansName` | `string \| null` | No | — |
 | `dnsResults` | `object[] \| null` | No | — |
 
@@ -407,7 +407,7 @@ await corsair.porkbun.api.ans.revoke({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -458,7 +458,7 @@ await corsair.porkbun.api.ans.rotateIdentity({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `agentId` | `string` | Yes | — |
+| `agentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -480,7 +480,7 @@ await corsair.porkbun.api.ans.rotateIdentity({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `agentId` | `string \| null` | No | — |
+| `agentId` | `string \| number \| null` | No | — |
 | `ansName` | `string \| null` | No | — |
 | `csrStatus` | `string \| null` | No | — |
 | `identityCertificates` | `object[] \| null` | No | — |
@@ -504,7 +504,7 @@ await corsair.porkbun.api.ans.rotateIdentity({
 
 `ans.search`
 
-Search the AI agent directory.
+Search every active agent registered with Porkbun's ANS registry (the same index as https://porkbun.com/agents and https://find.ans.porkbun.com).
 
 **Risk:** `read`
 

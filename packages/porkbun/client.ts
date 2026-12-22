@@ -1,3 +1,51 @@
+import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
+
+async function upload(value: unknown, maxBytes: number) {
+	const data = await resolveFileInput(FileInputSchema.parse(value), {
+		maxBytes,
+	});
+	return {
+		encoded: Buffer.from(data.bytes).toString('base64'),
+		filename: data.filename,
+	};
+}
+const siteFile = z.object({
+	path: z.string(),
+	content: z.string().optional(),
+	text: z.string().optional(),
+	error: z.string().optional(),
+});
+function downloads(raw: unknown) {
+	const payload = z
+		.object({ status: z.literal('SUCCESS'), files: z.array(siteFile) })
+		.parse(raw);
+	const files = payload.files.map(({ path, error, text, content }) => {
+		if (error !== undefined) return { path, error };
+		if (content === undefined && text === undefined)
+			throw new Error('Missing file');
+		const bytes =
+			text !== undefined
+				? Buffer.from(text)
+				: Buffer.from(content ?? '', 'base64');
+		return {
+			path,
+			file: toFileOutput(
+				bytes,
+				text !== undefined ? 'text/plain' : 'application/octet-stream',
+				{
+					filename: path.split('/').at(-1),
+					includeContent: true,
+					maxBytes: 5 * 1024 * 1024,
+				},
+			),
+		};
+	});
+	if (files.length && files.every((f) => 'error' in f))
+		throw new Error('No files returned');
+	return { status: payload.status, files };
+}
+
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
@@ -23,7 +71,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -36,9 +84,16 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|transferAuthCode|transferCode|authCode|auth_code|transfer_auth_code|apikey|secretapikey|apiSecret|privateKey|secretKey|secret|secret_api_key|signingSecret|webhookSecret|endpointSecret|secretApiKey|passwordGenerated|privateKeyPem|signingKey|passphrase|authorizationCode|connectionString|customHeaders|requestBody|responseBody|token|loginUrl|accessToken|sslPrivateKey)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|inviteToken|inviteUrl|downloadUrl|pdfUrl|payUrl|transferAuthCode|transferCode|authCode|auth_code|transfer_auth_code|apikey|secretapikey|apiSecret|privateKey|secretKey|secret|secret_api_key|signingSecret|webhookSecret|endpointSecret|secretApiKey|passwordGenerated|privateKeyPem|signingKey|passphrase|authorizationCode|connectionString|customHeaders|requestBody|responseBody|token|loginUrl|accessToken|sslPrivateKey)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -106,7 +161,44 @@ export async function send(
 	if (!/^[!-~]+$/.test(connection.secretApiKey))
 		throw new AuthMissingError('porkbun', 'secret_api_key');
 	headers.set('X-Secret-API-Key', connection.secretApiKey);
-	const body = fields.body;
+	let body = fields.body;
+	if (body && typeof body === 'object') {
+		if (
+			id === 'hosting.deploy' &&
+			'files' in body &&
+			Array.isArray(body.files)
+		) {
+			const entries = [];
+			let remaining = 10000000;
+			for (const entry of body.files) {
+				const item =
+					'file' in entry
+						? {
+								path: entry.path,
+								content: (await upload(entry.file, remaining)).encoded,
+							}
+						: entry;
+				remaining -= Buffer.byteLength(JSON.stringify(item)) + 1;
+				if (remaining < 12)
+					throw new RangeError('Static deployment exceeds 10 MB');
+				entries.push(item);
+			}
+			body = { files: entries };
+		} else if (id === 'hosting.uploadWordPressMedia' && 'file' in body) {
+			const { file, ...other } = body;
+			const value = await upload(file, 10000000);
+			body = {
+				...other,
+				data: value.encoded,
+				filename: ('filename' in other && other.filename) || value.filename,
+			};
+		} else if (
+			id === 'linkinbio.updateProfile' &&
+			'avatar' in body &&
+			body.avatar != null
+		)
+			body = { ...body, avatar: (await upload(body.avatar, 5000000)).encoded };
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
@@ -161,6 +253,38 @@ export async function send(
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
 		const safe = scrub(decoded);
+		if (id === 'hosting.getFile') return downloads(safe);
+		if (id === 'account.getInvoicePdf') {
+			const pdf = z
+				.object({
+					status: z.literal('SUCCESS'),
+					filename: z.string(),
+					contentBase64: z.string(),
+				})
+				.parse(decoded);
+			return toFileOutput(
+				Buffer.from(pdf.contentBase64, 'base64'),
+				'application/pdf',
+				{
+					filename: pdf.filename,
+					includeContent: true,
+					maxBytes: 16 * 1024 * 1024,
+				},
+			);
+		}
+		if (
+			id === 'hosting.deploy' &&
+			safe &&
+			typeof safe === 'object' &&
+			'skipped' in safe &&
+			Array.isArray(safe.skipped) &&
+			safe.skipped.length &&
+			(!('deployed' in safe) ||
+				!Array.isArray(safe.deployed) ||
+				!safe.deployed.length)
+		)
+			throw new Error('No files deployed');
+
 		if (
 			id === 'webhook.create' &&
 			decoded &&
@@ -182,7 +306,8 @@ export async function send(
 				Object.assign(safe.endpoint, { secret: endpoint.secret });
 		}
 		return safe;
-	} catch {
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

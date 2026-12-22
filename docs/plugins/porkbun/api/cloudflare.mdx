@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `cloudflare.connect`
 
-Queue domains to move to the customer's Cloudflare account.
+Queue one or many domains.
 
 **Risk:** `destructive`
 
@@ -69,7 +69,7 @@ await corsair.porkbun.api.cloudflare.createRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -118,8 +118,8 @@ await corsair.porkbun.api.cloudflare.deleteRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `recordId` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -144,7 +144,7 @@ await corsair.porkbun.api.cloudflare.deleteRecord({
 
 `cloudflare.disconnect`
 
-Remove the stored Cloudflare connection.
+Revoke and forget this account's Cloudflare grant.
 
 **Risk:** `destructive`
 
@@ -164,7 +164,7 @@ await corsair.porkbun.api.cloudflare.disconnect({});
 
 `cloudflare.getConnection`
 
-Check the Cloudflare account connection (poll target).
+Whether this account has an active Cloudflare grant, and which Cloudflare account it points at.
 
 **Risk:** `read`
 
@@ -184,7 +184,7 @@ await corsair.porkbun.api.cloudflare.getConnection({});
 
 `cloudflare.getInventory`
 
-List every domain with its Cloudflare eligibility.
+Every domain in the account with a `state` (`eligible`, `warn`, `blocked`, `connected`, `inprogress`) and a human-readable `reason`.
 
 **Risk:** `read`
 
@@ -204,7 +204,7 @@ await corsair.porkbun.api.cloudflare.getInventory({});
 
 `cloudflare.getQueue`
 
-List every Cloudflare move for the account.
+Every Cloudflare move this account has requested, with status and message.
 
 **Risk:** `read`
 
@@ -224,7 +224,7 @@ await corsair.porkbun.api.cloudflare.getQueue({});
 
 `cloudflare.getStatus`
 
-Get the Cloudflare move status for one domain.
+Status of a single domain's move, including the zone id once created and the nameservers we replaced (kept so the move can be undone).
 
 **Risk:** `read`
 
@@ -236,7 +236,7 @@ await corsair.porkbun.api.cloudflare.getStatus({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -249,7 +249,7 @@ await corsair.porkbun.api.cloudflare.getStatus({ domain: 'example.com' });
 
 `cloudflare.getZone`
 
-Get live zone state from Cloudflare (and detect nameserver drift).
+What **Cloudflare** says about the zone right now — status, paused, its nameservers, activation date — as opposed to what our queue row remembers.
 
 **Risk:** `read`
 
@@ -261,7 +261,7 @@ await corsair.porkbun.api.cloudflare.getZone({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -274,7 +274,7 @@ await corsair.porkbun.api.cloudflare.getZone({ domain: 'example.com' });
 
 `cloudflare.getZoneSettings`
 
-Read the zone settings that matter after a move.
+The Cloudflare zone settings worth caring about post-migration: `ssl`, `always_use_https`, `automatic_https_rewrites`, `min_tls_version`, `development_mode`, `cache_level`.
 
 **Risk:** `read`
 
@@ -286,7 +286,7 @@ await corsair.porkbun.api.cloudflare.getZoneSettings({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -299,7 +299,7 @@ await corsair.porkbun.api.cloudflare.getZoneSettings({ domain: 'example.com' });
 
 `cloudflare.listRecords`
 
-List the domain's live DNS records at Cloudflare.
+The domain's DNS records **as Cloudflare currently holds them**, each with its `proxied` flag and whether it is `proxiable` at all.
 
 **Risk:** `read`
 
@@ -311,7 +311,7 @@ await corsair.porkbun.api.cloudflare.listRecords({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -324,7 +324,7 @@ await corsair.porkbun.api.cloudflare.listRecords({ domain: 'example.com' });
 
 `cloudflare.preview`
 
-Preview exactly which records a move would copy.
+Which DNS records we would create in Cloudflare for this domain, and which we would drop, **without queueing anything**.
 
 **Risk:** `read`
 
@@ -336,7 +336,7 @@ await corsair.porkbun.api.cloudflare.preview({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -349,7 +349,7 @@ await corsair.porkbun.api.cloudflare.preview({ domain: 'example.com' });
 
 `cloudflare.retry`
 
-Retry a failed or skipped domain.
+Put a domain that failed or was skipped back in the queue.
 
 **Risk:** `destructive`
 
@@ -361,7 +361,7 @@ await corsair.porkbun.api.cloudflare.retry({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -374,7 +374,7 @@ await corsair.porkbun.api.cloudflare.retry({ domain: 'example.com' });
 
 `cloudflare.rollBack`
 
-Undo a completed move (restore Porkbun nameservers).
+Point the domain's nameservers back at Porkbun, restoring the DNS we still hold.
 
 **Risk:** `destructive`
 
@@ -386,7 +386,7 @@ await corsair.porkbun.api.cloudflare.rollBack({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -399,7 +399,7 @@ await corsair.porkbun.api.cloudflare.rollBack({ domain: 'example.com' });
 
 `cloudflare.setProxy`
 
-Turn the Cloudflare proxy (orange cloud) on or off.
+Set `proxied` on the domain's Cloudflare DNS records.
 
 **Risk:** `destructive`
 
@@ -414,7 +414,7 @@ await corsair.porkbun.api.cloudflare.setProxy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -457,8 +457,8 @@ await corsair.porkbun.api.cloudflare.updateRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `recordId` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `recordId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -491,7 +491,7 @@ await corsair.porkbun.api.cloudflare.updateRecord({
 
 `cloudflare.updateZoneSettings`
 
-Change zone settings (allowlisted).
+Set one or more of the allowlisted zone settings.
 
 **Risk:** `destructive`
 
@@ -506,7 +506,7 @@ await corsair.porkbun.api.cloudflare.updateZoneSettings({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

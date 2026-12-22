@@ -1,7 +1,7 @@
 ---
 title: "Porkbun API: Linkinbio"
 sidebarTitle: "Linkinbio"
-description: "Porkbun API reference for Linkinbio: 10 `porkbun.api.*` operations with input and output types."
+description: "Porkbun API reference for Linkinbio: 12 `porkbun.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,14 +13,14 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `linkinbio.addLink`
 
-Add a link.
+Add a link without setting a schedule or access gate.
 
 **Risk:** `write`
 
 ```ts
 await corsair.porkbun.api.linkinbio.addLink({
 	domain: 'example.com',
-	body: { title: 'example' },
+	body: { title: 'News', url: 'https://example.org/news' },
 });
 ```
 
@@ -28,7 +28,110 @@ await corsair.porkbun.api.linkinbio.addLink({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: link | featured | category,
+  title: string,
+  url?: string,
+  animation?: pulse | bounce | shake,
+  position?: top | bottom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `link` | `object \| null` | No | — |
+| `linkInBio` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  title?: string | null,
+  enabled?: boolean | null,
+  position?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  animation?: string | null,
+  protection?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkInBio full type">
+
+```text
+{
+  domain?: string | null,
+  delivery?: string | null,
+  plan?: {
+    name?: string | null
+  } | null,
+  status?: string | null,
+  isTrial?: boolean | null,
+  expireDate?: string | null,
+  features?: {
+  } | null,
+  linkCount?: number | string | null,
+  profile?: {
+  } | null,
+  links?: JsonValue[] | null,
+  socials?: {
+  } | null,
+  appearance?: {
+  } | null,
+  settings?: {
+  } | null,
+  editorUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addScheduledLink
+
+`linkinbio.addScheduledLink`
+
+Change link visibility, dates or access restrictions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.linkinbio.addScheduledLink({
+	domain: 'example.com',
+	body: { title: 'News', enabled: true, url: 'https://example.org/news' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -40,9 +143,9 @@ await corsair.porkbun.api.linkinbio.addLink({
   title: string,
   url?: string,
   enabled?: boolean,
-  startDate?: string,
-  endDate?: string,
-  animation?: pulse | bounce | shake,
+  startDate?: string | null,
+  endDate?: string | null,
+  animation?: pulse | bounce | shake | null,
   protection?: {
     type?: code | birthday | sensitive,
     value?: string,
@@ -69,7 +172,7 @@ await corsair.porkbun.api.linkinbio.addLink({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   type?: string | null,
   title?: string | null,
   enabled?: boolean | null,
@@ -124,7 +227,7 @@ await corsair.porkbun.api.linkinbio.addLink({
 
 `linkinbio.create`
 
-Turn on a free Link in Bio page.
+Turns on a free page served on the domain itself (plan PIXIELINKS2M1: up to 50 links; no scheduling, animation, passcode protection or analytics IDs).
 
 **Risk:** `destructive`
 
@@ -139,7 +242,7 @@ await corsair.porkbun.api.linkinbio.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -201,7 +304,7 @@ await corsair.porkbun.api.linkinbio.create({
 
 `linkinbio.deleteLink`
 
-Delete a link.
+Deletes a link with its image, animation and protection.
 
 **Risk:** `destructive`
 
@@ -216,7 +319,7 @@ await corsair.porkbun.api.linkinbio.deleteLink({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -224,7 +327,7 @@ await corsair.porkbun.api.linkinbio.deleteLink({
 
 ```text
 {
-  id: number
+  id: number | string
 }
 ```
 </Accordion>
@@ -278,7 +381,7 @@ await corsair.porkbun.api.linkinbio.deleteLink({
 
 `linkinbio.get`
 
-Get a Link in Bio page.
+The page on a domain: its public URL, plan and what the plan allows, profile, links in display order (with ids), social icons, appearance and settings.
 
 **Risk:** `read`
 
@@ -290,7 +393,7 @@ await corsair.porkbun.api.linkinbio.get({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -340,7 +443,7 @@ await corsair.porkbun.api.linkinbio.get({ domain: 'example.com' });
 
 `linkinbio.reorderLinks`
 
-Reorder links.
+`ids` lists every link id on the page, once each, in the order to show them.
 
 **Risk:** `write`
 
@@ -357,7 +460,7 @@ await corsair.porkbun.api.linkinbio.reorderLinks({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -415,11 +518,127 @@ await corsair.porkbun.api.linkinbio.reorderLinks({
 
 ---
 
+## setLinkVisibility
+
+`linkinbio.setLinkVisibility`
+
+Change link visibility, dates or access restrictions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.linkinbio.setLinkVisibility({
+	domain: 'example.com',
+	body: {
+		id: 1,
+		title: 'News',
+		enabled: true,
+		url: 'https://example.org/news',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: link | featured | category,
+  title?: string,
+  url?: string,
+  enabled?: boolean,
+  startDate?: string | null,
+  endDate?: string | null,
+  animation?: pulse | bounce | shake | null,
+  protection?: {
+    type?: code | birthday | sensitive,
+    value?: string,
+    explanation?: string
+  },
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `link` | `object \| null` | No | — |
+| `linkInBio` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  title?: string | null,
+  enabled?: boolean | null,
+  position?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  animation?: string | null,
+  protection?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  imageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkInBio full type">
+
+```text
+{
+  domain?: string | null,
+  delivery?: string | null,
+  plan?: {
+    name?: string | null
+  } | null,
+  status?: string | null,
+  isTrial?: boolean | null,
+  expireDate?: string | null,
+  features?: {
+  } | null,
+  linkCount?: number | string | null,
+  profile?: {
+  } | null,
+  links?: JsonValue[] | null,
+  socials?: {
+  } | null,
+  appearance?: {
+  } | null,
+  settings?: {
+  } | null,
+  editorUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## updateAppearance
 
 `linkinbio.updateAppearance`
 
-Update the page appearance.
+Only the keys sent change; null resets one to the editor default.
 
 **Risk:** `write`
 
@@ -434,7 +653,7 @@ await corsair.porkbun.api.linkinbio.updateAppearance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -506,14 +725,14 @@ await corsair.porkbun.api.linkinbio.updateAppearance({
 
 `linkinbio.updateLink`
 
-Edit a link.
+Edit a link without changing its schedule or access rules.
 
 **Risk:** `write`
 
 ```ts
 await corsair.porkbun.api.linkinbio.updateLink({
 	domain: 'example.com',
-	body: { id: 1 },
+	body: { id: 1, title: 'News', url: 'https://example.org/news' },
 });
 ```
 
@@ -521,7 +740,7 @@ await corsair.porkbun.api.linkinbio.updateLink({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -529,19 +748,12 @@ await corsair.porkbun.api.linkinbio.updateLink({
 
 ```text
 {
+  id: string | number,
   type?: link | featured | category,
   title?: string,
   url?: string,
-  enabled?: boolean,
-  startDate?: string,
-  endDate?: string,
   animation?: pulse | bounce | shake,
-  protection?: {
-    type?: code | birthday | sensitive,
-    value?: string,
-    explanation?: string
-  },
-  id: number
+  position?: top | bottom
 }
 ```
 </Accordion>
@@ -562,7 +774,7 @@ await corsair.porkbun.api.linkinbio.updateLink({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   type?: string | null,
   title?: string | null,
   enabled?: boolean | null,
@@ -617,7 +829,7 @@ await corsair.porkbun.api.linkinbio.updateLink({
 
 `linkinbio.updateProfile`
 
-Update the page title, bio and avatar.
+Only the fields sent change; an empty title or bio removes it.
 
 **Risk:** `write`
 
@@ -632,7 +844,7 @@ await corsair.porkbun.api.linkinbio.updateProfile({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -642,7 +854,15 @@ await corsair.porkbun.api.linkinbio.updateProfile({
 {
   title?: string,
   bio?: string,
-  avatar?: string
+  avatar?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | null
 }
 ```
 </Accordion>
@@ -696,9 +916,9 @@ await corsair.porkbun.api.linkinbio.updateProfile({
 
 `linkinbio.updateSettings`
 
-Update page settings.
+Change age gates, content warnings or tracking settings for the published page.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.porkbun.api.linkinbio.updateSettings({
@@ -711,7 +931,7 @@ await corsair.porkbun.api.linkinbio.updateSettings({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -719,7 +939,7 @@ await corsair.porkbun.api.linkinbio.updateSettings({
 
 ```text
 {
-  sensitiveContent?: 18 | 21 | 25 | generic,
+  sensitiveContent?: 18 | 21 | 25 | generic | null,
   analytics?: Record<string, JsonValue>
 }
 ```
@@ -774,7 +994,7 @@ await corsair.porkbun.api.linkinbio.updateSettings({
 
 `linkinbio.updateSocials`
 
-Update social icons.
+`location` (`top` or `bottom`) and `socials`, an object of email, instagram, facebook, tiktok, youtube, twitter and linkedin: a handle or a profile URL.
 
 **Risk:** `write`
 
@@ -789,7 +1009,7 @@ await corsair.porkbun.api.linkinbio.updateSocials({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

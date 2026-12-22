@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `dns.compareSnapshots`
 
-Compare a restore point with the live zone.
+What changed between a restore point and the zone as it stands now.
 
 **Risk:** `read`
 
@@ -25,8 +25,8 @@ await corsair.porkbun.api.dns.compareSnapshots({ domain: 'example.com', snapshot
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `snapshotId` | `number` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `snapshotId` | `number \| string` | Yes | — |
 
 
 
@@ -46,7 +46,7 @@ await corsair.porkbun.api.dns.compareSnapshots({ domain: 'example.com', snapshot
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   takenAt?: string | null,
   reason?: string | null
 } | null
@@ -82,7 +82,7 @@ await corsair.porkbun.api.dns.compareSnapshots({ domain: 'example.com', snapshot
 
 `dns.createDnssecRecord`
 
-Create DNSSEC record.
+Create a DNSSEC DS or key record at the registry.
 
 **Risk:** `destructive`
 
@@ -102,7 +102,7 @@ await corsair.porkbun.api.dns.createDnssecRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -143,7 +143,7 @@ await corsair.porkbun.api.dns.createDnssecRecord({
 
 `dns.createRecord`
 
-Create DNS record.
+Create a new DNS record for a domain.
 
 **Risk:** `destructive`
 
@@ -158,7 +158,7 @@ await corsair.porkbun.api.dns.createRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -185,7 +185,7 @@ await corsair.porkbun.api.dns.createRecord({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `id` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `warnings` | `string[] \| null` | No | — |
 
 
@@ -196,7 +196,7 @@ await corsair.porkbun.api.dns.createRecord({
 
 `dns.deleteByNameType`
 
-Delete DNS records by name and type.
+Delete all DNS records matching the given subdomain and type.
 
 **Risk:** `destructive`
 
@@ -208,9 +208,9 @@ await corsair.porkbun.api.dns.deleteByNameType({ domain: 'example.com', type: 'e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `subdomain` | `string \| ""` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | No | — |
 
 
 
@@ -231,7 +231,7 @@ await corsair.porkbun.api.dns.deleteByNameType({ domain: 'example.com', type: 'e
 
 `dns.deleteDnssecRecord`
 
-Delete DNSSEC record.
+Delete a DNSSEC record from the registry by key tag.
 
 **Risk:** `destructive`
 
@@ -243,8 +243,8 @@ await corsair.porkbun.api.dns.deleteDnssecRecord({ domain: 'example.com', keytag
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `keytag` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `keytag` | `string \| number` | Yes | — |
 
 
 
@@ -265,7 +265,7 @@ await corsair.porkbun.api.dns.deleteDnssecRecord({ domain: 'example.com', keytag
 
 `dns.deleteRecord`
 
-Delete DNS record by ID.
+Delete a specific DNS record.
 
 **Risk:** `destructive`
 
@@ -277,8 +277,8 @@ await corsair.porkbun.api.dns.deleteRecord({ domain: 'example.com', id: '0123456
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -299,7 +299,7 @@ await corsair.porkbun.api.dns.deleteRecord({ domain: 'example.com', id: '0123456
 
 `dns.getHistory`
 
-List restore points for a zone.
+Every version of a zone we still hold, newest first.
 
 **Risk:** `read`
 
@@ -311,7 +311,7 @@ await corsair.porkbun.api.dns.getHistory({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -328,7 +328,7 @@ await corsair.porkbun.api.dns.getHistory({ domain: 'example.com' });
 
 ```text
 {
-  id?: number | string | null
+  id?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -342,7 +342,7 @@ await corsair.porkbun.api.dns.getHistory({ domain: 'example.com' });
 
 `dns.getRecord`
 
-Retrieve DNS record by ID.
+Retrieve a specific DNS record by its numeric ID.
 
 **Risk:** `read`
 
@@ -354,8 +354,8 @@ await corsair.porkbun.api.dns.getRecord({ domain: 'example.com', id: '01234567-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -372,7 +372,7 @@ await corsair.porkbun.api.dns.getRecord({ domain: 'example.com', id: '01234567-8
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[] | null
@@ -388,7 +388,7 @@ await corsair.porkbun.api.dns.getRecord({ domain: 'example.com', id: '01234567-8
 
 `dns.importRecords`
 
-Bulk-create DNS records (transfer restore).
+Create many records in one call, so a domain arriving from another registrar keeps resolving instead of going dark.
 
 **Risk:** `destructive`
 
@@ -403,7 +403,7 @@ await corsair.porkbun.api.dns.importRecords({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -445,7 +445,7 @@ await corsair.porkbun.api.dns.importRecords({
 
 `dns.listByNameType`
 
-Retrieve DNS records by name and type.
+Retrieve all DNS records for a domain that match a specific subdomain and record type.
 
 **Risk:** `read`
 
@@ -457,9 +457,9 @@ await corsair.porkbun.api.dns.listByNameType({ domain: 'example.com', type: 'exa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `subdomain` | `string \| ""` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | No | — |
 
 
 
@@ -476,7 +476,7 @@ await corsair.porkbun.api.dns.listByNameType({ domain: 'example.com', type: 'exa
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[] | null
@@ -492,7 +492,7 @@ await corsair.porkbun.api.dns.listByNameType({ domain: 'example.com', type: 'exa
 
 `dns.listDnssecRecords`
 
-Get DNSSEC records.
+Retrieve DNSSEC records associated with the domain at the registry.
 
 **Risk:** `read`
 
@@ -504,7 +504,7 @@ await corsair.porkbun.api.dns.listDnssecRecords({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -523,7 +523,7 @@ await corsair.porkbun.api.dns.listDnssecRecords({ domain: 'example.com' });
 
 `dns.listRecords`
 
-Retrieve all DNS records.
+Retrieve all editable DNS records for a domain.
 
 **Risk:** `read`
 
@@ -535,7 +535,7 @@ await corsair.porkbun.api.dns.listRecords({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -552,7 +552,7 @@ await corsair.porkbun.api.dns.listRecords({ domain: 'example.com' });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[] | null
@@ -580,7 +580,7 @@ await corsair.porkbun.api.dns.preflight({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `intent` | `general \| move-nameservers \| transfer-out \| enable-dnssec` | No | — |
 
 
@@ -602,7 +602,7 @@ await corsair.porkbun.api.dns.preflight({ domain: 'example.com' });
 
 ```text
 {
-  id?: string | null
+  id?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -616,7 +616,7 @@ await corsair.porkbun.api.dns.preflight({ domain: 'example.com' });
 
 `dns.restore`
 
-Restore a zone to a previous state.
+Put a zone back to a restore point.
 
 **Risk:** `destructive`
 
@@ -631,7 +631,7 @@ await corsair.porkbun.api.dns.restore({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -639,7 +639,7 @@ await corsair.porkbun.api.dns.restore({
 
 ```text
 {
-  snapshotId: number,
+  snapshotId: number | string,
   prune?: boolean,
   dryRun?: boolean
 }
@@ -682,7 +682,7 @@ await corsair.porkbun.api.dns.restore({
 
 `dns.updateByNameType`
 
-Edit DNS records by name and type.
+Replace the content of all records matching the given subdomain and type.
 
 **Risk:** `destructive`
 
@@ -699,9 +699,9 @@ await corsair.porkbun.api.dns.updateByNameType({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `subdomain` | `string \| ""` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `subdomain` | `string \| number \| ""` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -712,7 +712,7 @@ await corsair.porkbun.api.dns.updateByNameType({
   content: string,
   ttl?: number,
   prio?: number,
-  notes?: string
+  notes?: string | null
 }
 ```
 </Accordion>
@@ -737,7 +737,7 @@ await corsair.porkbun.api.dns.updateByNameType({
 
 `dns.updateRecord`
 
-Edit DNS record by ID.
+Edit a specific DNS record by its numeric ID.
 
 **Risk:** `destructive`
 
@@ -753,8 +753,8 @@ await corsair.porkbun.api.dns.updateRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -767,7 +767,7 @@ await corsair.porkbun.api.dns.updateRecord({
   content?: string,
   ttl?: number,
   prio?: number,
-  notes?: string
+  notes?: string | null
 }
 ```
 </Accordion>

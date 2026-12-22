@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `webhook.create`
 
-Create a webhook endpoint.
+Register an HTTPS endpoint to receive signed event payloads.
 
 **Risk:** `destructive`
 
@@ -56,7 +56,7 @@ await corsair.porkbun.api.webhook.create({
 ```text
 {
   secret?: string,
-  id?: number | string | null,
+  id?: string | number | null,
   events?: string[] | null,
   status?: string | null,
   consecutiveFailures?: number | string | null,
@@ -77,7 +77,7 @@ await corsair.porkbun.api.webhook.create({
 
 `webhook.delete`
 
-Delete a webhook endpoint.
+Delete a webhook endpoint by id.
 
 **Risk:** `destructive`
 
@@ -98,7 +98,7 @@ await corsair.porkbun.api.webhook.delete({
 
 ```text
 {
-  id: number
+  id: number | string
 }
 ```
 </Accordion>
@@ -121,7 +121,7 @@ await corsair.porkbun.api.webhook.delete({
 
 `webhook.get`
 
-Get a webhook endpoint.
+Fetch a single webhook endpoint by id, with delivery health.
 
 **Risk:** `read`
 
@@ -133,7 +133,7 @@ await corsair.porkbun.api.webhook.get({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -149,7 +149,7 @@ await corsair.porkbun.api.webhook.get({ id: 1 });
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   events?: string[] | null,
   status?: string | null,
   consecutiveFailures?: number | string | null,
@@ -170,7 +170,7 @@ await corsair.porkbun.api.webhook.get({ id: 1 });
 
 `webhook.getDelivery`
 
-Get a webhook delivery.
+Fetch a single delivery including the full event payload that was (or will be) sent and its delivery status.
 
 **Risk:** `read`
 
@@ -182,7 +182,7 @@ await corsair.porkbun.api.webhook.getDelivery({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -198,10 +198,10 @@ await corsair.porkbun.api.webhook.getDelivery({ id: 1 });
 
 ```text
 {
-  id?: number | string | null,
-  endpointId?: number | string | null,
+  id?: string | number | null,
+  endpointId?: string | number | null,
   eventType?: string | null,
-  eventId?: string | null,
+  eventId?: string | number | null,
   status?: string | null,
   attempts?: number | string | null,
   maxAttempts?: number | string | null,
@@ -224,7 +224,7 @@ await corsair.porkbun.api.webhook.getDelivery({ id: 1 });
 
 `webhook.list`
 
-List webhook endpoints.
+List all webhook endpoints registered on the authenticated account, with delivery health.
 
 **Risk:** `read`
 
@@ -247,7 +247,7 @@ await corsair.porkbun.api.webhook.list({});
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   status?: string | null
 }[] | null
 ```
@@ -262,7 +262,7 @@ await corsair.porkbun.api.webhook.list({});
 
 `webhook.listDeliveries`
 
-List webhook deliveries.
+List recent delivery attempts across the account (newest first), optionally filtered by endpoint or status.
 
 **Risk:** `read`
 
@@ -274,7 +274,7 @@ await corsair.porkbun.api.webhook.listDeliveries({ limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `endpointId` | `number` | No | — |
+| `endpointId` | `number \| string` | No | — |
 | `status` | `PENDING \| PROCESSING \| DELIVERED \| FAILED` | No | — |
 | `start` | `number` | No | — |
 | `limit` | `number` | No | — |
@@ -297,7 +297,7 @@ await corsair.porkbun.api.webhook.listDeliveries({ limit: 1 });
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   status?: string | null
 }[] | null
 ```
@@ -312,7 +312,7 @@ await corsair.porkbun.api.webhook.listDeliveries({ limit: 1 });
 
 `webhook.listEventTypes`
 
-List subscribable event types.
+Return the catalog of event types a webhook endpoint can subscribe to.
 
 **Risk:** `read`
 
@@ -338,7 +338,7 @@ await corsair.porkbun.api.webhook.listEventTypes({});
 
 `webhook.resend`
 
-Resend a delivery.
+Re-queue a past delivery to its endpoint.
 
 **Risk:** `destructive`
 
@@ -359,7 +359,7 @@ await corsair.porkbun.api.webhook.resend({
 
 ```text
 {
-  id: number
+  id: number | string
 }
 ```
 </Accordion>
@@ -380,10 +380,10 @@ await corsair.porkbun.api.webhook.resend({
 
 ```text
 {
-  id?: number | string | null,
-  endpointId?: number | string | null,
+  id?: string | number | null,
+  endpointId?: string | number | null,
   eventType?: string | null,
-  eventId?: string | null,
+  eventId?: string | number | null,
   status?: string | null,
   attempts?: number | string | null,
   maxAttempts?: number | string | null,
@@ -406,7 +406,7 @@ await corsair.porkbun.api.webhook.resend({
 
 `webhook.sendTest`
 
-Send a test event.
+Enqueue a `webhook.test` event to the endpoint so you can confirm reachability and that your signature verification works.
 
 **Risk:** `destructive`
 
@@ -427,7 +427,7 @@ await corsair.porkbun.api.webhook.sendTest({
 
 ```text
 {
-  id: number
+  id: number | string
 }
 ```
 </Accordion>
@@ -440,7 +440,7 @@ await corsair.porkbun.api.webhook.sendTest({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `eventId` | `string \| null` | No | — |
+| `eventId` | `string \| number \| null` | No | — |
 | `message` | `string \| null` | No | — |
 
 
@@ -451,7 +451,7 @@ await corsair.porkbun.api.webhook.sendTest({
 
 `webhook.update`
 
-Update a webhook endpoint.
+Update an endpoint's URL, event subscriptions, and/or status.
 
 **Risk:** `destructive`
 
@@ -472,7 +472,7 @@ await corsair.porkbun.api.webhook.update({
 
 ```text
 {
-  id: number,
+  id: number | string,
   url?: string,
   events?: string[],
   status?: ACTIVE | DISABLED
@@ -495,7 +495,7 @@ await corsair.porkbun.api.webhook.update({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   events?: string[] | null,
   status?: string | null,
   consecutiveFailures?: number | string | null,

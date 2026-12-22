@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `email.addForward`
 
-Add an email forward.
+Forward an address at the domain to another mailbox.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.porkbun.api.email.addForward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -90,7 +90,7 @@ await corsair.porkbun.api.email.addForward({
 
 `email.createMailbox`
 
-Buy and set up a mailbox.
+Buy one email hosting mailbox ($36.00 a year, renewing automatically; the current price is in /email/getMailboxes) and set it up in the same call.
 
 **Risk:** `destructive`
 
@@ -105,7 +105,7 @@ await corsair.porkbun.api.email.createMailbox({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -120,8 +120,8 @@ await corsair.porkbun.api.email.createMailbox({
   cost: number,
   agreeToTerms: yes,
   payWith?: card | usdc,
-  cardPaymentId?: string,
-  usdcCheckoutId?: string
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number
 }
 ```
 </Accordion>
@@ -138,7 +138,7 @@ await corsair.porkbun.api.email.createMailbox({
 | `mailbox` | `object \| null` | No | — |
 | `dnsChanges` | `Record<string, JsonValue> \| null` | No | — |
 | `clientSettings` | `Record<string, JsonValue> \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `charged` | `number \| string \| null` | No | — |
 | `message` | `string \| null` | No | — |
 
@@ -147,7 +147,7 @@ await corsair.porkbun.api.email.createMailbox({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   address?: string | null,
   status?: string | null,
   trial?: boolean | null,
@@ -168,7 +168,7 @@ await corsair.porkbun.api.email.createMailbox({
 
 `email.deleteForward`
 
-Delete an email forward.
+Delete one forward, named by its `address` and `forwardTo` (an address can forward to several).
 
 **Risk:** `destructive`
 
@@ -183,7 +183,7 @@ await corsair.porkbun.api.email.deleteForward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -217,7 +217,7 @@ await corsair.porkbun.api.email.deleteForward({
 
 `email.listForwards`
 
-List email forwards.
+The email forwards on a domain: each `address` at the domain and the `forwardTo` mailbox it is delivered to (an address can forward to several).
 
 **Risk:** `read`
 
@@ -229,7 +229,7 @@ await corsair.porkbun.api.email.listForwards({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -273,7 +273,7 @@ await corsair.porkbun.api.email.listForwards({ domain: 'example.com' });
 
 `email.listMailboxes`
 
-List mailboxes.
+The domain's email hosting mailboxes, including ones bought or included as a trial that are still waiting to be set up (`status: PENDINGSETUP`, `address: null`).
 
 **Risk:** `read`
 
@@ -285,7 +285,7 @@ await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -303,7 +303,7 @@ await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   address?: string | null,
   status?: string | null
 }[] | null
@@ -330,7 +330,7 @@ await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
 
 `email.renewMailbox`
 
-Renew a mailbox for a year.
+Add a year to a mailbox now, at its renewal price (`renewalPrice` in /email/getMailboxes; $36.00, or the legacy price for mailboxes that still qualify).
 
 **Risk:** `destructive`
 
@@ -345,7 +345,7 @@ await corsair.porkbun.api.email.renewMailbox({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -353,13 +353,13 @@ await corsair.porkbun.api.email.renewMailbox({
 
 ```text
 {
-  mailboxId?: number,
+  mailboxId?: number | string,
   address?: string,
   cost: number,
   agreeToTerms: yes,
   payWith?: card | usdc,
-  cardPaymentId?: string,
-  usdcCheckoutId?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
   dryRun?: boolean
 }
 ```
@@ -374,7 +374,7 @@ await corsair.porkbun.api.email.renewMailbox({
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
 | `mailbox` | `Record<string, JsonValue> \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `charged` | `number \| string \| null` | No | — |
 | `message` | `string \| null` | No | — |
 
@@ -386,7 +386,7 @@ await corsair.porkbun.api.email.renewMailbox({
 
 `email.setPassword`
 
-Set email hosting password.
+Set the password for an email hosting account associated with a domain managed by your API key.
 
 **Risk:** `destructive`
 
@@ -433,7 +433,7 @@ await corsair.porkbun.api.email.setPassword({
 
 `email.setUpMailbox`
 
-Set up a waiting mailbox.
+Give a mailbox that is already paid for, or the free trial mailbox that comes with a domain registration, its address and password.
 
 **Risk:** `destructive`
 
@@ -448,7 +448,7 @@ await corsair.porkbun.api.email.setUpMailbox({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -460,7 +460,7 @@ await corsair.porkbun.api.email.setUpMailbox({
   password?: string,
   confirmDnsChanges?: boolean,
   dryRun?: boolean,
-  mailboxId?: number
+  mailboxId?: number | string
 }
 ```
 </Accordion>
@@ -477,7 +477,7 @@ await corsair.porkbun.api.email.setUpMailbox({
 | `mailbox` | `object \| null` | No | — |
 | `dnsChanges` | `Record<string, JsonValue> \| null` | No | — |
 | `clientSettings` | `Record<string, JsonValue> \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `charged` | `number \| string \| null` | No | — |
 | `message` | `string \| null` | No | — |
 
@@ -486,7 +486,7 @@ await corsair.porkbun.api.email.setUpMailbox({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   address?: string | null,
   status?: string | null,
   trial?: boolean | null,

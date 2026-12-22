@@ -1,7 +1,7 @@
 ---
 title: "Porkbun API: Account"
 sidebarTitle: "Account"
-description: "Porkbun API reference for Account: 13 `porkbun.api.*` operations with input and output types."
+description: "Porkbun API reference for Account: 12 `porkbun.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `account.fundWithCrypto`
 
-Top up credit with USDC (x402).
+Opens a Coinbase checkout to add account credit with USDC on Base, the same as Use Crypto on porkbun.com.
 
 **Risk:** `destructive`
 
@@ -48,7 +48,7 @@ await corsair.porkbun.api.account.fundWithCrypto({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `checkoutId` | `string \| null` | No | — |
+| `checkoutId` | `string \| number \| null` | No | — |
 | `amount_cents` | `number \| string \| null` | No | — |
 | `estimatedFee_cents` | `number \| string \| null` | No | — |
 | `estimatedCredit_cents` | `number \| string \| null` | No | — |
@@ -67,7 +67,7 @@ await corsair.porkbun.api.account.fundWithCrypto({
 
 `account.getAutoTopUp`
 
-Read auto top-up settings.
+What auto top-up is set to, whether a payment method is on file, and what `POST /account/topup` would charge right now (`effectiveAmount`).
 
 **Risk:** `read`
 
@@ -117,7 +117,7 @@ await corsair.porkbun.api.account.getAutoTopUp({});
 
 `account.getBalance`
 
-Get account balance.
+Returns the available account credit balance.
 
 **Risk:** `read`
 
@@ -144,7 +144,7 @@ await corsair.porkbun.api.account.getBalance({});
 
 `account.getCryptoPaymentStatus`
 
-Status of a USDC top-up.
+Whether a checkout from `POST /account/topupCrypto` has been paid and credited.
 
 **Risk:** `read`
 
@@ -156,7 +156,7 @@ await corsair.porkbun.api.account.getCryptoPaymentStatus({ checkoutId: '01234567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `checkoutId` | `string` | Yes | — |
+| `checkoutId` | `string \| number` | Yes | — |
 
 
 
@@ -165,7 +165,7 @@ await corsair.porkbun.api.account.getCryptoPaymentStatus({ checkoutId: '01234567
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
-| `checkoutId` | `string \| null` | No | — |
+| `checkoutId` | `string \| number \| null` | No | — |
 | `state` | `string \| null` | No | — |
 | `credited` | `boolean \| null` | No | — |
 | `balance_cents` | `number \| string \| null` | No | — |
@@ -179,7 +179,7 @@ await corsair.porkbun.api.account.getCryptoPaymentStatus({ checkoutId: '01234567
 
 `account.getInviteStatus`
 
-Check account invite status.
+Returns the current status of a registration invite created by your API key.
 
 **Risk:** `read`
 
@@ -201,7 +201,7 @@ await corsair.porkbun.api.account.getInviteStatus({ token: 'example' });
 |------|------|----------|-------------|
 | `status` | `SUCCESS` | Yes | — |
 | `inviteStatus` | `string \| null` | No | — |
-| `newAccountId` | `number \| string \| null` | No | — |
+| `newAccountId` | `string \| number \| null` | No | — |
 
 
 
@@ -211,7 +211,7 @@ await corsair.porkbun.api.account.getInviteStatus({ token: 'example' });
 
 `account.getInvoice`
 
-Get an invoice.
+One invoice as data: bill-to details, payment method (card brand and last four only), each line with its term and resulting domain expiry, and gross, refunded and net totals.
 
 **Risk:** `read`
 
@@ -223,7 +223,7 @@ await corsair.porkbun.api.account.getInvoice({ orderId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `orderId` | `number` | Yes | — |
+| `orderId` | `number \| string` | Yes | — |
 
 
 
@@ -239,7 +239,7 @@ await corsair.porkbun.api.account.getInvoice({ orderId: 1 });
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   date?: string | null,
   state?: string | null,
   billTo?: {
@@ -269,7 +269,7 @@ await corsair.porkbun.api.account.getInvoice({ orderId: 1 });
 
 `account.getInvoicePdf`
 
-Download an invoice PDF.
+Download the PDF invoice for an order as a Corsair file.
 
 **Risk:** `read`
 
@@ -281,7 +281,7 @@ await corsair.porkbun.api.account.getInvoicePdf({ orderId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `orderId` | `number` | Yes | — |
+| `orderId` | `number \| string` | Yes | — |
 
 
 
@@ -289,13 +289,15 @@ await corsair.porkbun.api.account.getInvoicePdf({ orderId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `filename` | `string \| null` | No | — |
-| `contentType` | `string \| null` | No | — |
-| `sizeBytes` | `number \| string \| null` | No | — |
-| `contentBase64` | `string \| null` | No | — |
-| `downloadUrl` | `string \| null` | No | — |
-| `downloadExpires` | `string \| null` | No | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -305,7 +307,7 @@ await corsair.porkbun.api.account.getInvoicePdf({ orderId: 1 });
 
 `account.getIp`
 
-Get caller IP address.
+Returns the caller's public IP address.
 
 **Risk:** `read`
 
@@ -328,58 +330,11 @@ await corsair.porkbun.api.account.getIp({});
 
 ---
 
-## invite
-
-`account.invite`
-
-Create an account registration invite.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.account.invite({
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  email?: string,
-  returnUrl?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `inviteToken` | `string \| null` | No | — |
-| `inviteUrl` | `string \| null` | No | — |
-| `expires` | `string \| null` | No | — |
-
-
-
----
-
 ## listInvoices
 
 `account.listInvoices`
 
-List invoices.
+The account's invoices (one per order), newest first, like the orders page on porkbun.com.
 
 **Risk:** `read`
 
@@ -413,7 +368,7 @@ await corsair.porkbun.api.account.listInvoices({ limit: 1 });
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   state?: string | null
 }[] | null
 ```
@@ -428,7 +383,7 @@ await corsair.porkbun.api.account.listInvoices({ limit: 1 });
 
 `account.ping`
 
-Test credentials and get caller IP.
+Returns the caller's public IP address.
 
 **Risk:** `read`
 
@@ -458,7 +413,7 @@ await corsair.porkbun.api.account.ping({});
 
 `account.setAutoTopUp`
 
-Configure auto top-up.
+Set the top-up amount, and/or switch auto top-up on or off.
 
 **Risk:** `destructive`
 
@@ -568,7 +523,7 @@ await corsair.porkbun.api.account.topUp({
 | `chargedDisplay` | `string \| null` | No | — |
 | `balance` | `number \| string \| null` | No | — |
 | `balanceDisplay` | `string \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `usedDefaultAmount` | `boolean \| null` | No | — |
 | `chargesToday` | `number \| string \| null` | No | — |
 | `chargesThisMonth` | `number \| string \| null` | No | — |
