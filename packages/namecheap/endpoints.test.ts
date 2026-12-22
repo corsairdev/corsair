@@ -348,3 +348,50 @@ it('strips transfer credentials in XML fields', async () => {
 	);
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
+
+it('reports the Namecheap error number even on HTTP 200', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="1011102">' +
+				key +
+				'</Error></Errors></ApiResponse>',
+		),
+	);
+	const failure = await call('users.getBalances', {}).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toMatchObject({ status: 401 });
+	expect(String(failure)).toContain('1011102');
+	expect(String(failure)).not.toContain(key);
+});
+
+it('preserves a TXT record containing a reset link and a verification template in XML', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const c = cases.find((x) => x.id === 'dns.getHosts')!;
+	const save = cases.find((x) => x.id === 'dns.setHosts')!;
+	const response = String(c.response).replace(
+		/<host [^>]*\/>/,
+		'<host Name="@" Type="TXT" Address="' +
+			content +
+			'">' +
+			content +
+			'</host>',
+	);
+	mock
+		.mockResolvedValueOnce(new Response(response))
+		.mockResolvedValueOnce(new Response(String(save.response)));
+	const result = await api.dns.getHosts({ SLD: 'example', TLD: 'com' });
+	const host = result.items[0]!.children[0]!;
+	expect(host.text).toBe(content);
+	expect(host.attributes.Address).toBe(content);
+	await call(save.id, {
+		...save.args,
+		records: [
+			{ HostName: '@', RecordType: 'TXT', Address: host.attributes.Address },
+		],
+	});
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('Address1'),
+	).toBe(content);
+});

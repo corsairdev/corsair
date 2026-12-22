@@ -411,7 +411,7 @@ export const namecheapEndpointInputSchemas = {
 export const namecheapEndpointOutputSchemas = {
 	'domains.list': z.object({
 		result: z.literal('DomainGetListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'domains.check': z.object({
@@ -426,7 +426,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'domains.listTlds': z.object({
 		result: z.literal('Tlds'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'domains.getRegistrarLock': z.object({
@@ -451,7 +451,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'dns.listNameservers': z.object({
 		result: z.literal('DomainDNSGetListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'dns.getHosts': z.object({
@@ -501,7 +501,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'transfer.list': z.object({
 		result: z.literal('TransferGetListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'users.getBalances': z.object({
@@ -561,7 +561,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'ssl.listApproverEmails': z.object({
 		result: z.literal('GetApproverEmailListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'ssl.get': z.object({
@@ -571,7 +571,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'ssl.list': z.object({
 		result: z.literal('SSLListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'ssl.parseCsr': z.object({
@@ -626,7 +626,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'address.list': z.object({
 		result: z.literal('AddressGetListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 	'address.setDefault': z.object({
@@ -666,7 +666,7 @@ export const namecheapEndpointOutputSchemas = {
 	}),
 	'whoisguard.list': z.object({
 		result: z.literal('WhoisguardGetListResult'),
-		items: z.array(node).min(1),
+		items: z.array(node),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
 };

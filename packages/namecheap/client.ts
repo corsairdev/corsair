@@ -4,6 +4,11 @@ import { ApiError } from 'corsair/http';
 import { SaxesParser } from 'saxes';
 import { routes } from './endpoints/routes';
 
+function errorCode(text: string) {
+	const code = /<Error\b[^>]*\bNumber=["'](\d{1,16})["']/i.exec(text)?.[1];
+	return code ? ' ' + code : '';
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -181,11 +186,10 @@ function parseXML(text: string, command: string, result: string) {
 			name: tag.name,
 			attributes: Object.fromEntries(
 				Object.entries(tag.attributes).filter(
-					([field, value]) =>
-						!/(?:password|eppcode|authcode|token|activationurl|privatekey)/i.test(
+					([field]) =>
+						!/^(?:password|eppcode|authcode|token|activationurl|privatekey|apikey|transfercode)$/i.test(
 							field,
-						) &&
-						!/https?:\/\/\S+[?&](?:token|code|signature)=/i.test(String(value)),
+						),
 				),
 			),
 			text: '',
@@ -206,12 +210,9 @@ function parseXML(text: string, command: string, result: string) {
 		const current = stack.pop();
 		if (
 			current &&
-			(/password|eppcode|authcode|token|activationurl|privatekey/i.test(
+			/^(?:password|eppcode|authcode|token|activationurl|privatekey|apikey|transfercode)$/i.test(
 				current.name,
-			) ||
-				/https?:\/\/\S+[?&](?:token|code|signature)=|(?:transfer|verification) code is /i.test(
-					current.text,
-				))
+			)
 		)
 			current.text = '[redacted]';
 	});
@@ -223,7 +224,8 @@ function parseXML(text: string, command: string, result: string) {
 			x.name === 'CommandResponse' &&
 			x.attributes.Type?.toLowerCase() === command.toLowerCase(),
 	);
-	const items = envelope?.children.filter(
+	if (!envelope) throw new Error('Unexpected command');
+	const items = envelope.children.filter(
 		(x) => x.name.toLowerCase() === result.toLowerCase(),
 	);
 	const page = envelope?.children.find((x) => x.name === 'Paging');
@@ -320,7 +322,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = errorCode(await read(response).catch(() => ''));
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -335,7 +337,8 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				code +
+				(response.status < 500 || route.riskLevel === 'read'
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },
@@ -351,7 +354,7 @@ export async function send(
 			throw new ApiError(
 				{ method, url: id },
 				{ status, ok: false, statusText: 'Rejected', url: id, body: undefined },
-				'Namecheap rejected ' + id,
+				'Namecheap rejected ' + id + ' (HTTP 200)' + errorCode(text),
 			);
 		}
 		return parseXML(text, command, result);
