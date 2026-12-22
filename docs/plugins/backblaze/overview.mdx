@@ -1,0 +1,149 @@
+---
+title: "Backblaze B2 plugin"
+sidebarTitle: "Overview"
+description: "Manage B2 buckets, files, multipart uploads, file versions, retention, application keys and signed bucket notifications."
+---
+
+Use **Backblaze B2** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an application key under B2 Cloud Storage → Application Keys. Save the key ID and application key together. Connect authorizes the key and lists buckets, so allow listBuckets. The SDK reuses v4 authorization for up to five minutes and lists only the buckets allowed for a restricted key. Use nextFileName and nextFileId as the starting values on the following page. For notifications, configure a 32-character signing secret on a bucket rule and store it as webhook_signature. The receiver checks the raw HMAC-SHA256 signature and returns event and object identifiers, event types and timestamps. Deduplicate by event ID. Upload a Corsair file or a part up to 25 MiB. For larger files, start an upload, send numbered parts, then finish with their SHA-1 values in order. Parts must be at least 5 MB except the last. Downloads accept a range such as bytes=0-1048575, up to 25 MiB per call. byteLength measures the returned data and totalSize gives the full size when available. Use buckets.update to enable permanent Object Lock on a private bucket. Omit defaultServerSideEncryption to keep the current setting. A null mode resets encryption to SSE-B2 with AES256. Only key creation returns the new application key. Save it immediately.
+
+See the [Backblaze B2 API reference](https://www.backblaze.com/apidocs/b2-authorize-account).
+
+**What you get:**
+
+- 28 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/backblaze better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/backblaze better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/backblaze better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/backblaze better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { backblaze } from '@corsair-dev/backblaze';
+
+export const corsair = createCorsair({
+	plugins: [
+		backblaze({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Backblaze B2 credentials for the selected tenant and account. Supply `api_key`, `key_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+backblaze({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'backblaze',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List buckets.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.backblaze.api.buckets.list({
+	body: {},
+});
+```
+
+
+**`buckets.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.backblaze.api.buckets.create({
+	body: { bucketName: 'example-bucket', bucketType: 'allPrivate' },
+});
+```
+
+
+See the full list on the [API](/plugins/backblaze/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/backblaze/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/backblaze/api">
+    Every `backblaze.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/backblaze/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

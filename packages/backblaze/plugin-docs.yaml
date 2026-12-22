@@ -1,0 +1,79 @@
+displayName: Backblaze B2
+domain: backblaze.com
+description: "Manage B2 buckets, files, multipart uploads, file versions, retention, application keys and signed bucket notifications."
+category: developer
+readmeAuthLine: "Create an application key under B2 Cloud Storage → Application Keys."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Application key", "placeholder": "Create an application key under B2 Cloud Storage → Application Keys"}, "key_id": {"required": true, "label": "Application key ID", "placeholder": "Copy the keyID beside the application key", "example": "example-id"}}
+  check: {"op": "buckets.list", "args": {"body": {}}}
+overviewNote: |
+  Create an application key under B2 Cloud Storage → Application Keys. Save the key ID and application key together. Connect authorizes the key and lists buckets, so allow listBuckets. The SDK reuses v4 authorization for up to five minutes and lists only the buckets allowed for a restricted key. Use nextFileName and nextFileId as the starting values on the following page. For notifications, configure a 32-character signing secret on a bucket rule and store it as webhook_signature. The receiver checks the raw HMAC-SHA256 signature and returns event and object identifiers, event types and timestamps. Deduplicate by event ID. Upload a Corsair file or a part up to 25 MiB. For larger files, start an upload, send numbered parts, then finish with their SHA-1 values in order. Parts must be at least 5 MB except the last. Downloads accept a range such as bytes=0-1048575, up to 25 MiB per call. byteLength measures the returned data and totalSize gives the full size when available. Use buckets.update to enable permanent Object Lock on a private bucket. Omit defaultServerSideEncryption to keep the current setting. A null mode resets encryption to SSE-B2 with AES256. Only key creation returns the new application key. Save it immediately.
+
+  See the [Backblaze B2 API reference](https://www.backblaze.com/apidocs/b2-authorize-account).
+examples:
+  read:
+    path: buckets.list
+    title: "List buckets."
+    args: {"body": {}}
+apiExamples:
+  buckets.createPublic:
+    args: {"body": {"bucketName": "public-assets", "bucketType": "allPublic"}}
+  buckets.list:
+    args: {"body": {}}
+  buckets.create:
+    args: {"body": {"bucketName": "example-bucket", "bucketType": "allPrivate"}}
+  buckets.update:
+    args: {"body": {"bucketId": "example", "bucketType": "allPrivate"}}
+  buckets.remove:
+    args: {"body": {"bucketId": "example"}}
+  files.list:
+    args: {"bucketId": "example", "maxFileCount": 1}
+  files.listVersions:
+    args: {"bucketId": "example", "maxFileCount": 1}
+  files.listUnfinished:
+    args: {"bucketId": "example", "maxFileCount": 1, "namePrefix": "samples/"}
+  files.get:
+    args: {"fileId": "example"}
+  files.listParts:
+    args: {"fileId": "example", "startPartNumber": 1, "maxPartCount": 1}
+  files.removeVersion:
+    args: {"body": {"fileName": "example.txt", "fileId": "example"}}
+  files.hide:
+    args: {"body": {"bucketId": "example", "fileName": "example.txt"}}
+  files.copy:
+    args: {"body": {"sourceFileId": "example", "fileName": "example.txt"}}
+  files.cancelUpload:
+    args: {"body": {"fileId": "example"}}
+  files.setLegalHold:
+    args: {"body": {"fileName": "example.txt", "fileId": "example", "legalHold": "on"}}
+  files.setRetention:
+    args: {"body": {"fileName": "example.txt", "fileId": "example", "fileRetention": {"mode": "governance", "retainUntilTimestamp": 2000000000000}}}
+  buckets.getNotificationRules:
+    args: {"bucketId": "example"}
+  keys.create:
+    args: {"body": {"keyName": "limited", "capabilities": ["listBuckets"]}}
+  keys.remove:
+    args: {"body": {"applicationKeyId": "example-key-id"}}
+  keys.list:
+    args: {"maxKeyCount": 1}
+  files.startLargeFile:
+    args: {"body": {"bucketId": "bucket-1", "fileName": "example.txt", "contentType": "text/plain"}}
+  files.finishLargeFile:
+    args: {"body": {"fileId": "file-1", "partSha1Array": ["0000000000000000000000000000000000000000"]}}
+  files.copyPart:
+    args: {"body": {"sourceFileId": "file-2", "largeFileId": "file-1", "partNumber": 1}}
+  buckets.setNotificationRules:
+    args: {"body": {"bucketId": "bucket-1", "eventNotificationRules": []}}
+  files.upload:
+    args: {"bucketId": "bucket-1", "fileName": "example.txt", "file": {"base64": "SGk=", "filename": "example.txt", "contentType": "text/plain"}}
+  files.uploadPart:
+    args: {"fileId": "file-1", "partNumber": 1, "file": {"base64": "SGk=", "filename": "example.txt", "contentType": "text/plain"}}
+  files.download:
+    args: {"fileId": "file-1"}
+  files.downloadByName:
+    args: {"bucketName": "example-bucket", "fileName": "example.txt"}
+
+apiNotes:
+  files.downloadByName: |
+    Slash separators in file names are preserved. Use download by file ID for names with a literal dot or dot-dot segment, since URL clients normalize those paths.

@@ -1,0 +1,1077 @@
+---
+title: "Coolify API: Servers"
+sidebarTitle: "Servers"
+description: "Coolify API reference for Servers: 20 `coolify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`servers.create`
+
+Register an SSH server using a UUID from security.listKeys. Validation may connect to the server immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.create({
+	body: { ip: '192.0.2.7', private_key_uuid: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  ip?: string,
+  port?: number,
+  user?: string,
+  private_key_uuid?: string | number,
+  server_role?: deployment | build | both,
+  is_build_server?: boolean,
+  instant_validate?: boolean,
+  proxy_type?: traefik | caddy | none,
+  ssh_host_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createDestination
+
+`servers.createDestination`
+
+Create a Docker network destination on a server owned by the authenticated team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.createDestination({
+	server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { network: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  network: string,
+  type?: standalone | swarm
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `network` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `server_uuid` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createHetzner
+
+`servers.createHetzner`
+
+Create a new server on Hetzner and register it in Coolify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.createHetzner({
+	body: {
+		location: 'example',
+		server_type: 'example',
+		image: 1,
+		private_key_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		cloud_provider_token_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cloud_provider_token_uuid?: string | number,
+  cloud_provider_token_id?: string | number,
+  location: string,
+  server_type: string,
+  image: number,
+  name?: string,
+  private_key_uuid: string | number,
+  enable_ipv4?: boolean,
+  enable_ipv6?: boolean,
+  enable_backups?: boolean,
+  hetzner_ssh_key_ids?: number[],
+  hetzner_firewall_ids?: number[],
+  hetzner_network_ids?: number[],
+  cloud_init_script?: string,
+  instant_validate?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `hetzner_server_id` | `string \| number \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`servers.delete`
+
+Delete server by UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.delete({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `force` | `boolean` | No | — |
+| `delete_from_provider` | `boolean` | No | — |
+| `remove_ssh_key` | `boolean` | No | — |
+| `remove_resources_from_server` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`servers.get`
+
+Get server by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `proxy` | `Record<string, JsonValue> \| null` | No | — |
+| `proxy_type` | `string \| null` | No | — |
+| `high_disk_usage_notification_sent` | `boolean \| null` | No | — |
+| `unreachable_notification_sent` | `boolean \| null` | No | — |
+| `unreachable_count` | `number \| string \| null` | No | — |
+| `validation_logs` | `string \| null` | No | — |
+| `log_drain_notification_sent` | `boolean \| null` | No | — |
+| `swarm_cluster` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  id?: string | number | null,
+  concurrent_builds?: number | string | null,
+  deployment_queue_limit?: number | string | null,
+  backup_compression_cpu_percentage?: number | string | null,
+  dynamic_timeout?: number | string | null,
+  force_disabled?: boolean | null,
+  force_server_cleanup?: boolean | null,
+  server_role?: string | null,
+  is_build_server?: boolean | null,
+  is_cloudflare_tunnel?: boolean | null,
+  is_jump_server?: boolean | null,
+  is_logdrain_axiom_enabled?: boolean | null,
+  is_logdrain_cloudwatch_enabled?: boolean | null,
+  is_logdrain_custom_enabled?: boolean | null,
+  is_logdrain_newrelic_enabled?: boolean | null,
+  is_metrics_enabled?: boolean | null,
+  is_traffic_analytics_enabled?: boolean | null,
+  traffic_topn?: number | string | null,
+  traffic_sample_threshold?: number | string | null,
+  traffic_retention_1h_days?: number | string | null,
+  traffic_retention_1d_days?: number | string | null,
+  is_geoip_enabled?: boolean | null,
+  geoip_refresh_days?: number | string | null,
+  traffic_ip_mode?: string | null,
+  traefik_certificate_resolver?: string | null,
+  public_ipv4?: string | null,
+  public_ipv6?: string | null,
+  is_reachable?: boolean | null,
+  is_sentinel_enabled?: boolean | null,
+  is_swarm_manager?: boolean | null,
+  is_swarm_worker?: boolean | null,
+  is_terminal_enabled?: boolean | null,
+  is_usable?: boolean | null,
+  logdrain_axiom_dataset_name?: string | null,
+  logdrain_axiom_domain?: string | null,
+  logdrain_cloudwatch_region?: string | null,
+  logdrain_cloudwatch_group?: string | null,
+  logdrain_cloudwatch_stream_prefix?: string | null,
+  logdrain_custom_config?: string | null,
+  logdrain_custom_config_parser?: string | null,
+  logdrain_newrelic_base_uri?: string | null,
+  sentinel_metrics_history_days?: number | string | null,
+  sentinel_metrics_refresh_rate_seconds?: number | string | null,
+  docker_cleanup_frequency?: string | null,
+  docker_cleanup_threshold?: number | string | null,
+  server_id?: string | number | null,
+  wildcard_domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  delete_unused_volumes?: boolean | null,
+  delete_unused_networks?: boolean | null,
+  connection_timeout?: number | string | null,
+  docker_version?: string | null,
+  docker_version_checked_at?: string | null,
+  compose_version?: string | null,
+  compose_version_checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDockerCleanup
+
+`servers.getDockerCleanup`
+
+Get Docker cleanup settings for a server owned by the authenticated team.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.getDockerCleanup({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docker_cleanup_frequency` | `string \| null` | No | — |
+| `docker_cleanup_threshold` | `number \| string \| null` | No | — |
+| `force_docker_cleanup` | `boolean \| null` | No | — |
+| `delete_unused_volumes` | `boolean \| null` | No | — |
+| `delete_unused_networks` | `boolean \| null` | No | — |
+| `disable_application_image_retention` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getProxy
+
+`servers.getProxy`
+
+Get proxy settings without the private proxy configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.getProxy({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxy_type` | `string \| null` | No | — |
+| `status` | `string \| null` | Yes | — |
+| `redirect_enabled` | `boolean \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `proxy_error_page` | `string \| null` | No | — |
+| `generate_exact_labels` | `boolean \| null` | No | — |
+| `traefik_certificate_resolver` | `string \| null` | No | — |
+
+
+
+---
+
+## getSentinel
+
+`servers.getSentinel`
+
+Get Sentinel settings for a server owned by the authenticated team.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.getSentinel({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_sentinel_enabled` | `boolean \| null` | No | — |
+| `is_metrics_enabled` | `boolean \| null` | No | — |
+| `is_sentinel_debug_enabled` | `boolean \| null` | No | — |
+| `sentinel_metrics_refresh_rate_seconds` | `number \| string \| null` | No | — |
+| `sentinel_metrics_history_days` | `number \| string \| null` | No | — |
+| `sentinel_push_interval_seconds` | `number \| string \| null` | No | — |
+| `sentinel_custom_url` | `string \| null` | No | — |
+| `sentinel_updated_at` | `string \| null` | No | — |
+| `traffic_topn` | `number \| string \| null` | No | — |
+| `traffic_sample_threshold` | `number \| string \| null` | No | — |
+| `traffic_retention_1h_days` | `number \| string \| null` | No | — |
+| `traffic_retention_1d_days` | `number \| string \| null` | No | — |
+| `is_geoip_enabled` | `boolean \| null` | No | — |
+| `geoip_refresh_days` | `number \| string \| null` | No | — |
+| `traffic_ip_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`servers.list`
+
+List all servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  ip?: string | null,
+  user?: string | null,
+  port?: number | string | null,
+  proxy?: Record<string, JsonValue> | null,
+  proxy_type?: string | null,
+  high_disk_usage_notification_sent?: boolean | null,
+  unreachable_notification_sent?: boolean | null,
+  unreachable_count?: number | string | null,
+  validation_logs?: string | null,
+  log_drain_notification_sent?: boolean | null,
+  swarm_cluster?: string | null,
+  settings?: {
+    id?: string | number | null,
+    created_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCleanupExecutions
+
+`servers.listCleanupExecutions`
+
+List recent Docker cleanup execution logs for a server owned by the authenticated team.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.listCleanupExecutions({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  status?: string | null,
+  message?: string | null,
+  finished_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDestinations
+
+`servers.listDestinations`
+
+List Docker network destinations attached to a server owned by the authenticated team.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.listDestinations({ server_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  network?: string | null,
+  type?: string | null,
+  server_uuid?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`servers.listDomains`
+
+Get domains by server.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.listDomains({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ip?: string | null,
+  domains?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResources
+
+`servers.listResources`
+
+Get resources by server.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.servers.listResources({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetHostKey
+
+`servers.resetHostKey`
+
+Remove the trusted SSH host key of the server, or trust the given key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.resetHostKey({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ssh_host_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## restartProxy
+
+`servers.restartProxy`
+
+Queue a proxy restart for a team-owned server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.restartProxy({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## runDockerCleanup
+
+`servers.runDockerCleanup`
+
+Dispatch a manual Docker cleanup job for a server owned by the authenticated team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.runDockerCleanup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delete_unused_volumes?: boolean,
+  delete_unused_networks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`servers.update`
+
+Change the server address, SSH settings or role. An incorrect address can prevent deployments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.update({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  ip?: string,
+  port?: number,
+  user?: string,
+  private_key_uuid?: string | number,
+  server_role?: deployment | build | both,
+  is_build_server?: boolean,
+  instant_validate?: boolean,
+  proxy_type?: traefik | caddy | none,
+  concurrent_builds?: number,
+  dynamic_timeout?: number,
+  deployment_queue_limit?: number,
+  server_disk_usage_notification_threshold?: number,
+  server_disk_usage_check_frequency?: string,
+  server_disk_usage_notification_interval_hours?: number,
+  connection_timeout?: number,
+  wildcard_domain?: string | null,
+  public_ipv4?: string | null,
+  public_ipv6?: string | null,
+  server_timezone?: string,
+  backup_compression_cpu_percentage?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `port` | `number \| string \| null` | No | — |
+| `proxy` | `Record<string, JsonValue> \| null` | No | — |
+| `proxy_type` | `string \| null` | No | — |
+| `high_disk_usage_notification_sent` | `boolean \| null` | No | — |
+| `unreachable_notification_sent` | `boolean \| null` | No | — |
+| `unreachable_count` | `number \| string \| null` | No | — |
+| `validation_logs` | `string \| null` | No | — |
+| `log_drain_notification_sent` | `boolean \| null` | No | — |
+| `swarm_cluster` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  id?: string | number | null,
+  concurrent_builds?: number | string | null,
+  deployment_queue_limit?: number | string | null,
+  backup_compression_cpu_percentage?: number | string | null,
+  dynamic_timeout?: number | string | null,
+  force_disabled?: boolean | null,
+  force_server_cleanup?: boolean | null,
+  server_role?: string | null,
+  is_build_server?: boolean | null,
+  is_cloudflare_tunnel?: boolean | null,
+  is_jump_server?: boolean | null,
+  is_logdrain_axiom_enabled?: boolean | null,
+  is_logdrain_cloudwatch_enabled?: boolean | null,
+  is_logdrain_custom_enabled?: boolean | null,
+  is_logdrain_newrelic_enabled?: boolean | null,
+  is_metrics_enabled?: boolean | null,
+  is_traffic_analytics_enabled?: boolean | null,
+  traffic_topn?: number | string | null,
+  traffic_sample_threshold?: number | string | null,
+  traffic_retention_1h_days?: number | string | null,
+  traffic_retention_1d_days?: number | string | null,
+  is_geoip_enabled?: boolean | null,
+  geoip_refresh_days?: number | string | null,
+  traffic_ip_mode?: string | null,
+  traefik_certificate_resolver?: string | null,
+  public_ipv4?: string | null,
+  public_ipv6?: string | null,
+  is_reachable?: boolean | null,
+  is_sentinel_enabled?: boolean | null,
+  is_swarm_manager?: boolean | null,
+  is_swarm_worker?: boolean | null,
+  is_terminal_enabled?: boolean | null,
+  is_usable?: boolean | null,
+  logdrain_axiom_dataset_name?: string | null,
+  logdrain_axiom_domain?: string | null,
+  logdrain_cloudwatch_region?: string | null,
+  logdrain_cloudwatch_group?: string | null,
+  logdrain_cloudwatch_stream_prefix?: string | null,
+  logdrain_custom_config?: string | null,
+  logdrain_custom_config_parser?: string | null,
+  logdrain_newrelic_base_uri?: string | null,
+  sentinel_metrics_history_days?: number | string | null,
+  sentinel_metrics_refresh_rate_seconds?: number | string | null,
+  docker_cleanup_frequency?: string | null,
+  docker_cleanup_threshold?: number | string | null,
+  server_id?: string | number | null,
+  wildcard_domain?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  delete_unused_volumes?: boolean | null,
+  delete_unused_networks?: boolean | null,
+  connection_timeout?: number | string | null,
+  docker_version?: string | null,
+  docker_version_checked_at?: string | null,
+  compose_version?: string | null,
+  compose_version_checked_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDockerCleanup
+
+`servers.updateDockerCleanup`
+
+Update Docker cleanup settings for a server owned by the authenticated team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.updateDockerCleanup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  docker_cleanup_frequency?: string,
+  docker_cleanup_threshold?: number,
+  force_docker_cleanup?: boolean,
+  delete_unused_volumes?: boolean,
+  delete_unused_networks?: boolean,
+  disable_application_image_retention?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docker_cleanup_frequency` | `string \| null` | No | — |
+| `docker_cleanup_threshold` | `number \| string \| null` | No | — |
+| `force_docker_cleanup` | `boolean \| null` | No | — |
+| `delete_unused_volumes` | `boolean \| null` | No | — |
+| `delete_unused_networks` | `boolean \| null` | No | — |
+| `disable_application_image_retention` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateProxy
+
+`servers.updateProxy`
+
+Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.updateProxy({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  redirect_enabled?: boolean,
+  redirect_url?: string | null,
+  proxy_error_page?: string | null,
+  generate_exact_labels?: boolean,
+  traefik_certificate_resolver?: string | null,
+  proxy_type?: traefik | caddy | nginx | none
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxy_type` | `string \| null` | No | — |
+| `status` | `string \| null` | Yes | — |
+| `redirect_enabled` | `boolean \| null` | No | — |
+| `redirect_url` | `string \| null` | No | — |
+| `proxy_error_page` | `string \| null` | No | — |
+| `generate_exact_labels` | `boolean \| null` | No | — |
+| `traefik_certificate_resolver` | `string \| null` | No | — |
+
+
+
+---
+
+## validateOrInstall
+
+`servers.validateOrInstall`
+
+Validate server by UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.servers.validateOrInstall({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  install?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

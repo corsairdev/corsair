@@ -134,6 +134,7 @@ export const BaseProviders = [
 	'ayrshare',
 	'azureblobstorage',
 	'azuredevops',
+	'backblaze',
 	'backendless',
 	'bamboohr',
 	'bannerbear',
@@ -348,6 +349,7 @@ export const BaseProviders = [
 	'convertapi',
 	'convex',
 	'convoloai',
+	'coolify',
 	'copernicus',
 	'copper',
 	'coresignal',
@@ -533,6 +535,7 @@ export const BaseProviders = [
 	'fal',
 	'faraday',
 	'fashn',
+	'fastly',
 	'fathom',
 	'fathomai',
 	'favro',
@@ -639,6 +642,7 @@ export const BaseProviders = [
 	'gmail',
 	'gmicloud',
 	'gocardless',
+	'godaddy',
 	'godial',
 	'gong',
 	'goodbits',
@@ -852,6 +856,7 @@ export const BaseProviders = [
 	'kofi',
 	'kommo',
 	'kontentai',
+	'koyeb',
 	'krakenio',
 	'krea',
 	'kroger',
@@ -1030,6 +1035,7 @@ export const BaseProviders = [
 	'myob',
 	'n8n',
 	'nagerdate',
+	'namecheap',
 	'namely',
 	'namsor',
 	'nango',
@@ -1852,6 +1858,7 @@ export const ProviderDisplayNames = {
 	ayrshare: 'Ayrshare',
 	azureblobstorage: 'Azure Blob Storage',
 	azuredevops: 'Azure DevOps',
+	backblaze: 'Backblaze B2',
 	backendless: 'Backendless',
 	bamboohr: 'BambooHR',
 	bannerbear: 'Bannerbear',
@@ -2066,6 +2073,7 @@ export const ProviderDisplayNames = {
 	convertapi: 'ConvertAPI',
 	convex: 'Convex',
 	convoloai: 'ConvoloAi',
+	coolify: 'Coolify',
 	copernicus: 'Copernicus Data Space',
 	copper: 'Copper',
 	coresignal: 'Coresignal',
@@ -2251,6 +2259,7 @@ export const ProviderDisplayNames = {
 	fal: 'fal',
 	faraday: 'Faraday',
 	fashn: 'FASHN',
+	fastly: 'Fastly',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
 	favro: 'Favro',
@@ -2357,6 +2366,7 @@ export const ProviderDisplayNames = {
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
 	gocardless: 'GoCardless',
+	godaddy: 'GoDaddy',
 	godial: 'GoDial',
 	gong: 'Gong',
 	goodbits: 'Goodbits',
@@ -2570,6 +2580,7 @@ export const ProviderDisplayNames = {
 	kofi: 'Ko-fi',
 	kommo: 'Kommo',
 	kontentai: 'Kontent.ai',
+	koyeb: 'Koyeb',
 	krakenio: 'Kraken.io',
 	krea: 'Krea',
 	kroger: 'Kroger',
@@ -2748,6 +2759,7 @@ export const ProviderDisplayNames = {
 	myob: 'MYOB',
 	n8n: 'n8n',
 	nagerdate: 'Nager.Date',
+	namecheap: 'Namecheap',
 	namely: 'Namely',
 	namsor: 'Namsor',
 	nango: 'Nango',
@@ -3577,6 +3589,7 @@ export type AllProviders =
 	| 'ayrshare'
 	| 'azureblobstorage'
 	| 'azuredevops'
+	| 'backblaze'
 	| 'backendless'
 	| 'bamboohr'
 	| 'bannerbear'
@@ -3791,6 +3804,7 @@ export type AllProviders =
 	| 'convertapi'
 	| 'convex'
 	| 'convoloai'
+	| 'coolify'
 	| 'copernicus'
 	| 'copper'
 	| 'coresignal'
@@ -3976,6 +3990,7 @@ export type AllProviders =
 	| 'fal'
 	| 'faraday'
 	| 'fashn'
+	| 'fastly'
 	| 'fathom'
 	| 'fathomai'
 	| 'favro'
@@ -4082,6 +4097,7 @@ export type AllProviders =
 	| 'gmail'
 	| 'gmicloud'
 	| 'gocardless'
+	| 'godaddy'
 	| 'godial'
 	| 'gong'
 	| 'goodbits'
@@ -4295,6 +4311,7 @@ export type AllProviders =
 	| 'kofi'
 	| 'kommo'
 	| 'kontentai'
+	| 'koyeb'
 	| 'krakenio'
 	| 'krea'
 	| 'kroger'
@@ -4473,6 +4490,7 @@ export type AllProviders =
 	| 'myob'
 	| 'n8n'
 	| 'nagerdate'
+	| 'namecheap'
 	| 'namely'
 	| 'namsor'
 	| 'nango'
