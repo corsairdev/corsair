@@ -37,22 +37,22 @@ Set service to the Git provider, such as github or gitlab. The connection checks
 | `compare.componentsGet` | read | Component comparison. |
 | `compare.fileGet` | read | Returns a comparison for a specific file path. |
 | `compare.flagsGet` | read | Returns flag comparisons. |
-| `compare.impactedFilesGet` | read | Returns a comparison for either a pair of commits or a pull. |
-| `compare.segmentsGet` | read | Returns a comparison for a specific file path only showing the segments. |
+| `compare.impactedFilesGet` | read | Compare the affected files between commits or for a pull request. |
+| `compare.segmentsGet` | read | Read changed coverage segments for one file. |
 | `components.list` | read | List coverage components for a repository. |
 | `coverage.list` | read | Read coverage measurements for a repository over time. |
-| `file.reportGet` | read | Similar to the coverage report endpoint but only returns coverage info for a single. |
+| `file.reportGet` | read | Read coverage for one file at a commit. |
 | `flags.list` | read | Returns a paginated list of flags for the specified repository. |
 | `flags.coverageList` | read | Read coverage measurements for the selected flags over time. |
 | `pulls.list` | read | Returns a paginated list of pulls for the specified repository. |
 | `pulls.get` | read | Returns a single pull by ID. |
-| `report.get` | read | Similar to the coverage totals endpoint but also returns line-by-line. |
+| `report.get` | read | Read coverage totals and line-level coverage by file at a commit. |
 | `report.treeGet` | read | Returns a hierarchical view of the report that matches the file structure of the covered files. |
 | `test.analyticsList` | read | Returns a list of test analytics for the specified repository. |
 | `test.resultsList` | read | Retrieve test results. |
 | `test.resultsGet` | read | Retrieve test results. |
-| `totals.get` | read | Returns the coverage totals for a given commit and the. |
+| `totals.get` | read | Read coverage totals for a commit and the breakdown by file. |
 | `users.list` | read | Returns a paginated list of users for the specified owner (org). |
 | `users.get` | read | Returns a user for the specified owner_username or ownerid. |
-| `users.setActivation` | destructive | Updates a user for the specified owner_username or ownerid. |
+| `users.setActivation` | destructive | Change whether a user occupies an active seat. |
 | `file.downloadReport` | read | Download the JSON coverage report for a repository file as a Corsair file. |
