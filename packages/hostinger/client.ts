@@ -65,7 +65,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|panel_password|auth_key|rest_auth_key|superuser_password|rootPassword|accessToken|login_url|install_script|post_install_script|vnc_password|recovery_key|transfer_code|epp_code|secret|api_token|token|access_token|refresh_token|privateKey|signing_secret|ssh_private_key|webhook_secret|database_password|credential|auth_code|env|environment_variables)$/i;
+	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|panel_password|auth_key|rest_auth_key|superuser_password|rootPassword|accessToken|login_url|install_script|post_install_script|vnc_password|recovery_key|transfer_code|epp_code|secret|api_token|token|access_token|refresh_token|privateKey|signing_secret|ssh_private_key|webhook_secret|database_password|credential|auth_code|env|environment_variables)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
@@ -282,7 +282,7 @@ export async function send(
 						args.body &&
 						typeof args.body === 'object' &&
 						'superuser_password' in args.body &&
-						args.body.superuser_password !== undefined
+						typeof args.body.superuser_password === 'string'
 					))
 					? ['superuser_password']
 					: [];

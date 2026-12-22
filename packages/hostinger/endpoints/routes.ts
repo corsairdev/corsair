@@ -1101,7 +1101,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/horizons/v1/websites',
 		description:
-			'Create new Hostinger AI Builder website from the given message.\\n Use this tool when user asks you to create a website, landing page, blog or any other type of application.\\n This tool initiates the website creation process and returns a website URL, ID and build `task`.',
+			'Start an AI Builder site from a prompt and return its build task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1109,7 +1109,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/messages',
 		description:
-			'Edit an existing Hostinger AI Builder website with a follow-up message.\\n Use this tool when the user wants to change, extend or fix a website that already exists.\\n This tool queues the requested changes and returns the website URL, ID and build `task`.',
+			'Queue a change to an existing AI Builder site and return its build task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1117,15 +1117,14 @@ export const routes = {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/backups',
 		description:
-			"List the daily backups of a published Hostinger AI Builder website, newest first.\\n Use this tool when the user asks to download an earlier version of their website's project, such as yesterday's.",
+			'List daily AI Builder backup metadata, newest first. This call does not download the project.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'horizons.publishWebsite': {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/publish',
-		description:
-			'Publish a Hostinger AI Builder website so its latest changes go live.\\n Use this tool when the user asks to publish, deploy or make their website live.\\n If you created or edited the website in this conversation, first check its build with the `Get website build task` tool and publish only when its `state` is `TASK_STATE_COMPLETED`.',
+		description: 'Publish the latest AI Builder changes to the live website.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1141,7 +1140,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/tasks/{taskId}',
 		description:
-			'Get the state and outcome of a website build started by the `Create website` or `Edit website` tool.\\n Use this tool with the `task.id` those tools return to find out whether the build completed or failed.',
+			'Look up the status of a website creation or edit using its task ID.',
 		riskLevel: 'read',
 		empty: false,
 	},

@@ -222,7 +222,13 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -237,6 +243,12 @@ it('returns a new PocketBase password only when generated', async () => {
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ superuser_password: key });
 	const other = cases.find((x) => x.id === 'hosting.setPocketBaseSuperuser')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(other.response as object), superuser_password: key }),
+	);
+	expect(
+		await call(other.id, { ...other.args, body: { superuser_password: null } }),
+	).toMatchObject({ superuser_password: key });
 	mock.mockResolvedValueOnce(
 		Response.json({ ...(other.response as object), superuser_password: key }),
 	);
@@ -506,10 +518,10 @@ it.each([
 	'vps.listFirewalls',
 	'vps.listActions',
 	'vps.listBackups',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -593,3 +605,62 @@ it('hides the password on a webhook address', async () => {
 		endpoint: { url: 'https://user:***@example.org/hook' },
 	});
 });
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['ecommerce.listDiscounts', 'data'],
+	['ecommerce.listOrderInvoices', 'data'],
+	['ecommerce.listOrders', 'data'],
+	['ecommerce.listPrintfulSuggestions', 'products'],
+	['ecommerce.listProducts', 'data'],
+	['ecommerce.listSalesChannels', 'sales_channels'],
+	['ecommerce.listShippingProviders', 'data'],
+	['ecommerce.listShippingZones', 'data'],
+	['ecommerce.listStores', 'data'],
+	['ecommerce.listTaxRegionCountries', 'data'],
+	['ecommerce.listTaxRegions', 'data'],
+	['ecommerce.listVariants', 'data'],
+	['ecommerce.listWebhooks', 'endpoints'],
+	['ecommerce.listWebhookSamples', 'samples'],
+	['hosting.listDatabases', 'data'],
+	['hosting.listFiles', 'items'],
+	['hosting.listGitDeployments', 'data'],
+	['hosting.listNodeBuilds', 'data'],
+	['hosting.listOrders', 'data'],
+	['hosting.listRedirects', 'data'],
+	['hosting.listNotices', 'data'],
+	['hosting.listWebsites', 'data'],
+	['managedApps.listActions', 'data'],
+	['vps.listFirewalls', 'data'],
+	['vps.listActions', 'data'],
+	['vps.listBackups', 'data'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);

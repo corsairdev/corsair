@@ -16,6 +16,22 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const hostingerEndpointInputSchemas = {
 	'billing.listCatalogItems': z.strictObject({
 		category: z
@@ -701,7 +717,7 @@ export const hostingerEndpointInputSchemas = {
 		store_id: pathId,
 		q: z.string().optional(),
 		is_disabled: z.enum(['true', 'false']).optional(),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.createDiscount': z.strictObject({
 		store_id: pathId,
@@ -800,7 +816,7 @@ export const hostingerEndpointInputSchemas = {
 		q: z.string().optional(),
 		created_at_from: z.string().optional(),
 		created_at_to: z.string().optional(),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.markOrderRefunded': z.strictObject({
 		store_id: pathId,
@@ -920,7 +936,7 @@ export const hostingerEndpointInputSchemas = {
 			.optional(),
 		q: z.string().optional(),
 		include: z.array(z.enum(['variants', 'media'])).optional(),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.createPhysicalProduct': z.strictObject({
 		store_id: pathId,
@@ -1061,7 +1077,7 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'ecommerce.listShippingZones': z.strictObject({
 		store_id: pathId,
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.createShippingZone': z.strictObject({
 		store_id: pathId,
@@ -1105,7 +1121,7 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({ company_email: z.string().email() }),
 	}),
 	'ecommerce.listStores': z.strictObject({
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.createStore': z.strictObject({
 		body: z.strictObject({
@@ -1206,7 +1222,7 @@ export const hostingerEndpointInputSchemas = {
 	'ecommerce.listVariants': z.strictObject({
 		store_id: pathId,
 		product_id: pathId,
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'ecommerce.createVariant': z.strictObject({
 		store_id: pathId,
@@ -1577,8 +1593,8 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'hosting.listDatabases': z.strictObject({
 		username: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		domain: z.string().optional(),
 		is_assigned: z.boolean().optional(),
 		search: z.string().optional(),
@@ -1667,7 +1683,7 @@ export const hostingerEndpointInputSchemas = {
 		directory: z.string().optional(),
 		max_depth: z.number().int().optional(),
 		max_items: z.number().int().optional(),
-		offset: z.number().int().optional(),
+		offset: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		file_types: z
 			.array(z.enum(['file', 'directory', 'symlink', 'other']))
 			.optional(),
@@ -1682,8 +1698,8 @@ export const hostingerEndpointInputSchemas = {
 	'hosting.listGitDeployments': z.strictObject({
 		username: pathId,
 		domain: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		states: z.array(z.enum(['deploying', 'completed', 'failed'])).optional(),
 	}),
 	'hosting.getGitDeploymentSettings': z.strictObject({
@@ -1772,8 +1788,8 @@ export const hostingerEndpointInputSchemas = {
 	'hosting.listNodeBuilds': z.strictObject({
 		username: pathId,
 		domain: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		states: z
 			.array(z.enum(['pending', 'running', 'completed', 'failed']))
 			.optional(),
@@ -1969,8 +1985,8 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'hosting.listOrders': z.strictObject({
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		statuses: z
 			.array(z.enum(['active', 'deleting', 'deleted', 'suspended']))
 			.optional(),
@@ -2031,8 +2047,8 @@ export const hostingerEndpointInputSchemas = {
 	'hosting.listRedirects': z.strictObject({
 		username: pathId,
 		domain: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'hosting.createRedirect': z.strictObject({
 		username: pathId,
@@ -2045,8 +2061,8 @@ export const hostingerEndpointInputSchemas = {
 		from: z.string(),
 	}),
 	'hosting.listNotices': z.strictObject({
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		order_ids: z.array(z.number().int()).optional(),
 		types: z
 			.array(
@@ -2092,8 +2108,8 @@ export const hostingerEndpointInputSchemas = {
 		domain: pathId,
 	}),
 	'hosting.listWebsites': z.strictObject({
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		username: z.string().optional(),
 		order_id: z
 			.union([
@@ -2141,7 +2157,7 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'managedApps.listActions': z.strictObject({
 		virtualMachineId: pathId,
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'managedApps.listContainers': z.strictObject({
 		virtualMachineId: pathId,
@@ -2493,7 +2509,7 @@ export const hostingerEndpointInputSchemas = {
 		]),
 	}),
 	'vps.listFirewalls': z.strictObject({
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'vps.createFirewall': z.strictObject({
 		body: z.strictObject({ name: z.string() }),
@@ -2667,7 +2683,7 @@ export const hostingerEndpointInputSchemas = {
 				.transform(Number)
 				.pipe(z.number().int().positive()),
 		]),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'vps.getOngoingAction': z.strictObject({
 		virtualMachineId: z.union([
@@ -2706,7 +2722,7 @@ export const hostingerEndpointInputSchemas = {
 				.transform(Number)
 				.pipe(z.number().int().positive()),
 		]),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'vps.restoreBackup': z.strictObject({
 		virtualMachineId: z.union([
@@ -3519,15 +3535,17 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'billing.estimateUpgrade': z.looseObject({
-		currency: z.string().nullish(),
-		subtotal: numeric.nullish(),
-		discount: numeric.nullish(),
-		tax: numeric.nullish(),
-		total: numeric.nullish(),
-		credits_applied: numeric.nullish(),
-		amount_due: numeric.nullish(),
-	}),
+	'billing.estimateUpgrade': z
+		.looseObject({
+			currency: z.string().nullish(),
+			subtotal: numeric.nullish(),
+			discount: numeric.nullish(),
+			tax: numeric.nullish(),
+			total: numeric.nullish(),
+			credits_applied: numeric.nullish(),
+			amount_due: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'billing.upgradeSubscription': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		subscription_id: z.union([z.string(), z.number()]).nullish(),
@@ -3582,7 +3600,9 @@ export const hostingerEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	),
-	'dns.restoreSnapshot': z.looseObject({ message: z.string().nullish() }),
+	'dns.restoreSnapshot': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'dns.listRecords': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -3591,10 +3611,18 @@ export const hostingerEndpointOutputSchemas = {
 			type: z.string().nullish(),
 		}),
 	),
-	'dns.deleteRecords': z.looseObject({ message: z.string().nullish() }),
-	'dns.addRecord': z.looseObject({ message: z.string().nullish() }),
-	'dns.updateRecord': z.looseObject({ message: z.string().nullish() }),
-	'dns.resetRecords': z.looseObject({ message: z.string().nullish() }),
+	'dns.deleteRecords': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'dns.addRecord': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'dns.updateRecord': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'dns.resetRecords': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'dns.validateRecords': z.looseObject({ message: z.string() }),
 	'domains.suggestNamesFromDescription': z.array(z.string()),
 	'domains.suggestNamesFromDomain': z.array(z.string()),
@@ -3607,7 +3635,9 @@ export const hostingerEndpointOutputSchemas = {
 			restriction: z.string().nullish(),
 		}),
 	),
-	'domains.deleteFolder': z.looseObject({ message: z.string().nullish() }),
+	'domains.deleteFolder': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'domains.updateFolder': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -3650,30 +3680,38 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.getForwarding': z.looseObject({
-		domain: z.string().nullish(),
-		redirect_type: z.string().nullish(),
-		redirect_url: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'domains.updateForwarding': z.looseObject({
-		domain: z.string().nullish(),
-		redirect_type: z.string().nullish(),
-		redirect_url: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'domains.deleteForwarding': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.createForwarding': z.looseObject({
-		domain: z.string().nullish(),
-		redirect_type: z.string().nullish(),
-		redirect_url: z.string().nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
+	'domains.getForwarding': z
+		.looseObject({
+			domain: z.string().nullish(),
+			redirect_type: z.string().nullish(),
+			redirect_url: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.updateForwarding': z
+		.looseObject({
+			domain: z.string().nullish(),
+			redirect_type: z.string().nullish(),
+			redirect_url: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.deleteForwarding': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.createForwarding': z
+		.looseObject({
+			domain: z.string().nullish(),
+			redirect_type: z.string().nullish(),
+			redirect_url: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.getPendingVerification': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
@@ -3683,21 +3721,27 @@ export const hostingerEndpointOutputSchemas = {
 		new_whois_profile_email: z.string().nullish(),
 		expires_at: z.string().nullish(),
 	}),
-	'domains.cancelVerification': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.cancelVerification': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.getIncomingMove': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.acceptMove': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.rejectMove': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.acceptMove': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.rejectMove': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.listIncomingMoves': z.array(
 		z.looseObject({
 			domain: z.string().nullish(),
@@ -3712,12 +3756,16 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.startMove': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.cancelMove': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.startMove': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.cancelMove': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.listOutgoingMoves': z.array(
 		z.looseObject({
 			domain: z.string().nullish(),
@@ -3731,8 +3779,12 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'domains.enableLock': z.looseObject({ message: z.string().nullish() }),
-	'domains.disableLock': z.looseObject({ message: z.string().nullish() }),
+	'domains.enableLock': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'domains.disableLock': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'domains.get': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
@@ -3799,12 +3851,16 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.enablePrivacy': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.disablePrivacy': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.enablePrivacy': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.disablePrivacy': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.getRenewalInfo': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
@@ -3815,12 +3871,16 @@ export const hostingerEndpointOutputSchemas = {
 		redemption_period_ends_at: z.string().nullish(),
 		is_renewable: z.boolean().nullish(),
 	}),
-	'domains.completeSetup': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.updateNameservers': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.completeSetup': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.updateNameservers': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.claimFreeTransfer': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
@@ -3841,18 +3901,26 @@ export const hostingerEndpointOutputSchemas = {
 			completed_at: z.string().nullish(),
 		}),
 	),
-	'domains.startTransfer': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.changeWhoisProfile': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.setDefaultWhoisProfile': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'domains.clearDefaultWhoisProfile': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.startTransfer': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.changeWhoisProfile': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.setDefaultWhoisProfile': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.clearDefaultWhoisProfile': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.getWhoisProfile': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		tld: z.string().nullish(),
@@ -3864,9 +3932,11 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.deleteWhoisProfile': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'domains.deleteWhoisProfile': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.listWhoisProfiles': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3910,7 +3980,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createDiscount': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3975,7 +4048,10 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.listOrders': z
 		.looseObject({
 			data: z.array(
@@ -3993,7 +4069,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.markOrderRefunded': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4093,7 +4172,7 @@ export const hostingerEndpointOutputSchemas = {
 				available: z.array(z.json()).nullish(),
 			}),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.getPrintfulConnection': z.looseObject({
 		connected: z.boolean(),
 		connections: z
@@ -4101,31 +4180,38 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 		admin_url: z.string().nullish(),
 	}),
-	'ecommerce.disconnectPrintful': z.looseObject({
-		connected: z.boolean().nullish(),
-	}),
+	'ecommerce.disconnectPrintful': z
+		.looseObject({
+			connected: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.listPrintfulSuggestions': z
 		.looseObject({
 			products: z.array(
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'products'),
+			'Expected products collection',
+		),
 	'ecommerce.syncPrintfulProducts': z.looseObject({
 		sync_status: z.string(),
 	}),
-	'ecommerce.changeProductType': z.looseObject({
-		type: z.string().nullish(),
-		products: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'ecommerce.changeProductType': z
+		.looseObject({
+			type: z.string().nullish(),
+			products: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.deleteProduct': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4174,7 +4260,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createPhysicalProduct': z.looseObject({
 		product: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4195,10 +4284,12 @@ export const hostingerEndpointOutputSchemas = {
 	'ecommerce.sortProducts': z.looseObject({
 		products_sort: z.string().nullable(),
 	}),
-	'ecommerce.attachProductImage': z.looseObject({
-		url: z.string().nullish(),
-		is_thumbnail: z.boolean().nullish(),
-	}),
+	'ecommerce.attachProductImage': z
+		.looseObject({
+			url: z.string().nullish(),
+			is_thumbnail: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.listSalesChannels': z
 		.looseObject({
 			sales_channels: z.array(
@@ -4209,7 +4300,10 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'sales_channels'),
+			'Expected sales_channels collection',
+		),
 	'ecommerce.createSalesChannel': z.looseObject({
 		sales_channel: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4241,10 +4335,15 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
-	'ecommerce.deleteShippingRate': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'ecommerce.deleteShippingRate': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.updateShippingRate': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4279,9 +4378,11 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 		admin_url: z.string().nullish(),
 	}),
-	'ecommerce.deleteShippingZone': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'ecommerce.deleteShippingZone': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.updateShippingZone': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4307,7 +4408,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createShippingZone': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4374,7 +4478,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createStore': z.looseObject({
 		store: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4435,10 +4542,15 @@ export const hostingerEndpointOutputSchemas = {
 		.looseObject({
 			data: z.array(z.looseObject({})),
 		})
-		.partial(),
-	'ecommerce.deleteTaxRegion': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'ecommerce.deleteTaxRegion': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.updateTaxRegion': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4456,7 +4568,10 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createTaxRegion': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4497,7 +4612,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'ecommerce.createVariant': z.looseObject({
 		data: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4526,9 +4644,11 @@ export const hostingerEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	}),
-	'ecommerce.deleteWebhook': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'ecommerce.deleteWebhook': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'ecommerce.updateWebhook': z.looseObject({
 		endpoint: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4555,7 +4675,10 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'endpoints'),
+			'Expected endpoints collection',
+		),
 	'ecommerce.createWebhook': z.looseObject({
 		endpoint: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4582,7 +4705,10 @@ export const hostingerEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'samples'),
+			'Expected samples collection',
+		),
 	'ecommerce.sendWebhookTest': z.looseObject({
 		test: z.looseObject({
 			event_id: z.union([z.string(), z.number()]).nullish(),
@@ -4639,8 +4765,12 @@ export const hostingerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'gpu.deleteInstance': z.looseObject({ message: z.string().nullish() }),
-	'gpu.deleteExposedService': z.looseObject({ message: z.string().nullish() }),
+	'gpu.deleteInstance': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'gpu.deleteExposedService': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'gpu.listExposedServices': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4652,7 +4782,9 @@ export const hostingerEndpointOutputSchemas = {
 			type: z.string().nullish(),
 		}),
 	),
-	'gpu.exposeService': z.looseObject({ message: z.string().nullish() }),
+	'gpu.exposeService': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'gpu.listInstances': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4681,7 +4813,9 @@ export const hostingerEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'gpu.createInstance': z.looseObject({ message: z.string().nullish() }),
+	'gpu.createInstance': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'gpu.getMetrics': z.array(
 		z.looseObject({
 			timestamp: numeric.nullish(),
@@ -4720,16 +4854,18 @@ export const hostingerEndpointOutputSchemas = {
 			region: z.json().nullish(),
 		}),
 	),
-	'horizons.cloneWebsite': z.looseObject({
-		website_url: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		task: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				state: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'horizons.cloneWebsite': z
+		.looseObject({
+			website_url: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			task: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'horizons.listWebsites': z.array(
 		z.looseObject({
 			website_id: z.union([z.string(), z.number()]).nullish(),
@@ -4740,26 +4876,30 @@ export const hostingerEndpointOutputSchemas = {
 			website_url: z.string().nullish(),
 		}),
 	),
-	'horizons.createWebsite': z.looseObject({
-		website_url: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		task: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				state: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'horizons.editWebsite': z.looseObject({
-		website_url: z.string().nullish(),
-		website_id: z.union([z.string(), z.number()]).nullish(),
-		task: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				state: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'horizons.createWebsite': z
+		.looseObject({
+			website_url: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			task: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'horizons.editWebsite': z
+		.looseObject({
+			website_url: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
+			task: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					state: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'horizons.listBackups': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -4773,15 +4913,17 @@ export const hostingerEndpointOutputSchemas = {
 		website_url: z.string().nullish(),
 		website_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'horizons.getWebsite': z.looseObject({
-		website_url: z.string().nullish(),
-		published_at: z.string().nullish(),
-		is_template: z.boolean().nullish(),
-		is_in_progress: z.boolean().nullish(),
-		is_generating: z.boolean().nullish(),
-		actions_in_progress: z.array(z.string()).nullish(),
-		has_ecommerce_store: z.boolean().nullish(),
-	}),
+	'horizons.getWebsite': z
+		.looseObject({
+			website_url: z.string().nullish(),
+			published_at: z.string().nullish(),
+			is_template: z.boolean().nullish(),
+			is_in_progress: z.boolean().nullish(),
+			is_generating: z.boolean().nullish(),
+			actions_in_progress: z.array(z.string()).nullish(),
+			has_ecommerce_store: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'horizons.getBuildTask': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
@@ -4845,18 +4987,30 @@ export const hostingerEndpointOutputSchemas = {
 	'hosting.restoreFiles': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 	}),
-	'hosting.clearCache': z.looseObject({ message: z.string().nullish() }),
+	'hosting.clearCache': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getCacheStatus': z.looseObject({
 		is_enabled: z.boolean(),
 		is_cacheless_mode_enabled: z.boolean().nullish(),
 	}),
-	'hosting.toggleCachelessMode': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.toggleCache': z.looseObject({ message: z.string().nullish() }),
-	'hosting.disableCdn': z.looseObject({ message: z.string().nullish() }),
-	'hosting.enableCdn': z.looseObject({ message: z.string().nullish() }),
-	'hosting.purgeCdnCache': z.looseObject({ message: z.string().nullish() }),
+	'hosting.toggleCachelessMode': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.toggleCache': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.disableCdn': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.enableCdn': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.purgeCdnCache': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getCdnStatus': z.looseObject({ is_enabled: z.boolean() }),
 	'hosting.generateWebsiteImages': z.looseObject({
 		generation_id: z.union([z.string(), z.number()]).nullish(),
@@ -4905,9 +5059,11 @@ export const hostingerEndpointOutputSchemas = {
 		time: z.string().nullish(),
 		command: z.string().nullish(),
 	}),
-	'hosting.deleteCronJob': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'hosting.deleteCronJob': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getCronJobOutput': z.looseObject({ output: z.string() }),
 	'hosting.listDatabases': z
 		.looseObject({
@@ -4925,19 +5081,30 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.createDatabase': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.deleteDatabase': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.createRemoteConnection': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.deleteRemoteConnection': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.createDatabase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deleteDatabase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.createRemoteConnection': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deleteRemoteConnection': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listRemoteConnections': z.array(
 		z.looseObject({
 			database_name: z.string().nullish(),
@@ -4945,7 +5112,9 @@ export const hostingerEndpointOutputSchemas = {
 			ip: z.string().nullish(),
 		}),
 	),
-	'hosting.repairDatabase': z.looseObject({ message: z.string().nullish() }),
+	'hosting.repairDatabase': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.setUpDatabase': z.looseObject({
 		database: z.looseObject({
 			name: z.string().nullish(),
@@ -4962,9 +5131,11 @@ export const hostingerEndpointOutputSchemas = {
 			coordinates: z.looseObject({}).nullish(),
 		}),
 	),
-	'hosting.generateFreeSubdomain': z.looseObject({
-		domain: z.string().nullish(),
-	}),
+	'hosting.generateFreeSubdomain': z
+		.looseObject({
+			domain: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listParkedDomains': z.array(
 		z.looseObject({
 			username: z.string().nullish(),
@@ -4974,12 +5145,16 @@ export const hostingerEndpointOutputSchemas = {
 			type: z.string().nullish(),
 		}),
 	),
-	'hosting.parkDomain': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.removeParkedDomain': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'hosting.parkDomain': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.removeParkedDomain': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listSubdomains': z.array(
 		z.looseObject({
 			username: z.string().nullish(),
@@ -4989,9 +5164,11 @@ export const hostingerEndpointOutputSchemas = {
 			subdomain: z.string().nullish(),
 		}),
 	),
-	'hosting.createSubdomain': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'hosting.createSubdomain': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.verifyDomainOwnership': z.looseObject({
 		domain: z.string(),
 		is_accessible: z.boolean().nullish(),
@@ -5010,7 +5187,10 @@ export const hostingerEndpointOutputSchemas = {
 			total_items_current_page: numeric.nullish(),
 			offset: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'items'),
+			'Expected items collection',
+		),
 	'hosting.getFileContent': z.looseObject({
 		path: z.string().nullish(),
 		file: FileOutputSchema,
@@ -5032,22 +5212,31 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.getGitDeploymentSettings': z.looseObject({
-		installation_uuid: z.union([z.string(), z.number()]).nullish(),
-		is_enabled: z.boolean().nullish(),
-		owner: z.string().nullish(),
-		repository: z.string().nullish(),
-		branch: z.string().nullish(),
-		directory: z.string().nullish(),
-		source_directory: z.string().nullish(),
-	}),
-	'hosting.updateGitDeploymentSettings': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.deleteGitDeploymentSettings': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.getGitDeploymentSettings': z
+		.looseObject({
+			installation_uuid: z.union([z.string(), z.number()]).nullish(),
+			is_enabled: z.boolean().nullish(),
+			owner: z.string().nullish(),
+			repository: z.string().nullish(),
+			branch: z.string().nullish(),
+			directory: z.string().nullish(),
+			source_directory: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.updateGitDeploymentSettings': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deleteGitDeploymentSettings': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getGitDeploymentLogs': z.looseObject({
 		logs: z.string().nullable(),
 		lines: numeric.nullish(),
@@ -5125,7 +5314,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'hosting.startNodeBuild': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
@@ -5133,48 +5325,56 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'hosting.getNodeBuildSettings': z.looseObject({
-		node_version: numeric.nullish(),
-		app_type: z.string().nullish(),
-		root_directory: z.string().nullish(),
-		output_directory: z.string().nullish(),
-		build_script: z.string().nullish(),
-		entry_file: z.string().nullish(),
-		package_manager: z.string().nullish(),
-		runtime: z.string().nullish(),
-	}),
-	'hosting.replaceNodeBuildSettings': z.looseObject({
-		node_version: numeric.nullish(),
-		app_type: z.string().nullish(),
-		root_directory: z.string().nullish(),
-		output_directory: z.string().nullish(),
-		build_script: z.string().nullish(),
-		entry_file: z.string().nullish(),
-		package_manager: z.string().nullish(),
-		runtime: z.string().nullish(),
-	}),
-	'hosting.getArchiveBuildSettings': z.looseObject({
-		app_type: z.string().nullish(),
-		node_version: numeric.nullish(),
-		root_directory: z.string().nullish(),
-		output_directory: z.string().nullish(),
-		build_script: z.string().nullish(),
-		entry_file: z.string().nullish(),
-		package_manager: z.string().nullish(),
-		runtime: z.string().nullish(),
-		available_scripts: z.array(z.string()).nullish(),
-	}),
-	'hosting.getRepositoryBuildSettings': z.looseObject({
-		app_type: z.string().nullish(),
-		node_version: numeric.nullish(),
-		root_directory: z.string().nullish(),
-		output_directory: z.string().nullish(),
-		build_script: z.string().nullish(),
-		entry_file: z.string().nullish(),
-		package_manager: z.string().nullish(),
-		runtime: z.string().nullish(),
-		available_scripts: z.array(z.string()).nullish(),
-	}),
+	'hosting.getNodeBuildSettings': z
+		.looseObject({
+			node_version: numeric.nullish(),
+			app_type: z.string().nullish(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.string().nullish(),
+			runtime: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.replaceNodeBuildSettings': z
+		.looseObject({
+			node_version: numeric.nullish(),
+			app_type: z.string().nullish(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.string().nullish(),
+			runtime: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.getArchiveBuildSettings': z
+		.looseObject({
+			app_type: z.string().nullish(),
+			node_version: numeric.nullish(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.string().nullish(),
+			runtime: z.string().nullish(),
+			available_scripts: z.array(z.string()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.getRepositoryBuildSettings': z
+		.looseObject({
+			app_type: z.string().nullish(),
+			node_version: numeric.nullish(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.string().nullish(),
+			runtime: z.string().nullish(),
+			available_scripts: z.array(z.string()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.analyzeBuildFailure': z.looseObject({
 		analysis: z.string().nullable(),
 		solution: z.string().nullish(),
@@ -5196,12 +5396,16 @@ export const hostingerEndpointOutputSchemas = {
 		total_lines: numeric.nullish(),
 		last_deployed_at: z.string().nullish(),
 	}),
-	'hosting.clearRuntimeLogs': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.restartNodeApp': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'hosting.clearRuntimeLogs': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.restartNodeApp': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listNodeVulnerabilities': z.array(
 		z.looseObject({
 			package_name: z.string().nullish(),
@@ -5221,12 +5425,14 @@ export const hostingerEndpointOutputSchemas = {
 			is_patching_in_progress: z.boolean().nullish(),
 		}),
 	),
-	'hosting.patchNodeVulnerabilities': z.looseObject({
-		pr_url: z.string().nullish(),
-		pr_number: numeric.nullish(),
-		head_branch: z.string().nullish(),
-		patched_vulnerability_ids: z.array(z.string()).nullish(),
-	}),
+	'hosting.patchNodeVulnerabilities': z
+		.looseObject({
+			pr_url: z.string().nullish(),
+			pr_number: numeric.nullish(),
+			head_branch: z.string().nullish(),
+			patched_vulnerability_ids: z.array(z.string()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listWebsiteSetups': z.array(
 		z.looseObject({
 			domain: z.string().nullish(),
@@ -5264,51 +5470,68 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.resetPhpExtensions': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.getPhpDetails': z.looseObject({
-		php_version: z.string().nullish(),
-		php_version_full: z.string().nullish(),
-		php_versions: z
-			.looseObject({
-				supported: z.record(z.string(), z.json()).nullish(),
-				unsupported: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-		options: z.record(z.string(), z.json()).nullish(),
-		extensions: z.record(z.string(), z.json()).nullish(),
-		conflicting_extensions: z.array(z.array(z.string())).nullish(),
-	}),
-	'hosting.updatePhpExtensions': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.updatePhpOptions': z.looseObject({ message: z.string().nullish() }),
-	'hosting.getPocketBase': z.looseObject({
-		instance_id: z.union([z.string(), z.number()]).nullish(),
-		domain: z.string().nullish(),
-		api_url: z.string().nullish(),
-		admin_url: z.string().nullish(),
-		state: z.string().nullish(),
-		failure_reason: z.string().nullish(),
-		retry_after_seconds: numeric.nullish(),
-		version: z.string().nullish(),
-		next_steps: z.array(z.string()).nullish(),
-	}),
-	'hosting.createPocketBase': z.looseObject({
-		instance_id: z.union([z.string(), z.number()]).nullish(),
-		domain: z.string().nullish(),
-		api_url: z.string().nullish(),
-		admin_url: z.string().nullish(),
-		superuser_email: z.string().nullish(),
-		state: z.string().nullish(),
-		version: z.string().nullish(),
-		next_steps: z.array(z.string()).nullish(),
-	}),
-	'hosting.deletePocketBase': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.resetPhpExtensions': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.getPhpDetails': z
+		.looseObject({
+			php_version: z.string().nullish(),
+			php_version_full: z.string().nullish(),
+			php_versions: z
+				.looseObject({
+					supported: z.record(z.string(), z.json()).nullish(),
+					unsupported: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+			options: z.record(z.string(), z.json()).nullish(),
+			extensions: z.record(z.string(), z.json()).nullish(),
+			conflicting_extensions: z.array(z.array(z.string())).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.updatePhpExtensions': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.updatePhpOptions': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.getPocketBase': z
+		.looseObject({
+			instance_id: z.union([z.string(), z.number()]).nullish(),
+			domain: z.string().nullish(),
+			api_url: z.string().nullish(),
+			admin_url: z.string().nullish(),
+			state: z.string().nullish(),
+			failure_reason: z.string().nullish(),
+			retry_after_seconds: numeric.nullish(),
+			version: z.string().nullish(),
+			next_steps: z.array(z.string()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.createPocketBase': z
+		.looseObject({
+			instance_id: z.union([z.string(), z.number()]).nullish(),
+			domain: z.string().nullish(),
+			api_url: z.string().nullish(),
+			admin_url: z.string().nullish(),
+			superuser_email: z.string().nullish(),
+			state: z.string().nullish(),
+			version: z.string().nullish(),
+			next_steps: z.array(z.string()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deletePocketBase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listPocketBaseBackends': z.array(
 		z.looseObject({
 			instance_id: z.union([z.string(), z.number()]).nullish(),
@@ -5322,11 +5545,13 @@ export const hostingerEndpointOutputSchemas = {
 			disk_usage_kb: numeric.nullish(),
 		}),
 	),
-	'hosting.setPocketBaseSuperuser': z.looseObject({
-		superuser_password: z.string().optional(),
-		domain: z.string().nullish(),
-		superuser_email: z.string().nullish(),
-	}),
+	'hosting.setPocketBaseSuperuser': z
+		.looseObject({
+			superuser_password: z.string().optional(),
+			domain: z.string().nullish(),
+			superuser_email: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listRedirects': z
 		.looseObject({
 			data: z.array(z.looseObject({})),
@@ -5338,14 +5563,21 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.createRedirect': z.looseObject({
-		from: z.string().nullish(),
-		to: z.string().nullish(),
-	}),
-	'hosting.deleteRedirect': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.createRedirect': z
+		.looseObject({
+			from: z.string().nullish(),
+			to: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deleteRedirect': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listNotices': z
 		.looseObject({
 			data: z.array(
@@ -5359,9 +5591,16 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.disableSsh': z.looseObject({ message: z.string().nullish() }),
-	'hosting.enableSsh': z.looseObject({ message: z.string().nullish() }),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.disableSsh': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.enableSsh': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listSshKeys': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -5369,16 +5608,22 @@ export const hostingerEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	),
-	'hosting.addSshKey': z.looseObject({
-		name: z.string().nullish(),
-		public_key: z.string().nullish(),
-		created_at: z.string().nullish(),
-	}),
-	'hosting.deleteSshKey': z.looseObject({ message: z.string().nullish() }),
+	'hosting.addSshKey': z
+		.looseObject({
+			name: z.string().nullish(),
+			public_key: z.string().nullish(),
+			created_at: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.deleteSshKey': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getSshStatus': z.looseObject({
 		is_enabled: z.boolean(),
 	}),
-	'hosting.installSsl': z.looseObject({ message: z.string().nullish() }),
+	'hosting.installSsl': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getSslStatus': z.looseObject({
 		status: z.string(),
 		provider: z.string().nullish(),
@@ -5387,10 +5632,14 @@ export const hostingerEndpointOutputSchemas = {
 		expires_at: z.string().nullish(),
 		last_error: z.string().nullish(),
 	}),
-	'hosting.toggleHttpsRedirect': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'hosting.uninstallSsl': z.looseObject({ message: z.string().nullish() }),
+	'hosting.toggleHttpsRedirect': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'hosting.uninstallSsl': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.listWebsites': z
 		.looseObject({
 			data: z.array(z.looseObject({ created_at: z.string().nullish() })),
@@ -5402,8 +5651,13 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
-	'hosting.deleteWebsite': z.looseObject({ message: z.string().nullish() }),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
+	'hosting.deleteWebsite': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'hosting.getErrorLogs': z.looseObject({
 		logs: z.array(z.string()),
 	}),
@@ -5440,7 +5694,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'managedApps.listContainers': z.array(
 		z.looseObject({
 			service: z.string().nullish(),
@@ -5490,7 +5747,9 @@ export const hostingerEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'managedApps.runAction': z.record(z.string(), z.json()),
+	'managedApps.runAction': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
 	'managedApps.saveSettings': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -5851,7 +6110,9 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vps.deleteFirewall': z.looseObject({ message: z.string().nullish() }),
+	'vps.deleteFirewall': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'vps.listFirewalls': z
 		.looseObject({
 			data: z.array(
@@ -5869,7 +6130,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'vps.createFirewall': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -5888,7 +6152,9 @@ export const hostingerEndpointOutputSchemas = {
 		source: z.string().nullish(),
 		source_detail: z.string().nullish(),
 	}),
-	'vps.deleteFirewallRule': z.looseObject({ message: z.string().nullish() }),
+	'vps.deleteFirewallRule': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'vps.replaceFirewallRules': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -5907,9 +6173,11 @@ export const hostingerEndpointOutputSchemas = {
 		source: z.string().nullish(),
 		source_detail: z.string().nullish(),
 	}),
-	'vps.syncFirewall': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'vps.syncFirewall': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'vps.getTemplate': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -5949,7 +6217,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'vps.getOngoingAction': z.looseObject({
 		data: z.looseObject({ name: z.string().nullish() }).nullable(),
 		actions_lock: z.string().nullish(),
@@ -5977,7 +6248,10 @@ export const hostingerEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'data'),
+			'Expected data collection',
+		),
 	'vps.restoreBackup': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -5985,7 +6259,9 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vps.removeCpuLimit': z.looseObject({ message: z.string().nullish() }),
+	'vps.removeCpuLimit': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'vps.listCpuSnapshots': z.array(
 		z.looseObject({
 			command: z.string().nullish(),
@@ -6099,14 +6375,16 @@ export const hostingerEndpointOutputSchemas = {
 			message: z.string().nullish(),
 		}),
 	]),
-	'vps.getScanMetrics': z.looseObject({
-		records: numeric.nullish(),
-		malicious: numeric.nullish(),
-		compromised: numeric.nullish(),
-		scanned_files: numeric.nullish(),
-		scan_started_at: z.string().nullish(),
-		scan_ended_at: z.string().nullish(),
-	}),
+	'vps.getScanMetrics': z
+		.looseObject({
+			records: numeric.nullish(),
+			malicious: numeric.nullish(),
+			compromised: numeric.nullish(),
+			scanned_files: numeric.nullish(),
+			scan_started_at: z.string().nullish(),
+			scan_ended_at: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'vps.installMonarx': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -6270,20 +6548,28 @@ export const hostingerEndpointOutputSchemas = {
 		is_llmstxt_enabled: z.boolean().nullable(),
 		is_web2agent_enabled: z.boolean().nullish(),
 	}),
-	'wordpress.setAiStatus': z.looseObject({ message: z.string().nullish() }),
+	'wordpress.setAiStatus': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.validateInstallations': z.array(
 		z.looseObject({
 			software_id: z.union([z.string(), z.number()]).nullish(),
 			is_valid: z.boolean().nullish(),
 		}),
 	),
-	'wordpress.detectInstallations': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'wordpress.importWebsite': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'wordpress.install': z.looseObject({ message: z.string().nullish() }),
+	'wordpress.detectInstallations': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'wordpress.importWebsite': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'wordpress.install': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.listInstallations': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -6307,9 +6593,11 @@ export const hostingerEndpointOutputSchemas = {
 			url: z.string().nullish(),
 		}),
 	),
-	'wordpress.resetSiteUrl': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'wordpress.resetSiteUrl': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.getSiteUrl': z.looseObject({
 		site_url: z.string().nullable(),
 		home: z.string().nullish(),
@@ -6321,9 +6609,11 @@ export const hostingerEndpointOutputSchemas = {
 	'wordpress.updateCore': z.looseObject({
 		job_id: z.union([z.string(), z.number()]),
 	}),
-	'wordpress.purgeLiteSpeedCache': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'wordpress.purgeLiteSpeedCache': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.getLiteSpeedStatus': z.looseObject({
 		is_installed: z.boolean(),
 		is_active: z.boolean().nullish(),
@@ -6337,9 +6627,11 @@ export const hostingerEndpointOutputSchemas = {
 	'wordpress.getMemcachedStatus': z.looseObject({
 		status: z.string(),
 	}),
-	'wordpress.deactivatePlugin': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'wordpress.deactivatePlugin': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.listAvailablePlugins': z.array(
 		z.looseObject({
 			slug: z.string().nullish(),
@@ -6381,15 +6673,21 @@ export const hostingerEndpointOutputSchemas = {
 	'wordpress.checkWooCommerce': z.looseObject({
 		is_installed: z.boolean(),
 	}),
-	'wordpress.updatePlugins': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'wordpress.activateTheme': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'wordpress.installTheme': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'wordpress.updatePlugins': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'wordpress.activateTheme': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'wordpress.installTheme': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.listInstalledThemes': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -6412,9 +6710,11 @@ export const hostingerEndpointOutputSchemas = {
 			is_plan_upgrade_needed: z.boolean().nullish(),
 		}),
 	),
-	'wordpress.updateThemes': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'wordpress.updateThemes': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'wordpress.deleteInstallation': z.looseObject({
 		job_id: z.union([z.string(), z.number()]),
 	}),
