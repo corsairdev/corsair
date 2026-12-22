@@ -316,6 +316,11 @@ it.each([
 	);
 	expect(await call(id, c.args)).toMatchObject({ topics: [1, 2] });
 });
+it('rejects a missing control on a regular 200', async () => {
+	const c = cases.find((c) => c.id === 'controls.performAction')!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
 	const wire = {

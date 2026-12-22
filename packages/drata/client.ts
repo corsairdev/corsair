@@ -175,6 +175,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);
@@ -333,7 +334,12 @@ export async function send(
 			return data.length === 0 ? null : undefined;
 		}
 		const bytes = await read(response);
-		if (id === 'controls.performAction' && !bytes.length) return null;
+		if (
+			id === 'controls.performAction' &&
+			response.status === 204 &&
+			!bytes.length
+		)
+			return null;
 		const emptyStatus: Partial<Record<keyof typeof routes, number>> = {
 			'controlNotes.deleteNote': 200,
 			'deviceDocuments.delete': 200,
