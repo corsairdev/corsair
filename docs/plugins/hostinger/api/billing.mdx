@@ -1,0 +1,604 @@
+---
+title: "Hostinger API: Billing"
+sidebarTitle: "Billing"
+description: "Hostinger API reference for Billing: 11 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## claimPromotion
+
+`billing.claimPromotion`
+
+Claims a promotion for the current account and creates a trial subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.claimPromotion({ promotionCode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promotionCode` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `billing_period` | `number \| string \| null` | No | — |
+| `billing_period_unit` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `total_price` | `number \| string \| null` | No | — |
+| `renewal_price` | `number \| string \| null` | No | — |
+| `trial_ends_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## createPurchaseOrder
+
+`billing.createPurchaseOrder`
+
+Buy catalog items. Hostinger automatically charges the default payment method unless you choose another. HTTP 202 means payment is processing. Check billing.listSubscriptions before ordering again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.createPurchaseOrder({
+	body: {
+		items: [{ item_id: '01234567-89ab-4cde-8123-456789abcdef' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_method_id?: number | string,
+  items: {
+    item_id: string | number,
+    quantity?: number,
+    metadata?: {
+      domain?: string
+    }
+  }[],
+  coupons?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableAutoRenewal
+
+`billing.disableAutoRenewal`
+
+Disable auto-renewal for a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.disableAutoRenewal({ subscriptionId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `billing_period` | `number \| string \| null` | No | — |
+| `billing_period_unit` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `total_price` | `number \| string \| null` | No | — |
+| `renewal_price` | `number \| string \| null` | No | — |
+| `is_auto_renewed` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `upgrade_prices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgrade_prices full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableAutoRenewal
+
+`billing.enableAutoRenewal`
+
+Enable auto-renewal for a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.enableAutoRenewal({ subscriptionId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `billing_period` | `number \| string \| null` | No | — |
+| `billing_period_unit` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `total_price` | `number \| string \| null` | No | — |
+| `renewal_price` | `number \| string \| null` | No | — |
+| `is_auto_renewed` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `next_billing_at` | `string \| null` | No | — |
+| `upgrade_prices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgrade_prices full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateUpgrade
+
+`billing.estimateUpgrade`
+
+Estimate the price of upgrading a subscription to another plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.estimateUpgrade({
+	subscriptionId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { item_price_id: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_price_id: string | number,
+  quantity?: number,
+  coupons?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `tax` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `credits_applied` | `number \| string \| null` | No | — |
+| `amount_due` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listCatalogItems
+
+`billing.listCatalogItems`
+
+Retrieve catalog items available for order.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.listCatalogItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `DOMAIN \| VPS \| EMAIL \| HOSTING \| MANAGED_APPS` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  category?: string | null,
+  metadata?: Record<string, JsonValue> | null,
+  prices?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaymentMethods
+
+`billing.listPaymentMethods`
+
+Find a payment method ID and check which method is the default before approving a charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.listPaymentMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  payment_method?: string | null,
+  is_default?: boolean | null,
+  is_expired?: boolean | null,
+  is_suspended?: boolean | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  suspended_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPromotions
+
+`billing.listPromotions`
+
+Returns trial promotions the current account can claim right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.listPromotions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  type?: string | null,
+  item?: {
+    id?: string | number | null
+  } | null,
+  trial_type?: string | null,
+  trial_duration_days?: number | string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubscriptions
+
+`billing.listSubscriptions`
+
+Retrieve a list of all subscriptions associated with your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.listSubscriptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  billing_period?: number | string | null,
+  billing_period_unit?: string | null,
+  currency_code?: string | null,
+  total_price?: number | string | null,
+  renewal_price?: number | string | null,
+  is_auto_renewed?: boolean | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  next_billing_at?: string | null,
+  upgrade_prices?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## renewSubscription
+
+`billing.renewSubscription`
+
+Renew and charge the selected or default payment method automatically. HTTP 202 means payment is processing. Check billing.listSubscriptions before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.renewSubscription({
+	subscriptionId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_method_id?: number | string,
+  coupons?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgradeSubscription
+
+`billing.upgradeSubscription`
+
+Charge the price difference for a subscription upgrade using the selected or default payment method. HTTP 202 means pending payment. Check billing.listSubscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.billing.upgradeSubscription({
+	subscriptionId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { item_price_id: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_price_id: string | number,
+  quantity?: number,
+  payment_method_id?: number | string,
+  coupons?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
+| `subtotal` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
