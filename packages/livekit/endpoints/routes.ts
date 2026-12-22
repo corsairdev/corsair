@@ -9,7 +9,7 @@ export const routes = {
 	'rooms.create': {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/CreateRoom',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a room with optional limits and metadata.',
 		empty: false,
 	},
@@ -72,7 +72,7 @@ export const routes = {
 	'tracks.mute': {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/MutePublishedTrack',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Mute or unmute a published track.',
 		empty: false,
 	},
@@ -143,7 +143,7 @@ export const routes = {
 	'egress.updateLayout': {
 		method: 'POST',
 		path: '/twirp/livekit.Egress/UpdateLayout',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update layout.',
 		empty: false,
 	},

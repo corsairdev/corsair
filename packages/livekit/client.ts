@@ -50,7 +50,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:authPassword|auth_password|password|apiKey|accessKey|secret|sessionToken|credentials|streamKey|stream_key|streamResults|stream|streamOutputs|webhooks|storage|pin|authToken|sasToken|accountKey|secretKey|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
