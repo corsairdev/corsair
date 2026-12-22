@@ -19,7 +19,13 @@ Create SCIM User.
 
 ```ts
 await corsair.sumologic.api.scim.createScimUser({
-	body: { totalResults: 1 },
+	body: {
+		schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+		userName: 'river@example.org',
+		name: { givenName: 'River', familyName: 'Ng' },
+		emails: [{ value: 'river@example.org', primary: true }],
+		roles: [{ value: '0000000000000001' }],
+	},
 });
 ```
 
@@ -34,10 +40,11 @@ await corsair.sumologic.api.scim.createScimUser({
 
 ```text
 {
-  totalResults?: number,
-  startIndex?: number,
-  itemsPerPage?: number,
-  Resources?: Record<string, JsonValue>[]
+  schemas: string[],
+  userName: string,
+  name: Record<string, JsonValue>,
+  emails: Record<string, JsonValue>[],
+  roles: JsonValue[]
 }
 ```
 </Accordion>
@@ -172,7 +179,10 @@ Update SCIM User Attributes.
 ```ts
 await corsair.sumologic.api.scim.patchScimUser({
 	id: '0000000000000001',
-	body: { totalResults: 1 },
+	body: {
+		schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+		Operations: [{ op: 'replace', path: 'active', value: false }],
+	},
 });
 ```
 
@@ -188,10 +198,8 @@ await corsair.sumologic.api.scim.patchScimUser({
 
 ```text
 {
-  totalResults?: number,
-  startIndex?: number,
-  itemsPerPage?: number,
-  Resources?: Record<string, JsonValue>[]
+  schemas: string[],
+  Operations: Record<string, JsonValue>[]
 }
 ```
 </Accordion>

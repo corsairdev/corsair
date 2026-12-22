@@ -3600,13 +3600,22 @@ export const sumologicEndpointInputSchemas = {
 		sortBy: z.string().optional(),
 	}),
 	'scim.createScimUser': z.strictObject({
-		body: requestListSCIMUserModelsResponse,
+		body: z.strictObject({
+			schemas: z.array(z.string()),
+			userName: z.string(),
+			name: jsonObject,
+			emails: z.array(jsonObject),
+			roles: z.array(jsonValue),
+		}),
 	}),
 	'scim.getScimUser': z.strictObject({ id: z.string().min(1) }),
 	'scim.deleteScimUser': z.strictObject({ id: z.string().min(1) }),
 	'scim.patchScimUser': z.strictObject({
 		id: z.string().min(1),
-		body: requestListSCIMUserModelsResponse,
+		body: z.strictObject({
+			schemas: z.array(z.string()),
+			Operations: z.array(jsonObject),
+		}),
 	}),
 	'threatIntel.removeDatastore': z.strictObject({}),
 	'threatIntel.uploadNormalizedIndicators': z.strictObject({
@@ -3984,7 +3993,9 @@ export const sumologicEndpointOutputSchemas = {
 	'dashboards.update': responseDashboard,
 	'dashboards.delete': z.null(),
 	'dashboards.generateDashboardReport': responseBeginAsyncJobResponse,
-	'dashboards.getAsyncReportGenerationResult': jsonObject,
+	'dashboards.getAsyncReportGenerationResult': z.looseObject({
+		base64: z.string(),
+	}),
 	'dashboards.migrateReport': responseBeginAsyncJobResponseV2,
 	'dashboards.previewMigrateReport': responseMigrationPreviewResponse,
 	'dashboards.createScheduleReport': responseReportSchedule,

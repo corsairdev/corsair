@@ -2166,7 +2166,7 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'binary',
 		encoding: 'json',
 	},
 	'dashboards.migrateReport': {
@@ -3576,7 +3576,7 @@ export const routes = {
 		status: 201,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'scim',
 	},
 	'scim.getScimUser': {
 		path: '/v1/scim/Users/{id}',
@@ -3609,7 +3609,7 @@ export const routes = {
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'scim',
 	},
 	'threatIntel.removeDatastore': {
 		path: '/v1/threatIntel/datastore/db',

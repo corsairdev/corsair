@@ -248,7 +248,8 @@
     "id": "partitions.list",
     "path": "/v1/partitions",
     "args": {
-      "limit": 1
+      "limit": 1,
+      "viewTypes": ["Partition", "DefaultView"]
     },
     "method": "GET",
     "risk": "read",
@@ -258,7 +259,8 @@
     },
     "status": 200,
     "query": {
-      "limit": "1"
+      "limit": "1",
+      "viewTypes": "Partition,DefaultView"
     },
     "form": false,
     "location": null,
@@ -1100,14 +1102,14 @@
     "id": "monitors.getPlaybooksDetails",
     "path": "/v1/monitors/playbooksDetails",
     "args": {
-      "ids": "sample"
+      "ids": ["one", "two"]
     },
     "method": "GET",
     "risk": "read",
     "response": [],
     "status": 200,
     "query": {
-      "ids": "sample"
+      "ids": "one,two"
     },
     "form": false,
     "location": null,
@@ -3810,12 +3812,14 @@
     },
     "method": "GET",
     "risk": "read",
-    "response": {},
+    "response": {
+      "base64": "ZmlsZQ=="
+    },
     "status": 200,
     "query": {},
     "form": false,
     "location": null,
-    "reply": "json",
+    "reply": "binary",
     "encoding": "json"
   },
   {
@@ -6372,7 +6376,23 @@
     "path": "/v1/scim/Users",
     "args": {
       "body": {
-        "totalResults": 1
+        "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+        "userName": "river@example.org",
+        "name": {
+          "givenName": "River",
+          "familyName": "Ng"
+        },
+        "emails": [
+          {
+            "value": "river@example.org",
+            "primary": true
+          }
+        ],
+        "roles": [
+          {
+            "value": "0000000000000001"
+          }
+        ]
       }
     },
     "method": "POST",
@@ -6386,7 +6406,7 @@
     "form": false,
     "location": null,
     "reply": "json",
-    "encoding": "json"
+    "encoding": "scim"
   },
   {
     "id": "scim.getScimUser",
@@ -6429,7 +6449,14 @@
     "args": {
       "id": "0000000000000001",
       "body": {
-        "totalResults": 1
+        "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+        "Operations": [
+          {
+            "op": "replace",
+            "path": "active",
+            "value": false
+          }
+        ]
       }
     },
     "method": "PATCH",
@@ -6443,7 +6470,7 @@
     "form": false,
     "location": null,
     "reply": "json",
-    "encoding": "json"
+    "encoding": "scim"
   },
   {
     "id": "threatIntel.removeDatastore",
@@ -6541,7 +6568,9 @@
     "path": "/v1/threatIndicators",
     "args": {
       "page": 1,
-      "size": 1
+      "size": 1,
+      "indicatorType": ["IP_ADDRESS", "DOMAIN"],
+      "source": ["one", "two"]
     },
     "method": "GET",
     "risk": "read",
@@ -6594,7 +6623,9 @@
     "status": 200,
     "query": {
       "page": "1",
-      "size": "1"
+      "size": "1",
+      "indicatorType": "IP_ADDRESS,DOMAIN",
+      "source": "one,two"
     },
     "form": false,
     "location": null,
@@ -6777,14 +6808,18 @@
   {
     "id": "sourceTemplates.get",
     "path": "/v1/sourceTemplates",
-    "args": {},
+    "args": {
+      "fleetIds": ["one", "two"]
+    },
     "method": "GET",
     "risk": "read",
     "response": {
       "data": []
     },
     "status": 200,
-    "query": {},
+    "query": {
+      "fleetIds": "one,two"
+    },
     "form": false,
     "location": null,
     "reply": "json",

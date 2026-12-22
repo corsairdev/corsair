@@ -78,6 +78,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	mock.mockResolvedValueOnce(reply(c));
 	const result = await call(c.id, c.args);
 	expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+	if (c.reply === 'binary') expect(result).toEqual({ base64: 'ZmlsZQ==' });
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(

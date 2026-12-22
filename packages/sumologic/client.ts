@@ -124,6 +124,20 @@ export async function send(
 						? 'text/plain'
 						: 'application/json',
 		);
+	const commaSeparated: Record<string, string[]> = {
+		'/v1/partitions': ['viewTypes'],
+		'/v1/monitors/playbooksDetails': ['ids'],
+		'/v1/threatIndicators': ['indicatorType', 'source'],
+		'/v1/sourceTemplates': ['fleetIds'],
+	};
+	for (const k of commaSeparated[path] ?? []) {
+		const values = fields[k];
+		if (Array.isArray(values)) fields[k] = values.join(',');
+	}
+	if (String(route.encoding) === 'scim')
+		headers.set('Content-Type', 'application/scim+json');
+	if (String(route.reply) === 'binary')
+		headers.set('Accept', 'application/pdf, image/png');
 	for (const [k, v] of Object.entries(fields))
 		if (v !== undefined)
 			for (const item of Array.isArray(v) ? v : [v])
