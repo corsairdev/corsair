@@ -36,16 +36,28 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|webhook_url|git_ssh_command|custom_ssl_cert_key)$/i;
+	/^(?:api_key|logdrain_newrelic_license_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|webhook_url|git_ssh_command|custom_ssl_cert_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (
-		typeof value === 'string' &&
-		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+// Match credential markers directly. Searching forward from every URL
+// prefix would repeatedly traverse the same log or configuration text.
+function hasCredential(value: string) {
+	return (
+		/(?:transfer|validation|activation|verification|one[- ]time|recovery|login)\s{1,16}(?:code|password|token)\s{0,16}(?:is|:|=)\s{0,16}\S/i.test(
 			value,
-		)
-	)
-		return '[redacted]';
+		) ||
+		(/https?:\/\//i.test(value) &&
+			(/[?&#](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=/i.test(
+				value,
+			) ||
+				/\/(?:activate|invitation|accept-invite|reset-password|magic-link)\/[^\s/?#]+/i.test(
+					value,
+				) ||
+				/\/(?:auth|login)\/[a-z0-9_-]{24,}/i.test(value) ||
+				/https?:\/\/[^/\s:@]+:[^/\s@]+@/i.test(value)))
+	);
+}
+function scrub(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string' && hasCredential(value)) return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -126,7 +138,7 @@ export async function send(
 			/\/(?:project|server|application|service|database)\/[^/]+(?:\/.*)?$/,
 			'',
 		)
-		.replace(/\/dashboard$/, '');
+		.replace(/\/(?:dashboard|settings)(?:\/(?:api|keys|tokens))?$/, '');
 	const origin = host.origin + segments;
 	const url = new URL(origin + '/api/v1' + target);
 	const headers = new Headers({ Accept: 'application/json' });
@@ -188,7 +200,12 @@ export async function send(
 		const text = await read(response);
 		return scrub(JSON.parse(text));
 	} catch (error) {
-		if (error instanceof RangeError) throw error;
+		if (error instanceof RangeError) {
+			if (route.riskLevel === 'read') throw error;
+			throw new RangeError(
+				id + ': ' + error.message + '. Check the outcome before retrying.',
+			);
+		}
 		return undefined;
 	}
 }

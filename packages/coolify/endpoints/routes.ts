@@ -378,7 +378,8 @@ export const routes = {
 	'deployments.trigger': {
 		method: 'POST',
 		path: '/deploy',
-		description: 'Deploy by tag or UUID using query parameters or a JSON body.',
+		description:
+			'Pass uuid or tag as a top-level argument to trigger a deployment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

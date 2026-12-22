@@ -272,12 +272,16 @@ it('keeps ordinary messages and removes signed URLs and one-time codes', async (
 	const data = {
 		...(c.response as object),
 		extraNote: 'normal notice',
+		guide: 'See https://example.org/docs/auth/guide',
+		repeated: 'https://'.repeat(12000),
 		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
 		notice: 'Your transfer code is ' + key,
 	};
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = JSON.stringify(await call(c.id, c.args));
 	expect(result).toContain('normal notice');
+	expect(result).toContain('/docs/auth/guide');
+	expect(result).toContain('https://'.repeat(12000));
 	expect(result).not.toContain(key);
 });
 
@@ -293,3 +297,29 @@ it.each(providerSamples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('accepts an empty backup schedule collection', async () => {
+	mock.mockResolvedValueOnce(Response.json([]));
+	await expect(
+		call('databases.listBackups', { uuid: 'example' }),
+	).resolves.toEqual([]);
+});
+it('removes the observability key and trims dashboard settings paths', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			uuid: 'server',
+			settings: { logdrain_newrelic_license_key: key, region: 'eu' },
+		}),
+	);
+	const instance = createCorsair({
+		plugins: [
+			coolify({ key, baseUrl: 'https://example.org/settings?pane=api' }),
+		],
+	});
+	const item = await instance.coolify.api.servers.get({ uuid: 'server' });
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://example.org/api/v1/servers/server',
+	);
+	expect(JSON.stringify(item)).not.toContain(key);
+	expect(item).toMatchObject({ settings: { region: 'eu' } });
+});

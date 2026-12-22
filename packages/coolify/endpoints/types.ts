@@ -2313,7 +2313,13 @@ export const coolifyEndpointOutputSchemas = {
 			deleted_at: z.string().nullish(),
 		}),
 	),
-	'databases.listBackups': z.string(),
+	'databases.listBackups': z.array(
+		z.looseObject({
+			uuid: z.string().nullish(),
+			frequency: z.string().nullish(),
+			enabled: z.boolean().nullish(),
+		}),
+	),
 	'databases.scheduleBackup': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
