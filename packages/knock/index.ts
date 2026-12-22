@@ -23,12 +23,13 @@ import {
 } from './webhooks';
 
 export const knockAuthConfig = {
-	api_key: {},
+	api_key: { account: ['region'] },
 } as const satisfies PluginAuthConfig;
 
 export type KnockPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	region?: string;
 	webhookSecret?: string;
 	hooks?: KnockPlugin<KnockPluginOptions>['hooks'];
 	webhookHooks?: KnockPlugin<KnockPluginOptions>['webhookHooks'];
@@ -120,7 +121,10 @@ export function knock<const T extends KnockPluginOptions>(
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
 			if (!key) throw new AuthMissingError('knock', 'api_key');
-			return key;
+			const region =
+				(await storedValue(() => ctx.keys?.get_region?.())) ??
+				(fallback ? options.region?.trim() : undefined);
+			return JSON.stringify({ key, region });
 		},
 	};
 }

@@ -4,6 +4,7 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { knock } from './index';
 
 const key = process.env.KNOCK_API_KEY?.trim();
+const region = process.env.KNOCK_REGION?.trim();
 const enabled = key;
 if (!enabled)
 	process.stderr.write(
@@ -23,6 +24,8 @@ if (!enabled)
 			}).knock;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
+			if (region) await account.keys.set_region(region);
+
 			expect(await account.api.users.list({ page_size: 1 })).toBeDefined();
 		} finally {
 			cleanup();

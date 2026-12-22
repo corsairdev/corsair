@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
@@ -93,8 +94,7 @@ function parse(body: unknown) {
 			workflowRunId:
 				data?.source?.workflow_run_id ??
 				data?.workflow_run_id ??
-				data?.workflow_run?.id ??
-				(x?.type?.startsWith('workflow_recipient_run.') ? data?.id : undefined),
+				data?.workflow_run?.id,
 		}).data;
 	} catch {
 		return undefined;

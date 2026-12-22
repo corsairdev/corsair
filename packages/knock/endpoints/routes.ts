@@ -58,7 +58,7 @@ export const routes = {
 	'objects.set': {
 		method: 'PUT',
 		path: '/v1/objects/{collection}/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set an object.',
 		empty: false,
 	},
@@ -262,7 +262,7 @@ export const routes = {
 	'tenants.bulkSet': {
 		method: 'POST',
 		path: '/v1/tenants/bulk/set',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Bulk set tenants.',
 		empty: false,
 	},

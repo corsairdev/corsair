@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { z } from 'zod';
 
 // An absent response payload is different from a collection with zero entries.

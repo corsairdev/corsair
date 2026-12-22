@@ -77,8 +77,10 @@ it.each(Object.entries(events))(
 				messageId: 'msg_1',
 				workflowRunId: 'run_1',
 			});
-		if (event.startsWith('workflow_recipient_run.'))
-			expect(delivered.workflowRunId).toBe('run_1');
+		if (event.startsWith('workflow_recipient_run.')) {
+			expect(delivered.workflowRunId).toBeUndefined();
+			expect(delivered.resourceId).toBe('run_1');
+		}
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );
