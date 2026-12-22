@@ -10,6 +10,8 @@ import { sonarqube } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -91,6 +93,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -236,7 +240,7 @@ it('rejects a malformed key without echoing it', async () => {
 });
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/project/overview']) {
+	for (const suffix of ['', '/project/overview', '/account/security']) {
 		const base = 'https://example.org/projects/sonar';
 		const account = createCorsair({
 			plugins: [
@@ -432,3 +436,69 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it.each([
+	'dashboards.list',
+	'architecture.getSdks',
+	'architecture.getProjectRelationships',
+	'architecture.getProjectIntendedArchitectures',
+	'architecture.getProjectDirectives',
+	'architecture.getOrganizationPlaceholders',
+	'architecture.getOrganizationModels',
+	'architecture.getDirectives',
+	'architecture.getBoundaryDescriptors',
+	'architecture.getAssertions',
+	'architecture.getSdksById',
+	'remediationAgent.getBlockedRules',
+	'onboarding.getStatistics',
+	'onboarding.getProjects',
+	'onboarding.getOrganizations',
+	'history.getScaResolutionHistory',
+	'history.getProjectScaResolution',
+	'history.getProjectMeasures',
+	'history.getProjectIssueResolution',
+	'history.getProjectIssueCounts',
+	'history.getIssueResolutionHistory',
+	'dashboards.listBuiltInDashboards',
+	'architecture.getUdgBundles',
+	'architecture.getSnapshots',
+	'architecture.getProjectSummaries',
+	'architecture.getProjectFindings',
+	'architecture.getOrganizationFindings',
+	'architecture.getOrganizationComponents',
+	'architecture.getOrganizationArchitectures',
+	'architecture.getExternalInterfaces',
+	'architecture.getCurrentArchitectures',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+it('accepts the Cloud gate identifier and the Server gate name', () => {
+	expect(
+		endpointSchemas['qualityGates.select'].input.safeParse({
+			body: { organization: 'acme', gateId: '42', projectKey: 'web' },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['qualityGates.select'].input.safeParse({
+			body: { gateName: 'Default', projectKey: 'web' },
+		}).success,
+	).toBe(true);
+	expect(endpointSchemas['webhooks.create'].output.safeParse({}).success).toBe(
+		false,
+	);
+});
+
+it.each(['', '/projects', '/organizations/acme/projects', '/account/security'])(
+	'connects using the example and browser path %s',
+	async (suffix) => {
+		const base = 'https://sonarcloud.io';
+		const account = createCorsair({
+			plugins: [sonarqube({ ...settings, key, baseUrl: base + suffix })],
+		}).sonarqube;
+		const c = cases[0]!;
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.favorites.search({ p: 1, ps: 10 });
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
+	},
+);

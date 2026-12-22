@@ -11,9 +11,14 @@ export const events = { analysis: 'analysis.completed' } as const;
 type Event = keyof typeof events;
 const normalized = z.object({
 	kind: z.literal('analysis'),
+	revision: z.string().optional(),
+	analysedAt: z.string().optional(),
 	analysisId: z.string().optional().catch(undefined),
 	project: z.object({ key: z.string().optional() }).optional().catch(undefined),
-	branch: z.object({ name: z.string().optional() }).optional().catch(undefined),
+	branch: z
+		.object({ type: z.string().optional(), name: z.string().optional() })
+		.optional()
+		.catch(undefined),
 	taskId: z.string().min(1),
 	status: z.enum(['SUCCESS', 'FAILED', 'CANCELED', 'PENDING', 'IN_PROGRESS']),
 	qualityGate: z.object({ status: z.string() }).nullish(),
