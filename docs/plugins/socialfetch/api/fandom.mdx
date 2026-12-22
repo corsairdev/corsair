@@ -1,0 +1,1088 @@
+---
+title: "Social Fetch API: Fandom"
+sidebarTitle: "Fandom"
+description: "Social Fetch API reference for Fandom: 10 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDiscussionThread
+
+`fandom.getDiscussionThread`
+
+Get a Fandom Discussions thread and its replies. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.getDiscussionThread({ wiki: 'fortnite', threadId: '4400000000000172871' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `threadId` | `string \| number` | Yes | Discussions thread id, e.g. `4400000000000172871` (from a thread URL `/f/p/<id>`). |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `sort` | `newest \| oldest` | No | Reply order. `newest` (default) pages through every reply with `cursor`. `oldest` returns the first `limit` replies only, without further pages. |
+| `limit` | `number` | No | Replies per page, 1–100. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  thread?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    forum?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null
+    } | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    text?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    links?: string[] | null,
+    hasPoll?: boolean | null,
+    poll?: {
+      question?: string | null,
+      totalVotes?: number | null,
+      answers?: {
+        text?: string | null,
+        votes?: number | null,
+        imageUrl?: string | null
+      }[] | null
+    } | null,
+    replyCount?: number | null,
+    upvotes?: number | null,
+    trendingScore?: number | null,
+    isLocked?: boolean | null,
+    isDeleted?: boolean | null,
+    articles?: {
+      title?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  replies?: {
+    id?: string | null,
+    threadId?: string | null,
+    isReply?: boolean | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null
+    } | null,
+    text?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    links?: string[] | null,
+    mentions?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    hasPoll?: boolean | null,
+    poll?: {
+      question?: string | null,
+      totalVotes?: number | null,
+      answers?: {
+        text?: string | null,
+        votes?: number | null,
+        imageUrl?: string | null
+      }[] | null
+    } | null,
+    upvotes?: number | null,
+    position?: number | null,
+    isDeleted?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPage
+
+`fandom.getPage`
+
+Get a Fandom wiki article's text, wikitext, infoboxes and metadata. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.getPage({ wiki: 'fortnite', title: 'Peely' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `title` | `string` | Yes | Page title as it appears in the wiki URL, e.g. `Peely` or `Chapter_7:_Season_4`. Spaces and underscores are equivalent. A full page URL is also accepted, and a `#section` is ignored. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `includeHtml` | `boolean` | No | Also return the rendered article HTML. Default: false. |
+| `includeWikitext` | `boolean` | No | Return the page's wikitext source. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  page?: {
+    pageId?: number | null,
+    title?: string | null,
+    displayTitle?: string | null,
+    namespace?: number | null,
+    url?: string | null,
+    file?: {
+      url?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      width?: number | null,
+      height?: number | null,
+      uploadedAt?: string | null,
+      uploader?: string | null
+    } | null,
+    redirectedFrom?: string | null,
+    revisionId?: number | null,
+    lastEditedAt?: string | null,
+    lastEditor?: string | null,
+    lastEditComment?: string | null,
+    length?: number | null,
+    plainText?: string | null,
+    wikitext?: string | null,
+    html?: string | null,
+    infoboxes?: {
+      title?: string | null,
+      images?: {
+        url?: string | null,
+        caption?: string | null
+      }[] | null,
+      fields?: {
+        group?: string | null,
+        key?: string | null,
+        label?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null,
+    sections?: {
+      index?: number | null,
+      level?: number | null,
+      title?: string | null,
+      anchor?: string | null
+    }[] | null,
+    categories?: string[] | null,
+    hiddenCategories?: string[] | null,
+    links?: string[] | null,
+    templates?: string[] | null,
+    images?: string[] | null,
+    externalLinks?: string[] | null,
+    languageLinks?: {
+      lang?: string | null,
+      title?: string | null,
+      url?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWiki
+
+`fandom.getWiki`
+
+Get a Fandom wiki's metadata, statistics and enabled features. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.getWiki({ wiki: 'fortnite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  info?: {
+    name?: string | null,
+    url?: string | null,
+    mainPageTitle?: string | null,
+    logoUrl?: string | null,
+    language?: string | null,
+    mediawikiVersion?: string | null,
+    license?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    stats?: {
+      pages?: number | null,
+      articles?: number | null,
+      edits?: number | null,
+      images?: number | null,
+      users?: number | null,
+      activeUsers?: number | null,
+      admins?: number | null,
+      discussionThreads?: number | null,
+      discussionPosts?: number | null
+    } | null,
+    features?: {
+      articleComments?: boolean | null,
+      discussions?: boolean | null,
+      portableInfobox?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`fandom.listActivity`
+
+List every new post on a Fandom wiki: Discussions, article comments and message walls. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listActivity({ wiki: 'fortnite', since: '2026-10-20T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `type` | `all \| forum \| article_comment \| wall` | No | Which posts to return. Default: `all`. |
+| `since` | `string` | No | Only return items created at or after this ISO-8601 time, e.g. `2026-10-20T00:00:00Z`. Paging stops once older items are reached. |
+| `limit` | `number` | No | Posts per page, 1–100. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  type?: string | null,
+  posts?: {
+    id?: string | null,
+    threadId?: string | null,
+    isReply?: boolean | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null
+    } | null,
+    text?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    links?: string[] | null,
+    mentions?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    hasPoll?: boolean | null,
+    poll?: {
+      question?: string | null,
+      totalVotes?: number | null,
+      answers?: {
+        text?: string | null,
+        votes?: number | null,
+        imageUrl?: string | null
+      }[] | null
+    } | null,
+    upvotes?: number | null,
+    position?: number | null,
+    isDeleted?: boolean | null,
+    type?: string | null,
+    url?: string | null,
+    threadTitle?: string | null,
+    forum?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    article?: {
+      title?: string | null,
+      url?: string | null
+    } | null,
+    wallOwner?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArticleComments
+
+`fandom.listArticleComments`
+
+List the comments and replies under a Fandom wiki article. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listArticleComments({ wiki: 'fortnite', title: 'Peely' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `title` | `string` | Yes | Page title as it appears in the wiki URL, e.g. `Peely` or `Chapter_7:_Season_4`. Spaces and underscores are equivalent. A full page URL is also accepted, and a `#section` is ignored. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `page` | `number` | No | Page number (1-based). Default: 1. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  commentsEnabled?: boolean | null,
+  article?: {
+    title?: string | null,
+    url?: string | null
+  } | null,
+  totalComments?: number | null,
+  comments?: {
+    id?: string | null,
+    threadId?: string | null,
+    isReply?: boolean | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null
+    } | null,
+    text?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    links?: string[] | null,
+    mentions?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    hasPoll?: boolean | null,
+    poll?: {
+      question?: string | null,
+      totalVotes?: number | null,
+      answers?: {
+        text?: string | null,
+        votes?: number | null,
+        imageUrl?: string | null
+      }[] | null
+    } | null,
+    upvotes?: number | null,
+    position?: number | null,
+    isDeleted?: boolean | null,
+    url?: string | null,
+    replies?: {
+      id?: string | null,
+      threadId?: string | null,
+      isReply?: boolean | null,
+      createdAt?: string | null,
+      editedAt?: string | null,
+      author?: {
+        id?: string | null,
+        name?: string | null,
+        avatarUrl?: string | null,
+        profileUrl?: string | null
+      } | null,
+      text?: string | null,
+      images?: {
+        url?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null,
+      links?: string[] | null,
+      mentions?: {
+        id?: string | null,
+        name?: string | null
+      }[] | null,
+      hasPoll?: boolean | null,
+      poll?: {
+        question?: string | null,
+        totalVotes?: number | null,
+        answers?: {
+          text?: string | null,
+          votes?: number | null,
+          imageUrl?: string | null
+        }[] | null
+      } | null,
+      upvotes?: number | null,
+      position?: number | null,
+      isDeleted?: boolean | null,
+      url?: string | null
+    }[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategoryMembers
+
+`fandom.listCategoryMembers`
+
+List the pages, subcategories and files in a Fandom wiki category. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listCategoryMembers({ wiki: 'fortnite', category: 'Outfits' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `category` | `string` | Yes | Category name, with or without the `Category:` prefix, e.g. `Outfits`. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `type` | `all \| page \| subcat \| file` | No | Which members to return. Default: `all`. |
+| `limit` | `number` | No | Items per page, 1–500. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  category?: string | null,
+  members?: {
+    pageId?: number | null,
+    title?: string | null,
+    namespace?: number | null,
+    url?: string | null,
+    type?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscussions
+
+`fandom.listDiscussions`
+
+List Discussions forum threads on a Fandom wiki, newest or trending first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listDiscussions({ wiki: 'fortnite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `sort` | `newest \| trending` | No | `newest` (by creation time) or `trending`. Default: `newest`. |
+| `forumId` | `string \| number` | No | Only threads in this forum category (ids are in `forums`). |
+| `since` | `string` | No | Only return items created at or after this ISO-8601 time, e.g. `2026-10-20T00:00:00Z`. Paging stops once older items are reached. |
+| `limit` | `number` | No | Threads per page, 1–100. Default: 25. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  discussionsEnabled?: boolean | null,
+  totalThreads?: number | null,
+  forums?: {
+    id?: string | null,
+    name?: string | null,
+    threadCount?: number | null
+  }[] | null,
+  threads?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    forum?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    author?: {
+      id?: string | null,
+      name?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null
+    } | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    text?: string | null,
+    images?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    links?: string[] | null,
+    hasPoll?: boolean | null,
+    poll?: {
+      question?: string | null,
+      totalVotes?: number | null,
+      answers?: {
+        text?: string | null,
+        votes?: number | null,
+        imageUrl?: string | null
+      }[] | null
+    } | null,
+    replyCount?: number | null,
+    upvotes?: number | null,
+    trendingScore?: number | null,
+    isLocked?: boolean | null,
+    isDeleted?: boolean | null,
+    articles?: {
+      title?: string | null,
+      url?: string | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`fandom.listPages`
+
+List every page on a Fandom wiki in title order. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listPages({ wiki: 'fortnite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `namespace` | `number \| null` | No | MediaWiki namespace number. 0 = articles (default), 14 = categories, 6 = files, 2 = user pages. |
+| `prefix` | `string` | No | Only titles starting with this text. |
+| `includeRedirects` | `boolean` | No | Include redirect pages. Default: false. Fandom drops redirects after counting `limit`, so a page can hold fewer items while `hasMore` is still true. |
+| `limit` | `number` | No | Items per page, 1–500. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  pages?: {
+    pageId?: number | null,
+    title?: string | null,
+    namespace?: number | null,
+    url?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecentChanges
+
+`fandom.listRecentChanges`
+
+List recent edits, new pages and log events on a Fandom wiki. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.listRecentChanges({ wiki: 'fortnite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `since` | `string` | No | Only changes at or after this ISO-8601 time. Fandom keeps about 90 days. |
+| `namespace` | `number \| null` | No | Only this namespace (0 = articles). Default: all namespaces. |
+| `type` | `all \| edit \| new \| log` | No | `edit`, `new` (page creations), `log` (moves, uploads, blocks…) or `all`. Default: `all`. |
+| `includeBots` | `boolean` | No | Include bot edits. Default: true. |
+| `limit` | `number` | No | Changes per page, 1–500. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  changes?: {
+    type?: string | null,
+    title?: string | null,
+    pageId?: number | null,
+    namespace?: number | null,
+    url?: string | null,
+    revisionId?: number | null,
+    previousRevisionId?: number | null,
+    user?: string | null,
+    timestamp?: string | null,
+    comment?: string | null,
+    oldSize?: number | null,
+    newSize?: number | null,
+    sizeDelta?: number | null,
+    minor?: boolean | null,
+    bot?: boolean | null,
+    logType?: string | null,
+    logAction?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`fandom.search`
+
+Search the pages of a Fandom wiki by keyword. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.fandom.search({ wiki: 'fortnite', query: 'Peely' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki` | `string` | Yes | Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted. |
+| `query` | `string` | Yes | Search text. |
+| `lang` | `string` | No | Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition. |
+| `namespace` | `number \| null` | No | MediaWiki namespace number. 0 = articles (default), 14 = categories, 6 = files, 2 = user pages. |
+| `limit` | `number` | No | Results per page, 1–100. Default: 25. |
+| `page` | `number` | No | Page number (1-based). Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wiki?: {
+    id?: string | null,
+    lang?: string | null,
+    url?: string | null
+  } | null,
+  query?: string | null,
+  results?: {
+    pageId?: number | null,
+    title?: string | null,
+    namespace?: number | null,
+    url?: string | null,
+    size?: number | null,
+    wordCount?: number | null,
+    lastEditedAt?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

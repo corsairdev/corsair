@@ -1,0 +1,869 @@
+---
+title: "Social Fetch API: Weibo"
+sidebarTitle: "Weibo"
+description: "Social Fetch API reference for Weibo: 8 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPost
+
+`weibo.getPost`
+
+Get a Weibo post by id, short code or link. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.getPost({ postId: '5362245307466090' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | The post's id: its 16 digits (as in m.weibo.cn/detail/5365286204084354), its short code (the last part of weibo.com/1195230310/Rrookh8wG) or a whole post link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    id?: string | null,
+    shortCode?: string | null,
+    url?: string | null,
+    text?: string | null,
+    isTextTruncated?: boolean | null,
+    title?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    region?: string | null,
+    source?: string | null,
+    topics?: string[] | null,
+    mentions?: string[] | null,
+    images?: {
+      url?: string | null,
+      previewUrl?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    video?: {
+      url?: string | null,
+      coverUrl?: string | null,
+      title?: string | null,
+      durationSeconds?: number | null,
+      playCount?: number | null,
+      playCountLabel?: string | null
+    } | null,
+    stats?: {
+      reposts?: number | null,
+      comments?: number | null,
+      likes?: number | null
+    } | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    repostOf?: {
+      id?: string | null,
+      shortCode?: string | null,
+      url?: string | null,
+      text?: string | null,
+      isTextTruncated?: boolean | null,
+      title?: string | null,
+      createdAt?: string | null,
+      editedAt?: string | null,
+      region?: string | null,
+      source?: string | null,
+      topics?: string[] | null,
+      mentions?: string[] | null,
+      images?: {
+        url?: string | null,
+        previewUrl?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null,
+      video?: {
+        url?: string | null,
+        coverUrl?: string | null,
+        title?: string | null,
+        durationSeconds?: number | null,
+        playCount?: number | null,
+        playCountLabel?: string | null
+      } | null,
+      stats?: {
+        reposts?: number | null,
+        comments?: number | null,
+        likes?: number | null
+      } | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null,
+        isVerified?: boolean | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfile
+
+`weibo.getProfile`
+
+Get a Weibo account by id, link or screen name. Cost: 1 credit; a not-found answer is still charged, except a screen name no account has, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.getProfile({ profileId: '1195230310' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| number` | Yes | The account's id (the digits in a profile link such as weibo.com/u/1195230310), a whole profile link, or its screen name (handle) such as `何炅`, with or without `@`. A screen name is looked up first; an unknown one answers `not_found` free of charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    id?: string | null,
+    url?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    gender?: string | string | null | null,
+    avatarUrl?: string | null,
+    isVerified?: boolean | null,
+    verifiedLabel?: string | null,
+    stats?: {
+      posts?: number | null,
+      followers?: number | null,
+      followersLabel?: string | null,
+      following?: number | null
+    } | null,
+    bannerUrl?: string | null,
+    verifiedType?: number | null,
+    memberLevel?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommentReplies
+
+`weibo.listCommentReplies`
+
+List the replies to a Weibo comment, about 20, with the comment they answer. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.listCommentReplies({ commentId: '5365287278876193' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commentId` | `string \| number` | Yes | The comment's id, as the comments endpoint returns it in `comments[].id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  comment?: {
+    id?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    region?: string | null,
+    likes?: number | null,
+    imageUrls?: string[] | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    replyCount?: number | null,
+    isLikedByAuthor?: boolean | null,
+    replies?: {
+      id?: string | null,
+      text?: string | null,
+      createdAt?: string | null,
+      region?: string | null,
+      likes?: number | null,
+      imageUrls?: string[] | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null,
+        isVerified?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  replies?: {
+    id?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    region?: string | null,
+    likes?: number | null,
+    imageUrls?: string[] | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostComments
+
+`weibo.listPostComments`
+
+List top comments on a Weibo post. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.listPostComments({ postId: '5365286204084354' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string \| number` | Yes | The post's id: its 16 digits (as in m.weibo.cn/detail/5365286204084354), its short code (the last part of weibo.com/1195230310/Rrookh8wG) or a whole post link. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  comments?: {
+    id?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    region?: string | null,
+    likes?: number | null,
+    imageUrls?: string[] | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    replyCount?: number | null,
+    isLikedByAuthor?: boolean | null,
+    replies?: {
+      id?: string | null,
+      text?: string | null,
+      createdAt?: string | null,
+      region?: string | null,
+      likes?: number | null,
+      imageUrls?: string[] | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null,
+        isVerified?: boolean | null
+      } | null
+    }[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfilePosts
+
+`weibo.listProfilePosts`
+
+List a Weibo account's newest posts. Cost: 1 credit; a not-found answer is still charged, except a screen name no account has, which is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.listProfilePosts({ profileId: '1195230310' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string \| number` | Yes | The account's id (the digits in a profile link such as weibo.com/u/1195230310), a whole profile link, or its screen name (handle) such as `何炅`, with or without `@`. A screen name is looked up first; an unknown one answers `not_found` free of charge. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. Default: `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  posts?: {
+    id?: string | null,
+    shortCode?: string | null,
+    url?: string | null,
+    text?: string | null,
+    isTextTruncated?: boolean | null,
+    title?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    region?: string | null,
+    source?: string | null,
+    topics?: string[] | null,
+    mentions?: string[] | null,
+    images?: {
+      url?: string | null,
+      previewUrl?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    video?: {
+      url?: string | null,
+      coverUrl?: string | null,
+      title?: string | null,
+      durationSeconds?: number | null,
+      playCount?: number | null,
+      playCountLabel?: string | null
+    } | null,
+    stats?: {
+      reposts?: number | null,
+      comments?: number | null,
+      likes?: number | null
+    } | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    repostOf?: {
+      id?: string | null,
+      shortCode?: string | null,
+      url?: string | null,
+      text?: string | null,
+      isTextTruncated?: boolean | null,
+      title?: string | null,
+      createdAt?: string | null,
+      editedAt?: string | null,
+      region?: string | null,
+      source?: string | null,
+      topics?: string[] | null,
+      mentions?: string[] | null,
+      images?: {
+        url?: string | null,
+        previewUrl?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null,
+      video?: {
+        url?: string | null,
+        coverUrl?: string | null,
+        title?: string | null,
+        durationSeconds?: number | null,
+        playCount?: number | null,
+        playCountLabel?: string | null
+      } | null,
+      stats?: {
+        reposts?: number | null,
+        comments?: number | null,
+        likes?: number | null
+      } | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null,
+        isVerified?: boolean | null
+      } | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrending
+
+`weibo.listTrending`
+
+List Weibo's real-time hot-search topics, about 50, with their rank and heat. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.listTrending({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trends?: {
+    rank?: number | null,
+    title?: string | null,
+    query?: string | null,
+    heat?: number | null,
+    labelIconUrl?: string | null,
+    isPinned?: boolean | null,
+    isPromoted?: boolean | null,
+    url?: string | null
+  }[] | null,
+  rising?: {
+    rank?: number | null,
+    title?: string | null,
+    query?: string | null,
+    heat?: number | null,
+    labelIconUrl?: string | null,
+    isPinned?: boolean | null,
+    isPromoted?: boolean | null,
+    url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPosts
+
+`weibo.searchPosts`
+
+Search Weibo posts by keyword, popular or newest first, from the first page of results. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.searchPosts({ query: '苹果' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, in any language. Chinese text works as typed, for example `苹果`. |
+| `sort` | `top \| recent` | No | `top` (the default) is Weibo's own mix, popular posts first; `recent` is the real-time feed, newest first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  sort?: string | null,
+  posts?: {
+    id?: string | null,
+    shortCode?: string | null,
+    url?: string | null,
+    text?: string | null,
+    isTextTruncated?: boolean | null,
+    title?: string | null,
+    createdAt?: string | null,
+    editedAt?: string | null,
+    region?: string | null,
+    source?: string | null,
+    topics?: string[] | null,
+    mentions?: string[] | null,
+    images?: {
+      url?: string | null,
+      previewUrl?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null,
+    video?: {
+      url?: string | null,
+      coverUrl?: string | null,
+      title?: string | null,
+      durationSeconds?: number | null,
+      playCount?: number | null,
+      playCountLabel?: string | null
+    } | null,
+    stats?: {
+      reposts?: number | null,
+      comments?: number | null,
+      likes?: number | null
+    } | null,
+    author?: {
+      id?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null,
+      url?: string | null,
+      isVerified?: boolean | null
+    } | null,
+    repostOf?: {
+      id?: string | null,
+      shortCode?: string | null,
+      url?: string | null,
+      text?: string | null,
+      isTextTruncated?: boolean | null,
+      title?: string | null,
+      createdAt?: string | null,
+      editedAt?: string | null,
+      region?: string | null,
+      source?: string | null,
+      topics?: string[] | null,
+      mentions?: string[] | null,
+      images?: {
+        url?: string | null,
+        previewUrl?: string | null,
+        width?: number | null,
+        height?: number | null
+      }[] | null,
+      video?: {
+        url?: string | null,
+        coverUrl?: string | null,
+        title?: string | null,
+        durationSeconds?: number | null,
+        playCount?: number | null,
+        playCountLabel?: string | null
+      } | null,
+      stats?: {
+        reposts?: number | null,
+        comments?: number | null,
+        likes?: number | null
+      } | null,
+      author?: {
+        id?: string | null,
+        displayName?: string | null,
+        avatarUrl?: string | null,
+        url?: string | null,
+        isVerified?: boolean | null
+      } | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchProfiles
+
+`weibo.searchProfiles`
+
+Search Weibo accounts by name or keyword, with followers and verification. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.weibo.searchProfiles({ query: 'NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, in any language. Chinese text works as typed, for example `苹果`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  profiles?: {
+    id?: string | null,
+    url?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    gender?: string | string | null | null,
+    avatarUrl?: string | null,
+    isVerified?: boolean | null,
+    verifiedLabel?: string | null,
+    stats?: {
+      posts?: number | null,
+      followers?: number | null,
+      followersLabel?: string | null,
+      following?: number | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

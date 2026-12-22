@@ -1,0 +1,457 @@
+---
+title: "Social Fetch API: Airbnb"
+sidebarTitle: "Airbnb"
+description: "Social Fetch API reference for Airbnb: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getListing
+
+`airbnb.getListing`
+
+Get an Airbnb listing by id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.airbnb.getListing({ listingId: '1900063' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string \| number` | Yes | Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  listingId?: string | null,
+  listing?: {
+    listingId?: string | null,
+    url?: string | null,
+    name?: string | null,
+    summary?: string | null,
+    propertyType?: string | null,
+    roomType?: string | null,
+    description?: string | null,
+    descriptionHtml?: string | null,
+    overview?: string[] | null,
+    maxGuests?: number | null,
+    bedrooms?: number | null,
+    beds?: number | null,
+    bathrooms?: number | null,
+    bathroomsText?: string | null,
+    petsAllowed?: boolean | null,
+    location?: {
+      name?: string | null,
+      subtitle?: string | null,
+      coordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null,
+      isApproximate?: boolean | null,
+      breadcrumbs?: string[] | null
+    } | null,
+    rating?: {
+      average?: number | null,
+      reviewCount?: number | null,
+      categories?: {
+        category?: string | null,
+        label?: string | null,
+        rating?: number | null
+      }[] | null,
+      distribution?: {
+        stars?: number | null,
+        share?: number | null
+      }[] | null
+    } | null,
+    isGuestFavorite?: boolean | null,
+    isNew?: boolean | null,
+    isLuxe?: boolean | null,
+    host?: {
+      userId?: string | null,
+      name?: string | null,
+      profileUrl?: string | null,
+      photoUrl?: string | null,
+      isSuperhost?: boolean | null,
+      isVerified?: boolean | null,
+      yearsHosting?: number | null,
+      monthsHosting?: number | null,
+      rating?: number | null,
+      reviewCount?: number | null,
+      responseRate?: string | null,
+      responseTime?: string | null,
+      about?: string | null,
+      highlights?: string[] | null
+    } | null,
+    highlights?: {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    amenities?: {
+      group?: string | null,
+      name?: string | null,
+      description?: string | null,
+      available?: boolean | null
+    }[] | null,
+    houseRules?: {
+      group?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    safetyAndProperty?: {
+      group?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    sleepingArrangements?: {
+      room?: string | null,
+      beds?: string | null
+    }[] | null,
+    photos?: {
+      url?: string | null,
+      caption?: string | null,
+      room?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListingAvailability
+
+`airbnb.getListingAvailability`
+
+Get an Airbnb listing's availability calendar day by day, with minimum and maximum stays. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.airbnb.getListingAvailability({ listingId: '53289019', months: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string \| number` | Yes | Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`. |
+| `month` | `string` | No | First month to show, `YYYY-MM`, from last month to 23 months ahead. Default: this month (UTC). |
+| `months` | `number` | No | How many months to show, 1 to 12. Default 12. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  listingId?: string | null,
+  month?: string | null,
+  months?: number | null,
+  availableDays?: number | null,
+  days?: {
+    date?: string | null,
+    available?: boolean | null,
+    availableForCheckIn?: boolean | null,
+    availableForCheckOut?: boolean | null,
+    bookable?: boolean | null,
+    minNights?: number | null,
+    maxNights?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListingReviews
+
+`airbnb.listListingReviews`
+
+List guest reviews for an Airbnb listing. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.airbnb.listListingReviews({ listingId: '1900063', sort: 'most_recent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string \| number` | Yes | Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`. |
+| `sort` | `most_recent \| most_relevant \| highest_rated \| lowest_rated` | No | Order: `most_recent`, `most_relevant` (the site's own ranking), `highest_rated` or `lowest_rated`. Default `most_recent`. |
+| `limit` | `number` | No | Reviews per page, 1 to 50. Default 24. |
+| `language` | `en \| ar \| az \| bg \| bs \| ca \| cs \| da \| de \| el \| es \| et \| fi \| fr \| ga \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| kn \| ko \| lt \| lv \| mk \| mr \| ms \| mt \| nl \| no \| pl \| pt \| ro \| ru \| sk \| sl \| sq \| sr \| sv \| sw \| th \| tl \| tr \| uk \| vi \| zh \| zh-TW \| zh-HK` | No | Language for translations, dates and topic names, e.g. `de`, `ja` or `zh-TW`. Default `en`. Each review's own `text` stays in the language it was written in. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. Omit it for the first page. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  listingId?: string | null,
+  sort?: string | null,
+  language?: string | null,
+  totalCount?: number | null,
+  tags?: {
+    name?: string | null,
+    label?: string | null,
+    count?: number | null
+  }[] | null,
+  reviews?: {
+    id?: string | null,
+    rating?: number | null,
+    text?: string | null,
+    language?: string | null,
+    translatedText?: string | null,
+    createdAt?: string | null,
+    dateText?: string | null,
+    reviewer?: {
+      profileId?: string | null,
+      name?: string | null,
+      photoUrl?: string | null,
+      profileUrl?: string | null,
+      subtitle?: string | null
+    } | null,
+    stayDetails?: string[] | null,
+    roomType?: string | null,
+    photos?: string[] | null,
+    hostResponse?: {
+      text?: string | null,
+      dateText?: string | null,
+      host?: {
+        userId?: string | null,
+        name?: string | null,
+        photoUrl?: string | null,
+        profileUrl?: string | null
+      } | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchStays
+
+`airbnb.searchStays`
+
+Search Airbnb stays in a place for your dates and guests. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.airbnb.searchStays({ location: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | Where to stay: a city, region, neighbourhood or address, as you would type it on the site, e.g. `London` or `Hay-on-Wye`. Add the country to tell places apart, e.g. `Paris, France`. |
+| `checkIn` | `string` | No | Check-in date, `YYYY-MM-DD`. Pass it with `checkOut`. Default: no dates, so each listing is priced for the next dates it is free (its own `checkIn` and `checkOut` say which). |
+| `checkOut` | `string` | No | Check-out date, `YYYY-MM-DD`, after `checkIn`. |
+| `adults` | `number` | No | Adults, 1 to 16. Default 1. |
+| `children` | `number` | No | Children aged 2 to 12, 0 to 15. Default 0. |
+| `infants` | `number` | No | Infants under 2, 0 to 5. Default 0. |
+| `pets` | `number` | No | Pets, 0 to 5. Default 0. |
+| `currency` | `string` | No | Currency for prices, a three-letter code such as `USD`, `EUR` or `GBP`. Default `USD`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. Omit it for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  location?: string | null,
+  resolvedLocation?: string | null,
+  checkIn?: string | null,
+  checkOut?: string | null,
+  adults?: number | null,
+  children?: number | null,
+  infants?: number | null,
+  pets?: number | null,
+  currency?: string | null,
+  totalResults?: number | null,
+  totalResultsText?: string | null,
+  listings?: {
+    listingId?: string | null,
+    url?: string | null,
+    name?: string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    area?: string | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    isNew?: boolean | null,
+    isGuestFavorite?: boolean | null,
+    isSuperhost?: boolean | null,
+    badges?: string[] | null,
+    highlights?: string[] | null,
+    offers?: string[] | null,
+    photos?: string[] | null,
+    propertyId?: string | null,
+    checkIn?: string | null,
+    checkOut?: string | null,
+    price?: {
+      total?: number | null,
+      totalText?: string | null,
+      originalTotal?: number | null,
+      originalTotalText?: string | null,
+      currency?: string | null,
+      nights?: number | null,
+      perNight?: number | null,
+      feesIncluded?: true | null,
+      taxesIncluded?: boolean | null,
+      breakdown?: {
+        label?: string | null,
+        amount?: number | null,
+        amountText?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    lastPage?: number | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

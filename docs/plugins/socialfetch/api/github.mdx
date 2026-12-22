@@ -1,0 +1,792 @@
+---
+title: "Social Fetch API: Github"
+sidebarTitle: "Github"
+description: "Social Fetch API reference for Github: 10 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProfile
+
+`github.getProfile`
+
+Get a GitHub profile for a user or organization. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.getProfile({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username to look up, with or without a leading @. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  profile?: {
+    platform?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    avatarUrl?: string | null,
+    profileUrl?: string | null,
+    platformUserId?: string | null,
+    nodeId?: string | null,
+    accountType?: string | null,
+    company?: string | null,
+    location?: string | null,
+    blog?: string | null,
+    email?: string | null,
+    twitterUsername?: string | null,
+    siteAdmin?: boolean | null,
+    accountCreatedAt?: string | null,
+    accountUpdatedAt?: string | null
+  } | null,
+  metrics?: {
+    followers?: number | null,
+    following?: number | null,
+    publicRepos?: number | null,
+    publicGists?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfileContributions
+
+`github.getProfileContributions`
+
+Get the contribution graph for a GitHub profile for a given year. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.getProfileContributions({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username to look up, with or without a leading @. |
+| `year` | `number` | No | Calendar year for the contribution graph. Default: current calendar year. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  contributions?: {
+    handle?: string | null,
+    year?: number | null,
+    totalContributions?: number | null,
+    days?: {
+      date?: string | null,
+      contributionCount?: number | null,
+      color?: string | null,
+      intensity?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepository
+
+`github.getRepository`
+
+Get a single GitHub repository by URL. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.getRepository({ url: 'https://github.com/torvalds/linux' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Full public GitHub repository URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  repository?: {
+    platformRepoId?: string | null,
+    nodeId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    owner?: {
+      platformUserId?: string | null,
+      handle?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null,
+      accountType?: string | null
+    } | null,
+    isPrivate?: boolean | null,
+    profileUrl?: string | null,
+    description?: string | null,
+    isFork?: boolean | null,
+    homepage?: string | null,
+    language?: string | null,
+    forksCount?: number | null,
+    starsCount?: number | null,
+    watchersCount?: number | null,
+    sizeKb?: number | null,
+    defaultBranch?: string | null,
+    openIssuesCount?: number | null,
+    topics?: string[] | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdxId?: string | null
+    } | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileActivity
+
+`github.listProfileActivity`
+
+List recent public activity for a GitHub profile, one month per request. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listProfileActivity({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username whose public activity timeline should be listed. |
+| `year` | `number` | No | Calendar year to read activity for. Default: current calendar year. |
+| `cursor` | `string` | No | Pagination cursor from a previous response (`data.page.nextCursor`). Pages backward one month at a time through the selected year. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  username?: string | null,
+  year?: number | null,
+  month?: string | null,
+  activity?: {
+    summary?: string | null,
+    details?: {
+      text?: string | null,
+      repository?: {
+        text?: string | null,
+        url?: string | null
+      } | null,
+      links?: {
+        text?: string | null,
+        url?: string | null
+      }[] | null,
+      language?: string | null,
+      dateText?: string | null,
+      dateDescription?: string | null
+    }[] | null
+  }[] | null,
+  noActivity?: boolean | null,
+  message?: string | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileFollowers
+
+`github.listProfileFollowers`
+
+List followers for a GitHub profile. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listProfileFollowers({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username whose followers should be listed. |
+| `cursor` | `string` | No | Pagination cursor from a previous response (numeric page index as a string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  followers?: {
+    platformUserId?: string | null,
+    nodeId?: string | null,
+    handle?: string | null,
+    avatarUrl?: string | null,
+    profileUrl?: string | null,
+    accountType?: string | null,
+    siteAdmin?: boolean | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileFollowing
+
+`github.listProfileFollowing`
+
+List accounts a GitHub profile follows. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listProfileFollowing({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username whose following list should be listed. |
+| `cursor` | `string` | No | Pagination cursor from a previous response (numeric page index as a string). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  following?: {
+    platformUserId?: string | null,
+    nodeId?: string | null,
+    handle?: string | null,
+    avatarUrl?: string | null,
+    profileUrl?: string | null,
+    accountType?: string | null,
+    siteAdmin?: boolean | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfilePullRequests
+
+`github.listProfilePullRequests`
+
+List pull requests authored by a GitHub user. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listProfilePullRequests({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username whose public pull requests should be listed. |
+| `since` | `string` | No | Only return pull requests created on or after this date (YYYY-MM-DD). |
+| `until` | `string` | No | Only return pull requests created on or before this date (YYYY-MM-DD). |
+| `cursor` | `string` | No | Pagination cursor from a previous response (`data.page.nextCursor`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  pullRequests?: {
+    title?: string | null,
+    repo?: string | null,
+    number?: number | null,
+    state?: string | null,
+    createdAt?: string | null,
+    url?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProfileRepositories
+
+`github.listProfileRepositories`
+
+List repositories for a GitHub user or organization. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listProfileRepositories({ handle: 'torvalds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | GitHub username whose public repositories should be listed. |
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `type` | `owner \| all \| member` | No | Repository type filter. `owner`: repos owned by the user. `all`: owned repos plus repos from organizations the user belongs to. `member`: only repos the user belongs to via organization membership (not owned by the user). Default: `owner`. |
+| `sort` | `created \| updated \| pushed \| full_name` | No | Sort field for repositories. |
+| `direction` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  repositories?: {
+    platformRepoId?: string | null,
+    nodeId?: string | null,
+    name?: string | null,
+    fullName?: string | null,
+    owner?: {
+      platformUserId?: string | null,
+      handle?: string | null,
+      avatarUrl?: string | null,
+      profileUrl?: string | null,
+      accountType?: string | null
+    } | null,
+    isPrivate?: boolean | null,
+    profileUrl?: string | null,
+    description?: string | null,
+    isFork?: boolean | null,
+    homepage?: string | null,
+    language?: string | null,
+    forksCount?: number | null,
+    starsCount?: number | null,
+    watchersCount?: number | null,
+    sizeKb?: number | null,
+    defaultBranch?: string | null,
+    openIssuesCount?: number | null,
+    topics?: string[] | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdxId?: string | null
+    } | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrendingDevelopers
+
+`github.listTrendingDevelopers`
+
+List trending GitHub developers for a language and time window. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listTrendingDevelopers({ language: 'value', since: 'daily' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | Optional trending coding language filter. |
+| `since` | `daily \| weekly \| monthly` | No | Trending time window. Default: `daily`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  since?: string | null,
+  language?: string | null,
+  developers?: {
+    rank?: number | null,
+    handle?: string | null,
+    displayName?: string | null,
+    profileUrl?: string | null,
+    avatarUrl?: string | null,
+    popularRepository?: {
+      owner?: string | null,
+      repo?: string | null,
+      fullName?: string | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null
+    } | null
+  }[] | null,
+  totalResults?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrendingRepositories
+
+`github.listTrendingRepositories`
+
+List trending GitHub repositories for a language and time window. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.github.listTrendingRepositories({ language: 'value', since: 'daily' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | Optional coding language filter. |
+| `since` | `daily \| weekly \| monthly` | No | Trending time window. Default: `daily`. |
+| `spokenLanguageCode` | `string` | No | Optional spoken language code filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  since?: string | null,
+  language?: string | null,
+  spokenLanguageCode?: string | null,
+  repositories?: {
+    rank?: number | null,
+    owner?: string | null,
+    repo?: string | null,
+    fullName?: string | null,
+    url?: string | null,
+    description?: string | null,
+    language?: string | null,
+    languageColor?: string | null,
+    starsCount?: number | null,
+    forksCount?: number | null,
+    starsToday?: number | null,
+    starsTodayText?: string | null,
+    builtBy?: {
+      username?: string | null,
+      avatarUrl?: string | null
+    }[] | null
+  }[] | null,
+  totalResults?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

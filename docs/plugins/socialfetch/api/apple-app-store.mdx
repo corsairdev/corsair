@@ -1,0 +1,1225 @@
+---
+title: "Social Fetch API: Apple App Store"
+sidebarTitle: "Apple App Store"
+description: "Social Fetch API reference for Apple App Store: 8 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getApp
+
+`appleAppStore.getApp`
+
+Get an Apple App Store app by app id or bundle id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.getApp({ appId: '284882215' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | App Store app id (digits, e.g. `284882215`) or bundle id (e.g. `com.facebook.Facebook`). An id with the `id` prefix used in App Store links (`id284882215`) is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `language` | `string` | No | Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  app?: {
+    id?: number | null,
+    bundleId?: string | null,
+    name?: string | null,
+    url?: string | null,
+    platforms?: string[] | null,
+    deviceFamilies?: string[] | null,
+    developer?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    seller?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      currentVersion?: {
+        average?: number | null,
+        count?: number | null
+      } | null
+    } | null,
+    ageRating?: string | null,
+    contentAdvisories?: string[] | null,
+    genres?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    primaryGenre?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    currentVersion?: {
+      version?: string | null,
+      releasedAt?: string | null,
+      notes?: string | null
+    } | null,
+    releasedAt?: string | null,
+    minimumOsVersion?: string | null,
+    fileSizeBytes?: number | null,
+    languages?: string[] | null,
+    features?: string[] | null,
+    gameCenter?: boolean | null,
+    supportsDeviceLicensing?: boolean | null,
+    description?: string | null,
+    icon?: {
+      url60?: string | null,
+      url100?: string | null,
+      url512?: string | null
+    } | null,
+    screenshots?: {
+      iphone?: string[] | null,
+      ipad?: string[] | null,
+      appleTv?: string[] | null,
+      mac?: string[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppDetails
+
+`appleAppStore.getAppDetails`
+
+Get Apple App Store app details like rating histogram and version history. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.getAppDetails({ appId: '284882215' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | Numeric App Store app id, e.g. `284882215`. An id with the `id` prefix used in App Store links (`id284882215`) is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  sources?: {
+    page?: string | null,
+    catalogue?: string | null
+  } | null,
+  details?: {
+    id?: number | null,
+    bundleId?: string | null,
+    name?: string | null,
+    subtitle?: string | null,
+    url?: string | null,
+    developer?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    platforms?: string[] | null,
+    isEditorsChoice?: boolean | null,
+    editorsChoiceNote?: string | null,
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      histogram?: {
+        five?: number | null,
+        four?: number | null,
+        three?: number | null,
+        two?: number | null,
+        one?: number | null
+      } | null
+    } | null,
+    chartPosition?: {
+      rank?: number | null,
+      category?: string | null
+    } | null,
+    ageRating?: string | null,
+    ageRatingDetails?: string[] | null,
+    hasInAppPurchases?: boolean | null,
+    inAppPurchases?: {
+      name?: string | null,
+      price?: string | null
+    }[] | null,
+    topInAppPurchases?: {
+      id?: number | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null,
+      isSubscription?: boolean | null
+    }[] | null,
+    currentVersion?: {
+      version?: string | null,
+      releasedAt?: string | null,
+      notes?: string | null
+    } | null,
+    versionHistory?: {
+      version?: string | null,
+      releasedAt?: string | null,
+      notes?: string | null
+    }[] | null,
+    privacy?: {
+      policyUrl?: string | null,
+      types?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null,
+        categories?: {
+          id?: string | null,
+          title?: string | null,
+          dataTypes?: string[] | null
+        }[] | null,
+        purposes?: {
+          id?: string | null,
+          title?: string | null,
+          categories?: {
+            id?: string | null,
+            title?: string | null,
+            dataTypes?: string[] | null
+          }[] | null
+        }[] | null
+      }[] | null
+    } | null,
+    developerLinks?: {
+      type?: string | null,
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    compatibility?: {
+      device?: string | null,
+      requirement?: string | null
+    }[] | null,
+    capabilities?: {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    accessibilityFeatures?: string[] | null,
+    accessibilityUrl?: string | null,
+    copyright?: string | null,
+    events?: {
+      id?: string | null,
+      title?: string | null,
+      subtitle?: string | null,
+      detail?: string | null,
+      kind?: string | null,
+      startAt?: string | null,
+      endAt?: string | null
+    }[] | null,
+    featuredReviews?: {
+      id?: string | null,
+      title?: string | null,
+      body?: string | null,
+      rating?: number | null,
+      author?: {
+        name?: string | null
+      } | null,
+      postedAt?: string | null,
+      developerReply?: {
+        id?: string | null,
+        body?: string | null,
+        postedAt?: string | null
+      } | null
+    }[] | null,
+    similarApps?: {
+      id?: number | null,
+      bundleId?: string | null,
+      name?: string | null,
+      subtitle?: string | null,
+      developerName?: string | null,
+      rating?: number | null,
+      ratingCountText?: string | null,
+      ageRating?: string | null,
+      url?: string | null
+    }[] | null,
+    developerApps?: {
+      id?: number | null,
+      bundleId?: string | null,
+      name?: string | null,
+      subtitle?: string | null,
+      developerName?: string | null,
+      rating?: number | null,
+      ratingCountText?: string | null,
+      ageRating?: string | null,
+      url?: string | null
+    }[] | null,
+    featuredIn?: {
+      title?: string | null,
+      heading?: string | null,
+      url?: string | null
+    }[] | null,
+    bundleParents?: {
+      id?: number | null,
+      bundleId?: string | null,
+      name?: string | null,
+      subtitle?: string | null,
+      developerName?: string | null,
+      rating?: number | null,
+      ratingCountText?: string | null,
+      ageRating?: string | null,
+      url?: string | null
+    }[] | null,
+    screenshots?: {
+      iphone?: string[] | null,
+      ipad?: string[] | null,
+      mac?: string[] | null,
+      appleTv?: string[] | null,
+      watch?: string[] | null,
+      vision?: string[] | null,
+      messages?: string[] | null
+    } | null,
+    previewVideos?: {
+      platform?: string | null,
+      url?: string | null,
+      posterUrl?: string | null,
+      width?: number | null,
+      height?: number | null
+    }[] | null
+  } | null,
+  catalogue?: {
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      histogram?: {
+        five?: number | null,
+        four?: number | null,
+        three?: number | null,
+        two?: number | null,
+        one?: number | null
+      } | null
+    } | null,
+    ageRating?: {
+      label?: string | null,
+      value?: number | null,
+      description?: string | null,
+      descriptors?: string[] | null
+    } | null,
+    chartPositions?: {
+      appStore?: {
+        chart?: string | null,
+        genreId?: number | null,
+        genre?: string | null,
+        rank?: number | null
+      } | null,
+      messages?: {
+        chart?: string | null,
+        genreId?: number | null,
+        genre?: string | null,
+        rank?: number | null
+      } | null
+    } | null,
+    privacy?: {
+      managePrivacyChoicesUrl?: string | null,
+      types?: {
+        id?: string | null,
+        title?: string | null,
+        description?: string | null,
+        categories?: {
+          id?: string | null,
+          title?: string | null,
+          dataTypes?: string[] | null
+        }[] | null,
+        purposes?: {
+          id?: string | null,
+          title?: string | null,
+          categories?: {
+            id?: string | null,
+            title?: string | null,
+            dataTypes?: string[] | null
+          }[] | null
+        }[] | null
+      }[] | null
+    } | null,
+    requirements?: {
+      deviceFamily?: string | null,
+      text?: string | null
+    }[] | null,
+    accessibility?: {
+    } | null,
+    distributionKind?: string | null,
+    isAppleArcade?: boolean | null,
+    isPreorder?: boolean | null,
+    gameCenterFeatures?: string[] | null,
+    macCompatible?: boolean | null,
+    genres?: {
+      id?: number | null,
+      name?: string | null,
+      parentId?: number | null
+    }[] | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    developer?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null,
+      hasApps?: boolean | null,
+      hasGames?: boolean | null
+    } | null,
+    events?: {
+      id?: string | null,
+      name?: string | null,
+      subtitle?: string | null,
+      description?: string | null,
+      kind?: string | null,
+      startAt?: string | null,
+      endAt?: string | null,
+      promotedAt?: string | null,
+      url?: string | null,
+      deepLink?: string | null,
+      requirement?: string | null
+    }[] | null,
+    platforms?: {
+      platform?: string | null,
+      bundleId?: string | null,
+      seller?: string | null,
+      subtitle?: string | null,
+      copyright?: string | null,
+      releasedAt?: string | null,
+      description?: string | null,
+      price?: {
+        amount?: number | null,
+        formatted?: string | null,
+        currency?: string | null,
+        type?: string | null
+      } | null,
+      downloadSizeBytes?: number | null,
+      minimumOsVersion?: string | null,
+      requirementsText?: string | null,
+      languages?: {
+        name?: string | null,
+        tag?: string | null
+      }[] | null,
+      currentVersionBuildId?: number | null,
+      versionHistory?: {
+        version?: string | null,
+        releasedAt?: string | null,
+        notes?: string | null,
+        buildId?: number | null
+      }[] | null,
+      developerLinks?: {
+        website?: string | null,
+        support?: string | null,
+        privacyPolicy?: string | null
+      } | null,
+      hasInAppPurchases?: boolean | null,
+      capabilities?: {
+      } | null,
+      icon?: string | null,
+      screenshots?: {
+      } | null,
+      previewVideos?: {
+        bucket?: string | null,
+        videoUrl?: string | null,
+        posterUrl?: string | null
+      }[] | null,
+      editorial?: {
+        tagline?: string | null,
+        short?: string | null,
+        standard?: string | null
+      } | null,
+      editorialBadge?: string | null,
+      mac?: {
+        runsOnAppleSilicon?: boolean | null,
+        runsOnIntel?: boolean | null,
+        requiresRosetta?: boolean | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApps
+
+`appleAppStore.getApps`
+
+Get up to 200 Apple App Store apps in one request. Cost: 1 credit per app reference; up to 200 app references per request; max 200 credits; an app reference that isn't found is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.getApps({
+	url: ['284882215'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string[] \| string` | Yes | An App Store link, numeric app id or bundle id. Repeat `url` for each app, up to 200. A repeated id or bundle id is billed once; an id and its bundle id are separate references. Every app is looked up in `country`. |
+| `country` | `string` | No | Two-letter App Store storefront (country) code, e.g. `us`, `gb`, `jp`. Every app in the request is looked up in this storefront, whatever storefront a pasted link names. Default: `us`. |
+| `language` | `string` | No | Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  storefront?: string | null,
+  results?: {
+    input?: string | null,
+    requestedAs?: string | null,
+    lookupStatus?: string | null,
+    app?: {
+      id?: number | null,
+      bundleId?: string | null,
+      name?: string | null,
+      url?: string | null,
+      platforms?: string[] | null,
+      deviceFamilies?: string[] | null,
+      developer?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      seller?: {
+        name?: string | null,
+        url?: string | null
+      } | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        formatted?: string | null
+      } | null,
+      ratings?: {
+        average?: number | null,
+        count?: number | null,
+        currentVersion?: {
+          average?: number | null,
+          count?: number | null
+        } | null
+      } | null,
+      ageRating?: string | null,
+      contentAdvisories?: string[] | null,
+      genres?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      primaryGenre?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      currentVersion?: {
+        version?: string | null,
+        releasedAt?: string | null,
+        notes?: string | null
+      } | null,
+      releasedAt?: string | null,
+      minimumOsVersion?: string | null,
+      fileSizeBytes?: number | null,
+      languages?: string[] | null,
+      features?: string[] | null,
+      gameCenter?: boolean | null,
+      supportsDeviceLicensing?: boolean | null,
+      description?: string | null,
+      icon?: {
+        url60?: string | null,
+        url100?: string | null,
+        url512?: string | null
+      } | null,
+      screenshots?: {
+        iphone?: string[] | null,
+        ipad?: string[] | null,
+        appleTv?: string[] | null,
+        mac?: string[] | null
+      } | null
+    } | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeveloper
+
+`appleAppStore.getDeveloper`
+
+Get an App Store developer and every app they publish. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.getDeveloper({ developerId: '284882218' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `developerId` | `string \| number` | Yes | App Store developer id, e.g. `284882218` for Meta Platforms. It is the `developer.id` on every app. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `language` | `string` | No | Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  developer?: {
+    id?: number | null,
+    name?: string | null,
+    url?: string | null,
+    primaryGenre?: {
+      id?: number | null,
+      name?: string | null
+    } | null
+  } | null,
+  apps?: {
+    id?: number | null,
+    bundleId?: string | null,
+    name?: string | null,
+    url?: string | null,
+    platforms?: string[] | null,
+    deviceFamilies?: string[] | null,
+    developer?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    seller?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      currentVersion?: {
+        average?: number | null,
+        count?: number | null
+      } | null
+    } | null,
+    ageRating?: string | null,
+    contentAdvisories?: string[] | null,
+    genres?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    primaryGenre?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    currentVersion?: {
+      version?: string | null,
+      releasedAt?: string | null,
+      notes?: string | null
+    } | null,
+    releasedAt?: string | null,
+    minimumOsVersion?: string | null,
+    fileSizeBytes?: number | null,
+    languages?: string[] | null,
+    features?: string[] | null,
+    gameCenter?: boolean | null,
+    supportsDeviceLicensing?: boolean | null,
+    description?: string | null,
+    icon?: {
+      url60?: string | null,
+      url100?: string | null,
+      url512?: string | null
+    } | null,
+    screenshots?: {
+      iphone?: string[] | null,
+      ipad?: string[] | null,
+      appleTv?: string[] | null,
+      mac?: string[] | null
+    } | null
+  }[] | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCharts
+
+`appleAppStore.listCharts`
+
+List Apple App Store charts with full app records. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.listCharts({ chart: 'top-free', platform: 'iphone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `chart` | `top-free \| top-paid \| top-grossing \| new \| new-free \| new-paid` | No | `top-free`, `top-paid`, `top-grossing`, `new`, `new-free` or `new-paid`. `top-grossing` is available on iPhone and iPad; the `new` charts on iPhone only. Default: `top-free`. |
+| `platform` | `iphone \| ipad \| mac` | No | `iphone`, `ipad` or `mac`. Default: `iphone`. |
+| `genre` | `number` | No | Genre id to rank within, e.g. `6014` for Games or `6005` for Social Networking. Default: `36`, all apps. |
+| `limit` | `number` | No | Ranks to return, 1-200 (1-100 for top-grossing and the new charts). Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  chart?: string | null,
+  platform?: string | null,
+  genreId?: number | null,
+  entries?: {
+    rank?: number | null,
+    id?: number | null,
+    app?: {
+      id?: number | null,
+      bundleId?: string | null,
+      name?: string | null,
+      url?: string | null,
+      platforms?: string[] | null,
+      deviceFamilies?: string[] | null,
+      developer?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      seller?: {
+        name?: string | null,
+        url?: string | null
+      } | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        formatted?: string | null
+      } | null,
+      ratings?: {
+        average?: number | null,
+        count?: number | null,
+        currentVersion?: {
+          average?: number | null,
+          count?: number | null
+        } | null
+      } | null,
+      ageRating?: string | null,
+      contentAdvisories?: string[] | null,
+      genres?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      primaryGenre?: {
+        id?: number | null,
+        name?: string | null
+      } | null,
+      currentVersion?: {
+        version?: string | null,
+        releasedAt?: string | null,
+        notes?: string | null
+      } | null,
+      releasedAt?: string | null,
+      minimumOsVersion?: string | null,
+      fileSizeBytes?: number | null,
+      languages?: string[] | null,
+      features?: string[] | null,
+      gameCenter?: boolean | null,
+      supportsDeviceLicensing?: boolean | null,
+      description?: string | null,
+      icon?: {
+        url60?: string | null,
+        url100?: string | null,
+        url512?: string | null
+      } | null,
+      screenshots?: {
+        iphone?: string[] | null,
+        ipad?: string[] | null,
+        appleTv?: string[] | null,
+        mac?: string[] | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInAppPurchases
+
+`appleAppStore.listInAppPurchases`
+
+List in-app purchases and subscriptions an Apple App Store app sells. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.listInAppPurchases({ appId: '553834731' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | Numeric App Store app id, e.g. `284882215`. An id with the `id` prefix used in App Store links (`id284882215`) is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `page` | `number` | No | Page number (1-based), 10 products a page. The details route carries only the first 10; this list goes on to the end, and a large app can list thousands. The order can change, so de-duplicate on `id`. Default: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  appId?: number | null,
+  items?: {
+    id?: string | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    price?: {
+      amount?: number | null,
+      formatted?: string | null,
+      currency?: string | null
+    } | null,
+    isSubscription?: boolean | null,
+    recurringPeriod?: string | null,
+    introOffers?: {
+      type?: string | null,
+      mode?: string | null,
+      price?: number | null,
+      formatted?: string | null,
+      period?: string | null
+    }[] | null,
+    familyShareable?: boolean | null,
+    subscriptionFamily?: {
+      id?: string | null,
+      name?: string | null,
+      rank?: number | null
+    } | null,
+    url?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviews
+
+`appleAppStore.listReviews`
+
+List customer reviews for an Apple App Store app with developer replies. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.listReviews({ appId: '284882215', sort: 'recent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | Numeric App Store app id, e.g. `284882215`. An id with the `id` prefix used in App Store links (`id284882215`) is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `sort` | `recent \| helpful \| favorable \| critical` | No | `recent` (newest first), `helpful` (Apple's own ranking), `favorable` (newest 5 star reviews only) or `critical` (newest 1 star reviews only). Default: `recent`. |
+| `page` | `number` | No | Page number (1-based), 20 reviews a page, up to page 5,000. A deep page of a very long list can come back empty with `depthLimited: true`; ask again or try another sort; stop at the first empty page. Default: 1. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  appId?: number | null,
+  sort?: string | null,
+  reviews?: {
+    id?: string | null,
+    title?: string | null,
+    body?: string | null,
+    rating?: number | null,
+    postedAt?: string | null,
+    isEdited?: boolean | null,
+    author?: {
+      name?: string | null
+    } | null,
+    developerReply?: {
+      id?: string | null,
+      body?: string | null,
+      postedAt?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  depthLimited?: boolean | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchApps
+
+`appleAppStore.searchApps`
+
+Search the App Store for apps by keyword in any storefront, up to 200 results. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.appleAppStore.searchApps({ query: 'facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search text. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`. |
+| `language` | `string` | No | Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language. |
+| `platform` | `iphone \| ipad \| mac` | No | Where to search: `iphone` (iPhone and iPad apps), `ipad` or `mac`. Default: `iphone`. |
+| `limit` | `number` | No | Results to return, 1-200. Search often has 10 to 20 percent fewer results than asked for, so a shorter list is not an error. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  query?: string | null,
+  platform?: string | null,
+  results?: {
+    id?: number | null,
+    bundleId?: string | null,
+    name?: string | null,
+    url?: string | null,
+    platforms?: string[] | null,
+    deviceFamilies?: string[] | null,
+    developer?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    seller?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      currentVersion?: {
+        average?: number | null,
+        count?: number | null
+      } | null
+    } | null,
+    ageRating?: string | null,
+    contentAdvisories?: string[] | null,
+    genres?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    primaryGenre?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    currentVersion?: {
+      version?: string | null,
+      releasedAt?: string | null,
+      notes?: string | null
+    } | null,
+    releasedAt?: string | null,
+    minimumOsVersion?: string | null,
+    fileSizeBytes?: number | null,
+    languages?: string[] | null,
+    features?: string[] | null,
+    gameCenter?: boolean | null,
+    supportsDeviceLicensing?: boolean | null,
+    description?: string | null,
+    icon?: {
+      url60?: string | null,
+      url100?: string | null,
+      url512?: string | null
+    } | null,
+    screenshots?: {
+      iphone?: string[] | null,
+      ipad?: string[] | null,
+      appleTv?: string[] | null,
+      mac?: string[] | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

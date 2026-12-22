@@ -1,0 +1,1668 @@
+---
+title: "Social Fetch API: Npm"
+sidebarTitle: "Npm"
+description: "Social Fetch API reference for Npm: 18 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDownloads
+
+`npm.getDownloads`
+
+Get npm downloads for a package over a period or a day range, or the whole registry's total. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getDownloads({ name: 'express', period: 'last-week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Package name. Omit it for the whole registry's download total. |
+| `period` | `last-day \| last-week \| last-month \| last-year` | No | Window: `last-day`, `last-week`, `last-month` or `last-year`. Default: `last-week` unless `from`/`to` are given. |
+| `from` | `string` | No | First day of the range, `YYYY-MM-DD`. Download data starts on 2015-01-10; a `from` after today is refused. A range spans up to 18 months; a longer range keeps its newest 18 months and sets `clamped`. |
+| `to` | `string` | No | Last day of the range, `YYYY-MM-DD`. Must be on or after `from`; a `to` before 2015-01-10 is refused. A range spans up to 18 months; a longer range keeps its newest 18 months and sets `clamped`. |
+| `granularity` | `total \| daily` | No | `total` for one number, `daily` for one row per day. Default: `total`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  granularity?: string | null,
+  total?: number | null,
+  start?: string | null,
+  end?: string | null,
+  days?: {
+    day?: string | null,
+    downloads?: number | null
+  }[] | null,
+  clamped?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrg
+
+`npm.getOrg`
+
+Get an npm org or scope profile, including the type npm actually stores. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getOrg({ name: 'babel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm org or scope name, e.g. `babel`. Case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  org?: {
+    name?: string | null,
+    type?: string | null,
+    fullName?: string | null,
+    githubUsername?: string | null,
+    description?: string | null,
+    requiresTwoFactor?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    orgs?: {
+    }[] | null,
+    packagesTotal?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackage
+
+`npm.getPackage`
+
+Get an npm package's latest version, every dist-tag, publisher, dependencies and last week's downloads. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getPackage({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  distTags?: {
+  } | null,
+  latestVersion?: string | null,
+  package?: {
+    name?: string | null,
+    scope?: string | null,
+    version?: string | null,
+    description?: string | null,
+    keywords?: string[] | null,
+    license?: string | {
+      type?: string | null,
+      url?: string | null
+    } | any | null | null,
+    homepage?: string | null,
+    bugsUrl?: string | null,
+    repository?: {
+      type?: string | null,
+      url?: string | null,
+      directory?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    contributors?: {
+      name?: string | null,
+      url?: string | null,
+      githubUsername?: string | null
+    }[] | null,
+    maintainers?: {
+      username?: string | null
+    }[] | null,
+    publisher?: {
+      username?: string | null,
+      trustedPublisher?: {
+        id?: string | null,
+        oidcConfigId?: string | null
+      } | null,
+      approver?: {
+        username?: string | null
+      } | null
+    } | null,
+    funding?: {
+      type?: string | null,
+      url?: string | null
+    }[] | null,
+    deprecated?: string | null,
+    hasInstallScript?: boolean | null,
+    bin?: {
+    } | null,
+    entrypoints?: {
+      main?: string | null,
+      module?: string | null,
+      types?: string | null,
+      type?: string | null,
+      exports?: string | (any | null)[] | {
+      } | any | null | null
+    } | null,
+    files?: string[] | null,
+    sideEffects?: boolean | null,
+    engines?: {
+    } | null,
+    os?: string[] | null,
+    cpu?: string[] | null,
+    workspaces?: string[] | null,
+    scripts?: {
+    } | null,
+    dependencies?: {
+    } | null,
+    devDependencies?: {
+    } | null,
+    peerDependencies?: {
+    } | null,
+    peerDependenciesMeta?: {
+    } | null,
+    optionalDependencies?: {
+    } | null,
+    bundleDependencies?: string[] | boolean | any | null | null,
+    dist?: {
+      tarballUrl?: string | null,
+      shasum?: string | null,
+      integrity?: string | null,
+      fileCount?: number | null,
+      unpackedSize?: number | null,
+      signatures?: {
+        keyid?: string | null,
+        sig?: string | null
+      }[] | null
+    } | null,
+    provenance?: {
+      available?: boolean | null,
+      predicateType?: string | null
+    } | null,
+    gitHead?: string | null,
+    publishedWith?: {
+      node?: string | null,
+      npm?: string | null
+    } | null,
+    types?: string | string | null | null
+  } | null,
+  downloads?: {
+    weekly?: number | null,
+    start?: string | null,
+    end?: string | null
+  } | null,
+  complete?: boolean | null,
+  missing?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackageDetails
+
+`npm.getPackageDetails`
+
+Get an npm package's full registry document. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getPackageDetails({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  package?: {
+    name?: string | null,
+    scope?: string | null,
+    version?: string | null,
+    description?: string | null,
+    keywords?: string[] | null,
+    license?: string | {
+      type?: string | null,
+      url?: string | null
+    } | any | null | null,
+    homepage?: string | null,
+    bugsUrl?: string | null,
+    repository?: {
+      type?: string | null,
+      url?: string | null,
+      directory?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    contributors?: {
+      name?: string | null,
+      url?: string | null,
+      githubUsername?: string | null
+    }[] | null,
+    maintainers?: {
+      username?: string | null
+    }[] | null,
+    publisher?: {
+      username?: string | null,
+      trustedPublisher?: {
+        id?: string | null,
+        oidcConfigId?: string | null
+      } | null,
+      approver?: {
+        username?: string | null
+      } | null
+    } | null,
+    funding?: {
+      type?: string | null,
+      url?: string | null
+    }[] | null,
+    deprecated?: string | null,
+    hasInstallScript?: boolean | null,
+    bin?: {
+    } | null,
+    entrypoints?: {
+      main?: string | null,
+      module?: string | null,
+      types?: string | null,
+      type?: string | null,
+      exports?: string | (any | null)[] | {
+      } | any | null | null
+    } | null,
+    files?: string[] | null,
+    sideEffects?: boolean | null,
+    engines?: {
+    } | null,
+    os?: string[] | null,
+    cpu?: string[] | null,
+    workspaces?: string[] | null,
+    scripts?: {
+    } | null,
+    dependencies?: {
+    } | null,
+    devDependencies?: {
+    } | null,
+    peerDependencies?: {
+    } | null,
+    peerDependenciesMeta?: {
+    } | null,
+    optionalDependencies?: {
+    } | null,
+    bundleDependencies?: string[] | boolean | any | null | null,
+    dist?: {
+      tarballUrl?: string | null,
+      shasum?: string | null,
+      integrity?: string | null,
+      fileCount?: number | null,
+      unpackedSize?: number | null,
+      signatures?: {
+        keyid?: string | null,
+        sig?: string | null
+      }[] | null
+    } | null,
+    provenance?: {
+      available?: boolean | null,
+      predicateType?: string | null
+    } | null,
+    gitHead?: string | null,
+    publishedWith?: {
+      node?: string | null,
+      npm?: string | null
+    } | null,
+    types?: string | string | null | null,
+    distTags?: {
+    } | null,
+    latestVersion?: string | null,
+    createdAt?: string | null,
+    modifiedAt?: string | null,
+    starCount?: number | null,
+    readme?: string | null,
+    readmeFilename?: string | null,
+    versionCount?: number | null,
+    unpublished?: {
+      at?: string | null,
+      versions?: string[] | null
+    } | null,
+    dependentsCount?: number | null,
+    downloads?: {
+      weekly?: {
+        from?: string | null,
+        to?: string | null,
+        downloads?: number | null
+      }[] | null
+    } | null,
+    lastPublish?: {
+      username?: string | null,
+      at?: string | null
+    } | null,
+    isSecurityPlaceholder?: boolean | null,
+    versions?: {
+      version?: string | null,
+      publishedAt?: string | null,
+      deprecated?: string | null,
+      hasProvenance?: boolean | null,
+      integrity?: string | null,
+      unpackedSize?: number | null,
+      fileCount?: number | null
+    }[] | null
+  } | null,
+  complete?: boolean | null,
+  missing?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPackagesDownloads
+
+`npm.getPackagesDownloads`
+
+Get npm downloads for up to 128 package names in one call, one result per requested name. Cost: 1 credit per name; up to 128 names per request; max 128 credits; a name that is not found is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getPackagesDownloads({
+	names: ['express', 'react', 'lodash'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[] \| string` | Yes | Comma-separated package names, 1 to 128, with at most 20 scoped names because each one is looked up separately. |
+| `period` | `last-day \| last-week \| last-month \| last-year` | No | Window: `last-day`, `last-week`, `last-month` or `last-year`. Default: `last-week` unless `from`/`to` are given. |
+| `from` | `string` | No | First day of the range, `YYYY-MM-DD`. Download data starts on 2015-01-10; a `from` after today is refused. A range spans up to 18 months; a longer range keeps its newest 18 months and sets `clamped`. |
+| `to` | `string` | No | Last day of the range, `YYYY-MM-DD`. Must be on or after `from`; a `to` before 2015-01-10 is refused. A range spans up to 18 months; a longer range keeps its newest 18 months and sets `clamped`. |
+| `granularity` | `total \| daily` | No | `total` for one number, `daily` for one row per day. Default: `total`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    name?: string | null,
+    status?: string | null,
+    start?: string | null,
+    end?: string | null,
+    total?: number | null,
+    days?: {
+      day?: string | null,
+      downloads?: number | null
+    }[] | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null,
+    unavailable?: number | null
+  } | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProvenance
+
+`npm.getProvenance`
+
+Get the publish and SLSA provenance attestations attached to an npm version, decoded from their sigstore bundles. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getProvenance({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+| `version` | `string` | No | Exact version or dist-tag. A dist-tag is resolved to the version it points to. Default: `latest`. |
+| `include` | `raw` | No | `raw` also returns each sigstore bundle. Signatures are decoded, not verified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  version?: string | null,
+  attestations?: {
+    kind?: string | null,
+    predicateType?: string | null,
+    subject?: {
+      purl?: string | null,
+      sha512?: string | null
+    } | null,
+    source?: {
+      repositoryUrl?: string | null,
+      workflowPath?: string | null,
+      ref?: string | null,
+      commit?: string | null,
+      event?: string | null,
+      repositoryId?: string | null,
+      ownerId?: string | null
+    } | null,
+    builder?: string | null,
+    runUrl?: string | null,
+    transparencyLog?: {
+      logIndex?: number | null,
+      integratedAt?: string | null
+    } | null,
+    raw?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`npm.getUser`
+
+Get an npm user's profile. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getUser({ username: 'sindresorhus' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | npm username, e.g. `sindresorhus`. Case-sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    name?: string | null,
+    type?: string | null,
+    fullName?: string | null,
+    githubUsername?: string | null,
+    description?: string | null,
+    requiresTwoFactor?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    orgs?: {
+    }[] | null,
+    packagesTotal?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`npm.getVersion`
+
+Get one npm package version by exact version or dist-tag. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getVersion({ name: 'express', version: '5.3.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+| `version` | `string` | Yes | Exact version or dist-tag, e.g. `5.3.0`, `5.0.0-alpha.1`, `latest` or `latest-4`. Semver ranges (`^4`, `4.x`) are refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  version?: {
+    name?: string | null,
+    scope?: string | null,
+    version?: string | null,
+    description?: string | null,
+    keywords?: string[] | null,
+    license?: string | {
+      type?: string | null,
+      url?: string | null
+    } | any | null | null,
+    homepage?: string | null,
+    bugsUrl?: string | null,
+    repository?: {
+      type?: string | null,
+      url?: string | null,
+      directory?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      url?: string | null
+    } | null,
+    contributors?: {
+      name?: string | null,
+      url?: string | null,
+      githubUsername?: string | null
+    }[] | null,
+    maintainers?: {
+      username?: string | null
+    }[] | null,
+    publisher?: {
+      username?: string | null,
+      trustedPublisher?: {
+        id?: string | null,
+        oidcConfigId?: string | null
+      } | null,
+      approver?: {
+        username?: string | null
+      } | null
+    } | null,
+    funding?: {
+      type?: string | null,
+      url?: string | null
+    }[] | null,
+    deprecated?: string | null,
+    hasInstallScript?: boolean | null,
+    bin?: {
+    } | null,
+    entrypoints?: {
+      main?: string | null,
+      module?: string | null,
+      types?: string | null,
+      type?: string | null,
+      exports?: string | (any | null)[] | {
+      } | any | null | null
+    } | null,
+    files?: string[] | null,
+    sideEffects?: boolean | null,
+    engines?: {
+    } | null,
+    os?: string[] | null,
+    cpu?: string[] | null,
+    workspaces?: string[] | null,
+    scripts?: {
+    } | null,
+    dependencies?: {
+    } | null,
+    devDependencies?: {
+    } | null,
+    peerDependencies?: {
+    } | null,
+    peerDependenciesMeta?: {
+    } | null,
+    optionalDependencies?: {
+    } | null,
+    bundleDependencies?: string[] | boolean | any | null | null,
+    dist?: {
+      tarballUrl?: string | null,
+      shasum?: string | null,
+      integrity?: string | null,
+      fileCount?: number | null,
+      unpackedSize?: number | null,
+      signatures?: {
+        keyid?: string | null,
+        sig?: string | null
+      }[] | null
+    } | null,
+    provenance?: {
+      available?: boolean | null,
+      predicateType?: string | null
+    } | null,
+    gitHead?: string | null,
+    publishedWith?: {
+      node?: string | null,
+      npm?: string | null
+    } | null,
+    types?: string | string | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersionDownloads
+
+`npm.getVersionDownloads`
+
+Get last week's npm downloads for every version of a package. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.getVersionDownloads({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  package?: string | null,
+  downloads?: {
+  } | null,
+  versionCount?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdvisories
+
+`npm.listAdvisories`
+
+List the security advisories affecting an npm package version, or every version. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listAdvisories({ name: 'lodash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+| `version` | `all \| string` | No | Exact version or dist-tag to check, `all` for every version, or omit for `latest`. A dist-tag is resolved to the version it points to. Semver ranges are not resolved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  versions?: string[] | null,
+  advisories?: {
+    id?: number | null,
+    url?: string | null,
+    title?: string | null,
+    severity?: string | null,
+    vulnerableVersions?: string | null,
+    cwe?: string[] | null,
+    cvss?: {
+      score?: number | null,
+      vectorString?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDependents
+
+`npm.listDependents`
+
+List packages that depend on an npm package, 36 per page; a page past the served list is empty. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listDependents({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+| `page` | `number` | No | 1-based page number. Each page carries 36 rows and the list stops at page 11; a page past it is an empty page. Default: 1. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  dependents?: {
+    name?: string | null,
+    description?: string | null,
+    version?: string | null,
+    distTags?: {
+    } | null,
+    maintainers?: string[] | null,
+    publisher?: {
+      username?: string | null
+    } | null,
+    lastPublish?: {
+      username?: string | null,
+      at?: string | null
+    } | null,
+    publishedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    types?: {
+      typescript?: {
+        bundled?: string | null,
+        package?: string | null
+      } | null
+    } | null,
+    isHighImpact?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgPackages
+
+`npm.listOrgPackages`
+
+List the packages an npm org or scope can publish, 25 per page. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listOrgPackages({ name: 'babel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm org or scope name, e.g. `babel`. Case-sensitive. |
+| `page` | `number` | No | 1-based page number. Default: 1. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  scopeType?: string | string | null | null,
+  packages?: {
+    name?: string | null,
+    description?: string | null,
+    version?: string | null,
+    distTags?: {
+    } | null,
+    maintainers?: string[] | null,
+    publisher?: {
+      username?: string | null
+    } | null,
+    lastPublish?: {
+      username?: string | null,
+      at?: string | null
+    } | null,
+    publishedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    types?: {
+      typescript?: {
+        bundled?: string | null,
+        package?: string | null
+      } | null
+    } | null,
+    isHighImpact?: boolean | null
+  }[] | null,
+  total?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistryChanges
+
+`npm.listRegistryChanges`
+
+List npm registry changes from a sequence cursor, with deleted-document markers. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listRegistryChanges({ since: 141000000, limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `number \| null` | No | Start after this sequence. Omit it or use `0` for the oldest changes. No call returns the current sequence: for recent changes pass one such as `141000000`, then your stored `lastSeq`. Not with `cursor`. |
+| `limit` | `number` | No | Changes per page, 1 to 1000. Default: 100. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  changes?: {
+    seq?: number | null,
+    name?: string | null,
+    deleted?: boolean | null
+  }[] | null,
+  lastSeq?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistryPackages
+
+`npm.listRegistryPackages`
+
+List npm package names in registry key order, with an opaque cursor. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listRegistryPackages({ after: 'express', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Inclusive start: the named package is the first row. Leave it out to start at the beginning. |
+| `limit` | `number` | No | Names per page, 1 to 1000. Default: 1000. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  packages?: {
+    name?: string | null
+  }[] | null,
+  total?: number | null,
+  offset?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRegistryRecent
+
+`npm.listRegistryRecent`
+
+List recent npm package updates, newest first, at most 50 items. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listRegistryRecent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    description?: string | null,
+    publisher?: string | null,
+    publishedAt?: string | null
+  }[] | null,
+  count?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPackages
+
+`npm.listUserPackages`
+
+List the packages an npm user can publish, 25 per page. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listUserPackages({ username: 'sindresorhus' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | npm username, e.g. `sindresorhus`. Case-sensitive. |
+| `page` | `number` | No | 1-based page number. Default: 1. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  username?: string | null,
+  packages?: {
+    name?: string | null,
+    description?: string | null,
+    version?: string | null,
+    distTags?: {
+    } | null,
+    maintainers?: string[] | null,
+    publisher?: {
+      username?: string | null
+    } | null,
+    lastPublish?: {
+      username?: string | null,
+      at?: string | null
+    } | null,
+    publishedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    types?: {
+      typescript?: {
+        bundled?: string | null,
+        package?: string | null
+      } | null
+    } | null,
+    isHighImpact?: boolean | null
+  }[] | null,
+  total?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`npm.listVersions`
+
+List an npm package's versions, newest first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.listVersions({ name: 'express' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`. |
+| `limit` | `number` | No | Versions per page, 1 to 200. Default: 100. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  name?: string | null,
+  versions?: {
+    version?: string | null,
+    publishedAt?: string | null,
+    deprecated?: string | null,
+    hasProvenance?: boolean | null,
+    integrity?: string | null,
+    unpackedSize?: number | null,
+    fileCount?: number | null
+  }[] | null,
+  versionCount?: number | null,
+  unpublished?: {
+    at?: string | null,
+    versions?: string[] | null
+  } | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`npm.search`
+
+Search the npm registry by words and qualifiers, ranked by npm's search score; a page past the results is empty. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.npm.search({ query: 'react' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search text, 2 to 64 characters. A single emoji counts as two characters. The registry's qualifiers work: `author:isaacs`, `maintainer:`, `keywords:a,b`, `not:deprecated`, `@scope`. |
+| `sort` | `optimal \| popularity \| quality \| maintenance` | No | Ranking: `optimal` (npm's blend), or a single component. Default: `optimal`. |
+| `quality` | `number \| null` | No | Quality weight, 0 to 1. |
+| `popularity` | `number \| null` | No | Popularity weight, 0 to 1. |
+| `maintenance` | `number \| null` | No | Maintenance weight, 0 to 1. |
+| `limit` | `number` | No | Results per page, 1 to 250. Default: 20. |
+| `page` | `number` | No | 1-based page number. The registry accepts a starting offset only up to 5000, so a page past the reachable results is an empty page. Default: 1. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only continues the same lookup and filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    name?: string | null,
+    version?: string | null,
+    description?: string | null,
+    keywords?: string[] | null,
+    license?: string | null,
+    homepage?: string | null,
+    repositoryUrl?: string | null,
+    bugsUrl?: string | null,
+    publishedAt?: string | null,
+    publisher?: {
+      username?: string | null,
+      trustedPublisher?: {
+        id?: string | null,
+        oidcConfigId?: string | null
+      } | null,
+      approver?: {
+        username?: string | null
+      } | null
+    } | null,
+    maintainers?: {
+      username?: string | null
+    }[] | null,
+    score?: {
+      final?: number | null,
+      quality?: number | null,
+      popularity?: number | null,
+      maintenance?: number | null
+    } | null,
+    searchScore?: number | null,
+    downloads?: {
+      weekly?: number | null,
+      monthly?: number | null
+    } | null,
+    dependentsCount?: number | null,
+    indexedAt?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    page?: number | null,
+    perPage?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
