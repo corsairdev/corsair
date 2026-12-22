@@ -30,7 +30,7 @@ it.each(Object.entries(events))(
 		};
 		expect(await contract.verify(req, secret)).toBe(true);
 		expect(contract.eventName(req)).toBe(action);
-		const before = jest.fn(),
+		const before = jest.fn().mockReturnValue({ passToAfter: 'correlation' }),
 			after = jest.fn();
 		const [group, name] = action.split('.');
 		const receiver = heroku({
@@ -44,6 +44,25 @@ it.each(Object.entries(events))(
 		);
 		expect(before).toHaveBeenCalledTimes(1);
 		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({ id: 'app-123' });
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(after.mock.calls[0]?.[2]).toBe('correlation');
+		expect(JSON.stringify(after.mock.calls[0]?.[1]?.data)).not.toContain(
+			'hidden',
+		);
+		before.mockReturnValueOnce({ continue: false });
+		await processWebhook(
+			createCorsair({ plugins: [receiver] }),
+			headers,
+			rawBody,
+		);
+		expect(before).toHaveBeenCalledTimes(2);
+		expect(after).toHaveBeenCalledTimes(1);
+		await processWebhook(
+			createCorsair({ plugins: [receiver] }),
+			headers,
+			rawBody + ' ',
+		);
+		expect(before).toHaveBeenCalledTimes(2);
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
 			'hidden',

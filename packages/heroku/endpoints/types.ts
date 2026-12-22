@@ -281,7 +281,7 @@ export const herokuEndpointInputSchemas = {
 			.regex(/^[ -~]+$/)
 			.optional(),
 	}),
-	'dynoSize.listAppDynoSizes': z.strictObject({
+	'dynoSize.listForApp': z.strictObject({
 		app_id_or_name: pathId,
 		range: z
 			.string()
@@ -410,7 +410,7 @@ export const herokuEndpointInputSchemas = {
 			.regex(/^[ -~]+$/)
 			.optional(),
 	}),
-	'pipelineStack.defaultStack': z.strictObject({ pipeline_id: pathId }),
+	'pipelineStack.getDefault': z.strictObject({ pipeline_id: pathId }),
 	'plan.get': z.strictObject({ plan_id_or_name: pathId }),
 	'plan.getByAddOn': z.strictObject({
 		add_on_service_id_or_name: pathId,
@@ -450,9 +450,9 @@ export const herokuEndpointInputSchemas = {
 		app_id_or_name: pathId,
 		body: z.strictObject({ release: z.string().min(1) }),
 	}),
-	'reviewApp.getReviewApp': z.strictObject({ review_app_id: pathId }),
+	'reviewApp.get': z.strictObject({ review_app_id: pathId }),
 	'reviewApp.remove': z.strictObject({ review_app_id: pathId }),
-	'reviewApp.getReviewAppByAppId': z.strictObject({ app_id_or_name: pathId }),
+	'reviewApp.getByApp': z.strictObject({ app_id_or_name: pathId }),
 	'reviewApp.list': z.strictObject({
 		pipeline_id: pathId,
 		range: z
@@ -460,7 +460,7 @@ export const herokuEndpointInputSchemas = {
 			.regex(/^[ -~]+$/)
 			.optional(),
 	}),
-	'reviewApp.configurationInfo': z.strictObject({ pipeline_id: pathId }),
+	'reviewApp.getConfiguration': z.strictObject({ pipeline_id: pathId }),
 	'sniEndpoint.get': z.strictObject({
 		app_id_or_name: pathId,
 		sni_endpoint_id_or_name: pathId,
@@ -479,10 +479,10 @@ export const herokuEndpointInputSchemas = {
 			.optional(),
 	}),
 	'space.get': z.strictObject({ space_id_or_name: pathId }),
-	'space.networkAddressTranslationInfo': z.strictObject({
+	'space.getNetworkAddressTranslation': z.strictObject({
 		space_id_or_name: pathId,
 	}),
-	'spaceTopology.topology': z.strictObject({ space_id_or_name: pathId }),
+	'spaceTopology.get': z.strictObject({ space_id_or_name: pathId }),
 	'stack.get': z.strictObject({ stack_name_or_id: pathId }),
 	'stack.list': z.strictObject({
 		range: z
@@ -1835,7 +1835,7 @@ export const herokuEndpointOutputSchemas = {
 			private_space_only: z.boolean().nullish(),
 		}),
 	),
-	'dynoSize.listAppDynoSizes': z.array(
+	'dynoSize.listForApp': z.array(
 		z.looseObject({
 			architecture: z.string().nullish(),
 			compute: numeric.nullish(),
@@ -2129,7 +2129,7 @@ export const herokuEndpointOutputSchemas = {
 			eligible_for_rollback: z.boolean().nullish(),
 		}),
 	),
-	'pipelineStack.defaultStack': z.looseObject({
+	'pipelineStack.getDefault': z.looseObject({
 		stack: z
 			.looseObject({ id: z.string(), name: z.string().nullish() })
 			.nullish(),
@@ -2333,7 +2333,7 @@ export const herokuEndpointOutputSchemas = {
 		current: z.boolean().nullish(),
 		eligible_for_rollback: z.boolean().nullish(),
 	}),
-	'reviewApp.getReviewApp': z.looseObject({
+	'reviewApp.get': z.looseObject({
 		app: z.looseObject({ id: z.string() }).nullish(),
 		app_setup: z.looseObject({ id: z.string() }).nullish(),
 		branch: z.string().nullish(),
@@ -2367,7 +2367,7 @@ export const herokuEndpointOutputSchemas = {
 			.nullish(),
 		pr_number: numeric.nullish(),
 	}),
-	'reviewApp.getReviewAppByAppId': z.looseObject({
+	'reviewApp.getByApp': z.looseObject({
 		app: z.looseObject({ id: z.string() }).nullish(),
 		app_setup: z.looseObject({ id: z.string() }).nullish(),
 		branch: z.string().nullish(),
@@ -2403,7 +2403,7 @@ export const herokuEndpointOutputSchemas = {
 			pr_number: numeric.nullish(),
 		}),
 	),
-	'reviewApp.configurationInfo': z.looseObject({
+	'reviewApp.getConfiguration': z.looseObject({
 		repo: z
 			.looseObject({ id: z.union([z.string(), z.number().int()]) })
 			.nullish(),
@@ -2509,13 +2509,13 @@ export const herokuEndpointOutputSchemas = {
 			.union([z.string(), z.array(z.string())])
 			.nullish(),
 	}),
-	'space.networkAddressTranslationInfo': z.looseObject({
+	'space.getNetworkAddressTranslation': z.looseObject({
 		created_at: z.string(),
 		sources: z.array(z.string()).nullish(),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'spaceTopology.topology': z.looseObject({
+	'spaceTopology.get': z.looseObject({
 		version: numeric.nullish(),
 		apps: z
 			.array(

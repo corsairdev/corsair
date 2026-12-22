@@ -183,7 +183,7 @@ export const routes = {
 		method: 'POST',
 		path: '/apps',
 		description: 'Create a new app.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'app.remove': {
@@ -431,7 +431,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dynoSize.listAppDynoSizes': {
+	'dynoSize.listForApp': {
 		method: 'GET',
 		path: '/apps/{app_id_or_name}/available-dyno-sizes',
 		description: 'List available dyno sizes for an app',
@@ -505,7 +505,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/pipelines/{pipeline_id}',
 		description: 'Update an existing pipeline.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'pipeline.list': {
@@ -554,7 +554,7 @@ export const routes = {
 		method: 'POST',
 		path: '/pipeline-couplings',
 		description: 'Create a new pipeline coupling.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'pipelineCoupling.get': {
@@ -575,7 +575,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/pipeline-couplings/{pipeline_coupling_id}',
 		description: 'Update an existing pipeline coupling.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'pipelineCoupling.getByApp': {
@@ -614,7 +614,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'pipelineStack.defaultStack': {
+	'pipelineStack.getDefault': {
 		method: 'GET',
 		path: '/pipelines/{pipeline_id}/pipeline-stack',
 		description:
@@ -692,7 +692,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'reviewApp.getReviewApp': {
+	'reviewApp.get': {
 		method: 'GET',
 		path: '/review-apps/{review_app_id}',
 		description: 'Gets an existing review app',
@@ -706,7 +706,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'reviewApp.getReviewAppByAppId': {
+	'reviewApp.getByApp': {
 		method: 'GET',
 		path: '/apps/{app_id_or_name}/review-app',
 		description: 'Get a review app using the associated app_id',
@@ -720,7 +720,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reviewApp.configurationInfo': {
+	'reviewApp.getConfiguration': {
 		method: 'GET',
 		path: '/pipelines/{pipeline_id}/review-app-config',
 		description: 'Configuration info review app.',
@@ -755,14 +755,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'space.networkAddressTranslationInfo': {
+	'space.getNetworkAddressTranslation': {
 		method: 'GET',
 		path: '/spaces/{space_id_or_name}/nat',
 		description: 'Network address translation info space.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'spaceTopology.topology': {
+	'spaceTopology.get': {
 		method: 'GET',
 		path: '/spaces/{space_id_or_name}/topology',
 		description: 'Current space topology',

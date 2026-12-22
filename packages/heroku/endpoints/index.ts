@@ -135,7 +135,7 @@ export const endpoints = {
 	dynoSize: {
 		get: operation('dynoSize.get'),
 		list: operation('dynoSize.list'),
-		listAppDynoSizes: operation('dynoSize.listAppDynoSizes'),
+		listForApp: operation('dynoSize.listForApp'),
 	},
 	formation: {
 		get: operation('formation.get'),
@@ -170,7 +170,7 @@ export const endpoints = {
 	pipelinePromotion: { get: operation('pipelinePromotion.get') },
 	pipelinePromotionTarget: { list: operation('pipelinePromotionTarget.list') },
 	pipelineRelease: { list: operation('pipelineRelease.list') },
-	pipelineStack: { defaultStack: operation('pipelineStack.defaultStack') },
+	pipelineStack: { getDefault: operation('pipelineStack.getDefault') },
 	plan: {
 		get: operation('plan.get'),
 		getByAddOn: operation('plan.getByAddOn'),
@@ -185,11 +185,11 @@ export const endpoints = {
 		rollback: operation('release.rollback'),
 	},
 	reviewApp: {
-		getReviewApp: operation('reviewApp.getReviewApp'),
+		get: operation('reviewApp.get'),
 		remove: operation('reviewApp.remove'),
-		getReviewAppByAppId: operation('reviewApp.getReviewAppByAppId'),
+		getByApp: operation('reviewApp.getByApp'),
 		list: operation('reviewApp.list'),
-		configurationInfo: operation('reviewApp.configurationInfo'),
+		getConfiguration: operation('reviewApp.getConfiguration'),
 	},
 	sniEndpoint: {
 		get: operation('sniEndpoint.get'),
@@ -198,11 +198,11 @@ export const endpoints = {
 	space: {
 		list: operation('space.list'),
 		get: operation('space.get'),
-		networkAddressTranslationInfo: operation(
-			'space.networkAddressTranslationInfo',
+		getNetworkAddressTranslation: operation(
+			'space.getNetworkAddressTranslation',
 		),
 	},
-	spaceTopology: { topology: operation('spaceTopology.topology') },
+	spaceTopology: { get: operation('spaceTopology.get') },
 	stack: {
 		get: operation('stack.get'),
 		list: operation('stack.list'),

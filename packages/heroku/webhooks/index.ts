@@ -119,6 +119,7 @@ export const webhookSchemas = Object.fromEntries(
 import type { WebhookRequest, WebhookResponse } from 'corsair/core';
 import type { HerokuPlugin, HerokuPluginOptions } from '../index';
 
+type Decision = void | { continue?: boolean; passToAfter?: string };
 type Delivery = z.output<typeof eventSchema>;
 export type DeliveryHooks = {
 	[G in keyof typeof webhooks]?: {
@@ -126,10 +127,11 @@ export type DeliveryHooks = {
 			before?: (
 				ctx: HerokuContext,
 				request: WebhookRequest<Delivery>,
-			) => void | Promise<void>;
+			) => Decision | Promise<Decision>;
 			after?: (
 				ctx: HerokuContext,
 				response: WebhookResponse<Delivery>,
+				passToAfter?: string,
 			) => void | Promise<void>;
 		};
 	};
@@ -150,20 +152,29 @@ export function protectHooks(hooks: DeliveryHooks | undefined): Hooks {
 								if (
 									payload &&
 									events[payload.resource] === group + '.' + action
-								)
-									await hook?.before?.(ctx, {
+								) {
+									const result = await hook?.before?.(ctx, {
 										headers: { ...request.headers },
 										query: request.query,
 										payload,
 									});
+									return {
+										ctx,
+										args: { ...request, hubVerified: true },
+										continue: result?.continue !== false,
+										passToAfter: result?.passToAfter,
+									};
+								}
 							}
 							return { ctx, args: request, continue: true };
 						},
 						async after(
 							ctx: HerokuContext,
 							response: WebhookResponse<Delivery>,
+							passToAfter?: string,
 						) {
-							if (response.success) await hook?.after?.(ctx, response);
+							if (response.success)
+								await hook?.after?.(ctx, response, passToAfter);
 						},
 					},
 				]),
