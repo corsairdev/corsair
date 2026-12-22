@@ -29,7 +29,7 @@ pnpm add @corsair-dev/courier
 | `brands.get` | `courier.api.brands.get` | `read` | Get a Brand. |
 | `brands.list` | `courier.api.brands.list` | `read` | List Brands. |
 | `brands.replace` | `courier.api.brands.replace` | `destructive` | Replace a Brand. |
-| `broadcasts.archive` | `courier.api.broadcasts.archive` | `write` | Archive Broadcast. |
+| `broadcasts.archive` | `courier.api.broadcasts.archive` | `destructive` | Archive Broadcast. |
 | `broadcasts.cancel` | `courier.api.broadcasts.cancel` | `destructive` | Cancel Broadcast schedule. |
 | `broadcasts.create` | `courier.api.broadcasts.create` | `write` | Create Broadcast. |
 | `broadcasts.duplicate` | `courier.api.broadcasts.duplicate` | `write` | Duplicate Broadcast. |
@@ -70,7 +70,7 @@ pnpm add @corsair-dev/courier
 | `journeys.publishTemplate` | `courier.api.journeys.publishTemplate` | `destructive` | Publish a Journey-scoped Notification Template. |
 | `journeys.replace` | `courier.api.journeys.replace` | `destructive` | Replace a Journey. |
 | `journeys.replaceTemplate` | `courier.api.journeys.replaceTemplate` | `destructive` | Replace a Journey-scoped Notification Template. |
-| `journeys.replaceTemplateContent` | `courier.api.journeys.replaceTemplateContent` | `destructive` | Replace the content of a Journey-scoped Notification Template. |
+| `journeys.replaceTemplateContent` | `courier.api.journeys.replaceTemplateContent` | `destructive` | Replace the content of a Journey-scoped Notification Template. This replaces existing translations. |
 | `journeys.replaceTemplateLocale` | `courier.api.journeys.replaceTemplateLocale` | `destructive` | Replace a locale of a Journey-scoped Notification Template. |
 | `lists.addSubscribers` | `courier.api.lists.addSubscribers` | `destructive` | Add subscribers to a List. |
 | `lists.delete` | `courier.api.lists.delete` | `destructive` | Delete a List. |
@@ -103,7 +103,7 @@ pnpm add @corsair-dev/courier
 | `notifications.listPreviews` | `courier.api.notifications.listPreviews` | `read` | List Preview Runs. |
 | `notifications.listVersions` | `courier.api.notifications.listVersions` | `read` | List Notification Template Versions. |
 | `notifications.publish` | `courier.api.notifications.publish` | `destructive` | Publish Notification Template. |
-| `notifications.putContent` | `courier.api.notifications.putContent` | `destructive` | Replace Notification Content. |
+| `notifications.putContent` | `courier.api.notifications.putContent` | `destructive` | Replace Notification Content. This replaces existing translations. |
 | `notifications.putElement` | `courier.api.notifications.putElement` | `write` | Replace Notification Element. Use notifications.putElementAndPublish to change live settings. Replacing an element also replaces its translations. |
 | `notifications.putElementAndPublish` | `courier.api.notifications.putElementAndPublish` | `destructive` | Replace Notification Element. Allows changes to state. Replacing an element also replaces its translations. |
 | `notifications.putLocale` | `courier.api.notifications.putLocale` | `write` | Replace Notification Locale. Use notifications.putLocaleAndPublish to change live settings. |
@@ -111,7 +111,7 @@ pnpm add @corsair-dev/courier
 | `notifications.replace` | `courier.api.notifications.replace` | `destructive` | Replace Notification Template. |
 | `notifications.replaceSubmissionChecks` | `courier.api.notifications.replaceSubmissionChecks` | `destructive` | Replace submission checks. |
 | `notifications.retrieve` | `courier.api.notifications.retrieve` | `read` | Get Notification Template. |
-| `previews.archiveDeviceSet` | `courier.api.previews.archiveDeviceSet` | `write` | Archive Device Set. |
+| `previews.archiveDeviceSet` | `courier.api.previews.archiveDeviceSet` | `destructive` | Archive Device Set. |
 | `previews.createDeviceSet` | `courier.api.previews.createDeviceSet` | `write` | Create Device Set. |
 | `previews.listDevices` | `courier.api.previews.listDevices` | `read` | List Preview Devices. |
 | `previews.listDeviceSets` | `courier.api.previews.listDeviceSets` | `read` | List Device Sets. |
@@ -123,7 +123,7 @@ pnpm add @corsair-dev/courier
 | `profiles.get` | `courier.api.profiles.get` | `read` | Get a Profile. |
 | `profiles.getListSubscriptions` | `courier.api.profiles.getListSubscriptions` | `read` | Get List subscriptions. |
 | `profiles.mergeProfile` | `courier.api.profiles.mergeProfile` | `destructive` | Merge values into a profile. Joining an audience can start a journey. |
-| `profiles.replace` | `courier.api.profiles.replace` | `destructive` | Replace a Profile. |
+| `profiles.replace` | `courier.api.profiles.replace` | `destructive` | Replace the entire profile. Omitted fields are deleted. Stored Slack credentials are excluded from reads. Use profiles.mergeProfile to keep them. |
 | `profiles.subscribeToList` | `courier.api.profiles.subscribeToList` | `destructive` | Subscribe to one or more Lists. |
 | `routingStrategies.archive` | `courier.api.routingStrategies.archive` | `destructive` | Archive Routing Strategy. |
 | `routingStrategies.create` | `courier.api.routingStrategies.create` | `write` | Create Routing Strategy. |
@@ -148,7 +148,7 @@ pnpm add @corsair-dev/courier
 | `users.addTenants` | `courier.api.users.addTenants` | `destructive` | Add a user to multiple Tenants. |
 | `users.deletePreference` | `courier.api.users.deletePreference` | `destructive` | Delete user Subscription Topic. |
 | `users.getPreference` | `courier.api.users.getPreference` | `read` | Get user Subscription Topic. |
-| `users.listPreferences` | `courier.api.users.listPreferences` | `read` | Get user's Preferences. |
+| `users.listPreferences` | `courier.api.users.listPreferences` | `read` | Get user's Preferences. The API returns paging.cursor. Support for passing cursor back on this route is unconfirmed. |
 | `users.listTenants` | `courier.api.users.listTenants` | `read` | List a user's Tenants. |
 | `users.removeAllTenants` | `courier.api.users.removeAllTenants` | `destructive` | Remove a user from all Tenants. |
 | `users.removeTenant` | `courier.api.users.removeTenant` | `destructive` | Remove user from a Tenant. |
