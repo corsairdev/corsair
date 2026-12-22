@@ -132,7 +132,7 @@ export function permissionsAnswer(
 		case 'one_click':
 			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access. You can use your own OAuth app instead if you prefer.`;
 		case 'corsair_account':
-			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 100 a month). If you already pay for ${name}, you can add your own API key instead.`;
+			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 1,000 a month). If you already pay for ${name}, you can add your own API key instead.`;
 		case 'corsair_account_free':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key, and calls cost no credits. Each workspace has a limit on calls; with your own ${name} API key, yours apply instead.`;
 		case 'api_key':
