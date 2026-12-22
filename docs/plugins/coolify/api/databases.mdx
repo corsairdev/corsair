@@ -1,0 +1,2273 @@
+---
+title: "Coolify API: Databases"
+sidebarTitle: "Databases"
+description: "Coolify API reference for Databases: 41 `coolify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`databases.addTag`
+
+Add tag(s) to a database by UUID.
+
+**Risk:** `write`
+
+```ts
+await corsair.coolify.api.databases.addTag({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { tag_name: 'stable' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_name?: string,
+  tag_names?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createClickHouse
+
+`databases.createClickHouse`
+
+Provision ClickHouse on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createClickHouse({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  clickhouse_admin_user?: string,
+  clickhouse_admin_password?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createDragonfly
+
+`databases.createDragonfly`
+
+Provision Dragonfly on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createDragonfly({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  dragonfly_password?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createEnv
+
+`databases.createEnv`
+
+Create an environment variable. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  comment?: string | null,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+## createKeyDB
+
+`databases.createKeyDB`
+
+Provision KeyDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createKeyDB({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  keydb_password?: string,
+  keydb_conf?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createMariaDB
+
+`databases.createMariaDB`
+
+Provision MariaDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createMariaDB({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  mariadb_conf?: string,
+  mariadb_root_password?: string,
+  mariadb_user?: string,
+  mariadb_password?: string,
+  mariadb_database?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createMongoDB
+
+`databases.createMongoDB`
+
+Provision MongoDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createMongoDB({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  mongo_conf?: string,
+  mongo_initdb_root_password?: string,
+  mongo_initdb_database?: string,
+  mongo_initdb_root_username?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createMySQL
+
+`databases.createMySQL`
+
+Provision MySQL on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createMySQL({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  mysql_root_password?: string,
+  mysql_password?: string,
+  mysql_user?: string,
+  mysql_database?: string,
+  mysql_conf?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createPostgreSQL
+
+`databases.createPostgreSQL`
+
+Provision PostgreSQL on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createPostgreSQL({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  postgres_user?: string,
+  postgres_password?: string,
+  postgres_db?: string,
+  postgres_initdb_args?: string,
+  postgres_host_auth_method?: string,
+  postgres_conf?: string,
+  destination_uuid?: string | number,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createRedis
+
+`databases.createRedis`
+
+Provision Redis on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createRedis({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  redis_password?: string,
+  redis_conf?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createSQLite
+
+`databases.createSQLite`
+
+Provision SQLite on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createSQLite({
+	body: {
+		server_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		project_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		environment_name: 'production',
+		name: 'example-db',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  server_uuid: string | number,
+  project_uuid: string | number,
+  environment_name?: string,
+  environment_uuid?: string | number,
+  destination_uuid?: string | number,
+  sqlite_databases?: string,
+  name?: string,
+  description?: string,
+  image?: string,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createStorage
+
+`databases.createStorage`
+
+Create a persistent storage or file storage for a database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.createStorage({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent', mount_path: '/data', name: 'app-data' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: persistent | file,
+  name?: string,
+  mount_path: string,
+  content?: string | null,
+  is_directory?: boolean,
+  fs_path?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## delete
+
+`databases.delete`
+
+Delete database by UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.delete({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `delete_configurations` | `boolean` | No | — |
+| `delete_volumes` | `boolean` | No | — |
+| `docker_cleanup` | `boolean` | No | — |
+| `delete_connected_networks` | `boolean` | No | — |
+| `delete_backups` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteBackupExecution
+
+`databases.deleteBackupExecution`
+
+Deletes a specific backup execution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteBackupExecution({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef', execution_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `scheduled_backup_uuid` | `string \| number` | Yes | — |
+| `execution_uuid` | `string \| number` | Yes | — |
+| `delete_s3` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteBackupSchedule
+
+`databases.deleteBackupSchedule`
+
+Deletes a backup configuration and all its executions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteBackupSchedule({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `scheduled_backup_uuid` | `string \| number` | Yes | — |
+| `delete_s3` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteEnv
+
+`databases.deleteEnv`
+
+Delete the environment variable identified by listEnv. The next deployment may fail without it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef', env_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `env_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## deleteStorage
+
+`databases.deleteStorage`
+
+Delete a persistent storage or file storage by database UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteStorage({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteStorageBackupSchedule
+
+`databases.deleteStorageBackupSchedule`
+
+Delete the storage backup schedule and its archives permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.deleteStorageBackupSchedule({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`databases.get`
+
+Get database by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.get({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `database_type` | `string \| null` | No | — |
+| `image` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `server_status` | `boolean \| null` | No | — |
+| `environment_id` | `string \| number \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `destination_id` | `string \| number \| null` | No | — |
+| `destination_type` | `string \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+| `is_public` | `boolean \| null` | No | — |
+| `public_port` | `number \| string \| null` | No | — |
+| `public_port_timeout` | `number \| string \| null` | No | — |
+| `ports_mappings` | `string \| null` | No | — |
+| `enable_ssl` | `boolean \| null` | No | — |
+| `ssl_mode` | `string \| null` | No | — |
+| `internal_db_url` | `string \| null` | No | — |
+| `external_db_url` | `string \| null` | No | — |
+| `init_scripts` | `object[] \| null` | No | — |
+| `custom_docker_run_options` | `string \| null` | No | — |
+| `is_log_drain_enabled` | `boolean \| null` | No | — |
+| `is_include_timestamps` | `boolean \| null` | No | — |
+| `include_coolify_default_variables` | `boolean \| null` | No | — |
+| `redact_all_env_values_in_logs` | `boolean \| null` | No | — |
+| `health_check_enabled` | `boolean \| null` | No | — |
+| `health_check_interval` | `number \| string \| null` | No | — |
+| `health_check_timeout` | `number \| string \| null` | No | — |
+| `health_check_retries` | `number \| string \| null` | No | — |
+| `health_check_start_period` | `number \| string \| null` | No | — |
+| `limits_memory` | `string \| null` | No | — |
+| `limits_memory_swap` | `string \| null` | No | — |
+| `limits_memory_swappiness` | `number \| string \| null` | No | — |
+| `limits_memory_reservation` | `string \| null` | No | — |
+| `limits_cpus` | `string \| null` | No | — |
+| `limits_cpuset` | `string \| null` | No | — |
+| `limits_cpu_shares` | `number \| string \| null` | No | — |
+| `restart_count` | `number \| string \| null` | No | — |
+| `last_restart_at` | `string \| null` | No | — |
+| `last_restart_type` | `string \| null` | No | — |
+| `last_online_at` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `backup_configs` | `Record<string, JsonValue>[] \| null` | No | — |
+| `postgres_db` | `string \| null` | No | — |
+| `postgres_initdb_args` | `string \| null` | No | — |
+| `postgres_host_auth_method` | `string \| null` | No | — |
+| `postgres_conf` | `string \| null` | No | — |
+| `redis_conf` | `string \| null` | No | — |
+| `mongo_initdb_root_username` | `string \| null` | No | — |
+| `mongo_initdb_database` | `string \| null` | No | — |
+| `mongo_conf` | `string \| null` | No | — |
+| `mysql_user` | `string \| null` | No | — |
+| `mysql_database` | `string \| null` | No | — |
+| `mysql_conf` | `string \| null` | No | — |
+| `mariadb_user` | `string \| null` | No | — |
+| `mariadb_database` | `string \| null` | No | — |
+| `mariadb_conf` | `string \| null` | No | — |
+| `keydb_conf` | `string \| null` | No | — |
+| `clickhouse_admin_user` | `string \| null` | No | — |
+| `clickhouse_db` | `string \| null` | No | — |
+| `sqlite_databases` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  project_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  network?: string | null,
+  server_id?: string | number | null,
+  server?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | null,
+    ip?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="init_scripts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`databases.getLogs`
+
+Get database logs by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.getLogs({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `lines` | `number \| all` | No | — |
+| `show_timestamps` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`databases.list`
+
+List all databases.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  database_type?: string | null,
+  image?: string | null,
+  status?: string | null,
+  server_status?: boolean | null,
+  environment_id?: string | number | null,
+  environment?: {
+    id?: string | number | null,
+    name?: string | null,
+    created_at?: string | null
+  } | null,
+  destination_id?: string | number | null,
+  destination_type?: string | null,
+  destination?: {
+    uuid?: string | number | null,
+    name?: string | null,
+    created_at?: string | null
+  } | null,
+  is_public?: boolean | null,
+  public_port?: number | string | null,
+  public_port_timeout?: number | string | null,
+  ports_mappings?: string | null,
+  enable_ssl?: boolean | null,
+  ssl_mode?: string | null,
+  internal_db_url?: string | null,
+  external_db_url?: string | null,
+  init_scripts?: JsonValue[] | null,
+  custom_docker_run_options?: string | null,
+  is_log_drain_enabled?: boolean | null,
+  is_include_timestamps?: boolean | null,
+  include_coolify_default_variables?: boolean | null,
+  redact_all_env_values_in_logs?: boolean | null,
+  health_check_enabled?: boolean | null,
+  health_check_interval?: number | string | null,
+  health_check_timeout?: number | string | null,
+  health_check_retries?: number | string | null,
+  health_check_start_period?: number | string | null,
+  limits_memory?: string | null,
+  limits_memory_swap?: string | null,
+  limits_memory_swappiness?: number | string | null,
+  limits_memory_reservation?: string | null,
+  limits_cpus?: string | null,
+  limits_cpuset?: string | null,
+  limits_cpu_shares?: number | string | null,
+  restart_count?: number | string | null,
+  last_restart_at?: string | null,
+  last_restart_type?: string | null,
+  last_online_at?: string | null,
+  started_at?: string | null,
+  backup_configs?: JsonValue[] | null,
+  postgres_db?: string | null,
+  postgres_initdb_args?: string | null,
+  postgres_host_auth_method?: string | null,
+  postgres_conf?: string | null,
+  redis_conf?: string | null,
+  mongo_initdb_root_username?: string | null,
+  mongo_initdb_database?: string | null,
+  mongo_conf?: string | null,
+  mysql_user?: string | null,
+  mysql_database?: string | null,
+  mysql_conf?: string | null,
+  mariadb_user?: string | null,
+  mariadb_database?: string | null,
+  mariadb_conf?: string | null,
+  keydb_conf?: string | null,
+  clickhouse_admin_user?: string | null,
+  clickhouse_db?: string | null,
+  sqlite_databases?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBackupExecutions
+
+`databases.listBackupExecutions`
+
+Get all executions for a specific backup configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listBackupExecutions({ uuid: '01234567-89ab-4cde-8123-456789abcdef', scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `scheduled_backup_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  uuid?: string | number | null,
+  created_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackups
+
+`databases.listBackups`
+
+Get backups details by database UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listBackups({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  frequency?: string | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEnv
+
+`databases.listEnv`
+
+List environment variable names and UUIDs without any values. Use updateEnv to change one variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStorage
+
+`databases.listStorage`
+
+List all persistent storages and file storages by database UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listStorage({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persistent_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `file_storages` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listStorageBackups
+
+`databases.listStorageBackups`
+
+List the runs of the backup schedule of a database storage, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listStorageBackups({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	page: 1,
+	per_page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number \| null` | No | — |
+| `message_included` | `boolean \| null` | No | — |
+| `executions` | `object[] \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  uuid?: string | number | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`databases.listTags`
+
+List tags for a database by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listTags({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVulnerabilities
+
+`databases.listVulnerabilities`
+
+Get the security status, the scanned image, and the vulnerabilities of a standalone database.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.databases.listVulnerabilities({ uuid: '01234567-89ab-4cde-8123-456789abcdef', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `state` | `string` | No | — |
+| `severity` | `string` | No | — |
+| `image` | `string` | No | — |
+| `search` | `string` | No | — |
+| `page` | `number \| string` | No | — |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `off_reason` | `string \| null` | No | — |
+| `security` | `object \| JsonValue \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `findings` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="security full type">
+
+```text
+{
+  status?: string | null
+} | JsonValue | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="findings full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`databases.move`
+
+Move database to another project/environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.move({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { environment_uuid: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  environment_uuid: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `project_uuid` | `string \| number \| null` | No | — |
+| `environment_uuid` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`databases.removeTag`
+
+Remove a tag from this resource without deleting the tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.removeTag({ uuid: '01234567-89ab-4cde-8123-456789abcdef', tag_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `tag_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## restart
+
+`databases.restart`
+
+Restart database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.restart({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## runStorageBackup
+
+`databases.runStorageBackup`
+
+Queue an immediate volume backup for a database storage that has a schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.runStorageBackup({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `execution_uuid` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## scheduleBackup
+
+`databases.scheduleBackup`
+
+Create a new scheduled backup configuration for a database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.scheduleBackup({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency: string,
+  enabled?: boolean,
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  s3_storage_uuid?: string | number,
+  s3_storage_uuids?: string[],
+  databases_to_backup?: string,
+  dump_all?: boolean,
+  backup_now?: boolean,
+  database_backup_retention_amount_locally?: number,
+  database_backup_retention_days_locally?: number,
+  database_backup_retention_max_storage_locally?: number,
+  database_backup_retention_amount_s3?: number,
+  database_backup_retention_days_s3?: number,
+  database_backup_retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setBackupSchedule
+
+`databases.setBackupSchedule`
+
+Create or replace the backup schedule for a database persistent volume or directory storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.setBackupSchedule({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	storage_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { frequency: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  frequency: string,
+  enabled?: boolean,
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  stop_during_backup?: boolean,
+  s3_storage_uuid?: string | number,
+  s3_storage_uuids?: string[],
+  retention_amount_locally?: number,
+  retention_days_locally?: number,
+  retention_max_storage_locally?: number,
+  retention_amount_s3?: number,
+  retention_days_s3?: number,
+  retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `storage_uuid` | `string \| number \| null` | No | — |
+| `storage_type` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `save_s3` | `boolean \| null` | No | — |
+| `disable_local_backup` | `boolean \| null` | No | — |
+| `stop_during_backup` | `boolean \| null` | No | — |
+| `s3_storage_uuid` | `string \| number \| null` | No | — |
+| `s3_storage_uuids` | `string[] \| null` | No | — |
+| `retention_amount_locally` | `number \| string \| null` | No | — |
+| `retention_days_locally` | `number \| string \| null` | No | — |
+| `retention_max_storage_locally` | `number \| string \| null` | No | — |
+| `retention_amount_s3` | `number \| string \| null` | No | — |
+| `retention_days_s3` | `number \| string \| null` | No | — |
+| `retention_max_storage_s3` | `number \| string \| null` | No | — |
+| `timeout` | `number \| string \| null` | No | — |
+| `missing_backup_notification_days` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`databases.start`
+
+Start database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.start({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`databases.stop`
+
+Stop the database and disconnect active clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.stop({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `docker_cleanup` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`databases.update`
+
+Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads hide credentials and configuration files. Each supplied *_conf field replaces the whole file. Supply the complete plain text or omit it to preserve the current file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.update({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'inventory' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  image?: string,
+  is_public?: boolean,
+  public_port?: number,
+  public_port_timeout?: number,
+  limits_memory?: string,
+  limits_memory_swap?: string,
+  limits_memory_swappiness?: number,
+  limits_memory_reservation?: string,
+  limits_cpus?: string,
+  limits_cpuset?: string,
+  limits_cpu_shares?: number,
+  instant_deploy?: boolean,
+  postgres_user?: string,
+  postgres_password?: string,
+  postgres_db?: string,
+  postgres_initdb_args?: string,
+  postgres_host_auth_method?: string,
+  postgres_conf?: string,
+  clickhouse_admin_user?: string,
+  clickhouse_admin_password?: string,
+  dragonfly_password?: string,
+  redis_password?: string,
+  redis_conf?: string,
+  keydb_password?: string,
+  keydb_conf?: string,
+  mariadb_conf?: string,
+  mariadb_root_password?: string,
+  mariadb_user?: string,
+  mariadb_password?: string,
+  mariadb_database?: string,
+  mongo_conf?: string,
+  mongo_initdb_root_username?: string,
+  mongo_initdb_root_password?: string,
+  mongo_initdb_database?: string,
+  mysql_root_password?: string,
+  mysql_password?: string,
+  mysql_user?: string,
+  mysql_database?: string,
+  mysql_conf?: string,
+  sqlite_databases?: string,
+  health_check_enabled?: boolean,
+  health_check_interval?: number,
+  health_check_timeout?: number,
+  health_check_retries?: number,
+  health_check_start_period?: number,
+  redact_all_env_values_in_logs?: boolean,
+  include_coolify_default_variables?: boolean,
+  is_log_drain_enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## updateBackupSchedule
+
+`databases.updateBackupSchedule`
+
+Change the existing backup schedule. Shortening retention can delete older backups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.updateBackupSchedule({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	scheduled_backup_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { enabled: true, frequency: '0 1 * * *' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `scheduled_backup_uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  save_s3?: boolean,
+  disable_local_backup?: boolean,
+  s3_storage_uuid?: string | number,
+  s3_storage_uuids?: string[],
+  backup_now?: boolean,
+  enabled?: boolean,
+  databases_to_backup?: string,
+  dump_all?: boolean,
+  frequency?: string,
+  database_backup_retention_amount_locally?: number,
+  database_backup_retention_days_locally?: number,
+  database_backup_retention_max_storage_locally?: number,
+  database_backup_retention_amount_s3?: number,
+  database_backup_retention_days_s3?: number,
+  database_backup_retention_max_storage_s3?: number,
+  timeout?: number,
+  missing_backup_notification_days?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## updateEnv
+
+`databases.updateEnv`
+
+Set a single environment variable by key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.updateEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  comment?: string | null,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+## updateEnvBulk
+
+`databases.updateEnvBulk`
+
+Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.updateEnvBulk({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		data: [{ key: 'PORT', value: '8080' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    key?: string,
+    value?: string,
+    comment?: string | null,
+    is_literal?: boolean,
+    is_multiline?: boolean,
+    is_shown_once?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateStorage
+
+`databases.updateStorage`
+
+Update a persistent storage or file storage by database UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.databases.updateStorage({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { type: 'persistent', is_preview_suffix_enabled: true, uuid: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  uuid?: string | number,
+  id?: number | string,
+  type: persistent | file,
+  is_preview_suffix_enabled?: boolean,
+  name?: string,
+  mount_path?: string,
+  content?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
