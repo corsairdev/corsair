@@ -1,7 +1,7 @@
 ---
 title: "Courier API: Broadcasts"
 sidebarTitle: "Broadcasts"
-description: "Courier API reference for Broadcasts: 9 `courier.api.*` operations with input and output types."
+description: "Courier API reference for Broadcasts: 11 `courier.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -296,6 +296,76 @@ await corsair.courier.api.broadcasts.list({ limit: 1 });
 
 ---
 
+## putContent
+
+`broadcasts.putContent`
+
+Update Broadcast content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.broadcasts.putContent({
+	broadcastId: '123456789',
+	body: {
+		content: {
+			version: 'sample',
+			elements: [{
+				type: {},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: {
+    version: string,
+    elements: Record<string, JsonValue>[]
+  },
+  state?: DRAFT | PUBLISHED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `version` | `string \| null` | No | — |
+| `elements` | `object[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## retrieve
 
 `broadcasts.retrieve`
@@ -342,6 +412,50 @@ await corsair.courier.api.broadcasts.retrieve({ broadcastId: '123456789' });
   scheduled_to?: string | null,
   timezone?: string | null
 } | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveContent
+
+`broadcasts.retrieveContent`
+
+Get Broadcast content.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.broadcasts.retrieveContent({ broadcastId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | — |
+| `elements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -498,7 +612,7 @@ await corsair.courier.api.broadcasts.send({
 
 Update Broadcast.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.courier.api.broadcasts.update({

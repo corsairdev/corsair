@@ -1,7 +1,7 @@
 ---
 title: "Courier API: Messages"
 sidebarTitle: "Messages"
-description: "Courier API reference for Messages: 6 `courier.api.*` operations with input and output types."
+description: "Courier API reference for Messages: 8 `courier.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -127,6 +127,78 @@ await corsair.courier.api.messages.get({ message_id: '123456789' });
 
 ---
 
+## getContent
+
+`messages.getContent`
+
+Get message content.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.messages.getContent({ message_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  channel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`messages.getHistory`
+
+Get message history.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.messages.getHistory({ message_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
 ## list
 
 `messages.list`
@@ -227,7 +299,7 @@ await corsair.courier.api.messages.resend({ message_id: '123456789' });
 
 `messages.send`
 
-Send a message.
+Send a message. Reuse retryKey after a timeout to avoid duplicate delivery.
 
 **Risk:** `destructive`
 
@@ -246,6 +318,7 @@ await corsair.courier.api.messages.send({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `retryKey` | `string` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

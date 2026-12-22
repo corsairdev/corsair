@@ -15,6 +15,9 @@ The Courier plugin handles incoming webhooks. Point your provider’s subscripti
 
 - `events`
   - `audiencesCalculated` (`events.audiencesCalculated`)
+  - `audiencesCreated` (`events.audiencesCreated`)
+  - `audiencesDeleted` (`events.audiencesDeleted`)
+  - `audiencesUpdated` (`events.audiencesUpdated`)
   - `audiencesUserMatched` (`events.audiencesUserMatched`)
   - `audiencesUserUnmatched` (`events.audiencesUserUnmatched`)
   - `messageUpdated` (`events.messageUpdated`)
@@ -58,15 +61,25 @@ export async function POST(request: Request) {
 
 `events.audiencesCalculated`
 
-Courier audiences:calculated notification with sensitive fields omitted.
+Courier audiences:calculated notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `audiences:calculated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -75,9 +88,13 @@ Courier audiences:calculated notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -103,19 +120,29 @@ courier({
 
 ---
 
-### Audiences User Matched
+### Audiences Created
 
-`events.audiencesUserMatched`
+`events.audiencesCreated`
 
-Courier audiences:user:matched notification with sensitive fields omitted.
+Courier audiences:created notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `audiences:created` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -124,9 +151,202 @@ Courier audiences:user:matched notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences Deleted
+
+`events.audiencesDeleted`
+
+Courier audiences:deleted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:deleted` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences Updated
+
+`events.audiencesUpdated`
+
+Courier audiences:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences User Matched
+
+`events.audiencesUserMatched`
+
+Courier audiences:user:matched notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:user:matched` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -156,15 +376,25 @@ courier({
 
 `events.audiencesUserUnmatched`
 
-Courier audiences:user:unmatched notification with sensitive fields omitted.
+Courier audiences:user:unmatched notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `audiences:user:unmatched` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -173,9 +403,13 @@ Courier audiences:user:unmatched notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -205,15 +439,25 @@ courier({
 
 `events.messageUpdated`
 
-Courier message:updated notification with sensitive fields omitted.
+Courier message:updated notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `message:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -222,9 +466,13 @@ Courier message:updated notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -254,15 +502,25 @@ courier({
 
 `events.notificationPublished`
 
-Courier notification:published notification with sensitive fields omitted.
+Courier notification:published notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `notification:published` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -271,9 +529,13 @@ Courier notification:published notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -303,15 +565,25 @@ courier({
 
 `events.notificationSubmissionCanceled`
 
-Courier notification:submission_canceled notification with sensitive fields omitted.
+Courier notification:submission_canceled notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `notification:submission_canceled` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -320,9 +592,13 @@ Courier notification:submission_canceled notification with sensitive fields omit
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -352,15 +628,25 @@ courier({
 
 `events.notificationSubmitted`
 
-Courier notification:submitted notification with sensitive fields omitted.
+Courier notification:submitted notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `notification:submitted` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -369,9 +655,13 @@ Courier notification:submitted notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
@@ -401,15 +691,25 @@ courier({
 
 `events.preferencesUserUpdated`
 
-Courier preferences:user:updated notification with sensitive fields omitted.
+Courier preferences:user:updated notification.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `message:updated \| notification:submitted \| notification:submission_canceled \| notification:published \| audiences:calculated \| audiences:user:matched \| audiences:user:unmatched \| preferences:user:updated` | Yes | — |
-| `eventId` | `string` | No | — |
-| `resourceId` | `string` | No | — |
+| `type` | `preferences:user:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -418,9 +718,13 @@ Courier preferences:user:updated notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated,
-  eventId?: string,
-  resourceId?: string
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  eventId: string,
+  resourceId: string,
+  status: string,
+  submissionId: string,
+  userId: string,
+  topicId: string
 }
 ```
 </Accordion>
