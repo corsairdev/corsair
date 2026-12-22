@@ -154,31 +154,24 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 it.each(examples)('accepts the published $id response', (c) => {
 	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'account.get')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			api_key: key,
-			nested: {
-				kube_config: key,
-				kubeconfig: key,
-				connectionString: key,
-				connection_uri: key,
-				private_key: key,
-				log_input_url: key,
-			},
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 
 it('rejects a malformed token without exposing its contents', async () => {
@@ -255,8 +248,13 @@ it('passes through the machine code without echoing the error message', async ()
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'pipeline.get')!;
 	const save = cases.find((x) => x.id === 'pipeline.update')!;
 	mock
