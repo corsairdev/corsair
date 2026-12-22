@@ -162,6 +162,12 @@ export const endpoints = {
 		getSipAddress: operation('fabric.getSipAddress'),
 		updateSipAddress: operation('fabric.updateSipAddress'),
 		deleteSipAddress: operation('fabric.deleteSipAddress'),
+		createConferenceRoomWithLiveSettings: operation(
+			'fabric.createConferenceRoomWithLiveSettings',
+		),
+		updateConferenceRoomWithLiveSettings: operation(
+			'fabric.updateConferenceRoomWithLiveSettings',
+		),
 	},
 	fax: {
 		listFaxLogs: operation('fax.listFaxLogs'),
@@ -188,6 +194,8 @@ export const endpoints = {
 		get: operation('addresses.get'),
 		update: operation('addresses.update'),
 		delete: operation('addresses.delete'),
+		createWithLiveSettings: operation('addresses.createWithLiveSettings'),
+		updateWithLiveSettings: operation('addresses.updateWithLiveSettings'),
 	},
 	domainApplications: {
 		list: operation('domainApplications.list'),
@@ -224,6 +232,7 @@ export const endpoints = {
 		listCall: operation('recordings.listCall'),
 		getCall: operation('recordings.getCall'),
 		deleteCall: operation('recordings.deleteCall'),
+		download: operation('recordings.download'),
 	},
 	shortCodes: {
 		list: operation('shortCodes.list'),
@@ -266,6 +275,14 @@ export const endpoints = {
 		updateRoom: operation('video.updateRoom'),
 		deleteRoom: operation('video.deleteRoom'),
 		getRoomByName: operation('video.getRoomByName'),
+		createVideoConferenceWithLiveSettings: operation(
+			'video.createVideoConferenceWithLiveSettings',
+		),
+		updateVideoConferenceWithLiveSettings: operation(
+			'video.updateVideoConferenceWithLiveSettings',
+		),
+		createRoomWithLiveSettings: operation('video.createRoomWithLiveSettings'),
+		updateRoomWithLiveSettings: operation('video.updateRoomWithLiveSettings'),
 	},
 	voice: {
 		listVoiceLogs: operation('voice.listVoiceLogs'),

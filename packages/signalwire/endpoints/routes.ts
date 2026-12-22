@@ -9,7 +9,7 @@ export const routes = {
 	'datasphere.createDocument': {
 		method: 'POST',
 		path: '/api/datasphere/documents',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create document.',
 		empty: false,
 	},
@@ -51,7 +51,7 @@ export const routes = {
 	'datasphere.updateDocument': {
 		method: 'PATCH',
 		path: '/api/datasphere/documents/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update document.',
 		empty: false,
 	},
@@ -72,7 +72,7 @@ export const routes = {
 	'fabric.createAliasAddress': {
 		method: 'POST',
 		path: '/api/fabric/alias_addresses',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create alias address.',
 		empty: false,
 	},
@@ -86,7 +86,7 @@ export const routes = {
 	'fabric.updateAliasAddress': {
 		method: 'PATCH',
 		path: '/api/fabric/alias_addresses/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update alias address.',
 		empty: false,
 	},
@@ -150,7 +150,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/fabric/resources/conference_rooms',
 		riskLevel: 'write',
-		description: 'Create conference room.',
+		description:
+			'Create conference room. Use fabric.createConferenceRoomWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'fabric.getConferenceRoom': {
@@ -164,7 +165,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/fabric/resources/conference_rooms/{id}',
 		riskLevel: 'write',
-		description: 'Update conference room.',
+		description:
+			'Update conference room. Use fabric.updateConferenceRoomWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'fabric.deleteConferenceRoom': {
@@ -667,7 +669,7 @@ export const routes = {
 	'messaging.createWhatsappTemplate': {
 		method: 'POST',
 		path: '/api/messaging/whatsapp/templates',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a message template.',
 		empty: false,
 	},
@@ -681,7 +683,7 @@ export const routes = {
 	'messaging.updateWhatsappTemplate': {
 		method: 'PATCH',
 		path: '/api/messaging/whatsapp/templates/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a message template.',
 		empty: false,
 	},
@@ -731,7 +733,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/video/conferences',
 		riskLevel: 'write',
-		description: 'Create video conference.',
+		description:
+			'Create video conference. Use video.createVideoConferenceWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'video.listVideoConferences': {
@@ -752,7 +755,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/video/conferences/{id}',
 		riskLevel: 'write',
-		description: 'Update video conference.',
+		description:
+			'Update video conference. Use video.updateVideoConferenceWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'video.deleteVideoConference': {
@@ -843,7 +847,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/video/rooms',
 		riskLevel: 'write',
-		description: 'Create room.',
+		description:
+			'Create room. Use video.createRoomWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'video.listRooms': {
@@ -864,7 +869,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/video/rooms/{id}',
 		riskLevel: 'write',
-		description: 'Update room.',
+		description:
+			'Update room. Use video.updateRoomWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'video.deleteRoom': {
@@ -934,7 +940,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/relay/rest/addresses',
 		riskLevel: 'write',
-		description: 'Create E911 address.',
+		description:
+			'Create E911 address. Use addresses.createWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'addresses.get': {
@@ -948,7 +955,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/relay/rest/addresses/{id}',
 		riskLevel: 'write',
-		description: 'Update E911 address.',
+		description:
+			'Update E911 address. Use addresses.updateWithLiveSettings to change live settings.',
 		empty: false,
 	},
 	'addresses.delete': {
@@ -1122,7 +1130,7 @@ export const routes = {
 	'queues.update': {
 		method: 'PUT',
 		path: '/api/relay/rest/queues/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update queue.',
 		empty: false,
 	},
@@ -1213,7 +1221,7 @@ export const routes = {
 	'verifiedCallerIds.update': {
 		method: 'PUT',
 		path: '/api/relay/rest/verified_caller_ids/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update verified caller ID.',
 		empty: false,
 	},
@@ -1223,5 +1231,74 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete verified caller ID.',
 		empty: true,
+	},
+	'fabric.createConferenceRoomWithLiveSettings': {
+		method: 'POST',
+		path: '/api/fabric/resources/conference_rooms',
+		riskLevel: 'destructive',
+		description:
+			'Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'fabric.updateConferenceRoomWithLiveSettings': {
+		method: 'PUT',
+		path: '/api/fabric/resources/conference_rooms/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'video.createVideoConferenceWithLiveSettings': {
+		method: 'POST',
+		path: '/api/video/conferences',
+		riskLevel: 'destructive',
+		description:
+			'Create video conference. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'video.updateVideoConferenceWithLiveSettings': {
+		method: 'PUT',
+		path: '/api/video/conferences/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update video conference. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'video.createRoomWithLiveSettings': {
+		method: 'POST',
+		path: '/api/video/rooms',
+		riskLevel: 'destructive',
+		description:
+			'Create room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'video.updateRoomWithLiveSettings': {
+		method: 'PUT',
+		path: '/api/video/rooms/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.',
+		empty: false,
+	},
+	'addresses.createWithLiveSettings': {
+		method: 'POST',
+		path: '/api/relay/rest/addresses',
+		riskLevel: 'destructive',
+		description: 'Create E911 address. Allows changes to emergency_enabled.',
+		empty: false,
+	},
+	'addresses.updateWithLiveSettings': {
+		method: 'PUT',
+		path: '/api/relay/rest/addresses/{id}',
+		riskLevel: 'destructive',
+		description: 'Update E911 address. Allows changes to emergency_enabled.',
+		empty: false,
+	},
+	'recordings.download': {
+		method: 'GET',
+		path: '/api/relay/rest/recordings/{id}.{format}',
+		riskLevel: 'read',
+		description: 'Download a finished voice recording as MP3 or WAV.',
+		empty: false,
 	},
 } as const;
