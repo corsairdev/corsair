@@ -1,0 +1,566 @@
+---
+title: "Copernicus Data Space API: Batch"
+sidebarTitle: "Batch"
+description: "Copernicus Data Space API reference for Batch: 9 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyse
+
+`batch.analyse`
+
+Estimate a batch render's cost before starting it. Uses a small share of processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.batch.analyse({ taskId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`batch.create`
+
+Set up a batch render of a large area to your S3 bucket. Nothing runs until batch.start. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.batch.create({
+	description: 'Italy true color',
+	processRequest: {
+		input: {
+			bounds: {
+				bbox: [12.45, 41.86, 12.53, 41.92],
+			},
+			data: [{
+				type: 'sentinel-2-l2a',
+				dataFilter: {
+					timeRange: { from: '2026-06-01T00:00:00Z', to: '2026-06-30T00:00:00Z' },
+					mosaickingOrder: 'leastCC',
+				},
+			}],
+		},
+		output: {
+			responses: [{
+				identifier: 'default',
+				format: { type: 'image/tiff' },
+			}],
+		},
+		evalscript: '//VERSION=3\nfunction setup(){return{input:["B02","B03","B04"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}',
+	},
+	input: { type: 'tiling-grid', id: 1, resolution: 10 },
+	output: {
+		type: 'raster',
+		delivery: {
+			s3: { url: 's3://my-bucket/italy' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `processRequest` | `object` | Yes | — |
+| `input` | `object` | Yes | — |
+| `output` | `object` | Yes | — |
+| `instanceType` | `normal \| large` | No | — |
+
+<AccordionGroup>
+<Accordion title="processRequest full type">
+
+```text
+{
+  input: {
+    bounds: {
+      bbox?: number[],
+      geometry?: {
+        type: Polygon,
+        coordinates: number[][][]
+      } | {
+        type: MultiPolygon,
+        coordinates: number[][][][]
+      },
+      properties?: {
+        crs: string
+      }
+    },
+    data: {
+      type: string,
+      id?: string,
+      dataFilter?: {
+        timeRange?: {
+          from?: string,
+          to?: string
+        },
+        mosaickingOrder?: mostRecent | leastRecent | leastCC,
+        maxCloudCoverage?: number,
+        orbitDirection?: ASCENDING | DESCENDING,
+        acquisitionMode?: string,
+        polarization?: string,
+        resolution?: string,
+        timeliness?: string,
+        demInstance?: string
+      },
+      processing?: {
+        upsampling?: NEAREST | BILINEAR | BICUBIC,
+        downsampling?: NEAREST | BILINEAR | BICUBIC,
+        harmonizeValues?: boolean,
+        backCoeff?: string,
+        orthorectify?: boolean,
+        demInstance?: string,
+        speckleFilter?: {
+        },
+        radiometricTerrainOversampling?: number,
+        view?: NADIR | OBLIQUE,
+        minQa?: number,
+        clampNegative?: boolean,
+        egm?: boolean
+      }
+    }[]
+  },
+  output: {
+    responses?: {
+      identifier: string,
+      format: {
+        type: image/tiff | application/json | zarr/array,
+        quality?: number
+      }
+    }[]
+  },
+  evalscript: string
+}
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+  type: tiling-grid,
+  id: number,
+  resolution: number,
+  bufferX?: number,
+  bufferY?: number
+} | {
+  type: geopackage,
+  features: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  type: raster,
+  delivery: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  },
+  overwrite?: boolean,
+  skipExisting?: boolean,
+  cogOutput?: boolean,
+  cogParameters?: {
+  },
+  createCollection?: boolean,
+  collectionId?: string
+} | {
+  type: zarr,
+  delivery: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  },
+  group: {
+    zarr_format: number
+  },
+  arrayParameters?: {
+    dtype: string,
+    order: C | F,
+    chunks: number[],
+    fill_value: number,
+    compressor?: {
+    } | null,
+    customAttributes?: {
+    }
+  },
+  arrayOverrides?: Record<string, {
+    dtype: string,
+    order: C | F,
+    chunks: number[],
+    fill_value: number,
+    compressor?: {
+    } | null,
+    customAttributes?: {
+    }
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `userAction` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `completionPercentage` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batch.get`
+
+Get a batch render's status, progress and cost. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batch.get({ taskId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `userAction` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `completionPercentage` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTilingGrid
+
+`batch.getTilingGrid`
+
+Get one tiling grid.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batch.getTilingGrid({ gridId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gridId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `properties` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batch.list`
+
+List batch renders of large areas. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batch.list({ count: 10, sort: 'created:desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `sort` | `string` | No | For example created:desc. |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  userAction?: string | null,
+  error?: string | null,
+  completionPercentage?: number | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  request?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTilingGrids
+
+`batch.listTilingGrids`
+
+List the grids a batch render can split an area into.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batch.listTilingGrids({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  properties?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`batch.start`
+
+Start a batch render. It can use a large share of your processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.batch.start({ taskId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## stop
+
+`batch.stop`
+
+Stop a batch render. Finished tiles stay in your bucket. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.batch.stop({ taskId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`batch.update`
+
+Change a batch render's description. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.batch.update({ taskId: '4be60c5f-7687-4a1b-a392-d53685717047', description: 'Italy, June 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+

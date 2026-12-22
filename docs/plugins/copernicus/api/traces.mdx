@@ -1,0 +1,250 @@
+---
+title: "Copernicus Data Space API: Traces"
+sidebarTitle: "Traces"
+description: "Copernicus Data Space API reference for Traces: 5 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByHash
+
+`traces.getByHash`
+
+Find the history of a file by its BLAKE3 hash. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.traces.getByHash({ hash: '75ba1ccda75c3474341a13530888e5e85a8228eafa968045257194f1953f47aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  id: string,
+  event: string,
+  timestamp?: string | null,
+  origin?: string | null,
+  obsolescence?: string | null,
+  hash_algorithm?: string | null,
+  product: {
+    name: string,
+    hash?: string | null,
+    size?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`traces.getById`
+
+Get one trace by ID. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.traces.getById({ traceId: 'c2fdb832-5de4-5077-a3b3-408a3b6dec5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `obsolescence` | `string \| null` | No | — |
+| `hash_algorithm` | `string \| null` | No | — |
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  name: string,
+  hash?: string | null,
+  size?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByProduct
+
+`traces.getByProduct`
+
+Get a product's recorded history, from creation to archive. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.traces.getByProduct({ productName: 'S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productName` | `string` | Yes | The product name. History is kept for the archived file, so .zip is added to names that end in .SAFE or .SEN3. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  id: string,
+  event: string,
+  timestamp?: string | null,
+  origin?: string | null,
+  obsolescence?: string | null,
+  hash_algorithm?: string | null,
+  product: {
+    name: string,
+    hash?: string | null,
+    size?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listObsolete
+
+`traces.listObsolete`
+
+List traces of products that were replaced or withdrawn. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.traces.listObsolete({ namePrefix: 'S2B_MSIL2A', start: '2026-06-01', end: '2026-06-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namePrefix` | `string` | No | — |
+| `start` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `end` | `string \| string` | No | A date (2026-06-01) or an RFC 3339 time. |
+| `after` | `string` | No | next from the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  id: string,
+  event: string,
+  timestamp?: string | null,
+  origin?: string | null,
+  obsolescence?: string | null,
+  hash_algorithm?: string | null,
+  product: {
+    name: string,
+    hash?: string | null,
+    size?: number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`traces.validate`
+
+Check that a file you have matches the published product, by its BLAKE3 hash. No account needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.traces.validate({ productName: 'S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE', fileHash: '75ba1ccda75c3474341a13530888e5e85a8228eafa968045257194f1953f47aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productName` | `string` | Yes | The product name. History is kept for the archived file, so .zip is added to names that end in .SAFE or .SEN3. |
+| `fileHash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

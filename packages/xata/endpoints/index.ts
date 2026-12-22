@@ -1,171 +1,146 @@
-import { z } from 'zod';
-import type { XataContext } from '..';
-import { xataCall } from '../client';
-import { EndpointInputSchemas as inputs } from './types';
+import type { CorsairEndpoint } from 'corsair/core';
+import type { z } from 'zod';
+import { send } from '../client';
+import type { XataContext } from '../index';
+import { routes } from './routes';
+import {
+	xataEndpointInputSchemas as inputs,
+	xataEndpointOutputSchemas as outputs,
+} from './types';
 
-const named = z.object({
-	id: z.string().min(1),
-	name: z.string(),
-});
+type Id = keyof typeof routes;
+type Input<K extends Id> = z.input<(typeof inputs)[K]>;
+type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-function org(id: string) {
-	return `/organizations/${encodeURIComponent(id)}`;
+function operation<K extends Id>(
+	id: K,
+): CorsairEndpoint<XataContext, Input<K>, Output<K>> {
+	const { riskLevel } = routes[id];
+	return async (ctx, args) => {
+		const input = inputs[id].safeParse(args);
+		if (!input.success)
+			throw new Error(
+				'Invalid Xata ' +
+					id +
+					' input at ' +
+					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
+		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const output = outputs[id].safeParse(raw);
+		if (!output.success)
+			throw new Error(
+				'Invalid or empty Xata ' +
+					id +
+					' response.' +
+					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+			);
+		// The schema selected by this ID validated the result, but indexing widened the union.
+		return output.data as Output<K>;
+	};
 }
 
-async function call(
-	ctx: XataContext,
-	method: 'GET' | 'PUT',
-	url: string,
-	extra?: { query?: Record<string, string>; body?: Record<string, unknown> },
-) {
-	return xataCall({ key: ctx.key, method, url, ...extra });
-}
+// Project the same ID into the public schema and metadata maps.
+const ids = Object.keys(routes) as Id[];
+export const endpointMeta = Object.fromEntries(
+	ids.map((id) => {
+		const { description, riskLevel } = routes[id];
+		return [id, { description, riskLevel }];
+	}),
+) as { [K in Id]: Pick<(typeof routes)[K], 'description' | 'riskLevel'> };
+export const endpointSchemas = Object.fromEntries(
+	ids.map((id) => [id, { input: inputs[id], output: outputs[id] }]),
+) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
-function names(body: unknown, key: string, field: 'id' | 'name') {
-	const parsed = z
-		.object({
-			[key]: z.array(z.object({ [field]: z.string().min(1) })),
-		})
-		.safeParse(body);
-	if (!parsed.success) throw new Error('Invalid Xata response');
-	const rows = parsed.data[key];
-	if (!rows) throw new Error('Invalid Xata response');
-	return rows.slice(0, 20).flatMap((row) => {
-		const value = row[field];
-		return value ? [value] : [];
-	});
-}
-
-export const xataEndpointsNested = {
+export const endpoints = {
 	organizations: {
-		get: async (ctx: XataContext, input: { organization_id: string }) => {
-			const parsed = inputs['organizations.get'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(ctx, 'GET', org(parsed.data.organization_id));
-			const row = named.safeParse(body);
-			if (!row.success) throw new Error('Invalid Xata response');
-			return row.data;
-		},
-		update: async (
-			ctx: XataContext,
-			input: { organization_id: string; name: string },
-		) => {
-			const parsed = inputs['organizations.update'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(ctx, 'PUT', org(parsed.data.organization_id), {
-				body: { name: parsed.data.name },
-			});
-			const row = named.safeParse(body);
-			if (!row.success) throw new Error('Invalid Xata response');
-			return row.data;
-		},
-		limits: async (
-			ctx: XataContext,
-			input: { organization_id: string; project_id: string },
-		) => {
-			const parsed = inputs['organizations.limits'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/projects/${encodeURIComponent(parsed.data.project_id)}/limits`,
-			);
-			const row = z
-				.object({
-					maxBranchesPerProject: z.number().int(),
-					maxInstancesPerBranch: z.number().int(),
-				})
-				.safeParse(body);
-			if (!row.success) throw new Error('Invalid Xata response');
-			return {
-				max_branches: row.data.maxBranchesPerProject,
-				max_instances: row.data.maxInstancesPerBranch,
-			};
-		},
-		keys: async (ctx: XataContext, input: { organization_id: string }) => {
-			const parsed = inputs['organizations.keys'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/api-keys`,
-			);
-			const row = z.object({ keys: z.array(named) }).safeParse(body);
-			if (!row.success) throw new Error('Invalid Xata response');
-			return { keys: row.data.keys.slice(0, 20) };
-		},
+		list: operation('organizations.list'),
+		create: operation('organizations.create'),
+		get: operation('organizations.get'),
+		update: operation('organizations.update'),
+		delete: operation('organizations.delete'),
+		keys: operation('organizations.keys'),
+		createKey: operation('organizations.createKey'),
+		deleteKeys: operation('organizations.deleteKeys'),
+		requestDeletion: operation('organizations.requestDeletion'),
+		membershipLimits: operation('organizations.membershipLimits'),
+		getLimits: operation('organizations.getLimits'),
+		limits: operation('organizations.limits'),
+	},
+	members: {
+		list: operation('members.list'),
+		remove: operation('members.remove'),
+		listRoles: operation('members.listRoles'),
+		setRole: operation('members.setRole'),
+	},
+	invitations: {
+		list: operation('invitations.list'),
+		create: operation('invitations.create'),
+		get: operation('invitations.get'),
+		delete: operation('invitations.delete'),
+		resend: operation('invitations.resend'),
+	},
+	sso: {
+		get: operation('sso.get'),
+		claimDomain: operation('sso.claimDomain'),
+		removeDomain: operation('sso.removeDomain'),
+		verifyDomain: operation('sso.verifyDomain'),
+		createProvider: operation('sso.createProvider'),
+		updateProvider: operation('sso.updateProvider'),
+		removeProvider: operation('sso.removeProvider'),
+		setEnforcement: operation('sso.setEnforcement'),
+	},
+	billing: {
+		createCheckoutSession: operation('billing.createCheckoutSession'),
+		createPaymentMethodSession: operation('billing.createPaymentMethodSession'),
+		getCustomer: operation('billing.getCustomer'),
+		updateCustomer: operation('billing.updateCustomer'),
+		listInvoices: operation('billing.listInvoices'),
+		upcomingInvoice: operation('billing.upcomingInvoice'),
+	},
+	keys: {
+		list: operation('keys.list'),
+		create: operation('keys.create'),
+		delete: operation('keys.delete'),
 	},
 	catalog: {
-		regions: async (ctx: XataContext, input: { organization_id: string }) => {
-			const parsed = inputs['catalog.regions'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/regions`,
-			);
-			return { regions: names(body, 'regions', 'id') };
-		},
-		images: async (
-			ctx: XataContext,
-			input: { organization_id: string; region?: string },
-		) => {
-			const parsed = inputs['catalog.images'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/images`,
-				parsed.data.region
-					? { query: { region: parsed.data.region } }
-					: undefined,
-			);
-			return { images: names(body, 'images', 'name') };
-		},
-		extensions: async (
-			ctx: XataContext,
-			input: { organization_id: string; image: string; region?: string },
-		) => {
-			const parsed = inputs['catalog.extensions'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/extensions`,
-				{
-					query: {
-						image: parsed.data.image,
-						...(parsed.data.region ? { region: parsed.data.region } : {}),
-					},
-				},
-			);
-			return { extensions: names(body, 'extensions', 'name') };
-		},
-		instanceTypes: async (
-			ctx: XataContext,
-			input: { organization_id: string; region: string },
-		) => {
-			const parsed = inputs['catalog.instanceTypes'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Xata input');
-			const body = await call(
-				ctx,
-				'GET',
-				`${org(parsed.data.organization_id)}/instanceTypes`,
-				{ query: { region: parsed.data.region } },
-			);
-			const row = z
-				.object({
-					instanceTypes: z.array(
-						z.object({ name: z.string().min(1), vcpus: z.number().int() }),
-					),
-				})
-				.safeParse(body);
-			if (!row.success) throw new Error('Invalid Xata response');
-			return {
-				instance_types: row.data.instanceTypes
-					.slice(0, 20)
-					.map(({ name, vcpus }) => ({ name, vcpus })),
-			};
-		},
+		regions: operation('catalog.regions'),
+		instanceTypes: operation('catalog.instanceTypes'),
+		images: operation('catalog.images'),
+		extensions: operation('catalog.extensions'),
+	},
+	projects: {
+		list: operation('projects.list'),
+		create: operation('projects.create'),
+		get: operation('projects.get'),
+		update: operation('projects.update'),
+		delete: operation('projects.delete'),
+	},
+	backups: {
+		list: operation('backups.list'),
+		get: operation('backups.get'),
+		restore: operation('backups.restore'),
+	},
+	branches: {
+		list: operation('branches.list'),
+		create: operation('branches.create'),
+		get: operation('branches.get'),
+		update: operation('branches.update'),
+		delete: operation('branches.delete'),
+		rotateCredentials: operation('branches.rotateCredentials'),
+		metrics: operation('branches.metrics'),
+		logs: operation('branches.logs'),
+		postgresConfig: operation('branches.postgresConfig'),
+	},
+	github: {
+		listInstallations: operation('github.listInstallations'),
+		addInstallation: operation('github.addInstallation'),
+		updateInstallation: operation('github.updateInstallation'),
+		getRepository: operation('github.getRepository'),
+		linkRepository: operation('github.linkRepository'),
+		updateRepository: operation('github.updateRepository'),
+		unlinkRepository: operation('github.unlinkRepository'),
 	},
 };
+export { endpoints as xataEndpointsNested };

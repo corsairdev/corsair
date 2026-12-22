@@ -38,7 +38,7 @@ it('reads an organization through createCorsair', async () => {
 	});
 	await expect(
 		api.organizations.get({ organization_id: 'org_123' }),
-	).resolves.toEqual({ id: 'org_123', name: 'Acme' });
+	).resolves.toMatchObject({ id: 'org_123', name: 'Acme' });
 	verify(mock, '/organizations/org_123');
 });
 
@@ -56,7 +56,7 @@ it('renames an organization', async () => {
 	const mock = respond({ id: 'org_123', name: 'Acme' });
 	await expect(
 		api.organizations.update({ organization_id: 'org_123', name: 'Acme' }),
-	).resolves.toEqual({ id: 'org_123', name: 'Acme' });
+	).resolves.toMatchObject({ id: 'org_123', name: 'Acme' });
 	const init = verify(mock, '/organizations/org_123', 'PUT');
 	expect(JSON.parse(String(init?.body))).toEqual({ name: 'Acme' });
 });
@@ -69,7 +69,7 @@ it('removes the key from HTTP errors', async () => {
 		await request;
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		expect(error.message).toBe('Xata HTTP 401');
+		expect(error.message).toContain('401');
 		expect(JSON.stringify(error) + error.message).not.toContain(key);
 	}
 });

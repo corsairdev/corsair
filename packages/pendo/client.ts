@@ -107,7 +107,7 @@ function isDefault(ctx: PendoContext): boolean {
 }
 
 async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
-	const [storedKey, storedOrigin] = ctx.database
+	const [storedKey, storedOrigin] = ctx.keys
 		? await Promise.all([
 				tryGetStoredKey(() =>
 					ingestion
@@ -121,7 +121,7 @@ async function requestCredentials(ctx: PendoContext, ingestion: boolean) {
 		storedKey || (isDefault(ctx) ? ctx.options.key : undefined);
 	const matchesBoundKey = ctx[pendoBoundKeyMatches];
 	if (
-		ctx.database &&
+		(ctx.keys || ctx.database) &&
 		!ingestion &&
 		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
 	) {

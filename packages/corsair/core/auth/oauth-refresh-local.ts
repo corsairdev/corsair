@@ -26,6 +26,13 @@ export type LocalOAuthRefreshInput = {
  * flight, and every call waiting on it, forever. */
 export const OAUTH_REFRESH_TIMEOUT_MS = 30_000;
 
+export class OAuthRefreshTimeoutError extends Error {
+	constructor(timeoutMs: number) {
+		super(`OAuth token refresh timed out after ${timeoutMs} ms`);
+		this.name = 'OAuthRefreshTimeoutError';
+	}
+}
+
 export type LocalOAuthRefreshResult = {
 	access_token: string;
 	refresh_token?: string;
@@ -146,10 +153,7 @@ export async function refreshOAuthTokensLocal(
 	const signal = AbortSignal.timeout(timeoutMs);
 	const bounded = <T>(work: Promise<T>): Promise<T> =>
 		new Promise<T>((resolve, reject) => {
-			const expire = () =>
-				reject(
-					new Error(`OAuth token refresh timed out after ${timeoutMs} ms`),
-				);
+			const expire = () => reject(new OAuthRefreshTimeoutError(timeoutMs));
 			if (signal.aborted) return expire();
 			signal.addEventListener('abort', expire, { once: true });
 			work

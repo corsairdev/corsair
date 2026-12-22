@@ -1,21 +1,37 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 
-function statusOf(error: Error): number | undefined {
-	return error instanceof ApiError ? error.status : undefined;
-}
-
 export const errorHandlers = {
-	RATE_LIMIT_ERROR: {
-		match: (error: Error) => statusOf(error) === 429,
-		handler: async (_error: Error) => ({ maxRetries: 0 }),
+	RATE_LIMIT: {
+		match: (error: Error) => error instanceof ApiError && error.status === 429,
+		// This client uses fetch directly. Let the endpoint binder handle short
+		// throttles, and leave longer cooldowns and writes to the caller.
+		handler: async (error?: Error) => {
+			if (
+				!(error instanceof ApiError) ||
+				error.request.method !== 'GET' ||
+				(error.retryAfter ?? 0) > 60_000
+			)
+				return { maxRetries: 0 };
+			return {
+				maxRetries: 3,
+				retryStrategy: 'exponential_backoff' as const,
+				headersRetryAfterMs: error.retryAfter,
+			};
+		},
 	},
-	AUTH_ERROR: {
-		match: (error: Error) => statusOf(error) === 401 || statusOf(error) === 403,
-		handler: async (_error: Error) => ({ maxRetries: 0 }),
+	AUTH: {
+		match: (error: Error) =>
+			error instanceof ApiError &&
+			(error.status === 401 || error.status === 403),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	NOT_FOUND: {
+		match: (error: Error) => error instanceof ApiError && error.status === 404,
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {
-		match: (_error: Error) => true,
-		handler: async (_error: Error) => ({ maxRetries: 0 }),
+		match: () => true,
+		handler: async () => ({ maxRetries: 0 }),
 	},
 } satisfies CorsairErrorHandler;

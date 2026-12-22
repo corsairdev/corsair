@@ -1,0 +1,529 @@
+---
+title: "Xata API: Branches"
+sidebarTitle: "Branches"
+description: "Xata API reference for Branches: 9 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a Postgres branch by copying a parent or provisioning a new configuration. This may incur charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.branches.create({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	body: { mode: 'inherit', name: 'preview', parentID: 'branch_123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  scaleToZero?: {
+    enabled: boolean,
+    inactivityPeriodMinutes: number
+  },
+  backupConfiguration?: {
+    retentionPeriod?: number,
+    backupTime?: string
+  },
+  mode: inherit,
+  parentID: string
+} | {
+  name: string,
+  description?: string,
+  scaleToZero?: {
+    enabled: boolean,
+    inactivityPeriodMinutes: number
+  },
+  backupConfiguration?: {
+    retentionPeriod?: number,
+    backupTime?: string
+  },
+  mode: custom,
+  configuration: {
+    region: string,
+    storage?: number,
+    instanceType: string,
+    image: string,
+    replicas: number,
+    postgresConfigurationParameters?: Record<string, any>,
+    preloadLibraries?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `publicAccess` | `boolean \| null` | No | — |
+| `parentID` | `string \| null` | No | — |
+| `backupsEnabled` | `boolean \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Permanently delete this branch and its data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.branches.delete({ organization_id: 'org_123', project_id: 'project_123', branch_id: 'branch_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`branches.get`
+
+Get branch details.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.branches.get({ organization_id: 'org_123', project_id: 'project_123', branch_id: 'branch_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `publicAccess` | `boolean \| null` | No | — |
+| `parentID` | `string \| null` | No | — |
+| `backupsEnabled` | `boolean \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`branches.list`
+
+List all branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.branches.list({ organization_id: 'org_123', project_id: 'project_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="branches full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  region?: string | null,
+  publicAccess?: boolean | null,
+  parentID?: string | null,
+  backupsEnabled?: boolean | null,
+  configuration?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`branches.logs`
+
+Query branch logs for a time interval. Pass nextCursor as cursor to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.branches.logs({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: { start: '2026-01-01T00:00:00Z', end: '2026-01-02T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start: string,
+  end: string,
+  filters?: {
+    field: instance | level | process | body,
+    op: in | contains | icontains | regex | iregex,
+    values?: string[],
+    value?: string
+  }[],
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `logs` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp: string,
+  instanceID: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`branches.metrics`
+
+Read metrics for the requested time interval and aggregations.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.branches.metrics({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: {
+		start: '2026-01-01T00:00:00Z',
+		end: '2026-01-02T00:00:00Z',
+		metrics: ['cpu'],
+		aggregations: ['avg'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start: string,
+  end: string,
+  metrics: (cpu | memory | disk | connections_active | connections_idle | network_ingress | network_egress | iops_read | iops_write | latency_read | latency_write | throughput_read | throughput_write | wal_sync_time | replication_lag_time)[],
+  instances?: string[],
+  aggregations: (avg | max | min)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  metric: string,
+  unit: string,
+  series: {
+    instanceID: string,
+    aggregation: string,
+    values: {
+      timestamp: any,
+      value: any
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postgresConfig
+
+`branches.postgresConfig`
+
+Read Postgres parameter definitions. Sensitive connection and command settings are excluded.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.branches.postgresConfig({ organization_id: 'org_123', project_id: 'project_123', branch_id: 'branch_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parameters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  type: string,
+  description: string,
+  section: string,
+  defaultValue: string,
+  defaultValueSource: string,
+  currentValue: string,
+  documentationLink: string,
+  recommendation: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateCredentials
+
+`branches.rotateCredentials`
+
+Rotate the selected database user’s credentials. Existing connection strings stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.branches.rotateCredentials({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: { username: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`branches.update`
+
+Change a branch’s resources, availability, backup schedule or Postgres configuration. This may restart instances or change costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.branches.update({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: { name: 'preview' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  replicas?: number,
+  storage?: number,
+  instanceType?: string,
+  backupConfiguration?: {
+    retentionPeriod?: number,
+    backupTime?: string
+  },
+  hibernate?: boolean,
+  scaleToZero?: {
+    enabled: boolean,
+    inactivityPeriodMinutes: number
+  },
+  postgresConfigurationParameters?: Record<string, any>,
+  preloadLibraries?: string[],
+  image?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `publicAccess` | `boolean \| null` | No | — |
+| `parentID` | `string \| null` | No | — |
+| `backupsEnabled` | `boolean \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

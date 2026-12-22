@@ -1,0 +1,933 @@
+{
+  "id": "rubygems",
+  "displayName": "RubyGems",
+  "description": "Search RubyGems.org, inspect gem dependencies and release manifests, compare downloads, and receive verified push notifications.",
+  "npmPackageName": "@corsair-dev/rubygems",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "RubyGems.org API key"
+      }
+    },
+    "check": {
+      "op": "gems.mine"
+    }
+  },
+  "api": [
+    {
+      "path": "rubygems.api.activity.latest",
+      "shortPath": "activity.latest",
+      "description": "List 50 gems added to RubyGems.org for the first time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.activity.updated",
+      "shortPath": "activity.updated",
+      "description": "List 50 gems with recent updates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.downloads.top",
+      "shortPath": "downloads.top",
+      "description": "List the 50 most downloaded versions with download counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gems",
+            "optional": false,
+            "type": "[{ authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, number: string, built_at?: string | null, created_at?: string | null, description?: string | null, downloads_count?: number | null, summary?: string | null, prerelease?: boolean | null, ruby_version?: string | null, rubygems_version?: string | null, requirements?: string[] | null, full_name: string, size?: number | null }, number][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.downloads.total",
+      "shortPath": "downloads.total",
+      "description": "Read the download count for the registry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.downloads.version",
+      "shortPath": "downloads.version",
+      "description": "Compare a release download count with the total for its gem.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "full_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_downloads",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "version_downloads",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.gems.autocomplete",
+      "shortPath": "gems.autocomplete",
+      "description": "Suggest gem names matching a query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "rubygems.api.gems.get",
+      "shortPath": "gems.get",
+      "description": "Read gem metadata, dependencies, licensing and project links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ruby_abi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "licenses",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spec_sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloads",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "version_created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version_downloads",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "yanked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "project_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gem_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "homepage_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wiki_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentation_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mailing_list_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_code_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bug_tracker_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changelog_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "funding_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "{ runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.gems.mine",
+      "shortPath": "gems.mine",
+      "description": "List the gems owned by the API key account. Requires index_rubygems.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.gems.reverseDependencies",
+      "shortPath": "gems.reverseDependencies",
+      "description": "List gems that depend on this gem. Filter by runtime or development dependency.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "only",
+            "optional": true,
+            "type": "runtime | development"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "rubygems.api.gems.search",
+      "shortPath": "gems.search",
+      "description": "Search the registry in pages of 30. Stop at an empty page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.owners.gems",
+      "shortPath": "owners.gems",
+      "description": "List gems for an owner handle or numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.owners.list",
+      "shortPath": "owners.list",
+      "description": "List gem owners and maintainers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, handle: string | null, email?: string | null, role?: string | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Read a public account profile by handle or numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Register an HTTPS endpoint for gem pushes. An asterisk subscribes to every gem.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gem_name",
+            "optional": false,
+            "type": "string | *"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "created"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.subscriptions.fire",
+      "shortPath": "subscriptions.fire",
+      "description": "Send a test notification to an HTTPS receiver. RubyGems may deliver the test and then return HTTP 500. Check the receiver before retrying to avoid duplicate actions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gem_name",
+            "optional": false,
+            "type": "string | *"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "deployed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List webhook failure counts grouped by gem. Receiver URLs stay private.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { failure_count: number }[]>"
+      }
+    },
+    {
+      "path": "rubygems.api.subscriptions.remove",
+      "shortPath": "subscriptions.remove",
+      "description": "Remove a subscription by gem name and exact receiver URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gem_name",
+            "optional": false,
+            "type": "string | *"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "removed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.versions.attestations",
+      "shortPath": "versions.attestations",
+      "description": "Get the Sigstore bundles attached to a release. This retrieves the published data without verifying it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "full_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ mediaType: string, messageSignature?: Record<string, any>, dsseEnvelope?: Record<string, any>, verificationMaterial: Record<string, any> }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.versions.contents",
+      "shortPath": "versions.contents",
+      "description": "Read a file manifest with SHA-256 checksums. Older releases may have no manifest.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ruby_abi",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { sha256: string }>"
+      }
+    },
+    {
+      "path": "rubygems.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Get release details for a version and optional platform or Ruby ABI.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ruby_abi",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ruby_abi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "licenses",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "spec_sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloads",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "version_created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version_downloads",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "yanked",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "project_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gem_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "homepage_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wiki_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentation_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mailing_list_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_code_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bug_tracker_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changelog_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "funding_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "{ runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "built_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloads_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prerelease",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ruby_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rubygems_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requirements",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.versions.latest",
+      "shortPath": "versions.latest",
+      "description": "Look up the latest version. RubyGems returns unknown when no release exists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "rubygems.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "List published versions, platforms, Ruby requirements and download counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, number: string, built_at?: string | null, created_at?: string | null, description?: string | null, downloads_count?: number | null, summary?: string | null, prerelease?: boolean | null, ruby_version?: string | null, rubygems_version?: string | null, requirements?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "rubygems.api.versions.reverseDependencies",
+      "shortPath": "versions.reverseDependencies",
+      "description": "Find the full names of published releases that depend on a gem.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "rubygems.api.versions.timeframe",
+      "shortPath": "versions.timeframe",
+      "description": "List releases within seven days, in pages of 30. Supply ISO timestamps with a timezone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, version: string, authors?: string | null, platform?: string | null, ruby_abi?: string | null, licenses?: (string | null)[] | null, metadata?: Record<string, string | null> | null, sha?: string | null, spec_sha?: string | null, downloads?: number | null, version_created_at?: string | null, version_downloads?: number | null, info?: string | null, yanked?: boolean | null, project_uri?: string | null, gem_uri?: string | null, homepage_uri?: string | null, wiki_uri?: string | null, documentation_uri?: string | null, mailing_list_uri?: string | null, source_code_uri?: string | null, bug_tracker_uri?: string | null, changelog_uri?: string | null, funding_uri?: string | null, dependencies?: { runtime: { name: string, requirements?: string | null }[], development: { name: string, requirements?: string | null }[] } | null, number: string, built_at?: string | null, created_at?: string | null, description?: string | null, downloads_count?: number | null, summary?: string | null, prerelease?: boolean | null, ruby_version?: string | null, rubygems_version?: string | null, requirements?: string[] | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "rubygems.webhooks.gems.pushed",
+      "shortPath": "gems.pushed",
+      "description": "The gem name and version from a RubyGems push notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ name: string, version: string }",
+      "usageExample": "rubygems({\n    webhookHooks: {\n        gems: {\n            pushed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

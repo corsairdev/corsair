@@ -1,3 +1,4 @@
+import { createCorsair, getSchema } from 'corsair';
 import { fitbitEndpointMeta } from './endpoints/catalog';
 import {
 	FitbitManifestSchema,
@@ -10,6 +11,7 @@ import {
 	getFitbitOutputSchema,
 } from './endpoints/openapi-schema';
 import { FITBIT_OPERATION_IDS } from './endpoints/operation-types';
+import { fitbit } from './index';
 
 const ids = fitbitOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 17;
@@ -102,6 +104,44 @@ describe('schemas', () => {
 					.error?.issues.some((issue) => issue.code === 'unrecognized_keys'),
 		);
 		expect(open).toEqual([]);
+	});
+
+	it.each(['list', 'get', 'reconcile'])(
+		'renders optional, nullable sleep temperatures for dataPoints.%s',
+		(operation) => {
+			const client = createCorsair({ plugins: [fitbit()] });
+			const text = getSchema(client, `fitbit.api.dataPoints.${operation}`);
+			for (const field of [
+				'baselineTemperatureCelsius',
+				'relativeNightlyStddev30dCelsius',
+				'nightlyTemperatureCelsius',
+			]) {
+				expect(text).toContain(`${field}?: number | null`);
+			}
+		},
+	);
+
+	it('still validates sleep temperature requests, response types and dates', () => {
+		const point = {
+			dailySleepTemperatureDerivations: { nightlyTemperatureCelsius: '33.45' },
+		};
+		expect(
+			getFitbitInputSchema('dataPoints.create').safeParse({
+				user: 'me',
+				dataType: 'daily-sleep-temperature-derivations',
+				...point,
+			}).success,
+		).toBe(false);
+		const output = getFitbitOutputSchema('dataPoints.list');
+		for (const dailySleepTemperatureDerivations of [
+			{ nightlyTemperatureCelsius: false },
+			{ date: { day: '10' } },
+		]) {
+			expect(
+				output.safeParse({ dataPoints: [{ dailySleepTemperatureDerivations }] })
+					.success,
+			).toBe(false);
+		}
 	});
 
 	it('parses responses leniently: a field added later passes through', () => {

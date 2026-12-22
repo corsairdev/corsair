@@ -1,5 +1,5 @@
 import type {
-	AuthTypes,
+	BindEndpoints,
 	CorsairErrorHandler,
 	CorsairPlugin,
 	CorsairPluginContext,
@@ -8,30 +8,25 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
-	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { tryGetStoredKey } from './client';
-import { xataEndpointsNested } from './endpoints';
-import {
-	EndpointInputSchemas as Inputs,
-	EndpointOutputSchemas as Outputs,
-} from './endpoints/types';
+import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
+
 import { errorHandlers } from './error-handlers';
 import { XataSchema } from './schema';
-
-export type XataPluginOptions = {
-	authType?: PickAuth<'api_key'>;
-	/** Xata API key. Sent as a Bearer token. */
-	key?: string;
-	hooks?: InternalXataPlugin['hooks'];
-	errorHandlers?: CorsairErrorHandler;
-	permissions?: PluginPermissionsConfig<typeof xataEndpointsNested>;
-};
-
 export const xataAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
+
+export type XataPluginOptions = {
+	authType?: PickAuth<'api_key'>;
+	/** Xata API key. A stored account key takes precedence. */
+	key?: string;
+	hooks?: XataPlugin<XataPluginOptions>['hooks'];
+
+	errorHandlers?: CorsairErrorHandler;
+	permissions?: PluginPermissionsConfig<typeof endpoints>;
+};
 
 export type XataContext = CorsairPluginContext<
 	typeof XataSchema,
@@ -39,98 +34,86 @@ export type XataContext = CorsairPluginContext<
 	undefined,
 	typeof xataAuthConfig
 >;
-
-export type XataKeyBuilderContext = KeyBuilderContext<
-	XataPluginOptions,
-	typeof xataAuthConfig
->;
-
-const ids = [
-	'organizations.get',
-	'organizations.update',
-	'organizations.limits',
-	'organizations.keys',
-	'catalog.regions',
-	'catalog.images',
-	'catalog.extensions',
-	'catalog.instanceTypes',
-] as const;
-
-export const xataEndpointSchemas = Object.fromEntries(
-	ids.map((id) => [id, { input: Inputs[id], output: Outputs[id] }]),
-) as {
-	[P in (typeof ids)[number]]: {
-		input: (typeof Inputs)[P];
-		output: (typeof Outputs)[P];
-	};
-} satisfies RequiredPluginEndpointSchemas<typeof xataEndpointsNested>;
-
-const read = (description: string) =>
-	({ riskLevel: 'read', description }) as const;
-
-export const xataEndpointMeta = {
-	'organizations.get': read('Get a Xata organization'),
-	'organizations.update': {
-		riskLevel: 'write',
-		description: 'Rename a Xata organization',
-	},
-	'organizations.limits': read('Get Xata project resource limits'),
-	'organizations.keys': read('List Xata organization API keys'),
-	'catalog.regions': read('List Xata regions'),
-	'catalog.images': read('List Xata database images'),
-	'catalog.extensions': read('List Xata extensions for an image'),
-	'catalog.instanceTypes': read('List Xata instance types'),
-} as const satisfies RequiredPluginEndpointMeta<typeof xataEndpointsNested>;
-
-const defaultAuthType: AuthTypes = 'api_key' as const;
-
-export type BaseXataPlugin<T extends XataPluginOptions> = CorsairPlugin<
+export type XataBoundEndpoints = BindEndpoints<typeof endpoints>;
+export type XataPlugin<T extends XataPluginOptions> = CorsairPlugin<
 	'xata',
 	typeof XataSchema,
-	typeof xataEndpointsNested,
+	typeof endpoints,
 	{},
 	T,
-	typeof defaultAuthType,
+	'api_key',
 	typeof xataAuthConfig
 >;
 
-export type InternalXataPlugin = BaseXataPlugin<XataPluginOptions>;
-export type ExternalXataPlugin<T extends XataPluginOptions> = BaseXataPlugin<T>;
+export { endpointSchemas as xataEndpointSchemas };
+export {
+	xataEndpointInputSchemas,
+	xataEndpointOutputSchemas,
+} from './endpoints/types';
+
+async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+) {
+	try {
+		return (await get())?.trim() || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
+}
 
 export function xata<const T extends XataPluginOptions>(
-	incomingOptions: XataPluginOptions & T = {} as XataPluginOptions & T,
-): ExternalXataPlugin<T> {
-	const options = { ...incomingOptions, authType: defaultAuthType };
+	incoming: XataPluginOptions & T = {} as XataPluginOptions & T,
+): XataPlugin<T> {
+	const options = { ...incoming, authType: 'api_key' as const };
+	const { DEFAULT, ...specific } = errorHandlers;
+	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'xata',
 		authConfig: xataAuthConfig,
 		schema: XataSchema,
 		options,
 		hooks: options.hooks,
-		endpoints: xataEndpointsNested,
+
+		endpoints,
 		webhooks: {},
-		endpointMeta: xataEndpointMeta,
-		endpointSchemas: xataEndpointSchemas,
-		errorHandlers: (() => {
-			const { DEFAULT: builtInDefault, ...specific } = errorHandlers;
-			const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
-			return {
-				...specific,
-				...caller,
-				DEFAULT: callerDefault ?? builtInDefault,
-			};
-		})(),
-		keyBuilder: async (ctx: XataKeyBuilderContext, source) => {
-			if (source !== 'endpoint') return '';
-			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
-			if (stored) return stored;
-			if (
-				ctx.tenantId === 'default' &&
-				ctx.hasExplicitAccount === false &&
-				options.key?.trim()
-			)
-				return options.key.trim();
-			throw new AuthMissingError('xata', 'api_key');
+
+		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
+			typeof endpoints
+		>,
+		endpointSchemas,
+
+		errorHandlers: {
+			...caller,
+			...Object.fromEntries(
+				Object.entries(specific).filter(
+					([name]) => !Object.hasOwn(caller, name),
+				),
+			),
+			DEFAULT: callerDefault ?? DEFAULT,
 		},
-	} satisfies InternalXataPlugin;
+		keyBuilder: async (
+			ctx: KeyBuilderContext<XataPluginOptions, typeof xataAuthConfig>,
+			source,
+		) => {
+			const fallback =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			if (source !== 'endpoint') return '';
+			const key =
+				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
+				(fallback ? options.key?.trim() : undefined);
+			if (!key) throw new AuthMissingError('xata', 'api_key');
+			return key;
+		},
+	};
 }
+
+export type XataKeyBuilderContext = KeyBuilderContext<
+	XataPluginOptions,
+	typeof xataAuthConfig
+>;
+export type BaseXataPlugin<T extends XataPluginOptions> = XataPlugin<T>;
+export type InternalXataPlugin = XataPlugin<XataPluginOptions>;
+export type ExternalXataPlugin<T extends XataPluginOptions> = XataPlugin<T>;
+export { endpointMeta as xataEndpointMeta };

@@ -1,0 +1,1057 @@
+{
+  "id": "npm",
+  "displayName": "npm",
+  "description": "Search the npm registry, inspect package versions, dependencies and attestations, compare downloads, review staged releases and trusted publishers, list package and team access, and manage distribution tags.",
+  "npmPackageName": "@corsair-dev/npm",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 25,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "npm granular access token",
+        "needed_for": "private packages, team details, staged releases, publisher settings and distribution tag changes"
+      }
+    },
+    "check": {
+      "op": "account.whoami"
+    }
+  },
+  "api": [
+    {
+      "path": "npm.api.access.collaborators",
+      "shortPath": "access.collaborators",
+      "description": "List package collaborators and their permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, read | write | read-only | read-write>"
+      }
+    },
+    {
+      "path": "npm.api.access.trustedPublishers",
+      "shortPath": "access.trustedPublishers",
+      "description": "List the CI workflows allowed to publish a package. Requires access to package settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, type: string, environment?: string | null, claims: { repository?: string | null, workflow_ref?: { file: string } | null, project_path?: string | null, ci_config_ref_uri?: { file: string } | null, environment?: string | null, project_id?: string | number | null, ref_path?: string | null, pipeline_source?: string | null, oidc.circleci.com/org-id?: string | null, oidc.circleci.com/project-id?: string | null, oidc.circleci.com/pipeline-definition-id?: string | null, oidc.circleci.com/vcs-origin?: string | null, oidc.circleci.com/context-ids?: string[] | null } }[]"
+      }
+    },
+    {
+      "path": "npm.api.access.visibility",
+      "shortPath": "access.visibility",
+      "description": "Check whether a package is public.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "public",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.account.whoami",
+      "shortPath": "account.whoami",
+      "description": "Check an npm token and return the authenticated username.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.distTags.list",
+      "shortPath": "distTags.list",
+      "description": "Map distribution tags such as latest and next to versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "npm.api.distTags.remove",
+      "shortPath": "distTags.remove",
+      "description": "Remove a distribution tag. This can break installs by tag. Returns the confirmed tag map.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "A distribution tag, such as latest or beta. Version ranges are not tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "npm.api.distTags.set",
+      "shortPath": "distTags.set",
+      "description": "Create or move a distribution tag to an existing version. This can change what users install. Returns the confirmed tag map.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "A distribution tag, such as latest or beta. Version ranges are not tags."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "An exact release version, such as 1.2.3 or 1.2.3-beta.1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "npm.api.downloads.bulkDaily",
+      "shortPath": "downloads.bulkDaily",
+      "description": "Compare daily downloads for 2 to 128 unscoped packages over up to 365 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "last-day | last-week | last-month | last-year | string",
+            "description": "Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range."
+          },
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { start: string, end: string, package?: string, downloads: { day: string, downloads: number }[] } | null>"
+      }
+    },
+    {
+      "path": "npm.api.downloads.bulkTotals",
+      "shortPath": "downloads.bulkTotals",
+      "description": "Compare total downloads for 2 to 128 unscoped packages over up to 365 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "last-day | last-week | last-month | last-year | string",
+            "description": "Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range."
+          },
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { start: string, end: string, package?: string, downloads: number } | null>"
+      }
+    },
+    {
+      "path": "npm.api.downloads.byVersion",
+      "shortPath": "downloads.byVersion",
+      "description": "Get downloads by release version over the last available week.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "Record<string, number>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.downloads.daily",
+      "shortPath": "downloads.daily",
+      "description": "Get daily downloads for one package or the entire registry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "last-day | last-week | last-month | last-year | string",
+            "description": "Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range."
+          },
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string",
+            "description": "Leave empty for the entire registry. A single scoped package is allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "{ day: string, downloads: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.downloads.total",
+      "shortPath": "downloads.total",
+      "description": "Count downloads in a period for one package or the entire registry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "last-day | last-week | last-month | last-year | string",
+            "description": "Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range."
+          },
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string",
+            "description": "Leave empty for the entire registry. A single scoped package is allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "downloads",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.organizations.members",
+      "shortPath": "organizations.members",
+      "description": "List visible organization members and their roles. Omit the leading @.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org",
+            "optional": false,
+            "type": "string",
+            "description": "Organization name without the leading @."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, admin | developer | owner>"
+      }
+    },
+    {
+      "path": "npm.api.organizations.packages",
+      "shortPath": "organizations.packages",
+      "description": "List packages and access levels visible for an organization. Omit the leading @.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org",
+            "optional": false,
+            "type": "string",
+            "description": "Organization name without the leading @."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, read | write | read-only | read-write>"
+      }
+    },
+    {
+      "path": "npm.api.organizations.teams",
+      "shortPath": "organizations.teams",
+      "description": "List teams in an organization using a token with organization access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org",
+            "optional": false,
+            "type": "string",
+            "description": "Organization name without the leading @."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "npm.api.packages.attestations",
+      "shortPath": "packages.attestations",
+      "description": "Read the published attestation bundles for a version that has them. This does not verify signatures.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string",
+            "description": "An exact release version, such as 1.2.3 or 1.2.3-beta.1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attestations",
+            "optional": false,
+            "type": "{ predicateType: string, bundle: { mediaType: string } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.packages.get",
+      "shortPath": "packages.get",
+      "description": "Get package metadata, README, timestamps, distribution tags and manifests for every version. Use abbreviated for the smaller installation metadata format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          },
+          {
+            "key": "abbreviated",
+            "optional": true,
+            "type": "boolean",
+            "description": "Request installation metadata without the README or per-version timestamps."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | string | null"
+          },
+          {
+            "key": "homepage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bugs",
+            "optional": true,
+            "type": "string | { url?: string | null } | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ name?: string | null, username?: string | null } | string | null"
+          },
+          {
+            "key": "repository",
+            "optional": true,
+            "type": "string | { url?: string | null, type?: string | null, directory?: string | null } | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | { type?: string, url?: string } | null"
+          },
+          {
+            "key": "maintainers",
+            "optional": true,
+            "type": "({ name?: string | null, username?: string | null } | string)[] | null"
+          },
+          {
+            "key": "dist-tags",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "Record<string, { name: string, description?: string | null, keywords?: string[] | string | null, homepage?: string | null, bugs?: string | { url?: string | null } | null, author?: { name?: string | null, username?: string | null } | string | null, repository?: string | { url?: string | null, type?: string | null, directory?: string | null } | null, license?: string | { type?: string, url?: string } | null, maintainers?: ({ name?: string | null, username?: string | null } | string)[] | null, version: string, dist: { tarball: string, shasum?: string | null, integrity?: string | null, unpackedSize?: number | null, fileCount?: number | null, attestations?: { url: string, provenance?: { predicateType: string } | null } | null }, dependencies?: Record<string, string> | null, devDependencies?: Record<string, string> | null, peerDependencies?: Record<string, string> | null, optionalDependencies?: Record<string, string> | null, acceptDependencies?: Record<string, string> | null, bundleDependencies?: string[] | boolean | null, peerDependenciesMeta?: Record<string, { optional?: boolean | null }> | null, bin?: Record<string, string> | string | null, cpu?: string[] | string | null, os?: string[] | string | null, hasInstallScript?: boolean | null, _hasShrinkwrap?: boolean | null, funding?: string | { type?: string | null, url?: string | null } | (string | { type?: string | null, url?: string | null })[] | null, engines?: Record<string, string> | string[] | string | null, deprecated?: string | boolean | null, main?: string | null, types?: string | null, type?: string | null, gitHead?: string | null }>"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "readme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "readmeFilename",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.packages.getVersion",
+      "shortPath": "packages.getVersion",
+      "description": "Get a single manifest by exact version or tag, including dependencies, integrity and tarball URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string | string",
+            "description": "Exact version or a distribution tag such as latest."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | string | null"
+          },
+          {
+            "key": "homepage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bugs",
+            "optional": true,
+            "type": "string | { url?: string | null } | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ name?: string | null, username?: string | null } | string | null"
+          },
+          {
+            "key": "repository",
+            "optional": true,
+            "type": "string | { url?: string | null, type?: string | null, directory?: string | null } | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | { type?: string, url?: string } | null"
+          },
+          {
+            "key": "maintainers",
+            "optional": true,
+            "type": "({ name?: string | null, username?: string | null } | string)[] | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dist",
+            "optional": false,
+            "type": "{ tarball: string, shasum?: string | null, integrity?: string | null, unpackedSize?: number | null, fileCount?: number | null, attestations?: { url: string, provenance?: { predicateType: string } | null } | null }"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "devDependencies",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "peerDependencies",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "optionalDependencies",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "acceptDependencies",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          },
+          {
+            "key": "bundleDependencies",
+            "optional": true,
+            "type": "string[] | boolean | null"
+          },
+          {
+            "key": "peerDependenciesMeta",
+            "optional": true,
+            "type": "Record<string, { optional?: boolean | null }> | null"
+          },
+          {
+            "key": "bin",
+            "optional": true,
+            "type": "Record<string, string> | string | null"
+          },
+          {
+            "key": "cpu",
+            "optional": true,
+            "type": "string[] | string | null"
+          },
+          {
+            "key": "os",
+            "optional": true,
+            "type": "string[] | string | null"
+          },
+          {
+            "key": "hasInstallScript",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "_hasShrinkwrap",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "funding",
+            "optional": true,
+            "type": "string | { type?: string | null, url?: string | null } | (string | { type?: string | null, url?: string | null })[] | null"
+          },
+          {
+            "key": "engines",
+            "optional": true,
+            "type": "Record<string, string> | string[] | string | null"
+          },
+          {
+            "key": "deprecated",
+            "optional": true,
+            "type": "string | boolean | null"
+          },
+          {
+            "key": "main",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "gitHead",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.packages.listVersions",
+      "shortPath": "packages.listVersions",
+      "description": "List versions with release dates, deprecation notices and current distribution tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "string",
+            "description": "A registry package name, such as react or @types/node. Omit the version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dist-tags",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ version: string, publishedAt?: string | null, deprecated?: string | boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.packages.search",
+      "shortPath": "packages.search",
+      "description": "Search npm packages. Page with from and size. For an exact scope, use organizations.packages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Search by package name or keyword."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size, up to 250 packages."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based offset of the first search result."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "popularity",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maintenance",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objects",
+            "optional": false,
+            "type": "{ package: { name: string, description?: string | null, keywords?: string[] | string | null, homepage?: string | null, bugs?: string | { url?: string | null } | null, author?: { name?: string | null, username?: string | null } | string | null, repository?: string | { url?: string | null, type?: string | null, directory?: string | null } | null, license?: string | { type?: string, url?: string } | null, maintainers?: ({ name?: string | null, username?: string | null } | string)[] | null, version: string, date?: string | null, links?: Record<string, string> | null, publisher?: { name?: string | null, username?: string | null } | null }, score?: { final: number, detail?: { quality: number, popularity: number, maintenance: number } }, searchScore?: number, downloads?: { weekly: number, monthly: number }, dependents?: string | number | null, flags?: Record<string, boolean | number> | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.staged.get",
+      "shortPath": "staged.get",
+      "description": "Inspect a staged npm release by its stage ID without approving or downloading it. Requires a maintainer token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Stage ID from staged.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "packageName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actorType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shasum",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.staged.list",
+      "shortPath": "staged.list",
+      "description": "List releases awaiting review, optionally filtered by package. Pages start at zero and hold up to 100 items. Requires a maintainer token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page. Defaults to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, packageName: string, version: string, status?: string | null, tag?: string | null, createdAt?: string | null, actor?: string | null, actorType?: string | null, shasum?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "npm.api.teams.members",
+      "shortPath": "teams.members",
+      "description": "List team members using a token with organization access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org",
+            "optional": false,
+            "type": "string",
+            "description": "Organization name without the leading @."
+          },
+          {
+            "key": "team",
+            "optional": false,
+            "type": "string",
+            "description": "Team name within the organization, such as developers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "npm.api.teams.packages",
+      "shortPath": "teams.packages",
+      "description": "List a team’s packages and access levels using an npm token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org",
+            "optional": false,
+            "type": "string",
+            "description": "Organization name without the leading @."
+          },
+          {
+            "key": "team",
+            "optional": false,
+            "type": "string",
+            "description": "Team name within the organization, such as developers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, read | write | read-only | read-write>"
+      }
+    },
+    {
+      "path": "npm.api.users.packages",
+      "shortPath": "users.packages",
+      "description": "List packages and access levels visible for an npm user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, read | write | read-only | read-write>"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

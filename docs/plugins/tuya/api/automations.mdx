@@ -1,0 +1,289 @@
+---
+title: "Tuya API: Automations"
+sidebarTitle: "Automations"
+description: "Tuya API reference for Automations: 6 `tuya.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tuya API reference](/plugins/tuya/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`automations.create`
+
+Create an app automation that can control devices unattended. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.automations.create({
+	home_id: 1001,
+	name: 'Lights off',
+	background: 'https://images.tuyacn.com/smart/rule/cover/sport.png',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'dpIssue',
+		executor_property: { switch_1: false },
+	}],
+	conditions: [{
+		entity_type: 1,
+		entity_id: 'plug',
+		display: { code: 'switch_1', operator: '==', value: true },
+		order_num: 1,
+	}],
+	match_type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `background` | `string` | Yes | — |
+| `actions` | `object[]` | Yes | — |
+| `conditions` | `Record<string, JsonValue>[]` | Yes | — |
+| `preconditions` | `Record<string, JsonValue>[]` | No | — |
+| `match_type` | `number` | Yes | — |
+| `condition_rule` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id?: string,
+  action_executor: string,
+  executor_property?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete an app automation. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.automations.delete({ home_id: 1001, automation_id: 'item1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `automation_id` | `string` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## get
+
+`automations.get`
+
+Read an app automation and its triggers. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.automations.get({ home_id: 1001, automation_id: 'item1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `automation_id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  enabled?: boolean | null,
+  background?: string | null,
+  status?: string | null,
+  actions?: Record<string, JsonValue>[] | null,
+  automation_id: string,
+  conditions?: Record<string, JsonValue>[] | null,
+  preconditions?: Record<string, JsonValue>[] | null,
+  match_type?: number | null,
+  condition_rule?: string | null
+} | {
+  name: string,
+  enabled?: boolean | null,
+  background?: string | null,
+  status?: string | null,
+  actions?: Record<string, JsonValue>[] | null,
+  automation_id: string,
+  conditions?: Record<string, JsonValue>[] | null,
+  preconditions?: Record<string, JsonValue>[] | null,
+  match_type?: number | null,
+  condition_rule?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`automations.list`
+
+List app automations in a home. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `read`
+
+```ts
+await corsair.tuya.api.automations.list({ home_id: 1001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  enabled?: boolean | null,
+  background?: string | null,
+  status?: string | null,
+  actions?: Record<string, JsonValue>[] | null,
+  automation_id: string,
+  conditions?: Record<string, JsonValue>[] | null,
+  preconditions?: Record<string, JsonValue>[] | null,
+  match_type?: number | null,
+  condition_rule?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setEnabled
+
+`automations.setEnabled`
+
+Enable or disable an app automation. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.automations.setEnabled({ home_id: 1001, automation_id: 'item1', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `automation_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output:** `true`
+
+
+---
+
+## update
+
+`automations.update`
+
+Replace an app automation and its triggers. Requires Smart Home Scene Linkage (legacy).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tuya.api.automations.update({
+	home_id: 1001,
+	automation_id: 'item1',
+	name: 'Lights off',
+	background: 'https://images.tuyacn.com/smart/rule/cover/sport.png',
+	actions: [{
+		entity_id: 'plug',
+		action_executor: 'dpIssue',
+		executor_property: { switch_1: false },
+	}],
+	conditions: [{
+		entity_type: 1,
+		entity_id: 'plug',
+		display: { code: 'switch_1', operator: '==', value: true },
+		order_num: 1,
+	}],
+	match_type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `home_id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `background` | `string` | Yes | — |
+| `actions` | `object[]` | Yes | — |
+| `conditions` | `Record<string, JsonValue>[]` | Yes | — |
+| `preconditions` | `Record<string, JsonValue>[]` | No | — |
+| `match_type` | `number` | Yes | — |
+| `condition_rule` | `string` | No | — |
+| `automation_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  entity_id?: string,
+  action_executor: string,
+  executor_property?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `true`
+
+
+---

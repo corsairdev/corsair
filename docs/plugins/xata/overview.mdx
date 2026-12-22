@@ -1,14 +1,18 @@
 ---
 title: "Xata plugin"
 sidebarTitle: "Overview"
-description: "Call the official Xata API for organizations, limits, keys, and catalogs."
+description: "Manage Xata organizations, projects, Postgres branches, backups, roles, invitations, SSO, billing and GitHub mappings."
 ---
 
 Use **Xata** through Corsair: one client, typed API calls.
 
+Create a scoped key in the Xata console. Allow organization reads for the connection check. Select an organization ID from organizations.list, then a project and branch. The key owner’s role and the key scopes both limit access. Creating, restoring or resizing a branch can incur charges. Check its status after a lost response. Use first and max for invitations, pagination_metadata.next_cursor for invoices, and nextCursor as body.cursor for logs. A new API key’s token is shown only when created. Use the Xata console to retrieve database credentials.
+
+See the [Xata API reference](https://xata.io/docs/api-reference).
+
 **What you get:**
 
-- 8 typed API operations
+- 66 typed API operations
 
 ## Setup
 
@@ -44,7 +48,9 @@ import { xata } from '@corsair-dev/xata';
 
 export const corsair = createCorsair({
 	plugins: [
-		xata(),
+		xata({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -64,10 +70,12 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Xata API key before the first call: `pnpm corsair setup --plugin=xata --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Xata credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
-xata()
+xata({
+	authType: 'api_key',
+})
 ```
 
 More: [API Key](/concepts/api-key)
@@ -94,19 +102,24 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`catalog.extensions`**
+**Get list of organizations.**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.xata.api.catalog.extensions({ organization_id: 'org_123', image: 'pg17' });
+await tenant.xata.api.organizations.list({});
 ```
 
 
-**`organizations.update`**
+**`backups.restore`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.xata.api.organizations.update({ organization_id: 'org_123', name: 'Acme' });
+await tenant.xata.api.backups.restore({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: { name: 'example' },
+});
 ```
 
 

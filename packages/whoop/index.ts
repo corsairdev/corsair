@@ -9,6 +9,7 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RevokeAccountContext,
 	TokenResponse,
 	WebhookTenantMatch,
 } from 'corsair/core';
@@ -17,6 +18,7 @@ import {
 	getOAuthAccessToken,
 	toExternalId,
 } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	whoopEndpointMeta as generatedEndpointMeta,
@@ -28,6 +30,7 @@ import type {
 	WhoopEndpointOutputs,
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
+import { revokeWhoopAccess } from './revoke';
 import { WhoopSchema } from './schema';
 import { WHOOP_API_BASE } from './target';
 import {
@@ -55,7 +58,7 @@ export const WHOOP_SCOPES = [
 ] as const;
 
 export type WhoopPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
 	 * A WHOOP access token for the default tenant, used as is (WHOOP gives
 	 * `expires_in`, about an hour). Left out, the plugin uses the tenant's
@@ -85,11 +88,16 @@ export type WhoopPluginOptions = {
 /**
  * OAuth 2 with your own WHOOP app (`oauth_2`): its client id and secret sit on
  * the integration, and WHOOP signs webhooks with that client secret (X44).
+ * With `managed`, Corsair Hub holds the app: it refreshes the tokens, and
+ * checks each webhook's signature before handing the event on.
  * Each account stores its WHOOP user id (`whoop_user_id`, read from
  * profile.get at sign-in): webhook events route by it.
  */
 export const whoopAuthConfig = {
 	oauth_2: {
+		account: ['whoop_user_id'] as const,
+	},
+	managed: {
 		account: ['whoop_user_id'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -238,7 +246,11 @@ export function whoop<const T extends WhoopPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: WhoopKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
+			const authType = ctx.authType ?? options.authType;
 			if (source === 'webhook') {
+				// Only Hub holds a managed app's secret, so nothing here can check a
+				// managed event Hub didn't.
+				if (authType === 'managed') return '';
 				// WHOOP signs with the app's client secret: the option for the
 				// default tenant (X54), else the integration's `client_secret`.
 				if (isDefaultTenant && options.webhookSecret) {
@@ -257,8 +269,23 @@ export function whoop<const T extends WhoopPluginOptions>(
 				return '';
 			}
 			if (source !== 'endpoint') return '';
-			if (isDefaultTenant && options.key) return options.key;
-			if (!ctx.keys) throw new AuthMissingError('whoop', 'oauth_2');
+			// A key in options is a token the caller supplied. It never stands in
+			// for a Hub-managed connection, or for a stored account that was named:
+			// disconnecting that account would end the other member's access.
+			if (
+				isDefaultTenant &&
+				options.key &&
+				authType !== 'managed' &&
+				!ctx.hasExplicitAccount
+			) {
+				return options.key;
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'whoop');
+			}
+			if (authType === 'managed' || !ctx.keys) {
+				throw new AuthMissingError('whoop', authType);
+			}
 			// Access tokens last `expires_in` (about an hour) and each refresh
 			// token works once; WHOOP's refresh request also names the `offline`
 			// scope (developer.whoop.com/docs/developing/oauth, Y41).
@@ -269,6 +296,8 @@ export function whoop<const T extends WhoopPluginOptions>(
 				extraParams: { scope: 'offline' },
 			});
 		},
+		revokeAccount: async (ctx: RevokeAccountContext, { signal }) =>
+			revokeWhoopAccess(ctx.key, signal),
 	} satisfies InternalWhoopPlugin;
 }
 
@@ -289,5 +318,7 @@ export {
 	WhoopEndpointInputSchemas,
 	WhoopEndpointOutputSchemas,
 } from './endpoints/types';
+export type { WhoopRevokeResult } from './revoke';
+export { revokeWhoopAccess } from './revoke';
 export { WHOOP_API_BASE } from './target';
 export { verifyWhoopSignature } from './webhooks';

@@ -1,36 +1,335 @@
 displayName: Xata
-description: Call the official Xata API for organizations, limits, keys, and catalogs.
-notes:
-  - Official reference at https://xata.io/docs/api-reference.
-  - The key is a Xata API key, sent as a Bearer token.
-apiNotes:
-  organizations.get: GET /organizations/{organizationID}. Returns id and name.
-  organizations.update: PUT /organizations/{organizationID} with the new name. Returns id and name.
-  organizations.limits: GET /organizations/{organizationID}/projects/{projectID}/limits. Returns branch and instance limits.
-  organizations.keys: GET /organizations/{organizationID}/api-keys. Returns key ids and names. Previews are left out.
-  catalog.regions: GET /organizations/{organizationID}/regions. Returns region ids.
-  catalog.images: GET /organizations/{organizationID}/images. Optional region. Returns image names.
-  catalog.extensions: GET /organizations/{organizationID}/extensions. Requires image. Returns extension names.
-  catalog.instanceTypes: GET /organizations/{organizationID}/instanceTypes. Requires region. Returns name and vCPU count.
+domain: xata.io
+description: Manage Xata organizations, projects, Postgres branches, backups, roles, invitations, SSO, billing and GitHub
+  mappings.
+category: databases
+readmeAuthLine: API key from the Xata console with organization read access.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from the Xata console with organization read access
+  check:
+    op: organizations.list
+    args: {}
+overviewNote: 'Create a scoped key in the Xata console. Allow organization reads for the connection check. Select an organization
+  ID from organizations.list, then a project and branch. The key owner’s role and the key scopes both limit access. Creating,
+  restoring or resizing a branch can incur charges. Check its status after a lost response. Use first and max for invitations,
+  pagination_metadata.next_cursor for invoices, and nextCursor as body.cursor for logs. A new API key’s token is shown only
+  when created. Use the Xata console to retrieve database credentials.
+
+
+  See the [Xata API reference](https://xata.io/docs/api-reference).'
+examples:
+  read:
+    path: organizations.list
+    title: Get list of organizations.
+    args: {}
 apiExamples:
+  organizations.list:
+    args: {}
+  organizations.create:
+    args:
+      body:
+        name: example
   organizations.get:
-    organization_id: org_123
+    args:
+      organization_id: org_123
   organizations.update:
-    organization_id: org_123
-    name: Acme
-  organizations.limits:
-    organization_id: org_123
-    project_id: proj_123
+    args:
+      organization_id: org_123
+      name: Acme
+  organizations.delete:
+    args:
+      organization_id: org_123
   organizations.keys:
-    organization_id: org_123
+    args:
+      organization_id: org_123
+  organizations.createKey:
+    args:
+      organization_id: org_123
+      body:
+        name: example
+  organizations.deleteKeys:
+    args:
+      organization_id: org_123
+      body:
+        ids:
+        - example
+  members.list:
+    args:
+      organization_id: org_123
+  members.remove:
+    args:
+      organization_id: org_123
+      user_id: user_1
+  members.listRoles:
+    args:
+      organization_id: org_123
+  members.setRole:
+    args:
+      organization_id: org_123
+      user_id: user_1
+      body:
+        role: admin
+  invitations.list:
+    args:
+      organization_id: org_123
+      first: 1
+      max: 1
+  invitations.create:
+    args:
+      organization_id: org_123
+      body:
+        email: teammate@example.org
+  invitations.get:
+    args:
+      organization_id: org_123
+      invitation_id: example
+  invitations.delete:
+    args:
+      organization_id: org_123
+      invitation_id: example
+  invitations.resend:
+    args:
+      organization_id: org_123
+      invitation_id: example
+  organizations.requestDeletion:
+    args:
+      organization_id: org_123
+  organizations.membershipLimits:
+    args:
+      organization_id: org_123
+  sso.get:
+    args:
+      organization_id: org_123
+  sso.claimDomain:
+    args:
+      organization_id: org_123
+      body:
+        domain: example
+  sso.removeDomain:
+    args:
+      organization_id: org_123
+      domain: example.org
+  sso.verifyDomain:
+    args:
+      organization_id: org_123
+      domain: example.org
+  sso.createProvider:
+    args:
+      organization_id: org_123
+      body:
+        type: google
+        domain: example
+        client_id: example
+        client_secret: <supply securely>
+  sso.updateProvider:
+    args:
+      organization_id: org_123
+      provider_alias: example
+      body:
+        client_id: example
+        client_secret: <supply securely>
+  sso.removeProvider:
+    args:
+      organization_id: org_123
+      provider_alias: example
+  sso.setEnforcement:
+    args:
+      organization_id: org_123
+      provider_alias: example
+      body:
+        enforced: true
+  billing.createCheckoutSession:
+    args:
+      organization_id: org_123
+  billing.createPaymentMethodSession:
+    args:
+      organization_id: org_123
+  billing.getCustomer:
+    args:
+      organization_id: org_123
+  billing.updateCustomer:
+    args:
+      organization_id: org_123
+      body:
+        billing_email: example
+  billing.listInvoices:
+    args:
+      organization_id: org_123
+      cursor: example
+      limit: 1
+  billing.upcomingInvoice:
+    args:
+      organization_id: org_123
+  keys.list:
+    args: {}
+  keys.create:
+    args:
+      body:
+        name: example
+  keys.delete:
+    args:
+      body:
+        ids:
+        - example
   catalog.regions:
-    organization_id: org_123
-  catalog.images:
-    organization_id: org_123
-    region: us-east-1
-  catalog.extensions:
-    organization_id: org_123
-    image: pg17
+    args:
+      organization_id: org_123
   catalog.instanceTypes:
-    organization_id: org_123
-    region: us-east-1
+    args:
+      organization_id: org_123
+      region: example
+  catalog.images:
+    args:
+      organization_id: org_123
+  catalog.extensions:
+    args:
+      organization_id: org_123
+      image: example
+  organizations.getLimits:
+    args:
+      organization_id: org_123
+  projects.list:
+    args:
+      organization_id: org_123
+  projects.create:
+    args:
+      organization_id: org_123
+      body:
+        name: example
+  projects.get:
+    args:
+      organization_id: org_123
+      project_id: project_123
+  projects.update:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      body:
+        name: preview
+  projects.delete:
+    args:
+      organization_id: org_123
+      project_id: project_123
+  organizations.limits:
+    args:
+      organization_id: org_123
+      project_id: project_123
+  backups.list:
+    args:
+      organization_id: org_123
+      project_id: project_123
+  backups.get:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      backup_id: example
+  branches.list:
+    args:
+      organization_id: org_123
+      project_id: project_123
+  branches.create:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      body:
+        mode: inherit
+        name: preview
+        parentID: branch_123
+  branches.get:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+  branches.update:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        name: preview
+  branches.delete:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+  branches.rotateCredentials:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        username: example
+  branches.metrics:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        start: '2026-01-01T00:00:00Z'
+        end: '2026-01-02T00:00:00Z'
+        metrics:
+        - cpu
+        aggregations:
+        - avg
+  backups.restore:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        name: example
+  branches.logs:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        start: '2026-01-01T00:00:00Z'
+        end: '2026-01-02T00:00:00Z'
+  branches.postgresConfig:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+  github.listInstallations:
+    args:
+      organization_id: org_123
+  github.addInstallation:
+    args:
+      organization_id: org_123
+      body:
+        installationId: 1
+  github.updateInstallation:
+    args:
+      organization_id: org_123
+      github_installation_id: example
+      body:
+        installationId: 1
+  github.getRepository:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+  github.linkRepository:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        githubRepositoryID: 1
+  github.updateRepository:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123
+      body:
+        githubRepositoryID: 1
+  github.unlinkRepository:
+    args:
+      organization_id: org_123
+      project_id: project_123
+      branch_id: branch_123

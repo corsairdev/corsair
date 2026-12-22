@@ -534,10 +534,15 @@ export async function upsertAccount(i: {
 			);
 		}
 
+		// A named connect can re-seal an existing account's config. Read it
+		// under the same row lock as token writes so naming an account cannot
+		// restore a spent refresh token. SQLite already serializes writers.
 		const rows = await orderedAccountsQuery(trx, {
 			tenantId,
 			integrationId: integration.id,
-		}).execute();
+		})
+			.$if(database.isPg === true && !!i.identity, (query) => query.forUpdate())
+			.execute();
 
 		if (!i.identity) {
 			const row = rows[0];
