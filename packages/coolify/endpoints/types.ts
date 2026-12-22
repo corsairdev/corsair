@@ -15,6 +15,22 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const coolifyEndpointInputSchemas = {
 	'applications.listPreviews': z.strictObject({
 		uuid: pathId,
@@ -90,7 +106,11 @@ export const coolifyEndpointInputSchemas = {
 			is_auto_deploy_enabled: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			static_image: z.enum(['nginx:alpine']).optional(),
+			static_image: z
+				.string()
+				.min(1)
+				.describe('Static image, for example nginx:alpine')
+				.optional(),
 			install_command: z.string().optional(),
 			build_command: z.string().optional(),
 			start_command: z.string().optional(),
@@ -225,7 +245,11 @@ export const coolifyEndpointInputSchemas = {
 			is_auto_deploy_enabled: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			static_image: z.enum(['nginx:alpine']).optional(),
+			static_image: z
+				.string()
+				.min(1)
+				.describe('Static image, for example nginx:alpine')
+				.optional(),
 			install_command: z.string().optional(),
 			build_command: z.string().optional(),
 			start_command: z.string().optional(),
@@ -360,7 +384,11 @@ export const coolifyEndpointInputSchemas = {
 			is_auto_deploy_enabled: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			static_image: z.enum(['nginx:alpine']).optional(),
+			static_image: z
+				.string()
+				.min(1)
+				.describe('Static image, for example nginx:alpine')
+				.optional(),
 			install_command: z.string().optional(),
 			build_command: z.string().optional(),
 			start_command: z.string().optional(),
@@ -495,7 +523,11 @@ export const coolifyEndpointInputSchemas = {
 			is_auto_deploy_enabled: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			static_image: z.enum(['nginx:alpine']).optional(),
+			static_image: z
+				.string()
+				.min(1)
+				.describe('Static image, for example nginx:alpine')
+				.optional(),
 			install_command: z.string().optional(),
 			build_command: z.string().optional(),
 			start_command: z.string().optional(),
@@ -1835,20 +1867,20 @@ export const coolifyEndpointInputSchemas = {
 	'applications.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'databases.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'services.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'applications.runStorageBackup': z.strictObject({
 		uuid: pathId,
@@ -1871,8 +1903,8 @@ export const coolifyEndpointInputSchemas = {
 		severity: z.string().optional(),
 		image: z.string().optional(),
 		search: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'services.listVulnerabilities': z.strictObject({
 		uuid: pathId,
@@ -1880,8 +1912,8 @@ export const coolifyEndpointInputSchemas = {
 		severity: z.string().optional(),
 		image: z.string().optional(),
 		search: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'databases.listVulnerabilities': z.strictObject({
 		uuid: pathId,
@@ -1889,8 +1921,8 @@ export const coolifyEndpointInputSchemas = {
 		severity: z.string().optional(),
 		image: z.string().optional(),
 		search: z.string().optional(),
-		page: z.number().int().optional(),
-		per_page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 };
 export const coolifyEndpointOutputSchemas = {
@@ -1909,25 +1941,27 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.createPreview': z.looseObject({
-		message: z.string().nullish(),
-		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
-		preview: z
-			.looseObject({
-				uuid: z.union([z.string(), z.number()]).nullish(),
-				pull_request_id: z.union([z.string(), z.number()]).nullish(),
-				pull_request_html_url: z.string().nullish(),
-				git_type: z.string().nullish(),
-				status: z.string().nullish(),
-				domains: z.string().nullish(),
-				domain_port_overrides: z.record(z.string(), z.json()).nullish(),
-				docker_registry_image_tag: z.string().nullish(),
-				last_online_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'applications.createPreview': z
+		.looseObject({
+			message: z.string().nullish(),
+			deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+			preview: z
+				.looseObject({
+					uuid: z.union([z.string(), z.number()]).nullish(),
+					pull_request_id: z.union([z.string(), z.number()]).nullish(),
+					pull_request_html_url: z.string().nullish(),
+					git_type: z.string().nullish(),
+					status: z.string().nullish(),
+					domains: z.string().nullish(),
+					domain_port_overrides: z.record(z.string(), z.json()).nullish(),
+					docker_registry_image_tag: z.string().nullish(),
+					last_online_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.getPreview': z.looseObject({
 		uuid: z.union([z.string(), z.number()]).nullish(),
 		pull_request_id: z.union([z.string(), z.number()]).nullish(),
@@ -1941,9 +1975,11 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'applications.deletePreview': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'applications.deletePreview': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.list': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2166,27 +2202,39 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.delete': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'applications.delete': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.update': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 	}),
-	'applications.getLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'applications.getPreviewLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'applications.start': z.looseObject({
-		message: z.string().nullish(),
-		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'applications.stop': z.looseObject({ message: z.string().nullish() }),
-	'applications.restart': z.looseObject({
-		message: z.string().nullish(),
-		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'applications.getLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.getPreviewLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.start': z
+		.looseObject({
+			message: z.string().nullish(),
+			deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.stop': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'applications.restart': z
+		.looseObject({
+			message: z.string().nullish(),
+			deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -2198,12 +2246,18 @@ export const coolifyEndpointOutputSchemas = {
 			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		})
-		.partial(),
-	'applications.createStorage': z.record(z.string(), z.json()),
-	'applications.updateStorage': z.record(z.string(), z.json()),
-	'applications.deleteStorage': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(hasResult, 'Missing response fields'),
+	'applications.createStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'applications.updateStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'applications.deleteStorage': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.listTags': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2231,11 +2285,16 @@ export const coolifyEndpointOutputSchemas = {
 				.array(z.looseObject({ created_at: z.string().nullish() }))
 				.nullish(),
 		})
-		.partial(),
-	'applications.rollBack': z.looseObject({
-		message: z.string().nullish(),
-		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'images'),
+			'Expected images collection',
+		),
+	'applications.rollBack': z
+		.looseObject({
+			message: z.string().nullish(),
+			deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.list': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2421,16 +2480,24 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'databases.delete': z.looseObject({ message: z.string().nullish() }),
-	'databases.deleteBackupSchedule': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'databases.getLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'databases.deleteBackupExecution': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'databases.delete': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'databases.deleteBackupSchedule': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'databases.getLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'databases.deleteBackupExecution': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listBackupExecutions': z
 		.looseObject({
 			executions: z
@@ -2443,27 +2510,42 @@ export const coolifyEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'executions'),
+			'Expected executions collection',
+		),
 	'databases.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
 		project_uuid: z.union([z.string(), z.number()]).nullish(),
 		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'databases.start': z.looseObject({ message: z.string().nullish() }),
-	'databases.stop': z.looseObject({ message: z.string().nullish() }),
-	'databases.restart': z.looseObject({ message: z.string().nullish() }),
+	'databases.start': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'databases.stop': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'databases.restart': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listStorage': z
 		.looseObject({
 			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		})
-		.partial(),
-	'databases.createStorage': z.record(z.string(), z.json()),
-	'databases.updateStorage': z.record(z.string(), z.json()),
-	'databases.deleteStorage': z.looseObject({
-		message: z.string().nullish(),
-	}),
+		.refine(hasResult, 'Missing response fields'),
+	'databases.createStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'databases.updateStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'databases.deleteStorage': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listTags': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2549,9 +2631,11 @@ export const coolifyEndpointOutputSchemas = {
 		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 	}),
-	'deployments.trigger': z.looseObject({
-		deployments: z.array(z.looseObject({})).nullish(),
-	}),
+	'deployments.trigger': z
+		.looseObject({
+			deployments: z.array(z.looseObject({})).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'deployments.listByApp': z
 		.looseObject({
 			count: numeric.nullish(),
@@ -2565,7 +2649,10 @@ export const coolifyEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'deployments'),
+			'Expected deployments collection',
+		),
 	'destinations.list': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2606,9 +2693,11 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'destinations.delete': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'destinations.delete': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'destinations.update': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -2625,68 +2714,84 @@ export const coolifyEndpointOutputSchemas = {
 			managed_records_count: numeric.nullish(),
 		}),
 	),
-	'applications.getDns': z.looseObject({
-		default_address: z.string().nullish(),
-		public_addresses: z.array(z.string()).nullish(),
-		hostnames: z.array(z.looseObject({})).nullish(),
-	}),
-	'applications.createDnsRecord': z.looseObject({
-		record: z
-			.looseObject({
-				uuid: z.union([z.string(), z.number()]).nullish(),
-				hostname: z.string().nullish(),
-				type: z.string().nullish(),
-				address: z.string().nullish(),
-				owned: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'services.getDns': z.looseObject({
-		default_address: z.string().nullish(),
-		public_addresses: z.array(z.string()).nullish(),
-		hostnames: z.array(z.looseObject({})).nullish(),
-	}),
-	'services.createDnsRecord': z.looseObject({
-		record: z
-			.looseObject({
-				uuid: z.union([z.string(), z.number()]).nullish(),
-				hostname: z.string().nullish(),
-				type: z.string().nullish(),
-				address: z.string().nullish(),
-				owned: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'applications.replaceDnsRecord': z.looseObject({
-		record: z
-			.looseObject({
-				uuid: z.union([z.string(), z.number()]).nullish(),
-				hostname: z.string().nullish(),
-				type: z.string().nullish(),
-				address: z.string().nullish(),
-				owned: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'services.replaceDnsRecord': z.looseObject({
-		record: z
-			.looseObject({
-				uuid: z.union([z.string(), z.number()]).nullish(),
-				hostname: z.string().nullish(),
-				type: z.string().nullish(),
-				address: z.string().nullish(),
-				owned: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'applications.releaseDnsRecord': z.looseObject({
-		result: z.string().nullish(),
-		message: z.string().nullish(),
-	}),
-	'services.releaseDnsRecord': z.looseObject({
-		result: z.string().nullish(),
-		message: z.string().nullish(),
-	}),
+	'applications.getDns': z
+		.looseObject({
+			default_address: z.string().nullish(),
+			public_addresses: z.array(z.string()).nullish(),
+			hostnames: z.array(z.looseObject({})).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.createDnsRecord': z
+		.looseObject({
+			record: z
+				.looseObject({
+					uuid: z.union([z.string(), z.number()]).nullish(),
+					hostname: z.string().nullish(),
+					type: z.string().nullish(),
+					address: z.string().nullish(),
+					owned: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.getDns': z
+		.looseObject({
+			default_address: z.string().nullish(),
+			public_addresses: z.array(z.string()).nullish(),
+			hostnames: z.array(z.looseObject({})).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.createDnsRecord': z
+		.looseObject({
+			record: z
+				.looseObject({
+					uuid: z.union([z.string(), z.number()]).nullish(),
+					hostname: z.string().nullish(),
+					type: z.string().nullish(),
+					address: z.string().nullish(),
+					owned: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.replaceDnsRecord': z
+		.looseObject({
+			record: z
+				.looseObject({
+					uuid: z.union([z.string(), z.number()]).nullish(),
+					hostname: z.string().nullish(),
+					type: z.string().nullish(),
+					address: z.string().nullish(),
+					owned: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.replaceDnsRecord': z
+		.looseObject({
+			record: z
+				.looseObject({
+					uuid: z.union([z.string(), z.number()]).nullish(),
+					hostname: z.string().nullish(),
+					type: z.string().nullish(),
+					address: z.string().nullish(),
+					owned: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'applications.releaseDnsRecord': z
+		.looseObject({
+			result: z.string().nullish(),
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.releaseDnsRecord': z
+		.looseObject({
+			result: z.string().nullish(),
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'hetzner.listLocations': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2745,9 +2850,15 @@ export const coolifyEndpointOutputSchemas = {
 		hetzner_server_id: z.union([z.string(), z.number()]).nullish(),
 		ip: z.string().nullish(),
 	}),
-	'api.disable': z.looseObject({ message: z.string().nullish() }),
-	'mcp.enable': z.looseObject({ message: z.string().nullish() }),
-	'mcp.disable': z.looseObject({ message: z.string().nullish() }),
+	'api.disable': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'mcp.enable': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'mcp.disable': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'projects.list': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2763,7 +2874,9 @@ export const coolifyEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'projects.delete': z.looseObject({ message: z.string().nullish() }),
+	'projects.delete': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'projects.update': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -2790,9 +2903,11 @@ export const coolifyEndpointOutputSchemas = {
 	'projects.createEnvironment': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 	}),
-	'projects.deleteEnvironment': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'projects.deleteEnvironment': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'projects.updateEnvironment': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -2844,9 +2959,11 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'applications.deleteScheduledTask': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'applications.deleteScheduledTask': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'applications.updateScheduledTask': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -2910,9 +3027,11 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'services.deleteScheduledTask': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'services.deleteScheduledTask': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.updateScheduledTask': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -2942,33 +3061,44 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'resources.getSecretSource': z.looseObject({
-		linked: z.boolean().nullish(),
-		provider: z.string().nullish(),
-		settings: z.record(z.string(), z.json()).nullish(),
-	}),
+	'resources.getSecretSource': z
+		.looseObject({
+			linked: z.boolean().nullish(),
+			provider: z.string().nullish(),
+			settings: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'resources.listSecretKeys': z
 		.looseObject({
 			keys: z.array(z.string()).nullish(),
 		})
-		.partial(),
-	'servers.getDockerCleanup': z.looseObject({
-		docker_cleanup_frequency: z.string().nullish(),
-		docker_cleanup_threshold: numeric.nullish(),
-		force_docker_cleanup: z.boolean().nullish(),
-		delete_unused_volumes: z.boolean().nullish(),
-		delete_unused_networks: z.boolean().nullish(),
-		disable_application_image_retention: z.boolean().nullish(),
-	}),
-	'servers.updateDockerCleanup': z.looseObject({
-		docker_cleanup_frequency: z.string().nullish(),
-		docker_cleanup_threshold: numeric.nullish(),
-		force_docker_cleanup: z.boolean().nullish(),
-		delete_unused_volumes: z.boolean().nullish(),
-		delete_unused_networks: z.boolean().nullish(),
-		disable_application_image_retention: z.boolean().nullish(),
-	}),
-	'servers.runDockerCleanup': z.looseObject({ message: z.string().nullish() }),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'keys'),
+			'Expected keys collection',
+		),
+	'servers.getDockerCleanup': z
+		.looseObject({
+			docker_cleanup_frequency: z.string().nullish(),
+			docker_cleanup_threshold: numeric.nullish(),
+			force_docker_cleanup: z.boolean().nullish(),
+			delete_unused_volumes: z.boolean().nullish(),
+			delete_unused_networks: z.boolean().nullish(),
+			disable_application_image_retention: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'servers.updateDockerCleanup': z
+		.looseObject({
+			docker_cleanup_frequency: z.string().nullish(),
+			docker_cleanup_threshold: numeric.nullish(),
+			force_docker_cleanup: z.boolean().nullish(),
+			delete_unused_volumes: z.boolean().nullish(),
+			delete_unused_networks: z.boolean().nullish(),
+			disable_application_image_retention: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'servers.runDockerCleanup': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'servers.listCleanupExecutions': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2999,24 +3129,28 @@ export const coolifyEndpointOutputSchemas = {
 		traefik_certificate_resolver: z.string().nullish(),
 		configuration: z.string().nullish(),
 	}),
-	'servers.restartProxy': z.looseObject({ message: z.string().nullish() }),
-	'servers.getSentinel': z.looseObject({
-		is_sentinel_enabled: z.boolean().nullish(),
-		is_metrics_enabled: z.boolean().nullish(),
-		is_sentinel_debug_enabled: z.boolean().nullish(),
-		sentinel_metrics_refresh_rate_seconds: numeric.nullish(),
-		sentinel_metrics_history_days: numeric.nullish(),
-		sentinel_push_interval_seconds: numeric.nullish(),
-		sentinel_custom_url: z.string().nullish(),
-		sentinel_updated_at: z.string().nullish(),
-		traffic_topn: numeric.nullish(),
-		traffic_sample_threshold: numeric.nullish(),
-		traffic_retention_1h_days: numeric.nullish(),
-		traffic_retention_1d_days: numeric.nullish(),
-		is_geoip_enabled: z.boolean().nullish(),
-		geoip_refresh_days: numeric.nullish(),
-		traffic_ip_mode: z.string().nullish(),
-	}),
+	'servers.restartProxy': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'servers.getSentinel': z
+		.looseObject({
+			is_sentinel_enabled: z.boolean().nullish(),
+			is_metrics_enabled: z.boolean().nullish(),
+			is_sentinel_debug_enabled: z.boolean().nullish(),
+			sentinel_metrics_refresh_rate_seconds: numeric.nullish(),
+			sentinel_metrics_history_days: numeric.nullish(),
+			sentinel_push_interval_seconds: numeric.nullish(),
+			sentinel_custom_url: z.string().nullish(),
+			sentinel_updated_at: z.string().nullish(),
+			traffic_topn: numeric.nullish(),
+			traffic_sample_threshold: numeric.nullish(),
+			traffic_retention_1h_days: numeric.nullish(),
+			traffic_retention_1d_days: numeric.nullish(),
+			is_geoip_enabled: z.boolean().nullish(),
+			geoip_refresh_days: numeric.nullish(),
+			traffic_ip_mode: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'servers.list': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3120,7 +3254,9 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servers.delete': z.looseObject({ message: z.string().nullish() }),
+	'servers.delete': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'servers.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -3215,38 +3351,66 @@ export const coolifyEndpointOutputSchemas = {
 			domains: z.array(z.string()).nullish(),
 		}),
 	),
-	'servers.validateOrInstall': z.looseObject({ message: z.string().nullish() }),
-	'servers.resetHostKey': z.looseObject({ message: z.string().nullish() }),
+	'servers.validateOrInstall': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'servers.resetHostKey': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'services.listApps': z.array(z.record(z.string(), z.json())),
-	'services.getApp': z.record(z.string(), z.json()),
-	'services.updateApp': z.record(z.string(), z.json()),
-	'services.getAppLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'services.startApp': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'services.restartApp': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'services.stopApp': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'services.getApp': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.updateApp': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.getAppLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.startApp': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.restartApp': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.stopApp': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.listDatabases': z.array(z.record(z.string(), z.json())),
-	'services.getDatabase': z.record(z.string(), z.json()),
-	'services.updateDatabase': z.record(z.string(), z.json()),
-	'services.getDatabaseLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'services.startDatabase': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'services.restartDatabase': z.looseObject({
-		message: z.string().nullish(),
-	}),
-	'services.stopDatabase': z.looseObject({
-		message: z.string().nullish(),
-	}),
+	'services.getDatabase': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.updateDatabase': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.getDatabaseLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.startDatabase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.restartDatabase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.stopDatabase': z
+		.looseObject({
+			message: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.list': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3289,32 +3453,48 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'services.delete': z.looseObject({ message: z.string().nullish() }),
+	'services.delete': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'services.update': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		domains: z.array(z.string()).nullish(),
 	}),
-	'services.getLogs': z.looseObject({
-		logs: z.string().nullish(),
-	}),
+	'services.getLogs': z
+		.looseObject({
+			logs: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
 		project_uuid: z.union([z.string(), z.number()]).nullish(),
 		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'services.start': z.looseObject({ message: z.string().nullish() }),
-	'services.stop': z.looseObject({ message: z.string().nullish() }),
-	'services.restart': z.looseObject({ message: z.string().nullish() }),
+	'services.start': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'services.stop': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
+	'services.restart': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'services.listStorage': z
 		.looseObject({
 			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		})
-		.partial(),
-	'services.createStorage': z.record(z.string(), z.json()),
-	'services.updateStorage': z.record(z.string(), z.json()),
-	'services.deleteStorage': z.looseObject({ message: z.string().nullish() }),
+		.refine(hasResult, 'Missing response fields'),
+	'services.createStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.updateStorage': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'services.deleteStorage': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'services.listTags': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -3345,7 +3525,9 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'tags.delete': z.looseObject({ message: z.string().nullish() }),
+	'tags.delete': z
+		.looseObject({ message: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'tags.update': z.looseObject({
 		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
@@ -3535,7 +3717,10 @@ export const coolifyEndpointOutputSchemas = {
 			per_page: numeric.nullish(),
 			total: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'executions'),
+			'Expected executions collection',
+		),
 	'databases.listStorageBackups': z
 		.looseObject({
 			uuid: z.union([z.string(), z.number()]),
@@ -3554,7 +3739,10 @@ export const coolifyEndpointOutputSchemas = {
 			per_page: numeric.nullish(),
 			total: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'executions'),
+			'Expected executions collection',
+		),
 	'services.listStorageBackups': z
 		.looseObject({
 			uuid: z.union([z.string(), z.number()]),
@@ -3573,7 +3761,10 @@ export const coolifyEndpointOutputSchemas = {
 			per_page: numeric.nullish(),
 			total: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'executions'),
+			'Expected executions collection',
+		),
 	'applications.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -3601,7 +3792,10 @@ export const coolifyEndpointOutputSchemas = {
 				)
 				.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'resources'),
+			'Expected resources collection',
+		),
 	'applications.listVulnerabilities': z
 		.looseObject({
 			uuid: z.union([z.string(), z.number()]),
@@ -3627,7 +3821,7 @@ export const coolifyEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'services.listVulnerabilities': z
 		.looseObject({
 			uuid: z.union([z.string(), z.number()]),
@@ -3653,7 +3847,7 @@ export const coolifyEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 	'databases.listVulnerabilities': z
 		.looseObject({
 			uuid: z.union([z.string(), z.number()]),
@@ -3679,5 +3873,5 @@ export const coolifyEndpointOutputSchemas = {
 				})
 				.nullish(),
 		})
-		.partial(),
+		.refine(hasResult, 'Missing response fields'),
 };

@@ -58,7 +58,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|logdrain_newrelic_license_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|git_ssh_command|custom_ssl_cert_key)$/i;
+	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|logdrain_newrelic_license_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|git_ssh_command|custom_ssl_cert_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');
