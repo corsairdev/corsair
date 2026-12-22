@@ -103,40 +103,52 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|inviteToken|inviteUrl|downloadUrl|pdfUrl|payUrl|transferAuthCode|transferCode|authCode|auth_code|transfer_auth_code|apikey|secretapikey|apiSecret|privateKey|secretKey|secret|secret_api_key|signingSecret|webhookSecret|endpointSecret|secretApiKey|passwordGenerated|privateKeyPem|signingKey|passphrase|authorizationCode|connectionString|customHeaders|requestBody|responseBody|token|loginUrl|accessToken|sslPrivateKey)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'account.getCryptoPaymentStatus': ['payUrl'],
+		'account.getInvoice': ['invoice.downloadUrl', 'invoice.pdfUrl'],
+		'account.listInvoices': ['invoices.downloadUrl', 'invoices.pdfUrl'],
+		'domain.getTransfer': ['transfer.authCode', 'transferAuthCode'],
+		'domain.getTransferSetup': ['transfer.authCode', 'transferAuthCode'],
+		'hosting.createStaging': ['staging.passwordProtection.password'],
+		'hosting.getStaging': ['staging.passwordProtection.password'],
+		'hosting.setStagingGate': ['passwordProtection.password'],
+		'webhook.delete': ['endpoint.secret', 'endpoint.signingSecret'],
+		'webhook.get': ['endpoint.secret', 'endpoint.signingSecret'],
+		'webhook.getDelivery': ['delivery.requestBody', 'delivery.responseBody'],
+		'webhook.list': ['endpoints.secret', 'endpoints.signingSecret'],
+		'webhook.listDeliveries': [
+			'deliveries.requestBody',
+			'deliveries.responseBody',
+		],
+		'webhook.update': ['endpoint.secret', 'endpoint.signingSecret'],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -219,7 +231,7 @@ export async function send(
 			body = { ...body, avatar: (await upload(body.avatar, 5000000)).encoded };
 	}
 	fields.body = undefined;
-	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	if (method === 'POST') headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		for (const item of Array.isArray(value) ? value : [value])
@@ -292,18 +304,8 @@ export async function send(
 				'Porkbun rejected ' + id + ' (HTTP 200)' + code,
 			);
 		}
-		const safe = scrub(decoded);
+		const safe = omitCredentials(id, decoded);
 		if (id === 'hosting.getFile') return downloads(decoded);
-		if (
-			id === 'account.fundWithCrypto' &&
-			decoded &&
-			typeof decoded === 'object' &&
-			'payUrl' in decoded &&
-			typeof decoded.payUrl === 'string' &&
-			safe &&
-			typeof safe === 'object'
-		)
-			Object.assign(safe, { payUrl: decoded.payUrl });
 		if (id === 'account.getInvoicePdf') {
 			const pdf = z
 				.object({
@@ -335,26 +337,6 @@ export async function send(
 		)
 			throw new RangeError('No files deployed. Check the rejected paths.');
 
-		if (
-			id === 'webhook.create' &&
-			decoded &&
-			safe &&
-			typeof decoded === 'object' &&
-			typeof safe === 'object' &&
-			'endpoint' in decoded &&
-			'endpoint' in safe
-		) {
-			const endpoint = decoded.endpoint;
-			if (
-				endpoint &&
-				typeof endpoint === 'object' &&
-				'secret' in endpoint &&
-				typeof endpoint.secret === 'string' &&
-				safe.endpoint &&
-				typeof safe.endpoint === 'object'
-			)
-				Object.assign(safe.endpoint, { secret: endpoint.secret });
-		}
 		return safe;
 	} catch (error) {
 		if (error instanceof ApiError) throw error;
