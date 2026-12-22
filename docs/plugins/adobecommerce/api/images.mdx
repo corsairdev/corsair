@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Images"
 sidebarTitle: "Images"
-description: "Adobe Commerce API reference for Images: 2 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Images: 6 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -49,13 +49,214 @@ await corsair.adobecommerce.api.images.download({ folder: 'm', subfolder: 'j', f
 
 ---
 
+## get
+
+`images.get`
+
+Return information about gallery entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.images.get({ sku: 'sample', entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `disabled` | `boolean \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `file` | `string \| null` | No | — |
+| `content` | `object \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  video_content?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`images.list`
+
+Retrieve the list of gallery entries associated with given product.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.images.list({ sku: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  media_type?: string | null,
+  label?: string | null,
+  position?: string | number | null,
+  disabled?: boolean | null,
+  types?: string[] | null,
+  file?: string | null,
+  content?: {
+    type?: string | null,
+    name?: string | null
+  } | null,
+  extension_attributes?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`images.remove`
+
+Remove gallery entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.images.remove({ sku: 'sample', entryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`images.update`
+
+Update gallery entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.images.update({
+	sku: 'sample',
+	entryId: '123456789',
+	body: {
+		entry: {
+			media_type: 'sample',
+			label: 'sample',
+			position: 1,
+			disabled: true,
+			types: ['sample'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `entryId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entry: {
+    id?: number | string,
+    media_type: string,
+    label: string,
+    position: number,
+    disabled: boolean,
+    types: string[],
+    file?: string,
+    content?: {
+      base64_encoded_data: string,
+      type: string,
+      name: string
+    },
+    extension_attributes?: {
+      video_content?: Record<string, JsonValue>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
 ## upload
 
 `images.upload`
 
-Add an image to the product gallery. A visible image can appear immediately.
+Create new gallery entry.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.adobecommerce.api.images.upload({

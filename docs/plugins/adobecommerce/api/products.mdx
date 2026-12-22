@@ -63,7 +63,7 @@ await corsair.adobecommerce.api.products.addAttributeOption({
 
 Assign a product link to another product.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.addLinks({
@@ -118,7 +118,7 @@ await corsair.adobecommerce.api.products.addLinks({
 
 Assign a product to the website.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.addWebsite({
@@ -163,7 +163,7 @@ await corsair.adobecommerce.api.products.addWebsite({
 
 Assign attribute to attribute set.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.assignAttribute({
@@ -207,65 +207,62 @@ await corsair.adobecommerce.api.products.assignAttribute({
 
 `products.create`
 
-Create product. Use products.createWithVisibility to change live settings.
+Create a hidden product. Use products.createWithVisibility to publish.
 
 **Risk:** `write`
 
 ```ts
 await corsair.adobecommerce.api.products.create({
 	body: {
-		product: { sku: 'sample' },
+		product: { sku: 'sample', name: 'Example' },
 	},
 });
 ```
 
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
+**Input:** `object`
 
 <AccordionGroup>
-<Accordion title="body full type">
+<Accordion title="Input full type">
 
 ```text
 {
-  product: {
-    id?: number | string,
-    sku: string,
-    name?: string,
-    attribute_set_id?: number | string,
-    price?: number,
-    status?: number,
-    visibility?: number,
-    type_id?: string | number,
-    created_at?: string,
-    updated_at?: string,
-    weight?: number,
-    extension_attributes?: {
-      website_ids?: JsonValue[],
-      category_links?: Record<string, JsonValue>[],
-      stock_item?: Record<string, JsonValue>,
-      discounts?: Record<string, JsonValue>[],
-      bundle_product_options?: Record<string, JsonValue>[],
-      downloadable_product_links?: Record<string, JsonValue>[],
-      downloadable_product_samples?: Record<string, JsonValue>[],
-      giftcard_amounts?: Record<string, JsonValue>[],
-      configurable_product_options?: Record<string, JsonValue>[],
-      configurable_product_links?: JsonValue[]
+  body: {
+    product: {
+      id?: number | string,
+      sku: string,
+      name?: string,
+      attribute_set_id?: number | string,
+      price?: number,
+      status?: number,
+      visibility?: number,
+      type_id?: string | number,
+      created_at?: string,
+      updated_at?: string,
+      weight?: number,
+      extension_attributes?: {
+        website_ids?: JsonValue[],
+        category_links?: Record<string, JsonValue>[],
+        stock_item?: Record<string, JsonValue>,
+        discounts?: Record<string, JsonValue>[],
+        bundle_product_options?: Record<string, JsonValue>[],
+        downloadable_product_links?: Record<string, JsonValue>[],
+        downloadable_product_samples?: Record<string, JsonValue>[],
+        giftcard_amounts?: Record<string, JsonValue>[],
+        configurable_product_options?: Record<string, JsonValue>[],
+        configurable_product_links?: JsonValue[]
+      },
+      product_links?: Record<string, JsonValue>[],
+      options?: Record<string, JsonValue>[],
+      media_gallery_entries?: Record<string, JsonValue>[],
+      tier_prices?: Record<string, JsonValue>[],
+      custom_attributes?: Record<string, JsonValue>[]
     },
-    product_links?: Record<string, JsonValue>[],
-    options?: Record<string, JsonValue>[],
-    media_gallery_entries?: Record<string, JsonValue>[],
-    tier_prices?: Record<string, JsonValue>[],
-    custom_attributes?: Record<string, JsonValue>[]
-  },
-  saveOptions?: boolean
+    saveOptions?: boolean
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 **Output**
@@ -840,7 +837,7 @@ await corsair.adobecommerce.api.products.createAttributeWithVisibility({
 
 Save Custom Option.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.createOption({
@@ -1214,7 +1211,7 @@ await corsair.adobecommerce.api.products.deleteAttributeSet({ attributeSetId: 1 
 
 `products.deleteCosts`
 
-Delete product cost. In case of at least one of skus is not found exception will be thrown. If error occurred during the delete exception will be thrown.
+Delete product cost.
 
 **Risk:** `destructive`
 
@@ -1307,7 +1304,7 @@ await corsair.adobecommerce.api.products.deleteOption({ sku: 'sample', optionId:
 
 `products.deleteSpecialPrices`
 
-Post specialpricedelete.
+Delete product's special price.
 
 **Risk:** `destructive`
 
@@ -1400,7 +1397,7 @@ await corsair.adobecommerce.api.products.deleteTierPrice({ sku: 'sample', custom
 
 `products.deleteTierPrices`
 
-Post tierpricesdelete.
+Delete product tier prices.
 
 **Risk:** `destructive`
 
@@ -1731,7 +1728,7 @@ await corsair.adobecommerce.api.products.getAttributeSet({ attributeSetId: 1 });
 
 `products.getBasePrices`
 
-Return product prices. In case of at least one of skus is not found exception will be thrown.
+Return product prices.
 
 **Risk:** `read`
 
@@ -1785,7 +1782,7 @@ await corsair.adobecommerce.api.products.getBasePrices({
 
 `products.getCosts`
 
-Return product prices. In case of at least one of skus is not found exception will be thrown.
+Return product prices.
 
 **Risk:** `read`
 
@@ -1920,7 +1917,7 @@ await corsair.adobecommerce.api.products.getOption({ sku: 'sample', optionId: 1 
 
 `products.getSpecialPrices`
 
-Return product's special price. In case of at least one of skus is not found exception will be thrown.
+Return product's special price.
 
 **Risk:** `read`
 
@@ -1976,7 +1973,7 @@ await corsair.adobecommerce.api.products.getSpecialPrices({
 
 `products.getTierPrices`
 
-Return product prices. In case of at least one of skus is not found exception will be thrown.
+Return product prices.
 
 **Risk:** `read`
 
@@ -2045,6 +2042,7 @@ await corsair.adobecommerce.api.products.list({ 'searchCriteria[pageSize]': 1 })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
@@ -2052,6 +2050,19 @@ await corsair.adobecommerce.api.products.list({ 'searchCriteria[pageSize]': 1 })
 | `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
 | `searchCriteria[pageSize]` | `number` | No | — |
 | `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2109,6 +2120,7 @@ await corsair.adobecommerce.api.products.listAttributeGroups({ 'searchCriteria[p
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
@@ -2116,6 +2128,19 @@ await corsair.adobecommerce.api.products.listAttributeGroups({ 'searchCriteria[p
 | `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
 | `searchCriteria[pageSize]` | `number` | No | — |
 | `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2209,6 +2234,7 @@ await corsair.adobecommerce.api.products.listAttributes({ 'searchCriteria[pageSi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
@@ -2216,6 +2242,19 @@ await corsair.adobecommerce.api.products.listAttributes({ 'searchCriteria[pageSi
 | `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
 | `searchCriteria[pageSize]` | `number` | No | — |
 | `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2269,6 +2308,7 @@ await corsair.adobecommerce.api.products.listAttributeSets({ 'searchCriteria[pag
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
 | `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
@@ -2276,6 +2316,19 @@ await corsair.adobecommerce.api.products.listAttributeSets({ 'searchCriteria[pag
 | `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
 | `searchCriteria[pageSize]` | `number` | No | — |
 | `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2804,7 +2857,7 @@ await corsair.adobecommerce.api.products.replaceLinks({
 
 `products.replaceTierPrices`
 
-Put tierprices.
+Remove existing tier prices and replace them with the new ones.
 
 **Risk:** `destructive`
 
@@ -2917,7 +2970,7 @@ await corsair.adobecommerce.api.products.replaceWebsites({
 
 `products.setBasePrices`
 
-Post baseprices.
+Add or update product prices.
 
 **Risk:** `destructive`
 
@@ -2975,9 +3028,9 @@ await corsair.adobecommerce.api.products.setBasePrices({
 
 `products.setCosts`
 
-Post cost.
+Add or update product cost.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.setCosts({
@@ -3035,7 +3088,7 @@ await corsair.adobecommerce.api.products.setCosts({
 
 Set 'is_filterable' property for specific attribute as integer.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.setFilterability({ attributeCode: 'sample', isFilterable: 1 });
@@ -3059,7 +3112,7 @@ await corsair.adobecommerce.api.products.setFilterability({ attributeCode: 'samp
 
 `products.setSpecialPrices`
 
-Post specialprice.
+Add or update product's special price.
 
 **Risk:** `destructive`
 
@@ -3158,7 +3211,7 @@ await corsair.adobecommerce.api.products.setTierPrice({
 
 `products.setTierPrices`
 
-Post tierprices.
+Add or update product prices.
 
 **Risk:** `destructive`
 
@@ -3226,7 +3279,7 @@ await corsair.adobecommerce.api.products.setTierPrices({
 
 `products.update`
 
-Create product. Use products.updateWithVisibility to change live settings.
+Edit product text. Use products.updateWithVisibility for pricing, visibility, stock, links or replacement sets.
 
 **Risk:** `write`
 
@@ -3917,7 +3970,7 @@ await corsair.adobecommerce.api.products.updateAttributeWithVisibility({
 
 Save Custom Option.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.adobecommerce.api.products.updateOption({
