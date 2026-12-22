@@ -16,7 +16,7 @@ pnpm add @corsair-dev/courier
 | `audiences.get` | `courier.api.audiences.get` | `read` | Get an Audience. |
 | `audiences.listAudiences` | `courier.api.audiences.listAudiences` | `read` | List all Audiences. |
 | `audiences.listMembers` | `courier.api.audiences.listMembers` | `read` | List Audience members. |
-| `audiences.update` | `courier.api.audiences.update` | `write` | Update an Audience. |
+| `audiences.update` | `courier.api.audiences.update` | `destructive` | Update an Audience. |
 | `auditEvents.get` | `courier.api.auditEvents.get` | `read` | Get an Audit Event. |
 | `auditEvents.list` | `courier.api.auditEvents.list` | `read` | List Audit Events. |
 | `automations.invokeAdHocAutomation` | `courier.api.automations.invokeAdHocAutomation` | `destructive` | Invoke an ad hoc Automation. |
@@ -49,8 +49,10 @@ pnpm add @corsair-dev/courier
 | `journeys.archive` | `courier.api.journeys.archive` | `write` | Archive a Journey. |
 | `journeys.archiveTemplate` | `courier.api.journeys.archiveTemplate` | `write` | Archive a Journey-scoped Notification Template. |
 | `journeys.cancel` | `courier.api.journeys.cancel` | `destructive` | Cancel Journey runs. |
-| `journeys.create` | `courier.api.journeys.create` | `write` | Create a Journey. |
-| `journeys.createTemplate` | `courier.api.journeys.createTemplate` | `write` | Create a Notification Template scoped to a Journey. |
+| `journeys.create` | `courier.api.journeys.create` | `write` | Create a Journey. Use journeys.createAndPublish to change live settings. |
+| `journeys.createAndPublish` | `courier.api.journeys.createAndPublish` | `destructive` | Create a Journey. Allows changes to enabled, state. |
+| `journeys.createTemplate` | `courier.api.journeys.createTemplate` | `write` | Create a Notification Template scoped to a Journey. Use journeys.createTemplateAndPublish to change live settings. |
+| `journeys.createTemplateAndPublish` | `courier.api.journeys.createTemplateAndPublish` | `destructive` | Create a Notification Template scoped to a Journey. Allows changes to state. |
 | `journeys.get` | `courier.api.journeys.get` | `read` | Fetch a Journey by id. |
 | `journeys.getRun` | `courier.api.journeys.getRun` | `read` | Fetch a Journey run. |
 | `journeys.getTemplate` | `courier.api.journeys.getTemplate` | `read` | Fetch a Journey-scoped Notification Template by id. |
@@ -66,15 +68,15 @@ pnpm add @corsair-dev/courier
 | `journeys.replace` | `courier.api.journeys.replace` | `destructive` | Replace a Journey. |
 | `journeys.replaceTemplate` | `courier.api.journeys.replaceTemplate` | `destructive` | Replace a Journey-scoped Notification Template. |
 | `journeys.replaceTemplateLocale` | `courier.api.journeys.replaceTemplateLocale` | `destructive` | Replace a locale of a Journey-scoped Notification Template. |
-| `lists.addSubscribers` | `courier.api.lists.addSubscribers` | `write` | Add subscribers to a List. |
+| `lists.addSubscribers` | `courier.api.lists.addSubscribers` | `destructive` | Add subscribers to a List. |
 | `lists.delete` | `courier.api.lists.delete` | `destructive` | Delete a List. |
 | `lists.get` | `courier.api.lists.get` | `read` | Get a List. |
 | `lists.getSubscribers` | `courier.api.lists.getSubscribers` | `read` | List subscriptions for a List. |
 | `lists.list` | `courier.api.lists.list` | `read` | List Lists. |
 | `lists.restore` | `courier.api.lists.restore` | `destructive` | Restore a List. |
-| `lists.subscribe` | `courier.api.lists.subscribe` | `write` | Subscribe a user Profile to a List. |
+| `lists.subscribe` | `courier.api.lists.subscribe` | `destructive` | Subscribe a user Profile to a List. |
 | `lists.unsubscribe` | `courier.api.lists.unsubscribe` | `destructive` | Unsubscribe a user Profile from a List. |
-| `lists.update` | `courier.api.lists.update` | `write` | Update a List. |
+| `lists.update` | `courier.api.lists.update` | `destructive` | Update a List. |
 | `lists.updateSubscribers` | `courier.api.lists.updateSubscribers` | `destructive` | Subscribe users to a List. |
 | `messages.archive` | `courier.api.messages.archive` | `write` | Archive message. |
 | `messages.cancel` | `courier.api.messages.cancel` | `destructive` | Cancel message. |
@@ -84,7 +86,8 @@ pnpm add @corsair-dev/courier
 | `messages.send` | `courier.api.messages.send` | `destructive` | Send a message. |
 | `notifications.archive` | `courier.api.notifications.archive` | `write` | Archive Notification Template. |
 | `notifications.cancelSubmission` | `courier.api.notifications.cancelSubmission` | `write` | Cancel submission. |
-| `notifications.create` | `courier.api.notifications.create` | `write` | Create Notification Template. |
+| `notifications.create` | `courier.api.notifications.create` | `write` | Create Notification Template. Use notifications.createAndPublish to change live settings. |
+| `notifications.createAndPublish` | `courier.api.notifications.createAndPublish` | `destructive` | Create Notification Template. Allows changes to state. |
 | `notifications.createPreview` | `courier.api.notifications.createPreview` | `write` | Create Preview Run. |
 | `notifications.getMetrics` | `courier.api.notifications.getMetrics` | `read` | Get Notification Template Metrics. |
 | `notifications.getPreview` | `courier.api.notifications.getPreview` | `read` | Get Preview Run. |
@@ -93,8 +96,10 @@ pnpm add @corsair-dev/courier
 | `notifications.listPreviews` | `courier.api.notifications.listPreviews` | `read` | List Preview Runs. |
 | `notifications.listVersions` | `courier.api.notifications.listVersions` | `read` | List Notification Template Versions. |
 | `notifications.publish` | `courier.api.notifications.publish` | `destructive` | Publish Notification Template. |
-| `notifications.putElement` | `courier.api.notifications.putElement` | `write` | Replace Notification Element. |
-| `notifications.putLocale` | `courier.api.notifications.putLocale` | `write` | Replace Notification Locale. |
+| `notifications.putElement` | `courier.api.notifications.putElement` | `write` | Replace Notification Element. Use notifications.putElementAndPublish to change live settings. |
+| `notifications.putElementAndPublish` | `courier.api.notifications.putElementAndPublish` | `destructive` | Replace Notification Element. Allows changes to state. |
+| `notifications.putLocale` | `courier.api.notifications.putLocale` | `write` | Replace Notification Locale. Use notifications.putLocaleAndPublish to change live settings. |
+| `notifications.putLocaleAndPublish` | `courier.api.notifications.putLocaleAndPublish` | `destructive` | Replace Notification Locale. Allows changes to state. |
 | `notifications.replace` | `courier.api.notifications.replace` | `destructive` | Replace Notification Template. |
 | `notifications.replaceSubmissionChecks` | `courier.api.notifications.replaceSubmissionChecks` | `destructive` | Replace submission checks. |
 | `notifications.retrieve` | `courier.api.notifications.retrieve` | `read` | Get Notification Template. |
@@ -103,7 +108,7 @@ pnpm add @corsair-dev/courier
 | `previews.listDevices` | `courier.api.previews.listDevices` | `read` | List Preview Devices. |
 | `previews.listDeviceSets` | `courier.api.previews.listDeviceSets` | `read` | List Device Sets. |
 | `previews.retrieveDeviceSet` | `courier.api.previews.retrieveDeviceSet` | `read` | Get Device Set. |
-| `previews.updateDeviceSet` | `courier.api.previews.updateDeviceSet` | `write` | Update Device Set. |
+| `previews.updateDeviceSet` | `courier.api.previews.updateDeviceSet` | `destructive` | Update Device Set. |
 | `profiles.create` | `courier.api.profiles.create` | `write` | Create a Profile. |
 | `profiles.delete` | `courier.api.profiles.delete` | `destructive` | Delete a Profile. |
 | `profiles.deleteListSubscription` | `courier.api.profiles.deleteListSubscription` | `destructive` | Delete List subscriptions. |
@@ -111,9 +116,9 @@ pnpm add @corsair-dev/courier
 | `profiles.getListSubscriptions` | `courier.api.profiles.getListSubscriptions` | `read` | Get List subscriptions. |
 | `profiles.mergeProfile` | `courier.api.profiles.mergeProfile` | `destructive` | Update a Profile. |
 | `profiles.replace` | `courier.api.profiles.replace` | `destructive` | Replace a Profile. |
-| `profiles.subscribeToList` | `courier.api.profiles.subscribeToList` | `write` | Subscribe to one or more Lists. |
+| `profiles.subscribeToList` | `courier.api.profiles.subscribeToList` | `destructive` | Subscribe to one or more Lists. |
 | `routingStrategies.archive` | `courier.api.routingStrategies.archive` | `destructive` | Archive Routing Strategy. |
-| `routingStrategies.create` | `courier.api.routingStrategies.create` | `write` | Create Routing Strategy. |
+| `routingStrategies.create` | `courier.api.routingStrategies.create` | `destructive` | Create Routing Strategy. |
 | `routingStrategies.list` | `courier.api.routingStrategies.list` | `read` | List Routing Strategies. |
 | `routingStrategies.listNotifications` | `courier.api.routingStrategies.listNotifications` | `read` | List notifications for a Routing Strategy. |
 | `routingStrategies.replace` | `courier.api.routingStrategies.replace` | `destructive` | Replace Routing Strategy. |
@@ -145,7 +150,8 @@ pnpm add @corsair-dev/courier
 | `workspacePreferences.archive` | `courier.api.workspacePreferences.archive` | `destructive` | Archive a Preference Section. |
 | `workspacePreferences.archiveTopic` | `courier.api.workspacePreferences.archiveTopic` | `write` | Archive Topic in Section. |
 | `workspacePreferences.create` | `courier.api.workspacePreferences.create` | `write` | Create a Preference Section. |
-| `workspacePreferences.createTopic` | `courier.api.workspacePreferences.createTopic` | `write` | Create Topic in Section. |
+| `workspacePreferences.createTopic` | `courier.api.workspacePreferences.createTopic` | `write` | Create Topic in Section. Use workspacePreferences.createTopicAndPublish to change live settings. |
+| `workspacePreferences.createTopicAndPublish` | `courier.api.workspacePreferences.createTopicAndPublish` | `destructive` | Create Topic in Section. Allows changes to schedules, trigger_empty. |
 | `workspacePreferences.deleteTopicDigest` | `courier.api.workspacePreferences.deleteTopicDigest` | `destructive` | Delete a topic's digest. |
 | `workspacePreferences.getTopic` | `courier.api.workspacePreferences.getTopic` | `read` | Get Topic in Section. |
 | `workspacePreferences.list` | `courier.api.workspacePreferences.list` | `read` | List Preference Sections. |

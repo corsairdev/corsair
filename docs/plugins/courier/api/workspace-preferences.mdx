@@ -1,7 +1,7 @@
 ---
 title: "Courier API: Workspace Preferences"
 sidebarTitle: "Workspace Preferences"
-description: "Courier API reference for Workspace Preferences: 14 `courier.api.*` operations with input and output types."
+description: "Courier API reference for Workspace Preferences: 15 `courier.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -25,11 +25,11 @@ await corsair.courier.api.workspacePreferences.archive({ section_id: '123456789'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -50,12 +50,12 @@ await corsair.courier.api.workspacePreferences.archiveTopic({ section_id: '12345
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
+| `topic_id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -86,9 +86,9 @@ await corsair.courier.api.workspacePreferences.create({
 ```text
 {
   name: string,
-  description?: string,
-  routing_options?: (direct_message | email | push | sms | webhook | inbox)[],
-  has_custom_routing?: boolean
+  description?: string | null,
+  routing_options?: (direct_message | email | push | sms | webhook | inbox)[] | null,
+  has_custom_routing?: boolean | null
 }
 ```
 </Accordion>
@@ -100,25 +100,25 @@ await corsair.courier.api.workspacePreferences.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `routing_options` | `string[]` | Yes | — |
-| `has_custom_routing` | `boolean` | Yes | — |
-| `created` | `string` | Yes | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `has_custom_routing` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
 | `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
-| `topics` | `object[]` | Yes | — |
+| `topics` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="topics full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -131,7 +131,7 @@ await corsair.courier.api.workspacePreferences.create({
 
 `workspacePreferences.createTopic`
 
-Create Topic in Section.
+Create Topic in Section. Use workspacePreferences.createTopicAndPublish to change live settings.
 
 **Risk:** `write`
 
@@ -146,7 +146,7 @@ await corsair.courier.api.workspacePreferences.createTopic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -155,19 +155,19 @@ await corsair.courier.api.workspacePreferences.createTopic({
 ```text
 {
   name: string,
-  description?: string,
+  description?: string | null,
   default_status: OPTED_OUT | OPTED_IN | REQUIRED,
-  routing_options?: (direct_message | email | push | sms | webhook | inbox)[],
-  allowed_preferences?: (snooze | channel_preferences)[],
-  include_unsubscribe_header?: boolean,
-  topic_data?: Record<string, JsonValue>,
+  routing_options?: (direct_message | email | push | sms | webhook | inbox)[] | null,
+  allowed_preferences?: (snooze | channel_preferences)[] | null,
+  include_unsubscribe_header?: boolean | null,
+  topic_data?: Record<string, JsonValue> | null,
   digest?: {
-    template_id: string,
+    template_id: string | number,
     schedules: Record<string, JsonValue>[],
     categories?: Record<string, JsonValue>[],
     trigger_empty?: boolean,
-    audience_id?: string
-  }
+    audience_id?: string | number
+  } | null
 }
 ```
 </Accordion>
@@ -179,18 +179,18 @@ await corsair.courier.api.workspacePreferences.createTopic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `default_status` | `string` | Yes | — |
-| `routing_options` | `string[]` | Yes | — |
-| `allowed_preferences` | `string[]` | Yes | — |
-| `include_unsubscribe_header` | `boolean` | Yes | — |
-| `topic_data` | `Record<string, JsonValue>` | Yes | — |
+| `default_status` | `string \| null` | No | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `allowed_preferences` | `string[] \| null` | No | — |
+| `include_unsubscribe_header` | `boolean \| null` | No | — |
+| `topic_data` | `Record<string, JsonValue> \| null` | No | — |
 | `digest` | `object \| null` | No | — |
-| `created` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
-| `updated` | `string` | Yes | — |
+| `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
 
 <AccordionGroup>
@@ -198,11 +198,98 @@ await corsair.courier.api.workspacePreferences.createTopic({
 
 ```text
 {
-  template_id?: string | null,
+  template_id?: string | number | null,
   schedules?: Record<string, JsonValue>[] | null,
   categories?: Record<string, JsonValue>[] | null,
   trigger_empty?: boolean | null,
-  audience_id?: string | null,
+  audience_id?: string | number | null,
+  created?: string | null,
+  updated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTopicAndPublish
+
+`workspacePreferences.createTopicAndPublish`
+
+Create Topic in Section. Allows changes to schedules, trigger_empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.workspacePreferences.createTopicAndPublish({
+	section_id: '123456789',
+	body: { name: 'sample', default_status: 'OPTED_OUT' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  default_status: OPTED_OUT | OPTED_IN | REQUIRED,
+  routing_options?: (direct_message | email | push | sms | webhook | inbox)[] | null,
+  allowed_preferences?: (snooze | channel_preferences)[] | null,
+  include_unsubscribe_header?: boolean | null,
+  topic_data?: Record<string, JsonValue> | null,
+  digest?: {
+    template_id: string | number,
+    schedules: Record<string, JsonValue>[],
+    categories?: Record<string, JsonValue>[],
+    trigger_empty?: boolean,
+    audience_id?: string | number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `default_status` | `string \| null` | No | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `allowed_preferences` | `string[] \| null` | No | — |
+| `include_unsubscribe_header` | `boolean \| null` | No | — |
+| `topic_data` | `Record<string, JsonValue> \| null` | No | — |
+| `digest` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `updater` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="digest full type">
+
+```text
+{
+  template_id?: string | number | null,
+  schedules?: Record<string, JsonValue>[] | null,
+  categories?: Record<string, JsonValue>[] | null,
+  trigger_empty?: boolean | null,
+  audience_id?: string | number | null,
   created?: string | null,
   updated?: string | null
 } | null
@@ -230,12 +317,12 @@ await corsair.courier.api.workspacePreferences.deleteTopicDigest({ section_id: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
+| `topic_id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -256,8 +343,8 @@ await corsair.courier.api.workspacePreferences.getTopic({ section_id: '123456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
+| `topic_id` | `string \| number` | Yes | — |
 
 
 
@@ -265,18 +352,18 @@ await corsair.courier.api.workspacePreferences.getTopic({ section_id: '123456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `default_status` | `string` | Yes | — |
-| `routing_options` | `string[]` | Yes | — |
-| `allowed_preferences` | `string[]` | Yes | — |
-| `include_unsubscribe_header` | `boolean` | Yes | — |
-| `topic_data` | `Record<string, JsonValue>` | Yes | — |
+| `default_status` | `string \| null` | No | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `allowed_preferences` | `string[] \| null` | No | — |
+| `include_unsubscribe_header` | `boolean \| null` | No | — |
+| `topic_data` | `Record<string, JsonValue> \| null` | No | — |
 | `digest` | `object \| null` | No | — |
-| `created` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
-| `updated` | `string` | Yes | — |
+| `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
 
 <AccordionGroup>
@@ -284,11 +371,11 @@ await corsair.courier.api.workspacePreferences.getTopic({ section_id: '123456789
 
 ```text
 {
-  template_id?: string | null,
+  template_id?: string | number | null,
   schedules?: Record<string, JsonValue>[] | null,
   categories?: Record<string, JsonValue>[] | null,
   trigger_empty?: boolean | null,
-  audience_id?: string | null,
+  audience_id?: string | number | null,
   created?: string | null,
   updated?: string | null
 } | null
@@ -326,7 +413,7 @@ await corsair.courier.api.workspacePreferences.list({});
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 }[]
 ```
@@ -353,8 +440,8 @@ await corsair.courier.api.workspacePreferences.listLogs({ limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id` | `string` | No | — |
-| `tenant_id` | `string` | No | — |
+| `user_id` | `string \| number` | No | — |
+| `tenant_id` | `string \| number` | No | — |
 | `since` | `string` | No | — |
 | `limit` | `number` | No | — |
 | `cursor` | `string` | No | — |
@@ -365,7 +452,7 @@ await corsair.courier.api.workspacePreferences.listLogs({ limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `paging` | `object` | Yes | — |
+| `paging` | `object \| null` | No | — |
 | `items` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -375,7 +462,7 @@ await corsair.courier.api.workspacePreferences.listLogs({ limit: 1 });
 {
   cursor?: string | null,
   more?: boolean | null
-}
+} | null
 ```
 </Accordion>
 
@@ -383,7 +470,7 @@ await corsair.courier.api.workspacePreferences.listLogs({ limit: 1 });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   status?: string | null
 }[]
 ```
@@ -410,7 +497,7 @@ await corsair.courier.api.workspacePreferences.listTopics({ section_id: '1234567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
 
 
 
@@ -425,7 +512,7 @@ await corsair.courier.api.workspacePreferences.listTopics({ section_id: '1234567
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 }[]
 ```
@@ -461,9 +548,9 @@ await corsair.courier.api.workspacePreferences.publish({
 
 ```text
 {
-  heading?: string,
-  description?: string,
-  brand_id?: string
+  heading?: string | null,
+  description?: string | null,
+  brand_id?: string | number | null
 }
 ```
 </Accordion>
@@ -475,10 +562,10 @@ await corsair.courier.api.workspacePreferences.publish({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | — |
-| `published_at` | `string` | Yes | — |
+| `page_id` | `string \| number \| null` | No | — |
+| `published_at` | `string \| null` | No | — |
 | `published_by` | `string \| null` | No | — |
-| `published_version` | `string \| number` | Yes | — |
+| `published_version` | `string \| number \| null` | No | — |
 | `preview_url` | `string \| null` | No | — |
 
 
@@ -505,8 +592,8 @@ await corsair.courier.api.workspacePreferences.releaseTopicDigest({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
+| `topic_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -514,8 +601,8 @@ await corsair.courier.api.workspacePreferences.releaseTopicDigest({
 
 ```text
 {
-  user_id: string,
-  tenant_id?: string
+  user_id: string | number,
+  tenant_id?: string | number
 }
 ```
 </Accordion>
@@ -523,7 +610,7 @@ await corsair.courier.api.workspacePreferences.releaseTopicDigest({
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -547,7 +634,7 @@ await corsair.courier.api.workspacePreferences.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -556,9 +643,9 @@ await corsair.courier.api.workspacePreferences.replace({
 ```text
 {
   name: string,
-  description?: string,
-  routing_options?: (direct_message | email | push | sms | webhook | inbox)[],
-  has_custom_routing?: boolean
+  description?: string | null,
+  routing_options?: (direct_message | email | push | sms | webhook | inbox)[] | null,
+  has_custom_routing?: boolean | null
 }
 ```
 </Accordion>
@@ -570,25 +657,25 @@ await corsair.courier.api.workspacePreferences.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `routing_options` | `string[]` | Yes | — |
-| `has_custom_routing` | `boolean` | Yes | — |
-| `created` | `string` | Yes | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `has_custom_routing` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
 | `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
-| `topics` | `object[]` | Yes | — |
+| `topics` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="topics full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -617,8 +704,8 @@ await corsair.courier.api.workspacePreferences.replaceTopic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
+| `topic_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -627,19 +714,19 @@ await corsair.courier.api.workspacePreferences.replaceTopic({
 ```text
 {
   name: string,
-  description?: string,
+  description?: string | null,
   default_status: OPTED_OUT | OPTED_IN | REQUIRED,
-  routing_options?: (direct_message | email | push | sms | webhook | inbox)[],
-  allowed_preferences?: (snooze | channel_preferences)[],
-  include_unsubscribe_header?: boolean,
-  topic_data?: Record<string, JsonValue>,
+  routing_options?: (direct_message | email | push | sms | webhook | inbox)[] | null,
+  allowed_preferences?: (snooze | channel_preferences)[] | null,
+  include_unsubscribe_header?: boolean | null,
+  topic_data?: Record<string, JsonValue> | null,
   digest?: {
-    template_id: string,
+    template_id: string | number,
     schedules?: Record<string, JsonValue>[],
     categories?: Record<string, JsonValue>[],
     trigger_empty?: boolean,
-    audience_id?: string
-  }
+    audience_id?: string | number
+  } | null
 }
 ```
 </Accordion>
@@ -651,18 +738,18 @@ await corsair.courier.api.workspacePreferences.replaceTopic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `default_status` | `string` | Yes | — |
-| `routing_options` | `string[]` | Yes | — |
-| `allowed_preferences` | `string[]` | Yes | — |
-| `include_unsubscribe_header` | `boolean` | Yes | — |
-| `topic_data` | `Record<string, JsonValue>` | Yes | — |
+| `default_status` | `string \| null` | No | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `allowed_preferences` | `string[] \| null` | No | — |
+| `include_unsubscribe_header` | `boolean \| null` | No | — |
+| `topic_data` | `Record<string, JsonValue> \| null` | No | — |
 | `digest` | `object \| null` | No | — |
-| `created` | `string` | Yes | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
-| `updated` | `string` | Yes | — |
+| `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
 
 <AccordionGroup>
@@ -670,11 +757,11 @@ await corsair.courier.api.workspacePreferences.replaceTopic({
 
 ```text
 {
-  template_id?: string | null,
+  template_id?: string | number | null,
   schedules?: Record<string, JsonValue>[] | null,
   categories?: Record<string, JsonValue>[] | null,
   trigger_empty?: boolean | null,
-  audience_id?: string | null,
+  audience_id?: string | number | null,
   created?: string | null,
   updated?: string | null
 } | null
@@ -702,7 +789,7 @@ await corsair.courier.api.workspacePreferences.retrieve({ section_id: '123456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `section_id` | `string` | Yes | — |
+| `section_id` | `string \| number` | Yes | — |
 
 
 
@@ -710,25 +797,25 @@ await corsair.courier.api.workspacePreferences.retrieve({ section_id: '123456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `routing_options` | `string[]` | Yes | — |
-| `has_custom_routing` | `boolean` | Yes | — |
-| `created` | `string` | Yes | — |
+| `routing_options` | `string[] \| null` | No | — |
+| `has_custom_routing` | `boolean \| null` | No | — |
+| `created` | `string \| null` | No | — |
 | `creator` | `string \| null` | No | — |
 | `updated` | `string \| null` | No | — |
 | `updater` | `string \| null` | No | — |
-| `topics` | `object[]` | Yes | — |
+| `topics` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="topics full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
