@@ -278,3 +278,14 @@ it('omits signed links and one-time codes in vendor text', async () => {
 		/privatevalue|642398/,
 	);
 });
+it('keeps non-UTF-8 attachment bytes intact', async () => {
+	const bytes = new Uint8Array([0, 255, 254, 195, 40]);
+	mock.mockResolvedValueOnce(
+		new Response(bytes, {
+			headers: { 'Content-Type': 'application/octet-stream' },
+		}),
+	);
+	expect(await call('files.content', { messageId: '123' })).toMatchObject({
+		contentBase64: Buffer.from(bytes).toString('base64'),
+	});
+});

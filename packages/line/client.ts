@@ -187,6 +187,7 @@ export async function send(
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
 				text: false,
+				maxBytes: 128 * 1024 * 1024,
 			});
 		}
 		if (route.empty && (!response.body || response.status === 204)) return null;
