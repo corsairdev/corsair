@@ -1,5 +1,11 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
+import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -12,7 +18,7 @@ function retryAfter(response: Response) {
 }
 
 async function read(response: Response) {
-	if (!response.body) return '';
+	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
 	let size = 0;
@@ -21,13 +27,13 @@ async function read(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > 96 * 1024 * 1024) {
 				await reader.cancel();
 				throw new Error('Response too large');
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
@@ -93,7 +99,30 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('stability', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
+	const binary = id.startsWith('audio2.') || id === 'audio.getResult';
+	if (binary) headers.set('Accept', 'audio/*');
+	const source = fields.source;
+	fields.source = undefined;
 	const body = fields.body;
+	const track =
+		source === undefined
+			? undefined
+			: await resolveFileInput(FileInputSchema.parse(source), {
+					maxBytes: 157286400,
+				});
+	if (track) {
+		const spec = z
+			.object({
+				files: z
+					.array(z.object({ filename: z.string(), size_bytes: z.number() }))
+					.length(1),
+			})
+			.parse(body);
+		if (track.filename !== spec.files[0]?.filename)
+			throw new Error('The training filename must match the upload slot');
+		if (track.bytes.byteLength !== spec.files[0]?.size_bytes)
+			throw new Error('The training file size must match size_bytes');
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
@@ -114,15 +143,20 @@ export async function send(
 	) {
 		headers.delete('Content-Type');
 		const form = new FormData();
-		for (const [k, v] of Object.entries(body)) {
+		for (const [k, v] of Object.entries(body).sort(
+			([a], [b]) => Number(a === 'audio') - Number(b === 'audio'),
+		)) {
 			if (v === undefined) continue;
-			if (k === 'audio')
-				form.set(
-					k,
-					new Blob([Buffer.from(String(v), 'base64')], { type: 'audio/wav' }),
-					'input.wav',
-				);
-			else form.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+			if (k === 'audio') {
+				const input =
+					typeof v === 'string' && !/^(?:https?:|data:)/i.test(v)
+						? { base64: v, filename: 'input.wav', contentType: 'audio/wav' }
+						: FileInputSchema.parse(v);
+				const audio = await resolveFileInput(input, {
+					maxBytes: id.startsWith('audio2.') ? 50000000 : 100000000,
+				});
+				form.set(k, audio.file, audio.filename);
+			} else form.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
 		}
 		payload = form;
 	} else if (body !== undefined) payload = JSON.stringify(body);
@@ -172,9 +206,74 @@ export async function send(
 			const data = await read(response);
 			return data.length === 0 ? null : undefined;
 		}
-		const text = await read(response);
-		return scrub(JSON.parse(text));
-	} catch {
+		const bytes = await read(response);
+		if (id === 'audio.getResult' && response.status === 202 && !bytes.length)
+			return { id: fields.id ?? args.id, status: 'in-progress' };
+		if (binary && response.status !== 202) {
+			const type = response.headers.get('content-type');
+			if (!bytes.length || !type?.startsWith('audio/')) return undefined;
+			return {
+				...toFileOutput(bytes, type, {
+					filename: type.includes('wav') ? 'track.wav' : 'track.mp3',
+					text: false,
+					maxBytes: 96 * 1024 * 1024,
+				}),
+				seed: response.headers.get('seed'),
+				finishReason: response.headers.get('finish-reason'),
+			};
+		}
+		const text = bytes.toString('utf8');
+		const value: unknown = JSON.parse(text);
+		if (track) {
+			const slot = z
+				.object({
+					uploads: z
+						.array(
+							z.object({
+								url: z.string(),
+								headers: z.record(z.string(), z.string()),
+								method: z.literal('PUT'),
+							}),
+						)
+						.length(1),
+				})
+				.parse(value).uploads[0]!;
+			const dest = new URL(slot.url);
+			if (
+				dest.protocol !== 'https:' ||
+				dest.username ||
+				dest.password ||
+				dest.port ||
+				!/(^|\.)(?:amazonaws\.com|storage\.googleapis\.com|stability\.ai|r2\.cloudflarestorage\.com|blob\.core\.windows\.net)$/.test(
+					dest.hostname,
+				)
+			)
+				throw new Error('Invalid upload URL');
+			const uploadHeaders = new Headers(slot.headers);
+			if (
+				Number(uploadHeaders.get('content-length')) !== track.bytes.length ||
+				uploadHeaders.has('authorization') ||
+				uploadHeaders.has('cookie')
+			)
+				throw new Error('Unexpected upload headers');
+			const done = await fetch(dest, {
+				method: 'PUT',
+				headers: uploadHeaders,
+				body: new Uint8Array(track.bytes),
+				credentials: 'omit',
+				redirect: 'manual',
+				signal: AbortSignal.timeout(180000),
+			});
+			if (!done.ok) throw new Error('Training upload failed');
+		}
+		return scrub(value);
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
+		if (track)
+			throw new Error(
+				'Stability issued an upload slot but the file transfer failed. Check its status before retrying.',
+			);
 		return undefined;
 	}
 }

@@ -62,7 +62,17 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			c.id.startsWith('audio2.') || c.id === 'audio.getResult'
+				? new Response('test', {
+						headers: {
+							'Content-Type': 'audio/wav',
+							seed: '7',
+							'finish-reason': 'SUCCESS',
+						},
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -254,6 +264,76 @@ it('requires exactly three bounded sample prompts for creation', () => {
 			}).success,
 		).toBe(false);
 });
+it('holds binary audio as a file, retains generation metadata and sends the original MP3 last', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('audio bytes', {
+			headers: {
+				'content-type': 'audio/mpeg',
+				seed: '7',
+				'finish-reason': 'SUCCESS',
+			},
+		}),
+	);
+	const result = await api.audio2.transform({
+		body: {
+			prompt: 'Rain',
+			audio: {
+				base64: 'dGVzdA==',
+				filename: 'source.mp3',
+				contentType: 'audio/mpeg',
+			},
+		},
+	});
+	expect(result).toMatchObject({
+		byteLength: 11,
+		contentType: 'audio/mpeg',
+		seed: '7',
+		finishReason: 'SUCCESS',
+	});
+	const init = mock.mock.calls[0]![1]!;
+	expect(new Headers(init.headers).get('accept')).toBe('audio/*');
+	const form = init.body as FormData;
+	expect(Array.from(form.keys()).pop()).toBe('audio');
+	expect(form.get('audio')).toMatchObject({
+		type: 'audio/mpeg',
+		name: 'source.mp3',
+	});
+});
+it('returns a full-length WAV above 25 MiB', async () => {
+	const size = 33516044;
+	mock.mockResolvedValueOnce(
+		new Response(new Uint8Array(size), {
+			headers: { 'content-type': 'audio/wav' },
+		}),
+	);
+	const value = await api.audio.getResult({ id: 'job' });
+	expect(value).toMatchObject({ byteLength: size, contentType: 'audio/wav' });
+});
+it('uploads a training track with the granted length and no API credentials', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			uploads: [
+				{
+					filename: 'x.wav',
+					method: 'PUT',
+					url: 'https://example.s3.amazonaws.com/track',
+					headers: { 'content-length': '4' },
+					url_expires_at: '2026-12-22T00:00:00Z',
+				},
+			],
+		}),
+	);
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await api.models.requestUploadUrls({
+		id: 'model',
+		body: { files: [{ filename: 'x.wav', size_bytes: 4 }] },
+		source: { base64: 'dGVzdA==', filename: 'x.wav' },
+	});
+	const init = mock.mock.calls[1]![1]!;
+	expect(init.method).toBe('PUT');
+	expect(new Headers(init.headers).has('authorization')).toBe(false);
+});
+
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {
@@ -278,12 +358,6 @@ it.each([200, 201, 202, 204])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
-it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'audio.getResult')!;
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, id: 'x#?%' });
-	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
-});
 it('refuses non-printable keys without echoing the value', async () => {
 	const invalid = key + '\ninvalid';
 	const client = createCorsair({

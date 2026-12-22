@@ -13,11 +13,13 @@ const numeric = z.union([
 	z.number(),
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
+
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+
 const job = z.looseObject({ id: z.string().min(1) });
-const audio = z.looseObject({
-	audio: z.string().min(1),
-	finish_reason: z.string(),
+const audio = FileOutputSchema.extend({
 	seed: numeric.nullish(),
+	finishReason: z.string().nullish(),
 });
 const recording = (max: number) =>
 	z
@@ -30,14 +32,22 @@ const recording = (max: number) =>
 export const stabilityEndpointInputSchemas = {
 	'user.getBalance': z.strictObject({}),
 	'user.getAccount': z.strictObject({}),
-	'audio.getResult': z.strictObject({ id: pathId }),
-	'models.cancel': z.strictObject({ id: pathId }),
-	'models.remove': z.strictObject({ id: pathId }),
+	'audio.getResult': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'models.cancel': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'models.remove': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'models.finalize': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ checkpoint_id: z.string().min(1) }),
 	}),
-	'models.get': z.strictObject({ id: pathId }),
+	'models.get': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'models.list': z.strictObject({
 		status: z.string().min(1).optional(),
 		profile_status: z
@@ -46,9 +56,11 @@ export const stabilityEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(100).optional(),
 		cursor: z.string().min(1).optional(),
 	}),
-	'models.train': z.strictObject({ id: pathId }),
+	'models.train': z.strictObject({
+		id: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'models.update': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional().nullable(),
@@ -65,7 +77,7 @@ export const stabilityEndpointInputSchemas = {
 			cfg_scale: z.number().min(1).max(25).optional(),
 			model: z.enum(['stable-audio-2.5', 'stable-audio-2']).optional(),
 			output_format: z.enum(['mp3', 'wav']).optional(),
-			audio: recording(50000000),
+			audio: z.union([recording(50000000), FileInputSchema]),
 			strength: z.number().min(0).max(1).optional(),
 		}),
 	}),
@@ -76,7 +88,7 @@ export const stabilityEndpointInputSchemas = {
 			seed: z.number().min(0).max(4294967294).optional(),
 			steps: z.number().int().min(4).max(8).optional(),
 			output_format: z.enum(['mp3', 'wav']).optional(),
-			audio: recording(50000000),
+			audio: z.union([recording(50000000), FileInputSchema]),
 			mask_start: z.number().min(0).max(190).optional(),
 			mask_end: z.number().min(0).max(190).optional(),
 		}),
@@ -112,7 +124,7 @@ export const stabilityEndpointInputSchemas = {
 				.min(1)
 				.max(14)
 				.optional(),
-			audio: recording(100000000),
+			audio: z.union([recording(100000000), FileInputSchema]),
 		}),
 	}),
 	'audio.inpaint': z.strictObject({
@@ -136,7 +148,7 @@ export const stabilityEndpointInputSchemas = {
 				.min(1)
 				.max(14)
 				.optional(),
-			audio: recording(100000000),
+			audio: z.union([recording(100000000), FileInputSchema]),
 		}),
 	}),
 	'audio.generate': z.strictObject({
@@ -171,7 +183,7 @@ export const stabilityEndpointInputSchemas = {
 		}),
 	}),
 	'models.requestUploadUrls': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			files: z
 				.array(
@@ -182,9 +194,10 @@ export const stabilityEndpointInputSchemas = {
 				)
 				.min(1),
 		}),
+		source: FileInputSchema.optional(),
 	}),
 	'models.profile': z.strictObject({
-		id: pathId,
+		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			files: z
 				.array(
@@ -604,6 +617,7 @@ export const stabilityEndpointOutputSchemas = {
 				filename: z.string(),
 				method: z.string(),
 				url: z.string(),
+				headers: z.record(z.string(), z.string()).optional(),
 				url_expires_at: z.string(),
 			}),
 		),

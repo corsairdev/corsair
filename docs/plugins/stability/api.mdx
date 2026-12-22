@@ -14,7 +14,7 @@ description: "API reference for the Stability AI plugin in Corsair: every `stabi
 
 `audio.generate`
 
-Start an asynchronous text-to-audio generation
+Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.
 
 **Risk:** `destructive`
 
@@ -67,7 +67,7 @@ await corsair.stability.api.audio.generate({
 
 `audio.getResult`
 
-Poll for generated audio
+Fetch the result of an audio generation by ID.
 
 **Risk:** `read`
 
@@ -79,7 +79,7 @@ await corsair.stability.api.audio.getResult({ id: 'job' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -90,9 +90,17 @@ await corsair.stability.api.audio.getResult({ id: 'job' });
 
 ```text
 {
-  audio: string,
-  finish_reason: string,
-  seed?: number | string | null
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string,
+  seed?: number | string | null,
+  finishReason?: string | null
 } | {
   id: string,
   status: in-progress
@@ -108,7 +116,7 @@ await corsair.stability.api.audio.getResult({ id: 'job' });
 
 `audio.inpaint`
 
-Start an asynchronous inpaint generation
+Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.
 
 **Risk:** `destructive`
 
@@ -140,7 +148,15 @@ await corsair.stability.api.audio.inpaint({"body":{"prompt":"Acoustic guitar and
     id: string,
     strength?: number
   }[],
-  audio: string
+  audio: string | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
 }
 ```
 </Accordion>
@@ -162,7 +178,7 @@ await corsair.stability.api.audio.inpaint({"body":{"prompt":"Acoustic guitar and
 
 `audio.transform`
 
-Start an asynchronous audio-to-audio generation
+Stable Audio transforms existing audio samples into new high-quality compositions up to six minutes long at 44.1kHz stereo using text instructions.
 
 **Risk:** `destructive`
 
@@ -193,7 +209,15 @@ await corsair.stability.api.audio.transform({"body":{"prompt":"Acoustic guitar a
     id: string,
     strength?: number
   }[],
-  audio: string
+  audio: string | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
 }
 ```
 </Accordion>
@@ -217,7 +241,7 @@ await corsair.stability.api.audio.transform({"body":{"prompt":"Acoustic guitar a
 
 `audio2.generate`
 
-Run a synchronous text-to-audio generation
+Generate text-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.
 
 **Risk:** `destructive`
 
@@ -256,9 +280,17 @@ await corsair.stability.api.audio2.generate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `audio` | `string` | Yes | — |
-| `finish_reason` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 | `seed` | `number \| string \| null` | No | — |
+| `finishReason` | `string \| null` | No | — |
 
 
 
@@ -268,7 +300,7 @@ await corsair.stability.api.audio2.generate({
 
 `audio2.inpaint`
 
-Run a synchronous inpaint generation
+Generate inpaint audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.
 
 **Risk:** `destructive`
 
@@ -292,7 +324,15 @@ await corsair.stability.api.audio2.inpaint({"body":{"prompt":"Acoustic guitar an
   seed?: number,
   steps?: number,
   output_format?: mp3 | wav,
-  audio: string,
+  audio: string | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
   mask_start?: number,
   mask_end?: number
 }
@@ -306,9 +346,17 @@ await corsair.stability.api.audio2.inpaint({"body":{"prompt":"Acoustic guitar an
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `audio` | `string` | Yes | — |
-| `finish_reason` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 | `seed` | `number \| string \| null` | No | — |
+| `finishReason` | `string \| null` | No | — |
 
 
 
@@ -318,7 +366,7 @@ await corsair.stability.api.audio2.inpaint({"body":{"prompt":"Acoustic guitar an
 
 `audio2.transform`
 
-Run a synchronous audio-to-audio generation
+Generate audio-to-audio audio. The default model costs 20 credits. Stable Audio 2.5 costs 8.
 
 **Risk:** `destructive`
 
@@ -344,7 +392,15 @@ await corsair.stability.api.audio2.transform({"body":{"prompt":"Acoustic guitar 
   cfg_scale?: number,
   model?: stable-audio-2.5 | stable-audio-2,
   output_format?: mp3 | wav,
-  audio: string,
+  audio: string | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
   strength?: number
 }
 ```
@@ -357,9 +413,17 @@ await corsair.stability.api.audio2.transform({"body":{"prompt":"Acoustic guitar 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `audio` | `string` | Yes | — |
-| `finish_reason` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 | `seed` | `number \| string \| null` | No | — |
+| `finishReason` | `string \| null` | No | — |
 
 
 
@@ -371,7 +435,7 @@ await corsair.stability.api.audio2.transform({"body":{"prompt":"Acoustic guitar 
 
 `models.cancel`
 
-Cancel training
+Stops the Signature Model's training run and moves it to cancelled.
 
 **Risk:** `destructive`
 
@@ -383,7 +447,7 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -489,9 +553,9 @@ await corsair.stability.api.models.cancel({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 
 `models.create`
 
-Create a Signature Model
+Create a free draft Signature Model after accepting Stability’s training terms.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.stability.api.models.create({
@@ -630,7 +694,7 @@ await corsair.stability.api.models.create({
 
 `models.finalize`
 
-Finalize a Signature Model
+Keeps one checkpoint as the Signature Model's result and makes it finalized, ready to generate with.
 
 **Risk:** `destructive`
 
@@ -645,7 +709,7 @@ await corsair.stability.api.models.finalize({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -763,7 +827,7 @@ await corsair.stability.api.models.finalize({
 
 `models.get`
 
-Get a Signature Model
+Returns the Signature Model, with its latest profile and the checkpoints of its latest training run.
 
 **Risk:** `read`
 
@@ -775,7 +839,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -881,7 +945,7 @@ await corsair.stability.api.models.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2be
 
 `models.list`
 
-List Signature Models
+Lists your Signature Models, newest first, one page at a time.
 
 **Risk:** `read`
 
@@ -944,7 +1008,7 @@ await corsair.stability.api.models.list({ limit: 1 });
 
 `models.profile`
 
-Profile the dataset
+Sets the dataset to exactly the files listed, then checks it.
 
 **Risk:** `destructive`
 
@@ -961,7 +1025,7 @@ await corsair.stability.api.models.profile({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1082,7 +1146,7 @@ await corsair.stability.api.models.profile({
 
 `models.remove`
 
-Delete a Signature Model
+Permanently deletes the Signature Model, with its training runs and checkpoints.
 
 **Risk:** `destructive`
 
@@ -1094,7 +1158,7 @@ await corsair.stability.api.models.remove({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1107,7 +1171,7 @@ await corsair.stability.api.models.remove({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd
 
 `models.requestUploadUrls`
 
-Get upload URLs for training data
+Returns an upload URL for each file.
 
 **Risk:** `destructive`
 
@@ -1119,8 +1183,9 @@ await corsair.stability.api.models.requestUploadUrls({id:'f22fb456-a0ff-4d67-9d3
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
+| `source` | `string \| object` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -1131,6 +1196,21 @@ await corsair.stability.api.models.requestUploadUrls({id:'f22fb456-a0ff-4d67-9d3
     filename: string,
     size_bytes: number
   }[]
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
 }
 ```
 </Accordion>
@@ -1152,6 +1232,7 @@ await corsair.stability.api.models.requestUploadUrls({id:'f22fb456-a0ff-4d67-9d3
   filename: string,
   method: string,
   url: string,
+  headers?: Record<string, string>,
   url_expires_at: string
 }[]
 ```
@@ -1166,7 +1247,7 @@ await corsair.stability.api.models.requestUploadUrls({id:'f22fb456-a0ff-4d67-9d3
 
 `models.train`
 
-Train a Signature Model
+Starts training on the dataset from the Signature Model's latest profile.
 
 **Risk:** `destructive`
 
@@ -1178,7 +1259,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1284,7 +1365,7 @@ await corsair.stability.api.models.train({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2
 
 `models.update`
 
-Update a Signature Model
+Changes a Signature Model's name, description, metadata or sample_prompts.
 
 **Risk:** `write`
 
@@ -1299,7 +1380,7 @@ await corsair.stability.api.models.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1422,7 +1503,7 @@ await corsair.stability.api.models.update({
 
 `user.getAccount`
 
-Account details
+Get information about the account associated with the provided API key.
 
 **Risk:** `read`
 
@@ -1464,7 +1545,7 @@ await corsair.stability.api.user.getAccount({});
 
 `user.getBalance`
 
-Account balance
+Get the credit balance of the account/organization associated with the API key.
 
 **Risk:** `read`
 
