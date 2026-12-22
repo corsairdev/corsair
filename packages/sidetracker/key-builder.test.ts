@@ -1,0 +1,78 @@
+import { AuthMissingError } from 'corsair/core';
+import type {
+	SidetrackerKeyBuilderContext,
+	SidetrackerPluginOptions,
+} from './index';
+import { sidetracker } from './index';
+
+const key = 'sidetracker_secret_key';
+
+function context(
+	hasExplicitAccount = false,
+	stored?: string,
+	tenantId = 'default',
+) {
+	return {
+		tenantId,
+		hasExplicitAccount,
+		keys: { get_api_key: async () => stored },
+	} as SidetrackerKeyBuilderContext;
+}
+
+describe('sidetracker key builder', () => {
+	it('uses the option key', async () => {
+		await expect(
+			sidetracker<SidetrackerPluginOptions>({ key: `  ${key}  ` }).keyBuilder?.(
+				context(),
+				'endpoint',
+			),
+		).resolves.toBe(key);
+	});
+
+	it('uses a stored key', async () => {
+		await expect(
+			sidetracker<SidetrackerPluginOptions>().keyBuilder?.(
+				context(false, key),
+				'endpoint',
+			),
+		).resolves.toBe(key);
+	});
+
+	it('returns an empty key outside an endpoint', async () => {
+		await expect(
+			sidetracker<SidetrackerPluginOptions>({ key }).keyBuilder?.(
+				context(),
+				'webhook',
+			),
+		).resolves.toBe('');
+	});
+
+	it('throws when no key is available', async () => {
+		await expect(
+			sidetracker<SidetrackerPluginOptions>().keyBuilder?.(
+				context(),
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('uses only the selected account credential', async () => {
+		const resolve = sidetracker<SidetrackerPluginOptions>({ key }).keyBuilder;
+		await expect(
+			resolve?.(context(true, 'selected_key'), 'endpoint'),
+		).resolves.toBe('selected_key');
+		await expect(resolve?.(context(true), 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+	});
+
+	it('never shares the default key across tenants', async () => {
+		const resolve = sidetracker<SidetrackerPluginOptions>({ key }).keyBuilder;
+		await expect(
+			resolve?.(context(false, undefined, 'other'), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(
+			resolve?.(context(false, 'stored_key', 'other'), 'endpoint'),
+		).resolves.toBe('stored_key');
+	});
+});
