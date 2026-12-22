@@ -14,7 +14,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { HeliconeSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 export const heliconeAuthConfig = {
 	api_key: { account: ['region'] },
 } as const satisfies PluginAuthConfig;
@@ -24,6 +30,7 @@ export type HeliconePluginOptions = {
 	/** Helicone API key. A stored account key takes precedence. */
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: HeliconePlugin<HeliconePluginOptions>['webhookHooks'];
 	region?: string;
 	hooks?: HeliconePlugin<HeliconePluginOptions>['hooks'];
 
@@ -78,6 +85,7 @@ export function helicone<const T extends HeliconePluginOptions>(
 		schema: HeliconeSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 
 		endpoints,
 		webhooks,

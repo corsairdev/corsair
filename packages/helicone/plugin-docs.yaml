@@ -1,6 +1,6 @@
 displayName: Helicone
 domain: helicone.ai
-description: Read Helicone usage, latency, costs and session metrics. Add ratings and scores to requests.
+description: Inspect Helicone requests, responses, sessions and usage. Manage prompts, datasets, evaluators and feedback.
 category: developer
 readmeAuthLine: API key from Helicone organization settings.
 recommendedAuth: api_key
@@ -21,7 +21,9 @@ connect:
 overviewNote: 'Create a Helicone API key in the organization you want to query. Select EU for eu.helicone.ai accounts. The
   connection counts requests with the all filter. Use ISO timestamps in timeFilter.start and timeFilter.end for metrics. Feedback,
   properties and scores need write access. Set a unique webhook_signature from the webhook dashboard to receive events.received.
-  Deduplicate notifications before processing them.
+  Deduplicate notifications before processing them. Use requests.get to retrieve recorded input and output. A session search
+  can be empty. Keep recorded customer data private. Sending an evaluation or creating an online evaluator can incur charges.
+  A signed notification carries the request ID, with no message content.
 
 
   See the [Helicone API reference](https://docs.helicone.ai/swagger.json).'
@@ -36,7 +38,7 @@ apiExamples:
     args:
       body:
         filter: all
-  requests.feedback:
+  requests.setFeedback:
     args:
       requestId: example
       body:
@@ -47,18 +49,18 @@ apiExamples:
       body:
         value: example
         key: example
-  requests.score:
+  requests.setScore:
     args:
       requestId: example
       body:
         scores: {}
-  users.overview:
+  users.getOverview:
     args:
       body:
         useInterquartile: true
         pSize: p50
         filter: all
-  users.metrics:
+  users.getMetrics:
     args:
       body:
         filter: all
@@ -73,74 +75,66 @@ apiExamples:
           startTimeUnixMs: 1
         timezoneDifference: 1
         filter: all
-  sessions.names:
+  sessions.getNames:
     args:
       body:
         nameContains: example
         timezoneDifference: 1
-  sessions.metrics:
+  sessions.getMetrics:
     args:
       body:
         nameContains: example
         timezoneDifference: 1
-  metrics.totalRequests:
+  metrics.getTotalRequests:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.totalCost:
+  metrics.getTotalCost:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.averageLatency:
+  metrics.getAverageLatency:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.averageTimeToFirstToken:
+  metrics.getAverageTimeToFirstToken:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.averageTokensPerRequest:
+  metrics.getAverageTokensPerRequest:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.totalThreats:
+  metrics.getTotalThreats:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.activeUsers:
+  metrics.getActiveUsers:
     args:
       body:
         filter: all
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.requestOverTime:
-    args:
-      body:
-        timeFilter:
-          end: '2026-01-02T00:00:00Z'
-          start: '2026-01-01T00:00:00Z'
-        filter: all
-        timeZoneDifference: 1
-  metrics.costOverTime:
+  metrics.getRequestOverTime:
     args:
       body:
         timeFilter:
@@ -148,7 +142,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.tokensOverTime:
+  metrics.getCostOverTime:
     args:
       body:
         timeFilter:
@@ -156,7 +150,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.latencyOverTime:
+  metrics.getTokensOverTime:
     args:
       body:
         timeFilter:
@@ -164,7 +158,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.timeToFirstToken:
+  metrics.getLatencyOverTime:
     args:
       body:
         timeFilter:
@@ -172,7 +166,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.usersOverTime:
+  metrics.getTimeToFirstToken:
     args:
       body:
         timeFilter:
@@ -180,7 +174,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.threatsOverTime:
+  metrics.getUsersOverTime:
     args:
       body:
         timeFilter:
@@ -188,7 +182,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.errorOverTime:
+  metrics.getThreatsOverTime:
     args:
       body:
         timeFilter:
@@ -196,7 +190,7 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.requestStatusOverTime:
+  metrics.getErrorOverTime:
     args:
       body:
         timeFilter:
@@ -204,11 +198,19 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         filter: all
         timeZoneDifference: 1
-  metrics.requestCount:
+  metrics.getRequestStatusOverTime:
+    args:
+      body:
+        timeFilter:
+          end: '2026-01-02T00:00:00Z'
+          start: '2026-01-01T00:00:00Z'
+        filter: all
+        timeZoneDifference: 1
+  metrics.getRequestCount:
     args:
       body:
         filter: all
-  metrics.models:
+  metrics.getModels:
     args:
       body:
         filter: all
@@ -217,7 +219,7 @@ apiExamples:
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.country:
+  metrics.getCountry:
     args:
       body:
         filter: all
@@ -226,7 +228,7 @@ apiExamples:
         timeFilter:
           end: '2026-01-02T00:00:00Z'
           start: '2026-01-01T00:00:00Z'
-  metrics.quantiles:
+  metrics.getQuantiles:
     args:
       body:
         filter: all
@@ -235,3 +237,459 @@ apiExamples:
           start: '2026-01-01T00:00:00Z'
         timeZoneDifference: 1
         metric: example
+  evaluator.create:
+    args:
+      body:
+        scoring_type: example
+        name: example
+  evaluator.list:
+    args:
+      evaluatorId: example
+  evaluator.update:
+    args:
+      evaluatorId: example
+      body: {}
+  evaluator.delete:
+    args:
+      evaluatorId: example
+  evaluator.queryEvaluators:
+    args:
+      body: {}
+  evaluator.getOnlineEvaluators:
+    args:
+      evaluatorId: example
+  evaluator.createOnlineEvaluator:
+    args:
+      evaluatorId: example
+      body:
+        config: {}
+  evaluator.deleteOnlineEvaluator:
+    args:
+      evaluatorId: example
+      onlineEvaluatorId: example
+  evaluator.testLlmEvaluator:
+    args:
+      body:
+        evaluatorName: example
+        testInput:
+          inputs:
+            inputs: {}
+          outputBody: example
+          inputBody: example
+        evaluatorConfig:
+          evaluator_scoring_type: example
+  evaluator.testLastMileEvaluator:
+    args:
+      body:
+        testInput:
+          inputs:
+            inputs: {}
+          outputBody: example
+          inputBody: example
+        config:
+          output:
+            _type: system-prompt
+          input:
+            _type: system-prompt
+          name: example
+          _type: relevance
+  evaluator.getStats:
+    args:
+      evaluatorId: example
+  requests.query:
+    args:
+      body:
+        filter: all
+  requests.queryAnalytics:
+    args:
+      body:
+        filter: all
+  requests.get:
+    args:
+      requestId: example
+  requests.getInputs:
+    args:
+      requestId: example
+  requests.getByIds:
+    args:
+      body:
+        requestIds:
+        - example
+  webhooks.create:
+    args:
+      body:
+        destination: example
+        config: {}
+  webhooks.list:
+    args: {}
+  webhooks.delete:
+    args:
+      webhookId: example
+  webhooks.testWebhook:
+    args:
+      webhookId: example
+  users.list:
+    args:
+      body: {}
+  trace.logCustom:
+    args:
+      body: {}
+  trace.logTyped:
+    args:
+      body:
+        providerRequest:
+          url: example
+          json: {}
+          meta: {}
+        providerResponse:
+          status: 1
+          headers: {}
+  trace.log:
+    args:
+      body:
+        resourceSpans:
+        - scopeSpans:
+          - spans:
+            - droppedLinksCount: {}
+              links: {}
+              status: {}
+              droppedEventsCount: {}
+              events: {}
+              droppedAttributesCount: {}
+              attributes: {}
+              endTimeUnixNano: {}
+              startTimeUnixNano: {}
+              kind: {}
+              name: {}
+              spanId: {}
+              traceId: {}
+            scope:
+              version: example
+              name: example
+          resource:
+            droppedAttributesCount: 1
+            attributes:
+            - value: {}
+              key: example
+  trace.logPython:
+    args:
+      body: {}
+  sessions.list:
+    args:
+      body:
+        search: example
+        timeFilter:
+          endTimeUnixMs: 1
+          startTimeUnixMs: 1
+        timezoneDifference: 1
+        filter: all
+  sessions.setFeedback:
+    args:
+      sessionId: example
+      body:
+        rating: true
+  sessions.getTag:
+    args:
+      sessionId: example
+  sessions.setTag:
+    args:
+      sessionId: example
+      body:
+        tag: example
+  property.getHistory:
+    args:
+      body:
+        timeFilter:
+          end: example
+          start: example
+        userFilter: all
+        dbIncrement: min
+        timeZoneDifference: 1
+        propertyKey: example
+  property.list:
+    args:
+      body: {}
+  property.hideProperty:
+    args:
+      body:
+        key: example
+  property.listHidden:
+    args: {}
+  property.restoreProperty:
+    args:
+      body:
+        key: example
+  property.searchProperties:
+    args:
+      propertyKey: example
+      body:
+        searchTerm: example
+  property.getTopCosts:
+    args:
+      propertyKey: example
+      body:
+        timeFilter:
+          end: example
+          start: example
+  property.getTopRequests:
+    args:
+      propertyKey: example
+      body:
+        timeFilter:
+          end: example
+          start: example
+  promptVersions.getPrompt:
+    args:
+      promptId: example
+  promptVersions.rename:
+    args:
+      promptId: example
+      body:
+        name: example
+  promptVersions.updateTags:
+    args:
+      promptId: example
+      body:
+        tags:
+        - example
+  promptVersions.deletePrompt:
+    args:
+      promptId: example
+  promptVersions.deleteVersion:
+    args:
+      promptId: example
+      versionId: example
+  promptVersions.getInputs:
+    args:
+      promptId: example
+      versionId: example
+      requestId: example
+  promptVersions.getTags:
+    args: {}
+  promptVersions.getEnvironments:
+    args: {}
+  promptVersions.createPrompt:
+    args:
+      body:
+        promptBody: {}
+        tags:
+        - example
+        name: example
+  promptVersions.updatePrompt:
+    args:
+      body:
+        promptBody: {}
+        commitMessage: example
+        newMajorVersion: true
+        promptVersionId: example
+        promptId: example
+  promptVersions.setVersionEnvironment:
+    args:
+      body:
+        environment: example
+        promptVersionId: example
+        promptId: example
+  promptVersions.removeEnvironmentFromVersion:
+    args:
+      body:
+        environment: example
+        promptVersionId: example
+        promptId: example
+  promptVersions.getCount:
+    args: {}
+  promptVersions.list:
+    args:
+      body:
+        pageSize: 1
+        page: 1
+        tagsFilter:
+        - example
+        search: example
+  promptVersions.getVersions:
+    args:
+      body:
+        promptId: example
+  promptVersions.getTotalVersions:
+    args:
+      body:
+        promptId: example
+  promptVersions.getBody:
+    args:
+      promptVersionId: example
+  promptVersions.getVersion:
+    args:
+      body:
+        promptVersionId: example
+  promptVersions.getEnvironmentVersion:
+    args:
+      body:
+        environment: example
+        promptId: example
+  promptVersions.getProductionVersion:
+    args:
+      body:
+        promptId: example
+  prompt.hasPrompts:
+    args: {}
+  prompt.getPrompts:
+    args:
+      body:
+        filter: all
+  prompt.list:
+    args:
+      promptId: example
+      body:
+        timeFilter:
+          end: example
+          start: example
+  prompt.delete:
+    args:
+      promptId: example
+  prompt.create:
+    args:
+      body:
+        metadata: {}
+        prompt: {}
+        userDefinedId: example
+  prompt.updateUserDefinedId:
+    args:
+      promptId: example
+      body:
+        userDefinedId: example
+  prompt.editPromptVersionLabel:
+    args:
+      promptVersionId: example
+      body:
+        label: example
+  prompt.editPromptVersionTemplate:
+    args:
+      promptVersionId: example
+      body:
+        heliconeTemplate: {}
+  prompt.createSubversion:
+    args:
+      promptVersionId: example
+      body:
+        newHeliconeTemplate: {}
+  prompt.promotePromptVersionToProduction:
+    args:
+      promptVersionId: example
+      body:
+        previousProductionVersionId: example
+  prompt.getInputs:
+    args:
+      promptVersionId: example
+      body:
+        limit: 1
+  prompt.getVersions:
+    args:
+      promptId: example
+      body: {}
+  prompt.getVersion:
+    args:
+      promptVersionId: example
+  prompt.deleteVersion:
+    args:
+      promptVersionId: example
+  prompt.compile:
+    args:
+      user_defined_id: example
+      body:
+        inputs: {}
+  prompt.getTemplates:
+    args:
+      user_defined_id: example
+      body:
+        inputs: {}
+  models.list:
+    args: {}
+  models.getMultimodalModels:
+    args: {}
+  datasets.add:
+    args:
+      body:
+        datasetName: example
+        requestIds:
+        - example
+  datasets.mutateDataset:
+    args:
+      datasetId: example
+      body:
+        addRequests:
+        - example
+        removeRequests:
+        - example
+  datasets.queryRows:
+    args:
+      datasetId: example
+      body:
+        limit: 1
+        offset: 1
+  datasets.countDatasetRows:
+    args:
+      datasetId: example
+  datasets.query:
+    args:
+      body: {}
+  datasets.updateRequest:
+    args:
+      datasetId: example
+      requestId: example
+      body:
+        responseBody: example
+        requestBody: example
+  datasets.delete:
+    args:
+      datasetId: example
+  evals.query:
+    args:
+      body:
+        filter: all
+        timeFilter:
+          end: example
+          start: example
+  evals.getScores:
+    args: {}
+  evals.add:
+    args:
+      requestId: example
+      body:
+        score: 1
+        name: example
+  evals.queryScoreDistributions:
+    args:
+      body:
+        filter: all
+        timeFilter:
+          end: example
+          start: example
+  dashboard.getScoresOverTime:
+    args:
+      body:
+        timeFilter:
+          end: example
+          start: example
+        userFilter: all
+        dbIncrement: min
+        timeZoneDifference: 1
+  customer.getUsage:
+    args:
+      customerId: example
+      body: {}
+  customer.getCustomers:
+    args:
+      body: {}
+  credits.getBalance:
+    args: {}
+  credits.listTokenUsagePayments:
+    args:
+      page: 1
+      pageSize: 1
+  credits.getTotalSpend:
+    args: {}
+  credits.getSpendBreakdown:
+    args: {}
+  credits.listInvoices:
+    args: {}
+  credits.getDiscounts:
+    args: {}

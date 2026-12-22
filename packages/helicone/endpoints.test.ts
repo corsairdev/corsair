@@ -155,7 +155,7 @@ it('rejects empty success bodies and malformed input before a second request', a
 it('rejects invalid path segments before sending credentials', async () => {
 	const c = cases.find((c) => routes[c.id].path.includes('{'))!;
 	const name = routes[c.id].path.match(/\{(\w+)\}/)![1]!;
-	for (const value of ['..', '%2f', '?x', 'a/b', '#fragment', ''])
+	for (const value of ['..', '.', 'a/b', 'a\\b', 'a\u007f', ''])
 		await expect(call(c.id, { ...c.args, [name]: value })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -201,6 +201,106 @@ it('routes European dashboard URLs to the EU API and rejects foreign hosts', asy
 	);
 });
 
+it('preserves request and response bodies for a US dashboard', async () => {
+	const client = createCorsair({
+		plugins: [
+			helicone({
+				key,
+				region: 'https://us.helicone.ai/dashboard?tab=recent#log',
+			}),
+		],
+	}).helicone;
+	const data = {
+		request_id: 'record',
+		request_body: { prompt: 'private input' },
+		response_body: { text: 'private output' },
+		headers: { label: 'kept' },
+		api_key: key,
+	};
+	mock.mockResolvedValueOnce(Response.json({ data, error: null }));
+	const result = await client.api.requests.get({ requestId: 'record' });
+	expect(result.data).toMatchObject({
+		request_body: data.request_body,
+		response_body: data.response_body,
+		headers: data.headers,
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		'https://api.helicone.ai/v1/request/record',
+	);
+});
+it('accepts an empty property and session search', () => {
+	expect(
+		endpointSchemas['requests.setProperty'].input.safeParse({
+			requestId: 'record',
+			body: { key: 'status', value: '' },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['sessions.count'].input.safeParse({
+			body: {
+				search: '',
+				timeFilter: { startTimeUnixMs: 1, endTimeUnixMs: 2 },
+				timezoneDifference: 0,
+				filter: 'all',
+			},
+		}).success,
+	).toBe(true);
+});
+it('accepts the published query for requests.query', () => {
+	expect(
+		endpointSchemas['requests.query'].input.safeParse({
+			body: {
+				filter: {},
+				isCached: false,
+				limit: 10,
+				offset: 0,
+				sort: { created_at: 'desc' },
+				isScored: false,
+				isPartOfExperiment: false,
+			},
+		}).success,
+	).toBe(true);
+});
+it('accepts the published query for requests.queryAnalytics', () => {
+	expect(
+		endpointSchemas['requests.queryAnalytics'].input.safeParse({
+			body: {
+				filter: {},
+				isCached: false,
+				limit: 10,
+				offset: 0,
+				sort: { created_at: 'desc' },
+				isScored: false,
+				isPartOfExperiment: false,
+			},
+		}).success,
+	).toBe(true);
+});
+it('parses the dashboard query example', () => {
+	expect(
+		endpointSchemas['dashboard.getScoresOverTime'].input.safeParse({
+			body: {
+				userFilter: 'all',
+				timeFilter: { start: '2024-01-01', end: '2024-01-31' },
+				dbIncrement: 'day',
+				timeZoneDifference: 0,
+			},
+		}).success,
+	).toBe(true);
+});
+it('drops nested access credentials without changing numeric values', async () => {
+	const c = cases.find((c) => c.id === 'evaluator.list')!;
+	const wire = {
+		...(c.response as object),
+		more: { count: 123, provider_key: key },
+	};
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
+	mock.mockResolvedValueOnce(Response.json(wire));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+});
+
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {
@@ -215,3 +315,31 @@ it.each(['123', '!!!'])(
 		expect(String(e)).not.toContain(secret);
 	},
 );
+
+it.each([200, 201, 202, 204])(
+	'accepts empty HTTP %i for a documented no-content operation',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'trace.logCustom')!;
+		mock.mockResolvedValueOnce(new Response(null, { status }));
+		expect(await call(c.id, c.args)).toBeNull();
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('encodes reserved characters exactly once in a path identifier', async () => {
+	const c = cases.find((x) => x.id === 'requests.setFeedback')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, requestId: 'x#?%' });
+	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
+});
+it('refuses non-printable keys without echoing the value', async () => {
+	const invalid = key + '\ninvalid';
+	const client = createCorsair({
+		plugins: [helicone({ key: invalid, region: 'us' })],
+	}).helicone;
+	const error = await client.api.requests
+		.count({ body: { filter: 'all' } })
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});

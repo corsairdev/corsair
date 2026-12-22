@@ -1,12 +1,13 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { helicone } from './index';
 import { webhookContract, webhooks } from './webhooks';
 
 it('requires an intact signed raw delivery and suppresses customer content', async () => {
 	const rawBody = JSON.stringify({
-		request_id: '550e8400-e29b-41d4-a716-446655440000',
-		user_id: 'user-123',
-		request_body: 'truncated-request-data',
-		response_body: 'truncated-response-data',
+		request_id: 'request1',
+		request_body: 'private',
 	});
 	const key = randomBytes(32);
 	const secret = key.toString('hex');
@@ -28,9 +29,36 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 		await webhookContract.verify({ ...req, rawBody: rawBody + ' ' }, secret),
 	).toBe(false);
 	expect(await webhookContract.eventName(req)).toBe('events.received');
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [
+			helicone({
+				webhookSecret: secret,
+				webhookHooks: { events: { received: { after } } },
+			}),
+		],
+	});
+	const result = await processWebhook(client, headers, rawBody);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: {
+			eventType: 'request',
+			resourceId: 'request1',
+			deliveryId: 'request1',
+		},
+	});
+	expect(JSON.stringify(result.response)).not.toContain('private');
+	expect(after).toHaveBeenCalledTimes(1);
+	await processWebhook(client, headers, rawBody + ' ');
+	expect(after).toHaveBeenCalledTimes(1);
 	const ctx = { key: secret };
 	expect(await webhooks.events.received.handler(ctx as never, req)).toEqual({
 		success: true,
-		data: { kind: 'notification' },
+		data: {
+			eventType: 'request',
+			resourceId: 'request1',
+			deliveryId: 'request1',
+		},
 	});
 });

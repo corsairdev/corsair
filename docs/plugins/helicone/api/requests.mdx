@@ -1,0 +1,676 @@
+---
+title: "Helicone API: Requests"
+sidebarTitle: "Requests"
+description: "Helicone API reference for Requests: 9 `helicone.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Helicone API reference](/plugins/helicone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`requests.count`
+
+Get Request Count
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.count({
+	body: { filter: 'all' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: all | Record<string, any>,
+  offset?: number,
+  limit?: number,
+  sort?: {
+    random?: boolean,
+    created_at?: asc | desc,
+    cache_created_at?: asc | desc,
+    latency?: asc | desc,
+    last_active?: asc | desc,
+    total_tokens?: asc | desc,
+    completion_tokens?: asc | desc,
+    prompt_tokens?: asc | desc,
+    user_id?: asc | desc,
+    body_model?: asc | desc,
+    is_cached?: asc | desc,
+    request_prompt?: asc | desc,
+    response_text?: asc | desc,
+    properties?: Record<string, any>,
+    values?: Record<string, any>,
+    cost?: asc | desc,
+    time_to_first_token?: asc | desc
+  },
+  isCached?: boolean,
+  includeInputs?: boolean,
+  isPartOfExperiment?: boolean,
+  isScored?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number \| string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## get
+
+`requests.get`
+
+Get Request By Id
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.get({ requestId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `includeBody` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_id: string,
+  request_body: any,
+  response_body: any,
+  response_status?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByIds
+
+`requests.getByIds`
+
+Get Requests By Ids
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.getByIds({
+	body: {
+		requestIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  response_id: string | null,
+  response_created_at: string | null,
+  response_body?: any | null,
+  response_status: number | string,
+  response_model: string | null,
+  request_id: string,
+  request_created_at: string,
+  request_body: any,
+  request_path: string,
+  request_user_id: string | null,
+  request_properties: Record<string, any> | null,
+  request_model: string | null,
+  model_override: string | null,
+  helicone_user: string | null,
+  provider: string | string | string,
+  delay_ms: number | string | null,
+  time_to_first_token: number | string | null,
+  total_tokens: number | string | null,
+  prompt_tokens: number | string | null,
+  prompt_cache_write_tokens: number | string | null,
+  prompt_cache_read_tokens: number | string | null,
+  completion_tokens: number | string | null,
+  reasoning_tokens: number | string | null,
+  prompt_audio_tokens: number | string | null,
+  completion_audio_tokens: number | string | null,
+  cost: number | string | null,
+  prompt_id: string | null,
+  prompt_version: string | null,
+  feedback_created_at?: string | null,
+  feedback_id?: string | null,
+  feedback_rating?: boolean | null,
+  signed_body_url?: string | null,
+  llmSchema: {
+    request: Record<string, any>
+  } | null,
+  country_code: string | null,
+  asset_ids: string[] | null,
+  asset_urls: Record<string, any> | null,
+  scores: Record<string, any> | null,
+  costUSD?: number | string | null,
+  properties: Record<string, any>,
+  assets: string[],
+  target_url: string,
+  model: string,
+  cache_reference_id: string | null,
+  cache_enabled: boolean,
+  updated_at?: string | null,
+  request_referrer?: string | null,
+  ai_gateway_body_mapping: string | null,
+  storage_location?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInputs
+
+`requests.getInputs`
+
+Get Request Inputs
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.getInputs({ requestId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  environment: string | null,
+  version_id: string,
+  prompt_id: string,
+  inputs: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`requests.query`
+
+Get Requests
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.query({
+	body: { filter: 'all' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: all | Record<string, any>,
+  offset?: number,
+  limit?: number,
+  sort?: {
+    random?: boolean,
+    created_at?: asc | desc,
+    cache_created_at?: asc | desc,
+    latency?: asc | desc,
+    last_active?: asc | desc,
+    total_tokens?: asc | desc,
+    completion_tokens?: asc | desc,
+    prompt_tokens?: asc | desc,
+    user_id?: asc | desc,
+    body_model?: asc | desc,
+    is_cached?: asc | desc,
+    request_prompt?: asc | desc,
+    response_text?: asc | desc,
+    properties?: Record<string, any>,
+    values?: Record<string, any>,
+    cost?: asc | desc,
+    time_to_first_token?: asc | desc
+  },
+  isCached?: boolean,
+  includeInputs?: boolean,
+  isPartOfExperiment?: boolean,
+  isScored?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  response_id: string | null,
+  response_created_at: string | null,
+  response_body?: any | null,
+  response_status: number | string,
+  response_model: string | null,
+  request_id: string,
+  request_created_at: string,
+  request_body: any,
+  request_path: string,
+  request_user_id: string | null,
+  request_properties: Record<string, any> | null,
+  request_model: string | null,
+  model_override: string | null,
+  helicone_user: string | null,
+  provider: string | string | string,
+  delay_ms: number | string | null,
+  time_to_first_token: number | string | null,
+  total_tokens: number | string | null,
+  prompt_tokens: number | string | null,
+  prompt_cache_write_tokens: number | string | null,
+  prompt_cache_read_tokens: number | string | null,
+  completion_tokens: number | string | null,
+  reasoning_tokens: number | string | null,
+  prompt_audio_tokens: number | string | null,
+  completion_audio_tokens: number | string | null,
+  cost: number | string | null,
+  prompt_id: string | null,
+  prompt_version: string | null,
+  feedback_created_at?: string | null,
+  feedback_id?: string | null,
+  feedback_rating?: boolean | null,
+  signed_body_url?: string | null,
+  llmSchema: {
+    request: Record<string, any>
+  } | null,
+  country_code: string | null,
+  asset_ids: string[] | null,
+  asset_urls: Record<string, any> | null,
+  scores: Record<string, any> | null,
+  costUSD?: number | string | null,
+  properties: Record<string, any>,
+  assets: string[],
+  target_url: string,
+  model: string,
+  cache_reference_id: string | null,
+  cache_enabled: boolean,
+  updated_at?: string | null,
+  request_referrer?: string | null,
+  ai_gateway_body_mapping: string | null,
+  storage_location?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryAnalytics
+
+`requests.queryAnalytics`
+
+Get Requests Clickhouse
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.requests.queryAnalytics({
+	body: { filter: 'all' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: all | Record<string, any>,
+  offset?: number,
+  limit?: number,
+  sort?: {
+    random?: boolean,
+    created_at?: asc | desc,
+    cache_created_at?: asc | desc,
+    latency?: asc | desc,
+    last_active?: asc | desc,
+    total_tokens?: asc | desc,
+    completion_tokens?: asc | desc,
+    prompt_tokens?: asc | desc,
+    user_id?: asc | desc,
+    body_model?: asc | desc,
+    is_cached?: asc | desc,
+    request_prompt?: asc | desc,
+    response_text?: asc | desc,
+    properties?: Record<string, any>,
+    values?: Record<string, any>,
+    cost?: asc | desc,
+    time_to_first_token?: asc | desc
+  },
+  isCached?: boolean,
+  includeInputs?: boolean,
+  isPartOfExperiment?: boolean,
+  isScored?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  response_id: string | null,
+  response_created_at: string | null,
+  response_body?: any | null,
+  response_status: number | string,
+  response_model: string | null,
+  request_id: string,
+  request_created_at: string,
+  request_body: any,
+  request_path: string,
+  request_user_id: string | null,
+  request_properties: Record<string, any> | null,
+  request_model: string | null,
+  model_override: string | null,
+  helicone_user: string | null,
+  provider: string | string | string,
+  delay_ms: number | string | null,
+  time_to_first_token: number | string | null,
+  total_tokens: number | string | null,
+  prompt_tokens: number | string | null,
+  prompt_cache_write_tokens: number | string | null,
+  prompt_cache_read_tokens: number | string | null,
+  completion_tokens: number | string | null,
+  reasoning_tokens: number | string | null,
+  prompt_audio_tokens: number | string | null,
+  completion_audio_tokens: number | string | null,
+  cost: number | string | null,
+  prompt_id: string | null,
+  prompt_version: string | null,
+  feedback_created_at?: string | null,
+  feedback_id?: string | null,
+  feedback_rating?: boolean | null,
+  signed_body_url?: string | null,
+  llmSchema: {
+    request: Record<string, any>
+  } | null,
+  country_code: string | null,
+  asset_ids: string[] | null,
+  asset_urls: Record<string, any> | null,
+  scores: Record<string, any> | null,
+  costUSD?: number | string | null,
+  properties: Record<string, any>,
+  assets: string[],
+  target_url: string,
+  model: string,
+  cache_reference_id: string | null,
+  cache_enabled: boolean,
+  updated_at?: string | null,
+  request_referrer?: string | null,
+  ai_gateway_body_mapping: string | null,
+  storage_location?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFeedback
+
+`requests.setFeedback`
+
+Feedback Request
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.requests.setFeedback({
+	requestId: 'example',
+	body: { rating: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rating: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## setProperty
+
+`requests.setProperty`
+
+Put Property
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.requests.setProperty({
+	requestId: 'example',
+	body: { value: 'example', key: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  value: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## setScore
+
+`requests.setScore`
+
+Add Scores
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.requests.setScore({
+	requestId: 'example',
+	body: {
+		scores: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scores: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
