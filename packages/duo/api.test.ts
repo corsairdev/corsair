@@ -32,7 +32,7 @@ if (!key)
 				);
 			if (process.env.DUO_API_HOST)
 				await account.keys.set_api_host(process.env.DUO_API_HOST!);
-			const result = await account.api.info.summary({});
+			const result = await account.api.info.getSummary({});
 			expect(result).toBeDefined();
 		} finally {
 			cleanup();

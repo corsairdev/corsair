@@ -144,7 +144,7 @@ for (const [id, samples] of Object.entries(examples)) {
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'info.summary') =>
+	const resolve = (s: object, keys?: object, op = 'info.getSummary') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -224,7 +224,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 		await account.keys.set_api_key(key);
 		await account.keys.set_integration_key('test-identifier');
 		await account.keys.set_api_host('api-12345678.duosecurity.com');
-		const result = await account.api.info.summary({});
+		const result = await account.api.info.getSummary({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
@@ -339,8 +339,37 @@ it('preserves device and password status metadata on federal accounts', async ()
 	);
 });
 
+it('preserves named Duo custom attributes', async () => {
+	const custom_attributes = { code: 'label', password: 'named property' };
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'OK',
+			response: { user_id: '1', custom_attributes },
+		}),
+	);
+	expect(await api.users.get({ user_id: '1' })).toMatchObject({
+		response: { custom_attributes },
+	});
+});
+it('rejects invalid quarantine and Passport settings', () => {
+	expect(
+		endpointSchemas['phones.setQuarantineStatus'].input.safeParse({
+			phone_id: '1',
+			body: { quarantine_status: 'unknown' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['passport.updateConfig'].input.safeParse({
+			body: {
+				enabled_status: 'enabled',
+				enabled_groups: 'all',
+				custom_supported_browsers: 'example',
+			},
+		}).success,
+	).toBe(false);
+});
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'billing.edition')!;
+	const c = cases.find((c) => c.id === 'billing.getEdition')!;
 	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });
@@ -365,14 +394,14 @@ it('refuses non-printable keys without echoing the value', async () => {
 			}),
 		],
 	}).duo;
-	const error = await client.api.info.summary({}).catch((e: unknown) => e);
+	const error = await client.api.info.getSummary({}).catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
 
 it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'info.summary')!;
+	const c = cases.find((x) => x.id === 'info.getSummary')!;
 	const metadata = { password: 'label', api_key: 'column', token: 'name' };
 	const payload = {
 		...(c.response as object),

@@ -39,9 +39,9 @@ const success = z.looseObject({
 });
 
 export const duoEndpointInputSchemas = {
-	'billing.edition': z.strictObject({}),
-	'billing.telephonyCredits': z.strictObject({}),
-	'billing.userLimit': z.strictObject({}),
+	'billing.getEdition': z.strictObject({}),
+	'billing.getTelephonyCredits': z.strictObject({}),
+	'billing.getUserLimit': z.strictObject({}),
 	'users.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -51,12 +51,12 @@ export const duoEndpointInputSchemas = {
 		email: z.string().min(1).optional(),
 	}),
 	'users.get': z.strictObject({ user_id: pathId }),
-	'users.groups': z.strictObject({
+	'users.listGroups': z.strictObject({
 		user_id: pathId,
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'users.phones': z.strictObject({
+	'users.listPhones': z.strictObject({
 		user_id: pathId,
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -67,7 +67,7 @@ export const duoEndpointInputSchemas = {
 		group_id_list: z.string().min(1).optional(),
 	}),
 	'groups.get': z.strictObject({ group_id: pathId }),
-	'groups.users': z.strictObject({
+	'groups.listUsers': z.strictObject({
 		group_id: pathId,
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -86,7 +86,7 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'registeredDevices.blocked': z.strictObject({
+	'registeredDevices.listBlocked': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
@@ -95,7 +95,7 @@ export const duoEndpointInputSchemas = {
 		offset: z.number().int().nonnegative().optional(),
 	}),
 	'admins.get': z.strictObject({ admin_id: pathId }),
-	'admins.allowedAuthMethods': z.strictObject({}),
+	'admins.getAllowedAuthMethods': z.strictObject({}),
 	'administrativeUnits.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -104,12 +104,12 @@ export const duoEndpointInputSchemas = {
 		integration_key: z.string().min(1).optional(),
 	}),
 	'administrativeUnits.get': z.strictObject({ admin_unit_id: pathId }),
-	'info.summary': z.strictObject({}),
-	'info.dashboardSummary': z.strictObject({
+	'info.getSummary': z.strictObject({}),
+	'info.getDashboardSummary': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
 		mintime: z.number().int().nonnegative().optional(),
 	}),
-	'info.telephonyCreditsUsed': z.strictObject({
+	'info.getTelephonyCreditsUsed': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
 		mintime: z.number().int().nonnegative().optional(),
 	}),
@@ -206,7 +206,7 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'users.createBulkRestore': z.strictObject({
+	'users.restoreMany': z.strictObject({
 		body: z.looseObject({
 			user_id_list: z.union([
 				z.string(),
@@ -217,7 +217,7 @@ export const duoEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'users.createBulkSendToTrash': z.strictObject({
+	'users.trashMany': z.strictObject({
 		body: z.looseObject({
 			user_id_list: z.union([
 				z.string(),
@@ -343,7 +343,7 @@ export const duoEndpointInputSchemas = {
 			valid_secs: z.number().int().nonnegative().optional(),
 		}),
 	}),
-	'users.createGroups': z.strictObject({
+	'users.joinGroup': z.strictObject({
 		user_id: pathId,
 		body: z.looseObject({
 			group_id: z.union([
@@ -356,7 +356,7 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'users.removeGroups': z.strictObject({ user_id: pathId, group_id: pathId }),
-	'users.createPhones': z.strictObject({
+	'users.assignPhone': z.strictObject({
 		user_id: pathId,
 		body: z.looseObject({
 			phone_id: z.union([
@@ -374,7 +374,7 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'users.createTokens': z.strictObject({
+	'users.assignToken': z.strictObject({
 		user_id: pathId,
 		body: z.looseObject({
 			token_id: z.union([
@@ -387,14 +387,14 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'users.removeTokens': z.strictObject({ user_id: pathId, token_id: pathId }),
-	'users.listWebauthncredentials': z.strictObject({ user_id: pathId }),
-	'users.listDesktopauthenticators': z.strictObject({
+	'users.listWebAuthnCredentials': z.strictObject({ user_id: pathId }),
+	'users.listDesktopAuthenticators': z.strictObject({
 		user_id: pathId,
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'users.listDirectorysync': z.strictObject({}),
-	'users.createSyncuser': z.strictObject({
+	'users.listDirectorySyncs': z.strictObject({}),
+	'users.syncUser': z.strictObject({
 		directory_key: pathId,
 		body: z.looseObject({
 			username: z.union([
@@ -540,8 +540,8 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'groups.remove': z.strictObject({ group_id: pathId }),
-	'identityVerification.listStatus': z.strictObject({ user_id: pathId }),
-	'identityVerification.createCancel': z.strictObject({
+	'identityVerification.getStatus': z.strictObject({ user_id: pathId }),
+	'identityVerification.cancel': z.strictObject({
 		user_id: pathId,
 		body: z.looseObject({
 			inquiry_id: z.union([
@@ -688,29 +688,15 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'phones.createQuarantineStatus': z.strictObject({
+	'phones.setQuarantineStatus': z.strictObject({
 		phone_id: pathId,
-		body: z.looseObject({
-			quarantine_status: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			quarantine_status_reason: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+		body: z.strictObject({
+			quarantine_status: z.enum(['true', 'false']),
+			quarantine_status_reason: z.string().max(1024).optional(),
 		}),
 	}),
 	'phones.remove': z.strictObject({ phone_id: pathId }),
-	'phones.createSendSmsActivation': z.strictObject({
+	'phones.sendSmsActivation': z.strictObject({
 		phone_id: pathId,
 		body: z.looseObject({
 			valid_secs: z.number().int().nonnegative().optional(),
@@ -743,7 +729,7 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'phones.createSendSmsInstallation': z.strictObject({
+	'phones.sendSmsInstallation': z.strictObject({
 		phone_id: pathId,
 		body: z.looseObject({
 			installation_msg: z
@@ -1518,18 +1504,18 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'integrations.remove': z.strictObject({ integration_key: pathId }),
-	'policies.listSummary': z.strictObject({}),
+	'policies.getSummary': z.strictObject({}),
 	'policies.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
 	'policies.get': z.strictObject({ policy_key: pathId }),
-	'policies.listGlobal': z.strictObject({}),
-	'policies.listCalculate': z.strictObject({
+	'policies.getGlobal': z.strictObject({}),
+	'policies.calculate': z.strictObject({
 		user_id: z.string().min(1),
 		integration_key: z.string().min(1),
 	}),
-	'policies.createCopy': z.strictObject({
+	'policies.copy': z.strictObject({
 		body: z.looseObject({
 			policy_key: z.union([
 				z.string(),
@@ -1596,7 +1582,7 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'policies.updateUpdate': z.strictObject({
+	'policies.updateMany': z.strictObject({
 		body: z.looseObject({
 			policies_to_update: z.union([
 				z.string(),
@@ -1715,7 +1701,7 @@ export const duoEndpointInputSchemas = {
 	}),
 	'registeredDevices.remove': z.strictObject({ compkey: pathId }),
 	'registeredDevices.get': z.strictObject({ compkey: pathId }),
-	'registeredDevices.createBlocked': z.strictObject({
+	'registeredDevices.block': z.strictObject({
 		body: z.looseObject({
 			registered_device_key_list: z.union([
 				z.string(),
@@ -1726,14 +1712,14 @@ export const duoEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'registeredDevices.updateBlocked': z.strictObject({
+	'registeredDevices.updateBlock': z.strictObject({
 		compkey: pathId,
 		body: z.looseObject({}),
 	}),
-	'registeredDevices.removeBlocked': z.strictObject({
+	'registeredDevices.unblockMany': z.strictObject({
 		registered_device_key_list: z.string().min(1),
 	}),
-	'registeredDevices.removeBlocked6': z.strictObject({ compkey: pathId }),
+	'registeredDevices.unblock': z.strictObject({ compkey: pathId }),
 	'nonHumanIdentities.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -1745,30 +1731,17 @@ export const duoEndpointInputSchemas = {
 		nhi_keys: z.string().min(1).optional(),
 	}),
 	'nonHumanIdentities.get': z.strictObject({ nhi_key: pathId }),
-	'passport.listConfig': z.strictObject({}),
-	'passport.createConfig': z.strictObject({
-		body: z.looseObject({
-			enabled_groups: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			enabled_status: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			custom_supported_browsers: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
+	'passport.getConfig': z.strictObject({}),
+	'passport.updateConfig': z.strictObject({
+		body: z.strictObject({
+			enabled_status: z.enum(['disabled', 'enabled', 'enabled-for-groups']),
+			enabled_groups: z.array(
+				z.strictObject({ group_id: pathId, group_name: z.string().min(1) }),
+			),
+			custom_supported_browsers: z.strictObject({
+				macos: z.array(z.strictObject({ team_id: pathId })),
+				windows: z.array(z.strictObject({ common_name: z.string().min(1) })),
+			}),
 		}),
 	}),
 	'admins.create': z.strictObject({
@@ -1949,19 +1922,16 @@ export const duoEndpointInputSchemas = {
 		}),
 	}),
 	'admins.remove': z.strictObject({ admin_id: pathId }),
-	'admins.createReset': z.strictObject({
+	'admins.reset': z.strictObject({ admin_id: pathId, body: z.looseObject({}) }),
+	'admins.clearInactivity': z.strictObject({
 		admin_id: pathId,
 		body: z.looseObject({}),
 	}),
-	'admins.createClearInactivity': z.strictObject({
+	'admins.sendActivationEmail': z.strictObject({
 		admin_id: pathId,
 		body: z.looseObject({}),
 	}),
-	'admins.createEmail': z.strictObject({
-		admin_id: pathId,
-		body: z.looseObject({}),
-	}),
-	'admins.createActivations': z.strictObject({
+	'admins.invite': z.strictObject({
 		body: z.looseObject({
 			email: z.union([
 				z.string(),
@@ -2013,8 +1983,8 @@ export const duoEndpointInputSchemas = {
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'admins.removeActivations': z.strictObject({ admin_activation_id: pathId }),
-	'admins.createSyncadmin': z.strictObject({
+	'admins.revokeInvitation': z.strictObject({ admin_activation_id: pathId }),
+	'admins.syncAdmin': z.strictObject({
 		directory_key: pathId,
 		body: z.looseObject({
 			email: z.union([
@@ -2026,16 +1996,16 @@ export const duoEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'admins.listPasswordMgmt': z.strictObject({
+	'admins.getPasswordPolicy': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
 	}),
-	'admins.listPasswordMgmt6': z.strictObject({ admin_id: pathId }),
-	'admins.createPasswordMgmt': z.strictObject({
+	'admins.getPasswordPolicyForAdmin': z.strictObject({ admin_id: pathId }),
+	'admins.setPasswordPolicy': z.strictObject({
 		admin_id: pathId,
 		body: z.looseObject({}),
 	}),
-	'admins.createAllowedAuthMethods': z.strictObject({
+	'admins.setAllowedAuthMethods': z.strictObject({
 		body: z.looseObject({
 			hardware_token_enabled: z
 				.union([
@@ -2279,7 +2249,7 @@ export const duoEndpointInputSchemas = {
 		integration_key: pathId,
 	}),
 	'administrativeUnits.remove': z.strictObject({ admin_unit_id: pathId }),
-	'logs.authentication': z.strictObject({
+	'logs.getAuthentication': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		next_offset: z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
@@ -2298,24 +2268,24 @@ export const duoEndpointInputSchemas = {
 		results: z.string().min(1).optional(),
 		tokens: z.string().min(1).optional(),
 	}),
-	'logs.authorization': z.strictObject({
+	'logs.getAuthorization': z.strictObject({
 		mintime: z.number().int().nonnegative(),
 		maxtime: z.number().int().nonnegative(),
 		limit: z.number().int().nonnegative().optional(),
 		next_offset: z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'logs.activity': z.strictObject({
+	'logs.getActivity': z.strictObject({
 		mintime: z.number().int().nonnegative(),
 		maxtime: z.number().int().nonnegative(),
 		limit: z.number().int().nonnegative().optional(),
 		next_offset: z.string().min(1).optional(),
 		sort: z.string().min(1).optional(),
 	}),
-	'logs.administrator': z.strictObject({
+	'logs.getAdministrator': z.strictObject({
 		mintime: z.number().int().nonnegative().optional(),
 	}),
-	'logs.telephony': z.strictObject({
+	'logs.getTelephony': z.strictObject({
 		mintime: z.number().int().nonnegative(),
 		maxtime: z.number().int().nonnegative(),
 		limit: z.number().int().nonnegative().optional(),
@@ -2323,7 +2293,7 @@ export const duoEndpointInputSchemas = {
 		sort: z.string().min(1).optional(),
 		user: z.string().min(1).optional(),
 	}),
-	'logs.offlineEnrollment': z.strictObject({
+	'logs.getOfflineEnrollment': z.strictObject({
 		mintime: z.number().int().nonnegative().optional(),
 	}),
 	'trustMonitor.listEvents': z.strictObject({
@@ -2334,14 +2304,14 @@ export const duoEndpointInputSchemas = {
 		formatter: z.string().min(1).optional(),
 		type: z.string().min(1).optional(),
 	}),
-	'settings.list': z.strictObject({
+	'settings.get': z.strictObject({
 		helpdesk_bypass: z.string().min(1).optional(),
 		helpdesk_bypass_expiration: z.string().min(1).optional(),
 		helpdesk_can_send_enroll_email: z.string().min(1).optional(),
 		helpdesk_clear_step_up: z.string().min(1).optional(),
 		user_managers_can_put_users_in_bypass: z.string().min(1).optional(),
 	}),
-	'settings.create': z.strictObject({
+	'settings.update': z.strictObject({
 		body: z.looseObject({
 			caller_id: z
 				.union([
@@ -2651,8 +2621,8 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'branding.list': z.strictObject({}),
-	'branding.create': z.strictObject({
+	'branding.get': z.strictObject({}),
+	'branding.update': z.strictObject({
 		body: z.looseObject({
 			background_img: z
 				.union([
@@ -2710,8 +2680,8 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'branding.listDraft': z.strictObject({}),
-	'branding.createDraft': z.strictObject({
+	'branding.getDraft': z.strictObject({}),
+	'branding.saveDraft': z.strictObject({
 		body: z.looseObject({
 			background_img: z
 				.union([
@@ -2783,9 +2753,9 @@ export const duoEndpointInputSchemas = {
 		body: z.looseObject({}),
 	}),
 	'branding.removeUsers': z.strictObject({ user_id: pathId }),
-	'branding.createPublish': z.strictObject({ body: z.looseObject({}) }),
-	'branding.listCustomMessaging': z.strictObject({}),
-	'branding.createCustomMessaging': z.strictObject({
+	'branding.publish': z.strictObject({ body: z.looseObject({}) }),
+	'branding.getCustomMessaging': z.strictObject({}),
+	'branding.setCustomMessaging': z.strictObject({
 		body: z.looseObject({
 			help_links: z
 				.union([
@@ -2814,27 +2784,27 @@ export const duoEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'info.authenticationAttempts': z.strictObject({
+	'info.getAuthenticationAttempts': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
 		mintime: z.number().int().nonnegative().optional(),
 	}),
-	'info.userAuthenticationAttempts': z.strictObject({
+	'info.getUserAuthenticationAttempts': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
 		mintime: z.number().int().nonnegative().optional(),
 	}),
 };
 export const duoEndpointOutputSchemas = {
-	'billing.edition': z.looseObject({
+	'billing.getEdition': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ edition: z.string() }),
 		metadata,
 	}),
-	'billing.telephonyCredits': z.looseObject({
+	'billing.getTelephonyCredits': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ credits: numeric }),
 		metadata,
 	}),
-	'billing.userLimit': z.looseObject({
+	'billing.getUserLimit': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ user_limit: z.string() }),
 		metadata,
@@ -2849,12 +2819,12 @@ export const duoEndpointOutputSchemas = {
 		response: record.extend({ user_id: z.string() }),
 		metadata,
 	}),
-	'users.groups': z.looseObject({
+	'users.listGroups': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ group_id: z.string() })),
 		metadata,
 	}),
-	'users.phones': z.looseObject({
+	'users.listPhones': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ phone_id: z.string() })),
 		metadata,
@@ -2869,7 +2839,7 @@ export const duoEndpointOutputSchemas = {
 		response: record.extend({ group_id: z.string() }),
 		metadata,
 	}),
-	'groups.users': z.looseObject({
+	'groups.listUsers': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ user_id: z.string() })),
 		metadata,
@@ -2899,7 +2869,7 @@ export const duoEndpointOutputSchemas = {
 		response: z.array(record.extend({ compkey: z.string() })),
 		metadata,
 	}),
-	'registeredDevices.blocked': z.looseObject({
+	'registeredDevices.listBlocked': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ compkey: z.string() })),
 		metadata,
@@ -2914,7 +2884,7 @@ export const duoEndpointOutputSchemas = {
 		response: record.extend({ admin_id: z.string() }),
 		metadata,
 	}),
-	'admins.allowedAuthMethods': z.looseObject({
+	'admins.getAllowedAuthMethods': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ push_enabled: z.boolean() }),
 		metadata,
@@ -2929,7 +2899,7 @@ export const duoEndpointOutputSchemas = {
 		response: z.array(record.extend({ admin_unit_id: z.string() })),
 		metadata,
 	}),
-	'info.summary': z.looseObject({
+	'info.getSummary': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.looseObject({
 			admin_count: numeric,
@@ -2938,12 +2908,12 @@ export const duoEndpointOutputSchemas = {
 		}),
 		metadata,
 	}),
-	'info.dashboardSummary': z.looseObject({
+	'info.getDashboardSummary': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ account_id: z.string() }),
 		metadata,
 	}),
-	'info.telephonyCreditsUsed': z.looseObject({
+	'info.getTelephonyCreditsUsed': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ telephony_credits_used: numeric }),
 		metadata,
@@ -2954,33 +2924,33 @@ export const duoEndpointOutputSchemas = {
 		metadata,
 	}),
 	'users.create': success,
-	'users.createBulkRestore': success,
-	'users.createBulkSendToTrash': success,
+	'users.restoreMany': success,
+	'users.trashMany': success,
 	'users.update': success,
 	'users.remove': success,
 	'users.enroll': success,
-	'users.createGroups': success,
+	'users.joinGroup': success,
 	'users.removeGroups': success,
-	'users.createPhones': success,
+	'users.assignPhone': success,
 	'users.removePhones': success,
 	'users.listTokens': success,
-	'users.createTokens': success,
+	'users.assignToken': success,
 	'users.removeTokens': success,
-	'users.listWebauthncredentials': success,
-	'users.listDesktopauthenticators': success,
-	'users.listDirectorysync': success,
-	'users.createSyncuser': success,
+	'users.listWebAuthnCredentials': success,
+	'users.listDesktopAuthenticators': success,
+	'users.listDirectorySyncs': success,
+	'users.syncUser': success,
 	'groups.create': success,
 	'groups.update': success,
 	'groups.remove': success,
-	'identityVerification.listStatus': success,
-	'identityVerification.createCancel': success,
+	'identityVerification.getStatus': success,
+	'identityVerification.cancel': success,
 	'phones.create': success,
 	'phones.update': success,
-	'phones.createQuarantineStatus': success,
+	'phones.setQuarantineStatus': success,
 	'phones.remove': success,
-	'phones.createSendSmsActivation': success,
-	'phones.createSendSmsInstallation': success,
+	'phones.sendSmsActivation': success,
+	'phones.sendSmsInstallation': success,
 	'tokens.list': success,
 	'tokens.create': success,
 	'tokens.get': success,
@@ -3001,14 +2971,14 @@ export const duoEndpointOutputSchemas = {
 	'integrations.get': success,
 	'integrations.update': success,
 	'integrations.remove': success,
-	'policies.listSummary': success,
+	'policies.getSummary': success,
 	'policies.list': success,
 	'policies.get': success,
-	'policies.listGlobal': success,
-	'policies.listCalculate': success,
-	'policies.createCopy': success,
+	'policies.getGlobal': success,
+	'policies.calculate': success,
+	'policies.copy': success,
 	'policies.create': success,
-	'policies.updateUpdate': success,
+	'policies.updateMany': success,
 	'policies.update': success,
 	'policies.remove': success,
 	'agentClasses.list': success,
@@ -3020,28 +2990,28 @@ export const duoEndpointOutputSchemas = {
 	'agentClientInstances.get': success,
 	'registeredDevices.remove': success,
 	'registeredDevices.get': success,
-	'registeredDevices.createBlocked': success,
-	'registeredDevices.updateBlocked': success,
-	'registeredDevices.removeBlocked': success,
-	'registeredDevices.removeBlocked6': success,
+	'registeredDevices.block': success,
+	'registeredDevices.updateBlock': success,
+	'registeredDevices.unblockMany': success,
+	'registeredDevices.unblock': success,
 	'nonHumanIdentities.list': success,
 	'nonHumanIdentities.get': success,
-	'passport.listConfig': success,
-	'passport.createConfig': success,
+	'passport.getConfig': success,
+	'passport.updateConfig': success,
 	'admins.create': success,
 	'admins.update': success,
 	'admins.remove': success,
-	'admins.createReset': success,
-	'admins.createClearInactivity': success,
-	'admins.createEmail': success,
-	'admins.createActivations': success,
+	'admins.reset': success,
+	'admins.clearInactivity': success,
+	'admins.sendActivationEmail': success,
+	'admins.invite': success,
 	'admins.listActivations': success,
-	'admins.removeActivations': success,
-	'admins.createSyncadmin': success,
-	'admins.listPasswordMgmt': success,
-	'admins.listPasswordMgmt6': success,
-	'admins.createPasswordMgmt': success,
-	'admins.createAllowedAuthMethods': success,
+	'admins.revokeInvitation': success,
+	'admins.syncAdmin': success,
+	'admins.getPasswordPolicy': success,
+	'admins.getPasswordPolicyForAdmin': success,
+	'admins.setPasswordPolicy': success,
+	'admins.setAllowedAuthMethods': success,
 	'adminRoles.list': success,
 	'adminRoles.get': success,
 	'administrativeUnits.create': success,
@@ -3053,24 +3023,24 @@ export const duoEndpointOutputSchemas = {
 	'administrativeUnits.updateIntegration': success,
 	'administrativeUnits.removeIntegration': success,
 	'administrativeUnits.remove': success,
-	'logs.authentication': success,
-	'logs.authorization': success,
-	'logs.activity': success,
-	'logs.administrator': success,
-	'logs.telephony': success,
-	'logs.offlineEnrollment': success,
+	'logs.getAuthentication': success,
+	'logs.getAuthorization': success,
+	'logs.getActivity': success,
+	'logs.getAdministrator': success,
+	'logs.getTelephony': success,
+	'logs.getOfflineEnrollment': success,
 	'trustMonitor.listEvents': success,
-	'settings.list': success,
-	'settings.create': success,
-	'branding.list': success,
-	'branding.create': success,
-	'branding.listDraft': success,
-	'branding.createDraft': success,
+	'settings.get': success,
+	'settings.update': success,
+	'branding.get': success,
+	'branding.update': success,
+	'branding.getDraft': success,
+	'branding.saveDraft': success,
 	'branding.updateUsers': success,
 	'branding.removeUsers': success,
-	'branding.createPublish': success,
-	'branding.listCustomMessaging': success,
-	'branding.createCustomMessaging': success,
-	'info.authenticationAttempts': success,
-	'info.userAuthenticationAttempts': success,
+	'branding.publish': success,
+	'branding.getCustomMessaging': success,
+	'branding.setCustomMessaging': success,
+	'info.getAuthenticationAttempts': success,
+	'info.getUserAuthenticationAttempts': success,
 };

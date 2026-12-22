@@ -73,6 +73,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);

@@ -19,7 +19,7 @@ connect:
       label: API hostname shown in the Duo Admin Panel
       example: api-12345678.duosecurity.com
   check:
-    op: info.summary
+    op: info.getSummary
     args: {}
 overviewNote: 'In the Duo Admin Panel, add an Admin API application. Enable Grant read information for the connection check
   and grant only the additional read permissions you need. Copy the integration key, secret key and API hostname from the
@@ -32,15 +32,15 @@ overviewNote: 'In the Duo Admin Panel, add an Admin API application. Enable Gran
   See the [Cisco Duo API reference](https://duo.com/docs/adminapi).'
 examples:
   read:
-    path: info.summary
+    path: info.getSummary
     title: Get info summary in Duo (summary)
     args: {}
 apiExamples:
-  billing.edition:
+  billing.getEdition:
     args: {}
-  billing.telephonyCredits:
+  billing.getTelephonyCredits:
     args: {}
-  billing.userLimit:
+  billing.getUserLimit:
     args: {}
   users.list:
     args:
@@ -49,12 +49,12 @@ apiExamples:
   users.get:
     args:
       user_id: example
-  users.groups:
+  users.listGroups:
     args:
       user_id: example
       limit: 1
       offset: 1
-  users.phones:
+  users.listPhones:
     args:
       user_id: example
       limit: 1
@@ -66,7 +66,7 @@ apiExamples:
   groups.get:
     args:
       group_id: example
-  groups.users:
+  groups.listUsers:
     args:
       group_id: example
       limit: 1
@@ -89,7 +89,7 @@ apiExamples:
     args:
       limit: 1
       offset: 1
-  registeredDevices.blocked:
+  registeredDevices.listBlocked:
     args:
       limit: 1
       offset: 1
@@ -100,7 +100,7 @@ apiExamples:
   admins.get:
     args:
       admin_id: example
-  admins.allowedAuthMethods:
+  admins.getAllowedAuthMethods:
     args: {}
   administrativeUnits.list:
     args:
@@ -109,11 +109,11 @@ apiExamples:
   administrativeUnits.get:
     args:
       admin_unit_id: example
-  info.summary:
+  info.getSummary:
     args: {}
-  info.dashboardSummary:
+  info.getDashboardSummary:
     args: {}
-  info.telephonyCreditsUsed:
+  info.getTelephonyCreditsUsed:
     args: {}
   registeredDevices.getBlocked:
     args:
@@ -122,11 +122,11 @@ apiExamples:
     args:
       body:
         username: example
-  users.createBulkRestore:
+  users.restoreMany:
     args:
       body:
         user_id_list: example
-  users.createBulkSendToTrash:
+  users.trashMany:
     args:
       body:
         user_id_list: example
@@ -142,7 +142,7 @@ apiExamples:
       body:
         username: example
         email: example
-  users.createGroups:
+  users.joinGroup:
     args:
       user_id: example
       body:
@@ -151,7 +151,7 @@ apiExamples:
     args:
       user_id: example
       group_id: example
-  users.createPhones:
+  users.assignPhone:
     args:
       user_id: example
       body:
@@ -164,7 +164,7 @@ apiExamples:
     args:
       user_id: example
       limit: 1
-  users.createTokens:
+  users.assignToken:
     args:
       user_id: example
       body:
@@ -173,16 +173,16 @@ apiExamples:
     args:
       user_id: example
       token_id: example
-  users.listWebauthncredentials:
+  users.listWebAuthnCredentials:
     args:
       user_id: example
-  users.listDesktopauthenticators:
+  users.listDesktopAuthenticators:
     args:
       user_id: example
       limit: 1
-  users.listDirectorysync:
+  users.listDirectorySyncs:
     args: {}
-  users.createSyncuser:
+  users.syncUser:
     args:
       directory_key: example
       body:
@@ -198,10 +198,10 @@ apiExamples:
   groups.remove:
     args:
       group_id: example
-  identityVerification.listStatus:
+  identityVerification.getStatus:
     args:
       user_id: example
-  identityVerification.createCancel:
+  identityVerification.cancel:
     args:
       user_id: example
       body:
@@ -213,19 +213,19 @@ apiExamples:
     args:
       phone_id: example
       body: {}
-  phones.createQuarantineStatus:
+  phones.setQuarantineStatus:
     args:
       phone_id: example
       body:
-        quarantine_status: example
+        quarantine_status: 'true'
   phones.remove:
     args:
       phone_id: example
-  phones.createSendSmsActivation:
+  phones.sendSmsActivation:
     args:
       phone_id: example
       body: {}
-  phones.createSendSmsInstallation:
+  phones.sendSmsInstallation:
     args:
       phone_id: example
       body: {}
@@ -297,7 +297,7 @@ apiExamples:
   integrations.remove:
     args:
       integration_key: example
-  policies.listSummary:
+  policies.getSummary:
     args: {}
   policies.list:
     args:
@@ -305,13 +305,13 @@ apiExamples:
   policies.get:
     args:
       policy_key: example
-  policies.listGlobal:
+  policies.getGlobal:
     args: {}
-  policies.listCalculate:
+  policies.calculate:
     args:
       user_id: example
       integration_key: example
-  policies.createCopy:
+  policies.copy:
     args:
       body:
         policy_key: example
@@ -319,7 +319,7 @@ apiExamples:
     args:
       body:
         policy_name: example
-  policies.updateUpdate:
+  policies.updateMany:
     args:
       body:
         policies_to_update: example
@@ -361,18 +361,18 @@ apiExamples:
   registeredDevices.get:
     args:
       compkey: example
-  registeredDevices.createBlocked:
+  registeredDevices.block:
     args:
       body:
         registered_device_key_list: example
-  registeredDevices.updateBlocked:
+  registeredDevices.updateBlock:
     args:
       compkey: example
       body: {}
-  registeredDevices.removeBlocked:
+  registeredDevices.unblockMany:
     args:
       registered_device_key_list: example
-  registeredDevices.removeBlocked6:
+  registeredDevices.unblock:
     args:
       compkey: example
   nonHumanIdentities.list:
@@ -381,14 +381,18 @@ apiExamples:
   nonHumanIdentities.get:
     args:
       nhi_key: example
-  passport.listConfig:
+  passport.getConfig:
     args: {}
-  passport.createConfig:
+  passport.updateConfig:
     args:
       body:
-        enabled_groups: example
-        enabled_status: example
-        custom_supported_browsers: example
+        enabled_status: enabled-for-groups
+        enabled_groups:
+        - group_id: DAB12CDEFGHIJKLM3NOP
+          group_name: Acme Group
+        custom_supported_browsers:
+          macos: []
+          windows: []
   admins.create:
     args:
       body:
@@ -401,44 +405,44 @@ apiExamples:
   admins.remove:
     args:
       admin_id: example
-  admins.createReset:
+  admins.reset:
     args:
       admin_id: example
       body: {}
-  admins.createClearInactivity:
+  admins.clearInactivity:
     args:
       admin_id: example
       body: {}
-  admins.createEmail:
+  admins.sendActivationEmail:
     args:
       admin_id: example
       body: {}
-  admins.createActivations:
+  admins.invite:
     args:
       body:
         email: example
   admins.listActivations:
     args:
       limit: 1
-  admins.removeActivations:
+  admins.revokeInvitation:
     args:
       admin_activation_id: example
-  admins.createSyncadmin:
+  admins.syncAdmin:
     args:
       directory_key: example
       body:
         email: example
-  admins.listPasswordMgmt:
+  admins.getPasswordPolicy:
     args:
       limit: 1
-  admins.listPasswordMgmt6:
+  admins.getPasswordPolicyForAdmin:
     args:
       admin_id: example
-  admins.createPasswordMgmt:
+  admins.setPasswordPolicy:
     args:
       admin_id: example
       body: {}
-  admins.createAllowedAuthMethods:
+  admins.setAllowedAuthMethods:
     args:
       body: {}
   adminRoles.list:
@@ -486,48 +490,48 @@ apiExamples:
   administrativeUnits.remove:
     args:
       admin_unit_id: example
-  logs.authentication:
+  logs.getAuthentication:
     args:
       limit: 1
       mintime: 1767225600000
       maxtime: 1767229200000
-  logs.authorization:
+  logs.getAuthorization:
     args:
       mintime: 1767225600000
       maxtime: 1767229200000
       limit: 1
-  logs.activity:
+  logs.getActivity:
     args:
       mintime: 1767225600000
       maxtime: 1767229200000
       limit: 1
-  logs.administrator:
+  logs.getAdministrator:
     args: {}
-  logs.telephony:
+  logs.getTelephony:
     args:
       mintime: 1767225600000
       maxtime: 1767229200000
       limit: 1
-  logs.offlineEnrollment:
+  logs.getOfflineEnrollment:
     args: {}
   trustMonitor.listEvents:
     args:
       limit: 1
       mintime: 1767225600000
       maxtime: 1767229200000
-  settings.list:
+  settings.get:
     args: {}
-  settings.create:
+  settings.update:
     args:
       body: {}
-  branding.list:
+  branding.get:
     args: {}
-  branding.create:
+  branding.update:
     args:
       body: {}
-  branding.listDraft:
+  branding.getDraft:
     args: {}
-  branding.createDraft:
+  branding.saveDraft:
     args:
       body: {}
   branding.updateUsers:
@@ -537,16 +541,16 @@ apiExamples:
   branding.removeUsers:
     args:
       user_id: example
-  branding.createPublish:
+  branding.publish:
     args:
       body: {}
-  branding.listCustomMessaging:
+  branding.getCustomMessaging:
     args: {}
-  branding.createCustomMessaging:
+  branding.setCustomMessaging:
     args:
       body:
         locale: example
-  info.authenticationAttempts:
+  info.getAuthenticationAttempts:
     args: {}
-  info.userAuthenticationAttempts:
+  info.getUserAuthenticationAttempts:
     args: {}

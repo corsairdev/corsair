@@ -1,19 +1,19 @@
 export const routes = {
-	'billing.edition': {
+	'billing.getEdition': {
 		method: 'GET',
 		path: '/admin/v1/billing/edition',
 		description: 'Read Duo billing edition',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.telephonyCredits': {
+	'billing.getTelephonyCredits': {
 		method: 'GET',
 		path: '/admin/v1/billing/telephony_credits',
 		description: 'Read Duo billing telephony Credits',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.userLimit': {
+	'billing.getUserLimit': {
 		method: 'GET',
 		path: '/admin/v1/billing/user_limit',
 		description: 'Read Duo billing user Limit',
@@ -34,14 +34,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.groups': {
+	'users.listGroups': {
 		method: 'GET',
 		path: '/admin/v1/users/{user_id}/groups',
 		description: 'Read Duo users groups',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.phones': {
+	'users.listPhones': {
 		method: 'GET',
 		path: '/admin/v1/users/{user_id}/phones',
 		description: 'Read Duo users phones',
@@ -62,7 +62,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'groups.users': {
+	'groups.listUsers': {
 		method: 'GET',
 		path: '/admin/v2/groups/{group_id}/users',
 		description: 'Read Duo groups users',
@@ -104,7 +104,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'registeredDevices.blocked': {
+	'registeredDevices.listBlocked': {
 		method: 'GET',
 		path: '/admin/v1/registered_devices/blocked',
 		description: 'Read Duo registered Devices blocked',
@@ -125,7 +125,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'admins.allowedAuthMethods': {
+	'admins.getAllowedAuthMethods': {
 		method: 'GET',
 		path: '/admin/v1/admins/allowed_auth_methods',
 		description: 'Read Duo admins allowed Auth Methods',
@@ -146,21 +146,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'info.summary': {
+	'info.getSummary': {
 		method: 'GET',
 		path: '/admin/v1/info/summary',
 		description: 'Get info summary in Duo (summary)',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'info.dashboardSummary': {
+	'info.getDashboardSummary': {
 		method: 'GET',
 		path: '/admin/v1/info/dashboard_summary',
 		description: 'Read Duo info dashboard Summary',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'info.telephonyCreditsUsed': {
+	'info.getTelephonyCreditsUsed': {
 		method: 'GET',
 		path: '/admin/v1/info/telephony_credits_used',
 		description: 'Read Duo info telephony Credits Used',
@@ -181,14 +181,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'users.createBulkRestore': {
+	'users.restoreMany': {
 		method: 'POST',
 		path: '/admin/v1/users/bulk_restore',
 		description: 'Create Bulk Restore for Duo users',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'users.createBulkSendToTrash': {
+	'users.trashMany': {
 		method: 'POST',
 		path: '/admin/v1/users/bulk_send_to_trash',
 		description: 'Create Bulk Send To Trash for Duo users',
@@ -216,7 +216,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'users.createGroups': {
+	'users.joinGroup': {
 		method: 'POST',
 		path: '/admin/v1/users/{user_id}/groups',
 		description: 'Create Groups for Duo users',
@@ -230,7 +230,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'users.createPhones': {
+	'users.assignPhone': {
 		method: 'POST',
 		path: '/admin/v1/users/{user_id}/phones',
 		description: 'Create Phones for Duo users',
@@ -251,7 +251,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.createTokens': {
+	'users.assignToken': {
 		method: 'POST',
 		path: '/admin/v1/users/{user_id}/tokens',
 		description: 'Create Tokens for Duo users',
@@ -265,28 +265,28 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'users.listWebauthncredentials': {
+	'users.listWebAuthnCredentials': {
 		method: 'GET',
 		path: '/admin/v1/users/{user_id}/webauthncredentials',
 		description: 'List Webauthncredentials for Duo users',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.listDesktopauthenticators': {
+	'users.listDesktopAuthenticators': {
 		method: 'GET',
 		path: '/admin/v1/users/{user_id}/desktopauthenticators',
 		description: 'List Desktopauthenticators for Duo users',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.listDirectorysync': {
+	'users.listDirectorySyncs': {
 		method: 'GET',
 		path: '/admin/v1/users/directorysync',
 		description: 'List Directorysync for Duo users',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.createSyncuser': {
+	'users.syncUser': {
 		method: 'POST',
 		path: '/admin/v1/users/directorysync/{directory_key}/syncuser',
 		description: 'Create Syncuser for Duo users',
@@ -314,14 +314,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'identityVerification.listStatus': {
+	'identityVerification.getStatus': {
 		method: 'GET',
 		path: '/admin/v2/identity_verification/{user_id}/status',
 		description: 'List Status for Duo identityVerification',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'identityVerification.createCancel': {
+	'identityVerification.cancel': {
 		method: 'POST',
 		path: '/admin/v2/identity_verification/{user_id}/cancel',
 		description: 'Create Cancel for Duo identityVerification',
@@ -342,7 +342,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'phones.createQuarantineStatus': {
+	'phones.setQuarantineStatus': {
 		method: 'POST',
 		path: '/admin/v2/phones/{phone_id}/quarantine_status',
 		description: 'Create Quarantine Status for Duo phones',
@@ -356,14 +356,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'phones.createSendSmsActivation': {
+	'phones.sendSmsActivation': {
 		method: 'POST',
 		path: '/admin/v1/phones/{phone_id}/send_sms_activation',
 		description: 'Create Send Sms Activation for Duo phones',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'phones.createSendSmsInstallation': {
+	'phones.sendSmsInstallation': {
 		method: 'POST',
 		path: '/admin/v1/phones/{phone_id}/send_sms_installation',
 		description: 'Create Send Sms Installation for Duo phones',
@@ -510,7 +510,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.listSummary': {
+	'policies.getSummary': {
 		method: 'GET',
 		path: '/admin/v2/policies/summary',
 		description: 'List Summary for Duo policies',
@@ -531,21 +531,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.listGlobal': {
+	'policies.getGlobal': {
 		method: 'GET',
 		path: '/admin/v2/policies/global',
 		description: 'List Global for Duo policies',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.listCalculate': {
+	'policies.calculate': {
 		method: 'GET',
 		path: '/admin/v2/policies/calculate',
 		description: 'List Calculate for Duo policies',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.createCopy': {
+	'policies.copy': {
 		method: 'POST',
 		path: '/admin/v2/policies/copy',
 		description: 'Create Copy for Duo policies',
@@ -559,7 +559,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.updateUpdate': {
+	'policies.updateMany': {
 		method: 'PUT',
 		path: '/admin/v2/policies/update',
 		description: 'Update Update for Duo policies',
@@ -643,28 +643,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'registeredDevices.createBlocked': {
+	'registeredDevices.block': {
 		method: 'POST',
 		path: '/admin/v1/registered_devices/blocked',
 		description: 'Create Blocked for Duo registeredDevices',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'registeredDevices.updateBlocked': {
+	'registeredDevices.updateBlock': {
 		method: 'POST',
 		path: '/admin/v1/registered_devices/blocked/{compkey}',
 		description: 'Update Blocked for Duo registeredDevices',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'registeredDevices.removeBlocked': {
+	'registeredDevices.unblockMany': {
 		method: 'DELETE',
 		path: '/admin/v1/registered_devices/blocked',
 		description: 'Remove Blocked for Duo registeredDevices',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'registeredDevices.removeBlocked6': {
+	'registeredDevices.unblock': {
 		method: 'DELETE',
 		path: '/admin/v1/registered_devices/blocked/{compkey}',
 		description: 'Remove Blocked for Duo registeredDevices',
@@ -685,14 +685,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'passport.listConfig': {
+	'passport.getConfig': {
 		method: 'GET',
 		path: '/admin/v2/passport/config',
 		description: 'List Config for Duo passport',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'passport.createConfig': {
+	'passport.updateConfig': {
 		method: 'POST',
 		path: '/admin/v2/passport/config',
 		description: 'Create Config for Duo passport',
@@ -720,28 +720,28 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createReset': {
+	'admins.reset': {
 		method: 'POST',
 		path: '/admin/v1/admins/{admin_id}/reset',
 		description: 'Create Reset for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createClearInactivity': {
+	'admins.clearInactivity': {
 		method: 'POST',
 		path: '/admin/v1/admins/{admin_id}/clear_inactivity',
 		description: 'Create Clear Inactivity for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createEmail': {
+	'admins.sendActivationEmail': {
 		method: 'POST',
 		path: '/admin/v1/admins/{admin_id}/activation_link/email',
 		description: 'Create Email for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createActivations': {
+	'admins.invite': {
 		method: 'POST',
 		path: '/admin/v1/admins/activations',
 		description: 'Create Activations for Duo admins',
@@ -755,42 +755,42 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'admins.removeActivations': {
+	'admins.revokeInvitation': {
 		method: 'DELETE',
 		path: '/admin/v1/admins/activations/{admin_activation_id}',
 		description: 'Remove Activations for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createSyncadmin': {
+	'admins.syncAdmin': {
 		method: 'POST',
 		path: '/admin/v1/admins/directorysync/{directory_key}/syncadmin',
 		description: 'Create Syncadmin for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.listPasswordMgmt': {
+	'admins.getPasswordPolicy': {
 		method: 'GET',
 		path: '/admin/v1/admins/password_mgmt',
 		description: 'List Password Mgmt for Duo admins',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'admins.listPasswordMgmt6': {
+	'admins.getPasswordPolicyForAdmin': {
 		method: 'GET',
 		path: '/admin/v1/admins/{admin_id}/password_mgmt',
 		description: 'List Password Mgmt for Duo admins',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'admins.createPasswordMgmt': {
+	'admins.setPasswordPolicy': {
 		method: 'POST',
 		path: '/admin/v1/admins/{admin_id}/password_mgmt',
 		description: 'Create Password Mgmt for Duo admins',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'admins.createAllowedAuthMethods': {
+	'admins.setAllowedAuthMethods': {
 		method: 'POST',
 		path: '/admin/v1/admins/allowed_auth_methods',
 		description: 'Create Allowed Auth Methods for Duo admins',
@@ -874,42 +874,42 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'logs.authentication': {
+	'logs.getAuthentication': {
 		method: 'GET',
 		path: '/admin/v2/logs/authentication',
 		description: 'Authentication for Duo logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'logs.authorization': {
+	'logs.getAuthorization': {
 		method: 'GET',
 		path: '/admin/v2/logs/authorization',
 		description: 'Authorization for Duo logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'logs.activity': {
+	'logs.getActivity': {
 		method: 'GET',
 		path: '/admin/v2/logs/activity',
 		description: 'Activity for Duo logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'logs.administrator': {
+	'logs.getAdministrator': {
 		method: 'GET',
 		path: '/admin/v1/logs/administrator',
 		description: 'Administrator for Duo logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'logs.telephony': {
+	'logs.getTelephony': {
 		method: 'GET',
 		path: '/admin/v2/logs/telephony',
 		description: 'Telephony for Duo logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'logs.offlineEnrollment': {
+	'logs.getOfflineEnrollment': {
 		method: 'GET',
 		path: '/admin/v1/logs/offline_enrollment',
 		description: 'Offline Enrollment for Duo logs',
@@ -923,53 +923,53 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'settings.list': {
+	'settings.get': {
 		method: 'GET',
 		path: '/admin/v1/settings',
 		description: 'List for Duo settings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'settings.create': {
+	'settings.update': {
 		method: 'POST',
 		path: '/admin/v1/settings',
 		description: 'Create for Duo settings',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'branding.list': {
+	'branding.get': {
 		method: 'GET',
 		path: '/admin/v1/branding',
 		description: 'List for Duo branding',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'branding.create': {
+	'branding.update': {
 		method: 'POST',
 		path: '/admin/v1/branding',
 		description: 'Create for Duo branding',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'branding.listDraft': {
+	'branding.getDraft': {
 		method: 'GET',
 		path: '/admin/v1/branding/draft',
 		description: 'List Draft for Duo branding',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'branding.createDraft': {
+	'branding.saveDraft': {
 		method: 'POST',
 		path: '/admin/v1/branding/draft',
 		description: 'Create Draft for Duo branding',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'branding.updateUsers': {
 		method: 'POST',
 		path: '/admin/v1/branding/draft/users/{user_id}',
 		description: 'Update Users for Duo branding',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'branding.removeUsers': {
@@ -979,35 +979,35 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'branding.createPublish': {
+	'branding.publish': {
 		method: 'POST',
 		path: '/admin/v1/branding/draft/publish',
 		description: 'Create Publish for Duo branding',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'branding.listCustomMessaging': {
+	'branding.getCustomMessaging': {
 		method: 'GET',
 		path: '/admin/v1/branding/custom_messaging',
 		description: 'List Custom Messaging for Duo branding',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'branding.createCustomMessaging': {
+	'branding.setCustomMessaging': {
 		method: 'POST',
 		path: '/admin/v1/branding/custom_messaging',
 		description: 'Create Custom Messaging for Duo branding',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'info.authenticationAttempts': {
+	'info.getAuthenticationAttempts': {
 		method: 'GET',
 		path: '/admin/v1/info/authentication_attempts',
 		description: 'Authentication Attempts for Duo info',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'info.userAuthenticationAttempts': {
+	'info.getUserAuthenticationAttempts': {
 		method: 'GET',
 		path: '/admin/v1/info/user_authentication_attempts',
 		description: 'User Authentication Attempts for Duo info',
