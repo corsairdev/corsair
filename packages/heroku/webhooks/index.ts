@@ -19,11 +19,31 @@ export const events = {
 	'sni-endpoint': 'sniEndpoint.changed',
 } as const;
 type Event = keyof typeof events;
+// Delivery and resource identifiers may be numbers or opaque strings.
+// Ignore an unusable identifier without discarding the signed event.
+const identifier = z
+	.union([z.string().min(1), z.number()])
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
-	data: z.object({ id: z.string().optional() }).optional(),
+	data: z
+		.object({
+			id: identifier,
+			app: z.object({ id: identifier }).nullish(),
+			addon: z.object({ id: identifier }).nullish(),
+			release: z.object({ id: identifier }).nullish(),
+			user: z.object({ id: identifier }).nullish(),
+			build: z.object({ id: identifier }).nullish(),
+		})
+		.nullish(),
+	app: z.object({ id: identifier }).nullish(),
 	resource: z.enum(Object.keys(events) as Event[]),
 	action: z.enum(['create', 'update', 'destroy']),
-	webhook_metadata: z.object({ event: z.object({ id: z.string().min(1) }) }),
+	webhook_metadata: z.object({
+		event: z.object({ id: identifier }),
+		delivery: z.object({ id: identifier }).optional(),
+		attempt: z.object({ id: identifier }).optional(),
+	}),
 });
 // Webhook bodies are untrusted until the event parser has checked their shape.
 function parse(body: unknown) {

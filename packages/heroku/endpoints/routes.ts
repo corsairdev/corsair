@@ -163,22 +163,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'addOnWebhook.get': {
-		method: 'GET',
-		path: '/addons/{add_on_id_or_name}/webhooks/{app_webhook_id}',
-		description:
-			'Returns the info for an add-on webhook subscription.  Can only be accessed by the add-on partner providing this add-on.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'addOnWebhook.list': {
-		method: 'GET',
-		path: '/addons/{add_on_id_or_name}/webhooks',
-		description:
-			'List all webhook subscriptions for a particular add-on.  Can only be accessed by the add-on partner providing this add-on.',
-		riskLevel: 'read',
-		empty: false,
-	},
 	'app.create': {
 		method: 'POST',
 		path: '/apps',

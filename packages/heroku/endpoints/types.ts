@@ -122,17 +122,6 @@ export const herokuEndpointInputSchemas = {
 			.regex(/^[ -~]+$/)
 			.optional(),
 	}),
-	'addOnWebhook.get': z.strictObject({
-		add_on_id_or_name: pathId,
-		app_webhook_id: pathId,
-	}),
-	'addOnWebhook.list': z.strictObject({
-		add_on_id_or_name: pathId,
-		range: z
-			.string()
-			.regex(/^[ -~]+$/)
-			.optional(),
-	}),
 	'app.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
@@ -1279,34 +1268,6 @@ export const herokuEndpointOutputSchemas = {
 			supports_sharing: z.boolean().nullish(),
 			updated_at: z.string().nullish(),
 			supported_generations: z.array(z.looseObject({})).nullish(),
-		}),
-	),
-	'addOnWebhook.get': z.looseObject({
-		addon: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]),
-				name: z.string().nullish(),
-			})
-			.nullish(),
-		created_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		include: z.array(z.string()).nullish(),
-		level: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'addOnWebhook.list': z.array(
-		z.looseObject({
-			addon: z
-				.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				})
-				.nullish(),
-			created_at: z.string().nullish(),
-			id: z.union([z.string(), z.number()]),
-			include: z.array(z.string()).nullish(),
-			level: z.string().nullish(),
-			updated_at: z.string().nullish(),
 		}),
 	),
 	'app.create': z.looseObject({

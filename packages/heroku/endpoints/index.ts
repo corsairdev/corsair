@@ -12,15 +12,48 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Only visit callback fields on the operations that own them. Other URLs are customer content.
+function callbackAddress(data: unknown, path: string, writing = false): void {
+	if (Array.isArray(data)) {
+		for (const item of data) callbackAddress(item, path, writing);
+		return;
+	}
+	if (!data || typeof data !== 'object') return;
+	const [key, ...rest] = path.split('.');
+	if (!key || !Object.hasOwn(data, key)) return;
+	const field: unknown = Reflect.get(data, key);
+	if (rest.length) {
+		callbackAddress(field, rest.join('.'), writing);
+		return;
+	}
+	if (typeof field !== 'string') return;
+	const match = /^(https?:\/\/[^:/@?#]*:)([^/@?#]+)(@.*)$/i.exec(field);
+	if (!match) return;
+	if (writing) {
+		if (/^(?:\*|%2a){3}$/i.test(match[2]!))
+			throw new Error('Enter the real callback password in ' + key);
+		return;
+	}
+	Reflect.set(data, key, match[1] + '***' + match[3]);
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<HerokuContext, Input<K>, Output<K>> {
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Heroku ' + id + ' input');
+		if (!input.success)
+			throw new Error(
+				'Invalid Heroku ' +
+					id +
+					' input at ' +
+					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		if (id.startsWith('appWebhook.'))
+			for (const path of ['url']) callbackAddress(raw, path);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
@@ -79,10 +112,6 @@ export const endpoints = {
 	addOnService: {
 		get: operation('addOnService.get'),
 		list: operation('addOnService.list'),
-	},
-	addOnWebhook: {
-		get: operation('addOnWebhook.get'),
-		list: operation('addOnWebhook.list'),
 	},
 	app: {
 		create: operation('app.create'),

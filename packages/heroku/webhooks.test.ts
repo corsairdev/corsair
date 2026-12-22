@@ -15,7 +15,12 @@ it.each(Object.entries(events))(
 			resource: event,
 			action: 'create',
 			webhook_metadata: { event: { id: 'event-1' } },
-			data: { id: 'app-123', password: 'hidden' },
+			data: {
+				id: 'app-123',
+				app: { id: 227 },
+				user: { id: {} },
+				password: 'hidden',
+			},
 		});
 		const headers = {
 			'heroku-webhook-hmac-sha256': createHmac('sha256', secret)
@@ -43,7 +48,11 @@ it.each(Object.entries(events))(
 			rawBody,
 		);
 		expect(before).toHaveBeenCalledTimes(1);
-		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({ id: 'app-123' });
+		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({
+			id: 'app-123',
+			app: { id: 227 },
+			user: {},
+		});
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(after.mock.calls[0]?.[2]).toBe('correlation');
 		expect(JSON.stringify(after.mock.calls[0]?.[1]?.data)).not.toContain(

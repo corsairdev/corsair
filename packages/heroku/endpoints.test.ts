@@ -230,22 +230,48 @@ it.each(cases.filter((item) => item.response === null))(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
 		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
 	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).not.toContain(key);
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'pipeline.get')!;
+	const save = cases.find((x) => x.id === 'pipeline.update')!;
+	mock
+		.mockResolvedValueOnce(
+			reply({ ...(source.response as object), name: content }, source.status),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as { name: string };
+	const value = result.name!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { name: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).name).toBe(content);
+});
+
+it('hides callback passwords on webhook reads but leaves customer text alone', async () => {
+	const c = cases.find((x) => x.id === 'appWebhook.get')!;
+	const link = 'https://user:example@example.org/hook';
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), url: link, note: link }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		url: 'https://user:***@example.org/hook',
+		note: link,
+	});
 });
