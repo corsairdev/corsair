@@ -84,6 +84,8 @@ function server(raw: string) {
 	return url.origin + path;
 }
 
+// Each route has its own input and response schema. The shared transport
+// handles their values as unknown until the selected schema validates them.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -206,28 +208,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -313,14 +301,24 @@ export async function send(
 				return toFileOutput(bytes, 'text/plain');
 			function frame(value: string) {
 				const parsed = JSON.parse(value);
-				if (parsed.error) throw new Error('Argo log stream failed');
+				if (parsed.error) {
+					const reason = parsed.error.message;
+					const err = failure(
+						Number(parsed.error.http_code) || 400,
+						codeOf(parsed.error),
+					);
+					if (typeof reason === 'string' && reason && !reason.includes(key))
+						err.message = 'Argo CD log stream failed: ' + reason;
+					throw err;
+				}
 				return JSON.stringify(sanitize(parsed));
 			}
 			let cleaned = raw;
 			if (format === 'logs') {
 				try {
 					cleaned = frame(raw);
-				} catch {
+				} catch (error) {
+					if (error instanceof ApiError) throw error;
 					cleaned = raw.trim().split(/\r?\n/).map(frame).join('\n');
 				}
 			}
@@ -353,6 +351,18 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
 	if (!value || typeof value !== 'object') return value;
+	if (op === 'projects.getDetailedProject' && depth === 0) {
+		const project = Object.fromEntries(Object.entries(value));
+		if (Array.isArray(project.repositories))
+			project.repositories = sanitize(
+				project.repositories,
+				depth + 1,
+				'repositories.list',
+			);
+		if (Array.isArray(project.clusters))
+			project.clusters = sanitize(project.clusters, depth + 1, 'clusters.list');
+		return project;
+	}
 	const repo = /^(repositories|writeRepositories)\./.test(op);
 	return Object.fromEntries(
 		Object.entries(value)

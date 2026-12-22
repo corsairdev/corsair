@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { argocd } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -509,3 +510,74 @@ it.each(['', '/applications', '/settings/accounts/admin'])(
 		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
 	},
 );
+
+it.each([
+	'projects.create',
+	'repositories.create',
+	'certificates.create',
+] as const)('refuses upsert on %s before transport', async (id) => {
+	const { args } = fixture(id);
+	const next =
+		id === 'certificates.create'
+			? 'certificates.delete'
+			: id.replace('.create', '.update');
+	for (const upsert of [true, false]) {
+		for (const input of [
+			{ ...args, upsert },
+			{ ...args, body: { ...(args.body as object), upsert } },
+		]) {
+			expect(endpointSchemas[id].input.safeParse(input).success).toBe(false);
+			await expect(call(id, input)).rejects.toThrow(next);
+		}
+	}
+	expect(mock).not.toHaveBeenCalled();
+});
+it('applies the repository and cluster filters inside a detailed project', async () => {
+	const project = {
+		metadata: { name: 'prod' },
+		spec: { sourceRepos: ['*'], description: 'test' },
+	};
+	const repo = { repo: 'https://example.org/app', type: 'git', name: 'app' };
+	const cluster = {
+		server: 'https://example.org',
+		name: 'prod',
+		namespaces: ['default'],
+	};
+	const result = await receive('projects.getDetailedProject', {
+		project,
+		globalProjects: [],
+		repositories: [
+			{
+				...repo,
+				password: key,
+				sshPrivateKey: key,
+				azureServicePrincipalClientSecret: key,
+			},
+		],
+		clusters: [
+			{
+				...cluster,
+				config: { bearerToken: key, tlsClientConfig: { keyData: key } },
+			},
+		],
+	});
+	expect(result).toEqual({
+		project,
+		globalProjects: [],
+		repositories: [repo],
+		clusters: [cluster],
+	});
+});
+it('reports the Argo CD log stream error without returning a partial file', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ error: { message: 'Pod unavailable', grpc_code: 5 } }),
+	);
+	await expect(
+		call('applications.getLogs', fixture('applications.getLogs').args),
+	).rejects.toThrow('Pod unavailable');
+});
+it('names a missing nested application field', async () => {
+	await expect(
+		call('applications.create', { body: { metadata: {}, spec: {} } }),
+	).rejects.toThrow('body.metadata.name');
+});

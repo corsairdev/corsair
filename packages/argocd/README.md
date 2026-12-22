@@ -59,7 +59,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `applications.runResourceAction` | destructive | Runs a resource action with parameters. |
 | `applications.listResourceLinks` | read | Returns the list of all resource deep links. |
 | `applications.revisionChartDetails` | read | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
-| `applications.revisionMetadata` | read | Get the meta-data (author, date, tags, message) for a specific revision of the application. |
+| `applications.revisionMetadata` | read | Get revision metadata. Use a commit SHA from application status or history, especially for branches with slashes. |
 | `applications.getOciMetadata` | read | Get the chart metadata (description, maintainers, home) for a specific revision of the application. |
 | `applications.updateSpec` | destructive | Updates an application spec. |
 | `applications.getSyncWindows` | read | Read the configured sync windows and current sync restrictions. |
@@ -67,11 +67,11 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `applicationSets.generate` | read | Generate generates. |
 | `applicationSets.delete` | destructive | Deletes an application set. |
 | `certificates.list` | read | List all available repository certificates. |
-| `certificates.create` | write | Creates repository certificates on the server. |
+| `certificates.create` | write | Create a new set of repository certificates. Use certificates.delete followed by certificates.create to replace an existing record. Omit upsert on create. |
 | `certificates.delete` | destructive | Delete the certificates that match the RepositoryCertificateQuery. |
 | `clusters.create` | destructive | Creates a cluster. |
 | `clusters.get` | read | Returns a cluster by server address. |
-| `clusters.update` | destructive | Updates a cluster. |
+| `clusters.update` | destructive | Update a cluster. Reads omit config. Set updatedFields to change only the fields you supply. |
 | `clusters.delete` | destructive | Deletes a cluster. |
 | `clusters.invalidateCache` | write | InvalidateCache invalidates cluster cache. |
 | `clusters.rotateAuth` | destructive | RotateAuth rotates the bearer token used for a cluster. |
@@ -82,7 +82,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `notifications.listServices` | read | Returns list of services. |
 | `notifications.listTemplates` | read | Returns list of templates. |
 | `notifications.listTriggers` | read | Returns list of triggers. |
-| `projects.create` | write | Create a new project. |
+| `projects.create` | write | Create a new project. Use projects.update to replace an existing record. Omit upsert on create. |
 | `projects.delete` | destructive | Deletes a project. |
 | `projects.getDetailedProject` | read | Returns a project that include project, global project and scoped resources by name. |
 | `projects.getGlobalProjects` | read | Returns a virtual project by name. |
@@ -90,7 +90,7 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `projects.getSyncWindowsState` | read | Read the configured sync windows and current sync restrictions. |
 | `projects.update` | destructive | Updates a project. |
 | `repositories.list` | read | Gets a list of all configured repositories. |
-| `repositories.create` | write | Creates a new repository configuration. |
+| `repositories.create` | write | Create a new repository configuration. Use repositories.update to replace an existing record. Omit upsert on create. |
 | `repositories.update` | destructive | Updates a repository configuration. |
 | `repositories.get` | read | Returns a repository or its credentials. |
 | `repositories.delete` | destructive | Deletes a repository from the configuration. |

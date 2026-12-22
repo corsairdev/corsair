@@ -453,7 +453,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'Get the meta-data (author, date, tags, message) for a specific revision of the application.',
+			'Get revision metadata. Use a commit SHA from application status or history, especially for branches with slashes.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -559,7 +559,8 @@ export const routes = {
 		path: '/api/v1/certificates',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Creates repository certificates on the server.',
+		description:
+			'Create a new set of repository certificates. Use certificates.delete followed by certificates.create to replace an existing record. Omit upsert on create.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -612,7 +613,8 @@ export const routes = {
 		path: '/api/v1/clusters/{id.value}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Updates a cluster.',
+		description:
+			'Update a cluster. Reads omit config. Set updatedFields to change only the fields you supply.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -758,7 +760,8 @@ export const routes = {
 		path: '/api/v1/projects',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Create a new project.',
+		description:
+			'Create a new project. Use projects.update to replace an existing record. Omit upsert on create.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -864,7 +867,8 @@ export const routes = {
 		path: '/api/v1/repositories',
 		method: 'POST',
 		riskLevel: 'write',
-		description: 'Creates a new repository configuration.',
+		description:
+			'Create a new repository configuration. Use repositories.update to replace an existing record. Omit upsert on create.',
 		fixed: {},
 		status: 200,
 		form: false,

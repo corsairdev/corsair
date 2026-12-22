@@ -1,3 +1,4 @@
+// Kubernetes objects vary by resource and API version.
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -290,7 +291,6 @@ const responsenotificationTriggerList = z.looseObject({
 });
 const requestprojectProjectCreateRequest = z.looseObject({
 	project: jsonObject.optional(),
-	upsert: z.boolean().optional(),
 });
 const responsev1alpha1AppProject = z.looseObject({
 	metadata: jsonObject.nullish(),
@@ -811,8 +811,13 @@ export const argocdEndpointInputSchemas = {
 		certSubType: z.string().optional(),
 	}),
 	'certificates.create': z.strictObject({
-		upsert: z.boolean().optional(),
-		body: requestv1alpha1RepositoryCertificateList,
+		body: requestv1alpha1RepositoryCertificateList.refine(
+			(value) => !Object.hasOwn(value, 'upsert'),
+			{
+				message:
+					'Use certificates.delete followed by certificates.create to replace an existing record. Omit upsert on create.',
+			},
+		),
 	}),
 	'certificates.delete': z.strictObject({
 		hostNamePattern: z.string().optional(),
@@ -856,7 +861,13 @@ export const argocdEndpointInputSchemas = {
 	'notifications.listTemplates': z.strictObject({}),
 	'notifications.listTriggers': z.strictObject({}),
 	'projects.create': z.strictObject({
-		body: requestprojectProjectCreateRequest,
+		body: requestprojectProjectCreateRequest.refine(
+			(value) => !Object.hasOwn(value, 'upsert'),
+			{
+				message:
+					'Use projects.update to replace an existing record. Omit upsert on create.',
+			},
+		),
 	}),
 	'projects.delete': z.strictObject({ name: z.string().min(1) }),
 	'projects.getDetailedProject': z.strictObject({ name: z.string().min(1) }),
@@ -873,9 +884,14 @@ export const argocdEndpointInputSchemas = {
 		appProject: z.string().optional(),
 	}),
 	'repositories.create': z.strictObject({
-		upsert: z.boolean().optional(),
 		credsOnly: z.boolean().optional(),
-		body: requestv1alpha1Repository,
+		body: requestv1alpha1Repository.refine(
+			(value) => !Object.hasOwn(value, 'upsert'),
+			{
+				message:
+					'Use repositories.update to replace an existing record. Omit upsert on create.',
+			},
+		),
 	}),
 	'repositories.update': z.strictObject({
 		'repo.repo': z.string().min(1),
