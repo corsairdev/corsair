@@ -15,8 +15,18 @@ const entities: Record<string, string> = {
 	gt: '>',
 	quot: '"',
 	apos: "'",
-	'#39': "'",
 };
+// Every way XML can write a character, so a secret can't pass in another spelling.
+function decodeEntities(text: string) {
+	return text.replace(
+		/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/gi,
+		(_, hex?: string, decimal?: string, name?: string) => {
+			if (name) return entities[name.toLowerCase()] ?? '';
+			const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+			return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+		},
+	);
+}
 // Namecheap's own words, so the caller knows what to change. It can repeat what it
 // was sent, so the key and a transfer code are removed before the text is cut.
 function errorDetail(text: string, secrets: readonly string[]) {
@@ -24,11 +34,14 @@ function errorDetail(text: string, secrets: readonly string[]) {
 		text,
 	)?.[1];
 	if (!said) return '';
-	let detail = said.replace(
-		/&(amp|lt|gt|quot|apos|#39);/g,
-		(_, name: string) => entities[name] ?? '',
-	);
-	for (const secret of secrets) {
+	let detail = decodeEntities(said);
+	// The request is form-encoded, so an echo of it can be too.
+	const spellings = secrets.flatMap((secret) => [
+		secret,
+		encodeURIComponent(secret),
+		new URLSearchParams([['', secret]]).toString().slice(1),
+	]);
+	for (const secret of spellings) {
 		const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 		if (escaped)
 			detail = detail.replace(new RegExp(escaped, 'gi'), '[redacted]');

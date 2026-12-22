@@ -737,12 +737,19 @@ it('replaces the key and every form of the transfer code in the reason', async (
 		);
 	};
 	// One at a time, so no form can hide behind another or behind the length limit.
+	const each = (text: string, write: (char: string) => string) =>
+		[...text].map(write).join('');
 	for (const secret of [
 		key,
 		key.toUpperCase(),
 		code,
 		encoded,
 		'base64:' + encoded,
+		// The same values as XML character references and as form data.
+		each(key, (char) => `&#${char.charCodeAt(0)};`),
+		each(code, (char) => `&#x${char.charCodeAt(0).toString(16)};`),
+		encodeURIComponent(code),
+		new URLSearchParams([['', code]]).toString().slice(1),
 	]) {
 		const failure = await reason(`Refused ${secret} here`);
 		expect(failure).toMatchObject({
@@ -750,6 +757,10 @@ it('replaces the key and every form of the transfer code in the reason', async (
 		});
 		expect(String(failure)).toContain('Refused [redacted] here');
 	}
+	// A reference to no character is dropped, not an error of its own.
+	expect(await reason('Bad &#9999999; name')).toMatchObject({
+		body: { message: 'Bad name' },
+	});
 	// Redacted before it is cut, so the limit can't leave the start of a key.
 	const long = await reason('x'.repeat(190) + ' ' + key);
 	expect(JSON.stringify(long) + String(long)).not.toContain(key.slice(0, 6));
