@@ -207,7 +207,7 @@ it.each(['http://outside.example', 'https://name@host'])(
 			plugins: [airbyte({ key, ...settings, baseUrl })],
 		}).airbyte;
 		await expect(
-			account.api.workspaces.listWorkspaces({ limit: 1, offset: 0 }),
+			account.api.workspaces.list({ limit: 1, offset: 0 }),
 		).rejects.toThrow();
 		expect(mock).not.toHaveBeenCalled();
 	},
@@ -241,7 +241,7 @@ it('reads through a temporary stored account and fills missing default fields in
 		grant();
 		mock.mockResolvedValueOnce(reply(cases[0]!));
 		expect(
-			await account.api.workspaces.listWorkspaces({ limit: 1, offset: 0 }),
+			await account.api.workspaces.list({ limit: 1, offset: 0 }),
 		).toBeDefined();
 		expect(
 			new Headers(mock.mock.calls.at(-1)![1]?.headers).get('Authorization'),
@@ -266,7 +266,7 @@ it('ignores browser query and hash while preserving a real context path', async 
 		}).airbyte;
 		grant();
 		mock.mockResolvedValueOnce(reply(c));
-		await account.api.workspaces.listWorkspaces({ limit: 1, offset: 0 });
+		await account.api.workspaces.list({ limit: 1, offset: 0 });
 		const url = new URL(String(mock.mock.calls.at(-1)![0]));
 		expect(url.origin + url.pathname).toBe(base + '/api/public/v1' + c.path);
 		expect(url.searchParams.has('tab')).toBe(false);

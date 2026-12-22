@@ -56,9 +56,10 @@ function server(raw: string) {
 		throw new Error('Invalid server URL');
 	if (url.origin === 'https://cloud.airbyte.com')
 		return 'https://api.airbyte.com/v1';
-	const path = url.pathname
-		.replace(/\/+$/, '')
-		.replace(/\/workspaces\/[^/]+(?:\/.*)?$/, '');
+	const trimmed = url.pathname.replace(/\/+$/, '');
+	const path = /\/v1$/.test(trimmed)
+		? trimmed
+		: trimmed.replace(/\/workspaces\/[^/]+(?:\/.*)?$/, '');
 	return (
 		url.origin +
 		path +
@@ -180,6 +181,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'

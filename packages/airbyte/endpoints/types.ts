@@ -628,13 +628,13 @@ const responseEmbeddedOrganizationsList = z.looseObject({
 });
 
 export const airbyteEndpointInputSchemas = {
-	'workspaces.listWorkspaces': z.strictObject({
+	'workspaces.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'jobs.listJobs': z.strictObject({
+	'jobs.list': z.strictObject({
 		connectionId: z.string().min(1).optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -657,73 +657,67 @@ export const airbyteEndpointInputSchemas = {
 		updatedAtEnd: z.string().min(1).optional(),
 		orderBy: z.string().min(1).optional(),
 	}),
-	'jobs.getJob': z.strictObject({ jobId: z.number().int() }),
-	'regions.listRegions': z.strictObject({ organizationId: z.string().min(1) }),
-	'regions.getRegion': z.strictObject({ regionId: z.string().min(1) }),
-	'dataplanes.listDataplanes': z.strictObject({
+	'jobs.get': z.strictObject({ jobId: z.number().int() }),
+	'regions.list': z.strictObject({ organizationId: z.string().min(1) }),
+	'regions.get': z.strictObject({ regionId: z.string().min(1) }),
+	'dataplanes.list': z.strictObject({
 		regionIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dataplanes.getDataplane': z.strictObject({ dataplaneId: z.string().min(1) }),
-	'connectorDefinitions.listConnectorDefinitions': z.strictObject({
+	'dataplanes.get': z.strictObject({ dataplaneId: z.string().min(1) }),
+	'connectorDefinitions.list': z.strictObject({
 		type: z.enum(['source', 'destination']),
 		workspaceId: z.string().min(1).optional(),
 	}),
-	'sources.listSources': z.strictObject({
+	'sources.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'sources.getSource': z.strictObject({ sourceId: z.string().min(1) }),
-	'destinations.listDestinations': z.strictObject({
+	'sources.get': z.strictObject({ sourceId: z.string().min(1) }),
+	'destinations.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'destinations.getDestination': z.strictObject({
-		destinationId: z.string().min(1),
-	}),
-	'connections.listConnections': z.strictObject({
+	'destinations.get': z.strictObject({ destinationId: z.string().min(1) }),
+	'connections.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		tagIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'connections.getConnection': z.strictObject({
-		connectionId: z.string().min(1),
-	}),
-	'workspaces.getWorkspace': z.strictObject({ workspaceId: z.string().min(1) }),
-	'permissions.getPermission': z.strictObject({
-		permissionId: z.string().min(1),
-	}),
-	'permissions.listPermissions': z.strictObject({
+	'connections.get': z.strictObject({ connectionId: z.string().min(1) }),
+	'workspaces.get': z.strictObject({ workspaceId: z.string().min(1) }),
+	'permissions.get': z.strictObject({ permissionId: z.string().min(1) }),
+	'permissions.list': z.strictObject({
 		userId: z.string().min(1).optional(),
 		organizationId: z.string().min(1).optional(),
 	}),
-	'organizations.listOrganizationsForUser': z.strictObject({}),
-	'users.listUsersWithinAnOrganization': z.strictObject({
+	'organizations.listForUser': z.strictObject({}),
+	'users.listWithinAnOrganization': z.strictObject({
 		organizationId: z.string().min(1),
 		ids: z.union([z.string(), z.array(z.string())]).optional(),
 		emails: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'groups.listGroups': z.strictObject({
+	'groups.list': z.strictObject({
 		organizationId: z.string().min(1),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'groups.getGroup': z.strictObject({ groupId: z.string().min(1) }),
-	'groups.listGroupMembers': z.strictObject({
+	'groups.get': z.strictObject({ groupId: z.string().min(1) }),
+	'groups.listMembers': z.strictObject({
 		groupId: z.string().min(1),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'groups.listGroupPermissions': z.strictObject({ groupId: z.string().min(1) }),
-	'tags.listTags': z.strictObject({
+	'groups.listPermissions': z.strictObject({ groupId: z.string().min(1) }),
+	'tags.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'tags.getTag': z.strictObject({ tagId: z.string().min(1) }),
+	'tags.get': z.strictObject({ tagId: z.string().min(1) }),
 	'jobs.create': z.strictObject({
 		body: z.strictObject({
 			connectionId: z.string().min(1),
@@ -731,19 +725,17 @@ export const airbyteEndpointInputSchemas = {
 		}),
 	}),
 	'jobs.cancel': z.strictObject({ jobId: z.number().int().nonnegative() }),
-	'regions.createRegion': z.strictObject({ body: requestRegionCreateRequest }),
-	'regions.updateRegion': z.strictObject({
+	'regions.create': z.strictObject({ body: requestRegionCreateRequest }),
+	'regions.update': z.strictObject({
 		regionId: z.string().min(1),
 		body: requestRegionPatchRequest,
 	}),
-	'regions.deleteRegion': z.strictObject({ regionId: z.string().min(1) }),
-	'dataplanes.updateDataplane': z.strictObject({
+	'regions.delete': z.strictObject({ regionId: z.string().min(1) }),
+	'dataplanes.update': z.strictObject({
 		dataplaneId: z.string().min(1),
 		body: requestDataplanePatchRequest,
 	}),
-	'dataplanes.deleteDataplane': z.strictObject({
-		dataplaneId: z.string().min(1),
-	}),
+	'dataplanes.delete': z.strictObject({ dataplaneId: z.string().min(1) }),
 	'workspaces.listDeclarativeSourceDefinitions': z.strictObject({
 		workspaceId: z.string().min(1),
 	}),
@@ -804,147 +796,128 @@ export const airbyteEndpointInputSchemas = {
 		workspaceId: z.string().min(1),
 		definitionId: z.string().min(1),
 	}),
-	'sources.createSource': z.strictObject({ body: requestSourceCreateRequest }),
-	'sources.patchSource': z.strictObject({
+	'sources.create': z.strictObject({ body: requestSourceCreateRequest }),
+	'sources.update': z.strictObject({
 		sourceId: z.string().min(1),
 		body: requestSourcePatchRequest,
 	}),
-	'sources.putSource': z.strictObject({
-		sourceId: z.string().min(1),
-		body: requestSourcePutRequest,
-	}),
-	'sources.deleteSource': z.strictObject({ sourceId: z.string().min(1) }),
-	'destinations.createDestination': z.strictObject({
+	'sources.delete': z.strictObject({ sourceId: z.string().min(1) }),
+	'destinations.create': z.strictObject({
 		body: requestDestinationCreateRequest,
 	}),
-	'destinations.deleteDestination': z.strictObject({
-		destinationId: z.string().min(1),
-	}),
-	'destinations.patchDestination': z.strictObject({
+	'destinations.delete': z.strictObject({ destinationId: z.string().min(1) }),
+	'destinations.update': z.strictObject({
 		destinationId: z.string().min(1),
 		body: requestDestinationPatchRequest,
 	}),
-	'destinations.putDestination': z.strictObject({
-		destinationId: z.string().min(1),
-		body: requestDestinationPutRequest,
-	}),
-	'connections.createConnection': z.strictObject({
+	'connections.create': z.strictObject({
 		body: requestConnectionCreateRequest,
 	}),
-	'connections.patchConnection': z.strictObject({
+	'connections.update': z.strictObject({
 		connectionId: z.string().min(1),
 		body: requestConnectionPatchRequest,
 	}),
-	'connections.deleteConnection': z.strictObject({
-		connectionId: z.string().min(1),
-	}),
-	'streams.getStreamProperties': z.strictObject({
+	'connections.delete': z.strictObject({ connectionId: z.string().min(1) }),
+	'streams.getProperties': z.strictObject({
 		sourceId: z.string(),
 		destinationId: z.string().optional(),
 		ignoreCache: z.boolean().optional(),
 	}),
-	'workspaces.createWorkspace': z.strictObject({
-		body: requestWorkspaceCreateRequest,
-	}),
-	'workspaces.updateWorkspace': z.strictObject({
+	'workspaces.create': z.strictObject({ body: requestWorkspaceCreateRequest }),
+	'workspaces.update': z.strictObject({
 		workspaceId: z.string().min(1),
 		body: requestWorkspaceUpdateRequest,
 	}),
-	'workspaces.deleteWorkspace': z.strictObject({
-		workspaceId: z.string().min(1),
-	}),
+	'workspaces.delete': z.strictObject({ workspaceId: z.string().min(1) }),
 	'workspaces.createOrUpdateWorkspaceOAuthCredentials': z.strictObject({
 		workspaceId: z.string().min(1),
 		body: requestWorkspaceOAuthCredentialsRequest,
 	}),
-	'workspaces.deleteWorkspaceOAuthCredentials': z.strictObject({
+	'workspaces.deleteOAuthCredentials': z.strictObject({
 		workspaceId: z.string().min(1),
 		actorType: z.string().min(1),
 		name: z.string().min(1),
 	}),
-	'permissions.updatePermission': z.strictObject({
+	'permissions.update': z.strictObject({
 		permissionId: z.string().min(1),
 		body: requestPermissionUpdateRequest,
 	}),
-	'permissions.deletePermission': z.strictObject({
-		permissionId: z.string().min(1),
-	}),
-	'permissions.createPermission': z.strictObject({
+	'permissions.delete': z.strictObject({ permissionId: z.string().min(1) }),
+	'permissions.create': z.strictObject({
 		body: requestPermissionCreateRequest,
 	}),
 	'organizations.createOrUpdateOrganizationOAuthCredentials': z.strictObject({
 		organizationId: z.string().min(1),
 		body: requestOrganizationOAuthCredentialsRequest,
 	}),
-	'organizations.deleteOrganizationOAuthCredentials': z.strictObject({
+	'organizations.deleteOAuthCredentials': z.strictObject({
 		organizationId: z.string().min(1),
 		actorType: z.string().min(1),
 		name: z.string().min(1),
 	}),
-	'groups.createGroup': z.strictObject({ body: requestGroupCreateRequest }),
-	'groups.updateGroup': z.strictObject({
+	'groups.create': z.strictObject({ body: requestGroupCreateRequest }),
+	'groups.update': z.strictObject({
 		groupId: z.string().min(1),
 		body: requestGroupUpdateRequest,
 	}),
-	'groups.deleteGroup': z.strictObject({ groupId: z.string().min(1) }),
-	'groups.addGroupMember': z.strictObject({
+	'groups.delete': z.strictObject({ groupId: z.string().min(1) }),
+	'groups.addMember': z.strictObject({
 		groupId: z.string().min(1),
 		body: requestGroupMemberAddRequest,
 	}),
-	'groups.removeGroupMember': z.strictObject({
+	'groups.removeMember': z.strictObject({
 		groupId: z.string().min(1),
 		userId: z.string().min(1),
 	}),
-	'groups.createGroupPermission': z.strictObject({
+	'groups.createPermission': z.strictObject({
 		groupId: z.string().min(1),
 		body: requestGroupPermissionCreateRequest,
 	}),
-	'groups.deleteGroupPermission': z.strictObject({
+	'groups.deletePermission': z.strictObject({
 		groupId: z.string().min(1),
 		permissionId: z.string().min(1),
 	}),
-	'tags.createTag': z.strictObject({ body: requestTagCreateRequest }),
-	'tags.deleteTag': z.strictObject({ tagId: z.string().min(1) }),
-	'tags.updateTag': z.strictObject({
+	'tags.create': z.strictObject({ body: requestTagCreateRequest }),
+	'tags.delete': z.strictObject({ tagId: z.string().min(1) }),
+	'tags.update': z.strictObject({
 		tagId: z.string().min(1),
 		body: requestTagPatchRequest,
 	}),
-	'embedded.listEmbeddedOrganizationsByUser': z.strictObject({}),
+	'embedded.listOrganizationsByUser': z.strictObject({}),
 };
 export const airbyteEndpointOutputSchemas = {
-	'workspaces.listWorkspaces': modelWorkspacesResponse,
-	'jobs.listJobs': modelJobsResponse,
-	'jobs.getJob': modelJobResponse,
-	'regions.listRegions': modelRegionsResponse,
-	'regions.getRegion': modelRegionResponse,
-	'dataplanes.listDataplanes': modelDataplanesResponse,
-	'dataplanes.getDataplane': modelDataplaneResponse,
-	'connectorDefinitions.listConnectorDefinitions':
-		modelConnectorDefinitionsResponse,
-	'sources.listSources': modelSourcesResponse,
-	'sources.getSource': modelSourceResponse,
-	'destinations.listDestinations': modelDestinationsResponse,
-	'destinations.getDestination': modelDestinationResponse,
-	'connections.listConnections': modelConnectionsResponse,
-	'connections.getConnection': modelConnectionResponse,
-	'workspaces.getWorkspace': modelWorkspaceResponse,
-	'permissions.getPermission': modelPermissionResponse,
-	'permissions.listPermissions': modelPermissionsResponse,
-	'organizations.listOrganizationsForUser': modelOrganizationsResponse,
-	'users.listUsersWithinAnOrganization': modelUsersResponse,
-	'groups.listGroups': modelGroupsResponse,
-	'groups.getGroup': modelGroupResponse,
-	'groups.listGroupMembers': modelGroupMembersResponse,
-	'groups.listGroupPermissions': modelGroupPermissionsResponse,
-	'tags.listTags': modelTagsResponse,
-	'tags.getTag': modelTagResponse,
+	'workspaces.list': modelWorkspacesResponse,
+	'jobs.list': modelJobsResponse,
+	'jobs.get': modelJobResponse,
+	'regions.list': modelRegionsResponse,
+	'regions.get': modelRegionResponse,
+	'dataplanes.list': modelDataplanesResponse,
+	'dataplanes.get': modelDataplaneResponse,
+	'connectorDefinitions.list': modelConnectorDefinitionsResponse,
+	'sources.list': modelSourcesResponse,
+	'sources.get': modelSourceResponse,
+	'destinations.list': modelDestinationsResponse,
+	'destinations.get': modelDestinationResponse,
+	'connections.list': modelConnectionsResponse,
+	'connections.get': modelConnectionResponse,
+	'workspaces.get': modelWorkspaceResponse,
+	'permissions.get': modelPermissionResponse,
+	'permissions.list': modelPermissionsResponse,
+	'organizations.listForUser': modelOrganizationsResponse,
+	'users.listWithinAnOrganization': modelUsersResponse,
+	'groups.list': modelGroupsResponse,
+	'groups.get': modelGroupResponse,
+	'groups.listMembers': modelGroupMembersResponse,
+	'groups.listPermissions': modelGroupPermissionsResponse,
+	'tags.list': modelTagsResponse,
+	'tags.get': modelTagResponse,
 	'jobs.create': modelJobResponse,
 	'jobs.cancel': modelJobResponse,
-	'regions.createRegion': responseRegionResponse,
-	'regions.updateRegion': responseRegionResponse,
-	'regions.deleteRegion': responseRegionResponse,
-	'dataplanes.updateDataplane': responseDataplaneResponse,
-	'dataplanes.deleteDataplane': responseDataplaneResponse,
+	'regions.create': responseRegionResponse,
+	'regions.update': responseRegionResponse,
+	'regions.delete': responseRegionResponse,
+	'dataplanes.update': responseDataplaneResponse,
+	'dataplanes.delete': responseDataplaneResponse,
 	'workspaces.listDeclarativeSourceDefinitions':
 		responseDeclarativeSourceDefinitionsResponse,
 	'workspaces.createDeclarativeSourceDefinition':
@@ -965,37 +938,35 @@ export const airbyteEndpointOutputSchemas = {
 	'workspaces.getDestinationDefinition': responseDefinitionResponse,
 	'workspaces.updateDestinationDefinition': responseDefinitionResponse,
 	'workspaces.deleteDestinationDefinition': responseDefinitionResponse,
-	'sources.createSource': responseSourceResponse,
-	'sources.patchSource': responseSourceResponse,
-	'sources.putSource': responseSourceResponse,
-	'sources.deleteSource': z.null(),
-	'destinations.createDestination': responseDestinationResponse,
-	'destinations.deleteDestination': z.null(),
-	'destinations.patchDestination': responseDestinationResponse,
-	'destinations.putDestination': responseDestinationResponse,
-	'connections.createConnection': responseConnectionResponse,
-	'connections.patchConnection': responseConnectionResponse,
-	'connections.deleteConnection': z.null(),
-	'streams.getStreamProperties': z.array(jsonObject),
-	'workspaces.createWorkspace': responseWorkspaceResponse,
-	'workspaces.updateWorkspace': responseWorkspaceResponse,
-	'workspaces.deleteWorkspace': z.null(),
+	'sources.create': responseSourceResponse,
+	'sources.update': responseSourceResponse,
+	'sources.delete': z.null(),
+	'destinations.create': responseDestinationResponse,
+	'destinations.delete': z.null(),
+	'destinations.update': responseDestinationResponse,
+	'connections.create': responseConnectionResponse,
+	'connections.update': responseConnectionResponse,
+	'connections.delete': z.null(),
+	'streams.getProperties': z.array(jsonObject),
+	'workspaces.create': responseWorkspaceResponse,
+	'workspaces.update': responseWorkspaceResponse,
+	'workspaces.delete': z.null(),
 	'workspaces.createOrUpdateWorkspaceOAuthCredentials': z.null(),
-	'workspaces.deleteWorkspaceOAuthCredentials': z.null(),
-	'permissions.updatePermission': responsePermissionResponse,
-	'permissions.deletePermission': z.null(),
-	'permissions.createPermission': responsePermissionResponse,
+	'workspaces.deleteOAuthCredentials': z.null(),
+	'permissions.update': responsePermissionResponse,
+	'permissions.delete': z.null(),
+	'permissions.create': responsePermissionResponse,
 	'organizations.createOrUpdateOrganizationOAuthCredentials': z.null(),
-	'organizations.deleteOrganizationOAuthCredentials': z.null(),
-	'groups.createGroup': responseGroupResponse,
-	'groups.updateGroup': responseGroupResponse,
-	'groups.deleteGroup': z.null(),
-	'groups.addGroupMember': responseGroupMemberResponse,
-	'groups.removeGroupMember': z.null(),
-	'groups.createGroupPermission': responseGroupPermissionResponse,
-	'groups.deleteGroupPermission': z.null(),
-	'tags.createTag': responseTagResponse,
-	'tags.deleteTag': z.null(),
-	'tags.updateTag': responseTagResponse,
-	'embedded.listEmbeddedOrganizationsByUser': responseEmbeddedOrganizationsList,
+	'organizations.deleteOAuthCredentials': z.null(),
+	'groups.create': responseGroupResponse,
+	'groups.update': responseGroupResponse,
+	'groups.delete': z.null(),
+	'groups.addMember': responseGroupMemberResponse,
+	'groups.removeMember': z.null(),
+	'groups.createPermission': responseGroupPermissionResponse,
+	'groups.deletePermission': z.null(),
+	'tags.create': responseTagResponse,
+	'tags.delete': z.null(),
+	'tags.update': responseTagResponse,
+	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList,
 };

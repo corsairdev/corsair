@@ -28,7 +28,7 @@ if (!enabled)
 			await account.keys.set_client_id(clientId!);
 			await account.keys.set_base_url(baseUrl!);
 			expect(
-				await account.api.workspaces.listWorkspaces({ limit: 1, offset: 0 }),
+				await account.api.workspaces.list({ limit: 1, offset: 0 }),
 			).toBeDefined();
 		} finally {
 			cleanup();

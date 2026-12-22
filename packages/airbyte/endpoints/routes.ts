@@ -1,5 +1,5 @@
 export const routes = {
-	'workspaces.listWorkspaces': {
+	'workspaces.list': {
 		path: '/workspaces',
 		method: 'GET',
 		riskLevel: 'read',
@@ -10,7 +10,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'jobs.listJobs': {
+	'jobs.list': {
 		path: '/jobs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -21,7 +21,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'jobs.getJob': {
+	'jobs.get': {
 		path: '/jobs/{jobId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -32,7 +32,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'regions.listRegions': {
+	'regions.list': {
 		path: '/regions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -43,7 +43,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'regions.getRegion': {
+	'regions.get': {
 		path: '/regions/{regionId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -54,7 +54,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataplanes.listDataplanes': {
+	'dataplanes.list': {
 		path: '/dataplanes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -65,7 +65,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataplanes.getDataplane': {
+	'dataplanes.get': {
 		path: '/dataplanes/{dataplaneId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -76,7 +76,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connectorDefinitions.listConnectorDefinitions': {
+	'connectorDefinitions.list': {
 		path: '/connector_definitions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -87,7 +87,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sources.listSources': {
+	'sources.list': {
 		path: '/sources',
 		method: 'GET',
 		riskLevel: 'read',
@@ -98,7 +98,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sources.getSource': {
+	'sources.get': {
 		path: '/sources/{sourceId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -109,7 +109,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'destinations.listDestinations': {
+	'destinations.list': {
 		path: '/destinations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -120,7 +120,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'destinations.getDestination': {
+	'destinations.get': {
 		path: '/destinations/{destinationId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -131,7 +131,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.listConnections': {
+	'connections.list': {
 		path: '/connections',
 		method: 'GET',
 		riskLevel: 'read',
@@ -142,7 +142,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.getConnection': {
+	'connections.get': {
 		path: '/connections/{connectionId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -153,7 +153,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workspaces.getWorkspace': {
+	'workspaces.get': {
 		path: '/workspaces/{workspaceId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -164,7 +164,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'permissions.getPermission': {
+	'permissions.get': {
 		path: '/permissions/{permissionId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -175,7 +175,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'permissions.listPermissions': {
+	'permissions.list': {
 		path: '/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -186,7 +186,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.listOrganizationsForUser': {
+	'organizations.listForUser': {
 		path: '/organizations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -197,7 +197,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.listUsersWithinAnOrganization': {
+	'users.listWithinAnOrganization': {
 		path: '/users',
 		method: 'GET',
 		riskLevel: 'read',
@@ -208,7 +208,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.listGroups': {
+	'groups.list': {
 		path: '/groups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -219,7 +219,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.getGroup': {
+	'groups.get': {
 		path: '/groups/{groupId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -230,7 +230,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.listGroupMembers': {
+	'groups.listMembers': {
 		path: '/groups/{groupId}/members',
 		method: 'GET',
 		riskLevel: 'read',
@@ -241,7 +241,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.listGroupPermissions': {
+	'groups.listPermissions': {
 		path: '/groups/{groupId}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -252,7 +252,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tags.listTags': {
+	'tags.list': {
 		path: '/tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -263,7 +263,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tags.getTag': {
+	'tags.get': {
 		path: '/tags/{tagId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -296,10 +296,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'regions.createRegion': {
+	'regions.create': {
 		path: '/regions',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a region.',
 		fixed: {},
 		status: 200,
@@ -307,10 +307,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'regions.updateRegion': {
+	'regions.update': {
 		path: '/regions/{regionId}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a region.',
 		fixed: {},
 		status: 200,
@@ -318,7 +318,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'regions.deleteRegion': {
+	'regions.delete': {
 		path: '/regions/{regionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -329,7 +329,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataplanes.updateDataplane': {
+	'dataplanes.update': {
 		path: '/dataplanes/{dataplaneId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -340,7 +340,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dataplanes.deleteDataplane': {
+	'dataplanes.delete': {
 		path: '/dataplanes/{dataplaneId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -365,7 +365,7 @@ export const routes = {
 	'workspaces.createDeclarativeSourceDefinition': {
 		path: '/workspaces/{workspaceId}/definitions/declarative_sources',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a declarative source definition.',
 		fixed: {},
 		status: 200,
@@ -420,7 +420,7 @@ export const routes = {
 	'workspaces.createSourceDefinition': {
 		path: '/workspaces/{workspaceId}/definitions/sources',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a source definition.',
 		fixed: {},
 		status: 200,
@@ -475,7 +475,7 @@ export const routes = {
 	'workspaces.createDestinationDefinition': {
 		path: '/workspaces/{workspaceId}/definitions/destinations',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a destination definition.',
 		fixed: {},
 		status: 200,
@@ -516,10 +516,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sources.createSource': {
+	'sources.create': {
 		path: '/sources',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a source.',
 		fixed: {},
 		status: 200,
@@ -527,7 +527,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sources.patchSource': {
+	'sources.update': {
 		path: '/sources/{sourceId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -538,18 +538,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sources.putSource': {
-		path: '/sources/{sourceId}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update a Source and fully overwrite it.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'sources.deleteSource': {
+	'sources.delete': {
 		path: '/sources/{sourceId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -560,10 +549,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'destinations.createDestination': {
+	'destinations.create': {
 		path: '/destinations',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a destination.',
 		fixed: {},
 		status: 200,
@@ -571,7 +560,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'destinations.deleteDestination': {
+	'destinations.delete': {
 		path: '/destinations/{destinationId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -582,7 +571,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'destinations.patchDestination': {
+	'destinations.update': {
 		path: '/destinations/{destinationId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -593,18 +582,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'destinations.putDestination': {
-		path: '/destinations/{destinationId}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update a Destination and fully overwrite it.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'connections.createConnection': {
+	'connections.create': {
 		path: '/connections',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -615,7 +593,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.patchConnection': {
+	'connections.update': {
 		path: '/connections/{connectionId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -626,7 +604,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.deleteConnection': {
+	'connections.delete': {
 		path: '/connections/{connectionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -637,7 +615,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'streams.getStreamProperties': {
+	'streams.getProperties': {
 		path: '/streams',
 		method: 'GET',
 		riskLevel: 'read',
@@ -648,10 +626,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workspaces.createWorkspace': {
+	'workspaces.create': {
 		path: '/workspaces',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a workspace.',
 		fixed: {},
 		status: 200,
@@ -659,7 +637,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workspaces.updateWorkspace': {
+	'workspaces.update': {
 		path: '/workspaces/{workspaceId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -670,7 +648,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workspaces.deleteWorkspace': {
+	'workspaces.delete': {
 		path: '/workspaces/{workspaceId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -693,7 +671,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workspaces.deleteWorkspaceOAuthCredentials': {
+	'workspaces.deleteOAuthCredentials': {
 		path: '/workspaces/{workspaceId}/oauthCredentials/{actorType}/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -705,7 +683,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'permissions.updatePermission': {
+	'permissions.update': {
 		path: '/permissions/{permissionId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -716,7 +694,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'permissions.deletePermission': {
+	'permissions.delete': {
 		path: '/permissions/{permissionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -727,7 +705,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'permissions.createPermission': {
+	'permissions.create': {
 		path: '/permissions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -750,7 +728,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'organizations.deleteOrganizationOAuthCredentials': {
+	'organizations.deleteOAuthCredentials': {
 		path: '/organizations/{organizationId}/oauthCredentials/{actorType}/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -762,7 +740,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.createGroup': {
+	'groups.create': {
 		path: '/groups',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -773,7 +751,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.updateGroup': {
+	'groups.update': {
 		path: '/groups/{groupId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -784,7 +762,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.deleteGroup': {
+	'groups.delete': {
 		path: '/groups/{groupId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -795,7 +773,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.addGroupMember': {
+	'groups.addMember': {
 		path: '/groups/{groupId}/members',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -806,7 +784,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.removeGroupMember': {
+	'groups.removeMember': {
 		path: '/groups/{groupId}/members/{userId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -817,7 +795,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'groups.createGroupPermission': {
+	'groups.createPermission': {
 		path: '/groups/{groupId}/permissions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -828,7 +806,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'groups.deleteGroupPermission': {
+	'groups.deletePermission': {
 		path: '/groups/{groupId}/permissions/{permissionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -839,7 +817,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tags.createTag': {
+	'tags.create': {
 		path: '/tags',
 		method: 'POST',
 		riskLevel: 'write',
@@ -850,7 +828,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tags.deleteTag': {
+	'tags.delete': {
 		path: '/tags/{tagId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -861,7 +839,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tags.updateTag': {
+	'tags.update': {
 		path: '/tags/{tagId}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -872,7 +850,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'embedded.listEmbeddedOrganizationsByUser': {
+	'embedded.listOrganizationsByUser': {
 		path: '/embedded/organizations',
 		method: 'GET',
 		riskLevel: 'read',

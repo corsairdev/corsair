@@ -1,7 +1,7 @@
 ---
 title: "Airbyte API: Destinations"
 sidebarTitle: "Destinations"
-description: "Airbyte API reference for Destinations: 6 `airbyte.api.*` operations with input and output types."
+description: "Airbyte API reference for Destinations: 5 `airbyte.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,20 +9,28 @@ robots: "noindex"
 Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createDestination
+## create
 
-`destinations.createDestination`
+`destinations.create`
 
 Create a destination.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.airbyte.api.destinations.createDestination({
+await corsair.airbyte.api.destinations.create({
 	body: {
 		name: 'sample',
 		workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
-		configuration: {},
+		configuration: {
+			host: 'warehouse.example.org',
+			port: 5432,
+			database: 'warehouse',
+			schema: 'public',
+			username: 'reporting',
+			ssl: true,
+		},
+		definitionId: '25c5221d-dce2-4163-ade9-739ef790f503',
 	},
 });
 ```
@@ -66,16 +74,16 @@ await corsair.airbyte.api.destinations.createDestination({
 
 ---
 
-## deleteDestination
+## delete
 
-`destinations.deleteDestination`
+`destinations.delete`
 
 Delete a Destination.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.destinations.deleteDestination({ destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+await corsair.airbyte.api.destinations.delete({ destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
 ```
 
 **Input**
@@ -91,16 +99,16 @@ await corsair.airbyte.api.destinations.deleteDestination({ destinationId: '18dcc
 
 ---
 
-## getDestination
+## get
 
-`destinations.getDestination`
+`destinations.get`
 
 Get Destination details.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.destinations.getDestination({ destinationId: 'sample' });
+await corsair.airbyte.api.destinations.get({ destinationId: 'sample' });
 ```
 
 **Input**
@@ -148,16 +156,16 @@ await corsair.airbyte.api.destinations.getDestination({ destinationId: 'sample' 
 
 ---
 
-## listDestinations
+## list
 
-`destinations.listDestinations`
+`destinations.list`
 
 List destinations.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.destinations.listDestinations({ limit: 1, offset: 0 });
+await corsair.airbyte.api.destinations.list({ limit: 1, offset: 0 });
 ```
 
 **Input**
@@ -206,16 +214,16 @@ await corsair.airbyte.api.destinations.listDestinations({ limit: 1, offset: 0 })
 
 ---
 
-## patchDestination
+## update
 
-`destinations.patchDestination`
+`destinations.update`
 
 Update a Destination.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.destinations.patchDestination({
+await corsair.airbyte.api.destinations.update({
 	destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
 	body: { name: 'sample' },
 });
@@ -235,62 +243,6 @@ await corsair.airbyte.api.destinations.patchDestination({
 {
   name?: string,
   configuration?: Record<string, JsonValue>,
-  resourceAllocation?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `destinationId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `destinationType` | `string \| null` | No | — |
-| `definitionId` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `createdAt` | `number \| string \| null` | No | — |
-| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
-## putDestination
-
-`destinations.putDestination`
-
-Update a Destination and fully overwrite it.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airbyte.api.destinations.putDestination({
-	destinationId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
-	body: {
-		name: 'sample',
-		configuration: {},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `destinationId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  configuration: Record<string, JsonValue>,
   resourceAllocation?: Record<string, JsonValue>
 }
 ```

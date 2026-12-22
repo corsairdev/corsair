@@ -9,13 +9,61 @@ robots: "noindex"
 Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## create
+
+`workspaces.create`
+
+Create a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.airbyte.api.workspaces.create({
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  organizationId?: string,
+  notifications?: Record<string, JsonValue>,
+  regionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dataResidency` | `string \| null` | No | — |
+
+
+
+---
+
 ## createDeclarativeSourceDefinition
 
 `workspaces.createDeclarativeSourceDefinition`
 
 Create a declarative source definition.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.airbyte.api.workspaces.createDeclarativeSourceDefinition({
@@ -67,7 +115,7 @@ await corsair.airbyte.api.workspaces.createDeclarativeSourceDefinition({
 
 Create a destination definition.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.airbyte.api.workspaces.createDestinationDefinition({
@@ -165,7 +213,7 @@ await corsair.airbyte.api.workspaces.createOrUpdateWorkspaceOAuthCredentials({
 
 Create a source definition.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.airbyte.api.workspaces.createSourceDefinition({
@@ -211,50 +259,27 @@ await corsair.airbyte.api.workspaces.createSourceDefinition({
 
 ---
 
-## createWorkspace
+## delete
 
-`workspaces.createWorkspace`
+`workspaces.delete`
 
-Create a workspace.
+Delete a Workspace.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.workspaces.createWorkspace({
-	body: { name: 'sample' },
-});
+await corsair.airbyte.api.workspaces.delete({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  organizationId?: string,
-  notifications?: Record<string, JsonValue>,
-  regionId?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `workspaceId` | `string` | Yes | — |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `dataResidency` | `string \| null` | No | — |
-
+**Output:** `null`
 
 
 ---
@@ -328,6 +353,33 @@ await corsair.airbyte.api.workspaces.deleteDestinationDefinition({ workspaceId: 
 
 ---
 
+## deleteOAuthCredentials
+
+`workspaces.deleteOAuthCredentials`
+
+Delete OAuth override credentials for a workspace and source/destination type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.workspaces.deleteOAuthCredentials({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', actorType: 'source', name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+| `actorType` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ## deleteSourceDefinition
 
 `workspaces.deleteSourceDefinition`
@@ -363,16 +415,16 @@ await corsair.airbyte.api.workspaces.deleteSourceDefinition({ workspaceId: '18dc
 
 ---
 
-## deleteWorkspace
+## get
 
-`workspaces.deleteWorkspace`
+`workspaces.get`
 
-Delete a Workspace.
+Get Workspace details.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.workspaces.deleteWorkspace({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+await corsair.airbyte.api.workspaces.get({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
 ```
 
 **Input**
@@ -383,34 +435,14 @@ await corsair.airbyte.api.workspaces.deleteWorkspace({ workspaceId: '18dccc91-0a
 
 
 
-**Output:** `null`
-
-
----
-
-## deleteWorkspaceOAuthCredentials
-
-`workspaces.deleteWorkspaceOAuthCredentials`
-
-Delete OAuth override credentials for a workspace and source/destination type.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airbyte.api.workspaces.deleteWorkspaceOAuthCredentials({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', actorType: 'source', name: 'sample' });
-```
-
-**Input**
+**Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | — |
-| `actorType` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dataResidency` | `string \| null` | No | — |
 
-
-
-**Output:** `null`
 
 
 ---
@@ -519,23 +551,26 @@ await corsair.airbyte.api.workspaces.getSourceDefinition({ workspaceId: '18dccc9
 
 ---
 
-## getWorkspace
+## list
 
-`workspaces.getWorkspace`
+`workspaces.list`
 
-Get Workspace details.
+List workspaces.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.workspaces.getWorkspace({ workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+await corsair.airbyte.api.workspaces.list({ limit: 1, offset: 0 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | — |
+| `workspaceIds` | `string \| string[]` | No | — |
+| `includeDeleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
 
 
 
@@ -543,9 +578,26 @@ await corsair.airbyte.api.workspaces.getWorkspace({ workspaceId: '18dccc91-0ab1-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `dataResidency` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `data` | `object[] \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workspaceId?: string | null,
+  name?: string | null,
+  dataResidency?: string | null
+}[] | {
+  workspaceId?: string | null,
+  name?: string | null,
+  dataResidency?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -647,26 +699,40 @@ await corsair.airbyte.api.workspaces.listSourceDefinitions({ workspaceId: '18dcc
 
 ---
 
-## listWorkspaces
+## update
 
-`workspaces.listWorkspaces`
+`workspaces.update`
 
-List workspaces.
+Update a workspace.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.workspaces.listWorkspaces({ limit: 1, offset: 0 });
+await corsair.airbyte.api.workspaces.update({
+	workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample' },
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceIds` | `string \| string[]` | No | — |
-| `includeDeleted` | `boolean` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `workspaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  notifications?: Record<string, JsonValue>,
+  regionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -674,26 +740,9 @@ await corsair.airbyte.api.workspaces.listWorkspaces({ limit: 1, offset: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `previous` | `string \| null` | No | — |
-| `next` | `string \| null` | No | — |
-| `data` | `object[] \| object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  workspaceId?: string | null,
-  name?: string | null,
-  dataResidency?: string | null
-}[] | {
-  workspaceId?: string | null,
-  name?: string | null,
-  dataResidency?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
+| `workspaceId` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `dataResidency` | `string \| null` | No | — |
 
 
 
@@ -850,55 +899,6 @@ await corsair.airbyte.api.workspaces.updateSourceDefinition({
 | `dockerRepository` | `string \| null` | No | — |
 | `dockerImageTag` | `string \| null` | No | — |
 | `documentationUrl` | `string \| null` | No | — |
-
-
-
----
-
-## updateWorkspace
-
-`workspaces.updateWorkspace`
-
-Update a workspace.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airbyte.api.workspaces.updateWorkspace({
-	workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
-	body: { name: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  notifications?: Record<string, JsonValue>,
-  regionId?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `dataResidency` | `string \| null` | No | — |
 
 
 

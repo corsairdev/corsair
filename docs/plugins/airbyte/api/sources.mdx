@@ -1,7 +1,7 @@
 ---
 title: "Airbyte API: Sources"
 sidebarTitle: "Sources"
-description: "Airbyte API reference for Sources: 6 `airbyte.api.*` operations with input and output types."
+description: "Airbyte API reference for Sources: 5 `airbyte.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,20 +9,28 @@ robots: "noindex"
 Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createSource
+## create
 
-`sources.createSource`
+`sources.create`
 
 Create a source.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.airbyte.api.sources.createSource({
+await corsair.airbyte.api.sources.create({
 	body: {
 		name: 'sample',
 		workspaceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
-		configuration: {},
+		configuration: {
+			host: 'warehouse.example.org',
+			port: 5432,
+			database: 'warehouse',
+			schema: 'public',
+			username: 'reporting',
+			ssl: true,
+		},
+		definitionId: 'decd338e-5647-4c0b-adf4-da0e75f5a750',
 	},
 });
 ```
@@ -67,16 +75,16 @@ await corsair.airbyte.api.sources.createSource({
 
 ---
 
-## deleteSource
+## delete
 
-`sources.deleteSource`
+`sources.delete`
 
 Delete a Source.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.sources.deleteSource({ sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
+await corsair.airbyte.api.sources.delete({ sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826' });
 ```
 
 **Input**
@@ -92,16 +100,16 @@ await corsair.airbyte.api.sources.deleteSource({ sourceId: '18dccc91-0ab1-4f72-9
 
 ---
 
-## getSource
+## get
 
-`sources.getSource`
+`sources.get`
 
 Get Source details.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.sources.getSource({ sourceId: 'sample' });
+await corsair.airbyte.api.sources.get({ sourceId: 'sample' });
 ```
 
 **Input**
@@ -149,16 +157,16 @@ await corsair.airbyte.api.sources.getSource({ sourceId: 'sample' });
 
 ---
 
-## listSources
+## list
 
-`sources.listSources`
+`sources.list`
 
 List sources.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airbyte.api.sources.listSources({ limit: 1, offset: 0 });
+await corsair.airbyte.api.sources.list({ limit: 1, offset: 0 });
 ```
 
 **Input**
@@ -207,16 +215,16 @@ await corsair.airbyte.api.sources.listSources({ limit: 1, offset: 0 });
 
 ---
 
-## patchSource
+## update
 
-`sources.patchSource`
+`sources.update`
 
 Update a Source.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airbyte.api.sources.patchSource({
+await corsair.airbyte.api.sources.update({
 	sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
 	body: { name: 'sample' },
 });
@@ -238,62 +246,6 @@ await corsair.airbyte.api.sources.patchSource({
   workspaceId?: string,
   configuration?: Record<string, JsonValue>,
   secretId?: string,
-  resourceAllocation?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sourceId` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `sourceType` | `string \| null` | No | — |
-| `definitionId` | `string \| null` | No | — |
-| `workspaceId` | `string \| null` | No | — |
-| `createdAt` | `number \| string \| null` | No | — |
-| `resourceAllocation` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
-## putSource
-
-`sources.putSource`
-
-Update a Source and fully overwrite it.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airbyte.api.sources.putSource({
-	sourceId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
-	body: {
-		name: 'sample',
-		configuration: {},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `sourceId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  configuration: Record<string, JsonValue>,
   resourceAllocation?: Record<string, JsonValue>
 }
 ```
