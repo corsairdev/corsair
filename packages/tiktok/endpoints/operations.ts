@@ -18,7 +18,12 @@ import type {
 	TikTokOperationInputs,
 	TikTokOperationOutputs,
 } from './operation-types';
-import { readVideo, sendVideo, uploadSource } from './video-upload';
+import {
+	readVideo,
+	refuseDirectPost,
+	sendVideo,
+	uploadSource,
+} from './video-upload';
 
 export type TikTokOperationEndpoint<Id extends TikTokOperationId> =
 	CorsairEndpoint<
@@ -116,6 +121,7 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		refuseDirectPost(ctx, id, valid);
 		// `video` is this plugin's own field: TikTok gets the upload it announces.
 		const file = valid.video as FileInput | undefined;
 		valid.video = undefined;

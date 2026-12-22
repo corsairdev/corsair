@@ -1,5 +1,7 @@
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
+import type { TikTokContext } from '../index';
+import type { TikTokOperationId } from './operation-types';
 
 /** Held in memory until it is sent, so well under TikTok's own 4 GB. */
 const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
@@ -117,4 +119,26 @@ export async function sendVideo(
 			);
 		}
 	}
+}
+
+/**
+ * Direct posting needs `video.publish`, which Corsair's TikTok app doesn't have
+ * yet. TikTok would answer 401, which reads as a sign-in to renew, and signing
+ * in again would change nothing.
+ */
+export function refuseDirectPost(
+	ctx: Pick<TikTokContext, 'options'>,
+	id: TikTokOperationId,
+	// unknown: the operation's validated fields, which differ per operation.
+	input: Record<string, unknown>,
+): void {
+	if (ctx.options?.authType !== 'managed') return;
+	const direct =
+		id === 'videos.post' ||
+		id === 'creatorInfo.get' ||
+		(id === 'photos.post' && input.post_mode === 'DIRECT_POST');
+	if (!direct) return;
+	throw new Error(
+		`tiktok ${id} can't run on a Corsair TikTok sign-in: posting straight to a profile needs TikTok's video.publish permission, which that sign-in doesn't include. Send a draft with videos.upload and the user posts it from their TikTok inbox, or connect your own TikTok app (oauth_2).`,
+	);
 }
