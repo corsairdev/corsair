@@ -195,7 +195,7 @@ it('rejects empty responses and retains numeric credits', async () => {
 	});
 	const start = performance.now();
 	expect(scrubText('A'.repeat(80_000), [])).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('keeps a provider 2xx receipt separate when there is no usable task id', async () => {

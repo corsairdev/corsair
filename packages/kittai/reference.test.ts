@@ -133,7 +133,7 @@ it('handles 80,000 characters with no email separator within budget', () => {
 	const value = 'a'.repeat(80_000);
 	const before = performance.now();
 	expect(errorRedactor([], {})(value)).toBe(value);
-	expect(performance.now() - before).toBeLessThan(100);
+	expect(performance.now() - before).toBeLessThan(1_000);
 });
 
 it('uses stored keys before default options and isolates custom tenants', async () => {

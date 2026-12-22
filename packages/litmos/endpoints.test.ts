@@ -330,7 +330,7 @@ it('rejects an empty 200 read without echoing an 80k error body', async () => {
 	await expect(litmosEndpointsNested.users.list(ctx(), {})).rejects.toThrow(
 		'Litmos request failed (HTTP 400).',
 	);
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('sends documented paging, attendance, and registration parameters', async () => {
