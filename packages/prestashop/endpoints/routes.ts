@@ -178,7 +178,7 @@ export const routes = {
 		path: '/api/carts',
 		riskLevel: 'destructive',
 		description:
-			'Create a cart. Supply the writable fields from the shop schema.',
+			'Create a cart. Supply the writable fields from the shop schema. Sending cart_rows replaces all rows.',
 		empty: false,
 		resource: 'cart',
 	},
@@ -187,7 +187,7 @@ export const routes = {
 		path: '/api/carts/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Update a cart. Supply the writable fields from the shop schema.',
+			'Update a cart. Supply the writable fields from the shop schema. Sending cart_rows replaces all rows.',
 		empty: false,
 		resource: 'cart',
 	},
@@ -216,18 +216,18 @@ export const routes = {
 	'categories.create': {
 		method: 'POST',
 		path: '/api/categories',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Create a category. Supply the writable fields from the shop schema.',
+			'Edit category text. Use categories.createWithStatus to change visibility or links.',
 		empty: false,
 		resource: 'category',
 	},
 	'categories.update': {
 		method: 'PATCH',
 		path: '/api/categories/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Update a category. Supply the writable fields from the shop schema.',
+			'Edit category text. Use categories.updateWithStatus to change visibility or links.',
 		empty: false,
 		resource: 'category',
 	},
@@ -417,8 +417,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/currencies',
 		riskLevel: 'destructive',
-		description:
-			'Create a currency. Supply the writable fields from the shop schema. Use currencies.createWithStatus to change live settings.',
+		description: 'Create a currency and set its conversion rate.',
 		empty: false,
 		resource: 'currency',
 	},
@@ -2207,7 +2206,7 @@ export const routes = {
 		path: '/api/products',
 		riskLevel: 'destructive',
 		description:
-			'Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+			'Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set.',
 		empty: false,
 		resource: 'product',
 	},
@@ -2216,7 +2215,7 @@ export const routes = {
 		path: '/api/products/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+			'Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set.',
 		empty: false,
 		resource: 'product',
 	},
@@ -2411,22 +2410,6 @@ export const routes = {
 		empty: false,
 		resource: 'combination',
 	},
-	'contacts.createWithStatus': {
-		method: 'POST',
-		path: '/api/contacts',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a contact.',
-		empty: false,
-		resource: 'contact',
-	},
-	'contacts.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/contacts/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a contact.',
-		empty: false,
-		resource: 'contact',
-	},
 	'customizations.updateWithStatus': {
 		method: 'PATCH',
 		path: '/api/customizations/{id}',
@@ -2452,228 +2435,22 @@ export const routes = {
 		empty: false,
 		resource: 'group',
 	},
-	'guests.createWithStatus': {
+	'categories.createWithStatus': {
 		method: 'POST',
-		path: '/api/guests',
+		path: '/api/categories',
 		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a guest.',
+		description:
+			'Change category visibility, parent or associations. A supplied category list replaces the whole set.',
 		empty: false,
-		resource: 'guest',
+		resource: 'category',
 	},
-	'guests.updateWithStatus': {
+	'categories.updateWithStatus': {
 		method: 'PATCH',
-		path: '/api/guests/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a guest.',
-		empty: false,
-		resource: 'guest',
-	},
-	'imageTypes.createWithStatus': {
-		method: 'POST',
-		path: '/api/image_types',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a image type.',
-		empty: false,
-		resource: 'image_type',
-	},
-	'imageTypes.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/image_types/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a image type.',
-		empty: false,
-		resource: 'image_type',
-	},
-	'priceRanges.createWithStatus': {
-		method: 'POST',
-		path: '/api/price_ranges',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a price range.',
-		empty: false,
-		resource: 'price_range',
-	},
-	'priceRanges.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/price_ranges/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a price range.',
-		empty: false,
-		resource: 'price_range',
-	},
-	'productCustomizationFields.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_customization_fields',
+		path: '/api/categories/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Change pricing, associations or visibility on a customization field.',
+			'Change category visibility, parent or associations. A supplied category list replaces the whole set.',
 		empty: false,
-		resource: 'customization_field',
-	},
-	'productCustomizationFields.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_customization_fields/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a customization field.',
-		empty: false,
-		resource: 'customization_field',
-	},
-	'productFeatureValues.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_feature_values',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product feature value.',
-		empty: false,
-		resource: 'product_feature_value',
-	},
-	'productFeatureValues.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_feature_values/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product feature value.',
-		empty: false,
-		resource: 'product_feature_value',
-	},
-	'productFeatures.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_features',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product feature.',
-		empty: false,
-		resource: 'product_feature',
-	},
-	'productFeatures.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_features/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product feature.',
-		empty: false,
-		resource: 'product_feature',
-	},
-	'productOptionValues.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_option_values',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product option value.',
-		empty: false,
-		resource: 'product_option_value',
-	},
-	'productOptionValues.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_option_values/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product option value.',
-		empty: false,
-		resource: 'product_option_value',
-	},
-	'productOptions.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_options',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product option.',
-		empty: false,
-		resource: 'product_option',
-	},
-	'productOptions.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_options/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product option.',
-		empty: false,
-		resource: 'product_option',
-	},
-	'productSuppliers.createWithStatus': {
-		method: 'POST',
-		path: '/api/product_suppliers',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product supplier.',
-		empty: false,
-		resource: 'product_supplier',
-	},
-	'productSuppliers.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/product_suppliers/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a product supplier.',
-		empty: false,
-		resource: 'product_supplier',
-	},
-	'stockMovementReasons.createWithStatus': {
-		method: 'POST',
-		path: '/api/stock_movement_reasons',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a stock movement reason.',
-		empty: false,
-		resource: 'stock_movement_reason',
-	},
-	'stockMovementReasons.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/stock_movement_reasons/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a stock movement reason.',
-		empty: false,
-		resource: 'stock_movement_reason',
-	},
-	'tags.createWithStatus': {
-		method: 'POST',
-		path: '/api/tags',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a tag.',
-		empty: false,
-		resource: 'tag',
-	},
-	'tags.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/tags/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a tag.',
-		empty: false,
-		resource: 'tag',
-	},
-	'warehouses.createWithStatus': {
-		method: 'POST',
-		path: '/api/warehouses',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a warehouse.',
-		empty: false,
-		resource: 'warehouse',
-	},
-	'warehouses.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/warehouses/{id}',
-		riskLevel: 'destructive',
-		description: 'Change pricing, associations or visibility on a warehouse.',
-		empty: false,
-		resource: 'warehouse',
-	},
-	'weightRanges.createWithStatus': {
-		method: 'POST',
-		path: '/api/weight_ranges',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a weight range.',
-		empty: false,
-		resource: 'weight_range',
-	},
-	'weightRanges.updateWithStatus': {
-		method: 'PATCH',
-		path: '/api/weight_ranges/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Change pricing, associations or visibility on a weight range.',
-		empty: false,
-		resource: 'weight_range',
+		resource: 'category',
 	},
 } as const;

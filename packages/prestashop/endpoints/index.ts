@@ -20,6 +20,11 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (
+				issue?.code === 'custom' &&
+				/^Use [A-Za-z0-9.]+ for /.test(issue.message)
+			)
+				throw new Error(issue.message);
 			const path =
 				issue?.path.map(String).join('.') ||
 				(issue?.code === 'invalid_union'
@@ -101,6 +106,8 @@ export const endpoints = {
 		create: operation('categories.create'),
 		update: operation('categories.update'),
 		remove: operation('categories.remove'),
+		createWithStatus: operation('categories.createWithStatus'),
+		updateWithStatus: operation('categories.updateWithStatus'),
 	},
 	combinations: {
 		list: operation('combinations.list'),
@@ -117,8 +124,6 @@ export const endpoints = {
 		create: operation('contacts.create'),
 		update: operation('contacts.update'),
 		remove: operation('contacts.remove'),
-		createWithStatus: operation('contacts.createWithStatus'),
-		updateWithStatus: operation('contacts.updateWithStatus'),
 	},
 	contentManagementSystem: {
 		list: operation('contentManagementSystem.list'),
@@ -197,8 +202,6 @@ export const endpoints = {
 		create: operation('guests.create'),
 		update: operation('guests.update'),
 		remove: operation('guests.remove'),
-		createWithStatus: operation('guests.createWithStatus'),
-		updateWithStatus: operation('guests.updateWithStatus'),
 	},
 	imageTypes: {
 		list: operation('imageTypes.list'),
@@ -206,8 +209,6 @@ export const endpoints = {
 		create: operation('imageTypes.create'),
 		update: operation('imageTypes.update'),
 		remove: operation('imageTypes.remove'),
-		createWithStatus: operation('imageTypes.createWithStatus'),
-		updateWithStatus: operation('imageTypes.updateWithStatus'),
 	},
 	languages: {
 		list: operation('languages.list'),
@@ -303,8 +304,6 @@ export const endpoints = {
 		create: operation('priceRanges.create'),
 		update: operation('priceRanges.update'),
 		remove: operation('priceRanges.remove'),
-		createWithStatus: operation('priceRanges.createWithStatus'),
-		updateWithStatus: operation('priceRanges.updateWithStatus'),
 	},
 	productCustomizationFields: {
 		list: operation('productCustomizationFields.list'),
@@ -312,8 +311,6 @@ export const endpoints = {
 		create: operation('productCustomizationFields.create'),
 		update: operation('productCustomizationFields.update'),
 		remove: operation('productCustomizationFields.remove'),
-		createWithStatus: operation('productCustomizationFields.createWithStatus'),
-		updateWithStatus: operation('productCustomizationFields.updateWithStatus'),
 	},
 	productFeatureValues: {
 		list: operation('productFeatureValues.list'),
@@ -321,8 +318,6 @@ export const endpoints = {
 		create: operation('productFeatureValues.create'),
 		update: operation('productFeatureValues.update'),
 		remove: operation('productFeatureValues.remove'),
-		createWithStatus: operation('productFeatureValues.createWithStatus'),
-		updateWithStatus: operation('productFeatureValues.updateWithStatus'),
 	},
 	productFeatures: {
 		list: operation('productFeatures.list'),
@@ -330,8 +325,6 @@ export const endpoints = {
 		create: operation('productFeatures.create'),
 		update: operation('productFeatures.update'),
 		remove: operation('productFeatures.remove'),
-		createWithStatus: operation('productFeatures.createWithStatus'),
-		updateWithStatus: operation('productFeatures.updateWithStatus'),
 	},
 	productOptionValues: {
 		list: operation('productOptionValues.list'),
@@ -339,8 +332,6 @@ export const endpoints = {
 		create: operation('productOptionValues.create'),
 		update: operation('productOptionValues.update'),
 		remove: operation('productOptionValues.remove'),
-		createWithStatus: operation('productOptionValues.createWithStatus'),
-		updateWithStatus: operation('productOptionValues.updateWithStatus'),
 	},
 	productOptions: {
 		list: operation('productOptions.list'),
@@ -348,8 +339,6 @@ export const endpoints = {
 		create: operation('productOptions.create'),
 		update: operation('productOptions.update'),
 		remove: operation('productOptions.remove'),
-		createWithStatus: operation('productOptions.createWithStatus'),
-		updateWithStatus: operation('productOptions.updateWithStatus'),
 	},
 	productSuppliers: {
 		list: operation('productSuppliers.list'),
@@ -357,8 +346,6 @@ export const endpoints = {
 		create: operation('productSuppliers.create'),
 		update: operation('productSuppliers.update'),
 		remove: operation('productSuppliers.remove'),
-		createWithStatus: operation('productSuppliers.createWithStatus'),
-		updateWithStatus: operation('productSuppliers.updateWithStatus'),
 	},
 	shopGroups: {
 		list: operation('shopGroups.list'),
@@ -415,8 +402,6 @@ export const endpoints = {
 		create: operation('stockMovementReasons.create'),
 		update: operation('stockMovementReasons.update'),
 		remove: operation('stockMovementReasons.remove'),
-		createWithStatus: operation('stockMovementReasons.createWithStatus'),
-		updateWithStatus: operation('stockMovementReasons.updateWithStatus'),
 	},
 	stockMovements: {
 		list: operation('stockMovements.list'),
@@ -446,8 +431,6 @@ export const endpoints = {
 		create: operation('tags.create'),
 		update: operation('tags.update'),
 		remove: operation('tags.remove'),
-		createWithStatus: operation('tags.createWithStatus'),
-		updateWithStatus: operation('tags.updateWithStatus'),
 	},
 	taxRuleGroups: {
 		list: operation('taxRuleGroups.list'),
@@ -475,8 +458,6 @@ export const endpoints = {
 		get: operation('warehouses.get'),
 		create: operation('warehouses.create'),
 		update: operation('warehouses.update'),
-		createWithStatus: operation('warehouses.createWithStatus'),
-		updateWithStatus: operation('warehouses.updateWithStatus'),
 	},
 	weightRanges: {
 		list: operation('weightRanges.list'),
@@ -484,8 +465,6 @@ export const endpoints = {
 		create: operation('weightRanges.create'),
 		update: operation('weightRanges.update'),
 		remove: operation('weightRanges.remove'),
-		createWithStatus: operation('weightRanges.createWithStatus'),
-		updateWithStatus: operation('weightRanges.updateWithStatus'),
 	},
 	zones: {
 		list: operation('zones.list'),

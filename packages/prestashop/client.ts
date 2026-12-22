@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
 function escapeXml(v: unknown) {
@@ -45,6 +46,9 @@ const associationNames = {
 	accessories: 'product',
 	groups: 'group',
 	attachments: 'attachment',
+	product_bundle: 'product',
+	stock_availables: 'stock_available',
+	customizations: 'customization',
 } as const;
 
 function associationXml(
@@ -199,7 +203,7 @@ export async function send(
 		server.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:api|index\.php|[a-z]{2}|admin[a-z0-9_-]*\/index\.php(?:\/.*)?)$/i,
+				/\/(?:api|index\.php|admin[a-z0-9_-]*\/index\.php(?:\/.*)?)$/i,
 				'',
 			);
 	const url = new URL(root + target);
@@ -275,6 +279,8 @@ export async function send(
 	}
 	try {
 		if (isDownload) {
+			if (response.headers.get('content-type')?.includes('text/html'))
+				throw new Error('Expected a product image but received HTML.');
 			const bytes = await readBytes(response);
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
@@ -299,7 +305,7 @@ export async function send(
 		if (method === 'DELETE' && !text.trim()) return null;
 		return scrub(JSON.parse(text));
 	} catch (error) {
-		if (error instanceof ResponseTooLarge) throw error;
+		if (!(error instanceof SyntaxError)) throw error;
 		return undefined;
 	}
 }

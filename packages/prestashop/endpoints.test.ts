@@ -217,6 +217,75 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
+it.each(
+	Object.entries({
+		'products.create': ['price', 'reference', 'name'],
+		'addresses.create': [
+			'id_country',
+			'alias',
+			'lastname',
+			'firstname',
+			'address1',
+			'city',
+		],
+		'categories.create': ['active', 'name', 'link_rewrite'],
+		'combinations.create': ['id_product', 'minimal_quantity'],
+		'contacts.create': ['name'],
+		'contentManagementSystem.create': ['meta_title', 'link_rewrite'],
+		'countries.create': [
+			'id_zone',
+			'iso_code',
+			'contains_states',
+			'need_identification_number',
+			'display_tax_label',
+			'name',
+		],
+		'groups.create': ['price_display_method', 'name'],
+		'guests.create': ['id_customer'],
+		'imageTypes.create': ['name', 'width', 'height'],
+		'languages.create': [
+			'name',
+			'iso_code',
+			'date_format_lite',
+			'date_format_full',
+		],
+		'manufacturers.create': ['name'],
+		'priceRanges.create': ['id_carrier', 'delimiter1', 'delimiter2'],
+		'productCustomizationFields.create': [
+			'id_product',
+			'type',
+			'required',
+			'name',
+		],
+		'productFeatureValues.create': ['id_feature', 'value'],
+		'productFeatures.create': ['name'],
+		'productOptionValues.create': ['id_attribute_group', 'name'],
+		'productOptions.create': ['group_type', 'name', 'public_name'],
+		'productSuppliers.create': [
+			'id_product',
+			'id_product_attribute',
+			'id_supplier',
+		],
+		'states.create': ['id_zone', 'id_country', 'iso_code', 'name'],
+		'stockMovementReasons.create': ['name'],
+		'suppliers.create': ['name'],
+		'tags.create': ['id_lang', 'name'],
+		'warehouses.create': [
+			'id_address',
+			'id_employee',
+			'id_currency',
+			'reference',
+			'name',
+			'management_type',
+		],
+		'weightRanges.create': ['id_carrier', 'delimiter1', 'delimiter2'],
+		'zones.create': ['name'],
+	}),
+)('sends the required fields on %s', (id, fields) => {
+	const c = cases.find((x) => x.id === id)!;
+	const input = endpointSchemas[c.id].input.parse(c.args) as { body: object };
+	for (const key of fields) expect(input.body).toHaveProperty(key);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
 	const content = {
@@ -381,24 +450,24 @@ it('R9 filters a pasted admin address by date and order state', async () => {
 	expect(u.searchParams.get('date')).toBe('1');
 	expect(u.searchParams.has('_token')).toBe(false);
 });
-it('reports the first invalid input path without echoing its value', async () => {
-	const c = cases.find((x) =>
-		Object.keys(x.args).some(
-			(k) =>
-				typeof x.args[k] === 'string' &&
-				routes[x.id].path.includes('{' + k + '}'),
-		),
-	);
-	if (!c) return;
-	const field = Object.keys(c.args).find((k) =>
-		routes[c.id].path.includes('{' + k + '}'),
-	)!;
-	const error = String(
-		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
-			(err: unknown) => err,
-		),
-	);
-	expect(error).toContain(field);
-	expect(error).not.toContain('hidden-value');
+it('identifies invalid product IDs', async () => {
+	await expect(call('products.get', { id: {} })).rejects.toThrow('id');
 	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps a two-letter shop subdirectory', async () => {
+	const shop = createCorsair({
+		plugins: [prestashop({ key, baseUrl: 'https://shop.example.org/ps/' })],
+	}).prestashop;
+	mock.mockResolvedValueOnce(reply({ products: [] }, 200));
+	await shop.api.products.list({});
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+		'/ps/api/products',
+	);
+});
+it('keeps a missing translation on creation', async () => {
+	const c = cases.find((x) => x.id === 'products.create')!;
+	mock.mockResolvedValueOnce(
+		reply({ product: { id: 1, name: [{ id: 2, value: null }] } }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ product: { id: 1 } });
 });

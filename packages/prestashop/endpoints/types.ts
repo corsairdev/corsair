@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -18,6 +20,9 @@ const associationNames = {
 	accessories: 'product',
 	groups: 'group',
 	attachments: 'attachment',
+	product_bundle: 'product',
+	stock_availables: 'stock_available',
+	customizations: 'customization',
 } as const;
 const links = z.partialRecord(
 	z.enum(Object.keys(associationNames) as (keyof typeof associationNames)[]),
@@ -109,7 +114,7 @@ export const prestashopEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
 				),
 			'Use products.createWithStatus for price, availability or association changes.',
 		)
@@ -415,17 +420,36 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'categories.create': z.strictObject({ body: xmlFields }),
-	'categories.update': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
+	'categories.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v.body,
+					/^(active|id_parent|id_shop|associations)$/i,
+				),
+			'Use categories.createWithStatus for category visibility and links.',
+		)
+		.transform((v) => ({ ...v, body: { ...v.body, active: 0 } })),
+	'categories.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v.body,
+					/^(active|id_parent|id_shop|associations)$/i,
+				),
+			'Use categories.updateWithStatus for category visibility and links.',
+		),
 	'categories.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -543,35 +567,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'contacts.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use contacts.createWithStatus for price, availability or association changes.',
-		),
-	'contacts.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use contacts.updateWithStatus for price, availability or association changes.',
-		),
+	'contacts.create': z.strictObject({ body: xmlFields }),
+	'contacts.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'contacts.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -1116,7 +1122,7 @@ export const prestashopEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
 				),
 			'Use groups.createWithStatus for price, availability or association changes.',
 		),
@@ -1183,35 +1189,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'guests.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use guests.createWithStatus for price, availability or association changes.',
-		),
-	'guests.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use guests.updateWithStatus for price, availability or association changes.',
-		),
+	'guests.create': z.strictObject({ body: xmlFields }),
+	'guests.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'guests.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -1256,35 +1244,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'imageTypes.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use imageTypes.createWithStatus for price, availability or association changes.',
-		),
-	'imageTypes.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use imageTypes.updateWithStatus for price, availability or association changes.',
-		),
+	'imageTypes.create': z.strictObject({ body: xmlFields }),
+	'imageTypes.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'imageTypes.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2025,35 +1995,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'priceRanges.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use priceRanges.createWithStatus for price, availability or association changes.',
-		),
-	'priceRanges.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use priceRanges.updateWithStatus for price, availability or association changes.',
-		),
+	'priceRanges.create': z.strictObject({ body: xmlFields }),
+	'priceRanges.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'priceRanges.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2098,35 +2050,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productCustomizationFields.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productCustomizationFields.createWithStatus for price, availability or association changes.',
-		),
-	'productCustomizationFields.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productCustomizationFields.updateWithStatus for price, availability or association changes.',
-		),
+	'productCustomizationFields.create': z.strictObject({ body: xmlFields }),
+	'productCustomizationFields.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productCustomizationFields.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2171,35 +2105,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productFeatureValues.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productFeatureValues.createWithStatus for price, availability or association changes.',
-		),
-	'productFeatureValues.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productFeatureValues.updateWithStatus for price, availability or association changes.',
-		),
+	'productFeatureValues.create': z.strictObject({ body: xmlFields }),
+	'productFeatureValues.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productFeatureValues.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2244,35 +2160,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productFeatures.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productFeatures.createWithStatus for price, availability or association changes.',
-		),
-	'productFeatures.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productFeatures.updateWithStatus for price, availability or association changes.',
-		),
+	'productFeatures.create': z.strictObject({ body: xmlFields }),
+	'productFeatures.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productFeatures.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2317,35 +2215,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productOptionValues.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productOptionValues.createWithStatus for price, availability or association changes.',
-		),
-	'productOptionValues.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productOptionValues.updateWithStatus for price, availability or association changes.',
-		),
+	'productOptionValues.create': z.strictObject({ body: xmlFields }),
+	'productOptionValues.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productOptionValues.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2390,35 +2270,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productOptions.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productOptions.createWithStatus for price, availability or association changes.',
-		),
-	'productOptions.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productOptions.updateWithStatus for price, availability or association changes.',
-		),
+	'productOptions.create': z.strictObject({ body: xmlFields }),
+	'productOptions.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productOptions.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2463,35 +2325,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'productSuppliers.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productSuppliers.createWithStatus for price, availability or association changes.',
-		),
-	'productSuppliers.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use productSuppliers.updateWithStatus for price, availability or association changes.',
-		),
+	'productSuppliers.create': z.strictObject({ body: xmlFields }),
+	'productSuppliers.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'productSuppliers.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -2929,35 +2773,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'stockMovementReasons.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use stockMovementReasons.createWithStatus for price, availability or association changes.',
-		),
-	'stockMovementReasons.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use stockMovementReasons.updateWithStatus for price, availability or association changes.',
-		),
+	'stockMovementReasons.create': z.strictObject({ body: xmlFields }),
+	'stockMovementReasons.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'stockMovementReasons.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -3209,35 +3035,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'tags.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use tags.createWithStatus for price, availability or association changes.',
-		),
-	'tags.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use tags.updateWithStatus for price, availability or association changes.',
-		),
+	'tags.create': z.strictObject({ body: xmlFields }),
+	'tags.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'tags.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -3447,35 +3255,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'warehouses.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use warehouses.createWithStatus for price, availability or association changes.',
-		),
-	'warehouses.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use warehouses.updateWithStatus for price, availability or association changes.',
-		),
+	'warehouses.create': z.strictObject({ body: xmlFields }),
+	'warehouses.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'weightRanges.list': z
 		.strictObject({
 			date: z.literal(1).optional(),
@@ -3511,35 +3301,17 @@ export const prestashopEndpointInputSchemas = {
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'weightRanges.create': z
-		.strictObject({ body: xmlFields })
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use weightRanges.createWithStatus for price, availability or association changes.',
-		),
-	'weightRanges.update': z
-		.strictObject({
-			id: z.union([
-				z.number().int().positive(),
-				z
-					.string()
-					.regex(/^[1-9][0-9]*$/)
-					.transform(Number),
-			]),
-			body: xmlFields,
-		})
-		.refine(
-			(v) =>
-				!hasSensitiveSetting(
-					v.body,
-					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest|associations|conversion_rate|price|unit_price|unit_price_ratio|wholesale_price|price_display_method|reduction|show_prices|additional_shipping_cost|ecotax|quantity|out_of_stock|id_category_default|id_tax_rules_group|credit_limit|id_default_group|deleted|group_reduction|id_parent)$/i,
-				),
-			'Use weightRanges.updateWithStatus for price, availability or association changes.',
-		),
+	'weightRanges.create': z.strictObject({ body: xmlFields }),
+	'weightRanges.update': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
 	'weightRanges.remove': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -3762,17 +3534,6 @@ export const prestashopEndpointInputSchemas = {
 		]),
 		body: xmlFields,
 	}),
-	'contacts.createWithStatus': z.strictObject({ body: xmlFields }),
-	'contacts.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
 	'customizations.updateWithStatus': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
@@ -3794,142 +3555,8 @@ export const prestashopEndpointInputSchemas = {
 		]),
 		body: xmlFields,
 	}),
-	'guests.createWithStatus': z.strictObject({ body: xmlFields }),
-	'guests.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'imageTypes.createWithStatus': z.strictObject({ body: xmlFields }),
-	'imageTypes.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'priceRanges.createWithStatus': z.strictObject({ body: xmlFields }),
-	'priceRanges.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productCustomizationFields.createWithStatus': z.strictObject({
-		body: xmlFields,
-	}),
-	'productCustomizationFields.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productFeatureValues.createWithStatus': z.strictObject({ body: xmlFields }),
-	'productFeatureValues.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productFeatures.createWithStatus': z.strictObject({ body: xmlFields }),
-	'productFeatures.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productOptionValues.createWithStatus': z.strictObject({ body: xmlFields }),
-	'productOptionValues.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productOptions.createWithStatus': z.strictObject({ body: xmlFields }),
-	'productOptions.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'productSuppliers.createWithStatus': z.strictObject({ body: xmlFields }),
-	'productSuppliers.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'stockMovementReasons.createWithStatus': z.strictObject({ body: xmlFields }),
-	'stockMovementReasons.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'tags.createWithStatus': z.strictObject({ body: xmlFields }),
-	'tags.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'warehouses.createWithStatus': z.strictObject({ body: xmlFields }),
-	'warehouses.updateWithStatus': z.strictObject({
-		id: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^[1-9][0-9]*$/)
-				.transform(Number),
-		]),
-		body: xmlFields,
-	}),
-	'weightRanges.createWithStatus': z.strictObject({ body: xmlFields }),
-	'weightRanges.updateWithStatus': z.strictObject({
+	'categories.createWithStatus': z.strictObject({ body: xmlFields }),
+	'categories.updateWithStatus': z.strictObject({
 		id: z.union([
 			z.number().int().positive(),
 			z
@@ -3950,7 +3577,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -3971,7 +3598,10 @@ export const prestashopEndpointOutputSchemas = {
 			product: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -3988,7 +3618,10 @@ export const prestashopEndpointOutputSchemas = {
 			product: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4005,7 +3638,10 @@ export const prestashopEndpointOutputSchemas = {
 			product: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4027,7 +3663,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4044,7 +3680,10 @@ export const prestashopEndpointOutputSchemas = {
 			address: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4057,7 +3696,10 @@ export const prestashopEndpointOutputSchemas = {
 			address: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4070,7 +3712,10 @@ export const prestashopEndpointOutputSchemas = {
 			address: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4088,7 +3733,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4105,7 +3750,10 @@ export const prestashopEndpointOutputSchemas = {
 			carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4118,7 +3766,10 @@ export const prestashopEndpointOutputSchemas = {
 			carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4131,7 +3782,10 @@ export const prestashopEndpointOutputSchemas = {
 			carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4149,7 +3803,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4166,7 +3820,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4179,7 +3836,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4192,7 +3852,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4210,7 +3873,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4227,7 +3890,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4240,7 +3906,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4253,7 +3922,10 @@ export const prestashopEndpointOutputSchemas = {
 			cart: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4267,11 +3939,18 @@ export const prestashopEndpointOutputSchemas = {
 			z.looseObject({
 				categories: z.array(
 					z.looseObject({
+						id_parent: z.union([z.string(), z.number()]).nullish(),
+						description: z
+							.union([
+								z.string(),
+								z.array(z.looseObject({ value: z.string().nullable() })),
+							])
+							.nullish(),
 						id: z.union([z.number(), z.string()]).optional(),
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4286,9 +3965,19 @@ export const prestashopEndpointOutputSchemas = {
 	'categories.get': z
 		.looseObject({
 			category: z.looseObject({
+				id_parent: z.union([z.string(), z.number()]).nullish(),
+				description: z
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
+					.nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4299,9 +3988,19 @@ export const prestashopEndpointOutputSchemas = {
 	'categories.create': z
 		.looseObject({
 			category: z.looseObject({
+				id_parent: z.union([z.string(), z.number()]).nullish(),
+				description: z
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
+					.nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4312,9 +4011,19 @@ export const prestashopEndpointOutputSchemas = {
 	'categories.update': z
 		.looseObject({
 			category: z.looseObject({
+				id_parent: z.union([z.string(), z.number()]).nullish(),
+				description: z
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
+					.nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4332,7 +4041,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4349,7 +4058,10 @@ export const prestashopEndpointOutputSchemas = {
 			combination: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4362,7 +4074,10 @@ export const prestashopEndpointOutputSchemas = {
 			combination: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4375,7 +4090,10 @@ export const prestashopEndpointOutputSchemas = {
 			combination: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4393,7 +4111,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4410,7 +4128,10 @@ export const prestashopEndpointOutputSchemas = {
 			contact: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4423,7 +4144,10 @@ export const prestashopEndpointOutputSchemas = {
 			contact: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4436,7 +4160,10 @@ export const prestashopEndpointOutputSchemas = {
 			contact: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4454,7 +4181,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4471,7 +4198,10 @@ export const prestashopEndpointOutputSchemas = {
 			content: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4484,7 +4214,10 @@ export const prestashopEndpointOutputSchemas = {
 			content: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4497,7 +4230,10 @@ export const prestashopEndpointOutputSchemas = {
 			content: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4515,7 +4251,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4532,7 +4268,10 @@ export const prestashopEndpointOutputSchemas = {
 			country: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4545,7 +4284,10 @@ export const prestashopEndpointOutputSchemas = {
 			country: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4558,7 +4300,10 @@ export const prestashopEndpointOutputSchemas = {
 			country: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4576,7 +4321,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4593,7 +4338,10 @@ export const prestashopEndpointOutputSchemas = {
 			currency: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4606,7 +4354,10 @@ export const prestashopEndpointOutputSchemas = {
 			currency: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4619,7 +4370,10 @@ export const prestashopEndpointOutputSchemas = {
 			currency: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4637,7 +4391,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4654,7 +4408,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4667,7 +4424,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4680,7 +4440,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4698,7 +4461,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4715,7 +4478,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_thread: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4728,7 +4494,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_thread: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4741,7 +4510,10 @@ export const prestashopEndpointOutputSchemas = {
 			customer_thread: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4755,11 +4527,15 @@ export const prestashopEndpointOutputSchemas = {
 			z.looseObject({
 				customers: z.array(
 					z.looseObject({
+						email: z.string().nullish(),
+						firstname: z.string().nullish(),
+						lastname: z.string().nullish(),
+						id_default_group: z.union([z.string(), z.number()]).nullish(),
 						id: z.union([z.number(), z.string()]).optional(),
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4774,9 +4550,16 @@ export const prestashopEndpointOutputSchemas = {
 	'customers.get': z
 		.looseObject({
 			customer: z.looseObject({
+				email: z.string().nullish(),
+				firstname: z.string().nullish(),
+				lastname: z.string().nullish(),
+				id_default_group: z.union([z.string(), z.number()]).nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4787,9 +4570,16 @@ export const prestashopEndpointOutputSchemas = {
 	'customers.create': z
 		.looseObject({
 			customer: z.looseObject({
+				email: z.string().nullish(),
+				firstname: z.string().nullish(),
+				lastname: z.string().nullish(),
+				id_default_group: z.union([z.string(), z.number()]).nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4800,9 +4590,16 @@ export const prestashopEndpointOutputSchemas = {
 	'customers.update': z
 		.looseObject({
 			customer: z.looseObject({
+				email: z.string().nullish(),
+				firstname: z.string().nullish(),
+				lastname: z.string().nullish(),
+				id_default_group: z.union([z.string(), z.number()]).nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4820,7 +4617,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4837,7 +4634,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4850,7 +4650,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4863,7 +4666,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4881,7 +4687,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4898,7 +4704,10 @@ export const prestashopEndpointOutputSchemas = {
 			delivery: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4911,7 +4720,10 @@ export const prestashopEndpointOutputSchemas = {
 			delivery: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4924,7 +4736,10 @@ export const prestashopEndpointOutputSchemas = {
 			delivery: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4942,7 +4757,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -4959,7 +4774,10 @@ export const prestashopEndpointOutputSchemas = {
 			group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4972,7 +4790,10 @@ export const prestashopEndpointOutputSchemas = {
 			group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -4985,7 +4806,10 @@ export const prestashopEndpointOutputSchemas = {
 			group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5003,7 +4827,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5020,7 +4844,10 @@ export const prestashopEndpointOutputSchemas = {
 			guest: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5033,7 +4860,10 @@ export const prestashopEndpointOutputSchemas = {
 			guest: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5046,7 +4876,10 @@ export const prestashopEndpointOutputSchemas = {
 			guest: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5064,7 +4897,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5081,7 +4914,10 @@ export const prestashopEndpointOutputSchemas = {
 			image_type: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5094,7 +4930,10 @@ export const prestashopEndpointOutputSchemas = {
 			image_type: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5107,7 +4946,10 @@ export const prestashopEndpointOutputSchemas = {
 			image_type: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5125,7 +4967,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5142,7 +4984,10 @@ export const prestashopEndpointOutputSchemas = {
 			language: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5155,7 +5000,10 @@ export const prestashopEndpointOutputSchemas = {
 			language: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5168,7 +5016,10 @@ export const prestashopEndpointOutputSchemas = {
 			language: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5186,7 +5037,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5203,7 +5054,10 @@ export const prestashopEndpointOutputSchemas = {
 			manufacturer: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5216,7 +5070,10 @@ export const prestashopEndpointOutputSchemas = {
 			manufacturer: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5229,7 +5086,10 @@ export const prestashopEndpointOutputSchemas = {
 			manufacturer: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5247,7 +5107,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5264,7 +5124,10 @@ export const prestashopEndpointOutputSchemas = {
 			message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5277,7 +5140,10 @@ export const prestashopEndpointOutputSchemas = {
 			message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5290,7 +5156,10 @@ export const prestashopEndpointOutputSchemas = {
 			message: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5308,7 +5177,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5325,7 +5194,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5338,7 +5210,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5351,7 +5226,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_carrier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5369,7 +5247,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5386,7 +5264,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5399,7 +5280,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5412,7 +5296,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_cart_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5430,7 +5317,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5447,7 +5334,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_detail: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5460,7 +5350,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_detail: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5473,7 +5366,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_detail: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5491,7 +5387,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5508,7 +5404,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_history: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5521,7 +5420,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_history: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5534,7 +5436,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_history: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5552,7 +5457,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5569,7 +5474,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_invoice: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5582,7 +5490,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_invoice: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5595,7 +5506,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_invoice: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5613,7 +5527,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5630,7 +5544,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_return: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5643,7 +5560,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_return: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5656,7 +5576,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_return: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5674,7 +5597,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5691,7 +5614,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_slip: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5704,7 +5630,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_slip: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5717,7 +5646,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_slip: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5735,7 +5667,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5752,7 +5684,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5765,7 +5700,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5778,7 +5716,10 @@ export const prestashopEndpointOutputSchemas = {
 			order_state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5796,7 +5737,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5817,7 +5758,10 @@ export const prestashopEndpointOutputSchemas = {
 			order: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5834,7 +5778,10 @@ export const prestashopEndpointOutputSchemas = {
 			order: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5851,7 +5798,10 @@ export const prestashopEndpointOutputSchemas = {
 			order: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5873,7 +5823,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5890,7 +5840,10 @@ export const prestashopEndpointOutputSchemas = {
 			price_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5903,7 +5856,10 @@ export const prestashopEndpointOutputSchemas = {
 			price_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5916,7 +5872,10 @@ export const prestashopEndpointOutputSchemas = {
 			price_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5934,7 +5893,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -5951,7 +5910,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization_field: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5964,7 +5926,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization_field: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5977,7 +5942,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization_field: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -5995,7 +5963,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6012,7 +5980,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6025,7 +5996,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6038,7 +6012,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6056,7 +6033,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6073,7 +6050,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6086,7 +6066,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6099,7 +6082,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_feature: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6117,7 +6103,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6134,7 +6120,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6147,7 +6136,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6160,7 +6152,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option_value: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6178,7 +6173,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6195,7 +6190,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6208,7 +6206,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6221,7 +6222,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_option: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6239,7 +6243,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6256,7 +6260,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6269,7 +6276,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6282,7 +6292,10 @@ export const prestashopEndpointOutputSchemas = {
 			product_supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6300,7 +6313,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6317,7 +6330,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6330,7 +6346,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6343,7 +6362,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6361,7 +6383,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6378,7 +6400,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_url: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6391,7 +6416,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_url: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6404,7 +6432,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop_url: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6422,7 +6453,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6439,7 +6470,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6452,7 +6486,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6465,7 +6502,10 @@ export const prestashopEndpointOutputSchemas = {
 			shop: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6483,7 +6523,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6500,7 +6540,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6513,7 +6556,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6526,7 +6572,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6544,7 +6593,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6561,7 +6610,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6574,7 +6626,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6587,7 +6642,10 @@ export const prestashopEndpointOutputSchemas = {
 			specific_price: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6605,7 +6663,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6622,7 +6680,10 @@ export const prestashopEndpointOutputSchemas = {
 			state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6635,7 +6696,10 @@ export const prestashopEndpointOutputSchemas = {
 			state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6648,7 +6712,10 @@ export const prestashopEndpointOutputSchemas = {
 			state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6666,7 +6733,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6683,7 +6750,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_available: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6696,7 +6766,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_available: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6713,7 +6786,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6730,7 +6803,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_movement_reason: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6743,7 +6819,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_movement_reason: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6756,7 +6835,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_movement_reason: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6774,7 +6856,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6791,7 +6873,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock_mvt: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6808,7 +6893,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6825,7 +6910,10 @@ export const prestashopEndpointOutputSchemas = {
 			stock: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6842,7 +6930,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6859,7 +6947,10 @@ export const prestashopEndpointOutputSchemas = {
 			store: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6872,7 +6963,10 @@ export const prestashopEndpointOutputSchemas = {
 			store: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6885,7 +6979,10 @@ export const prestashopEndpointOutputSchemas = {
 			store: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6903,7 +7000,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6920,7 +7017,10 @@ export const prestashopEndpointOutputSchemas = {
 			supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6933,7 +7033,10 @@ export const prestashopEndpointOutputSchemas = {
 			supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6946,7 +7049,10 @@ export const prestashopEndpointOutputSchemas = {
 			supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6964,7 +7070,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -6981,7 +7087,10 @@ export const prestashopEndpointOutputSchemas = {
 			tag: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -6994,7 +7103,10 @@ export const prestashopEndpointOutputSchemas = {
 			tag: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7007,7 +7119,10 @@ export const prestashopEndpointOutputSchemas = {
 			tag: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7025,7 +7140,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7042,7 +7157,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7055,7 +7173,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7068,7 +7189,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule_group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7086,7 +7210,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7103,7 +7227,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7116,7 +7243,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7129,7 +7259,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax_rule: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7147,7 +7280,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7164,7 +7297,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7177,7 +7313,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7190,7 +7329,10 @@ export const prestashopEndpointOutputSchemas = {
 			tax: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7208,7 +7350,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7225,7 +7367,10 @@ export const prestashopEndpointOutputSchemas = {
 			warehouse: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7238,7 +7383,10 @@ export const prestashopEndpointOutputSchemas = {
 			warehouse: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7251,7 +7399,10 @@ export const prestashopEndpointOutputSchemas = {
 			warehouse: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7268,7 +7419,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7285,7 +7436,10 @@ export const prestashopEndpointOutputSchemas = {
 			weight_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7298,7 +7452,10 @@ export const prestashopEndpointOutputSchemas = {
 			weight_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7311,7 +7468,10 @@ export const prestashopEndpointOutputSchemas = {
 			weight_range: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7329,7 +7489,7 @@ export const prestashopEndpointOutputSchemas = {
 						name: z
 							.union([
 								z.string(),
-								z.array(z.looseObject({ value: z.string() })),
+								z.array(z.looseObject({ value: z.string().nullable() })),
 							])
 							.nullish(),
 						date_add: z.string().nullish(),
@@ -7346,7 +7506,10 @@ export const prestashopEndpointOutputSchemas = {
 			zone: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7359,7 +7522,10 @@ export const prestashopEndpointOutputSchemas = {
 			zone: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7372,7 +7538,10 @@ export const prestashopEndpointOutputSchemas = {
 			zone: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7386,7 +7555,10 @@ export const prestashopEndpointOutputSchemas = {
 			product: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7403,7 +7575,10 @@ export const prestashopEndpointOutputSchemas = {
 			product: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7420,7 +7595,10 @@ export const prestashopEndpointOutputSchemas = {
 			content: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7433,7 +7611,10 @@ export const prestashopEndpointOutputSchemas = {
 			content: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7446,7 +7627,10 @@ export const prestashopEndpointOutputSchemas = {
 			country: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7459,7 +7643,10 @@ export const prestashopEndpointOutputSchemas = {
 			country: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7472,7 +7659,10 @@ export const prestashopEndpointOutputSchemas = {
 			currency: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7485,7 +7675,10 @@ export const prestashopEndpointOutputSchemas = {
 			language: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7498,7 +7691,10 @@ export const prestashopEndpointOutputSchemas = {
 			language: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7511,7 +7707,10 @@ export const prestashopEndpointOutputSchemas = {
 			manufacturer: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7524,7 +7723,10 @@ export const prestashopEndpointOutputSchemas = {
 			manufacturer: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7537,7 +7739,10 @@ export const prestashopEndpointOutputSchemas = {
 			state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7550,7 +7755,10 @@ export const prestashopEndpointOutputSchemas = {
 			state: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7563,7 +7771,10 @@ export const prestashopEndpointOutputSchemas = {
 			store: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7576,7 +7787,10 @@ export const prestashopEndpointOutputSchemas = {
 			supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7589,7 +7803,10 @@ export const prestashopEndpointOutputSchemas = {
 			supplier: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7602,7 +7819,10 @@ export const prestashopEndpointOutputSchemas = {
 			zone: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7615,7 +7835,10 @@ export const prestashopEndpointOutputSchemas = {
 			zone: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7637,7 +7860,10 @@ export const prestashopEndpointOutputSchemas = {
 			address: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7650,7 +7876,10 @@ export const prestashopEndpointOutputSchemas = {
 			address: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7663,7 +7892,10 @@ export const prestashopEndpointOutputSchemas = {
 			combination: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7676,33 +7908,10 @@ export const prestashopEndpointOutputSchemas = {
 			combination: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'contacts.createWithStatus': z
-		.looseObject({
-			contact: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'contacts.updateWithStatus': z
-		.looseObject({
-			contact: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7715,7 +7924,10 @@ export const prestashopEndpointOutputSchemas = {
 			customization: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7728,7 +7940,10 @@ export const prestashopEndpointOutputSchemas = {
 			group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7741,7 +7956,10 @@ export const prestashopEndpointOutputSchemas = {
 			group: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7749,12 +7967,22 @@ export const prestashopEndpointOutputSchemas = {
 			}),
 		})
 		.refine(hasPayload),
-	'guests.createWithStatus': z
+	'categories.createWithStatus': z
 		.looseObject({
-			guest: z.looseObject({
+			category: z.looseObject({
+				id_parent: z.union([z.string(), z.number()]).nullish(),
+				description: z
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
+					.nullish(),
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
@@ -7762,324 +7990,22 @@ export const prestashopEndpointOutputSchemas = {
 			}),
 		})
 		.refine(hasPayload),
-	'guests.updateWithStatus': z
+	'categories.updateWithStatus': z
 		.looseObject({
-			guest: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+			category: z.looseObject({
+				id_parent: z.union([z.string(), z.number()]).nullish(),
+				description: z
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'imageTypes.createWithStatus': z
-		.looseObject({
-			image_type: z.looseObject({
 				id: z.union([z.number(), z.string()]),
 				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'imageTypes.updateWithStatus': z
-		.looseObject({
-			image_type: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'priceRanges.createWithStatus': z
-		.looseObject({
-			price_range: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'priceRanges.updateWithStatus': z
-		.looseObject({
-			price_range: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productCustomizationFields.createWithStatus': z
-		.looseObject({
-			customization_field: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productCustomizationFields.updateWithStatus': z
-		.looseObject({
-			customization_field: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productFeatureValues.createWithStatus': z
-		.looseObject({
-			product_feature_value: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productFeatureValues.updateWithStatus': z
-		.looseObject({
-			product_feature_value: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productFeatures.createWithStatus': z
-		.looseObject({
-			product_feature: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productFeatures.updateWithStatus': z
-		.looseObject({
-			product_feature: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productOptionValues.createWithStatus': z
-		.looseObject({
-			product_option_value: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productOptionValues.updateWithStatus': z
-		.looseObject({
-			product_option_value: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productOptions.createWithStatus': z
-		.looseObject({
-			product_option: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productOptions.updateWithStatus': z
-		.looseObject({
-			product_option: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productSuppliers.createWithStatus': z
-		.looseObject({
-			product_supplier: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'productSuppliers.updateWithStatus': z
-		.looseObject({
-			product_supplier: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'stockMovementReasons.createWithStatus': z
-		.looseObject({
-			stock_movement_reason: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'stockMovementReasons.updateWithStatus': z
-		.looseObject({
-			stock_movement_reason: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'tags.createWithStatus': z
-		.looseObject({
-			tag: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'tags.updateWithStatus': z
-		.looseObject({
-			tag: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'warehouses.createWithStatus': z
-		.looseObject({
-			warehouse: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'warehouses.updateWithStatus': z
-		.looseObject({
-			warehouse: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'weightRanges.createWithStatus': z
-		.looseObject({
-			weight_range: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
-					.nullish(),
-				date_add: z.string().nullish(),
-				date_upd: z.string().nullish(),
-				active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
-			}),
-		})
-		.refine(hasPayload),
-	'weightRanges.updateWithStatus': z
-		.looseObject({
-			weight_range: z.looseObject({
-				id: z.union([z.number(), z.string()]),
-				name: z
-					.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+					.union([
+						z.string(),
+						z.array(z.looseObject({ value: z.string().nullable() })),
+					])
 					.nullish(),
 				date_add: z.string().nullish(),
 				date_upd: z.string().nullish(),
