@@ -1,0 +1,576 @@
+---
+title: "Sinch API: Voice"
+sidebarTitle: "Voice"
+description: "Sinch API reference for Voice: 13 `sinch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sinch API reference](/plugins/sinch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## callouts
+
+`voice.callouts`
+
+Dial a destination with text to speech, a custom call flow or a conference. Call charges apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.callouts({
+	body: {
+		method: 'ttsCallout',
+		ttsCallout: {
+			destination: { type: 'number', endpoint: '+12025550100' },
+			text: 'Your order is ready.',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: ttsCallout,
+  ttsCallout: {
+    destination: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    text?: string,
+    prompts?: string,
+    locale?: string
+  }
+} | {
+  method: customCallout,
+  customCallout: {
+    destination?: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    ice?: string,
+    ace?: string,
+    pie?: string,
+    dice?: string
+  }
+} | {
+  method: conferenceCallout,
+  conferenceCallout: {
+    destination: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    conferenceId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getCallbackUrls
+
+`voice.getCallbackUrls`
+
+Get Callback URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.voice.getCallbackUrls({ applicationkey: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationkey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="url full type">
+
+```text
+{
+  primary?: string | null,
+  fallback?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallResult
+
+`voice.getCallResult`
+
+Get information about a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.voice.getCallResult({ callId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `Record<string, JsonValue> \| null` | No | — |
+| `to` | `Record<string, JsonValue> \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `callId` | `string \| number \| null` | No | — |
+| `duration` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `custom` | `string \| null` | No | — |
+| `userRate` | `object \| null` | No | — |
+| `debit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userRate full type">
+
+```text
+{
+  currencyId?: string | number | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="debit full type">
+
+```text
+{
+  currencyId?: string | number | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConferenceInfo
+
+`voice.getConferenceInfo`
+
+Get Conference Info.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.voice.getConferenceInfo({ conferenceId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNumbers
+
+`voice.getNumbers`
+
+List phone numbers assigned to the application and their calling capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.voice.getNumbers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numbers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## kickConferenceAll
+
+`voice.kickConferenceAll`
+
+Kick Conference All.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.kickConferenceAll({ conferenceId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conferenceId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## kickConferenceParticipant
+
+`voice.kickConferenceParticipant`
+
+Kick Conference Participant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.kickConferenceParticipant({ callId: '123456789', conferenceId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number` | Yes | — |
+| `conferenceId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| string \| null`
+
+
+---
+
+## manageCallWithCallLeg
+
+`voice.manageCallWithCallLeg`
+
+Manage Call with `callLeg`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.manageCallWithCallLeg({
+	callId: '123456789',
+	callLeg: 'caller',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number` | Yes | — |
+| `callLeg` | `caller \| callee \| both` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instructions?: Record<string, JsonValue>[],
+  action?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| string \| null`
+
+
+---
+
+## manageConferenceParticipant
+
+`voice.manageConferenceParticipant`
+
+Manage Conference Participant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.manageConferenceParticipant({
+	callId: '123456789',
+	conferenceId: '123456789',
+	body: { command: 'mute' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number` | Yes | — |
+| `conferenceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  command: mute | unmute | onhold | resume,
+  moh?: ring | music1 | music2 | music3
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| string \| null`
+
+
+---
+
+## unassignNumber
+
+`voice.unassignNumber`
+
+Un-assign number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.unassignNumber({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers?: string,
+  number?: string,
+  applicationkey?: string,
+  capability?: voice | sms
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateCall
+
+`voice.updateCall`
+
+Update a call in progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.updateCall({
+	callId: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instructions?: Record<string, JsonValue>[],
+  action?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateCallbackUrls
+
+`voice.updateCallbackUrls`
+
+Update Callbacks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.updateCallbackUrls({
+	applicationkey: 'sample',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationkey` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: {
+    primary?: string,
+    fallback?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## updateNumbers
+
+`voice.updateNumbers`
+
+Update Numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.voice.updateNumbers({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers?: string[],
+  applicationkey?: string,
+  capability?: voice | sms
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

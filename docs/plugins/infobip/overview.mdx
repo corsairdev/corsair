@@ -1,0 +1,135 @@
+---
+title: "Infobip plugin"
+sidebarTitle: "Overview"
+description: "Send SMS, MMS, email, WhatsApp, Viber and RCS messages, place voice calls, manage forms, people, templates and numbers, and review delivery."
+---
+
+Use **Infobip** through Corsair: one client, typed API calls.
+
+In the Infobip portal, create an API key with SMS log access for the connection check. Grant send access only if needed. Paste your API base URL as baseUrl. For logs set useCursor to true, then pass the returned cursor.nextCursor string as cursor on the next request. Fetching reports can consume them. Check the returned status of every recipient before resending. The same API key can grant access to other channels. Enable only the services you need. WhatsApp, Viber, MMS, RCS and email use their own sender setup. Preview text and confirm delivery costs before sending. Use page or cursor parameters on list operations. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Paste the complete regional URL, for example https://demo.api-us.infobip.com/sms/3/messages. Only its HTTPS origin is used. This client does not cover Conversations, Number Lookup, Blocklist or every Voice and Numbers operation. Subscription operations configure external receivers. This plugin cannot verify incoming webhooks until the HMAC wire encoding is confirmed. No callbacks are registered. Infobip documents X-Hub-Signature and a choice of HMAC algorithms but does not specify the wire encoding of the digest in its public webhooks guide. Use the authenticated reporting operations instead. See the [API reference](https://www.infobip.com/docs/api/sms-api).
+
+**What you get:**
+
+- 406 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/infobip better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/infobip better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/infobip better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/infobip better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { infobip } from '@corsair-dev/infobip';
+
+export const corsair = createCorsair({
+	plugins: [
+		infobip({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Infobip credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+infobip({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'infobip',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get outbound SMS message logs.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.infobip.api.sms.listLogs({ limit: 1 });
+```
+
+
+**`email.addDomain`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.infobip.api.email.addDomain({
+	body: { domainName: 'sample', targetedDailyTraffic: 1 },
+});
+```
+
+
+See the full list on the [API](/plugins/infobip/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/infobip/api">
+    Every `infobip.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

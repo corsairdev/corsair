@@ -101,6 +101,7 @@ export const BaseProviders = [
 	'appointo',
 	'appveyor',
 	'appwrite',
+	'argocd',
 	'artificialanalysis',
 	'arxiv',
 	'aryn',
@@ -766,6 +767,7 @@ export const BaseProviders = [
 	'incidentio',
 	'infisical',
 	'influxdb',
+	'infobip',
 	'inkbox',
 	'insightly',
 	'insightoai',
@@ -870,6 +872,7 @@ export const BaseProviders = [
 	'lexoffice',
 	'lichess',
 	'lightspeedretail',
+	'line',
 	'linear',
 	'linguapop',
 	'linkedin',
@@ -1379,6 +1382,7 @@ export const BaseProviders = [
 	'simplelocalize',
 	'simplero',
 	'simplesat',
+	'sinch',
 	'site24x7',
 	'siteleaf',
 	'sitespeakai',
@@ -1402,6 +1406,7 @@ export const BaseProviders = [
 	'snowflake',
 	'snyk',
 	'softr',
+	'sonarqube',
 	'sophoscentral',
 	'sourcegraph',
 	'speechmatics',
@@ -1597,6 +1602,7 @@ export const BaseProviders = [
 	'vivaengage',
 	'vlmrun',
 	'voiceflow',
+	'vonage',
 	'voyage',
 	'vpndetection',
 	'vtex',
@@ -1794,6 +1800,7 @@ export const ProviderDisplayNames = {
 	appointo: 'Appointo',
 	appveyor: 'AppVeyor',
 	appwrite: 'Appwrite',
+	argocd: 'Argo CD',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
 	aryn: 'Aryn',
@@ -2459,6 +2466,7 @@ export const ProviderDisplayNames = {
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
 	influxdb: 'InfluxDB',
+	infobip: 'Infobip',
 	inkbox: 'Inkbox',
 	insightly: 'Insightly',
 	insightoai: 'Insighto.ai',
@@ -2563,6 +2571,7 @@ export const ProviderDisplayNames = {
 	lexoffice: 'Lexoffice',
 	lichess: 'Lichess',
 	lightspeedretail: 'Lightspeed Retail',
+	line: 'LINE',
 	linear: 'Linear',
 	linguapop: 'Linguapop',
 	linkedin: 'LinkedIn',
@@ -3072,6 +3081,7 @@ export const ProviderDisplayNames = {
 	simplelocalize: 'SimpleLocalize',
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
+	sinch: 'Sinch',
 	site24x7: 'Site24x7',
 	siteleaf: 'Siteleaf',
 	sitespeakai: 'SiteSpeakAI',
@@ -3095,6 +3105,7 @@ export const ProviderDisplayNames = {
 	snowflake: 'Snowflake',
 	snyk: 'Snyk',
 	softr: 'Softr',
+	sonarqube: 'SonarQube',
 	sophoscentral: 'Sophos Central',
 	sourcegraph: 'Sourcegraph',
 	speechmatics: 'Speechmatics',
@@ -3290,6 +3301,7 @@ export const ProviderDisplayNames = {
 	vivaengage: 'Viva Engage',
 	vlmrun: 'VLM Run',
 	voiceflow: 'Voiceflow',
+	vonage: 'Vonage',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
 	vtex: 'VTEX',
@@ -3494,6 +3506,7 @@ export type AllProviders =
 	| 'appointo'
 	| 'appveyor'
 	| 'appwrite'
+	| 'argocd'
 	| 'artificialanalysis'
 	| 'arxiv'
 	| 'aryn'
@@ -4159,6 +4172,7 @@ export type AllProviders =
 	| 'incidentio'
 	| 'infisical'
 	| 'influxdb'
+	| 'infobip'
 	| 'inkbox'
 	| 'insightly'
 	| 'insightoai'
@@ -4263,6 +4277,7 @@ export type AllProviders =
 	| 'lexoffice'
 	| 'lichess'
 	| 'lightspeedretail'
+	| 'line'
 	| 'linear'
 	| 'linguapop'
 	| 'linkedin'
@@ -4772,6 +4787,7 @@ export type AllProviders =
 	| 'simplelocalize'
 	| 'simplero'
 	| 'simplesat'
+	| 'sinch'
 	| 'site24x7'
 	| 'siteleaf'
 	| 'sitespeakai'
@@ -4795,6 +4811,7 @@ export type AllProviders =
 	| 'snowflake'
 	| 'snyk'
 	| 'softr'
+	| 'sonarqube'
 	| 'sophoscentral'
 	| 'sourcegraph'
 	| 'speechmatics'
@@ -4990,6 +5007,7 @@ export type AllProviders =
 	| 'vivaengage'
 	| 'vlmrun'
 	| 'voiceflow'
+	| 'vonage'
 	| 'voyage'
 	| 'vpndetection'
 	| 'vtex'
