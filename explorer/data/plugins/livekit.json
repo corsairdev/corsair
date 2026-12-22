@@ -1,0 +1,3022 @@
+{
+  "id": "livekit",
+  "displayName": "LiveKit",
+  "description": "Manage LiveKit rooms, media ingress and recording, SIP trunks, phone calls, dispatch rules and agent jobs.",
+  "npmPackageName": "@corsair-dev/livekit",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 48,
+    "webhooks": 15,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "api_id", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API secret from Project settings, Keys"
+      },
+      "api_id": {
+        "required": true,
+        "label": "API key from the same key pair"
+      },
+      "base_url": {
+        "required": true,
+        "label": "Project URL from Project settings or your LiveKit server",
+        "example": "wss://demo.livekit.cloud/"
+      }
+    },
+    "check": {
+      "op": "rooms.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "livekit.api.agents.createDispatch",
+      "shortPath": "agents.createDispatch",
+      "description": "Start a named agent in a room. This can run a paid worker.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agentName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "agentName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.agents.deleteDispatch",
+      "shortPath": "agents.deleteDispatch",
+      "description": "Stop an agent dispatch by room and dispatch ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dispatchId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "agentName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.agents.listDispatch",
+      "shortPath": "agents.listDispatch",
+      "description": "Find the agents dispatched to a room or look up one dispatch ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dispatchId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agentDispatches",
+            "optional": true,
+            "type": "{ id: string, room?: string | null, agentName?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.downloadRecording",
+      "shortPath": "egress.downloadRecording",
+      "description": "Download an egress recording from its public HTTPS storage location without forwarding LiveKit credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "index",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } | { location: string, size?: number, message: string }"
+      }
+    },
+    {
+      "path": "livekit.api.egress.list",
+      "shortPath": "egress.list",
+      "description": "Find current or completed recordings and their storage locations by room or egress ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "{ token: string }"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "egressId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ egressId: string, status?: number | string | null, roomName?: string | null, startedAt?: number | string | null }[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "{ token: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startEgress",
+      "shortPath": "egress.startEgress",
+      "description": "Start recording or streaming selected media to one or more outputs. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "web",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "outputs",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "storage",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startParticipantEgress",
+      "shortPath": "egress.startParticipantEgress",
+      "description": "Start participant recording or streaming. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "streamOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "segmentOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "imageOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startRoomCompositeEgress",
+      "shortPath": "egress.startRoomCompositeEgress",
+      "description": "Start room composite recording or streaming. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "streamOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "segmentOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "imageOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "audioOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "videoOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customBaseUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startTrackCompositeEgress",
+      "shortPath": "egress.startTrackCompositeEgress",
+      "description": "Start track composite recording or streaming. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "audioTrackId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "videoTrackId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "fileOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "streamOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "segmentOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "imageOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startTrackEgress",
+      "shortPath": "egress.startTrackEgress",
+      "description": "Start track recording or streaming. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trackId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "websocketUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.startWebEgress",
+      "shortPath": "egress.startWebEgress",
+      "description": "Start web recording or streaming. Media processing can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "awaitStartSignal",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fileOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "streamOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "segmentOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "imageOutputs",
+            "optional": true,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "advanced",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "audioOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "videoOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.stopEgress",
+      "shortPath": "egress.stopEgress",
+      "description": "End a recording or stop streaming to all destinations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.updateLayout",
+      "shortPath": "egress.updateLayout",
+      "description": "Change the layout of a running room recording.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "layout",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.egress.updateStream",
+      "shortPath": "egress.updateStream",
+      "description": "Add or remove destinations while a stream is running.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addOutputUrls",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "removeOutputUrls",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.ingress.create",
+      "shortPath": "ingress.create",
+      "description": "Publish RTMP, WHIP or URL media into a room. Save the stream key returned for a push input.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputType",
+            "optional": false,
+            "type": "RTMP_INPUT | WHIP_INPUT | URL_INPUT"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantIdentity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "enableTranscoding",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ingressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "streamKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.ingress.delete",
+      "shortPath": "ingress.delete",
+      "description": "Remove an input and stop its media stream.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ingressId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ingressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.ingress.list",
+      "shortPath": "ingress.list",
+      "description": "Find media inputs by room or ingress ID. Stream keys are available only at creation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageToken",
+            "optional": true,
+            "type": "{ token: string }"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ingressId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ ingressId: string, name?: string | null, roomName?: string | null, state?: Record<string, any> | null }[] | null"
+          },
+          {
+            "key": "nextPageToken",
+            "optional": true,
+            "type": "{ token: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.ingress.update",
+      "shortPath": "ingress.update",
+      "description": "Change an input’s room, participant identity or transcoding settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ingressId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantIdentity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "audio",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "enableTranscoding",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ingressId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.participants.forward",
+      "shortPath": "participants.forward",
+      "description": "Forward a participant to another room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destinationRoom",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.participants.get",
+      "shortPath": "participants.get",
+      "description": "Get a participant by room and identity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ sid: string, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "List participants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ identity: string, sid?: string | null, name?: string | null, tracks?: { sid: string, type?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.participants.move",
+      "shortPath": "participants.move",
+      "description": "Move a participant to another room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destinationRoom",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.participants.remove",
+      "shortPath": "participants.remove",
+      "description": "Disconnect a participant.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.participants.update",
+      "shortPath": "participants.update",
+      "description": "Change a participant’s name, permissions or metadata. A permission object replaces every permission, including omitted fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "{ canPublishSources?: (CAMERA | MICROPHONE | SCREEN_SHARE | SCREEN_SHARE_AUDIO)[], canUpdateMetadata?: boolean, canPublish?: boolean, canSubscribe?: boolean, canPublishData?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ sid: string, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.rooms.create",
+      "shortPath": "rooms.create",
+      "description": "Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emptyTimeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "departureTimeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxParticipants",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numParticipants",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.rooms.createWithPreset",
+      "shortPath": "rooms.createWithPreset",
+      "description": "Create a room with optional limits and metadata. Allows changes to roomPreset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "egress",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "agents",
+            "optional": true,
+            "type": "{ agentName: string }[]"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emptyTimeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "departureTimeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxParticipants",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "roomPreset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, string>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numParticipants",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.rooms.list",
+      "shortPath": "rooms.list",
+      "description": "List active rooms, optionally filtering by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ name: string, sid?: string | null, metadata?: string | null, numParticipants?: number | string | null, creationTime?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.rooms.performRpc",
+      "shortPath": "rooms.performRpc",
+      "description": "Invoke a participant RPC method on a compatible server.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destinationIdentity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "method",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.rooms.remove",
+      "shortPath": "rooms.remove",
+      "description": "End a room and disconnect all participants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.rooms.sendData",
+      "shortPath": "rooms.sendData",
+      "description": "Send a base64 data packet. Omitting destinations broadcasts it to the room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "RELIABLE | LOSSY"
+          },
+          {
+            "key": "destinationIdentities",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "topic",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.rooms.updateMetadata",
+      "shortPath": "rooms.updateMetadata",
+      "description": "Replace room metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numParticipants",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "creationTime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.createDispatchRule",
+      "shortPath": "sip.createDispatchRule",
+      "description": "Choose which room should receive calls from an inbound trunk.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dispatchRule",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipDispatchRuleId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.createInboundTrunk",
+      "shortPath": "sip.createInboundTrunk",
+      "description": "Configure phone numbers and authentication for incoming SIP calls.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trunk",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.createOutboundTrunk",
+      "shortPath": "sip.createOutboundTrunk",
+      "description": "Configure a SIP gateway and caller numbers for outbound calls.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trunk",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.createParticipant",
+      "shortPath": "sip.createParticipant",
+      "description": "Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again. Set ringingTimeout and maxCallDuration as durations such as 30s.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipNumber",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dtmf",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantMetadata",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantAttributes",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "ringingTimeout",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxCallDuration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hidePhoneNumber",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sipCallTo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "participantIdentity",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "participantName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "waitUntilAnswered",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "krispEnabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "participantId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "participantIdentity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sipCallId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.deleteDispatchRule",
+      "shortPath": "sip.deleteDispatchRule",
+      "description": "Remove an incoming call routing rule by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipDispatchRuleId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipDispatchRuleId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.deleteTrunk",
+      "shortPath": "sip.deleteTrunk",
+      "description": "Remove a SIP gateway or inbound trunk by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.getInboundTrunk",
+      "shortPath": "sip.getInboundTrunk",
+      "description": "Read inbound SIP routing and allowed callers without the trunk password.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trunk",
+            "optional": false,
+            "type": "{ sipTrunkId: string, name?: string | null, metadata?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.getOutboundTrunk",
+      "shortPath": "sip.getOutboundTrunk",
+      "description": "Read SIP gateway and caller settings without the trunk password.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trunk",
+            "optional": false,
+            "type": "{ sipTrunkId: string, name?: string | null, metadata?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.listDispatchRule",
+      "shortPath": "sip.listDispatchRule",
+      "description": "List configured dispatch rules. Pass page.afterId to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ afterId?: string | number, limit?: number }"
+          },
+          {
+            "key": "trunkIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "dispatchRuleIds",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "({ name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.listInboundTrunk",
+      "shortPath": "sip.listInboundTrunk",
+      "description": "List configured inbound trunks. Pass page.afterId to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ afterId?: string | number, limit?: number }"
+          },
+          {
+            "key": "trunkIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "({ name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.listOutboundTrunk",
+      "shortPath": "sip.listOutboundTrunk",
+      "description": "List configured outbound trunks. Pass page.afterId to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ afterId?: string | number, limit?: number }"
+          },
+          {
+            "key": "trunkIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "({ name?: string | null } | null)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.transferParticipant",
+      "shortPath": "sip.transferParticipant",
+      "description": "Transfer a connected SIP participant to a phone number or SIP address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "participantIdentity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roomName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transferTo",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "livekit.api.sip.updateDispatchRule",
+      "shortPath": "sip.updateDispatchRule",
+      "description": "Change how incoming calls are assigned to rooms. A read omits the PIN. Use update for partial changes or supply the PIN again when replacing the rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipDispatchRuleId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "update",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipDispatchRuleId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.updateInboundTrunk",
+      "shortPath": "sip.updateInboundTrunk",
+      "description": "Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "update",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.sip.updateOutboundTrunk",
+      "shortPath": "sip.updateOutboundTrunk",
+      "description": "Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "update",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sipTrunkId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.tracks.mute",
+      "shortPath": "tracks.mute",
+      "description": "Mute or unmute a published track.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trackSid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "muted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "track",
+            "optional": false,
+            "type": "{ sid: string, muted?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "livekit.api.tracks.updateSubscriptions",
+      "shortPath": "tracks.updateSubscriptions",
+      "description": "Subscribe a participant to tracks or remove subscriptions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trackSids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "subscribe",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "livekit.webhooks.events.agentJobEnded",
+      "shortPath": "events.agentJobEnded",
+      "description": "LiveKit agent_job_ended notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "agent_job_ended"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            agentJobEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.agentJobPending",
+      "shortPath": "events.agentJobPending",
+      "description": "LiveKit agent_job_pending notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "agent_job_pending"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            agentJobPending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.agentJobStarted",
+      "shortPath": "events.agentJobStarted",
+      "description": "LiveKit agent_job_started notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "agent_job_started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            agentJobStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.egressEnded",
+      "shortPath": "events.egressEnded",
+      "description": "LiveKit egress_ended notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "egress_ended"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            egressEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.egressStarted",
+      "shortPath": "events.egressStarted",
+      "description": "LiveKit egress_started notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "egress_started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            egressStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.egressUpdated",
+      "shortPath": "events.egressUpdated",
+      "description": "LiveKit egress_updated notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "egress_updated"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            egressUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.ingressEnded",
+      "shortPath": "events.ingressEnded",
+      "description": "LiveKit ingress_ended notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ingress_ended"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            ingressEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.ingressStarted",
+      "shortPath": "events.ingressStarted",
+      "description": "LiveKit ingress_started notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ingress_started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            ingressStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.participantConnectionAborted",
+      "shortPath": "events.participantConnectionAborted",
+      "description": "LiveKit participant_connection_aborted notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "participant_connection_aborted"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            participantConnectionAborted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.participantJoined",
+      "shortPath": "events.participantJoined",
+      "description": "LiveKit participant_joined notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "participant_joined"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            participantJoined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.participantLeft",
+      "shortPath": "events.participantLeft",
+      "description": "LiveKit participant_left notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "participant_left"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            participantLeft: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.roomFinished",
+      "shortPath": "events.roomFinished",
+      "description": "LiveKit room_finished notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "room_finished"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            roomFinished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.roomStarted",
+      "shortPath": "events.roomStarted",
+      "description": "LiveKit room_started notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "room_started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            roomStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.trackPublished",
+      "shortPath": "events.trackPublished",
+      "description": "LiveKit track_published notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "track_published"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            trackPublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "livekit.webhooks.events.trackUnpublished",
+      "shortPath": "events.trackUnpublished",
+      "description": "LiveKit track_unpublished notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "track_unpublished"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "participant",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "egressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "ingressInfo",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "track",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: room_started | room_finished | participant_joined | participant_left | participant_connection_aborted | track_published | track_unpublished | egress_started | egress_updated | egress_ended | ingress_started | ingress_ended | agent_job_pending | agent_job_started | agent_job_ended, eventId: string, roomSid: string, participantSid: string, trackSid: string, egressId: string, ingressId: string }",
+      "usageExample": "livekit({\n    webhookHooks: {\n        events: {\n            trackUnpublished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
