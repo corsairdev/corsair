@@ -60,11 +60,156 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|access_key|s3_credentials|s3_access_key|api_keys|connection_string|kube_config|ssl_cert_key|signed_url|upload_url|connection_password|credentials|token|password|pasword|default_password|user_data|userData|console_url|kvm|vnc_url|startup_script|s3_secret_key|access_key_id|kubeconfig|connection_uri|database_password|auth_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'account.getBgp': ['password', 'pasword'],
+		'bareMetals.get': ['bare_metal.default_password'],
+		'bareMetals.list': ['bare_metals.default_password'],
+		'bareMetals.reinstall': ['bare_metal.default_password'],
+		'bareMetals.update': ['bare_metal.default_password'],
+		'databases.addReadReplica': [
+			'database.access_key',
+			'database.connection_password',
+			'database.connection_string',
+			'database.connection_uri',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.create': [
+			'database.access_key',
+			'database.connection_password',
+			'database.connection_string',
+			'database.connection_uri',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.createUser': ['user.access_key', 'user.password'],
+		'databases.fork': [
+			'database.access_key',
+			'database.connection_password',
+			'database.connection_string',
+			'database.connection_uri',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.get': [
+			'database.access_key',
+			'database.connection_password',
+			'database.connection_string',
+			'database.connection_uri',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.getMigrationStatus': ['migration.credentials.password'],
+		'databases.getUser': ['user.access_key', 'user.password'],
+		'databases.list': [
+			'databases.access_key',
+			'databases.connection_password',
+			'databases.connection_string',
+			'databases.connection_uri',
+			'databases.kafka_rest_uri',
+			'databases.password',
+			'databases.schema_registry_uri',
+		],
+		'databases.listUsers': ['users.access_key', 'users.password'],
+		'databases.restoreFromBackup': [
+			'database.access_key',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.setUserAcl': ['user.access_key', 'user.password'],
+		'databases.startMigration': ['migration.credentials.password'],
+		'databases.update': [
+			'database.access_key',
+			'database.connection_password',
+			'database.connection_string',
+			'database.connection_uri',
+			'database.kafka_rest_uri',
+			'database.password',
+			'database.schema_registry_uri',
+		],
+		'databases.updateUser': ['user.access_key', 'user.password'],
+		'instances.create': ['instance.kvm'],
+		'instances.get': ['instance.default_password', 'instance.kvm'],
+		'instances.list': ['instances.default_password', 'instances.kvm'],
+		'instances.reinstall': ['instance.default_password', 'instance.kvm'],
+		'instances.update': ['instance.default_password', 'instance.kvm'],
+		'kubernetes.createCluster': [
+			'vke_cluster.kube_config',
+			'vke_cluster.kubeconfig',
+			'vke_cluster.node_pools.user_data',
+		],
+		'kubernetes.createNodePool': ['node_pool.user_data'],
+		'kubernetes.getCluster': [
+			'vke_cluster.kube_config',
+			'vke_cluster.kubeconfig',
+			'vke_cluster.node_pools.user_data',
+		],
+		'kubernetes.getNodePool': ['node_pool.user_data'],
+		'kubernetes.listClusters': [
+			'vke_clusters.kube_config',
+			'vke_clusters.kubeconfig',
+			'vke_clusters.node_pools.user_data',
+		],
+		'kubernetes.listNodePoolNodes': ['worker_nodes.kvm'],
+		'kubernetes.listNodePools': ['node_pools.user_data'],
+		'kubernetes.listNodes': ['worker_nodes.kvm'],
+		'kubernetes.updateNodePool': ['node_pool.user_data'],
+		'objectStorage.create': [
+			'object_storage.s3_access_key',
+			'object_storage.s3_secret_key',
+		],
+		'objectStorage.get': [
+			'object_storage.s3_access_key',
+			'object_storage.s3_secret_key',
+		],
+		'objectStorage.list': [
+			'object_storages.s3_access_key',
+			'object_storages.s3_secret_key',
+		],
+		'users.create': ['user.api_key', 'user.password'],
+		'users.get': ['user.api_key', 'user.password'],
+		'users.getApiKey': ['api_key.api_key'],
+		'users.list': ['users.user.api_key', 'users.user.password'],
+		'users.listApiKeys': ['api_keys.api_key'],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			if (
+				(key === 'kafka_rest_uri' || key === 'schema_registry_uri') &&
+				!exposesPassword(key, Reflect.get(node, key))
+			)
+				return;
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
+}
 // These two Kafka endpoints can be ordinary service addresses or include database credentials.
 function exposesPassword(key: string, value: unknown) {
 	if (
@@ -77,36 +222,6 @@ function exposesPassword(key: string, value: unknown) {
 	} catch {
 		return false;
 	}
-}
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					(!privateField.test(k) && !exposesPassword(k, v)) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -232,23 +347,7 @@ export async function send(
 		}
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
-		// The outer API key envelope contains resource IDs. Only its inner api_key is secret.
-		if (decoded && typeof decoded === 'object') {
-			if (
-				id === 'users.listApiKeys' &&
-				'api_keys' in decoded &&
-				Array.isArray(decoded.api_keys)
-			)
-				return { api_keys: scrub(decoded.api_keys) };
-			if (
-				id === 'users.getApiKey' &&
-				'api_key' in decoded &&
-				decoded.api_key &&
-				typeof decoded.api_key === 'object'
-			)
-				return { api_key: scrub(decoded.api_key) };
-		}
-		const safe = scrub(decoded);
+		const safe = omitCredentials(id, decoded);
 		if (
 			id === 'tickets.getReplyAttachment' &&
 			safe &&
@@ -276,28 +375,6 @@ export async function send(
 			};
 		}
 
-		if (id === 'instances.create' || id === 'bareMetals.create') {
-			const restore = (original: unknown, clean: unknown) => {
-				if (
-					original &&
-					clean &&
-					typeof original === 'object' &&
-					typeof clean === 'object' &&
-					'default_password' in original &&
-					typeof original.default_password === 'string'
-				)
-					Object.assign(clean, { default_password: original.default_password });
-			};
-			restore(decoded, safe);
-			if (
-				decoded &&
-				safe &&
-				typeof decoded === 'object' &&
-				typeof safe === 'object'
-			)
-				for (const name of ['instance', 'bare_metal', 'baremetal'])
-					restore(Reflect.get(decoded, name), Reflect.get(safe, name));
-		}
 		return safe;
 	} catch (error) {
 		if (error instanceof RangeError) {

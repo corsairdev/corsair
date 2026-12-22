@@ -169,7 +169,7 @@ export const vultrEndpointInputSchemas = {
 				protocol: z.string().optional(),
 				port: z.string().optional(),
 				subnet: z.string().optional(),
-				subnet_size: z.string().optional(),
+				subnet_size: z.union([z.string(), z.number().int()]).optional(),
 				notes: z.string().optional(),
 			})
 			.optional(),
@@ -1059,6 +1059,7 @@ export const vultrEndpointInputSchemas = {
 				user_data: z.string().optional(),
 				label: z.string().optional(),
 				tag: z.string().optional(),
+				tags: z.array(z.string()).optional(),
 				os_id: z
 					.union([
 						z.number().int(),
@@ -2091,12 +2092,16 @@ export const vultrEndpointInputSchemas = {
 		'database-id': pathId,
 		body: z
 			.strictObject({
-				autodb_idle_timeout: z.number().int().optional(),
+				autodb_idle_timeout: z
+					.union([z.number().int(), z.string().regex(/^\d+$/)])
+					.optional(),
 				autodb_max_db_connections: z.number().int().optional(),
 				autodb_pool_mode: z.string().optional(),
 				autodb_pool_size: z.number().int().optional(),
 				ignore_startup_parameters: z.array(z.json()).optional(),
-				max_prepared_statements: z.number().int().optional(),
+				max_prepared_statements: z
+					.union([z.number().int(), z.string().regex(/^\d+$/)])
+					.optional(),
 				min_pool_size: z.number().int().optional(),
 				server_connect_timeout: z.number().int().optional(),
 				server_idle_timeout: z.number().int().optional(),

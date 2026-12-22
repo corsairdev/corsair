@@ -97,6 +97,10 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('Authorization')).toBe(
 			[
 				'os.list',
@@ -167,30 +171,24 @@ it.each(examples)('accepts the published $id response', (c) => {
 	if (c.id !== 'tickets.getReplyAttachment')
 		expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'account.get')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			api_key: key,
-			nested: {
-				kube_config: key,
-				kubeconfig: key,
-				connectionString: key,
-				connection_uri: key,
-				private_key: key,
-			},
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 it('returns a generated password only on provisioning', async () => {
 	const c = cases.find((x) => x.id === 'instances.create')!;
@@ -454,8 +452,13 @@ it.each([
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'domains.getRecord')!;
 	const save = cases.find((x) => x.id === 'domains.updateRecord')!;
 	mock
@@ -657,3 +660,93 @@ it('accepts the database alert object in the schema as well as the documented li
 	mock.mockResolvedValueOnce(Response.json({ alerts }));
 	await expect(call(c.id, c.args)).resolves.toMatchObject({ alerts });
 });
+
+it('removes the cluster config only from its documented resource', async () => {
+	const item = cases.find((x) => x.id === 'kubernetes.getCluster')!;
+	const raw = structuredClone(item.response) as {
+		vke_cluster: Record<string, unknown>;
+	};
+	raw.vke_cluster.kube_config = key;
+	raw.vke_cluster.labels = { token: 'keep', secret: 'label' };
+	mock.mockResolvedValueOnce(Response.json(raw));
+	const result = await call(item.id, item.args);
+	expect(JSON.stringify(result)).not.toContain(key);
+	expect(result).toMatchObject({
+		vke_cluster: { labels: { token: 'keep', secret: 'label' } },
+	});
+});
+
+it.each([
+	[
+		'kubernetes.getNodePool',
+		'kubernetes.updateNodePool',
+		'node_pool',
+		'labels',
+		'labels',
+	],
+	[
+		'databases.getConnector',
+		'databases.updateConnector',
+		'connector',
+		'config',
+		'config',
+	],
+	[
+		'policies.get',
+		'policies.update',
+		'policy',
+		'policy_document',
+		'policy_document',
+	],
+] as const)(
+	'round-trips customer keys from %s through %s',
+	async (read, edit, resource, field, argument) => {
+		const load = cases.find((x) => x.id === read)!;
+		const save = cases.find((x) => x.id === edit)!;
+		const customer = {
+			secret: 'one',
+			token: 'two',
+			authorization: 'three',
+			webhook_url: 'four',
+		};
+		const payload: unknown =
+			String(field) === 'tags'
+				? Object.keys(customer)
+				: String(field) === 'custom_labels'
+					? JSON.stringify(customer)
+					: customer;
+		const data = structuredClone(load.response) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const target = resource ? data[resource]! : data;
+		Object.assign(target, { [field]: payload });
+		mock
+			.mockResolvedValueOnce(Response.json(data))
+			.mockResolvedValueOnce(reply(save.response, save.status));
+		const result = (await call(read, load.args)) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const value = (resource ? result[resource]! : result)[field];
+		expect(value).toEqual(payload);
+		await call(edit, {
+			...save.args,
+			body: { ...(save.args.body as object), [argument]: value },
+		});
+		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument]).toEqual(
+			payload,
+		);
+	},
+);
+
+const requestExamples: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requestExamples)(
+	'accepts the provider request for $id',
+	({ id, body }) => {
+		const c = cases.find((x) => x.id === id)!;
+		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
+	},
+);
