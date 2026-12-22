@@ -20,6 +20,17 @@ function unsupported(token: Token): BlogMarkdownError {
 	);
 }
 
+/** Pages show text as it is stored, so `&amp;` would read as those five letters. */
+function plain(text: string): string {
+	const entity = /&(#\d+|#x[\da-f]+|[a-z][a-z\d]*);/i.exec(text)?.[0];
+	if (entity) {
+		throw new BlogMarkdownError(
+			`Write the character itself instead of "${entity}", or \\${entity} to show those letters.`,
+		);
+	}
+	return text;
+}
+
 function inline(tokens: Token[], key: string) {
 	const spans: Span[] = [];
 	const links: Link[] = [];
@@ -42,7 +53,7 @@ function inline(tokens: Token[], key: string) {
 				walk(token.tokens, marks);
 			} else if (token.type === 'text' || token.type === 'escape') {
 				// A line that only wraps in the file is one line on the page.
-				add((token as Tokens.Text).text.replace(/ *\n */g, ' '), marks);
+				add(plain((token as Tokens.Text).text).replace(/ *\n */g, ' '), marks);
 			} else if (token.type === 'br') {
 				add('\n', marks);
 			} else if (token.type === 'codespan') {
@@ -53,7 +64,7 @@ function inline(tokens: Token[], key: string) {
 				const { href, raw, text, title, tokens: inner } = token as Tokens.Link;
 				// A bare address in a sentence stays text. <https://...> links it.
 				if (raw === text) {
-					add(text, marks);
+					add(plain(text), marks);
 					continue;
 				}
 				if (!/^(https?:|mailto:|\/(?!\/)|#)/.test(href)) {
@@ -69,7 +80,7 @@ function inline(tokens: Token[], key: string) {
 				const link: Link = {
 					_type: 'link',
 					_key: `${key}l${links.length}`,
-					href,
+					href: plain(href),
 				};
 				links.push(link);
 				walk(inner, [...marks, link._key]);
@@ -85,7 +96,7 @@ function inline(tokens: Token[], key: string) {
 
 /** ```toml title="~/.codex/config.toml" -> toml, ~/.codex/config.toml */
 function codeInfo(info = '') {
-	const parts = /^([^\s=]*)\s*(?:title="([^"]+)")?$/.exec(info);
+	const parts = /^([^\s=]*)\s*(?:title="([^"`]+)")?$/.exec(info);
 	if (!parts) {
 		throw new BlogMarkdownError(
 			`Code block "${info}" can only name a language and a title="file name".`,
@@ -97,9 +108,8 @@ function codeInfo(info = '') {
 
 export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
 	const { href, title, tokens } = image;
-	// From the parts: the token's own text keeps its backslashes.
-	const alt = tokens
-		.map((part) => ('text' in part ? part.text : part.raw))
+	const alt = inline(tokens, _key)
+		.children.map((span) => span.text)
 		.join('');
 	if (!alt) throw new BlogMarkdownError(`Image ${href} needs alt text.`);
 	return {
@@ -107,7 +117,7 @@ export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
 		_key,
 		src: href,
 		alt,
-		...(title && { caption: title }),
+		...(title && { caption: plain(title) }),
 	};
 }
 

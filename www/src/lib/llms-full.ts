@@ -61,12 +61,12 @@ function longestBacktickRun(text: string): number {
 
 /**
  * Escapes what markdown would read as syntax in ordinary text: `<tenantId>` as
- * a tag, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
+ * a tag, `&lt;` as `<`, `*` and edge `_` as emphasis, a backtick as code. Underscores inside a
  * word (`channel_id`) and lone brackets are literal already and stay readable.
  */
 function escapeText(text: string): string {
 	return text
-		.replace(/\\(?=[!-/:-@[-`{-~])|[*`]|<(?=[A-Za-z/!?])/g, '\\$&')
+		.replace(/\\(?=[!-/:-@[-`{-~])|[*`]|<(?=[A-Za-z/!?])|&(?=#?\w+;)/g, '\\$&')
 		.replace(/(?<![\p{L}\p{N}_])_|_(?![\p{L}\p{N}_])/gu, '\\_')
 		.replace(/\](?=[([:])/g, '\\]');
 }
@@ -184,7 +184,8 @@ export function portableTextToMarkdown(
 			if (forEditing) {
 				const quoted = block.caption?.replace(/["\\]/g, '\\$&');
 				const caption = quoted ? ` "${quoted}"` : '';
-				const alt = block.alt?.replace(/[[\]\\]/g, '\\$&') ?? '';
+				const alt =
+					block.alt?.replace(/[[\]\\*_`<]|&(?=#?\w+;)/g, '\\$&') ?? '';
 				out.push(`![${alt}](${block.src}${caption})`);
 				continue;
 			}
@@ -235,7 +236,7 @@ export function portableTextToMarkdown(
 			}
 			markerWidths[depth - 1] = bullet.length + 1;
 			// Consecutive list items stay in one list: no blank line between them.
-			const item = `${indent}${bullet} ${text}`;
+			const item = `${indent}${bullet} ${forEditing ? escapeLineStarts(text) : text}`;
 			if (inList) out[out.length - 1] += `\n${item}`;
 			else out.push(item);
 			inList = true;

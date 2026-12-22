@@ -65,9 +65,16 @@ async function upload(image: string, folder: string): Promise<string> {
 	return (await call('/api/blog/images', { type, body })).src;
 }
 
+// A file that starts with `---js` would otherwise run as code on this machine.
+const engines = {
+	javascript: () => {
+		throw new Error('The fields at the top of the file must be YAML');
+	},
+};
+
 async function publish(target: string) {
 	const file = path.resolve(here, target);
-	const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+	const { data, content } = matter(fs.readFileSync(file, 'utf8'), { engines });
 	const folder = path.dirname(file);
 
 	for (const field of ['shareImage', 'coverImage']) {
@@ -117,6 +124,10 @@ async function main() {
 		throw new Error(
 			'Usage: BLOG_PUBLISH_TOKEN=... pnpm blog:publish <post.md> | blog:pull <slug>',
 		);
+	}
+	const { protocol, hostname } = new URL(SITE);
+	if (protocol !== 'https:' && hostname !== 'localhost') {
+		throw new Error(`${SITE} must start with https://: it is sent the token`);
 	}
 	await run(target);
 }

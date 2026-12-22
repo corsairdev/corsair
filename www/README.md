@@ -42,12 +42,13 @@ The first paragraph.
 ```
 
 ```bash
-BLOG_PUBLISH_TOKEN=... pnpm blog:publish path/to/post.md
+export BLOG_PUBLISH_TOKEN=...
+pnpm blog:publish path/to/post.md
 ```
 
 The post is live a few seconds later. To change one, `pnpm blog:pull <slug>` saves it as `<slug>.md`; edit that and publish it again. `status: draft` saves a new post without showing it. A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
 
-To undo a change, copy the old text back from `blog_post_version`:
+To undo a change, copy the old text back from `blog_post_version`. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
 ```sql
 UPDATE blog_post p SET title = v.title, description = v.description, body = v.body

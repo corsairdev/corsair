@@ -56,6 +56,12 @@ describe('parsePostInput', () => {
 		);
 	});
 
+	it('keeps the indent of a first line of code', () => {
+		const { body } = parsePostInput({ ...post, markdown: '\n    a = 1\n' });
+		assert.equal(body[0]?._type, 'codeBlock');
+		assert.throws(() => parsePostInput({ ...post, markdown: ' \n' }), /empty/);
+	});
+
 	it('refuses a bad slug, a misspelled field and an image that was not uploaded', () => {
 		assert.throws(() => parsePostInput({ ...post, slug: 'Oura MCP' }), /slug/);
 		assert.throws(

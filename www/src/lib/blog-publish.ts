@@ -61,7 +61,8 @@ export const postInput = z
 		coverImage: imagePath.optional(),
 		coverAlt: text.optional(),
 		shareImage: imagePath.optional(),
-		markdown: text,
+		// Not trimmed: a first line may be indented code.
+		markdown: z.string().regex(/\S/, 'is empty'),
 	})
 	// A misspelled field in a post's front matter is an error, not ignored.
 	.strict();

@@ -42,12 +42,17 @@ describe('blocksFromMarkdown', () => {
 				'One line\\\nand a break, see https://corsair.dev/pricing there.',
 				'- \\[ ] not a checkbox\n- [X](/integrations/twitter): an app',
 				'```toml title="~/.codex/config.toml"\na = 1\n```',
-				'![A "quoted" \\[alt\\] C:\\\\tmp](/blog-images/a.png "Say \\"hi\\"")',
+				'![A "quoted" \\[alt\\] C:\\\\tmp \\*x\\*](/blog-images/a.png "Say \\"hi\\"")',
+				'- \\# not a heading\\\n\\- not an item, \\&lt; and `&lt;` as typed',
 			].join('\n\n'),
 		) as PortableBlock[];
 		assert.equal(stored[0]?.children?.length, 1);
 		assert.equal(stored[1]?.children?.[0]?.text, '[ ] not a checkbox');
-		assert.equal(stored[4]?.alt, 'A "quoted" [alt] C:\\tmp');
+		assert.equal(stored[4]?.alt, 'A "quoted" [alt] C:\\tmp *x*');
+		assert.equal(
+			stored[5]?.children?.map((span) => span.text).join(''),
+			'# not a heading\n- not an item, &lt; and &lt; as typed',
+		);
 		assert.deepEqual(
 			blocksFromMarkdown(portableTextToMarkdown(stored, { forEditing: true })),
 			stored,
@@ -110,6 +115,8 @@ describe('blocksFromMarkdown', () => {
 			'[bad](javascript:alert(1))',
 			'[elsewhere](//evil.example)',
 			'[docs](/docs "Our docs")',
+			'Fish &amp; chips',
+			'[a](https://example.com/?a=1&amp;b=2)',
 			'1. one\n\n```\ncode\n```\n\n2. two',
 			'```js {1,3}\ncode\n```',
 			'- one\n\n  a second paragraph',

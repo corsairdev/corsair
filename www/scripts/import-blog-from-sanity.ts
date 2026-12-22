@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import { sql } from 'drizzle-orm';
 
-import { db, pool } from '../src/db';
+import { db } from '../src/db';
 import { blogImage, blogPost, blogPostVersion } from '../src/db/blog-schema';
 import { faqsFromJsonLd } from '../src/lib/blog-seo';
 
@@ -179,4 +179,5 @@ main()
 		console.error(error);
 		process.exitCode = 1;
 	})
-	.finally(() => pool.end());
+	// Not pool.end(): called through the wrapper in src/db it never finishes.
+	.finally(() => process.exit());
