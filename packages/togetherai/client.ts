@@ -16,7 +16,13 @@ async function filePart(input: unknown) {
 					filename: 'fileName' in input ? input.fileName : undefined,
 					contentType: 'contentType' in input ? input.contentType : undefined,
 				}
-			: input;
+			: input &&
+					typeof input === 'object' &&
+					'filename' in input &&
+					input.filename === ''
+				? // An empty name would hide the one in the link.
+					{ ...input, filename: undefined }
+				: input;
 	return resolveFileInput(FileInputSchema.parse(file), {
 		maxBytes: 80_000_000,
 	});

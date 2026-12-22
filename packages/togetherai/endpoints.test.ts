@@ -545,6 +545,21 @@ it.each(['audio.translate', 'audio.transcribe'] as const)(
 		const sent = (mock.mock.calls[0]?.[1]?.body as FormData).get('file');
 		expect(sent).toMatchObject({ name: 'track.wav', type: 'audio/wav' });
 
+		// An empty name is left out, so the link's own name is used.
+		jest.mocked(resolveFileInput).mockResolvedValueOnce({
+			bytes: new Uint8Array(4),
+			filename: 'track.wav',
+			contentType: 'audio/wav',
+			file,
+		});
+		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
+		await call(id, { body: { file: { ...input, filename: '' } } });
+		expect(jest.mocked(resolveFileInput).mock.lastCall?.[0]).toMatchObject({
+			url,
+			filename: undefined,
+		});
+		mock.mockClear();
+
 		// A login in the link is refused whether or not a name comes with it.
 		const secret = 'https://user:pass@example.org/track.wav';
 		for (const file of [{ url: secret }, { ...input, url: secret }])
@@ -555,7 +570,7 @@ it.each(['audio.translate', 'audio.transcribe'] as const)(
 		// Nothing to keep, so Together AI fetches the link itself.
 		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
 		await call(id, { body: { file: { url } } });
-		expect((mock.mock.calls[1]?.[1]?.body as FormData).get('file')).toBe(url);
+		expect((mock.mock.calls[0]?.[1]?.body as FormData).get('file')).toBe(url);
 	},
 );
 // https://docs.together.ai/openapi.yaml — canary rollout with a metric gate
