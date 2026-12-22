@@ -3,7 +3,7 @@ import type { PortableTextBlock } from '@portabletext/types';
 import { z } from 'zod';
 
 import type { blogPost } from '@/db/blog-schema';
-import type { ImageBlock } from '@/lib/blog-blocks';
+import type { BlogBlock, ImageBlock } from '@/lib/blog-blocks';
 import { blocksFromMarkdown } from '@/lib/blog-from-markdown';
 import type { PortableBlock } from '@/lib/llms-full';
 import { portableTextToMarkdown } from '@/lib/llms-full';
@@ -75,6 +75,19 @@ export function parsePostInput(input: unknown) {
 	}
 	// Readers of a body type every block as text, and check for the other two.
 	return { ...post, body: body as PortableTextBlock[] };
+}
+
+/** The names of every stored image a post points to. */
+export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
+	const inBody = (post.body as BlogBlock[]).map((block) =>
+		block._type === 'image' ? (block as ImageBlock).src : undefined,
+	);
+	const paths = [post.coverImage, post.shareImage, ...inBody];
+	return [
+		...new Set(
+			paths.flatMap((path) => path?.slice('/blog-images/'.length) ?? []),
+		),
+	];
 }
 
 /** A stored post in the form it is published from, empty fields left out. */

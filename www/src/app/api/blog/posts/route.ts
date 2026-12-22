@@ -1,10 +1,15 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { ZodError, z } from 'zod';
 
 import { db } from '@/db';
-import { blogPost } from '@/db/blog-schema';
+import { blogImage, blogPost } from '@/db/blog-schema';
 import { BlogMarkdownError } from '@/lib/blog-from-markdown';
-import { mayPublish, parsePostInput, toPostInput } from '@/lib/blog-publish';
+import {
+	imageNamesOf,
+	mayPublish,
+	parsePostInput,
+	toPostInput,
+} from '@/lib/blog-publish';
 import { refreshBlogPost } from '@/lib/blog-refresh';
 
 /** A post as it was published, to edit and publish again: `pnpm blog:pull`. */
@@ -46,6 +51,19 @@ export async function POST(request: Request) {
 			return Response.json({ message: error.message }, { status: 400 });
 		}
 		throw error;
+	}
+
+	const names = imageNamesOf(post);
+	const stored = await db
+		.select({ name: blogImage.name })
+		.from(blogImage)
+		.where(inArray(blogImage.name, names));
+	const missing = names.filter((name) => !stored.some((i) => i.name === name));
+	if (missing.length > 0) {
+		return Response.json(
+			{ message: `Not uploaded: ${missing.join(', ')}` },
+			{ status: 400 },
+		);
 	}
 
 	const now = new Date();

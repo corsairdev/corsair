@@ -50,15 +50,20 @@ function inline(tokens: Token[], key: string) {
 			} else if (token.type === 'strong' || token.type === 'em') {
 				walk((token as Tokens.Strong).tokens, [...marks, token.type]);
 			} else if (token.type === 'link') {
-				const { href, raw, text, tokens: inner } = token as Tokens.Link;
+				const { href, raw, text, title, tokens: inner } = token as Tokens.Link;
 				// A bare address in a sentence stays text. <https://...> links it.
 				if (raw === text) {
 					add(text, marks);
 					continue;
 				}
-				if (!/^(https?:|mailto:|\/|#)/.test(href)) {
+				if (!/^(https?:|mailto:|\/(?!\/)|#)/.test(href)) {
 					throw new BlogMarkdownError(
 						`Link "${href}" must start with https://, /, # or mailto:.`,
+					);
+				}
+				if (title) {
+					throw new BlogMarkdownError(
+						`Link "${href}" has a title ("${title}"), which pages don't show.`,
 					);
 				}
 				const link: Link = {
@@ -79,9 +84,14 @@ function inline(tokens: Token[], key: string) {
 }
 
 /** ```toml title="~/.codex/config.toml" -> toml, ~/.codex/config.toml */
-function codeInfo(info: string | undefined) {
-	const language = /^[^\s=]+(?=\s|$)/.exec(info ?? '')?.[0];
-	const filename = /\btitle="([^"]+)"/.exec(info ?? '')?.[1];
+function codeInfo(info = '') {
+	const parts = /^([^\s=]*)\s*(?:title="([^"]+)")?$/.exec(info);
+	if (!parts) {
+		throw new BlogMarkdownError(
+			`Code block "${info}" can only name a language and a title="file name".`,
+		);
+	}
+	const [, language, filename] = parts;
 	return { ...(language && { language }), ...(filename && { filename }) };
 }
 
@@ -111,6 +121,13 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 	};
 
 	const addList = (list: Tokens.List, level: number) => {
+		// Code or an image between two steps ends the list, and pages count each
+		// list from 1.
+		if (list.ordered && list.start !== 1) {
+			throw new BlogMarkdownError(
+				`A numbered list starts at ${list.start}, but pages start every list at 1: "${list.raw.trim().slice(0, 80)}".`,
+			);
+		}
 		const listItem = list.ordered ? 'number' : 'bullet';
 		for (const item of list.items) {
 			if (item.task) throw unsupported(item);
@@ -146,7 +163,11 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 		} else if (token.type === 'paragraph') {
 			const [first, ...rest] = token.tokens ?? [];
 			if (first?.type === 'image' && rest.length === 0) {
-				const { href, title, text } = first as Tokens.Image;
+				const { href, title } = first as Tokens.Image;
+				// From the parts: the token's own text keeps its backslashes.
+				const text = (first as Tokens.Image).tokens
+					.map((part) => ('text' in part ? part.text : part.raw))
+					.join('');
 				if (!text) {
 					throw new BlogMarkdownError(`Image ${href} needs alt text.`);
 				}

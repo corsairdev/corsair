@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
 	imageName,
+	imageNamesOf,
 	mayPublish,
 	parsePostInput,
 	toPostInput,
@@ -65,6 +66,17 @@ describe('parsePostInput', () => {
 			() => parsePostInput({ ...post, markdown: '![Setup](./setup.png)' }),
 			/uploaded/,
 		);
+	});
+});
+
+describe('imageNamesOf', () => {
+	it('lists each image of a post once, share picture included', () => {
+		const parsed = parsePostInput({
+			...post,
+			coverImage: '/blog-images/share.png',
+			shareImage: '/blog-images/share.png',
+		});
+		assert.deepEqual(imageNamesOf(parsed), ['share.png', 'abc.png']);
 	});
 });
 

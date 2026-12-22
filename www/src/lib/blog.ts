@@ -64,6 +64,15 @@ function toPostMeta(row: MetaRow): BlogPostMeta {
 	};
 }
 
+/**
+ * An empty table is a database that wasn't filled, not a site without a blog.
+ * Throwing keeps the last good pages, and the last good deployment, live.
+ */
+function filled<Row>(rows: Row[]): Row[] {
+	if (rows.length === 0) throw new Error('No published posts in blog_post');
+	return rows;
+}
+
 const isPublished = eq(blogPost.status, 'published');
 // The slug decides between posts published at the same moment.
 const newestFirst = [desc(blogPost.publishedAt), asc(blogPost.slug)];
@@ -79,7 +88,7 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
 				.from(blogPost)
 				.where(isPublished)
 				.orderBy(...newestFirst);
-			return rows.map(toPostMeta);
+			return filled(rows).map(toPostMeta);
 		},
 		['blog-posts'],
 		cached,
@@ -109,7 +118,7 @@ export async function getAllPostsWithBody(): Promise<
 		.from(blogPost)
 		.where(isPublished)
 		.orderBy(...newestFirst);
-	return rows.map((row) => ({ ...toPostMeta(row), body: row.body }));
+	return filled(rows).map((row) => ({ ...toPostMeta(row), body: row.body }));
 }
 
 /** A published post, or null when there is none at this slug. */
@@ -141,12 +150,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 
 /** The posts to build ahead of time. */
 export async function getAllSlugs(): Promise<string[]> {
-	if (blogIsEmpty()) return [];
-
 	const posts = await getAllPosts();
-	// An empty table is a database that wasn't filled, not a site without a blog.
-	// Stopping the build keeps the last good deployment, with its posts, live.
-	if (posts.length === 0) throw new Error('No published posts in blog_post');
 	return posts.map((post) => post.slug);
 }
 
