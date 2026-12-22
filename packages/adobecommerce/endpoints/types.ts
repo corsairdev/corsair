@@ -5,7 +5,16 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 	if (!value || typeof value !== 'object') return false;
 	return Object.entries(value).some(
 		([k, v]) =>
-			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+			v !== undefined &&
+			![
+				'meta',
+				'metadata',
+				'variables',
+				'data',
+				'properties',
+				'customData',
+			].includes(k) &&
+			(names.test(k) || hasSensitiveSetting(v, names)),
 	);
 }
 export const adobecommerceEndpointInputSchemas = {
@@ -1354,7 +1363,7 @@ export const adobecommerceEndpointInputSchemas = {
 						.optional(),
 					identifier: z.string().min(1),
 					title: z.string().min(1).optional(),
-					content: z.string().min(1).optional(),
+					content: z.string().optional(),
 					creation_time: z.string().min(1).optional(),
 					update_time: z.string().min(1).optional(),
 					active: z.boolean().optional(),
@@ -1409,7 +1418,7 @@ export const adobecommerceEndpointInputSchemas = {
 						.optional(),
 					identifier: z.string().min(1),
 					title: z.string().min(1).optional(),
-					content: z.string().min(1).optional(),
+					content: z.string().optional(),
 					creation_time: z.string().min(1).optional(),
 					update_time: z.string().min(1).optional(),
 					active: z.boolean().optional(),
@@ -1444,7 +1453,7 @@ export const adobecommerceEndpointInputSchemas = {
 					meta_keywords: z.string().min(1).optional(),
 					meta_description: z.string().min(1).optional(),
 					content_heading: z.string().min(1).optional(),
-					content: z.string().min(1).optional(),
+					content: z.string().optional(),
 					creation_time: z.string().min(1).optional(),
 					update_time: z.string().min(1).optional(),
 					sort_order: z.string().min(1).optional(),
@@ -1505,7 +1514,7 @@ export const adobecommerceEndpointInputSchemas = {
 					meta_keywords: z.string().min(1).optional(),
 					meta_description: z.string().min(1).optional(),
 					content_heading: z.string().min(1).optional(),
-					content: z.string().min(1).optional(),
+					content: z.string().optional(),
 					creation_time: z.string().min(1).optional(),
 					update_time: z.string().min(1).optional(),
 					sort_order: z.string().min(1).optional(),
@@ -8878,7 +8887,7 @@ export const adobecommerceEndpointInputSchemas = {
 					.optional(),
 				identifier: z.string().min(1),
 				title: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
+				content: z.string().optional(),
 				creation_time: z.string().min(1).optional(),
 				update_time: z.string().min(1).optional(),
 				active: z.boolean().optional(),
@@ -8900,7 +8909,7 @@ export const adobecommerceEndpointInputSchemas = {
 					.optional(),
 				identifier: z.string().min(1),
 				title: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
+				content: z.string().optional(),
 				creation_time: z.string().min(1).optional(),
 				update_time: z.string().min(1).optional(),
 				active: z.boolean().optional(),
@@ -8926,7 +8935,7 @@ export const adobecommerceEndpointInputSchemas = {
 				meta_keywords: z.string().min(1).optional(),
 				meta_description: z.string().min(1).optional(),
 				content_heading: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
+				content: z.string().optional(),
 				creation_time: z.string().min(1).optional(),
 				update_time: z.string().min(1).optional(),
 				sort_order: z.string().min(1).optional(),
@@ -8960,7 +8969,7 @@ export const adobecommerceEndpointInputSchemas = {
 				meta_keywords: z.string().min(1).optional(),
 				meta_description: z.string().min(1).optional(),
 				content_heading: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
+				content: z.string().optional(),
 				creation_time: z.string().min(1).optional(),
 				update_time: z.string().min(1).optional(),
 				sort_order: z.string().min(1).optional(),
@@ -11961,7 +11970,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'invoices.capture': z.string(),
+	'invoices.capture': z.union([z.boolean(), z.string()]),
 	'invoices.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z

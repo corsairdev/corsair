@@ -219,6 +219,17 @@ it('allows multi-value product attributes', () => {
 		}).success,
 	).toBe(true);
 });
+it('permits clearing CMS content and accepts Boolean capture results', () => {
+	expect(
+		endpointSchemas['cmsBlocks.update'].input.safeParse({
+			id: '1',
+			body: { block: { identifier: 'banner', content: '' } },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['invoices.capture'].output.safeParse(true).success,
+	).toBe(true);
+});
 const vendorCases: [Id, unknown][] = JSON.parse(
 	readFileSync(join(__dirname, 'vendor-samples.json'), 'utf8'),
 );
