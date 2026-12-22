@@ -1,0 +1,242 @@
+---
+title: "Drata API: User Documents"
+sidebarTitle: "User Documents"
+description: "Drata API reference for User Documents: 4 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`userDocuments.delete`
+
+Delete User Document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.userDocuments.delete({ documentId: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`userDocuments.get`
+
+Get the full detail of a User Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.userDocuments.get({ documentId: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand[]` | `downloadUrl[]` | No | — |
+| `documentId` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `fileUrl` | `string \| null` | Yes | — |
+| `renewalDate` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userDocuments.list`
+
+Find User Documents matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.userDocuments.list({ size: 1, userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `downloadUrl[]` | No | — |
+| `name` | `string` | No | — |
+| `type` | `SEC_TRAINING \| PASSWORD_MANAGER_EVIDENCE \| AUTO_UPDATES_EVIDENCE \| HARD_DRIVE_ENCRYPTION_EVIDENCE \| ANTIVIRUS_EVIDENCE \| LOCK_SCREEN_EVIDENCE \| MFA_EVIDENCE \| HIPAA_TRAINING_EVIDENCE \| OFFBOARDING_EVIDENCE \| NIST_AI_TRAINING_EVIDENCE` | No | — |
+| `userId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  userId: number | string,
+  name: string,
+  type: string,
+  fileUrl: string | null,
+  renewalDate: string,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`userDocuments.upload`
+
+Upload a User Document.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.userDocuments.upload({
+	userId: 1,
+	body: {
+		type: 'MFA_EVIDENCE',
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: MFA_EVIDENCE | SEC_TRAINING | HIPAA_TRAINING_EVIDENCE | OFFBOARDING_EVIDENCE | NIST_AI_TRAINING_EVIDENCE,
+  file?: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  base64File?: string,
+  completionDate?: string,
+  fileKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `userId` | `number \| string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `fileUrl` | `string \| null` | Yes | — |
+| `renewalDate` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
