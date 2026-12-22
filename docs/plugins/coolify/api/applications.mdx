@@ -1,7 +1,7 @@
 ---
 title: "Coolify API: Applications"
 sidebarTitle: "Applications"
-description: "Coolify API reference for Applications: 42 `coolify.api.*` operations with input and output types."
+description: "Coolify API reference for Applications: 49 `coolify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -169,6 +169,64 @@ await corsair.coolify.api.applications.createDnsRecord({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## createEnv
+
+`applications.createEnv`
+
+Create an environment variable. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.createEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  is_preview?: boolean,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
 
 
 
@@ -1361,6 +1419,37 @@ await corsair.coolify.api.applications.delete({ uuid: '01234567-89ab-4cde-8123-4
 
 ---
 
+## deleteEnv
+
+`applications.deleteEnv`
+
+Delete the environment variable identified by listEnv. The next deployment may fail without it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.deleteEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef', env_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `env_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## deletePreview
 
 `applications.deletePreview`
@@ -1449,6 +1538,37 @@ await corsair.coolify.api.applications.deleteStorage({ uuid: '01234567-89ab-4cde
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteStorageBackupSchedule
+
+`applications.deleteStorageBackupSchedule`
+
+Delete the storage backup schedule and its archives permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.deleteStorageBackupSchedule({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
 
 
 
@@ -1870,6 +1990,50 @@ await corsair.coolify.api.applications.list({});
   http_basic_auth_argon2id_time_cost?: number | string | null,
   settings?: {
   } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEnv
+
+`applications.listEnv`
+
+List environment variable names and UUIDs without any values. Use updateEnv to change one variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.applications.listEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
 }[]
 ```
 </Accordion>
@@ -2350,6 +2514,37 @@ await corsair.coolify.api.applications.releaseDnsRecord({ uuid: '01234567-89ab-4
 
 ---
 
+## removeTag
+
+`applications.removeTag`
+
+Remove a tag from this resource without deleting the tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.removeTag({ uuid: '01234567-89ab-4cde-8123-456789abcdef', tag_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `tag_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## replaceDnsRecord
 
 `applications.replaceDnsRecord`
@@ -2671,14 +2866,14 @@ await corsair.coolify.api.applications.stop({ uuid: '01234567-89ab-4cde-8123-456
 
 `applications.update`
 
-Update application by UUID.
+Edit the application. Sending docker_compose_raw replaces the entire compose file. Read applications.get before changing it.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.coolify.api.applications.update({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { git_branch: 'main' },
 });
 ```
 
@@ -2820,6 +3015,132 @@ await corsair.coolify.api.applications.update({
 |------|------|----------|-------------|
 | `uuid` | `string \| number` | Yes | — |
 
+
+
+---
+
+## updateEnv
+
+`applications.updateEnv`
+
+Set a single environment variable by key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.updateEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  is_preview?: boolean,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+## updateEnvBulk
+
+`applications.updateEnvBulk`
+
+Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.applications.updateEnvBulk({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		data: [{ key: 'PORT', value: '8080' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    key?: string,
+    value?: string,
+    is_preview?: boolean,
+    is_literal?: boolean,
+    is_multiline?: boolean,
+    is_shown_once?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

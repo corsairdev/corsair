@@ -55,161 +55,122 @@ async function read(response: Response) {
 	}
 }
 
-// Only these response paths contain provider credentials. Array entries follow the
-// same contract. Do not search customer-defined maps, headers or text for secrets.
-const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
-	{
-		'applications.get': [
-			'custom_ssl_cert_key',
-			'docker_compose',
-			'docker_compose_raw',
-			'environment_variables',
-			'http_basic_auth_password',
-			'manual_webhook_secret_bitbucket',
-			'manual_webhook_secret_gitea',
-			'manual_webhook_secret_github',
-			'manual_webhook_secret_gitlab',
-		],
-		'applications.list': [
-			'custom_ssl_cert_key',
-			'docker_compose',
-			'docker_compose_raw',
-			'environment_variables',
-			'http_basic_auth_password',
-			'manual_webhook_secret_bitbucket',
-			'manual_webhook_secret_gitea',
-			'manual_webhook_secret_github',
-			'manual_webhook_secret_gitlab',
-		],
-		'databases.get': [
-			'clickhouse_admin_password',
-			'database_url',
-			'destination.server.settings.logdrain_axiom_api_key',
-			'destination.server.settings.logdrain_custom_config',
-			'destination.server.settings.logdrain_newrelic_license_key',
-			'destination.server.settings.sentinel_token',
-			'dragonfly_password',
-			'external_db_url',
-			'internal_db_url',
-			'keydb_conf',
-			'keydb_password',
-			'mariadb_conf',
-			'mariadb_password',
-			'mariadb_root_password',
-			'mongo_conf',
-			'mongo_initdb_root_password',
-			'mysql_conf',
-			'mysql_password',
-			'mysql_root_password',
-			'postgres_conf',
-			'postgres_password',
-			'redis_conf',
-			'redis_password',
-		],
-		'databases.list': [
-			'clickhouse_admin_password',
-			'database_url',
-			'destination.server.settings.logdrain_axiom_api_key',
-			'destination.server.settings.logdrain_custom_config',
-			'destination.server.settings.logdrain_newrelic_license_key',
-			'destination.server.settings.sentinel_token',
-			'dragonfly_password',
-			'external_db_url',
-			'internal_db_url',
-			'keydb_conf',
-			'keydb_password',
-			'mariadb_conf',
-			'mariadb_password',
-			'mariadb_root_password',
-			'mongo_conf',
-			'mongo_initdb_root_password',
-			'mysql_conf',
-			'mysql_password',
-			'mysql_root_password',
-			'postgres_conf',
-			'postgres_password',
-			'redis_conf',
-			'redis_password',
-		],
-		'servers.get': [
-			'keydb_conf',
-			'logdrain_custom_config',
-			'postgres_conf',
-			'redis_conf',
-			'settings.logdrain_axiom_api_key',
-			'settings.logdrain_custom_config',
-			'settings.logdrain_newrelic_license_key',
-			'settings.sentinel_token',
-		],
-		'servers.getSentinel': ['sentinel_token'],
-		'servers.list': [
-			'keydb_conf',
-			'logdrain_custom_config',
-			'postgres_conf',
-			'redis_conf',
-			'settings.logdrain_axiom_api_key',
-			'settings.logdrain_custom_config',
-			'settings.logdrain_newrelic_license_key',
-			'settings.sentinel_token',
-		],
-		'servers.update': [
-			'keydb_conf',
-			'logdrain_custom_config',
-			'postgres_conf',
-			'redis_conf',
-			'settings.logdrain_axiom_api_key',
-			'settings.logdrain_custom_config',
-			'settings.logdrain_newrelic_license_key',
-			'settings.sentinel_token',
-		],
-		'services.get': [
-			'docker_compose',
-			'docker_compose_raw',
-			'environment_variables',
-		],
-		'services.getDatabase': [
-			'external_db_url',
-			'internal_db_url',
-			'mysql_password',
-			'postgres_password',
-		],
-		'services.list': [
-			'docker_compose',
-			'docker_compose_raw',
-			'environment_variables',
-		],
-		'services.updateDatabase': [
-			'external_db_url',
-			'internal_db_url',
-			'mysql_password',
-			'postgres_password',
-		],
-	};
-function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
-	function omit(
-		node: unknown,
-		parts: string[],
-		index: number,
-		depth: number,
-	): void {
-		if (depth > 48) throw new Error('Response too deep');
-		if (Array.isArray(node)) {
-			for (const item of node) omit(item, parts, index, depth + 1);
+// Coolify exposes the same records directly, in environments, and under a
+// destination. Walk resource relationships only. Compose and user maps stay intact.
+const databaseFields = [
+	'database_url',
+	'internal_db_url',
+	'external_db_url',
+	'init_scripts',
+	'postgres_password',
+	'redis_password',
+	'keydb_password',
+	'mariadb_password',
+	'mariadb_root_password',
+	'mysql_password',
+	'mysql_root_password',
+	'mongo_initdb_root_password',
+	'dragonfly_password',
+	'clickhouse_admin_password',
+	'postgres_conf',
+	'mariadb_conf',
+	'mysql_conf',
+	'mongo_conf',
+	'redis_conf',
+	'keydb_conf',
+	'clickhouse_conf',
+	'dragonfly_conf',
+];
+const applicationFields = [
+	'git_https_password',
+	'http_basic_auth_password',
+	'custom_ssl_cert_key',
+	'manual_webhook_secret_github',
+	'manual_webhook_secret_gitlab',
+	'manual_webhook_secret_bitbucket',
+	'manual_webhook_secret_gitea',
+];
+const serverFields = [
+	'logdrain_axiom_api_key',
+	'logdrain_newrelic_license_key',
+	'logdrain_custom_config',
+	'sentinel_token',
+	'geoip_maxmind_license_key',
+	'logdrain_cloudwatch_access_key',
+	'logdrain_cloudwatch_secret_key',
+	'private_key',
+];
+const environmentFields = ['value', 'real_value'];
+function omitCredentials(id: keyof typeof routes, value: unknown) {
+	const resourceFields = [
+		...databaseFields,
+		...applicationFields,
+		...serverFields,
+	];
+	function visit(record: unknown, fields: string[], depth = 0) {
+		if (!record || typeof record !== 'object') return;
+		if (depth > 32) throw new Error('Response too deep');
+		if (Array.isArray(record)) {
+			for (const item of record) visit(item, fields, depth + 1);
 			return;
 		}
-		const key = parts[index];
-		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
-			return;
-		if (index === parts.length - 1) {
-			Reflect.deleteProperty(node, key);
-			return;
+		for (const field of fields) Reflect.deleteProperty(record, field);
+		if (fields !== resourceFields) return;
+		for (const key of [
+			'applications',
+			'application',
+			'services',
+			'service',
+			'databases',
+			'database',
+			'postgresqls',
+			'redis',
+			'mysqls',
+			'mariadbs',
+			'mongodbs',
+			'keydbs',
+			'clickhouses',
+			'dragonflies',
+			'sqlites',
+			'server',
+			'servers',
+			'destination',
+			'destinations',
+			'environments',
+			'environment',
+			'resources',
+		]) {
+			visit(Reflect.get(record, key), resourceFields, depth + 1);
 		}
-		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+		for (const key of [
+			'environment_variables',
+			'runtime_environment_variables',
+			'build_environment_variables',
+			'preview_environment_variables',
+		])
+			visit(Reflect.get(record, key), environmentFields, depth + 1);
+		visit(Reflect.get(record, 'settings'), serverFields, depth + 1);
+		visit(
+			Reflect.get(record, 'proxy'),
+			['last_saved_proxy_configuration'],
+			depth + 1,
+		);
 	}
-	for (const path of credentialPaths[id] ?? [])
-		omit(value, path.split('.'), 0, 0);
+	if (
+		/^(applications|databases|services)\.(listEnv|createEnv|updateEnv|updateEnvBulk)$/.test(
+			id,
+		)
+	)
+		visit(value, environmentFields);
+	else if (
+		/^(resources\.list|projects\.|servers\.|applications\.|services\.|databases\.|destinations\.)/.test(
+			id,
+		)
+	)
+		visit(value, resourceFields);
 	return value;
 }
+
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
@@ -256,13 +217,8 @@ export async function send(
 		throw new Error('Invalid Coolify URL');
 	const segments = host.pathname
 		.replace(/\/+$/, '')
-		.replace(/\/api\/v1$/, '')
 		.replace(
-			/\/(?:project|server|application|service|database)\/[^/]+(?:\/.*)?$/,
-			'',
-		)
-		.replace(
-			/\/(?:dashboard|settings|projects|servers|applications|services|databases|security|keys)(?:\/(?:api|keys|tokens))?$/,
+			/\/(?:api(?:\/v1)?|login|dashboard|security|keys|settings|sources|destinations|team|profile|onboarding|notifications|terminal|tags|storages|shared-variables|projects?|servers?|applications?|services?|databases?)(?:\/.*)?$/,
 			'',
 		);
 	const origin = host.origin + segments;
@@ -325,6 +281,14 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		if (
+			!text.trim() &&
+			(id.endsWith('.removeTag') ||
+				id.endsWith('.deleteStorageBackupSchedule') ||
+				id === 'databases.updateBackupSchedule' ||
+				id === 'databases.update')
+		)
+			return null;
 		return omitCredentials(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof RangeError) {

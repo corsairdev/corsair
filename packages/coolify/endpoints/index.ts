@@ -84,6 +84,15 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	applications: {
+		deleteStorageBackupSchedule: operation(
+			'applications.deleteStorageBackupSchedule',
+		),
+		removeTag: operation('applications.removeTag'),
+		deleteEnv: operation('applications.deleteEnv'),
+		updateEnvBulk: operation('applications.updateEnvBulk'),
+		updateEnv: operation('applications.updateEnv'),
+		createEnv: operation('applications.createEnv'),
+		listEnv: operation('applications.listEnv'),
 		listPreviews: operation('applications.listPreviews'),
 		createPreview: operation('applications.createPreview'),
 		getPreview: operation('applications.getPreview'),
@@ -128,6 +137,26 @@ export const endpoints = {
 		listVulnerabilities: operation('applications.listVulnerabilities'),
 	},
 	databases: {
+		updateBackupSchedule: operation('databases.updateBackupSchedule'),
+		update: operation('databases.update'),
+		createClickHouse: operation('databases.createClickHouse'),
+		createSQLite: operation('databases.createSQLite'),
+		createDragonfly: operation('databases.createDragonfly'),
+		createRedis: operation('databases.createRedis'),
+		createMongoDB: operation('databases.createMongoDB'),
+		createKeyDB: operation('databases.createKeyDB'),
+		createMariaDB: operation('databases.createMariaDB'),
+		createMySQL: operation('databases.createMySQL'),
+		createPostgreSQL: operation('databases.createPostgreSQL'),
+		deleteStorageBackupSchedule: operation(
+			'databases.deleteStorageBackupSchedule',
+		),
+		removeTag: operation('databases.removeTag'),
+		deleteEnv: operation('databases.deleteEnv'),
+		updateEnvBulk: operation('databases.updateEnvBulk'),
+		updateEnv: operation('databases.updateEnv'),
+		createEnv: operation('databases.createEnv'),
+		listEnv: operation('databases.listEnv'),
 		list: operation('databases.list'),
 		listBackups: operation('databases.listBackups'),
 		scheduleBackup: operation('databases.scheduleBackup'),
@@ -189,6 +218,15 @@ export const endpoints = {
 	},
 	dns: { listZones: operation('dns.listZones') },
 	services: {
+		deleteStorageBackupSchedule: operation(
+			'services.deleteStorageBackupSchedule',
+		),
+		removeTag: operation('services.removeTag'),
+		deleteEnv: operation('services.deleteEnv'),
+		updateEnvBulk: operation('services.updateEnvBulk'),
+		updateEnv: operation('services.updateEnv'),
+		createEnv: operation('services.createEnv'),
+		listEnv: operation('services.listEnv'),
 		getDns: operation('services.getDns'),
 		createDnsRecord: operation('services.createDnsRecord'),
 		replaceDnsRecord: operation('services.replaceDnsRecord'),
@@ -275,4 +313,14 @@ export const endpoints = {
 		listCurrentMembers: operation('teams.listCurrentMembers'),
 	},
 	vulnerabilities: { list: operation('vulnerabilities.list') },
+	security: {
+		listKeys: operation('security.listKeys'),
+	},
+	sources: {
+		listGiteaApps: operation('sources.listGiteaApps'),
+		listGitHubApps: operation('sources.listGitHubApps'),
+	},
+	cloudTokens: {
+		list: operation('cloudTokens.list'),
+	},
 };

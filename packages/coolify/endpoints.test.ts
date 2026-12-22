@@ -490,3 +490,116 @@ it.each([
 		'https://app.coolify.io/api/v1/projects',
 	);
 });
+
+it.each([
+	'login',
+	'security/api-tokens',
+	'security/private-key',
+	'sources',
+	'destinations',
+	'team',
+	'profile',
+	'onboarding',
+	'settings/advanced',
+	'notifications/email',
+	'terminal',
+	'tags',
+	'storages',
+	'shared-variables',
+	'api',
+])('accepts the pasted %s page', async (page) => {
+	const client = createCorsair({
+		plugins: [
+			coolify({
+				key,
+				baseUrl: 'https://example.org:8443/panel/' + page + '?tab=1',
+			}),
+		],
+	});
+	mock.mockResolvedValueOnce(Response.json([]));
+	await client.coolify.api.projects.list({});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://example.org:8443/panel/api/v1/projects',
+	);
+});
+it('returns compose source but omits credentials from resources, environments and nested destinations', async () => {
+	const server = {
+		uuid: 's',
+		logdrain_axiom_api_key: key,
+		settings: { sentinel_token: key, logdrain_custom_config: key },
+		proxy: { last_saved_proxy_configuration: key },
+	};
+	const app = {
+		uuid: 'a',
+		name: 'web',
+		manual_webhook_secret_github: key,
+		http_basic_auth_password: key,
+		destination: { server },
+		docker_compose_raw: 'services: {}',
+	};
+	const db = {
+		uuid: 'db',
+		postgres_password: key,
+		internal_db_url: key,
+		external_db_url: key,
+		redis_password: key,
+		destination: { server },
+	};
+	const service = {
+		uuid: 'svc',
+		applications: [app],
+		databases: [db],
+		destination: { server },
+		docker_compose_raw: 'services: {}',
+	};
+	const environment = {
+		id: 1,
+		applications: [app],
+		postgresqls: [db],
+		redis: [db],
+		services: [service],
+	};
+	const records: Partial<Record<Id, object>> = {
+		'servers.get': server,
+		'servers.getSentinel': {
+			geoip_maxmind_license_key: key,
+			is_sentinel_enabled: true,
+		},
+		'applications.get': app,
+		'services.get': service,
+		'resources.list': [app, service, db],
+		'projects.getEnvironment': environment,
+		'databases.get': db,
+	};
+	for (const id of Object.keys(records) as Id[]) {
+		const ex = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json(
+				id === 'resources.list'
+					? records[id]
+					: { ...(ex.response as object), ...records[id] },
+			),
+		);
+		const data = await call(id, ex.args);
+		expect(JSON.stringify(data)).not.toContain(key);
+		if (id === 'services.get' || id === 'applications.get')
+			expect(data).toMatchObject({
+				docker_compose_raw: app.docker_compose_raw,
+			});
+	}
+});
+it.each(
+	cases.filter(
+		(x) =>
+			x.id.endsWith('Env') ||
+			x.id.endsWith('EnvBulk') ||
+			x.id === 'security.listKeys' ||
+			x.id === 'cloudTokens.list' ||
+			x.id.startsWith('sources.list'),
+	),
+)('does not return credentials from $id', async (ex) => {
+	mock.mockResolvedValueOnce(Response.json(ex.response));
+	expect(JSON.stringify(await call(ex.id, ex.args))).not.toMatch(
+		/"value"|"real_value"|"private_key"|"token"/,
+	);
+});

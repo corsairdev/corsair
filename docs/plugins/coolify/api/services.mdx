@@ -1,7 +1,7 @@
 ---
 title: "Coolify API: Services"
 sidebarTitle: "Services"
-description: "Coolify API reference for Services: 43 `coolify.api.*` operations with input and output types."
+description: "Coolify API reference for Services: 50 `coolify.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -193,6 +193,63 @@ await corsair.coolify.api.services.createDnsRecord({
 
 ---
 
+## createEnv
+
+`services.createEnv`
+
+Create an environment variable. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.createEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
 ## createScheduledTask
 
 `services.createScheduledTask`
@@ -343,6 +400,37 @@ await corsair.coolify.api.services.delete({ uuid: '01234567-89ab-4cde-8123-45678
 
 ---
 
+## deleteEnv
+
+`services.deleteEnv`
+
+Delete the environment variable identified by listEnv. The next deployment may fail without it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.deleteEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef', env_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `env_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## deleteScheduledTask
 
 `services.deleteScheduledTask`
@@ -400,6 +488,37 @@ await corsair.coolify.api.services.deleteStorage({ uuid: '01234567-89ab-4cde-812
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteStorageBackupSchedule
+
+`services.deleteStorageBackupSchedule`
+
+Delete the storage backup schedule and its archives permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.deleteStorageBackupSchedule({ uuid: '01234567-89ab-4cde-8123-456789abcdef', storage_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
 
 
 
@@ -739,6 +858,50 @@ await corsair.coolify.api.services.listDatabases({ uuid: '01234567-89ab-4cde-812
 
 
 **Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## listEnv
+
+`services.listEnv`
+
+List environment variable names and UUIDs without any values. Use updateEnv to change one variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.coolify.api.services.listEnv({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1127,6 +1290,37 @@ await corsair.coolify.api.services.releaseDnsRecord({ uuid: '01234567-89ab-4cde-
 
 ---
 
+## removeTag
+
+`services.removeTag`
+
+Remove a tag from this resource without deleting the tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.removeTag({ uuid: '01234567-89ab-4cde-8123-456789abcdef', tag_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `tag_uuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
 ## replaceDnsRecord
 
 `services.replaceDnsRecord`
@@ -1400,7 +1594,7 @@ await corsair.coolify.api.services.setBackupSchedule({
 
 `services.start`
 
-Start.
+Start the containers in the service.
 
 **Risk:** `destructive`
 
@@ -1496,7 +1690,7 @@ await corsair.coolify.api.services.startDatabase({ uuid: '01234567-89ab-4cde-812
 
 `services.stop`
 
-Stop.
+Stop the service and interrupt traffic to its containers.
 
 **Risk:** `destructive`
 
@@ -1589,14 +1783,14 @@ await corsair.coolify.api.services.stopDatabase({ uuid: '01234567-89ab-4cde-8123
 
 `services.update`
 
-Update service by UUID.
+Update the service. Sending docker_compose_raw replaces the entire compose file. Read services.get and edit the complete file before saving.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.coolify.api.services.update({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { name: 'web' },
 });
 ```
 
@@ -1744,6 +1938,130 @@ await corsair.coolify.api.services.updateDatabase({
 
 
 **Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateEnv
+
+`services.updateEnv`
+
+Set a single environment variable by key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.updateEnv({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { key: 'PORT', value: '8080' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: string,
+  is_literal?: boolean,
+  is_multiline?: boolean,
+  is_shown_once?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `uuid` | `string` | No | — |
+| `key` | `string` | No | — |
+| `is_preview` | `boolean` | No | — |
+| `is_buildtime` | `boolean` | No | — |
+| `is_runtime` | `boolean` | No | — |
+| `is_shared` | `boolean` | No | — |
+| `is_literal` | `boolean` | No | — |
+| `comment` | `string \| null` | No | — |
+
+
+
+---
+
+## updateEnvBulk
+
+`services.updateEnvBulk`
+
+Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coolify.api.services.updateEnvBulk({
+	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		data: [{ key: 'PORT', value: '8080' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    key?: string,
+    value?: string,
+    is_literal?: boolean,
+    is_multiline?: boolean,
+    is_shown_once?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string,
+  uuid?: string,
+  key?: string,
+  is_preview?: boolean,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
+  is_shared?: boolean,
+  is_literal?: boolean,
+  comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

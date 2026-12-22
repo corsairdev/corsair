@@ -101,7 +101,8 @@ export const routes = {
 	'applications.update': {
 		method: 'PATCH',
 		path: '/applications/{uuid}',
-		description: 'Update application by UUID.',
+		description:
+			'Edit the application. Sending docker_compose_raw replaces the entire compose file. Read applications.get before changing it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -298,7 +299,7 @@ export const routes = {
 	'databases.stop': {
 		method: 'POST',
 		path: '/databases/{uuid}/stop',
-		description: 'Stop.',
+		description: 'Stop the database and disconnect active clients.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -379,7 +380,7 @@ export const routes = {
 		method: 'POST',
 		path: '/deploy',
 		description:
-			'Pass uuid or tag as a top-level argument to trigger a deployment.',
+			'Deploy a UUID or all resources matching a tag. Check deployments.get with the returned deployment UUID for completion and logs.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -432,7 +433,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/destinations/{uuid}',
 		description: 'Update a Docker network destination name.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'dns.listZones': {
@@ -584,7 +585,7 @@ export const routes = {
 	'projects.list': {
 		method: 'GET',
 		path: '/projects',
-		description: 'List.',
+		description: 'List projects and their UUIDs for resource setup.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -816,7 +817,8 @@ export const routes = {
 	'servers.create': {
 		method: 'POST',
 		path: '/servers',
-		description: 'Create.',
+		description:
+			'Register an SSH server using a UUID from security.listKeys. Validation may connect to the server immediately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -837,7 +839,8 @@ export const routes = {
 	'servers.update': {
 		method: 'PATCH',
 		path: '/servers/{uuid}',
-		description: 'Update.',
+		description:
+			'Change the server address, SSH settings or role. An incorrect address can prevent deployments.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1002,7 +1005,8 @@ export const routes = {
 	'services.update': {
 		method: 'PATCH',
 		path: '/services/{uuid}',
-		description: 'Update service by UUID.',
+		description:
+			'Update the service. Sending docker_compose_raw replaces the entire compose file. Read services.get and edit the complete file before saving.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1024,14 +1028,14 @@ export const routes = {
 	'services.start': {
 		method: 'POST',
 		path: '/services/{uuid}/start',
-		description: 'Start.',
+		description: 'Start the containers in the service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'services.stop': {
 		method: 'POST',
 		path: '/services/{uuid}/stop',
-		description: 'Stop.',
+		description: 'Stop the service and interrupt traffic to its containers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1117,7 +1121,7 @@ export const routes = {
 	'teams.list': {
 		method: 'GET',
 		path: '/teams',
-		description: 'List.',
+		description: 'List teams visible to the current token.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1258,6 +1262,289 @@ export const routes = {
 		description:
 			'Get the security status, the scanned image, and the vulnerabilities of a standalone database.',
 		riskLevel: 'read',
+		empty: false,
+	},
+	'applications.listEnv': {
+		method: 'GET',
+		path: '/applications/{uuid}/envs',
+		description:
+			'List environment variable names and UUIDs without any values. Use updateEnv to change one variable.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'applications.createEnv': {
+		method: 'POST',
+		path: '/applications/{uuid}/envs',
+		description:
+			'Create an environment variable. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'applications.updateEnv': {
+		method: 'PATCH',
+		path: '/applications/{uuid}/envs',
+		description:
+			'Set a single environment variable by key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'applications.updateEnvBulk': {
+		method: 'PATCH',
+		path: '/applications/{uuid}/envs/bulk',
+		description:
+			'Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'applications.deleteEnv': {
+		method: 'DELETE',
+		path: '/applications/{uuid}/envs/{env_uuid}',
+		description:
+			'Delete the environment variable identified by listEnv. The next deployment may fail without it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'applications.removeTag': {
+		method: 'DELETE',
+		path: '/applications/{uuid}/tags/{tag_uuid}',
+		description: 'Remove a tag from this resource without deleting the tag.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'applications.deleteStorageBackupSchedule': {
+		method: 'DELETE',
+		path: '/applications/{uuid}/storages/{storage_uuid}/backups',
+		description:
+			'Delete the storage backup schedule and its archives permanently.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.listEnv': {
+		method: 'GET',
+		path: '/services/{uuid}/envs',
+		description:
+			'List environment variable names and UUIDs without any values. Use updateEnv to change one variable.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'services.createEnv': {
+		method: 'POST',
+		path: '/services/{uuid}/envs',
+		description:
+			'Create an environment variable. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.updateEnv': {
+		method: 'PATCH',
+		path: '/services/{uuid}/envs',
+		description:
+			'Set a single environment variable by key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.updateEnvBulk': {
+		method: 'PATCH',
+		path: '/services/{uuid}/envs/bulk',
+		description:
+			'Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.deleteEnv': {
+		method: 'DELETE',
+		path: '/services/{uuid}/envs/{env_uuid}',
+		description:
+			'Delete the environment variable identified by listEnv. The next deployment may fail without it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.removeTag': {
+		method: 'DELETE',
+		path: '/services/{uuid}/tags/{tag_uuid}',
+		description: 'Remove a tag from this resource without deleting the tag.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.deleteStorageBackupSchedule': {
+		method: 'DELETE',
+		path: '/services/{uuid}/storages/{storage_uuid}/backups',
+		description:
+			'Delete the storage backup schedule and its archives permanently.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.listEnv': {
+		method: 'GET',
+		path: '/databases/{uuid}/envs',
+		description:
+			'List environment variable names and UUIDs without any values. Use updateEnv to change one variable.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'databases.createEnv': {
+		method: 'POST',
+		path: '/databases/{uuid}/envs',
+		description:
+			'Create an environment variable. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.updateEnv': {
+		method: 'PATCH',
+		path: '/databases/{uuid}/envs',
+		description:
+			'Set a single environment variable by key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.updateEnvBulk': {
+		method: 'PATCH',
+		path: '/databases/{uuid}/envs/bulk',
+		description:
+			'Change multiple environment variables. Use updateEnv for a single key. Reads omit values. Redeploy to apply the change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.deleteEnv': {
+		method: 'DELETE',
+		path: '/databases/{uuid}/envs/{env_uuid}',
+		description:
+			'Delete the environment variable identified by listEnv. The next deployment may fail without it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.removeTag': {
+		method: 'DELETE',
+		path: '/databases/{uuid}/tags/{tag_uuid}',
+		description: 'Remove a tag from this resource without deleting the tag.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.deleteStorageBackupSchedule': {
+		method: 'DELETE',
+		path: '/databases/{uuid}/storages/{storage_uuid}/backups',
+		description:
+			'Delete the storage backup schedule and its archives permanently.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'security.listKeys': {
+		method: 'GET',
+		path: '/security/keys',
+		description:
+			'List public SSH key details and UUIDs for servers and deploy keys.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'sources.listGitHubApps': {
+		method: 'GET',
+		path: '/github-apps',
+		description: 'Find a GitHub App UUID for private deployments.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'sources.listGiteaApps': {
+		method: 'GET',
+		path: '/gitea-apps',
+		description: 'Find a Gitea app UUID for private deployments.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'cloudTokens.list': {
+		method: 'GET',
+		path: '/cloud-tokens',
+		description:
+			'List cloud token names, providers and UUIDs without the credentials.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'databases.createPostgreSQL': {
+		method: 'POST',
+		path: '/databases/postgresql',
+		description:
+			'Provision PostgreSQL on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createMySQL': {
+		method: 'POST',
+		path: '/databases/mysql',
+		description:
+			'Provision MySQL on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createMariaDB': {
+		method: 'POST',
+		path: '/databases/mariadb',
+		description:
+			'Provision MariaDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createKeyDB': {
+		method: 'POST',
+		path: '/databases/keydb',
+		description:
+			'Provision KeyDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createMongoDB': {
+		method: 'POST',
+		path: '/databases/mongodb',
+		description:
+			'Provision MongoDB on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createRedis': {
+		method: 'POST',
+		path: '/databases/redis',
+		description:
+			'Provision Redis on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createDragonfly': {
+		method: 'POST',
+		path: '/databases/dragonfly',
+		description:
+			'Provision Dragonfly on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createSQLite': {
+		method: 'POST',
+		path: '/databases/sqlite',
+		description:
+			'Provision SQLite on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.createClickHouse': {
+		method: 'POST',
+		path: '/databases/clickhouse',
+		description:
+			'Provision ClickHouse on a server. Use projects.list and servers.list for IDs. Deployment uses server resources and may incur charges.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.update': {
+		method: 'PATCH',
+		path: '/databases/{uuid}',
+		description:
+			'Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads omit credentials, so send only fields to change.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'databases.updateBackupSchedule': {
+		method: 'PATCH',
+		path: '/databases/{uuid}/backups/{scheduled_backup_uuid}',
+		description:
+			'Change the existing backup schedule. Shortening retention can delete older backups.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 } as const;
