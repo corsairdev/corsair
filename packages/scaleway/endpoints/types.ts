@@ -974,15 +974,17 @@ export const scalewayEndpointOutputSchemas = {
 			volumes_b_ssd_total_size: numeric.nullish(),
 		}),
 	}),
-	'images.list': z.looseObject({
-		images: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'images.list': z
+		.looseObject({
+			images: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'images.create': z.looseObject({
 		image: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1088,16 +1090,18 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'images.delete': z.null(),
-	'ips.list': z.looseObject({
-		ips: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				address: z.string().nullish(),
-				type: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'ips.list': z
+		.looseObject({
+			ips: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					address: z.string().nullish(),
+					type: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'ips.create': z.looseObject({
 		ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1163,14 +1167,16 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'ips.delete': z.null(),
-	'placementGroups.list': z.looseObject({
-		placement_groups: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-			}),
-		),
-	}),
+	'placementGroups.list': z
+		.looseObject({
+			placement_groups: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1257,15 +1263,17 @@ export const scalewayEndpointOutputSchemas = {
 	'products.listVolumeTypes': z.looseObject({
 		volumes: z.record(z.string(), z.looseObject({})),
 	}),
-	'securityGroups.list': z.looseObject({
-		security_groups: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'securityGroups.list': z
+		.looseObject({
+			security_groups: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'securityGroups.create': z.looseObject({
 		security_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1351,11 +1359,13 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'securityGroups.delete': z.null(),
-	'securityGroups.listRules': z.looseObject({
-		rules: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-	}),
+	'securityGroups.listRules': z
+		.looseObject({
+			rules: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+		})
+		.partial(),
 	'securityGroups.createRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1418,20 +1428,24 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'securityGroups.deleteRule': z.null(),
-	'securityGroups.listDefaultRules': z.looseObject({
-		rules: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-	}),
-	'servers.list': z.looseObject({
-		servers: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'securityGroups.listDefaultRules': z
+		.looseObject({
+			rules: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+		})
+		.partial(),
+	'servers.list': z
+		.looseObject({
+			servers: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'servers.create': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1622,7 +1636,9 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'servers.delete': z.null(),
-	'servers.listActions': z.looseObject({ actions: z.array(z.string()) }),
+	'servers.listActions': z
+		.looseObject({ actions: z.array(z.string()) })
+		.partial(),
 	'servers.runAction': z.looseObject({
 		task: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1762,9 +1778,11 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.listCompatibleTypes': z.looseObject({
-		compatible_types: z.array(z.string()),
-	}),
+	'servers.listCompatibleTypes': z
+		.looseObject({
+			compatible_types: z.array(z.string()),
+		})
+		.partial(),
 	'servers.detachFileSystem': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1891,15 +1909,17 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.listPrivateNics': z.looseObject({
-		private_nics: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-		total_count: numeric.nullish(),
-	}),
+	'servers.listPrivateNics': z
+		.looseObject({
+			private_nics: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+			total_count: numeric.nullish(),
+		})
+		.partial(),
 	'servers.createPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1938,15 +1958,17 @@ export const scalewayEndpointOutputSchemas = {
 		ipam_ip_ids: z.array(z.string()).nullish(),
 	}),
 	'servers.deletePrivateNic': z.null(),
-	'snapshots.list': z.looseObject({
-		snapshots: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'snapshots.list': z
+		.looseObject({
+			snapshots: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2062,15 +2084,17 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.list': z.looseObject({
-		volumes: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				state: z.string().nullish(),
-			}),
-		),
-	}),
+	'volumes.list': z
+		.looseObject({
+			volumes: z.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					state: z.string().nullish(),
+				}),
+			),
+		})
+		.partial(),
 	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),

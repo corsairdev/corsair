@@ -94,7 +94,9 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+			c.id === 'images.create'
+				? { ...(c.args.body as object), public: false }
+				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('X-Auth-Token')).toBe('' + key);
@@ -250,30 +252,6 @@ it.each(cases.filter((item) => item.response === null))(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 it('isolates images.createWithVisibility inputs from ordinary edits', () => {
 	const args = cases.find(
 		(item) => item.id === 'images.createWithVisibility',
@@ -319,4 +297,65 @@ it('retains documentation links without credential markers', async () => {
 	expect(await call('servers.list', { zone: 'fr-par-1' })).toMatchObject({
 		description: 'See https://example.org/docs/auth/guide',
 	});
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ type: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'images.list',
+	'ips.list',
+	'placementGroups.list',
+	'securityGroups.list',
+	'securityGroups.listRules',
+	'securityGroups.listDefaultRules',
+	'servers.list',
+	'servers.listActions',
+	'servers.listCompatibleTypes',
+	'servers.listPrivateNics',
+	'snapshots.list',
+	'volumes.list',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'images.get')!;
+	const save = cases.find((x) => x.id === 'images.update')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					image: { id: 'image', name: content },
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		image: { name: string };
+	};
+	const value = result.image!.name!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { name: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).name).toBe(content);
 });
