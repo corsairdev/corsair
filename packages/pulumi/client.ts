@@ -1,3 +1,27 @@
+import { createHmac, randomBytes } from 'node:crypto';
+
+// The provider issues a different credential for the lifetime of each update.
+// Neither the credential nor account secrets are included in the map key.
+const salt = randomBytes(32);
+const leases = new Map<string, { token: string; expires: number }>();
+function leaseKey(
+	account: string,
+	args: Record<string, unknown>,
+	update: unknown,
+) {
+	return createHmac('sha256', salt)
+		.update(
+			JSON.stringify([
+				account,
+				args.orgName,
+				args.projectName,
+				args.stackName,
+				update,
+			]),
+		)
+		.digest('hex');
+}
+
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
@@ -71,7 +95,18 @@ export async function send(
 	const url = new URL('https://api.pulumi.com' + target);
 	if (/[^\x21-\x7e]/.test(key)) throw new Error('Invalid credential format');
 	const headers = new Headers({ Accept: 'application/json' });
-	headers.set('Authorization', 'token ' + key);
+	const protectedUpdate = /\/{updateID}\/(?:log|journalentries|complete)$/.test(
+		path,
+	);
+	const cacheId = leaseKey(resolved, args, args.updateID);
+	if (protectedUpdate) {
+		const lease = leases.get(cacheId);
+		if (!lease || Date.now() >= lease.expires) {
+			leases.delete(cacheId);
+			throw new Error('Pulumi update lease missing or expired');
+		}
+		headers.set('Authorization', 'update-token ' + lease.token);
+	} else headers.set('Authorization', 'token ' + key);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined)
@@ -89,6 +124,8 @@ export async function send(
 		if (v !== undefined)
 			for (const item of Array.isArray(v) ? v : [v])
 				url.searchParams.append(k, String(item));
+	if (String(route.encoding) === 'yaml')
+		headers.set('Content-Type', 'application/x-yaml');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -97,7 +134,7 @@ export async function send(
 			body:
 				body === undefined
 					? undefined
-					: ['text', 'xml'].includes(route.encoding)
+					: ['text', 'xml', 'yaml'].includes(route.encoding)
 						? String(body)
 						: String(route.encoding) === 'form'
 							? new URLSearchParams(
@@ -141,6 +178,7 @@ export async function send(
 		);
 	}
 	try {
+		if (protectedUpdate && path.endsWith('/complete')) leases.delete(cacheId);
 		const format = String(route.reply);
 		if (format === 'optional' && response.status === 204) return null;
 		if (format === 'empty') {
@@ -157,7 +195,27 @@ export async function send(
 			return { base64: Buffer.from(data).toString('base64') };
 		}
 
-		return sanitize(JSON.parse(await read(response)));
+		const data = JSON.parse(await read(response));
+		if (id === 'stacks.beginUpdate' || id.startsWith('stacks.startUpdateFor')) {
+			const update = args.updateID ?? data.updateID;
+			if (
+				typeof update === 'string' &&
+				typeof data.token === 'string' &&
+				/^[!-~]+$/.test(data.token)
+			) {
+				const expires =
+					typeof data.tokenExpiration === 'number'
+						? data.tokenExpiration * 1000
+						: Date.now() + 60000;
+				if (leases.size >= 256) leases.delete(leases.keys().next().value ?? '');
+				leases.set(leaseKey(resolved, args, update), {
+					token: data.token,
+					expires,
+				});
+			}
+			data.deployment = undefined;
+		}
+		return sanitize(data);
 	} catch {
 		return undefined;
 	}

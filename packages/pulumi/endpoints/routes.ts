@@ -1207,7 +1207,7 @@ export const routes = {
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'yaml',
 	},
 	'esc.createWebhook': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks',

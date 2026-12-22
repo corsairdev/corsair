@@ -32,8 +32,8 @@ const normalized = z.object({
 const eventSchema = z
 	.object({
 		organization: z.object({}),
-		projectName: z.string(),
-		stackName: z.string(),
+		projectName: z.string().optional(),
+		stackName: z.string().optional(),
 		action: z.string().optional(),
 		result: z.string().optional(),
 		version: z.number().optional(),
@@ -59,7 +59,7 @@ const eventSchema = z
 							: v.referenceUrl
 								? 'remediation'
 								: undefined;
-		if (!kind) {
+		if (!kind || (kind !== 'findings' && (!v.projectName || !v.stackName))) {
 			ctx.addIssue({ code: 'custom', message: 'Unknown notification' });
 			return z.NEVER;
 		}

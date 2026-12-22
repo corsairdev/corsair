@@ -2148,16 +2148,7 @@ const responseAppImportStackResponse = z.looseObject({
 	warnings: z.array(z.string()).nullish(),
 });
 const requestStackTag = z.looseObject({
-	name: z.enum([
-		'pulumi:project',
-		'pulumi:runtime',
-		'pulumi:description',
-		'pulumi:template',
-		'vcs:owner',
-		'vcs:repo',
-		'vcs:kind',
-		'vcs:root',
-	]),
+	name: z.string().min(1),
 	value: z.string(),
 });
 const requestTransferStackRequest = z.looseObject({
@@ -2817,6 +2808,7 @@ export const pulumiEndpointInputSchemas = {
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		changeRequestID: z.string().min(1),
+		body: z.string().min(1),
 	}),
 	'esc.createWebhook': z.strictObject({
 		orgName: z.string().min(1),

@@ -74,6 +74,25 @@ it('covers every operation', () =>
 		Object.keys(endpointMeta).sort(),
 	));
 it.each(cases)('$id checks wire format, risk and response', async (c) => {
+	const lease = randomBytes(20).toString('hex');
+	const leased =
+		/\/(?:journalentries|complete|log)$/.test(c.path) &&
+		c.path.includes('/api/stacks/') &&
+		c.args.updateID !== undefined;
+	async function begin() {
+		const start = cases.find((x) => x.id === 'stacks.beginUpdate')!;
+		mock.mockResolvedValueOnce(
+			Response.json({
+				token: lease,
+				updateID: c.args.updateID,
+				version: 1,
+				tokenExpiration: Math.floor(Date.now() / 1000) + 60,
+			}),
+		);
+		const value = await call(start.id, start.args);
+		expect(JSON.stringify(value)).not.toContain(lease);
+	}
+	if (leased) await begin();
 	mock.mockResolvedValueOnce(reply(c));
 	const result = await call(c.id, c.args);
 	expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
@@ -92,7 +111,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? ['xml', 'text'].includes(c.encoding)
+			? ['xml', 'text', 'yaml'].includes(c.encoding)
 				? init.body
 				: c.form
 					? Object.fromEntries(new URLSearchParams(String(init.body)))
@@ -105,7 +124,9 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 				)
 			: c.args.body,
 	);
-	expect(new Headers(init?.headers).get('Authorization')).toBe('token ' + key);
+	expect(new Headers(init?.headers).get('Authorization')).toBe(
+		leased ? 'update-token ' + lease : 'token ' + key,
+	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 	mock.mockResolvedValueOnce(
 		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
@@ -118,7 +139,7 @@ it('resolves each field only in an implicit default scope', async () => {
 		plugin.keyBuilder!({ ...s, keys } as never, 'endpoint');
 	const saved = randomBytes(24).toString('hex');
 	const keys = { get_api_key: async () => saved };
-	expect(JSON.parse(await resolve(scope, keys))).toEqual({
+	expect(JSON.parse(await resolve(scope, keys))).toMatchObject({
 		...settings,
 		key: saved,
 	});

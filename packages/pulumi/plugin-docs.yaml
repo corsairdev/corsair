@@ -16,12 +16,14 @@ connect:
 overviewNote: In Pulumi Cloud, open Settings, Access Tokens and create a personal token. Set it as the API key. Use `stacks.list`
   to find the organization, project and stack names. Send continuationToken from the previous response to get another
   page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history
-  before retrying. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/). Configure
-  a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each
-  receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256
-  HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional
-  delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate
-  updates.
+  before retrying. Run update-engine calls in the same process and tenant as begin or start. Update leases are kept in
+  memory until expiry, eviction or completion. They are not returned or persisted. If a lease is unavailable, check the
+  update in Pulumi before continuing. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/).
+  Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret
+  for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the
+  SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action.
+  The optional delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present
+  to correlate updates.
 examples:
   read:
     path: account.current
@@ -561,6 +563,7 @@ apiExamples:
       projectName: billing
       envName: sample
       changeRequestID: sample
+      body: "values:\n  stage: development\n"
   esc.createWebhook:
     args:
       orgName: acme
@@ -1825,8 +1828,8 @@ apiExamples:
       projectName: billing
       stackName: staging
       body:
-        name: pulumi:project
-        value: sample
+        name: team
+        value: platform
   stacks.deleteTag:
     args:
       orgName: acme
@@ -1838,10 +1841,10 @@ apiExamples:
       orgName: acme
       projectName: billing
       stackName: staging
-      tagName: sample
+      tagName: team
       body:
-        name: pulumi:project
-        value: sample
+        name: team
+        value: platform
   stacks.transferStack:
     args:
       orgName: acme

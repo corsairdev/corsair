@@ -206,6 +206,23 @@ it('returns the provider delivery and update IDs without the URL', async () => {
 	});
 	expect(JSON.stringify(after.mock.calls[0]![1])).not.toContain('updateUrl');
 });
+it('accepts signed Discovery findings without stack identity', async () => {
+	const rawBody = JSON.stringify({
+		organization: {},
+		transition: 'opened',
+		findings: [],
+	});
+	const headers = {
+		'Pulumi-Webhook-Signature': createHmac('sha256', secret)
+			.update(rawBody)
+			.digest('hex'),
+	};
+	const result = await processWebhook(client, headers, rawBody);
+	expect(result).toMatchObject({
+		action: 'stack.findings',
+		response: { success: true },
+	});
+});
 it('invokes the configured event callback through core', async () => {
 	const after = jest.fn();
 	const app = createCorsair({

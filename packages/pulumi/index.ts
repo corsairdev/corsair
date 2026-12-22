@@ -117,7 +117,11 @@ export function pulumi<const T extends PulumiPluginOptions>(
 				(fallback ? options.key?.trim() : undefined);
 			if (!key || /[\r\n]/.test(key))
 				throw new AuthMissingError('pulumi', 'api_key');
-			return JSON.stringify({ key });
+			return JSON.stringify({
+				key,
+				tenant: ctx.tenantId,
+				account: Reflect.get(ctx, 'accountId'),
+			});
 		},
 	};
 }
