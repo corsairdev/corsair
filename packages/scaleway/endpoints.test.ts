@@ -156,7 +156,13 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -329,10 +335,10 @@ it.each([
 	'servers.listPrivateNics',
 	'snapshots.list',
 	'volumes.list',
-] as const)('accepts an empty account envelope for %s', async (id) => {
+] as const)('rejects a missing collection envelope for %s', async (id) => {
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(Response.json({}));
-	await expect(call(id, c.args)).resolves.toEqual({});
+	await expect(call(id, c.args)).rejects.toThrow('Invalid or empty');
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
@@ -359,3 +365,48 @@ it('round-trips customer text that contains a reset link and a verification code
 	await call(save.id, { ...save.args, body: { name: value } });
 	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).name).toBe(content);
 });
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['images.list', 'images'],
+	['ips.list', 'ips'],
+	['placementGroups.list', 'placement_groups'],
+	['securityGroups.list', 'security_groups'],
+	['securityGroups.listRules', 'rules'],
+	['securityGroups.listDefaultRules', 'rules'],
+	['servers.list', 'servers'],
+	['servers.listActions', 'actions'],
+	['servers.listCompatibleTypes', 'compatible_types'],
+	['servers.listPrivateNics', 'private_nics'],
+	['snapshots.list', 'snapshots'],
+	['volumes.list', 'volumes'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);

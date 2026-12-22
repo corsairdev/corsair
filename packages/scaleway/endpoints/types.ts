@@ -15,6 +15,14 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
 export const scalewayEndpointInputSchemas = {
 	'blockMigration.checkOrganizationQuotas': z.strictObject({
 		zone: pathId,
@@ -28,8 +36,8 @@ export const scalewayEndpointInputSchemas = {
 	'images.list': z.strictObject({
 		zone: pathId,
 		organization: z.string().optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		name: z.string().optional(),
 		public: z.boolean().optional(),
 		arch: z.string().optional(),
@@ -188,8 +196,8 @@ export const scalewayEndpointInputSchemas = {
 		organization: z.string().optional(),
 		tags: z.string().optional(),
 		name: z.string().optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		type: z.string().optional(),
 		server: z.string().optional(),
 		detached: z.boolean().optional(),
@@ -223,8 +231,8 @@ export const scalewayEndpointInputSchemas = {
 	'ips.delete': z.strictObject({ zone: pathId, ip: pathId }),
 	'placementGroups.list': z.strictObject({
 		zone: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		organization: z.string().optional(),
 		project: z.string().optional(),
 		tags: z.string().optional(),
@@ -287,18 +295,18 @@ export const scalewayEndpointInputSchemas = {
 	}),
 	'products.listServerTypes': z.strictObject({
 		zone: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'products.getServerTypeAvailability': z.strictObject({
 		zone: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'products.listVolumeTypes': z.strictObject({
 		zone: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'securityGroups.list': z.strictObject({
 		zone: pathId,
@@ -307,8 +315,8 @@ export const scalewayEndpointInputSchemas = {
 		project: z.string().optional(),
 		tags: z.string().optional(),
 		project_default: z.boolean().optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'securityGroups.create': z.strictObject({
 		zone: pathId,
@@ -391,8 +399,8 @@ export const scalewayEndpointInputSchemas = {
 	'securityGroups.listRules': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'securityGroups.createRule': z.strictObject({
 		zone: pathId,
@@ -487,8 +495,8 @@ export const scalewayEndpointInputSchemas = {
 	}),
 	'servers.list': z.strictObject({
 		zone: pathId,
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		organization: z.string().optional(),
 		project: z.string().optional(),
 		name: z.string().optional(),
@@ -692,8 +700,8 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		server_id: pathId,
 		tags: z.string().optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
 	'servers.createPrivateNic': z.strictObject({
 		zone: pathId,
@@ -724,8 +732,8 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		organization: z.string().optional(),
 		project: z.string().optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		name: z.string().optional(),
 		tags: z.string().optional(),
 		base_volume_id: z.union([z.string(), z.number().int()]).optional(),
@@ -822,8 +830,8 @@ export const scalewayEndpointInputSchemas = {
 				'sbs_snapshot',
 			])
 			.optional(),
-		per_page: z.number().int().optional(),
-		page: z.number().int().optional(),
+		per_page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		organization: z.string().optional(),
 		project: z.string().optional(),
 		tags: z.string().optional(),
@@ -984,7 +992,10 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'images'),
+			'Expected images collection',
+		),
 	'images.create': z.looseObject({
 		image: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1101,7 +1112,10 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'ips'),
+			'Expected ips collection',
+		),
 	'ips.create': z.looseObject({
 		ip: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1176,7 +1190,11 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'placement_groups'),
+			'Expected placement_groups collection',
+		),
 	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1273,7 +1291,11 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'security_groups'),
+			'Expected security_groups collection',
+		),
 	'securityGroups.create': z.looseObject({
 		security_group: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1365,7 +1387,10 @@ export const scalewayEndpointOutputSchemas = {
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'rules'),
+			'Expected rules collection',
+		),
 	'securityGroups.createRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1434,7 +1459,10 @@ export const scalewayEndpointOutputSchemas = {
 				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'rules'),
+			'Expected rules collection',
+		),
 	'servers.list': z
 		.looseObject({
 			servers: z.array(
@@ -1445,7 +1473,10 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'servers'),
+			'Expected servers collection',
+		),
 	'servers.create': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1638,7 +1669,10 @@ export const scalewayEndpointOutputSchemas = {
 	'servers.delete': z.null(),
 	'servers.listActions': z
 		.looseObject({ actions: z.array(z.string()) })
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'actions'),
+			'Expected actions collection',
+		),
 	'servers.runAction': z.looseObject({
 		task: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1782,7 +1816,11 @@ export const scalewayEndpointOutputSchemas = {
 		.looseObject({
 			compatible_types: z.array(z.string()),
 		})
-		.partial(),
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'compatible_types'),
+			'Expected compatible_types collection',
+		),
 	'servers.detachFileSystem': z.looseObject({
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1919,7 +1957,10 @@ export const scalewayEndpointOutputSchemas = {
 			),
 			total_count: numeric.nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'private_nics'),
+			'Expected private_nics collection',
+		),
 	'servers.createPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -1968,7 +2009,10 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'snapshots'),
+			'Expected snapshots collection',
+		),
 	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -2094,7 +2138,10 @@ export const scalewayEndpointOutputSchemas = {
 				}),
 			),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'volumes'),
+			'Expected volumes collection',
+		),
 	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
