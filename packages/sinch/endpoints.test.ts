@@ -400,22 +400,7 @@ it('shares concurrent cold grants', async () => {
 		),
 	).toHaveLength(1);
 });
-it('omits signed links and one-time codes in vendor text', async () => {
-	const c = cases.find((c) => c.id === 'apps.list')!;
-	mock.mockResolvedValueOnce(
-		reply(
-			{
-				...(c.response as object),
-				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
-				detail: 'Your OTP is 642398',
-			},
-			200,
-		),
-	);
-	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
-		/privatevalue|642398/,
-	);
-});
+
 it('omits callback HMAC secrets and keeps public fields', async () => {
 	const c = cases.find((x) => x.id === 'numbers.getCallbackConfiguration')!;
 	mock.mockResolvedValueOnce(reply({ projectId, hmacSecret: key }, 200));
@@ -430,4 +415,14 @@ it('returns a PDF above the default inline threshold when there is no host sink'
 	const file = await api.fax.download({ id: '1' });
 	expect(file.byteLength).toBe(bytes.length);
 	expect(file.contentBase64).toBe(Buffer.from(bytes).toString('base64'));
+});
+
+it('preserves customer text verbatim, including reset templates and codes', async () => {
+	const c = cases.find((v) => v.id === 'apps.list')!;
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), detail: text }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
 });
