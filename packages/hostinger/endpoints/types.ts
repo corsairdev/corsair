@@ -4823,9 +4823,18 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string(),
 		result: z
 			.looseObject({
+				failed: z
+					.array(
+						z.object({
+							index: z.number().int(),
+							code: z.literal('IMAGE_DOWNLOAD_FAILED'),
+						}),
+					)
+					.optional(),
 				images: z
 					.array(
 						z.object({
+							index: z.number().int(),
 							width: numeric.nullish(),
 							height: numeric.nullish(),
 							file: FileOutputSchema,
@@ -6162,9 +6171,18 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string(),
 		result: z
 			.looseObject({
+				failed: z
+					.array(
+						z.object({
+							index: z.number().int(),
+							code: z.literal('IMAGE_DOWNLOAD_FAILED'),
+						}),
+					)
+					.optional(),
 				images: z
 					.array(
 						z.object({
+							index: z.number().int(),
 							width: numeric.nullish(),
 							height: numeric.nullish(),
 							file: FileOutputSchema,

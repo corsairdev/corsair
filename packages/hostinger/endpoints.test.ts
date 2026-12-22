@@ -292,12 +292,16 @@ it('keeps ordinary messages and removes signed URLs and one-time codes', async (
 	const data = {
 		...(c.response as object),
 		extraNote: 'normal notice',
+		guide: 'See https://example.org/docs/auth/guide',
+		repeated: 'https://'.repeat(12000),
 		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
 		notice: 'Your transfer code is ' + key,
 	};
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = JSON.stringify(await call(c.id, c.args));
 	expect(result).toContain('normal notice');
+	expect(result).toContain('/docs/auth/guide');
+	expect(result).toContain('https://'.repeat(12000));
 	expect(result).not.toContain(key);
 });
 
@@ -380,5 +384,48 @@ it.each(providerSamples)(
 		mock.mockResolvedValueOnce(reply(example.response, c.status));
 		const value = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);
+it.each(['hosting.getWebsiteImages', 'wordpress.getGenerationResult'] as const)(
+	'converts the temporary image response for %s and keeps partial results',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		const image = {
+			width: 1600,
+			height: 900,
+			content_type: 'image/webp',
+			url:
+				'https://storage.googleapis.com/ai-images/hero-1.webp?X-Goog-Signature=' +
+				key,
+		};
+		const result = {
+			generation_id: '9d4f8a1e-2b3c-4d5e-8f6a-7b8c9d0e1f2a',
+			type: 'image-generation',
+			status: 'completed',
+			result: { images: [image, image], expires_at: '2026-05-01T00:00:00Z' },
+		};
+		const files = jest
+			.spyOn(transfers, 'download')
+			.mockResolvedValueOnce(
+				transfers.output(Buffer.from('Hi'), 'image/webp', 'image.webp'),
+			)
+			.mockRejectedValue(new Error('Expired'));
+		try {
+			mock.mockResolvedValueOnce(Response.json(result));
+			const value = await call(id, c.args);
+			expect(value).toMatchObject({
+				result: {
+					images: [
+						{ index: 0, width: 1600, height: 900, file: { byteLength: 2 } },
+					],
+					failed: [{ index: 1, code: 'IMAGE_DOWNLOAD_FAILED' }],
+				},
+			});
+			expect(JSON.stringify(value)).not.toContain(key);
+			mock.mockResolvedValueOnce(Response.json(result));
+			await expect(call(id, c.args)).rejects.toThrow('32 MiB');
+		} finally {
+			files.mockRestore();
+		}
 	},
 );

@@ -45,14 +45,26 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|panel_password|auth_key|rest_auth_key|superuser_password|rootPassword|accessToken|login_url|install_script|post_install_script|vnc_password|recovery_key|transfer_code|epp_code|secret|api_token|token|access_token|refresh_token|privateKey|signing_secret|ssh_private_key|webhook_secret|database_password|credential|auth_code|env|environment_variables)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (
-		typeof value === 'string' &&
-		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+// Match credential markers directly. Searching forward from every URL
+// prefix would repeatedly traverse the same log or configuration text.
+function hasCredential(value: string) {
+	return (
+		/(?:transfer|validation|activation|verification|one[- ]time|recovery|login)\s{1,16}(?:code|password|token)\s{0,16}(?:is|:|=)\s{0,16}\S/i.test(
 			value,
-		)
-	)
-		return '[redacted]';
+		) ||
+		(/https?:\/\//i.test(value) &&
+			(/[?&#](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=/i.test(
+				value,
+			) ||
+				/\/(?:activate|invitation|accept-invite|reset-password|magic-link)\/[^\s/?#]+/i.test(
+					value,
+				) ||
+				/\/(?:auth|login)\/[a-z0-9_-]{24,}/i.test(value) ||
+				/https?:\/\/[^/\s:@]+:[^/\s@]+@/i.test(value)))
+	);
+}
+function scrub(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string' && hasCredential(value)) return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -213,11 +225,25 @@ export async function send(
 			Array.isArray(decoded.result.images)
 		) {
 			const images = [];
+			const failed: { index: number; code: string }[] = [];
 			for (const [n, item] of decoded.result.images.entries()) {
-				const file = await download(String(item.url), 'image-' + (n + 1));
-				images.push({ width: item.width, height: item.height, file });
+				try {
+					const file = await download(String(item.url), 'image-' + (n + 1));
+					images.push({
+						index: n,
+						width: item.width,
+						height: item.height,
+						file,
+					});
+				} catch {
+					failed.push({ index: n, code: 'IMAGE_DOWNLOAD_FAILED' });
+				}
 			}
-			return { ...(scrub(decoded) as object), result: { images } };
+			if (failed.length && !images.length)
+				throw new RangeError(
+					'No images downloaded. Check the link expiry and 32 MiB per-image limit.',
+				);
+			return { ...(scrub(decoded) as object), result: { images, failed } };
 		}
 		const safe = scrub(decoded);
 		if (
@@ -244,7 +270,12 @@ export async function send(
 		}
 		return safe;
 	} catch (error) {
-		if (error instanceof RangeError) throw error;
+		if (error instanceof RangeError) {
+			if (route.riskLevel === 'read') throw error;
+			throw new RangeError(
+				id + ': ' + error.message + '. Check the outcome before retrying.',
+			);
+		}
 		return undefined;
 	}
 }
