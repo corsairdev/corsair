@@ -377,6 +377,9 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 				if (
 					k === 'value' &&
 					(Reflect.get(value, 'sensitive') === true ||
+						Reflect.get(value, '_class') ===
+							'hudson.model.PasswordParameterValue' ||
+						Reflect.get(value, 'type') === 'PasswordParameterValue' ||
 						Reflect.get(value, 'type') === 'password' ||
 						Reflect.get(value, 'type') === 'secret')
 				)

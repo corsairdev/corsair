@@ -175,7 +175,7 @@ it.each([301, 401, 403, 429, 500])(
 		).toHaveLength(1);
 	},
 );
-it('rejects anonymous access and drops build parameters', async () => {
+it('rejects anonymous access and removes only marked password values', async () => {
 	mock.mockResolvedValueOnce(
 		new Response(
 			JSON.stringify({
@@ -190,12 +190,27 @@ it('rejects anonymous access and drops build parameters', async () => {
 		new Response(
 			JSON.stringify({
 				number: 2,
-				actions: [{ parameters: [{ value: key }] }],
+				actions: [
+					{
+						parameters: [
+							{ _class: 'hudson.model.PasswordParameterValue', value: key },
+							{ name: 'branch', value: 'main' },
+						],
+					},
+				],
 			}),
 		),
 	);
 	expect(await api.builds.get({ jobPath: 'build', number: 2 })).toEqual({
 		number: 2,
+		actions: [
+			{
+				parameters: [
+					{ _class: 'hudson.model.PasswordParameterValue' },
+					{ name: 'branch', value: 'main' },
+				],
+			},
+		],
 	});
 });
 it.each(['http://outside.example', 'https://name@host'])(
@@ -450,13 +465,6 @@ it('preserves customer text and only masks the password in named callback URLs',
 	).toContain(message);
 });
 
-it('accepts an empty account without count or items', async () => {
-	const c = cases.find((x) => x.id === 'jobs.list')!;
-
-	mock.mockResolvedValueOnce(Response.json({}));
-	expect(await call(c.id, c.args)).toEqual({});
-});
-
 it('names an invalid input without echoing its contents', async () => {
 	const c = cases.find((x) => x.id === 'jobs.get')!;
 	const error = await call(c.id, {
@@ -465,4 +473,19 @@ it('names an invalid input without echoing its contents', async () => {
 	}).catch((e: unknown) => e);
 	expect(String(error)).toContain('jobPath');
 	expect(String(error)).not.toContain(key);
+});
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'jobs.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
 });

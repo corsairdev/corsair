@@ -171,45 +171,30 @@ export const jenkinsEndpointOutputSchemas = {
 		authenticated: z.literal(true),
 		anonymous: z.literal(false),
 	}),
-	'jobs.list': z.union([
-		z.looseObject({ jobs: z.array(job) }),
-		z.strictObject({}),
-	]),
+	'jobs.list': z.looseObject({ jobs: z.array(job) }),
 	'jobs.get': job,
 	'jobs.children': z.looseObject({ jobs: z.array(job) }),
-	'builds.list': z.union([
-		z.looseObject({ builds: z.array(build) }),
-		z.strictObject({}),
-	]),
+	'builds.list': z.looseObject({ builds: z.array(build) }),
 	'builds.get': build,
 	'builds.lastBuild': build,
 	'builds.lastSuccessfulBuild': build,
 	'builds.lastFailedBuild': build,
 	'builds.lastCompletedBuild': build,
-	'queue.list': z.union([
-		z.looseObject({ items: z.array(queued) }),
-		z.strictObject({}),
-	]),
+	'queue.list': z.looseObject({ items: z.array(queued) }),
 	'queue.get': queued,
-	'agents.list': z.union([
-		z.looseObject({ computer: z.array(agent) }),
-		z.strictObject({}),
-	]),
+	'agents.list': z.looseObject({ computer: z.array(agent) }),
 	'agents.get': agent,
-	'views.list': z.union([
-		z.looseObject({
-			views: z.array(z.looseObject({ name: text, url: text.nullish() })),
-		}),
-		z.strictObject({}),
-	]),
+	'views.list': z.looseObject({
+		views: z.array(z.looseObject({ name: text, url: text.nullish() })),
+	}),
 	'views.jobs': z.looseObject({ jobs: z.array(job) }),
 	'jobs.build': z.union([
-		z.looseObject({ queueId: num.int().positive() }),
-		z.looseObject({ status: z.literal('accepted') }),
+		z.strictObject({ queueId: num.int().positive() }),
+		z.strictObject({ status: z.literal('accepted') }),
 	]),
 	'jobs.buildWithParameters': z.union([
-		z.looseObject({ queueId: num.int().positive() }),
-		z.looseObject({ status: z.literal('accepted') }),
+		z.strictObject({ queueId: num.int().positive() }),
+		z.strictObject({ status: z.literal('accepted') }),
 	]),
 	'jobs.create': z.null(),
 	'jobs.createInFolder': z.null(),
@@ -226,8 +211,8 @@ export const jenkinsEndpointOutputSchemas = {
 	'jobs.enable': z.looseObject({ redirected: z.literal(true) }),
 	'jobs.disable': z.looseObject({ redirected: z.literal(true) }),
 	'builds.rebuild': z.union([
-		z.looseObject({ queueId: num.int().positive() }),
-		z.looseObject({ status: z.literal('accepted') }),
+		z.strictObject({ queueId: num.int().positive() }),
+		z.strictObject({ status: z.literal('accepted') }),
 	]),
 	'builds.stop': z.looseObject({ redirected: z.literal(true) }),
 	'builds.remove': z.looseObject({ redirected: z.literal(true) }),
@@ -248,19 +233,16 @@ export const jenkinsEndpointOutputSchemas = {
 	'views.remove': z.looseObject({ redirected: z.literal(true) }),
 	'views.addJob': z.null(),
 	'views.removeJob': z.null(),
-	'plugins.list': z.union([
-		z.looseObject({
-			plugins: z.array(
-				z.looseObject({
-					shortName: text,
-					version: text.nullish(),
-					active: flag.nullish(),
-					enabled: flag.nullish(),
-				}),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'plugins.list': z.looseObject({
+		plugins: z.array(
+			z.looseObject({
+				shortName: text,
+				version: text.nullish(),
+				active: flag.nullish(),
+				enabled: flag.nullish(),
+			}),
+		),
+	}),
 	'plugins.install': z.looseObject({ redirected: z.literal(true) }),
 	'controller.status': z.looseObject({
 		quietingDown: flag,
@@ -269,12 +251,7 @@ export const jenkinsEndpointOutputSchemas = {
 	}),
 	'controller.quietDown': z.looseObject({ redirected: z.literal(true) }),
 	'controller.cancelQuietDown': z.looseObject({ redirected: z.literal(true) }),
-	'credentials.list': z.union([
-		z.looseObject({
-			credentials: z.array(
-				z.looseObject({ id: text, typeName: text.nullish() }),
-			),
-		}),
-		z.strictObject({}),
-	]),
+	'credentials.list': z.looseObject({
+		credentials: z.array(z.looseObject({ id: text, typeName: text.nullish() })),
+	}),
 };
