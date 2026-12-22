@@ -123,6 +123,10 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('Authorization')).toBe(
 			c.id.startsWith('certificates.')
 				? 'sso-key ' + key + ':' + key
@@ -183,24 +187,24 @@ it.each(examples)('accepts the published $id response', (c) => {
 	if (c.id !== 'certificates.download')
 		expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'domainsV1.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			api_key: key,
-			nested: { private_key: key },
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 it('requires between two and thirteen nameservers', () => {
 	const c = cases.find((item) => item.id === 'domains.updateNameservers')!;
@@ -382,8 +386,13 @@ it.each([
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'zones.listRecords')!;
 	const save = cases.find((x) => x.id === 'zones.createRecord')!;
 	mock
@@ -488,5 +497,16 @@ it.each([
 		expect(
 			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
 		).toBe(true);
+	},
+);
+
+const requestExamples: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requestExamples)(
+	'accepts the provider request for $id',
+	({ id, body }) => {
+		const c = cases.find((x) => x.id === id)!;
+		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 	},
 );

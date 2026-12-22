@@ -55,41 +55,47 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authInfo|authCode|eppCode|transferCode|transferAuthCode|secretKey|apiSecret|privateKey|accessToken|refreshToken|token|privateLabelKey|apiKey)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0, parent = ''): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					(!privateField.test(k) &&
-						!(parent === 'authentication' && k === 'value')) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1, k),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'certificates.download': ['pems.privateKey'],
+		'domains.get': ['authCode', 'authInfo', 'transferAuthCode'],
+		'domainsV1.get': ['authCode', 'authInfo', 'transferAuthCode'],
+		'domainsV1.list': ['authCode'],
+		'domainsV2.get': ['authCode', 'authInfo', 'transferAuthCode'],
+		'payments.create': ['callbackConfig.authentication.value'],
+		'payments.get': ['callbackConfig.authentication.value'],
+		'payments.list': ['items.callbackConfig.authentication.value'],
+		'registrations.create': ['quoteToken'],
+		'registrations.get': ['quoteToken'],
+		'renewals.create': ['quoteToken'],
+		'renewals.get': ['quoteToken'],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -211,7 +217,7 @@ export async function send(
 			return null;
 		}
 		const text = await read(response);
-		const value = scrub(JSON.parse(text));
+		const value = omitCredentials(id, JSON.parse(text));
 		if (
 			id === 'orders.execute' &&
 			value &&
