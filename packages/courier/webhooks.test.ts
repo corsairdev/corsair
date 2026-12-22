@@ -22,7 +22,9 @@ it.each(Object.entries(events))(
 	async (event, action) => {
 		const rawBody = JSON.stringify({
 			type: event,
-			data: { id: 'resource_01', text: 'sensitive' },
+			data: event.startsWith('audiences:')
+				? { audience_id: 'resource_01', text: 'sensitive' }
+				: { id: 'resource_01', text: 'sensitive' },
 		});
 		const t = Math.floor(Date.now() / 1000);
 		const headers = {

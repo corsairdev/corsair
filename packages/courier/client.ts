@@ -35,7 +35,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:apiKey|api_key|accessToken|access_token|secret|client_secret|token|authorization|privateKey|webhook_url|credentials|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;

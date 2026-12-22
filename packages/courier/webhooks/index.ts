@@ -37,6 +37,7 @@ function parse(body: unknown) {
 				x?.data?.id ??
 				x?.data?.messageId ??
 				x?.data?.notificationId ??
+				x?.data?.audience_id ??
 				x?.data?.audienceId,
 		}).data;
 	} catch {
