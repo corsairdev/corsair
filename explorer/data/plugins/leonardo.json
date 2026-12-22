@@ -1,0 +1,1350 @@
+{
+  "id": "leonardo",
+  "displayName": "Leonardo.Ai",
+  "description": "Generate Leonardo.Ai images and video, request signed uploads for datasets and media, run blueprints and retrieve results.",
+  "npmPackageName": "@corsair-dev/leonardo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 50,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key from Leonardo.Ai → API Access"
+      }
+    },
+    "check": {
+      "op": "models.listAvailable",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "leonardo.api.account.get",
+      "shortPath": "account.get",
+      "description": "Look up your user ID, balances and token renewal date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_details",
+            "optional": false,
+            "type": "{ user?: Record<string, any> | null, tokenRenewalDate?: string | null, paidTokens?: number | string | null, subscriptionTokens?: number | string | null, subscriptionGptTokens?: number | string | null, subscriptionModelTokens?: number | string | null, apiConcurrencySlots?: number | string | null, apiPaidTokens?: number | string | null, apiSubscriptionTokens?: number | string | null, apiPlanTokenRenewalDate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.blueprintExecutions.get",
+      "shortPath": "blueprintExecutions.get",
+      "description": "Retrieves details of a specific Blueprint Execution by its akUUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ blueprintExecution?: { akUUID?: string | null, status: string, inputs: { nodeId: string, settingName: string, value: string | any[] }[], public?: boolean | null, createdAt: string } | null } | { message: string }[]"
+      }
+    },
+    {
+      "path": "leonardo.api.blueprintExecutions.listGenerations",
+      "shortPath": "blueprintExecutions.listGenerations",
+      "description": "Retrieves paginated generations for a specific Blueprint Execution, including their statuses and any prompt moderation failure details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintExecutionGenerations",
+            "optional": false,
+            "type": "{ pageInfo: { hasNextPage?: boolean | null, hasPreviousPage?: boolean | null, startCursor?: string | null, endCursor?: string | null }, edges: { cursor: string, node: { akUUID?: string | null, status: string, generationId: string } }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.blueprintExecutions.run",
+      "shortPath": "blueprintExecutions.run",
+      "description": "Execute a Blueprint Version with custom node inputs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ blueprintVersionId: string, input: { nodeInputs: { nodeId: string, settingName: text | imageUrl | textVariables, value: string | { name: any, value: any }[] }[], public: boolean, collectionIds?: number[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ executeBlueprint: { akUUID: string } } | { message: string }[]"
+      }
+    },
+    {
+      "path": "leonardo.api.blueprints.get",
+      "shortPath": "blueprints.get",
+      "description": "Returns a single Blueprint by its akUUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ blueprint?: Record<string, any> | null } | { message: string }[]"
+      }
+    },
+    {
+      "path": "leonardo.api.blueprints.list",
+      "shortPath": "blueprints.list",
+      "description": "List the first page of available blueprints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ blueprints: { edges?: Record<string, any>[] | null, totalCount?: number | string | null, pageInfo?: { hasNextPage?: boolean | null, hasPreviousPage?: boolean | null, startCursor?: string | null, endCursor?: string | null } | null } } | { message: string }[]"
+      }
+    },
+    {
+      "path": "leonardo.api.blueprints.listVersions",
+      "shortPath": "blueprints.listVersions",
+      "description": "Returns all versions of a Blueprint by its akUUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ blueprintVersions?: Record<string, any> | null } | { message: string }[]"
+      }
+    },
+    {
+      "path": "leonardo.api.datasets.create",
+      "shortPath": "datasets.create",
+      "description": "Creates a new dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "insert_datasets_one",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.datasets.delete",
+      "shortPath": "datasets.delete",
+      "description": "Deletes the specific dataset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_datasets_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Gets the specific dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasets_by_pk",
+            "optional": false,
+            "type": "{ createdAt?: string | null, dataset_images?: Record<string, any>[] | null, description?: string | null, id?: string | null, name?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.elements.create",
+      "shortPath": "elements.create",
+      "description": "Train a new custom element.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string | null, datasetId: string, instance_prompt?: string | null, lora_focus: string, train_text_encoder: boolean, resolution?: number | null, sd_version: SDXL_0_9 | SDXL_1_0 | LEONARDO_DIFFUSION_XL | LEONARDO_LIGHTNING_XL | VISION_XL | KINO_XL | ALBEDO_XL | FLUX_DEV, num_train_epochs: number, learning_rate: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdTrainingJob",
+            "optional": false,
+            "type": "{ userLoraId?: number | string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.elements.delete",
+      "shortPath": "elements.delete",
+      "description": "Delete a custom element.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_user_loras_by_pk",
+            "optional": false,
+            "type": "{ id?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.elements.get",
+      "shortPath": "elements.get",
+      "description": "Gets the specific custom element.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_loras_by_pk",
+            "optional": false,
+            "type": "{ createdAt?: string | null, description?: string | null, id?: number | string | null, instancePrompt?: string | null, resolution?: number | string | null, learningRate?: number | string | null, trainingEpoch?: number | string | null, name?: string | null, trainTextEncoder?: boolean | null, baseModel?: string | null, status?: string | null, focus?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.elements.getCustomElementsByUserId",
+      "shortPath": "elements.getCustomElementsByUserId",
+      "description": "Gets the list of custom elements belonging to the user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_loras",
+            "optional": false,
+            "type": "{ createdAt?: string | null, description?: string | null, id?: number | string | null, instancePrompt?: string | null, resolution?: number | string | null, learningRate?: number | string | null, trainingEpoch?: number | string | null, name?: string | null, trainTextEncoder?: boolean | null, baseModel?: string | null, status?: string | null, focus?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.elements.list",
+      "shortPath": "elements.list",
+      "description": "Get a list of public Elements available for use with generations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "loras",
+            "optional": false,
+            "type": "{ akUUID?: string | null, baseModel?: string | null, creatorName?: string | null, description?: string | null, name?: string | null, urlImage?: string | null, weightDefault?: number | string | null, weightMax?: number | string | null, weightMin?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.create",
+      "shortPath": "generations.create",
+      "description": "Generate images from a prompt and charge the account for the requested settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ alchemy?: boolean | null, contrastRatio?: number | null, contrast?: number | null, controlnets?: { initImageId?: string, initImageType?: GENERATED | UPLOADED, preprocessorId?: number, weight?: number | null, strengthType?: Low | Mid | High | Ultra | Max | null }[] | null, elements?: { akUUID: string, weight?: number | null }[] | null, userElements?: { userLoraId?: number | null, weight?: number | null }[] | null, expandedDomain?: boolean | null, fantasyAvatar?: boolean | null, guidance_scale?: number | null, height?: number | null, highContrast?: boolean | null, highResolution?: boolean | null, imagePrompts?: string[] | null, imagePromptWeight?: number | null, init_generation_image_id?: string | null, init_image_id?: string | null, init_strength?: number | null, modelId?: string | null, negative_prompt?: string | null, num_images?: number | null, num_inference_steps?: number | null, photoReal?: boolean, photoRealVersion?: string, photoRealStrength?: number, presetStyle?: ANIME | BOKEH | CINEMATIC | CINEMATIC_CLOSEUP | CREATIVE | DYNAMIC | ENVIRONMENT | FASHION | FILM | FOOD | GENERAL | HDR | ILLUSTRATION | LEONARDO | LONG_EXPOSURE | MACRO | MINIMALISTIC | MONOCHROME | MOODY | NONE | NEUTRAL | PHOTOGRAPHY | PORTRAIT | RAYTRACED | RENDER_3D | RETRO | SKETCH_BW | SKETCH_COLOR | STOCK_PHOTO | VIBRANT | UNPROCESSED, prompt: string, promptMagic?: boolean, promptMagicStrength?: number, promptMagicVersion?: string, public?: boolean | null, scheduler?: KLMS | EULER_ANCESTRAL_DISCRETE | EULER_DISCRETE | DDIM | DPM_SOLVER | PNDM | LEONARDO, sd_version?: v1_5 | v2 | v3 | SDXL_0_8 | SDXL_0_9 | SDXL_1_0 | SDXL_LIGHTNING | PHOENIX | FLUX | FLUX_DEV | KINO_2_0, seed?: number, tiling?: boolean | null, transparency?: disabled | foreground_only | null, ultra?: boolean | null, unzoom?: boolean | null, unzoomAmount?: number | null, upscaleRatio?: number | null, width?: number | null, controlNet?: boolean | null, controlNetType?: POSE | CANNY | DEPTH, weighting?: number | null, canvasRequest?: boolean | null, canvasRequestType?: INPAINT | OUTPAINT | SKETCH2IMG | IMG2IMG, canvasInitId?: string | null, canvasMaskId?: string | null, enhancePrompt?: boolean | null, enhancePromptInstruction?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdGenerationJob",
+            "optional": false,
+            "type": "{ generationId?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.delete",
+      "shortPath": "generations.delete",
+      "description": "Deletes a specific generation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_generations_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.get",
+      "shortPath": "generations.get",
+      "description": "Get the status and images for a generation. Use downloadIndex to download one image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "downloadIndex",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generations_by_pk",
+            "optional": false,
+            "type": "{ createdAt?: string | null, generated_images?: Record<string, any>[] | null, generation_elements?: Record<string, any>[] | null, guidanceScale?: number | string | null, id?: string | null, imageHeight?: number | string | null, imageWidth?: number | string | null, inferenceSteps?: number | string | null, initStrength?: number | string | null, modelId?: string | null, negativePrompt?: string | null, photoReal?: boolean | null, photoRealStrength?: number | string | null, presetStyle?: string | null, prompt?: string | null, promptMagic?: boolean | null, promptMagicStrength?: number | string | null, promptMagicVersion?: string | null, public?: boolean | null, scheduler?: string | null, sdVersion?: string | null, seed?: number | string | null, status?: string | null, ultra?: boolean | null } | null"
+          },
+          {
+            "key": "download",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.getByUserId",
+      "shortPath": "generations.getByUserId",
+      "description": "Returns all generations by a specific user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generations",
+            "optional": false,
+            "type": "{ createdAt?: string | null, generated_images?: Record<string, any>[] | null, generation_elements?: Record<string, any>[] | null, guidanceScale?: number | string | null, id?: string | null, imageHeight?: number | string | null, imageWidth?: number | string | null, inferenceSteps?: number | string | null, initStrength?: number | string | null, modelId?: string | null, negativePrompt?: string | null, photoReal?: boolean | null, photoRealStrength?: number | string | null, presetStyle?: string | null, prompt?: string | null, promptMagic?: boolean | null, promptMagicStrength?: number | string | null, promptMagicVersion?: string | null, public?: boolean | null, scheduler?: string | null, sdVersion?: string | null, seed?: number | string | null, status?: string | null, ultra?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.submit",
+      "shortPath": "generations.submit",
+      "description": "Start a paid generation with an available model such as flux-dev or pixverse/pixverse-v7. Poll generations.get with the returned ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ public?: boolean | null, model: string, parameters: { width?: number | null, height?: number | null, mode?: string | null, seed?: number | null, prompt?: string | null, controls?: any[] | null, elements?: any[] | null, quantity?: number | null, guidances?: Record<string, any> | null, style_ids?: any[] | null, prompt_enhance?: string | null, negative_prompt?: string | null, frame_interpolation?: boolean | null, start_frame?: Record<string, any> | null, audio?: boolean | null, duration?: number | null, end_frame?: Record<string, any> | null, motion_has_audio?: boolean | null, user_elements?: any[] | null, platform_elements?: any[] | null, tiling?: boolean | null, contrast?: string | null, transparency?: boolean | null, quality?: string | null, annotation?: boolean | null, complexity?: string | null, output_format?: string | null, search_grounding?: string | null, audio_setting?: string | null, resolution?: string | null, omni_edit?: boolean | null, format?: string | null, grounding?: string | null, fidelity?: string | null, bit_depth?: number | null, target_fps?: number | null, scale_ratio?: number | null, enhancement_tier?: string | null, enhancement_preset?: string | null, slowdown_factor?: number | null, upscale_factor?: number | null, colors?: any[] | null, background_color?: string | null, thinking_mode?: string | null, character_orientation?: string | null, priority?: number | null, creativity?: string | null, upscale_mode?: string | null, roi?: string | null, crop?: boolean | null, size?: string | null, type?: string | null, scale?: string | null, bg_color?: string | null, channels?: string | null, position?: string | null, type_level?: string | null, crop_margin?: string | null, shadow_type?: string | null, shadow_opacity?: number | null, semitransparency?: boolean | null, ta_pose?: boolean | null, material?: string | null, mesh_mode?: string | null, bounding_box?: any[] | null, use_original_alpha?: boolean | null, topology?: string | null, pose_mode?: string | null, enable_pbr?: boolean | null, symmetry_mode?: string | null, enable_rigging?: boolean | null, should_texture?: boolean | null, enable_animation?: boolean | null, target_polycount?: number | null, animation_action_id?: number | null, geometry_resolution?: string | null, rigging_height_meters?: number | null, orientation?: string | null, texture_quality?: string | null, texture_alignment?: string | null, upscale?: boolean | null, auto_size?: boolean | null, duration_minutes?: number | null, force_instrumental?: boolean | null, loop?: boolean | null, prompt_influence?: number | null, voice_id?: string | null, language_code?: string | null, pitch?: number | null, speed?: number | null, volume?: number | null, sample_rate?: number | null, source_language?: string | null, target_language?: string | null, subtitle_style?: string | null, translation_language?: string | null, restore_mode?: string | null, light_direction?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apiCreditCost",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generations.sync",
+      "shortPath": "generations.sync",
+      "description": "Generate an image immediately and return its file or URL. This uses API credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ model: remove-bg, public?: boolean, parameters: { roi?: string, crop?: boolean, size?: auto | preview | full | 50MP, type?: auto | person | product | car | animal | graphic | transportation | other, scale?: string, format?: png | jpg | webp, bg_color?: string, channels?: rgba | alpha, position?: string, quantity?: number, guidances: { image_reference: { image: { type: GENERATED | UPLOADED | VARIATION, id: string } | { type: URL, url: string } | { type: BASE64, data: string }, order?: number }[], background_image_reference?: { image: { type: GENERATED | UPLOADED | VARIATION, id: string } | { type: URL, url: string } | { type: BASE64, data: string } }[] }, type_level?: 1 | 2 | none | latest, crop_margin?: string, shadow_type?: none | drop | 3d | car, shadow_opacity?: number, semitransparency?: boolean }, ephemeral?: boolean, base64?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "{ amount: string, unit: string } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ contentType?: string | null, file?: { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string } }[] | null"
+          },
+          {
+            "key": "blockedCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generationsImageToVideo.create",
+      "shortPath": "generationsImageToVideo.create",
+      "description": "Generate a video using an uploaded or generated image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, imageId: string, imageType: GENERATED | UPLOADED, endFrameImage?: { id: string, type: GENERATED | UPLOADED } | null, resolution?: RESOLUTION_480 | RESOLUTION_720 | RESOLUTION_1080 | null, model?: MOTION2 | VEO3 | MOTION2FAST | VEO3FAST | KLING2_1 | KLING2_5 | null, frameInterpolation?: boolean | null, isPublic?: boolean, seed?: number | null, negativePrompt?: string | null, promptEnhance?: boolean | null, duration?: number | null, promptEnhanceInstruction?: string | null, styleIds?: string[] | null, elements?: { akUUID: string, weight?: number | null }[] | null, height?: number | null, width?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "motionVideoGenerationJob",
+            "optional": false,
+            "type": "{ generationId?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.generationsTextToVideo.create",
+      "shortPath": "generationsTextToVideo.create",
+      "description": "Generate a video using a text prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, resolution?: RESOLUTION_480 | RESOLUTION_720 | RESOLUTION_1080 | null, model?: MOTION2 | VEO3 | MOTION2FAST | VEO3FAST | KLING2_1 | KLING2_5 | null, frameInterpolation?: boolean | null, isPublic?: boolean, seed?: number | null, negativePrompt?: string | null, promptEnhance?: boolean | null, promptEnhanceInstruction?: string | null, styleIds?: string[] | null, height?: number | null, width?: number | null, duration?: number | null, elements?: { akUUID: string, weight?: number | null }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "motionVideoGenerationJob",
+            "optional": false,
+            "type": "{ generationId?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.initImage.delete",
+      "shortPath": "initImage.delete",
+      "description": "Deletes an init image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_init_images_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.initImage.get",
+      "shortPath": "initImage.get",
+      "description": "Return a single init image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "init_images_by_pk",
+            "optional": false,
+            "type": "{ createdAt?: string | null, id?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.media.delete",
+      "shortPath": "media.delete",
+      "description": "Deletes an uploaded media record and removes the associated file from S3.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_uploaded_media_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.media.get",
+      "shortPath": "media.get",
+      "description": "Returns details of an uploaded media record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploaded_media_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null, createdAt?: string | null, url?: string | null, thumbnailUrl?: string | null, status?: string | null, statusReason?: string | null, mediaType?: string | null, duration?: number | string | null, width?: number | string | null, height?: number | string | null, video_fps?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.create",
+      "shortPath": "models.create",
+      "description": "Train a new custom model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string | null, datasetId: string, instance_prompt: string, modelType?: GENERAL | BUILDINGS | CHARACTERS | ENVIRONMENTS | FASHION | ILLUSTRATIONS | GAME_ITEMS | GRAPHICAL_ELEMENTS | PHOTOGRAPHY | PIXEL_ART | PRODUCT_DESIGN | TEXTURES | UI_ELEMENTS | VECTOR, nsfw?: boolean | null, resolution?: number | null, sd_version?: v1_5 | v2 | null, strength?: VERY_LOW | LOW | MEDIUM | HIGH }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdTrainingJob",
+            "optional": false,
+            "type": "{ customModelId?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.delete",
+      "shortPath": "models.delete",
+      "description": "Delete a specific custom model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "delete_custom_models_by_pk",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.get",
+      "shortPath": "models.get",
+      "description": "Gets the specific custom model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_models_by_pk",
+            "optional": false,
+            "type": "{ createdAt?: string | null, description?: string | null, id?: string | null, instancePrompt?: string | null, modelHeight?: number | string | null, modelWidth?: number | string | null, name?: string | null, public?: boolean | null, sdVersion?: string | null, status?: string | null, type?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.getCustomModelsByUserId",
+      "shortPath": "models.getCustomModelsByUserId",
+      "description": "Gets the list of custom models belonging to the user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_models",
+            "optional": false,
+            "type": "{ createdAt?: string | null, description?: string | null, id?: string | null, instancePrompt?: string | null, modelHeight?: number | string | null, modelWidth?: number | string | null, name?: string | null, public?: boolean | null, sdVersion?: string | null, status?: string | null, type?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.listAvailable",
+      "shortPath": "models.listAvailable",
+      "description": "Fetch all production API available models with their parameter specifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productionApiAvailableModels",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, parameters?: Record<string, any> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.models.listPlatform",
+      "shortPath": "models.listPlatform",
+      "description": "Get a list of public Platform Models available for use with generations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_models",
+            "optional": false,
+            "type": "{ description?: string | null, featured?: boolean | null, generated_image?: Record<string, any> | null, id?: string | null, name?: string | null, nsfw?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.motionVariations.get",
+      "shortPath": "motionVariations.get",
+      "description": "Get the motion variation by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generated_image_variation_motion",
+            "optional": false,
+            "type": "{ createdAt?: string | null, id?: string | null, status?: string | null, motionTransformType?: string | null, resolution?: string | null, url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.pricing.calculate",
+      "shortPath": "pricing.calculate",
+      "description": "Estimate API credits before you submit a job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ service?: IMAGE_GENERATION | FANTASY_AVATAR_GENERATION | MOTION_SVD_GENERATION | MOTION_VIDEO_GENERATION | VEO3_MOTION_VIDEO_GENERATION | LCM_GENERATION | MODEL_TRAINING | TEXTURE_GENERATION | UNIVERSAL_UPSCALER | UNIVERSAL_UPSCALER_ULTRA, serviceParams?: { IMAGE_GENERATION?: { imageHeight?: number, imageWidth?: number, numImages?: number, inferenceSteps?: number, promptMagic?: boolean, promptMagicStrength?: number, promptMagicVersion?: string, alchemyMode?: boolean, photoRealMode?: boolean | null, photoRealStrength?: number, photoRealVersion?: string, highResolution?: boolean, loraCount?: number | null, isModelCustom?: boolean | null, controlnetsCost?: number | null, isPhoenix?: boolean | null, isSDXL?: boolean | null, isSDXLLightning?: boolean | null, isUltra?: boolean | null, isFluxSchnell?: boolean | null, isFluxDev?: boolean | null, isFluxKontext?: boolean | null } | null, FANTASY_AVATAR_GENERATION?: { imageHeight?: number, imageWidth?: number, numImages?: number } | null, MOTION_SVD_GENERATION?: Record<string, any> | null, MOTION_VIDEO_GENERATION?: { resolution?: string } | null, VEO3_MOTION_VIDEO_GENERATION?: { resolution?: RESOLUTION_720 } | null, LCM_GENERATION?: { height?: number | null, width?: number | null, instantRefine?: boolean | null, refine?: boolean | null } | null, MODEL_TRAINING?: { resolution?: number, sd_version?: FLUX_DEV | null, datasetImageCount?: number | null } | null, TEXTURE_GENERATION?: { preview?: boolean } | null, UNIVERSAL_UPSCALER?: { megapixel?: number } | null, UNIVERSAL_UPSCALER_ULTRA?: { inputWidth?: number, inputHeight?: number, upscaleMultiplier?: number } | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calculateProductionApiServiceCost",
+            "optional": false,
+            "type": "{ cost?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.prompt.improve",
+      "shortPath": "prompt.improve",
+      "description": "Returns a improved prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, promptInstructions?: string | null, isVideo?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptGeneration",
+            "optional": false,
+            "type": "{ prompt?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.prompt.randomize",
+      "shortPath": "prompt.randomize",
+      "description": "Returns a random prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptGeneration",
+            "optional": false,
+            "type": "{ prompt?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.uploads.addGeneratedImageToDataset",
+      "shortPath": "uploads.addGeneratedImageToDataset",
+      "description": "Upload a previously generated image to the dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ generatedImageId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadDatasetImageFromGen",
+            "optional": false,
+            "type": "{ id?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.uploads.prepareCanvasInitImage",
+      "shortPath": "uploads.prepareCanvasInitImage",
+      "description": "Returns presigned details to upload an init image and a mask image to S3.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ initExtension: string, maskExtension: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadCanvasInitImage",
+            "optional": false,
+            "type": "{ initImageId?: string | null, initFields?: string | null, initKey?: string | null, initUrl?: string | null, maskImageId?: string | null, maskFields?: string | null, maskKey?: string | null, maskUrl?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.uploads.prepareDatasetImage",
+      "shortPath": "uploads.prepareDatasetImage",
+      "description": "Returns presigned details to upload a dataset image to S3.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ extension: string }"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadDatasetImage",
+            "optional": false,
+            "type": "{ fields?: string | null, id?: string | null, key?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.uploads.prepareInitImage",
+      "shortPath": "uploads.prepareInitImage",
+      "description": "Returns presigned details to upload an init image to S3.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ extension: string }"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadInitImage",
+            "optional": false,
+            "type": "{ fields?: string | null, id?: string | null, key?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.uploads.prepareMedia",
+      "shortPath": "uploads.prepareMedia",
+      "description": "Returns presigned POST credentials to upload a video or audio file directly to S3.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ extension: mp3 | mp4 | mov | wav, originalFilename?: string | null, teamId?: string | null }"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ fileName: string, contentType: video/mp4 | video/quicktime | audio/mpeg | audio/wav | audio/x-wav, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadMedia",
+            "optional": false,
+            "type": "{ uploadId?: string | null, url?: string | null, fields?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.generateLcm",
+      "shortPath": "variations.generateLcm",
+      "description": "Use credits to generate an LCM variation of an input image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ imageDataUrl: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, prompt: string, guidance?: number | null, strength?: number | null, requestTimestamp?: string, style?: ANIME | CINEMATIC | DIGITAL_ART | DYNAMIC | ENVIRONMENT | FANTASY_ART | ILLUSTRATION | PHOTOGRAPHY | RENDER_3D | RAYTRACED | SKETCH_BW | SKETCH_COLOR | VIBRANT | NONE, steps?: number | null, width?: number | null, height?: number | null, seed?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lcmGenerationJob",
+            "optional": false,
+            "type": "{ files?: { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }[] | null, requestTimestamp?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.get",
+      "shortPath": "variations.get",
+      "description": "Get the variation by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generated_image_variation_generic",
+            "optional": false,
+            "type": "{ createdAt?: string | null, id?: string | null, status?: string | null, transformType?: string | null, url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.refine",
+      "shortPath": "variations.refine",
+      "description": "Perform instant refine on an LCM image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ imageDataUrl: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, prompt: string, guidance?: number | null, strength?: number | null, requestTimestamp?: string, style?: ANIME | CINEMATIC | DIGITAL_ART | DYNAMIC | ENVIRONMENT | FANTASY_ART | ILLUSTRATION | PHOTOGRAPHY | RENDER_3D | RAYTRACED | SKETCH_BW | SKETCH_COLOR | VIBRANT | NONE, steps?: number | null, width?: number | null, height?: number | null, seed?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lcmGenerationJob",
+            "optional": false,
+            "type": "{ files?: { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }[] | null, requestTimestamp?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.removeBackground",
+      "shortPath": "variations.removeBackground",
+      "description": "Create a no background variation of the provided image ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, isVariation?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdNobgJob",
+            "optional": false,
+            "type": "{ id?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.unzoom",
+      "shortPath": "variations.unzoom",
+      "description": "Create an unzoom variation for the provided image ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, isVariation?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdUnzoomJob",
+            "optional": false,
+            "type": "{ id?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.upscale",
+      "shortPath": "variations.upscale",
+      "description": "Create an upscale for the provided image ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sdUpscaleJob: { id?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null } | { sdUpscalerjob: { id?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "leonardo.api.variations.upscaleAlchemy",
+      "shortPath": "variations.upscaleAlchemy",
+      "description": "Perform Alchemy Upscale on an LCM image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ imageDataUrl: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, prompt: string, guidance?: number | null, strength?: number | null, requestTimestamp?: string, style?: ANIME | CINEMATIC | DIGITAL_ART | DYNAMIC | ENVIRONMENT | FANTASY_ART | ILLUSTRATION | PHOTOGRAPHY | RENDER_3D | RAYTRACED | SKETCH_BW | SKETCH_COLOR | VIBRANT | NONE, steps?: number | null, width?: number | null, height?: number | null, seed?: number, refineCreative?: boolean | null, refineStrength?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lcmGenerationJob",
+            "optional": false,
+            "type": "{ files?: { contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string, sourceUrl?: string, sourceUrlExpiresAt?: string }[] | null, generationId?: string[] | null, variationId?: string[] | null, generatedImageId?: string | null, requestTimestamp?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leonardo.api.variations.upscaleUniversal",
+      "shortPath": "variations.upscaleUniversal",
+      "description": "Create a high resolution image using Universal Upscaler.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ creativityStrength?: number | null, detailContrast?: number | null, generatedImageId?: string | null, initImageId?: string | null, prompt?: string | null, similarity?: number | null, ultraUpscaleStyle?: ARTISTIC | REALISTIC, upscaleMultiplier?: number | null, upscalerStyle?: GENERAL | CINEMATIC | 2D ART & ILLUSTRATION | CG ART & GAME ASSETS, variationId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "universalUpscaler",
+            "optional": false,
+            "type": "{ id?: string | null, apiCreditCost?: number | string | null, cost?: { amount?: string | null, unit?: string | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

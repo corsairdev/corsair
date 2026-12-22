@@ -194,6 +194,12 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// amazingmarvin.com refuses the fetchers (403), so both lookups failed; the
 	// GitHub org avatar is the same Marvin face as the web app's favicon.
 	amazingmarvin: 'https://github.com/amazingmarvin.png?size=200',
+	// drata.com refuses the fetchers (403) and the favicon is 48px; the GitHub org
+	// avatar is the same mark at 256px.
+	drata: 'https://github.com/drata.png?size=256',
+	// Mimecast's current green mark. The domain lookup returned the retired navy
+	// "m", and the site's SVG icon only wraps a raster.
+	mimecast: 'https://www.mimecast.com/apple-icon.png',
 	// Google's product icon for Keep; the keep.google.com lookup returned the
 	// generic Google G.
 	googlekeep:
