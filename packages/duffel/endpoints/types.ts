@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 export const duffelEndpointInputSchemas = {
 	'offers.updateOfferPassengerById': z.strictObject({
-		offer_id: z.string().min(1),
-		offer_passenger_id: z.string().min(1),
+		offer_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		offer_passenger_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			data: z.strictObject({
 				family_name: z.string().min(1),
@@ -19,13 +22,17 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'offers.getUpsellOffers': z.strictObject({ id: z.string().min(1) }),
+	'offers.getUpsellOffers': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'airlines.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
-	'airlines.get': z.strictObject({ id: z.string().min(1) }),
+	'airlines.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'accommodation.suggest': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
@@ -87,12 +94,15 @@ export const duffelEndpointInputSchemas = {
 						}),
 						radius: z.number().int().optional(),
 					})
+					.nullable()
 					.optional(),
 				query: z.string().min(1),
 			}),
 		}),
 	}),
-	'accommodation.get': z.strictObject({ id: z.string().min(1) }),
+	'accommodation.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'accommodation.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
@@ -156,73 +166,105 @@ export const duffelEndpointInputSchemas = {
 		before: z.string().min(1).optional(),
 		after: z.string().min(1).optional(),
 	}),
-	'aircraft.get': z.strictObject({ id: z.string().min(1) }),
+	'aircraft.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'airlineInitiatedChanges.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
-				action_taken: z.enum(['accepted', 'cancelled', 'changed']),
+				action_taken: z.enum(['accepted', 'cancelled', 'changed']).nullable(),
 			}),
 		}),
 	}),
 	'airlineInitiatedChanges.list': z.strictObject({
-		order_id: z.string().min(1).optional(),
+		order_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
-	'airlineInitiatedChanges.accept': z.strictObject({ id: z.string().min(1) }),
+	'airlineInitiatedChanges.accept': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'airports.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		iata_country_code: z.string().min(1).optional(),
 	}),
-	'airports.get': z.strictObject({ id: z.string().min(1) }),
+	'airports.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'bookings.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		user_id: z.string().min(1).optional(),
+		user_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'bookings.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
-				accommodation_special_requests: z.string().min(1).optional(),
+				accommodation_special_requests: z.string().min(1).nullable().optional(),
 				email: z.string().min(1),
 				guests: z.array(
 					z.strictObject({
 						family_name: z.string().min(1),
 						given_name: z.string().min(1),
-						user_id: z.string().min(1).optional(),
+						user_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.nullable()
+							.optional(),
 					}),
 				),
-				loyalty_programme_account_number: z.string().min(1).optional(),
-				metadata: z.record(z.string(), z.json()).optional(),
+				loyalty_programme_account_number: z
+					.string()
+					.min(1)
+					.nullable()
+					.optional(),
+				metadata: z.record(z.string(), z.json()).nullable().optional(),
 				payment: z
 					.strictObject({
-						three_d_secure_session_id: z.string().min(1).optional(),
+						three_d_secure_session_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 					})
+					.nullable()
 					.optional(),
 				phone_number: z.string().min(1),
-				quote_id: z.string().min(1),
+				quote_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				users: z.array(z.string().min(1)).optional(),
 			}),
 		}),
 	}),
-	'bookings.cancel': z.strictObject({ booking_id: z.string().min(1) }),
-	'bookings.get': z.strictObject({ id: z.string().min(1) }),
+	'bookings.cancel': z.strictObject({
+		booking_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'bookings.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'bookings.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({ users: z.array(z.string().min(1)) }),
 		}),
 	}),
-	'loyaltyProgrammes.get': z.strictObject({ id: z.string().min(1) }),
+	'loyaltyProgrammes.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'loyaltyProgrammes.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
 	'offerRequests.get': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		view: z.enum(['offers', 'itineraries']).optional(),
 	}),
 	'offerRequests.list': z.strictObject({
@@ -236,9 +278,14 @@ export const duffelEndpointInputSchemas = {
 		view: z.enum(['offers', 'itineraries']).optional(),
 		body: z.strictObject({
 			data: z.strictObject({
-				airline_credit_ids: z.array(z.string().min(1)).optional(),
+				airline_credit_ids: z
+					.array(
+						z.union([z.string().min(1), z.number().int().transform(String)]),
+					)
+					.optional(),
 				cabin_class: z
 					.enum(['first', 'business', 'premium_economy', 'economy'])
+					.nullable()
 					.optional(),
 				include_split_ticket: z.boolean().optional(),
 				max_connections: z.number().int().optional(),
@@ -246,9 +293,12 @@ export const duffelEndpointInputSchemas = {
 				private_fares: z.json().optional(),
 				slices: z.array(
 					z.strictObject({
-						arrival_time: z.record(z.string(), z.json()).optional(),
+						arrival_time: z.record(z.string(), z.json()).nullable().optional(),
 						departure_date: z.string().min(1),
-						departure_time: z.record(z.string(), z.json()).optional(),
+						departure_time: z
+							.record(z.string(), z.json())
+							.nullable()
+							.optional(),
 						destination: z.string().min(1),
 						origin: z.string().min(1),
 					}),
@@ -257,16 +307,22 @@ export const duffelEndpointInputSchemas = {
 		}),
 	}),
 	'offers.get': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		return_available_services: z.boolean().optional(),
 	}),
 	'offers.price': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				intended_payment_methods: z.array(z.record(z.string(), z.json())),
 				intended_services: z.array(
-					z.strictObject({ id: z.string().min(1), quantity: z.number().int() }),
+					z.strictObject({
+						id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+						quantity: z.number().int(),
+					}),
 				),
 			}),
 		}),
@@ -275,7 +331,10 @@ export const duffelEndpointInputSchemas = {
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		offer_request_id: z.string().min(1),
+		offer_request_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		sort: z
 			.enum([
 				'total_amount',
@@ -290,20 +349,34 @@ export const duffelEndpointInputSchemas = {
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		order_id: z.string().min(1).optional(),
+		order_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'orderCancellations.create': z.strictObject({
 		body: z.strictObject({
-			data: z.strictObject({ order_id: z.string().min(1) }),
+			data: z.strictObject({
+				order_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+			}),
 		}),
 	}),
-	'orderCancellations.get': z.strictObject({ id: z.string().min(1) }),
-	'orderCancellations.confirm': z.strictObject({ id: z.string().min(1) }),
+	'orderCancellations.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'orderCancellations.confirm': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'orderChangeOffers.listForRequest': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		order_change_request_id: z.string().min(1),
+		order_change_request_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		sort: z
 			.enum([
 				'change_total_amount',
@@ -314,12 +387,19 @@ export const duffelEndpointInputSchemas = {
 			.optional(),
 		max_connections: z.number().int().optional(),
 	}),
-	'orderChangeOffers.get': z.strictObject({ id: z.string().min(1) }),
-	'orderChangeRequests.get': z.strictObject({ id: z.string().min(1) }),
+	'orderChangeOffers.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'orderChangeRequests.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'orderChangeRequests.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
-				order_id: z.string().min(1),
+				order_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				private_fares: z.json().optional(),
 				slices: z
 					.strictObject({
@@ -330,16 +410,20 @@ export const duffelEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orderChanges.get': z.strictObject({ id: z.string().min(1) }),
+	'orderChanges.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'orderChanges.confirm': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				payment: z
 					.strictObject({
 						amount: z.string().min(1),
 						currency: z.string().min(1),
-						three_d_secure_session_id: z.string().min(1).optional(),
+						three_d_secure_session_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						type: z.enum(['arc_bsp_cash', 'balance', 'card']),
 					})
 					.optional(),
@@ -351,9 +435,11 @@ export const duffelEndpointInputSchemas = {
 			data: z.strictObject({ selected_order_change_offer: z.string().min(1) }),
 		}),
 	}),
-	'orders.get': z.strictObject({ id: z.string().min(1) }),
+	'orders.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'orders.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				metadata: z.record(z.string(), z.json()).optional(),
@@ -366,7 +452,9 @@ export const duffelEndpointInputSchemas = {
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		booking_reference: z.string().min(1).optional(),
-		offer_id: z.string().min(1).optional(),
+		offer_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		awaiting_payment: z.boolean().optional(),
 		sort: z
 			.enum([
@@ -403,7 +491,9 @@ export const duffelEndpointInputSchemas = {
 			.optional(),
 		'passenger_name[]': z.array(z.string().min(1)).optional(),
 		requires_action: z.boolean().optional(),
-		user_id: z.string().min(1).optional(),
+		user_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'orders.create': z.strictObject({
 		body: z.strictObject({
@@ -416,21 +506,31 @@ export const duffelEndpointInputSchemas = {
 						family_name: z.string().min(1),
 						gender: z.enum(['m', 'f']),
 						given_name: z.string().min(1),
-						id: z.string().min(1),
+						id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						identity_documents: z
 							.array(z.record(z.string(), z.json()))
+							.nullable()
 							.optional(),
-						infant_passenger_id: z.string().min(1).optional(),
+						infant_passenger_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						phone_number: z.string().min(1),
 						title: z.enum(['mr', 'ms', 'mrs', 'miss', 'dr']),
-						user_id: z.string().min(1).optional(),
+						user_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 					}),
 				),
 				payments: z.array(
 					z.strictObject({
 						amount: z.string().min(1),
 						currency: z.string().min(1),
-						three_d_secure_session_id: z.string().min(1).optional(),
+						three_d_secure_session_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						type: z.enum(['arc_bsp_cash', 'balance', 'card']),
 					}),
 				),
@@ -438,7 +538,10 @@ export const duffelEndpointInputSchemas = {
 				services: z
 					.array(
 						z.strictObject({
-							id: z.string().min(1),
+							id: z.union([
+								z.string().min(1),
+								z.number().int().transform(String),
+							]),
 							quantity: z.number().int(),
 						}),
 					)
@@ -449,11 +552,17 @@ export const duffelEndpointInputSchemas = {
 		}),
 	}),
 	'orders.addServices': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				add_services: z.array(
-					z.strictObject({ id: z.string().min(1), quantity: z.number().int() }),
+					z.strictObject({
+						id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+						quantity: z.number().int(),
+					}),
 				),
 				payment: z
 					.strictObject({
@@ -466,34 +575,43 @@ export const duffelEndpointInputSchemas = {
 		}),
 	}),
 	'orders.price': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				intended_payment_methods: z.array(z.record(z.string(), z.json())),
 			}),
 		}),
 	}),
-	'orders.listAvailableServices': z.strictObject({ id: z.string().min(1) }),
+	'orders.listAvailableServices': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'payments.list': z.strictObject({
 		after: z.string().min(1).optional(),
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		order_id: z.string().min(1),
+		order_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'payments.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
-				order_id: z.string().min(1),
+				order_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				payment: z.strictObject({
 					amount: z.string().min(1),
 					currency: z.string().min(1),
-					three_d_secure_session_id: z.string().min(1).optional(),
+					three_d_secure_session_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					type: z.enum(['arc_bsp_cash', 'balance', 'card']),
 				}),
 			}),
 		}),
 	}),
-	'payments.get': z.strictObject({ id: z.string().min(1) }),
+	'payments.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'places.suggest': z.strictObject({
 		query: z.string().min(1).optional(),
 		rad: z.string().min(1).optional(),
@@ -502,11 +620,20 @@ export const duffelEndpointInputSchemas = {
 	}),
 	'quotes.create': z.strictObject({
 		body: z.strictObject({
-			data: z.strictObject({ rate_id: z.string().min(1) }),
+			data: z.strictObject({
+				rate_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+			}),
 		}),
 	}),
-	'quotes.get': z.strictObject({ id: z.string().min(1) }),
-	'seatMaps.list': z.strictObject({ offer_id: z.string().min(1) }),
+	'quotes.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'seatMaps.list': z.strictObject({
+		offer_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'webhooks.list': z.strictObject({
 		limit: z.number().int().optional(),
 		before: z.string().min(1).optional(),
@@ -521,7 +648,7 @@ export const duffelEndpointInputSchemas = {
 		}),
 	}),
 	'webhooks.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				active: z.boolean().optional(),
