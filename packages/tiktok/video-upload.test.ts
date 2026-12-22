@@ -118,8 +118,20 @@ describe('videos.upload with a file', () => {
 		expect(puts).toHaveLength(0);
 	});
 
-	it('sends nothing to an upload link that is not TikTok’s', async () => {
-		const { puts } = fakeTikTok([], 'https://tiktokapis.com.evil.test/video/');
+	it('uploads to the host TikTok gives a US account', async () => {
+		const usUrl =
+			'https://open-upload.tiktokapis.us/upload?upload_id=1&upload_token=2';
+		const { puts } = fakeTikTok([], usUrl);
+		await api().videos.upload({ video });
+		expect(puts.map((put) => put.url)).toEqual([usUrl]);
+	});
+
+	it.each([
+		'https://tiktokapis.com.evil.test/video/',
+		'https://eviltiktokapis.com/video/',
+		'http://open-upload.tiktokapis.com/video/',
+	])('sends nothing to %s', async (uploadUrl) => {
+		const { puts } = fakeTikTok([], uploadUrl);
 		await expect(api().videos.upload({ video })).rejects.toThrow('not its own');
 		expect(puts).toHaveLength(0);
 	});

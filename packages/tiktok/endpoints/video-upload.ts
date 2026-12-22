@@ -73,6 +73,12 @@ export function uploadSource(video: TikTokVideoFile): TikTokFileUploadSource {
 	};
 }
 
+/**
+ * TikTok's upload hosts differ by region: open-upload.tiktokapis.com in its
+ * docs, open-upload.tiktokapis.us for a US account (seen live 2026-12-22).
+ */
+const UPLOAD_HOST = /\.tiktokapis\.[a-z]{2,3}$/;
+
 /** The upload link carries its own token, so it is never quoted in an error. */
 function checkedUploadUrl(value: string): string {
 	let url: URL | undefined;
@@ -81,7 +87,7 @@ function checkedUploadUrl(value: string): string {
 	} catch {
 		// Refused below.
 	}
-	if (url?.protocol !== 'https:' || !url.hostname.endsWith('.tiktokapis.com')) {
+	if (url?.protocol !== 'https:' || !UPLOAD_HOST.test(url.hostname)) {
 		throw new Error('TikTok answered with an upload link that is not its own');
 	}
 	return url.href;
