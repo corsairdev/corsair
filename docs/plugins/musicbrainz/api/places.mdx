@@ -1,0 +1,334 @@
+---
+title: "MusicBrainz API: Places"
+sidebarTitle: "Places"
+description: "MusicBrainz API reference for Places: 3 `musicbrainz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MusicBrainz API reference](/plugins/musicbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## browse
+
+`places.browse`
+
+Browse places linked to a single related entity. Choose its type in by and its ID in mbid.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.places.browse({
+	by: 'area',
+	mbid: '45f07934-675a-46d6-a577-6f8637a411b1',
+	limit: 2,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by` | `area \| collection` | Yes | — |
+| `mbid` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `inc` | `(aliases \| annotation \| genres \| tags \| area-rels \| artist-rels \| event-rels \| genre-rels \| instrument-rels \| label-rels \| place-rels \| recording-rels \| release-rels \| release-group-rels \| series-rels \| url-rels \| work-rels)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  place-count: number | string,
+  place-offset: number | string,
+  places: {
+    id: string,
+    score?: number | string,
+    disambiguation?: string | null,
+    type?: string | null,
+    type-id?: string | null,
+    annotation?: string | null,
+    aliases?: {
+      name: string,
+      locale?: string | null
+    }[] | null,
+    tags?: {
+      name: string,
+      count?: number | string
+    }[] | null,
+    genres?: {
+      id: string,
+      name: string,
+      count?: number | string
+    }[] | null,
+    rating?: {
+      value: number | string | null,
+      votes-count?: number | string
+    } | null,
+    relations?: {
+      type: string,
+      target-type?: string | null,
+      direction?: string,
+      attributes?: string[],
+      artist?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      recording?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      work?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      url?: {
+        id: string,
+        resource: string
+      } | null
+    }[] | null,
+    life-span?: {
+      begin?: string | null,
+      end?: string | null,
+      ended?: boolean | null
+    } | null,
+    name: string,
+    sort-name?: string | null,
+    area?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    address?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`places.get`
+
+Look up a place by MusicBrainz ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.places.get({ mbid: '478558f9-a951-4067-ad91-e83f6ba63e74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mbid` | `string` | Yes | — |
+| `inc` | `(aliases \| annotation \| genres \| tags \| area-rels \| artist-rels \| event-rels \| genre-rels \| instrument-rels \| label-rels \| place-rels \| recording-rels \| release-rels \| release-group-rels \| series-rels \| url-rels \| work-rels)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  score?: number | string,
+  disambiguation?: string | null,
+  type?: string | null,
+  type-id?: string | null,
+  annotation?: string | null,
+  aliases?: {
+    name: string,
+    locale?: string | null
+  }[] | null,
+  tags?: {
+    name: string,
+    count?: number | string
+  }[] | null,
+  genres?: {
+    id: string,
+    name: string,
+    count?: number | string
+  }[] | null,
+  rating?: {
+    value: number | string | null,
+    votes-count?: number | string
+  } | null,
+  relations?: {
+    type: string,
+    target-type?: string | null,
+    direction?: string,
+    attributes?: string[],
+    artist?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    recording?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    work?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    url?: {
+      id: string,
+      resource: string
+    } | null
+  }[] | null,
+  life-span?: {
+    begin?: string | null,
+    end?: string | null,
+    ended?: boolean | null
+  } | null,
+  name: string,
+  sort-name?: string | null,
+  area?: {
+    id: string,
+    name?: string,
+    title?: string
+  } | null,
+  address?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`places.search`
+
+Search places with a text or fielded Lucene query.
+
+**Risk:** `read`
+
+```ts
+await corsair.musicbrainz.api.places.search({ query: 'Chipping Norton Recording Studios', limit: 2, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  created?: string,
+  count: number | string,
+  offset: number | string,
+  places: {
+    id: string,
+    score?: number | string,
+    disambiguation?: string | null,
+    type?: string | null,
+    type-id?: string | null,
+    annotation?: string | null,
+    aliases?: {
+      name: string,
+      locale?: string | null
+    }[] | null,
+    tags?: {
+      name: string,
+      count?: number | string
+    }[] | null,
+    genres?: {
+      id: string,
+      name: string,
+      count?: number | string
+    }[] | null,
+    rating?: {
+      value: number | string | null,
+      votes-count?: number | string
+    } | null,
+    relations?: {
+      type: string,
+      target-type?: string | null,
+      direction?: string,
+      attributes?: string[],
+      artist?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      recording?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      work?: {
+        id: string,
+        name?: string,
+        title?: string
+      } | null,
+      url?: {
+        id: string,
+        resource: string
+      } | null
+    }[] | null,
+    life-span?: {
+      begin?: string | null,
+      end?: string | null,
+      ended?: boolean | null
+    } | null,
+    name: string,
+    sort-name?: string | null,
+    area?: {
+      id: string,
+      name?: string,
+      title?: string
+    } | null,
+    address?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

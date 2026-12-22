@@ -427,7 +427,9 @@ async function ensurePluginRowsAndDeks(
 					})
 				: undefined;
 
-		if (integration && !integration.dek && integrationKeyMgr) {
+		// Without a KEK there is nothing to seal a DEK with: the row waits for a
+		// setup that has one.
+		if (integration && !integration.dek && integrationKeyMgr && internal.kek) {
 			await integrationKeyMgr.issue_new_dek();
 			log(`[corsair:setup] Issued integration DEK: ${pluginId}`);
 		}
@@ -475,7 +477,7 @@ async function ensurePluginRowsAndDeks(
 					database: internal.database,
 					extraAccountFields,
 				});
-			if (account && accountKeyMgr && !account.dek) {
+			if (account && accountKeyMgr && !account.dek && internal.kek) {
 				await accountKeyMgr.issue_new_dek();
 				log(`[corsair:setup] Issued account DEK: ${pluginId}`);
 			}

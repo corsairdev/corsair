@@ -1,16 +1,137 @@
 displayName: Sidetracker
-description: Call the official Sidetracker API for lists and QR codes.
-notes:
-  - Official reference at https://app.sidetracker.io/api/schema, linked from https://sidetracker.io/api-quick-start/.
-  - The key is sent as the Authorization header with the Token prefix.
-apiNotes:
-  lists.list: GET /api/lists. Optional page and page_size. A successful call returns ok.
-  lists.get: GET /api/lists/{unique_id}. A successful call returns ok.
-  qrcodes.create: POST /api/generate_qrcode. A successful call returns ok.
+domain: sidetracker.io
+description: Manage Sidetracker lists and rows, review sessions and conversions, add notes, and run saved triggers.
+category: marketing
+readmeAuthLine: API key from Sidetracker Settings → API.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from Sidetracker Settings → API
+  check:
+    op: lists.list
+    args:
+      page: 1
+      page_size: 10
+overviewNote: 'Copy the API key from Settings → API. The connection reads one page of lists. Use page and page_size to continue.
+  The conversions endpoint accepts repeated tag, label and sales_status filters. Check the filters before using results because
+  the server ignores unknown filter values. Sidetracker leaves most response fields and several request bodies unspecified.
+  For row, session and note edits, pass the fields accepted by your account in body. A trigger may contact a third party.
+  Verify its configuration before running it.
+
+
+  See the [Sidetracker API reference](https://sidetracker.io/api-quick-start/).'
+examples:
+  read:
+    path: lists.list
+    title: Retrieve all lists.
+    args:
+      page: 1
+      page_size: 10
 apiExamples:
   lists.list:
-    page: 1
-    page_size: 10
+    args:
+      page: 1
+      page_size: 10
+  qrcodes.create:
+    args: {}
   lists.get:
-    unique_id: list_1
-  qrcodes.create: {}
+    args:
+      unique_id: example
+  rows.add:
+    args:
+      unique_id: example
+      body:
+        Name: Example
+  lists.delete:
+    args:
+      unique_id: example
+  rows.delete:
+    args:
+      row_id: example
+      unique_id: example
+  rows.deleteBySession:
+    args:
+      session_id: example
+      unique_id: example
+  rows.get:
+    args:
+      row_id: example
+      unique_id: example
+  rows.update:
+    args:
+      row_id: example
+      unique_id: example
+      body:
+        Name: Example
+  lists.create:
+    args:
+      preset: checks
+      body:
+        name: New Checks List
+        description: A list for performing checks.
+        preset: checks
+        columns:
+        - CheckID
+        - PageURL
+        - EventID
+  sessions.listConversions:
+    args:
+      page: 1
+      page_size: 10
+      tag:
+      - trial
+      - lead
+      sales_status:
+      - CUSTOMER
+      - LEAD
+  sessions.delete:
+    args:
+      session_id: example
+  sessions.get:
+    args:
+      session_id: example
+  notes.delete:
+    args:
+      note_id: example
+      session_id: example
+  notes.get:
+    args:
+      note_id: example
+      session_id: example
+  notes.add:
+    args:
+      session_id: example
+      body:
+        note: Reviewed
+  notes.list:
+    args:
+      session_id: example
+  sessions.update:
+    args:
+      session_id: example
+      body:
+        Name: Example
+  visits.delete:
+    args:
+      session_id: example
+      unique_id: example
+  visits.get:
+    args:
+      session_id: example
+      unique_id: example
+  visits.list:
+    args:
+      page: 1
+      page_size: 10
+      session_id: example
+  sessions.list:
+    args:
+      domain_id: example
+      page: 1
+      page_size: 10
+  triggers.execute:
+    args:
+      session_id: example
+      unique_id: example

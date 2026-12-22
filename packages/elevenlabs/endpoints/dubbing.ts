@@ -119,7 +119,7 @@ export const getAudio: ElevenLabsEndpoints['dubbingGetAudio'] = async (
 			await elevenLabsBinary(path, ctx.key, {
 				timeoutMs: TIMEOUTS_MS.shortGeneration,
 			}),
-			{ ...input, refetchable: true, downloadPath: path },
+			{ ...input, refetchable: true, downloadPath: path, name: 'dubbed-audio' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.dubbing.getAudio', {

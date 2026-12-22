@@ -67,7 +67,7 @@ export async function makeDropboxRequest<T>(
 	accessToken: string,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-		body?: Record<string, unknown> | string;
+		body?: Record<string, unknown> | string | Blob;
 		query?: Record<string, string | number | boolean | undefined>;
 		baseUrl?: string;
 		extraHeaders?: Record<string, string>;
@@ -104,7 +104,7 @@ export async function makeDropboxRequest<T>(
 				? body
 				: undefined,
 		mediaType:
-			typeof body === 'string'
+			typeof body === 'string' || body instanceof Blob
 				? 'application/octet-stream'
 				: 'application/json; charset=utf-8',
 		query: method === 'GET' ? query : undefined,

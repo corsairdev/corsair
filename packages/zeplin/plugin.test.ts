@@ -40,6 +40,8 @@ describe('zeplin plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['webhook_id', 'webhook_signatures'] },
+			managed: { account: ['webhook_id', 'webhook_signatures'] },
+			oauth_2: { account: ['webhook_id', 'webhook_signatures'] },
 		});
 	});
 

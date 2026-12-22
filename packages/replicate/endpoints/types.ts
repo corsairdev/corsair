@@ -367,10 +367,11 @@ export const ReplicateEndpointOutputSchemas = {
 	accountGet: z
 		.object({
 			username: z.string(),
-			name: z.string().optional(),
+			// Replicate sends null for each of these an account hasn't set.
+			name: z.string().nullish(),
 			type: z.enum(['user', 'organization']),
-			avatar_url: z.string().optional(),
-			github_url: z.string().optional(),
+			avatar_url: z.string().nullish(),
+			github_url: z.string().nullish(),
 		})
 		.loose(),
 	collectionsList: PaginatedCollectionsSchema,

@@ -54,7 +54,12 @@ async function seed(database: Db) {
 // A stand-in multi-tenant instance: one plugin under a real provider id (so
 // processWebhook's provider loop reaches it) whose handler records the tenant
 // it ran under, and the internal config processWebhook reads the database from.
-function instance(database: Db, seen: string[], reply?: WebhookResponse) {
+function instance(
+	database: Db,
+	seen: string[],
+	reply?: WebhookResponse,
+	requireUniqueWebhookAccount = false,
+) {
 	const teamOf = (request: RawWebhookRequest) =>
 		(request.body as { team_id?: string }).team_id;
 	return {
@@ -81,6 +86,7 @@ function instance(database: Db, seen: string[], reply?: WebhookResponse) {
 			plugins: [
 				{
 					id: 'slack',
+					requireUniqueWebhookAccount,
 					pluginWebhookMatcher: () => true,
 					pluginTenantWebhookMatcher: (request: RawWebhookRequest) => {
 						const externalId = teamOf(request);
@@ -97,6 +103,36 @@ function instance(database: Db, seen: string[], reply?: WebhookResponse) {
 const headers = { 'content-type': 'application/json' };
 
 describe('processWebhook on a multi-tenant instance', () => {
+	it('refuses ambiguous strict links unless a tenant identifies one receiver', async () => {
+		const { database, cleanup } = createTestDatabase();
+		try {
+			await seed(database);
+			await setWebhookTenantLink({
+				database,
+				kek: KEK,
+				pluginId: 'slack',
+				tenantId: 'tenant_a',
+				link: { linkType: 'team_id', externalId: 'T222' },
+			});
+			const seen: string[] = [];
+			const client = instance(database, seen, undefined, true);
+			const event = { team_id: 'T222' };
+			const result = await processWebhook(client, headers, event);
+			// Sending it again can't say which account it is for, so not a 5xx.
+			expect(result.response).toMatchObject({
+				success: false,
+				statusCode: 409,
+			});
+			expect(seen).toEqual([]);
+			await processWebhook(client, headers, event, { tenantId: 'tenant_b' });
+			expect(seen).toEqual(['tenant_b']);
+			await processWebhook(instance(database, seen), headers, event);
+			expect(seen).toHaveLength(2);
+		} finally {
+			cleanup();
+		}
+	});
+
 	it('finds the tenant from the delivery when the URL names none', async () => {
 		const { database, cleanup } = createTestDatabase();
 		try {

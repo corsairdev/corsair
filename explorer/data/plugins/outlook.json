@@ -11,6 +11,7 @@
     "db": 5
   },
   "docsUrl": "https://learn.microsoft.com/graph/outlook-mail-concept-overview",
+  "category": "email",
   "auth": [
     {
       "authType": "oauth_2",
@@ -2275,7 +2276,7 @@
     {
       "path": "outlook.api.messages.addAttachment",
       "shortPath": "messages.addAttachment",
-      "description": "Add an attachment to a message",
+      "description": "Attach a file to a draft: pass it in file. To send or draft an email with files in one call, use attachments on messages.send or messages.createDraft",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -2283,7 +2284,14 @@
           {
             "key": "message_id",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "A draft: a sent message takes no files."
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file to attach: a public URL to it, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. Up to 25 MB. Give this, contentBytes or item."
           },
           {
             "key": "name",
@@ -2329,11 +2337,6 @@
             "key": "item",
             "optional": true,
             "type": "Record<string, any>"
-          },
-          {
-            "key": "attachment",
-            "optional": true,
-            "type": "{ name: string, mimetype: string, s3key: string }"
           }
         ]
       },
@@ -2529,9 +2532,10 @@
             "type": "string[]"
           },
           {
-            "key": "attachment",
+            "key": "attachments",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 25 MB in all."
           }
         ]
       },
@@ -3504,12 +3508,14 @@
           {
             "key": "save_to_sent_items",
             "optional": true,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Defaults to true. false is refused for a large message (about 2.5 MB of attachments, or less with a long body): Outlook always saves those."
           },
           {
-            "key": "attachment",
+            "key": "attachments",
             "optional": true,
-            "type": "Record<string, any>"
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 25 MB in all."
           }
         ]
       },
@@ -4267,6 +4273,5 @@
         }
       ]
     }
-  ],
-  "category": "email"
+  ]
 }

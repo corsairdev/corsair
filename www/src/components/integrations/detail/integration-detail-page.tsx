@@ -9,6 +9,8 @@ import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
 import { APP_FAQS } from '@/data/app-faqs';
 import { clientPagesFor, getClientPage } from '@/lib/client-pages';
 import { getWorksWith } from '@/lib/combined-integrations';
+import type { ConnectMethod } from '@/lib/connect-method';
+import { permissionsAnswer } from '@/lib/connect-method';
 import {
 	countActions,
 	limitCapabilityGroups,
@@ -41,12 +43,22 @@ async function guideOperationIds(appId: string): Promise<string[]> {
 
 export async function IntegrationDetailPage({
 	integration,
+	connectMethod,
 }: {
 	integration: IntegrationDetailData;
+	connectMethod: ConnectMethod | null;
 }) {
+	// The catalog's "Do I need API keys?" answer is built from a static list of sign-in apps, which can say one
+	// click for an app whose sign-in is off in production. Hub's answer replaces it when there is one.
+	const permissions = permissionsAnswer(connectMethod, integration.displayName);
+	const catalogFaqs = permissions
+		? integration.faqs.map((faq) =>
+				faq.id === 'permissions' ? { ...faq, answer: permissions } : faq,
+			)
+		: integration.faqs;
 	const faqs = pageFaqs([
 		...(APP_FAQS[integration.id] ?? []),
-		...integration.faqs,
+		...catalogFaqs,
 		...integrationMcpFaqs(
 			integration.displayName,
 			countToolsByRisk(integration.operations),
@@ -104,10 +116,14 @@ export async function IntegrationDetailPage({
 								webhooks: triggerTotal,
 							},
 						}}
+						connectMethod={connectMethod}
 					/>
 				}
 			>
-				<IntegrationMcpSetup integration={integration} />
+				<IntegrationMcpSetup
+					integration={integration}
+					connectMethod={connectMethod}
+				/>
 				<IntegrationUseCasesSection
 					integrationId={integration.id}
 					displayName={integration.displayName}

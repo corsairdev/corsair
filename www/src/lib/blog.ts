@@ -1,14 +1,14 @@
 import type { PortableTextBlock } from '@portabletext/types';
 import type { BlogFaq } from '@/lib/blog-seo';
 import { faqsFromJsonLd } from '@/lib/blog-seo';
-import { getSanityClient } from '@/lib/sanity/client';
 import {
 	allPostSlugsQuery,
 	allPostsQuery,
+	allPostsWithBodyQuery,
 	postBySlugQuery,
-	relatedPostsQuery,
+	recentPostsQuery,
 } from '@/lib/sanity/queries';
-import { sanityProjectId } from '../../sanity/env';
+import { readBlog } from '@/lib/sanity/read';
 
 export type BlogPostMeta = {
 	slug: string;
@@ -75,8 +75,6 @@ function toFaqs(record: SanityPostDetailRecord): BlogFaq[] {
 	return faqs.length > 0 ? faqs : faqsFromJsonLd(record.jsonLd);
 }
 
-const fetchOptions = { next: { tags: ['blog'] } };
-
 function toPostMeta(record: SanityPostRecord): BlogPostMeta | null {
 	if (!record.slug || !record.title || !record.publishedAt) {
 		return null;
@@ -93,15 +91,7 @@ function toPostMeta(record: SanityPostRecord): BlogPostMeta | null {
 }
 
 export async function getAllPosts(): Promise<BlogPostMeta[]> {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<SanityPostRecord[]>(
-		allPostsQuery,
-		{},
-		fetchOptions,
-	);
+	const records = (await readBlog<SanityPostRecord[]>(allPostsQuery)) ?? [];
 
 	return records
 		.map(toPostMeta)
@@ -113,15 +103,12 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
  * a post renders without "Keep reading" rather than failing.
  */
 export async function getRelatedPosts(slug: string): Promise<BlogPostMeta[]> {
-	const sanityClient = getSanityClient();
-	if (!sanityProjectId || !sanityClient) return [];
 	try {
-		const records = await sanityClient.fetch<SanityPostRecord[]>(
-			relatedPostsQuery,
-			{ slug },
-			fetchOptions,
-		);
+		const records =
+			(await readBlog<SanityPostRecord[]>(recentPostsQuery)) ?? [];
 		return records
+			.filter((record) => record.slug !== slug)
+			.slice(0, 3)
 			.map(toPostMeta)
 			.filter((post): post is BlogPostMeta => post !== null);
 	} catch {
@@ -133,15 +120,8 @@ export async function getRelatedPosts(slug: string): Promise<BlogPostMeta[]> {
 export async function getAllPostsWithBody(): Promise<
 	Array<BlogPostMeta & { body: PortableTextBlock[] }>
 > {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<SanityPostRecord[]>(
-		allPostsQuery,
-		{},
-		fetchOptions,
-	);
+	const records =
+		(await readBlog<SanityPostRecord[]>(allPostsWithBodyQuery)) ?? [];
 
 	return records.flatMap((record) => {
 		const meta = toPostMeta(record);
@@ -150,15 +130,9 @@ export async function getAllPostsWithBody(): Promise<
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return null;
-
-	const record = await sanityClient.fetch<SanityPostDetailRecord | null>(
-		postBySlugQuery,
-		{ slug },
-		fetchOptions,
-	);
+	const record = await readBlog<SanityPostDetailRecord>(postBySlugQuery, {
+		slug,
+	});
 
 	const meta = record ? toPostMeta(record) : null;
 
@@ -181,15 +155,8 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 }
 
 export async function getAllSlugs(): Promise<string[]> {
-	const sanityClient = getSanityClient();
-
-	if (!sanityProjectId || !sanityClient) return [];
-
-	const records = await sanityClient.fetch<Array<{ slug: string | null }>>(
-		allPostSlugsQuery,
-		{},
-		fetchOptions,
-	);
+	const records =
+		(await readBlog<Array<{ slug: string | null }>>(allPostSlugsQuery)) ?? [];
 
 	return records
 		.map((record) => record.slug)

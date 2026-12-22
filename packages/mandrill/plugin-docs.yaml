@@ -1,0 +1,200 @@
+displayName: Mailchimp Transactional
+domain: mandrillapp.com
+description: "Send and schedule transactional email, manage templates and rejection lists, and inspect delivery and sender statistics."
+category: email
+readmeAuthLine: "Store the Mailchimp Transactional API key for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "Mailchimp Transactional API key" }
+  check:
+    op: users.ping
+overviewNote: |
+  Use a Mailchimp Transactional key, preferably a test key during development. A Marketing API key cannot authorize these operations. The client adds the key to each JSON request. Configure a sending domain before sending email. Inspect the status of each recipient even on HTTP 200.
+
+  For every write, set `targetAccountId` to the selected Corsair account row ID (`corsair_accounts.id`). For a standalone client with a local key and no database, use `default`. Database-backed writes require a stored key for the selected account. A missing stored key stops the write even when the application has a local key. Before dispatch, the plugin checks that the live account still holds the selected key. The account ID stays out of provider requests. If deferred execution selects a different account, it stops. Select the intended account explicitly before sending.
+
+  When a send needs approval, the approval record can contain recipients, message content, metadata and attachments. Hosted review can also send those arguments to Hub. Limit access and retention, and avoid submitting private attachments through that flow. Keep the request and its nested fields unchanged while waiting for approval. Cancel outstanding approvals before reconnecting or replacing a key, even if the account ID stays the same. Use one executor per approval and check delivery activity before resubmitting an interrupted send.
+
+  Use a fresh template name when creating a draft. Publishing or scheduling can affect real recipients. This plugin manages existing webhook URLs. Configure the signed, form-encoded receiver separately. Key issuance, paid IP provisioning, bulk exports and inbound raw sends are excluded.
+
+  For [message and recipient metadata](https://mailchimp.com/developer/transactional/docs/tags-metadata/), use custom keys with string, number, boolean or null values. Flatten nested objects and arrays before sending.
+
+  The [webhook update API](https://mailchimp.com/developer/transactional/api/webhooks/update) uses `delivered` for delivery and `deferral` for delay. The plugin accepts these event names on webhook records and omits the signing key from results.
+
+  See the [Mailchimp Transactional API reference](https://mailchimp.com/developer/transactional/api/).
+
+examples:
+  read:
+    path: users.ping
+    args: {}
+  write:
+    path: templates.add
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+apiExamples:
+  allowlists.add:
+    args: {"targetAccountId":"acme-mail","body":{"email":"person@example.com"}}
+  allowlists.list:
+    args: {"body":{"email":"person@example.com"}}
+  allowlists.delete:
+    args: {"targetAccountId":"acme-mail","body":{"email":"person@example.com"}}
+  inbound.domains:
+    args: {}
+  inbound.addDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  inbound.checkDomain:
+    args: {"body":{"domain":"example"}}
+  inbound.deleteDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  inbound.routes:
+    args: {"body":{"domain":"example"}}
+  inbound.addRoute:
+    args: {"targetAccountId":"acme-mail","body":{"url":"https://example.org/callback"}}
+  inbound.updateRoute:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  inbound.deleteRoute:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  ips.list:
+    args: {}
+  ips.info:
+    args: {"body":{"ip":"example"}}
+  ips.listPools:
+    args: {}
+  ips.poolInfo:
+    args: {"body":{"pool":"example"}}
+  ips.checkCustomDns:
+    args: {"body":{"ip":"example","domain":"example"}}
+  mctemplates.info:
+    args: {"body":{"mc_template_id":1}}
+  mctemplates.list:
+    args: {"body":{"search_query":"example"}}
+  mctemplates.render:
+    args: {"body":{"mc_template_id":1}}
+  mctemplates.timeSeries:
+    args: {"body":{"mc_template_id":1}}
+  messages.sendSms:
+    args: {"targetAccountId":"acme-mail","body":{"message":{"sms":{"text":"Your appointment is confirmed.","from":"+12025550101","to":["+12025550102"],"consent":"onetime"}}}}
+  messages.send:
+    args: {"targetAccountId":"acme-mail","body":{"message":{"from_email":"sender@example.org","to":[{"email":"recipient@example.org"}],"text":"Hello","subject":"Test"}}}
+  messages.sendTemplate:
+    args: {"targetAccountId":"acme-mail","body":{"template_name":"example","template_content":[{}],"message":{"from_email":"sender@example.org","to":[{"email":"recipient@example.org"}],"subject":"Receipt","text":"Thanks for your order."}}}
+  messages.sendMcTemplate:
+    args: {"targetAccountId":"acme-mail","body":{"mc_template_id":1,"message":{"from_email":"sender@example.org","to":[{"email":"recipient@example.org"}],"subject":"Receipt","text":"Thanks for your order."}}}
+  messages.search:
+    args: {"body":{"query":"example"}}
+  messages.searchTimeSeries:
+    args: {"body":{"query":"example"}}
+  messages.info:
+    args: {"body":{"id":"123"}}
+  messages.content:
+    args: {"body":{"id":"123"}}
+  messages.parse:
+    args: {"body":{"raw_message":"From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed."}}
+  messages.sendRaw:
+    args: {"targetAccountId":"acme-mail","body":{"raw_message":"From: sender@example.org\r\nTo: recipient@example.org\r\nSubject: Appointment\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nYour appointment is confirmed."}}
+  messages.listScheduled:
+    args: {"body":{"to":"person@example.com"}}
+  messages.cancelScheduled:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  messages.reschedule:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123","send_at":"2026-01-02T00:00:00Z"}}
+  metadata.list:
+    args: {}
+  metadata.add:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  metadata.update:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example","view_template":"example"}}
+  metadata.delete:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  rejects.add:
+    args: {"targetAccountId":"acme-mail","body":{"email":"person@example.com"}}
+  rejects.list:
+    args: {"body":{"email":"person@example.com"}}
+  rejects.delete:
+    args: {"targetAccountId":"acme-mail","body":{"email":"person@example.com"}}
+  senders.list:
+    args: {}
+  senders.domains:
+    args: {}
+  senders.addDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  senders.deleteDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  senders.checkDomain:
+    args: {"body":{"domain":"example"}}
+  senders.verifyDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example","mailbox":"example"}}
+  senders.info:
+    args: {"body":{"address":"person@example.com"}}
+  senders.timeSeries:
+    args: {"body":{"address":"person@example.com"}}
+  subaccounts.list:
+    args: {"body":{"q":"example"}}
+  subaccounts.add:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  subaccounts.info:
+    args: {"body":{"id":"123"}}
+  subaccounts.update:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  subaccounts.delete:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  subaccounts.pause:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  subaccounts.resume:
+    args: {"targetAccountId":"acme-mail","body":{"id":"123"}}
+  tags.list:
+    args: {}
+  tags.delete:
+    args: {"targetAccountId":"acme-mail","body":{"tag":"example"}}
+  tags.info:
+    args: {"body":{"tag":"example"}}
+  tags.timeSeries:
+    args: {"body":{"tag":"example"}}
+  tags.allTimeSeries:
+    args: {}
+  templates.add:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  templates.info:
+    args: {"body":{"name":"example"}}
+  templates.update:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  templates.publish:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  templates.delete:
+    args: {"targetAccountId":"acme-mail","body":{"name":"example"}}
+  templates.list:
+    args: {"body":{"label":"example"}}
+  templates.timeSeries:
+    args: {"body":{"name":"example"}}
+  templates.render:
+    args: {"body":{"template_name":"example","template_content":[{"name":"example","content":"example"}]}}
+  urls.trackingDomains:
+    args: {}
+  urls.addTrackingDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  urls.deleteTrackingDomain:
+    args: {"targetAccountId":"acme-mail","body":{"domain":"example"}}
+  urls.checkTrackingDomain:
+    args: {"body":{"domain":"example"}}
+  users.info:
+    args: {}
+  users.ping:
+    args: {}
+  users.ping2:
+    args: {}
+  users.senders:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.info:
+    args: {"body":{"id":1}}
+  webhooks.update:
+    args: {"targetAccountId":"acme-mail","body":{"id":1,"url":"https://example.org/callback","events":["send","delivered","deferral"]}}
+  webhooks.delete:
+    args: {"targetAccountId":"acme-mail","body":{"id":1}}
+  rejects.addSms:
+    args: {"targetAccountId":"acme-mail","body":{"phone":"+12025550123"}}
+  rejects.listSms:
+    args: {"body":{"phone":"+12025550123"}}
+  rejects.deleteSms:
+    args: {"targetAccountId":"acme-mail","body":{"phone":"+12025550123"}}

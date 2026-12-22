@@ -49,6 +49,7 @@ export type RevokeOutcome = {
 
 type Sealed = {
 	account_ref?: string;
+	account_label?: string;
 	access_token?: string;
 	refresh_token?: string;
 };
@@ -81,6 +82,60 @@ const loginOf = (sealed: Sealed): string | null => {
 	return ref && !ref.startsWith('acct_') ? ref.toLowerCase() : null;
 };
 
+// Split, then look at each piece once: a label has no length limit, and one
+// pattern for the whole address rescans a long label with no "@" in it.
+const findEmail = (name: string): string | undefined =>
+	name.split(/[\s<>()[\],;:"']+/).find((piece) => {
+		const at = piece.indexOf('@');
+		const dot = piece.lastIndexOf('.');
+		return at > 0 && dot > at + 1 && dot < piece.length - 1;
+	});
+
+// The address the provider gave for the login, from the account's label or ref.
+const emailOf = (sealed: Sealed): string | null => {
+	for (const name of [sealed.account_label, sealed.account_ref]) {
+		const email = name ? findEmail(name) : undefined;
+		if (email) return email.toLowerCase();
+	}
+	return null;
+};
+
+type Login = { plugin: string; ref: string | null; email: string | null };
+
+/**
+ * Whether two accounts could be the same login. Through Hub, one Google account
+ * is an email to Gmail, a permission id to Drive and a health user id to
+ * Fitbit, so different refs tell two logins apart only within one plugin.
+ * Across plugins the email decides, and without both it could be either.
+ */
+function couldBeSame(a: Login, b: Login): boolean {
+	if (a.ref === null || b.ref === null || a.ref === b.ref) return true;
+	if (a.email && b.email) return a.email === b.email;
+	return a.plugin !== b.plugin;
+}
+
+/** A connect that names no account saves its tokens moments after its row. */
+const CONNECT_SETTLE_MS = 10_000;
+
+/**
+ * A row nobody signed in to. Calling an app that has no account creates one
+ * holding nothing (tenant-provision.ts), also right after a disconnect. One
+ * touched just now may be a connect about to save its tokens, so it doesn't
+ * count yet. Read from the stored config: `unseal` answers `{}` for an
+ * unsealed row too.
+ */
+const neverSignedIn = (row: {
+	config: AccountConfig;
+	updatedAt: Date | string;
+}): boolean => {
+	const raw =
+		typeof row.config === 'string' ? JSON.parse(row.config) : row.config;
+	return (
+		Object.keys(raw ?? {}).length === 0 &&
+		Date.now() - new Date(row.updatedAt).getTime() > CONNECT_SETTLE_MS
+	);
+};
+
 /** null: the row could not be decrypted, so whether it holds a token is unknown. */
 async function unseal(
 	row: { config: AccountConfig; dek?: string | null },
@@ -103,7 +158,7 @@ async function unseal(
 /**
  * Whether any account left in the tenant, under a plugin with the same
  * revocation endpoint, could be signed in as `login`: one that is, or one whose
- * login is unknown (it could be any). Read right before each revoke, so a
+ * login is unknown (it could be any). An empty row is nobody's. Read right before each revoke, so a
  * connect that landed after the delete is seen. The tenant's accounts only:
  * they are few, each costs a decrypt, and a caller whose tenants (or projects)
  * can share one login checks those before asking, as Corsair Hub does.
@@ -114,7 +169,7 @@ async function anotherCouldBe(
 	plugins: readonly CorsairPlugin[],
 	revokeUrl: string,
 	tenantId: string,
-	login: string,
+	login: Login,
 ): Promise<boolean> {
 	const names = plugins
 		.filter((p) => revokeUrlOf(p) === revokeUrl)
@@ -130,14 +185,22 @@ async function anotherCouldBe(
 		.select([
 			'corsair_accounts.config as config',
 			'corsair_accounts.dek as dek',
+			'corsair_accounts.updated_at as updatedAt',
+			'corsair_integrations.name as plugin',
 		])
 		.where('corsair_integrations.name', 'in', names)
 		.where('corsair_accounts.tenant_id', '=', tenantId)
 		.execute();
 	for (const row of rows) {
+		if (neverSignedIn(row)) continue;
 		const sealed = await unseal(row, kek);
-		const other = sealed ? loginOf(sealed) : null;
-		if (other === null || other === login) return true;
+		if (!sealed) return true;
+		const other = {
+			plugin: row.plugin,
+			ref: loginOf(sealed),
+			email: emailOf(sealed),
+		};
+		if (couldBeSame(login, other)) return true;
 	}
 	return false;
 }
@@ -165,6 +228,8 @@ export async function revokeDeleted(i: {
 	kek: string;
 	plugins: readonly CorsairPlugin[];
 	revokeUrl: string;
+	/** The plugin the deleted accounts belonged to. */
+	plugin: string;
 	deleted: RevokableAccount[];
 	fetchImpl?: typeof fetch;
 	lockConnects?: boolean;
@@ -209,23 +274,25 @@ export async function revokeDeleted(i: {
 async function revokeOne(
 	db: Kysely<CorsairKyselyDatabase>,
 	row: RevokableAccount,
-	i: { kek: string; plugins: readonly CorsairPlugin[]; revokeUrl: string },
+	i: {
+		kek: string;
+		plugins: readonly CorsairPlugin[];
+		revokeUrl: string;
+		plugin: string;
+	},
 	doFetch: typeof fetch,
 ): Promise<keyof RevokeOutcome> {
 	const sealed = await unseal(row, i.kek);
 	if (!sealed) return 'failed';
-	const login = loginOf(sealed);
+	const ref = loginOf(sealed);
 	// A login it can't name could be any connection's: never revoked.
 	if (
-		login === null ||
-		(await anotherCouldBe(
-			db,
-			i.kek,
-			i.plugins,
-			i.revokeUrl,
-			row.tenantId,
-			login,
-		))
+		ref === null ||
+		(await anotherCouldBe(db, i.kek, i.plugins, i.revokeUrl, row.tenantId, {
+			plugin: i.plugin,
+			ref,
+			email: emailOf(sealed),
+		}))
 	) {
 		return 'shared';
 	}

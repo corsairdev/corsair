@@ -6,11 +6,13 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { Messages, People, Rooms, Webhooks } from './endpoints';
 import type {
 	WebexEndpointInputs,
@@ -24,7 +26,7 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { WebexSchema } from './schema';
 
 export type WebexPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalWebexPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -237,6 +239,12 @@ export const webexEndpointSchemas = {
 	},
 } as const satisfies RequiredPluginEndpointSchemas<typeof webexEndpointsNested>;
 
+const authConfig = {
+	api_key: {},
+	oauth_2: {},
+	managed: {},
+} as const satisfies PluginAuthConfig;
+const TOKEN_URL = 'https://webexapis.com/v1/access_token';
 const defaultAuthType = 'api_key' as const;
 
 const webexEndpointMeta = {
@@ -372,7 +380,8 @@ export type BaseWebexPlugin<T extends WebexPluginOptions> = CorsairPlugin<
 	typeof webexEndpointsNested,
 	{},
 	T,
-	typeof defaultAuthType
+	typeof defaultAuthType,
+	typeof authConfig
 >;
 
 export type InternalWebexPlugin = BaseWebexPlugin<WebexPluginOptions>;
@@ -391,19 +400,62 @@ export function webex<const T extends WebexPluginOptions>(
 		id: 'webex',
 		schema: WebexSchema,
 		options: options,
+		authConfig,
 		hooks: options.hooks,
 		endpoints: webexEndpointsNested,
 		webhooks: {},
+		oauthConfig: {
+			providerName: 'Webex',
+			authUrl: 'https://webexapis.com/v1/authorize',
+			tokenUrl: TOKEN_URL,
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			scopes: [
+				'spark:people_read',
+				'spark:rooms_read',
+				'spark:rooms_write',
+				'spark:messages_read',
+				'spark:messages_write',
+				'spark:memberships_read',
+				'spark:memberships_write',
+				'spark:teams_read',
+				'spark:teams_write',
+				'spark:team_memberships_read',
+				'spark:team_memberships_write',
+				'spark:webhooks_read',
+				'spark:webhooks_write',
+				'spark:kms',
+			],
+		},
 		endpointMeta: webexEndpointMeta,
 		endpointSchemas: webexEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: WebexKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			if (source !== 'endpoint')
+				throw new AuthMissingError('webex', ctx.authType ?? options.authType);
+			// Core may omit the auth type without storage. Managed always needs Hub.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('webex', 'managed');
+				return resolveManagedAccessToken(ctx, 'webex');
 			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
+			// options.key is an API token: it never stands in for a sign-in.
+			if (
+				ctx.authType === 'oauth_2' ||
+				(ctx.authType === undefined && options.authType === 'oauth_2')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('webex', 'oauth_2');
+				return getOAuthAccessToken(ctx, {
+					plugin: 'webex',
+					tokenUrl: TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
+			if (options.key) return options.key;
+			if (ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;
 			}

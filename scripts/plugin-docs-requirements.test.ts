@@ -54,6 +54,27 @@ describe('pluginDocsYamlProblems', () => {
 		);
 	});
 
+	it('rejects a shutdown date that is not real, or on a plugin still offered', () => {
+		const yaml = (rest: string) =>
+			`displayName: Acme\ndescription: Acme orders, customers and invoices over its REST API.\n${rest}`;
+		assert.deepEqual(
+			pluginDocsYamlProblems(
+				yaml("deprecated: true\nshutDownOn: '2026-12-19'\n"),
+			),
+			[],
+		);
+		assert.match(
+			pluginDocsYamlProblems(
+				yaml("deprecated: true\nshutDownOn: '2026-02-31'\n"),
+			)[0] ?? '',
+			/real YYYY-MM-DD date/,
+		);
+		assert.match(
+			pluginDocsYamlProblems(yaml("shutDownOn: '2026-12-19'\n"))[0] ?? '',
+			/needs `deprecated: true`/,
+		);
+	});
+
 	it('reports YAML it cannot parse', () => {
 		assert.match(
 			pluginDocsYamlProblems('displayName: [unclosed\n')[0] ?? '',

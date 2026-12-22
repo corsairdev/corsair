@@ -3,8 +3,9 @@
   "displayName": "Hubstaff",
   "description": "Track Hubstaff time, projects, teams, scheduling and time-off records, and receive signed webhook notifications.",
   "npmPackageName": "@corsair-dev/hubstaff",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "managed",
   "counts": {
     "api": 179,
     "webhooks": 2,
@@ -21,8 +22,34 @@
         "refresh_token",
         "organization_id"
       ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "organization_id"
+      ]
     }
   ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "optional": true
+      },
+      "refresh_token": {
+        "required": true,
+        "label": "Personal access token"
+      }
+    },
+    "check": {
+      "op": "users.me"
+    }
+  },
   "api": [
     {
       "path": "hubstaff.api.activities.list",

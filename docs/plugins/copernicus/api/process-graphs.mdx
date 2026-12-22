@@ -1,0 +1,211 @@
+---
+title: "Copernicus Data Space API: Process Graphs"
+sidebarTitle: "Process Graphs"
+description: "Copernicus Data Space API reference for Process Graphs: 4 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`processGraphs.delete`
+
+Delete a saved process graph.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.processGraphs.delete({ graphId: 'ndvi_max' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graphId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`processGraphs.get`
+
+Get a saved process graph.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.processGraphs.get({ graphId: 'ndvi_max' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graphId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `summary` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `categories` | `string[] \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+| `returns` | `object \| null` | No | — |
+| `process_graph` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="returns full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="process_graph full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`processGraphs.list`
+
+List the process graphs you saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.processGraphs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="processes full type">
+
+```text
+{
+  id: string,
+  summary?: string | null,
+  description?: string | null,
+  categories?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`processGraphs.save`
+
+Save a process graph to reuse as a process. Replaces one with the same ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.processGraphs.save({
+	graphId: 'ndvi_max',
+	processGraph: {
+		add: {
+			process_id: 'add',
+			arguments: { x: 1, y: 2 },
+			result: true,
+		},
+	},
+	summary: 'Add two numbers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graphId` | `string` | Yes | — |
+| `processGraph` | `object` | Yes | An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example &#123;"add":&#123;"process_id":"add","arguments":&#123;"x":1,"y":2&#125;,"result":true&#125;&#125;. |
+| `summary` | `string` | No | — |
+| `description` | `string` | No | — |
+| `parameters` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="processGraph full type">
+
+```text
+Record<string, {
+  process_id: string,
+  arguments: {
+  }
+}>
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  description: string,
+  schema: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

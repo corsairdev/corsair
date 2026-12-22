@@ -1,0 +1,127 @@
+displayName: Lichess
+domain: lichess.org
+category: social
+description: "Read player profiles, ratings, teams, FIDE records, event calendars and standings. Manage follows, blocks and team membership."
+readmeAuthLine: "Public reads can be anonymous. When configured, credentials also apply to public reads. Store a scoped access token for account operations. Store credentials for each tenant or account before its first authenticated call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: Lichess personal access token, needed_for: private account data and changes }
+  check:
+    op: account.me
+overviewNote: |
+  Call `lichess()` without a configured token for anonymous public profiles, leaderboards and event directories. A configured token is sent on public calls too. For your own account create a [personal token](https://lichess.org/account/oauth/token) and pass it as the API key. An existing bearer token obtained through Lichess’s public-client PKCE flow also works. This plugin does not perform that exchange or refresh tokens. Replace revoked or expired tokens.
+
+  The account check needs no extra scope. Preferences require `preference:read`. Grant `follow:read` for your follow list or `follow:write` for follows and blocks. Private team details need `team:read`, joining and leaving require `team:write`, and membership decisions require `team:lead`. The join action supports open teams and requests with a message. Handle password-protected teams on Lichess.
+
+  Use `nextPage` for team and broadcast directories. Event rankings and member lists arrive as line-delimited JSON and are returned as arrays. Limit results using `nb` or `max` where supported. Responses are capped at 32 MiB. Requests are serialized within this module. Coordinate other workers separately and wait at least one minute after a 429, longer if instructed.
+
+  The [API](https://lichess.org/api) offers event streams. This client covers account, community, directory and ranking data. It omits live game streams, play, analysis, game assistance and bulk messaging.
+
+  Use a secret store or the Hub connection form. Avoid putting a bearer token in command-line arguments or shell history.
+examples:
+  read:
+    path: players.get
+    title: "Read a public profile"
+    args: {"username": "thibault"}
+  write:
+    path: relationships.unblock
+    title: "Unblock a player"
+    args: {"username": "thibault"}
+apiExamples:
+  account.me:
+    args: {}
+  account.preferences:
+    args: {}
+  account.kidMode:
+    args: {}
+  players.get:
+    args: {"username": "thibault"}
+  players.status:
+    args: {"ids": ["thibault", "lichess"]}
+  players.activity:
+    args: {"username": "thibault"}
+  players.ratings:
+    args: {"username": "thibault"}
+  players.performance:
+    args: {"username": "thibault", "perf": "blitz"}
+  players.autocomplete:
+    args: {"term": "thi"}
+  players.top:
+    args: {"nb": 5, "perfType": "rapid"}
+  players.leaderboards:
+    args: {}
+  players.headToHead:
+    args: {"user1": "thibault", "user2": "DrNykterstein"}
+  players.streamers:
+    args: {}
+  relationships.follow:
+    args: {"username": "thibault"}
+  relationships.unfollow:
+    args: {"username": "thibault"}
+  relationships.block:
+    args: {"username": "thibault"}
+  relationships.unblock:
+    args: {"username": "thibault"}
+  relationships.following:
+    args: {}
+  fide.get:
+    args: {"playerId": 35009192}
+  fide.search:
+    args: {"q": "Erigaisi"}
+  fide.ratings:
+    args: {"playerId": 35009192}
+  teams.get:
+    args: {"teamId": "lichess-swiss"}
+  teams.popular:
+    args: {"page": 1}
+  teams.search:
+    args: {"text": "Chess", "page": 1}
+  teams.forPlayer:
+    args: {"username": "thibault"}
+  teams.members:
+    args: {"teamId": "lichess-swiss"}
+  teams.requests:
+    args: {"teamId": "lichess-swiss"}
+  teams.join:
+    args: {"teamId": "lichess-swiss", "data": {"message": "I would like to join your chess club."}}
+  teams.leave:
+    args: {"teamId": "lichess-swiss"}
+  teams.accept:
+    args: {"teamId": "lichess-swiss", "userId": "alice"}
+  teams.decline:
+    args: {"teamId": "lichess-swiss", "userId": "alice"}
+  teams.kick:
+    args: {"teamId": "lichess-swiss", "userId": "alice"}
+  teams.updates:
+    args: {"page": 1}
+  teams.news:
+    args: {"teamId": "lichess-swiss"}
+  arenas.schedule:
+    args: {}
+  arenas.get:
+    args: {"id": "LojvlQOo", "page": 1}
+  arenas.teamStandings:
+    args: {"id": "LojvlQOo"}
+  arenas.byPlayer:
+    args: {"username": "thibault", "nb": 2}
+  arenas.played:
+    args: {"username": "thibault", "nb": 2}
+  swiss.get:
+    args: {"id": "usXSLMmf"}
+  teams.arenas:
+    args: {"teamId": "lichess-swiss", "max": 2}
+  arenas.results:
+    args: {"id": "LojvlQOo", "nb": 5}
+  teams.swiss:
+    args: {"teamId": "lichess-swiss", "max": 2}
+  swiss.results:
+    args: {"id": "LojvlQOo", "nb": 5}
+  broadcasts.top:
+    args: {"page": 1}
+  broadcasts.byPlayer:
+    args: {"username": "thibault"}
+  broadcasts.search:
+    args: {"q": "London"}
+  events.simuls:
+    args: {}

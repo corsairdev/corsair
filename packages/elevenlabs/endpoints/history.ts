@@ -66,7 +66,8 @@ export const getAudio: ElevenLabsEndpoints['historyGetAudio'] = async (
 				)),
 				historyItemId: input.historyItemId,
 			},
-			{ ...input, refetchable: true },
+			// The name a speech operation gives its audio, so the same clip read back keeps the same file id.
+			{ ...input, refetchable: true, name: 'speech' },
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.history.getAudio', {

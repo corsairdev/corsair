@@ -10,6 +10,8 @@ import { getCorsairInternal } from '../core/utils/corsair-instance';
 import type { OAuthCallbackError } from '../oauth';
 import { generateOAuthUrl, processOAuthCallback } from '../oauth';
 import { setupCorsair } from '../setup';
+import { resolveOAuthWebhookTenantLink } from '../webhooks/resolve-oauth-tenant-link';
+import { resolveAccountFromWebhookLink } from '../webhooks/tenant-links';
 import { createTestDatabase } from './setup-db';
 
 jest.mock('../hub/report-connection-status', () => ({
@@ -110,6 +112,30 @@ describe('self-hosted OAuth with several accounts', () => {
 			() => undefined,
 			(e) => (e as OAuthCallbackError).code,
 		);
+
+	it('keeps the newer login’s webhook link when an older lookup finishes last', async () => {
+		// Legacy plugins can return a link field absent from authConfig.
+		const link = (externalId: string) => ({ linkType: 'user_id', externalId });
+		jest
+			.mocked(resolveOAuthWebhookTenantLink)
+			.mockImplementationOnce(async () => {
+				await connect({ reconnect: 'Account 1' });
+				return link('previous');
+			})
+			.mockResolvedValueOnce(link('current'));
+
+		await connect();
+		expect(await tokenOf('Account 1')).toBe('at-2');
+		const lookup = (id: string) =>
+			resolveAccountFromWebhookLink({
+				database: getCorsairInternal(corsair).database!,
+				kek: KEK,
+				pluginId: 'demo',
+				...link(id),
+			});
+		expect(await lookup('current')).toMatchObject({ tenant_id: 't1' });
+		expect(await lookup('previous')).toBeNull();
+	});
 
 	it('names the first account, and Add makes a second beside it', async () => {
 		await connect();

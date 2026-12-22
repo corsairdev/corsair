@@ -5,12 +5,14 @@ import type { ReactNode } from 'react';
 import { ClientSetupTabs } from '@/components/integrations/detail/client-setup-tabs';
 import { CodeLine } from '@/components/site/reading/code-line';
 import { ReadingSection } from '@/components/site/reading/reading-frame';
+import { TrackedLink } from '@/components/site/tracked-link';
 import { clientPagesFor } from '@/lib/client-pages';
+import type { ConnectMethod } from '@/lib/connect-method';
+import { connectStep } from '@/lib/connect-method';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import {
 	countToolsByRisk,
 	integrationApprovalSummary,
-	integrationAuthSummary,
 } from '@/lib/integration-seo';
 import {
 	CHATGPT_LISTING_URL,
@@ -110,11 +112,13 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
 
 export function IntegrationMcpSetup({
 	integration,
+	connectMethod,
 }: {
 	integration: Pick<
 		IntegrationDetailData,
 		'id' | 'displayName' | 'authTypes' | 'operations'
 	>;
+	connectMethod: ConnectMethod | null;
 }) {
 	const { id, displayName } = integration;
 	const risk = countToolsByRisk(integration.operations);
@@ -132,9 +136,14 @@ export function IntegrationMcpSetup({
 		>
 			<ol className="reading-steps">
 				<Step title={`Connect ${displayName} in Corsair`}>
-					<p>{integrationAuthSummary(displayName, integration.authTypes)}</p>
+					<p>{connectStep(connectMethod, displayName)}</p>
 					<div className="mt-4">
-						<a
+						<TrackedLink
+							cta={{
+								surface: 'integration_setup',
+								plugin: id,
+								connect_method: connectMethod ?? 'unknown',
+							}}
 							href={hubMcpConnectUrl(id)}
 							target="_blank"
 							rel="noopener noreferrer"
@@ -145,7 +154,7 @@ export function IntegrationMcpSetup({
 								<span>Connect</span> <span translate="no">{displayName}</span>
 							</span>
 							<ArrowRight size={16} weight="bold" aria-hidden />
-						</a>
+						</TrackedLink>
 					</div>
 					<p className="reading-note mt-2">
 						If your link lets the agent add apps, you can skip this: it gives

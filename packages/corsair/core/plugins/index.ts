@@ -595,6 +595,8 @@ export type CorsairPlugin<
 	 * the request cannot be mapped to a tenant.
 	 */
 	pluginTenantWebhookMatcher?: CorsairWebhookTenantMatcher;
+	/** Refuse to dispatch a webhook when its routing key matches several accounts. */
+	requireUniqueWebhookAccount?: boolean;
 	/**
 	 * How Hub checks and names this plugin's deliveries without running its
 	 * webhook handlers. See `PluginWebhookContract`.
@@ -754,6 +756,12 @@ export type OAuthConfig = {
 	 * spells the method differently.
 	 */
 	pkce?: boolean;
+	/**
+	 * The provider refuses the `openid` scope without an OpenID Connect `nonce`,
+	 * as Whop does: every sign-in link carries a fresh one. Nothing checks it
+	 * afterwards, because Corsair never reads the ID token.
+	 */
+	nonce?: boolean;
 	/**
 	 * Overrides for the authorization-code exchange's form fields, for a
 	 * provider that spells one its own way. Only `grant_type` today: Carta

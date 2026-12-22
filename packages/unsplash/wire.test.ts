@@ -1,4 +1,6 @@
+import { setupCorsair } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { processManagedOAuthDelivery } from 'corsair/hub';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { unsplash } from './index';
 
@@ -7,17 +9,29 @@ const api = () =>
 	createCorsair({ plugins: [unsplash({ key: testKey })] }).unsplash.api;
 const host = 'https://api.unsplash.com';
 
-function queue(body: unknown, headers?: Record<string, string>, status = 200) {
+// Status reports run in the background and can arrive during the next test.
+// Keep them out of the queue for provider requests and token exchanges.
+const wire = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
+beforeEach(() => {
+	wire.mockReset().mockRejectedValue(new Error('Unexpected request'));
 	jest
 		.mocked(fetch)
-		.mockResolvedValueOnce(Response.json(body, { headers, status }));
+		.mockImplementation(async (url, init) =>
+			String(url) === 'https://hub.test/connections/report'
+				? Response.json({ ok: true })
+				: wire(url, init),
+		);
+});
+
+function queue(body: unknown, headers?: Record<string, string>, status = 200) {
+	wire.mockResolvedValueOnce(Response.json(body, { headers, status }));
 }
 function assertWire(
 	method: string,
 	url: string,
 	authorization = `Client-ID ${testKey}`,
 ) {
-	const [address, request] = jest.mocked(fetch).mock.lastCall ?? [];
+	const [address, request] = wire.mock.lastCall ?? [];
 	expect(String(address)).toBe(host + url);
 	expect(request?.method).toBe(method);
 	const headers = new Headers(request?.headers);
@@ -96,7 +110,7 @@ it('rejects an unrelated tracking URL before fetching', async () => {
 				'https://api.unsplash.com.example.org/photos/LBI7cgq3pbM/download',
 		}),
 	).rejects.toThrow('api.unsplash.com photo download_location');
-	expect(fetch).not.toHaveBeenCalled();
+	expect(wire).not.toHaveBeenCalled();
 });
 
 it.each(['', ' ', '-'])(
@@ -139,7 +153,7 @@ it('does not retry an exhausted hourly quota', async () => {
 		status: 429,
 		message: 'Unsplash HTTP 429: Rate Limit Exceeded',
 	});
-	expect(fetch).toHaveBeenCalledTimes(1);
+	expect(wire).toHaveBeenCalledTimes(1);
 });
 
 it('creates, updates and deletes collections with tenant OAuth credentials', async () => {
@@ -193,9 +207,7 @@ it('creates, updates and deletes collections with tenant OAuth credentials', asy
 				exif: { typo: 'Canon' },
 			} as never),
 		).rejects.toThrow('Unknown input fields');
-		jest
-			.mocked(fetch)
-			.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		wire.mockResolvedValueOnce(new Response(null, { status: 204 }));
 		await expect(
 			oauthApi.collections.delete({ collectionId: 206 }),
 		).resolves.toEqual({ ok: true, status: 204 });
@@ -203,4 +215,231 @@ it('creates, updates and deletes collections with tenant OAuth credentials', asy
 	} finally {
 		await db.cleanup();
 	}
+});
+
+it('keeps the managed grant fixed and accepts custom scopes for a customer app', () => {
+	const scopes = ['public'];
+	const managed = unsplash({ authType: 'managed', scopes }).oauthConfig;
+	expect(managed?.pkce).toBe(true);
+	expect(managed?.scopes).toEqual([
+		'public',
+		'read_user',
+		'write_user',
+		'read_photos',
+		'write_photos',
+		'read_collections',
+		'write_collections',
+	]);
+	expect(unsplash({ authType: 'oauth_2', scopes }).oauthConfig?.scopes).toEqual(
+		scopes,
+	);
+});
+
+it.each(['managed', 'oauth_2'] as const)(
+	'never falls back to a public key without a database for %s',
+	async (authType) => {
+		const client = createCorsair({
+			plugins: [unsplash({ authType, key: testKey })],
+		});
+		await expect(client.unsplash.api.photos.list({})).rejects.toThrow(
+			`auth-missing:unsplash:${authType}`,
+		);
+		expect(wire).not.toHaveBeenCalled();
+	},
+);
+
+it('reserves the application key for unscoped default tenant reads', async () => {
+	const client = createCorsair({
+		plugins: [unsplash({ key: testKey })],
+		multiTenancy: true,
+	});
+	await expect(
+		client.withTenant('other').unsplash.api.photos.list({}),
+	).rejects.toThrow('auth-missing:unsplash:api_key');
+	await expect(
+		client
+			.withTenant('default', { accounts: { unsplash: 'studio' } })
+			.unsplash.api.photos.list({}),
+	).rejects.toThrow('auth-missing:unsplash:api_key');
+	await expect(api().profile.get({})).rejects.toThrow(
+		'auth-missing:unsplash:oauth_2',
+	);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+describe('managed Unsplash connections', () => {
+	const database = createTestDatabase();
+	const config = {
+		database: database.db,
+		multiTenancy: true as const,
+		kek: '0123456789abcdef0123456789abcdef',
+		hub: {
+			apiUrl: 'https://hub.test',
+			projectApiKey: 'ck_prod_test',
+			signingSecret: 'mock-signing-secret',
+		},
+	};
+	const client = createCorsair({
+		...config,
+		plugins: [unsplash({ authType: 'managed', key: testKey })],
+	});
+	const tenant = (id: string) => client.withTenant(id).unsplash;
+	beforeAll(async () => {
+		for (const id of ['default', 'creator', 'reader', 'studio']) {
+			await setupCorsair(client, { tenantId: id, silent: true });
+			if (id !== 'default') {
+				const { keys } = tenant(id);
+				await keys.set_access_token(`mock-${id}`);
+				if (id === 'studio' || id === 'reader')
+					await keys.set_refresh_token('original');
+			}
+		}
+	});
+	afterAll(async () => database.cleanup());
+
+	it('keeps a customer app on a separate tenant when the managed account reconnects', async () => {
+		const customer = createCorsair({
+			...config,
+			plugins: [unsplash({ authType: 'oauth_2' })],
+		});
+		await processManagedOAuthDelivery(customer, {
+			plugin: 'unsplash',
+			tenantId: 'customer-app',
+			authType: 'oauth_2',
+			accessToken: 'mock-customer',
+		});
+		const account = tenant('managed-app');
+		const connect = (token: string) =>
+			processManagedOAuthDelivery(client, {
+				plugin: 'unsplash',
+				tenantId: 'managed-app',
+				accessToken: token,
+				refreshToken: token + '-refresh',
+			});
+		await connect('mock-first');
+		await connect('mock-replacement');
+		queue({ id: 'same-user' });
+		await account.api.profile.get({});
+		assertWire('GET', '/me', 'Bearer mock-replacement');
+		queue({ id: 'same-user' });
+		await customer.withTenant('customer-app').unsplash.api.profile.get({});
+		assertWire('GET', '/me', 'Bearer mock-customer');
+		expect(wire).toHaveBeenCalledTimes(2);
+	});
+
+	it('uses each tenant’s non-expiring bearer token for public and private reads', async () => {
+		queue({ id: 'creator', username: 'studio' });
+		await expect(tenant('creator').api.profile.get({})).resolves.toHaveProperty(
+			'data.username',
+			'studio',
+		);
+		assertWire('GET', '/me', 'Bearer mock-creator');
+		queue([]);
+		await tenant('reader').api.collections.list({});
+		assertWire('GET', '/collections', 'Bearer mock-reader');
+		expect(wire).toHaveBeenCalledTimes(2);
+	});
+
+	it('keeps a non-expiring pair until a 401, then retries the read with the rotated pair', async () => {
+		const { api, keys } = tenant('studio');
+		queue({ id: 'studio' });
+		await api.profile.get({});
+		assertWire('GET', '/me', 'Bearer mock-studio');
+		expect(wire).toHaveBeenCalledTimes(1);
+
+		queue({ errors: ['Invalid access token'] }, undefined, 401);
+		queue({ access_token: 'renewed', refresh_token: 'rotated' });
+		queue({ id: 'studio' });
+		await api.profile.get({});
+		assertWire('GET', '/me', 'Bearer renewed');
+		const refresh = wire.mock.calls[2];
+		expect(String(refresh?.[0])).toBe('https://hub.test/oauth/refresh');
+		expect(JSON.parse(String(refresh?.[1]?.body))).toEqual({
+			plugin: 'unsplash',
+			tenantId: 'studio',
+			refresh_token: 'original',
+		});
+		expect(await keys.get_refresh_token()).toBe('rotated');
+		expect(await keys.get_expires_at()).toBeFalsy();
+
+		queue({ id: 'studio' });
+		await api.profile.get({});
+		assertWire('GET', '/me', 'Bearer renewed');
+		expect(wire).toHaveBeenCalledTimes(5);
+	});
+
+	const connectSession = {
+		connectUrl: 'https://hub.test/connect/mock',
+		token: 'mock-session',
+		projectId: 'mock-project',
+	};
+
+	it.each([
+		['managed', 'managed'],
+		['oauth_2', 'byo'],
+	] as const)(
+		'asks the default tenant to connect with the %s app when there is no token',
+		async (authType, mode) => {
+			const instance = createCorsair({
+				...config,
+				plugins: [unsplash({ authType, key: testKey })],
+			});
+			queue(connectSession);
+			await expect(
+				instance.withTenant('default').unsplash.api.photos.list({}),
+			).rejects.toMatchObject({
+				authType,
+				tenantId: 'default',
+				connectUrl: connectSession.connectUrl,
+			});
+			expect(wire).toHaveBeenCalledTimes(1);
+			const [address, request] = wire.mock.lastCall ?? [];
+			expect(String(address)).toBe('https://hub.test/connect/sessions');
+			expect(JSON.parse(String(request?.body))).toMatchObject({
+				tenantId: 'default',
+				plugins: [{ plugin: 'unsplash', oauthMode: mode }],
+			});
+		},
+	);
+
+	it('asks for a new grant after a 401 when the account has no refresh token', async () => {
+		queue({ errors: ['OAuth token revoked'] }, undefined, 401);
+		queue(connectSession);
+		await expect(tenant('creator').api.profile.get({})).rejects.toMatchObject({
+			authType: 'managed',
+			tenantId: 'creator',
+			connectUrl: connectSession.connectUrl,
+		});
+		expect(wire.mock.calls.map(([url]) => String(url))).toEqual([
+			host + '/me',
+			'https://hub.test/connect/sessions',
+		]);
+	});
+
+	it('passes through the reconnect link when Unsplash rejects renewal', async () => {
+		const reconnect = {
+			plugin: 'unsplash',
+			tenantId: 'reader',
+			reason: 'revoked',
+			connectUrl: 'https://hub.test/connect/mock',
+		};
+		queue({ errors: ['Invalid access token'] }, undefined, 401);
+		queue({ errorType: 'reconnect_required', ...reconnect }, undefined, 401);
+		await expect(tenant('reader').api.profile.get({})).rejects.toMatchObject(
+			reconnect,
+		);
+		expect(wire.mock.calls.map(([url]) => String(url))).toEqual([
+			host + '/me',
+			'https://hub.test/oauth/refresh',
+		]);
+	});
+
+	it('never replays a collection write after an authorization error', async () => {
+		queue({ errors: ['OAuth token revoked'] }, undefined, 401);
+		await expect(
+			tenant('reader').api.collections.create({ title: 'Test', private: true }),
+		).rejects.toMatchObject({ status: 401 });
+		assertWire('POST', '/collections', 'Bearer mock-reader');
+		expect(wire).toHaveBeenCalledTimes(1);
+	});
 });

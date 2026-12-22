@@ -1,0 +1,94 @@
+displayName: LlamaCloud
+description: "Manage documents, directories, parsing, extraction and classification jobs, inspect batches, and receive signed LlamaCloud events."
+domain: cloud.llamaindex.ai
+category: developer
+readmeAuthLine: "Store a LlamaCloud API key for each tenant or account before its first call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+    region: { optional: true }
+    webhook_signature: { optional: true }
+  check:
+    op: projects.list
+overviewNote: |
+  Use a [LlamaCloud API key](https://developers.llamaindex.ai/llamaparse/general/api_key/) with project read access. Set region to eu for EU accounts or us for the default platform. The connection check lists projects. Use page_token from next_page_token and keep the same filters. Files and directories use the supported v1 beta endpoints. Job operations use v2.
+
+  Supply uploaded file IDs to parse.create. Extract and classify accept a file or parse job ID and a saved configuration ID. Processing can incur charges. After a timeout, inspect existing jobs before resubmitting. Job reads omit raw settings, signed download links and custom headers.
+
+  [Signed webhooks](https://developers.llamaindex.ai/llamaparse/general/webhooks/) use LC-Signature over the raw JSON request. The subscription resource is a project UUID. A subscription creates a project_default configuration for documented job events. Grant webhook configuration access only if needed. For a manually configured signed delivery, store webhook_signature or set webhookSecret. Deduplicate by event_id. Event handlers return identifiers and timestamps only.
+
+  Before hooks receive verified payloads. Use them to inspect or skip events. Processing continues with the original signed request.
+
+examples:
+  read:
+    path: projects.list
+    title: "List available projects"
+    args: {"page_size":5}
+  write:
+    path: files.upload
+    title: "Upload a base64 document for processing"
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","filename":"report.txt","base64":"UmVwb3J0","purpose":"parse"}
+apiExamples:
+  projects.list:
+    args: {"page_size":5}
+  projects.get:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  organizations.list:
+    args: {"page_size":5}
+  organizations.get:
+    args: {"organization_id":"149744dd-9002-4411-a6c7-9635da372caa"}
+  files.list:
+    args: {"page_size":5}
+  files.get:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","file_id":"119362a8-842a-4325-b1c7-7f6d4574cd21"}
+  files.upload:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","filename":"report.txt","base64":"UmVwb3J0","purpose":"parse"}
+  directories.list:
+    args: {"page_size":5}
+  directories.get:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","directory_id":"dir-123"}
+  directories.create:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","name":"Reports"}
+  directories.rename:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","directory_id":"dir-123","name":"Reports"}
+  directories.listFiles:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","directory_id":"dir-123","page_size":5}
+  directories.getFile:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","directory_id":"dir-123","directory_file_id":"df-3"}
+  parse.list:
+    args: {"page_size":5}
+  parse.get:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","expand":["markdown"]}
+  parse.create:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","file_id":"119362a8-842a-4325-b1c7-7f6d4574cd21","tier":"fast","version":"latest"}
+  parse.cancel:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  extract.list:
+    args: {"page_size":5}
+  extract.get:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  extract.create:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","file_input":"119362a8-842a-4325-b1c7-7f6d4574cd21","configuration_id":"cfg-1"}
+  extract.cancel:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  classify.list:
+    args: {"page_size":5}
+  classify.get:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  classify.create:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","file_input":"119362a8-842a-4325-b1c7-7f6d4574cd21","configuration_id":"cfg-1"}
+  classify.cancel:
+    args: {"job_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  batches.list:
+    args: {"page_size":5}
+  batches.get:
+    args: {"batch_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","expand":["results"]}
+  batches.cancel:
+    args: {"batch_id":"task-12","project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a"}
+  parse.delete:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","job_id":"task-12"}
+  webhookConfigs.list:
+    args: {"page_size":5}
+  webhookConfigs.get:
+    args: {"project_id":"a9a57884-921e-4ec2-b555-f4e5a97ec02a","config_id":"whc-123"}

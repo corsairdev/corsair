@@ -309,7 +309,7 @@ const boxEndpointMeta = {
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a new file to Box',
+		description: 'Upload a new file: any type in file, or text in content',
 	},
 	'folders.get': {
 		riskLevel: 'read',

@@ -1,0 +1,858 @@
+{
+  "id": "openverse",
+  "displayName": "Openverse",
+  "description": "Search openly licensed images and audio, find related works, check attribution, inspect sources, check usage and report specific media issues.",
+  "npmPackageName": "@corsair-dev/openverse",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Client secret",
+        "required": true
+      },
+      "client_id": {
+        "label": "Client ID",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.rateLimit"
+    }
+  },
+  "api": [
+    {
+      "path": "openverse.api.account.rateLimit",
+      "shortPath": "account.rateLimit",
+      "description": "Check usage and verification status for an authenticated application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requests_this_minute",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "requests_today",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "rate_limit_model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.audio.get",
+      "shortPath": "audio.get",
+      "description": "Read an Openverse audio record with attribution and license links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "foreign_landing_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "license_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ name: string }[] | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mature",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filesize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "filetype",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bit_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sample_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "genres",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "waveform",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.audio.related",
+      "shortPath": "audio.related",
+      "description": "Find records related to a single audio identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, url: string, foreign_landing_url?: string | null, license: string, license_url?: string | null, license_version?: string | null, creator?: string | null, creator_url?: string | null, attribution?: string | null, source: string, provider: string, category?: string | null, tags?: { name: string }[] | null, thumbnail?: string | null, mature?: boolean, filesize?: number | null, filetype?: string | null, duration?: number | null, bit_rate?: number | null, sample_rate?: number | null, genres?: string[] | null, waveform?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.audio.report",
+      "shortPath": "audio.report",
+      "description": "Submit a moderation report for one audio track. This sends the explanation to Openverse.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "mature | dmca | other"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "mature | dmca | other"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.audio.search",
+      "shortPath": "audio.search",
+      "description": "Search openly licensed audio by keyword, creator, license, source and format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_dead",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "excluded_source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "peaks",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, url: string, foreign_landing_url?: string | null, license: string, license_url?: string | null, license_version?: string | null, creator?: string | null, creator_url?: string | null, attribution?: string | null, source: string, provider: string, category?: string | null, tags?: { name: string }[] | null, thumbnail?: string | null, mature?: boolean, filesize?: number | null, filetype?: string | null, duration?: number | null, bit_rate?: number | null, sample_rate?: number | null, genres?: string[] | null, waveform?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.audio.sources",
+      "shortPath": "audio.sources",
+      "description": "List audio sources and indexed media counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ source_name: string, display_name: string, source_url?: string | null, logo_url?: string | null, media_count: number }[]"
+      }
+    },
+    {
+      "path": "openverse.api.audio.waveform",
+      "shortPath": "audio.waveform",
+      "description": "Read waveform peaks for a recording without downloading audio.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "len",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "points",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.get",
+      "shortPath": "images.get",
+      "description": "Read an Openverse image record with attribution and license links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "foreign_landing_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "license_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ name: string }[] | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mature",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filesize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "filetype",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.oembed",
+      "shortPath": "images.oembed",
+      "description": "Read oEmbed attribution and dimensions for an Openverse image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.related",
+      "shortPath": "images.related",
+      "description": "Find records related to a single image identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, url: string, foreign_landing_url?: string | null, license: string, license_url?: string | null, license_version?: string | null, creator?: string | null, creator_url?: string | null, attribution?: string | null, source: string, provider: string, category?: string | null, tags?: { name: string }[] | null, thumbnail?: string | null, mature?: boolean, filesize?: number | null, filetype?: string | null, height?: number | null, width?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.report",
+      "shortPath": "images.report",
+      "description": "Submit a moderation report for one image. This sends the explanation to Openverse.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "mature | dmca | other"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "mature | dmca | other"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.search",
+      "shortPath": "images.search",
+      "description": "Search openly licensed images by keyword, creator, license, source and format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_dead",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "excluded_source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, url: string, foreign_landing_url?: string | null, license: string, license_url?: string | null, license_version?: string | null, creator?: string | null, creator_url?: string | null, attribution?: string | null, source: string, provider: string, category?: string | null, tags?: { name: string }[] | null, thumbnail?: string | null, mature?: boolean, filesize?: number | null, filetype?: string | null, height?: number | null, width?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openverse.api.images.sources",
+      "shortPath": "images.sources",
+      "description": "List image sources and indexed media counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ source_name: string, display_name: string, source_url?: string | null, logo_url?: string | null, media_count: number }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

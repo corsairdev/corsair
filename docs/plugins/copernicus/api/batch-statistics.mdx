@@ -1,0 +1,440 @@
+---
+title: "Copernicus Data Space API: Batch Statistics"
+sidebarTitle: "Batch Statistics"
+description: "Copernicus Data Space API reference for Batch Statistics: 7 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyse
+
+`batchStatistics.analyse`
+
+Estimate the cost of a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.batchStatistics.analyse({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`batchStatistics.create`
+
+Set up statistics for many areas at once, read from a GeoPackage in your S3 bucket. Nothing runs until batchStatistics.start. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `write`
+
+```ts
+await corsair.copernicus.api.batchStatistics.create({
+	input: {
+		features: {
+			s3: { url: 's3://my-bucket/fields.gpkg' },
+		},
+		data: [{ type: 'sentinel-2-l2a' }],
+	},
+	aggregation: {
+		timeRange: { from: '2026-06-01T00:00:00Z', to: '2026-06-30T00:00:00Z' },
+		aggregationInterval: { of: 'P10D' },
+		evalscript: '//VERSION=3\nfunction setup(){return{input:["B04","B08","dataMask"],output:[{id:"ndvi",bands:1},{id:"dataMask",bands:1}]}}\nfunction evaluatePixel(s){return{ndvi:[(s.B08-s.B04)/(s.B08+s.B04)],dataMask:[s.dataMask]}}',
+		resx: 10,
+		resy: 10,
+	},
+	output: {
+		s3: { url: 's3://my-bucket/statistics' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `aggregation` | `object` | Yes | — |
+| `calculations` | `object` | No | Extra histograms and percentiles, by evalscript output. |
+| `output` | `object` | Yes | An S3 bucket of yours that Copernicus can read or write. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  features: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  },
+  data: {
+    type: string,
+    id?: string,
+    dataFilter?: {
+      timeRange?: {
+        from?: string,
+        to?: string
+      },
+      mosaickingOrder?: mostRecent | leastRecent | leastCC,
+      maxCloudCoverage?: number,
+      orbitDirection?: ASCENDING | DESCENDING,
+      acquisitionMode?: string,
+      polarization?: string,
+      resolution?: string,
+      timeliness?: string,
+      demInstance?: string
+    },
+    processing?: {
+      upsampling?: NEAREST | BILINEAR | BICUBIC,
+      downsampling?: NEAREST | BILINEAR | BICUBIC,
+      harmonizeValues?: boolean,
+      backCoeff?: string,
+      orthorectify?: boolean,
+      demInstance?: string,
+      speckleFilter?: {
+      },
+      radiometricTerrainOversampling?: number,
+      view?: NADIR | OBLIQUE,
+      minQa?: number,
+      clampNegative?: boolean,
+      egm?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="aggregation full type">
+
+```text
+{
+  timeRange: {
+    from: string,
+    to: string
+  },
+  aggregationInterval: {
+    of: string,
+    lastIntervalBehavior?: SKIP | SHORTEN | EXTEND
+  },
+  width?: number,
+  height?: number,
+  resx?: number,
+  resy?: number,
+  evalscript?: string,
+  evalscriptReference?: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+Record<string, {
+  histograms?: Record<string, {
+    valueType: float | integer,
+    nBins?: number,
+    binWidth?: number,
+    lowEdge?: number,
+    highEdge?: number,
+    bins?: number[]
+  }>,
+  statistics?: Record<string, {
+    percentiles?: {
+      k: number[]
+    }
+  }>
+}>
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  s3: {
+    url: string,
+    accessKey?: string,
+    secretAccessKey?: string,
+    region?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `userAction` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `completionPercentage` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batchStatistics.get`
+
+Get a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batchStatistics.get({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `userAction` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `completionPercentage` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`batchStatistics.getStatus`
+
+Get only the status of a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batchStatistics.getStatus({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `userAction` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `completionPercentage` | `number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `lastUpdated` | `string \| null` | No | — |
+| `request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batchStatistics.list`
+
+List batch statistics requests. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.batchStatistics.list({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `viewtoken` | `string` | No | links.nextToken from the previous page. |
+| `sort` | `string` | No | For example created:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  userAction?: string | null,
+  error?: string | null,
+  completionPercentage?: number | null,
+  created?: string | null,
+  lastUpdated?: string | null,
+  request?: {
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  currentToken?: string | null,
+  nextToken?: string | null,
+  previousToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`batchStatistics.start`
+
+Start a batch statistics request. It can use a large share of your processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.batchStatistics.start({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## stop
+
+`batchStatistics.stop`
+
+Stop a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.batchStatistics.stop({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

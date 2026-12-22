@@ -1,15 +1,33 @@
 # Display copy for the docs, the catalog, corsair.dev and Hub.
 # `pnpm validate:plugins` fails until the TODO is replaced.
 displayName: "Pexels"
-description: "Pexels is a free stock photo and video library. This plugin searches photos and videos, reads their rendition URLs and metadata, lists the curated and popular feeds, and browses the media collections of the API key."
+description: "Pexels is a free stock photo and video library. This plugin searches photos and videos, downloads them in the size you pick, lists the curated and popular feeds, and browses collections."
 domain: pexels.com
 recommendedAuth: api_key
+connect:
+  check:
+    op: collections.list
+    args: { per_page: 1 }
 overviewNote: >
-  Authenticate with the API key from the Pexels API keys page; the plugin
-  sends it as the raw value of the Authorization header, without a Bearer
-  prefix, as the API expects. Photos and videos both live under /v1.
+  Pexels has paused new API keys since 30 September 2026. If you have one,
+  pass it as `key`; the plugin sends it as the raw value of the Authorization
+  header, without a Bearer prefix, as the API expects.
+
+  Without one, use Corsair Cloud with `authType: 'managed_pricing'`: calls run
+  on Corsair's Pexels key. Do not pass `key` with it. That key is shared, so
+  Corsair limits how many calls each workspace makes an hour and a month.
+  collections.list needs your own key, because it lists the key owner's
+  collections. With a database configured, Corsair tries to save each
+  successful call's arguments and result in `managed_result`.
+
+  Pexels asks you to credit the photographer or creator and to link to Pexels
+  wherever you show their work. Every result carries the name, their profile
+  and the page to link to.
 
   Every route is a GET. photos.get and videos.get answer one photo or video.
+  photos.download and videos.download return the file itself, up to 25 MB.
+  The file links are public, so an app that takes a file URL can take one as
+  it is, without a download.
   The lists answer { photos | videos | collections | media, page, per_page,
   total_results, next_page, prev_page }: photos for photos.search and
   photos.curated, videos for videos.search and videos.popular, collections
@@ -44,6 +62,10 @@ apiExamples:
     call: '{ query: "waves", orientation: "portrait" }'
   videos.get:
     call: '{ videoId: 2499611 }'
+  photos.download:
+    call: '{ photoId: 2014422, size: "large" }'
+  videos.download:
+    call: '{ videoId: 2499611 }'
   videos.popular:
     call: '{ min_width: 1280, min_duration: 5 }'
   collections.list:
@@ -53,6 +75,8 @@ apiExamples:
   collections.listMedia:
     call: '{ collectionId: "9nkrlyb", type: "photos", sort: "desc", per_page: 25 }'
 apiNotes:
-  photos.search: 'color takes a color name or a hex value; src carries all rendition URLs, original included. per_page is capped at 80 results per page across every list endpoint.'
-  videos.get: 'video_files lists every downloadable rendition with quality and file type.'
+  photos.search: 'Pexels ignores a color or locale it does not know and returns unfiltered results, so the plugin refuses one. src carries a public link to every size, original included. Pexels serves the first 8,000 results: a page past them comes back empty with total_results 0.'
+  photos.download: 'The answer carries the file, its public link as sourceUrl, and the photographer to credit under photo.'
+  videos.get: 'video_files lists every file with its quality, frame rate and size in bytes.'
+  videos.download: 'Without videoFileId it takes the largest file up to 25 MB. For a larger one, use its link from videos.get.'
   collections.listMedia: 'Returns photos and videos together unless type is set; each item is a photo or video object with a type of Photo or Video.'

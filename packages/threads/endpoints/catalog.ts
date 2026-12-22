@@ -89,7 +89,7 @@ export const threadsEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL.',
+			'Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL. `crossreshare_to_ig` needs threads_share_to_instagram, which is not in the default scopes.',
 	},
 	'containers.get': {
 		riskLevel: 'read',
@@ -110,7 +110,7 @@ export const threadsEndpointMeta = {
 	'insights.getUser': {
 		riskLevel: 'read',
 		description:
-			"Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics, optionally between `since` and `until`.",
+			"Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics (100 followers or more), optionally between `since` and `until`.",
 	},
 	'locations.get': {
 		riskLevel: 'read',
@@ -152,12 +152,12 @@ export const threadsEndpointMeta = {
 	'profiles.listPosts': {
 		riskLevel: 'read',
 		description:
-			'Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery.',
+			'Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery; under standard access it only reads official Meta accounts such as @meta and @threads.',
 	},
 	'profiles.lookup': {
 		riskLevel: 'read',
 		description:
-			'Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery.',
+			'Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery; under standard access it only reads official Meta accounts such as @meta and @threads.',
 	},
 	'replies.list': {
 		riskLevel: 'read',
@@ -172,7 +172,7 @@ export const threadsEndpointMeta = {
 	'replies.listPending': {
 		riskLevel: 'read',
 		description:
-			'Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging: send `before` or `after`, not both.',
+			'Lists the pending and ignored replies on a post created with `enable_reply_approvals`, each with its `reply_approval_status`. `approval_status` keeps only one kind. Page with `before` or `after`, not both.',
 	},
 	'replies.reviewPending': {
 		riskLevel: 'destructive',
@@ -208,7 +208,7 @@ export const threadsEndpointMeta = {
 	'users.listMentions': {
 		riskLevel: 'read',
 		description:
-			'Lists public posts that mention the user, with cursor paging and an optional date range.',
+			'Lists public posts that mention the user, with cursor paging and an optional date range. Under standard access it only returns mentions by Threads testers of the app.',
 	},
 	'users.listReplies': {
 		riskLevel: 'read',

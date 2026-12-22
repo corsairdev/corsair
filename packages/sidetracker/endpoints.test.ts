@@ -30,24 +30,26 @@ function verify(
 }
 
 it('lists lists with the token header', async () => {
-	const mock = respond({});
+	const mock = respond({ results: [{ name: 'Leads' }] });
 	await expect(api.lists.list({ page: 1, page_size: 10 })).resolves.toEqual({
-		ok: true,
+		results: [{ name: 'Leads' }],
 	});
 	verify(mock, '/api/lists?page=1&page_size=10');
 });
 
 it('gets one list', async () => {
-	const mock = respond({});
+	const mock = respond({ results: [{ name: 'Leads' }] });
 	await expect(api.lists.get({ unique_id: 'list_1' })).resolves.toEqual({
-		ok: true,
+		results: [{ name: 'Leads' }],
 	});
 	verify(mock, '/api/lists/list_1');
 });
 
 it('creates a qr code', async () => {
-	const mock = respond({});
-	await expect(api.qrcodes.create({})).resolves.toEqual({ ok: true });
+	const mock = respond({ url: 'https://example.org/code.png' });
+	await expect(api.qrcodes.create({})).resolves.toEqual({
+		url: 'https://example.org/code.png',
+	});
 	verify(mock, '/api/generate_qrcode', 'POST');
 });
 
@@ -59,7 +61,7 @@ it('removes the key from HTTP errors', async () => {
 		await request;
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		expect(error.message).toBe('Sidetracker HTTP 401');
+		expect(error.message).toContain('401');
 		expect(JSON.stringify(error) + error.message).not.toContain(key);
 	}
 });

@@ -5,9 +5,17 @@ displayName: Hubstaff
 category: projects
 domain: hubstaff.com
 description: "Track Hubstaff time, projects, teams, scheduling and time-off records, and receive signed webhook notifications."
-recommendedAuth: api_key
+recommendedAuth: managed
+connect:
+  fields:
+    api_key: { optional: true }
+    refresh_token: { required: true, label: Personal access token }
+  check:
+    op: users.me
 overviewNote: |
-  The Hubstaff v2 API uses bearer access tokens. Store the personal access token refresh token as refresh_token on a tenant for automatic renewal. A current bearer access token can also be passed as key. Use a Hubstaff credential with read and write permissions for mutation operations.
+  Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for a personal access token. For `oauth_2`, create an app under Account → OAuth apps at developer.hubstaff.com and register `https://auth.corsair.dev/oauth/callback` for Hub sign-in.
+
+  For `api_key`, store the personal access token refresh token as refresh_token on a tenant for automatic renewal. A current bearer access token can also be passed as key. Use a Hubstaff credential with read and write permissions for mutation operations.
 
   For webhooks, receive the empty-body X-Hook-Secret verification request over HTTPS and return that header. Store the secret in webhook_signature as a JSON object keyed by webhook ID. Use webhooks.activate after verification. Store organization_id on the tenant. For callbacks without an organization ID use a tenantId query parameter. Signed delivery works with self-hosted processWebhook. Hub delivery needs Hub support.
 examples:

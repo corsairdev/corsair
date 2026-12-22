@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 17, 2026';
+const LAST_UPDATED = 'December 19, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -225,9 +225,11 @@ export default function PrivacyPolicyPage() {
 						runtime, Corsair also retains call{' '}
 						<strong className="font-medium text-foreground">metadata</strong>{' '}
 						(such as timestamps, tenant and plugin identifiers, operation names,
-						and success or error signals) but does not log the substantive
-						payloads of third-party API requests or responses for diagnostic
-						retention.
+						and success or error signals). It does not keep third-party API
+						responses in that record. When an AI assistant makes the request,
+						Corsair also keeps what the assistant sent, as described under
+						&ldquo;Using Corsair from ChatGPT, Claude, and other
+						assistants&rdquo; in Section 4.
 					</p>
 					<p>
 						Corsair Cloud is designed so that one Customer&apos;s data is not
@@ -350,6 +352,89 @@ export default function PrivacyPolicyPage() {
 					</p>
 				</LegalSubsection>
 
+				<LegalSubsection title="Files returned by integrations">
+					<p>
+						When an integration call in Corsair Cloud returns a file, such as a
+						document downloaded from Google Drive or OneDrive or an email
+						attachment, Corsair reads its text so the agent can use it and holds
+						a copy, encrypted at rest, only while the file is in use:
+					</p>
+					<ul className="list-disc space-y-2 pl-6">
+						<li>
+							A file read from a connected app is held for one hour after it was
+							last used, and never more than 24 hours after Corsair fetched it.
+							Then the copy and its text are deleted. Corsair keeps a record of
+							the file (its name, type, size and the request that returned it,
+							with the request encrypted) for up to 30 days after its last use,
+							so the file can be fetched from the app again if it is needed.
+						</li>
+						<li>
+							Any other file, such as one an integration generates, is held for
+							24 hours.
+						</li>
+						<li>
+							A file is held longer only when you or your agent ask Corsair to
+							keep it, and then until it is deleted.
+						</li>
+					</ul>
+					<p>
+						Removing a connection deletes the files and records that came from
+						it. Corsair does not use these files for any other purpose.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="Using Corsair from ChatGPT, Claude, and other assistants">
+					<p>
+						When you connect an AI assistant to Corsair, it sends us your
+						requests and we send back the results. The assistant&apos;s provider
+						handles that data under its own terms.
+					</p>
+					<ul className="list-disc space-y-2 pl-6">
+						<li>
+							<strong className="font-medium text-foreground">
+								Activity record.
+							</strong>{' '}
+							For each request we keep the tool and actions used, the time,
+							whether it worked, the IDs of the records involved, a short label
+							for what you asked, and what the assistant sent us, such as a
+							search question or a script. That can include text from your apps,
+							including Google apps, such as an email it is about to send. What
+							the assistant sent is encrypted and cut at 8 KB. We do not keep
+							the results in this record. Records older than 90 days are deleted
+							as you continue to use Corsair. For requests that use YouTube,
+							what the assistant sent is deleted within 30 days.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Files you upload.
+							</strong>{' '}
+							We hold a file you upload for up to 24 hours so your apps can use
+							it, or longer if you ask us to keep it. If your Corsair workspace
+							has a connected repo, the file is saved in that repo instead and
+							stays there until you delete it.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Feedback notes.
+							</strong>{' '}
+							If Corsair can&apos;t do something, your assistant may send us a
+							short note about it. We tell assistants not to include anything
+							from your apps, and we automatically remove email addresses and
+							keys we recognize. People at Corsair read these notes. We keep
+							them until your account is deleted.
+						</li>
+						<li>
+							<strong className="font-medium text-foreground">
+								Team board.
+							</strong>{' '}
+							If you&apos;re on a team, your teammates and their assistants can
+							read what you and your assistant post, and which actions it took.
+							A post you delete is hidden from everyone, and posts are erased
+							when the team is deleted.
+						</li>
+					</ul>
+				</LegalSubsection>
+
 				<LegalSubsection title="Workflows">
 					<p>
 						If you use Corsair Workflows, Hub stores a record of each run so
@@ -432,10 +517,12 @@ export default function PrivacyPolicyPage() {
 					This section applies to data Corsair receives from Google APIs,
 					including YouTube API Services, when an End User connects a Google
 					account (Gmail, Google Calendar, Google Drive, Google Docs, Google
-					Sheets, Google Slides, YouTube, Google Photos, Google Tasks, Google
-					Contacts, Google Meet, Google Analytics, or Google Search Console) to
-					a Customer Application through Corsair. For that data, it takes
-					precedence over any other part of this policy.
+					Sheets, Google Slides, Google Forms, YouTube, Google Photos, Google
+					Tasks, Google Contacts, Google Meet, Google Chat, Google Analytics,
+					Google Search Console, Google Ads, Google Apps Script, or Google
+					Health, which includes Fitbit) to a Customer Application through
+					Corsair. For that data, it takes precedence over any other part of
+					this policy.
 				</p>
 
 				<LegalSubsection title="What we access">
@@ -454,8 +541,16 @@ export default function PrivacyPolicyPage() {
 						records, participants, recordings, transcripts, and notes; viewing
 						Google Analytics reports and managing Analytics account and property
 						settings; and viewing Search Console search data and URL inspection
-						results, and managing sites and sitemaps. The YouTube part at the
-						end of this section describes YouTube access.
+						results, and managing sites and sitemaps. They can include creating
+						and editing Google Forms and viewing their responses; viewing and
+						managing Google Chat spaces and their members, sending messages,
+						adding or removing reactions, and, when a Customer uses its own
+						Google app, reading, editing, and deleting messages; viewing Google
+						Ads reports and managing Google Ads accounts and campaigns; and
+						viewing, creating, editing, and deploying Google Apps Script
+						projects, and viewing their runs and usage. The Google Health and
+						YouTube parts at the end of this section describe access to that
+						data.
 					</p>
 				</LegalSubsection>
 
@@ -581,11 +676,14 @@ export default function PrivacyPolicyPage() {
 						events), until the Customer removes the connection or deletes the
 						project or environment, and keeps approval requests, which can
 						include the details of an action waiting for approval, until the
-						project or environment is deleted. Google notifications delivered
-						through Hub are deleted after 14 days, and workflow run records 30
-						days after the run finishes. Chats with the workflow assistant are
-						kept until the project or environment is deleted. An End User can
-						revoke access at any time on their{' '}
+						project or environment is deleted. Files read from Google services
+						during an integration call are held for at most one hour after their
+						last use and never more than 24 hours, as described in Section 4.
+						Google notifications delivered through Hub are deleted after 14
+						days, and workflow run records 30 days after the run finishes. Chats
+						with the workflow assistant are kept until the project or
+						environment is deleted. An End User can revoke access at any time on
+						their{' '}
 						<a
 							href="https://myaccount.google.com/permissions"
 							target="_blank"
@@ -612,6 +710,86 @@ export default function PrivacyPolicyPage() {
 							Google API Services User Data Policy
 						</a>
 						, including the Limited Use requirements.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="Google Health">
+					<p>
+						This part covers health and fitness data from Google Health,
+						including Fitbit and Pixel Watch data, when an End User signs in
+						through Corsair&apos;s Google app. Corsair&apos;s connect screen
+						says what health data it collects and why before the End User
+						reaches Google&apos;s consent screen.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							What we access.
+						</strong>{' '}
+						With the End User&apos;s permission, Corsair can read activity and
+						fitness data (such as steps, distance, calories, and workouts),
+						sleep data (such as sleep times and stages), and health metrics and
+						measurements (such as heart rate, heart rate variability, blood
+						oxygen, breathing rate, body temperature, blood glucose, weight,
+						height, and body fat). The End User can leave out any of these three
+						groups on Google&apos;s consent screen. Corsair cannot add, change,
+						or delete this data through its Google app.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							How we use and share it.
+						</strong>{' '}
+						Corsair reads this data only to run the requests that the End
+						User&apos;s AI assistant, the Customer Application, or the
+						Customer&apos;s workflows make, such as &ldquo;how did I sleep this
+						week?&rdquo;. It goes only to the recipients listed earlier in this
+						section, mainly the AI assistant or Customer Application that made
+						the request, whose provider handles it under its own terms. Corsair
+						does not sync Google Health data in the background. We do not use it
+						for advertising, to build profiles, or to train AI models, and we do
+						not sell it.
+					</p>
+					<p>
+						The use of information received from the Google Health API will
+						adhere to the{' '}
+						<a
+							href="https://developers.google.com/health/policies/health-api-developer-user-data-policy"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google Health API Developer and User Data Policy
+						</a>
+						, including the Limited Use requirements.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							What we store.
+						</strong>{' '}
+						Corsair stores the connection&apos;s OAuth tokens, the Google Health
+						user identifier for the account, and a record of which operations
+						ran and the details each request named, such as the data type and
+						dates. The SDK does not save the health records themselves in the
+						project&apos;s database. A workout exported as a file is held as
+						described under &ldquo;Files returned by integrations&rdquo; in
+						Section 4, and a workflow&apos;s run record can contain the data
+						that the workflow read, as described earlier in this section.
+					</p>
+					<p>
+						<strong className="font-medium text-foreground">
+							Revoking access.
+						</strong>{' '}
+						An End User can remove the Google Health connection in Corsair at
+						any time, and Corsair then deletes its tokens. They can also revoke
+						Corsair&apos;s access on their{' '}
+						<a
+							href="https://myaccount.google.com/permissions"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google Account permissions page
+						</a>
+						, and can ask us to delete their data by contacting {CONTACT_EMAIL}.
 					</p>
 				</LegalSubsection>
 
@@ -992,6 +1170,14 @@ export default function PrivacyPolicyPage() {
 					Hosted-runtime call metadata described in Section 2 is retained with
 					the project for as long as the project remains active, unless a
 					shorter period applies under your agreement.
+				</p>
+				<p>
+					<strong className="font-medium text-foreground">
+						AI assistants:
+					</strong>{' '}
+					Activity records, uploaded files, feedback notes, and team board posts
+					are kept for the periods described under &ldquo;Using Corsair from
+					ChatGPT, Claude, and other assistants&rdquo; in Section 4.
 				</p>
 				<p>
 					<strong className="font-medium text-foreground">

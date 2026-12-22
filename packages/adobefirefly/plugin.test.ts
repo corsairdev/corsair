@@ -38,7 +38,7 @@ describe('adobefirefly plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig?.api_key).toEqual({});
+		expect(plugin.authConfig?.api_key).toEqual({ account: ['client_id'] });
 	});
 
 	it('uses the stored project credentials ahead of default options', async () => {
@@ -83,6 +83,61 @@ describe('adobefirefly plugin', () => {
 			expect(body.get('scope')).toBe('firefly_api,ff_apis');
 		} finally {
 			token.mockRestore();
+		}
+	});
+
+	it('uses a client secret saved as the key with the client id beside it', async () => {
+		const token = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ access_token: 'field-token', expires_in: 3600 }),
+			);
+		try {
+			await expect(
+				keyBuilderOf(adobefirefly())(
+					{
+						tenantId: 'personal',
+						options: {},
+						keys: {
+							get_api_key: async () => ' p8e-secret ',
+							get_client_id: async () => 'field-client',
+						},
+					},
+					'endpoint',
+				),
+			).resolves.toBe(
+				JSON.stringify({ clientId: 'field-client', token: 'field-token' }),
+			);
+			const body = token.mock.calls[0]?.[1]?.body as URLSearchParams;
+			expect(body.get('client_id')).toBe('field-client');
+			expect(body.get('client_secret')).toBe('p8e-secret');
+		} finally {
+			token.mockRestore();
+		}
+	});
+
+	it('says what is missing when a saved secret has no client id', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('Unexpected request'));
+		try {
+			const error = await keyBuilderOf(adobefirefly())(
+				{
+					tenantId: 'personal',
+					options: {},
+					keys: {
+						get_api_key: async () => 'p8e-secret',
+						get_client_id: async () => null,
+					},
+				},
+				'endpoint',
+				// unknown: a rejection can carry any value; the assertions below check it is an AuthMissingError.
+			).catch((e: unknown) => e);
+			expect(error).toBeInstanceOf(AuthMissingError);
+			expect((error as Error).message).toMatch(/client ID and client secret/);
+			expect(fetch).not.toHaveBeenCalled();
+		} finally {
+			fetch.mockRestore();
 		}
 	});
 

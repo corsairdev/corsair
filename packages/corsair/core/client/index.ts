@@ -451,23 +451,11 @@ function guardEntityClients(
 	return guarded;
 }
 
-function createEntityClient(
-	database: CorsairDatabase | undefined,
-	getAccountId: () => Promise<string>,
+function createDatabaseFreeEntityClient(
 	entityTypeName: string,
 	version: string,
-	dataSchema: ZodTypeAny,
+	checkAccountId?: string,
 ): PluginEntityClient<ZodTypeAny> {
-	if (database) {
-		return createKyselyEntityClient(
-			database.db,
-			getAccountId,
-			entityTypeName,
-			version,
-			dataSchema,
-		);
-	}
-
 	return {
 		findByEntityId: async () => null,
 		existsByEntityId: async () => false,
@@ -476,8 +464,21 @@ function createEntityClient(
 		findManyByEntityIds: async () => [],
 		list: async () => [],
 		search: async () => [],
-		upsertByEntityId: async () => {
-			throw new Error('Database not configured');
+		upsertByEntityId: async (entityId, data) => {
+			if (!checkAccountId) throw new Error('Database not configured');
+			// Some reads cache each result. A credential check can acknowledge
+			// the upsert without keeping any of the provider's data.
+			const now = new Date();
+			return {
+				id: entityId,
+				account_id: checkAccountId,
+				entity_id: entityId,
+				entity_type: entityTypeName,
+				version,
+				data,
+				created_at: now,
+				updated_at: now,
+			};
 		},
 		deleteById: async () => false,
 		deleteByEntityId: async () => false,
@@ -493,6 +494,11 @@ export type BuildCorsairClientOptions = {
 	database: CorsairDatabase | undefined;
 	tenantId: string | undefined;
 	kek: string | undefined;
+	/** Only the isolated, database-free client for a submitted key uses this. */
+	credentialCheck?: {
+		plugin: CorsairPlugin;
+		keys: AccountKeyManagerFor<'api_key'> | AccountKeyManagerFor<'bot_token'>;
+	};
 	rootErrorHandlers?: CorsairErrorHandler;
 	/** Global permissions config from createCorsair({ permissions: ... }). */
 	permissionsOptions?: CorsairPermissionsOptions;
@@ -586,6 +592,12 @@ export function buildCorsairClient<
 
 	for (const plugin of plugins) {
 		const schema = plugin.schema;
+		const checkKeys =
+			!database && options.credentialCheck?.plugin === plugin
+				? options.credentialCheck.keys
+				: undefined;
+		// Each check has a fresh tenant UUID and no stored account.
+		const checkAccountId = checkKeys ? effectiveTenantId : undefined;
 
 		// One binding per plugin of this client: the key manager and the entity
 		// resolver both stay on whatever identity the bound name first resolved to.
@@ -650,12 +662,10 @@ export function buildCorsairClient<
 							dataSchema,
 							atRest,
 						)
-					: createEntityClient(
-							undefined,
-							getAccountId,
+					: createDatabaseFreeEntityClient(
 							entityTypeName,
 							schema.version,
-							dataSchema,
+							checkAccountId,
 						);
 				dbClients[entityTypeName] = entityClient;
 				apiClients[entityTypeName] =
@@ -688,7 +698,7 @@ export function buildCorsairClient<
 			| { authType?: AuthTypes }
 			| undefined;
 		const authConfig = plugin.authConfig as PluginAuthConfig | undefined;
-		let accountKeyManager: AccountKeyManagerFor<AuthTypes> | undefined;
+		let accountKeyManager = checkKeys;
 		if (database && kek && pluginOptions?.authType) {
 			// Extract extra account fields from plugin authConfig
 			const extraAccountFields =
@@ -714,7 +724,7 @@ export function buildCorsairClient<
 		const ctxForPlugin: Record<string, unknown> = {
 			database,
 			db: pluginEntitiesUnsafe[plugin.id]?.db ?? {},
-			$getAccountId: getAccountId,
+			$getAccountId: checkAccountId ? async () => checkAccountId : getAccountId,
 			...(plugin.options ? { options: plugin.options } : {}),
 			// Include keys manager and authType in context so keyBuilder can access and narrow types
 			...(accountKeyManager

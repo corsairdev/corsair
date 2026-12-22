@@ -1,0 +1,381 @@
+---
+title: "Ticket Tailor API: Membership Types"
+sidebarTitle: "Membership Types"
+description: "Ticket Tailor API reference for Membership Types: 5 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`membershipTypes.create`
+
+Create a membership type.
+
+**Risk:** `write`
+
+```ts
+await corsair.tickettailor.api.membershipTypes.create({
+	body: {
+		name: 'Garden concert',
+		valid_from_type: 'relative',
+		valid_to_type: 'relative',
+		valid_to_interval_days: 365,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Use Unix seconds for fixed validity dates. For relative expiry, supply `valid_to_interval_days` from 1 to 1095.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  valid_from_type: fixed | relative,
+  valid_from_date?: number,
+  valid_to_type: fixed | relative,
+  valid_to_date?: number,
+  valid_to_interval_days?: number,
+  max_redemptions?: string,
+  conditions_and_benefits?: string[],
+  photo_required?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `conditions_and_benefits` | `string[] \| null` | No | — |
+| `max_redemptions` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `photo_required` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `valid_from_date` | `object \| null` | No | — |
+| `valid_from_type` | `string \| null` | No | — |
+| `valid_to_date` | `object \| null` | No | — |
+| `valid_to_relative_days` | `number \| string \| null` | No | — |
+| `valid_to_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="valid_from_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="valid_to_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`membershipTypes.delete`
+
+Delete a membership type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.membershipTypes.delete({ membership_type_id: 'mt_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1` | Yes | — |
+
+
+
+---
+
+## get
+
+`membershipTypes.get`
+
+Get a membership type by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.membershipTypes.get({ membership_type_id: 'mt_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `conditions_and_benefits` | `string[] \| null` | No | — |
+| `max_redemptions` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `photo_required` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `valid_from_date` | `object \| null` | No | — |
+| `valid_from_type` | `string \| null` | No | — |
+| `valid_to_date` | `object \| null` | No | — |
+| `valid_to_relative_days` | `number \| string \| null` | No | — |
+| `valid_to_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="valid_from_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="valid_to_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`membershipTypes.list`
+
+List membership types.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.membershipTypes.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  conditions_and_benefits?: string[] | null,
+  max_redemptions?: number | string | null,
+  name?: string | null,
+  photo_required?: boolean | 0 | 1 | true | false | 0 | 1 | null,
+  valid_from_date?: {
+    date?: string | null,
+    formatted?: string | null,
+    iso?: string | null,
+    time?: string | null,
+    timezone?: string | null,
+    unix?: number | string | null
+  } | null,
+  valid_from_type?: string | null,
+  valid_to_date?: {
+    date?: string | null,
+    formatted?: string | null,
+    iso?: string | null,
+    time?: string | null,
+    timezone?: string | null,
+    unix?: number | string | null
+  } | null,
+  valid_to_relative_days?: number | string | null,
+  valid_to_type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`membershipTypes.update`
+
+Update a membership type.
+
+**Risk:** `write`
+
+```ts
+await corsair.tickettailor.api.membershipTypes.update({
+	membership_type_id: 'mt_123',
+	body: { name: 'Garden concert' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership_type_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  valid_from_type?: fixed | relative,
+  valid_from_date?: number,
+  valid_to_type?: fixed | relative,
+  valid_to_date?: number,
+  valid_to_interval_days?: number,
+  max_redemptions?: string,
+  conditions_and_benefits?: string[],
+  photo_required?: true | false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `conditions_and_benefits` | `string[] \| null` | No | — |
+| `max_redemptions` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `photo_required` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `valid_from_date` | `object \| null` | No | — |
+| `valid_from_type` | `string \| null` | No | — |
+| `valid_to_date` | `object \| null` | No | — |
+| `valid_to_relative_days` | `number \| string \| null` | No | — |
+| `valid_to_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="valid_from_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="valid_to_date full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

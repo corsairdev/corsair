@@ -199,4 +199,8 @@ describe('api_domain in auth status', () => {
 		expect(isOptionalAuthField('api_domain')).toBe(true);
 		expect(isOptionalAuthField('tenant_external_id')).toBe(false);
 	});
+
+	it('does not ask a self-hosted app for the app key only Hub delivers', () => {
+		expect(isOptionalAuthField('oauth_app_key')).toBe(true);
+	});
 });

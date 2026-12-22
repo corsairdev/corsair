@@ -1,0 +1,649 @@
+---
+title: "ListenBrainz API: Listens"
+sidebarTitle: "Listens"
+description: "ListenBrainz API reference for Listens: 10 `listenbrainz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ListenBrainz API reference](/plugins/listenbrainz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearPlaying
+
+`listens.clearPlaying`
+
+Clear the currently playing track.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.listens.clearPlaying({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`listens.count`
+
+Read a listener’s total number of submitted listens.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.listens.count({ user: 'rob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  payload: {
+    count: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`listens.delete`
+
+Delete a specific listen by time and recording MSID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.listens.delete({
+	data: { listened_at: 1551212631, recording_msid: '8f3471b5-7e6a-48da-86a9-c1c07a0f47ae' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  listened_at: number,
+  recording_msid: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importListens
+
+`listens.importListens`
+
+Import a batch of past listens with their original timestamps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.listens.importListens({
+	data: {
+		listen_type: 'import',
+		payload: [{
+			listened_at: 1551212631,
+			track_metadata: { artist_name: 'Rick Astley', track_name: 'Never Gonna Give You Up', release_name: 'Whenever You Need Somebody' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  listen_type: import,
+  payload: {
+    track_metadata: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string,
+      additional_info?: {
+        recording_mbid?: string,
+        release_mbid?: string,
+        artist_mbids?: string[],
+        duration_ms?: number,
+        tracknumber?: string | number,
+        music_service?: string,
+        submission_client?: string,
+        submission_client_version?: string,
+        media_player?: string,
+        media_player_version?: string,
+        origin_url?: string,
+        tags?: string[],
+        isrc?: string
+      }
+    },
+    listened_at: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestImport
+
+`listens.latestImport`
+
+Read the timestamp of the latest imported listen.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.listens.latestImport({ user_name: 'rob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  musicbrainz_id: string,
+  latest_import: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`listens.list`
+
+Read a listener’s history in descending order. Supply either time bound in Unix seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.listens.list({ user: 'rob', count: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `min_ts` | `number` | No | — |
+| `max_ts` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  payload: {
+    count: number | string,
+    listens: {
+      listened_at?: number | string,
+      recording_msid?: string | null,
+      track_metadata: {
+        artist_name: string,
+        track_name: string,
+        release_name?: string | null,
+        additional_info?: {
+          recording_mbid?: string | null,
+          release_mbid?: string | null,
+          artist_mbids?: string[] | null,
+          duration_ms?: number | string | null
+        },
+        mbid_mapping?: {
+          recording_mbid?: string | null,
+          artist_mbids?: string[] | null
+        } | null
+      }
+    }[],
+    user_id?: string,
+    playing_now?: boolean,
+    latest_listen_ts?: number | string | null,
+    oldest_listen_ts?: number | string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## playing
+
+`listens.playing`
+
+Mark a track as currently playing without adding a listen.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.listens.playing({
+	data: {
+		listen_type: 'playing_now',
+		payload: [{
+			track_metadata: { artist_name: 'Rick Astley', track_name: 'Never Gonna Give You Up', release_name: 'Whenever You Need Somebody' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  listen_type: playing_now,
+  payload: {
+    track_metadata: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string,
+      additional_info?: {
+        recording_mbid?: string,
+        release_mbid?: string,
+        artist_mbids?: string[],
+        duration_ms?: number,
+        tracknumber?: string | number,
+        music_service?: string,
+        submission_client?: string,
+        submission_client_version?: string,
+        media_player?: string,
+        media_player_version?: string,
+        origin_url?: string,
+        tags?: string[],
+        isrc?: string
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## playingNow
+
+`listens.playingNow`
+
+Read the current track, if present.
+
+**Risk:** `read`
+
+```ts
+await corsair.listenbrainz.api.listens.playingNow({ user: 'rob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  payload: {
+    count: number | string,
+    listens: {
+      listened_at?: number | string,
+      recording_msid?: string | null,
+      track_metadata: {
+        artist_name: string,
+        track_name: string,
+        release_name?: string | null,
+        additional_info?: {
+          recording_mbid?: string | null,
+          release_mbid?: string | null,
+          artist_mbids?: string[] | null,
+          duration_ms?: number | string | null
+        },
+        mbid_mapping?: {
+          recording_mbid?: string | null,
+          artist_mbids?: string[] | null
+        } | null
+      }
+    }[],
+    user_id?: string,
+    playing_now?: boolean,
+    latest_listen_ts?: number | string | null,
+    oldest_listen_ts?: number | string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`listens.submit`
+
+Submit a completed listen.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.listenbrainz.api.listens.submit({
+	data: {
+		listen_type: 'single',
+		payload: [{
+			listened_at: 1551212631,
+			track_metadata: { artist_name: 'Rick Astley', track_name: 'Never Gonna Give You Up', release_name: 'Whenever You Need Somebody' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  listen_type: single,
+  payload: {
+    track_metadata: {
+      artist_name: string,
+      track_name: string,
+      release_name?: string,
+      additional_info?: {
+        recording_mbid?: string,
+        release_mbid?: string,
+        artist_mbids?: string[],
+        duration_ms?: number,
+        tracknumber?: string | number,
+        music_service?: string,
+        submission_client?: string,
+        submission_client_version?: string,
+        media_player?: string,
+        media_player_version?: string,
+        origin_url?: string,
+        tags?: string[],
+        isrc?: string
+      }
+    },
+    listened_at: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateImport
+
+`listens.updateImport`
+
+Record the timestamp of the newest imported listen.
+
+**Risk:** `write`
+
+```ts
+await corsair.listenbrainz.api.listens.updateImport({
+	data: { ts: 1551212631 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ts: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `remaining` | `number` | No | — |
+| `resetIn` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: ok,
+  recording_msid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

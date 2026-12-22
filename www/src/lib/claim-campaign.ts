@@ -100,6 +100,37 @@ export function campaignParams(campaign: Campaign | undefined): string {
 	return out;
 }
 
+/**
+ * A hub sign-in link with the visit's tags added, so the sign-up credits the
+ * campaign. A link that already carries tags keeps its own; every other link,
+ * and the link's own query, is left as it is.
+ */
+export function withCampaign(
+	href: string,
+	hubs: readonly string[],
+	campaign: Campaign,
+): string {
+	let url: URL;
+	try {
+		url = new URL(href);
+	} catch {
+		return href;
+	}
+	if (
+		url.pathname !== '/login' ||
+		!hubs.some((hub) => new URL(hub).origin === url.origin) ||
+		CAMPAIGN_KEYS.some((key) => url.searchParams.has(key))
+	) {
+		return href;
+	}
+	const tags = campaignParams(campaign);
+	if (!tags) return href;
+	const hash = href.indexOf('#');
+	const path = hash === -1 ? href : href.slice(0, hash);
+	const rest = hash === -1 ? '' : href.slice(hash);
+	return `${path}${url.search ? '&' : '?'}${tags.slice(1)}${rest}`;
+}
+
 // The tags this page opened with, read when the module loads: before the
 // /start steps rewrite the URL.
 const LANDING: Campaign =
@@ -122,3 +153,21 @@ export const CAMPAIGN_INIT =
 	`try{var q=new URLSearchParams(location.search),c={},n=0;` +
 	`${JSON.stringify(CAMPAIGN_KEYS)}.forEach(function(k){var v=(q.get(k)||"").trim().slice(0,${MAX_VALUE}).replace(/[\\uD800-\\uDBFF]$/,"");if(v){c[k]=v;n++}});` +
 	`if(n)localStorage.setItem(${JSON.stringify(CAMPAIGN_STORE_KEY)},JSON.stringify({c:c,at:Date.now()}))}catch(e){}`;
+
+/**
+ * Adds the visit's tags to hub sign-in links as they are followed, opened in a
+ * new tab or copied, so every Sign in and Connect button credits the campaign
+ * the way /start's hand-off does.
+ */
+export function installCampaignLinks(hubs: readonly string[]): void {
+	const tag = (event: Event) => {
+		const link =
+			event.target instanceof Element ? event.target.closest('a[href]') : null;
+		if (!(link instanceof HTMLAnchorElement)) return;
+		const next = withCampaign(link.href, hubs, currentCampaign());
+		if (next !== link.href) link.href = next;
+	};
+	for (const type of ['click', 'auxclick', 'contextmenu']) {
+		document.addEventListener(type, tag, true);
+	}
+}

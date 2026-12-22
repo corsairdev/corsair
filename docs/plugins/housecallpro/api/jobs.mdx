@@ -1,0 +1,458 @@
+---
+title: "Housecall Pro API: Jobs"
+sidebarTitle: "Jobs"
+description: "Housecall Pro API reference for Jobs: 7 `housecallpro.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Create a Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.create({
+	body: { customer_id: 'cus_1', address_id: 'adr_1', notes: 'Inspect fan' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  address_id: string,
+  assigned_employee_ids?: string[],
+  line_items?: {
+    name: string,
+    description?: string,
+    quantity?: number,
+    unit_price?: number,
+    unit_cost?: number,
+    taxable?: boolean
+  }[],
+  notes?: string,
+  tags?: string[],
+  lead_source?: string,
+  schedule?: {
+    scheduled_start: string,
+    scheduled_end: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `work_status` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id: string,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dispatch
+
+`jobs.dispatch`
+
+Dispatch job to employees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.dispatch({
+	job_id: 'ref_123',
+	body: {
+		dispatched_employees: [{ employee_id: 'emp_1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dispatched_employees: {
+    employee_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigned_employees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assigned_employees full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get a Job.
+
+**Risk:** `read`
+
+```ts
+await corsair.housecallpro.api.jobs.get({ id: 'ref_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `expand` | `(attachments \| appointments)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `work_status` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  id: string,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices
+
+`jobs.invoices`
+
+Get Job Invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.housecallpro.api.jobs.invoices({ job_id: 'ref_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  amount?: number | string | null,
+  due_amount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+Get Jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.housecallpro.api.jobs.list({
+	page: 1,
+	page_size: 10,
+	expand: ['appointments'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_start_min` | `string` | No | — |
+| `scheduled_start_max` | `string` | No | — |
+| `scheduled_end_min` | `string` | No | — |
+| `scheduled_end_max` | `string` | No | — |
+| `employee_ids` | `string[]` | No | — |
+| `customer_id` | `string` | No | — |
+| `page` | `number` | No | — |
+| `work_status` | `(unscheduled \| scheduled \| in_progress \| completed \| canceled)[]` | No | — |
+| `page_size` | `number` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `location_ids` | `string[]` | No | — |
+| `expand` | `(attachments \| appointments)[]` | No | — |
+| `sort_by` | `created_at \| updated_at \| invoice_number \| id \| description \| work_status` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | Yes | — |
+| `page_size` | `number \| string` | Yes | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `total_pages_count` | `number \| string \| null` | No | — |
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  id: string,
+  invoice_number?: string | number | null,
+  work_status?: string | null,
+  description?: string | null,
+  total_amount?: number | string | null,
+  customer?: {
+    id: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  address?: {
+    id: string,
+    street?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`jobs.schedule`
+
+Update job schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.schedule({
+	job_id: 'ref_123',
+	body: {
+		start_time: '2030-04-09T14:00:00Z',
+		end_time: '2030-04-09T15:00:00Z',
+		notify: false,
+		notify_pro: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time: string,
+  end_time: string,
+  arrival_window_in_minutes?: number,
+  notify: boolean,
+  notify_pro: boolean,
+  dispatched_employees?: {
+    employee_id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string \| null` | No | — |
+| `assigned_employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assigned_employees full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unschedule
+
+`jobs.unschedule`
+
+Delete job schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.housecallpro.api.jobs.unschedule({ job_id: 'ref_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `object` | `schedule` | Yes | — |
+
+
+
+---

@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict';
+import { it } from 'node:test';
+import {
+	changesConnect,
+	connectProblems,
+	offeredAuthTypes,
+	readConnect,
+	readRecommendedAuth,
+} from './plugin-connect.ts';
+
+const plugin = {
+	auth: [
+		{ authType: 'api_key', accountFields: ['api_key', 'site', 'hook_id'] },
+		{ authType: 'oauth_2', accountFields: ['access_token'] },
+	],
+	api: [
+		{ shortPath: 'me.get', riskLevel: 'read', input: { fields: [] } },
+		{
+			shortPath: 'items.get',
+			riskLevel: 'read',
+			input: { fields: [{ key: 'id' }, { key: 'page', optional: true }] },
+		},
+		{ shortPath: 'items.create', riskLevel: 'write' },
+	],
+};
+const problems = (connect: unknown) => connectProblems(connect, plugin);
+
+it('takes a full block, and none at all', () => {
+	const connect = readConnect(`
+displayName: Acme
+connect:
+  fields:
+    api_key: { label: API token }
+    site: { required: true, example: acme }
+    hook_id: { optional: true }
+  check:
+    op: items.get
+    args: { id: "1" }
+    refused: { status: 403, says: api key not found }
+`);
+	assert.deepEqual(problems(connect), []);
+	assert.deepEqual(problems(readConnect('displayName: Acme')), []);
+	assert.deepEqual(
+		problems({ check: { none: 'every read costs credits' } }),
+		[],
+	);
+	assert.deepEqual(problems({ check: { op: 'me.get', paid: true } }), []);
+	assert.match(
+		problems({ check: { op: 'me.get', paid: 'yes' } })[0]!,
+		/paid is true or left out/,
+	);
+	assert.match(
+		problems({ check: { none: 'every read is billed', paid: true } })[0]!,
+		/no call to pay for/,
+	);
+});
+
+it('refuses a field or a setting there is none of', () => {
+	assert.match(problems({ fields: { sites: {} } })[0]!, /sites is not a field/);
+	assert.match(
+		problems({ start_with: 'oauth_2' })[0]!,
+		/start_with is not a known/,
+	);
+	assert.match(
+		problems({ fields: { site: { required: true, optional: true } } })[0]!,
+		/required and optional/,
+	);
+	assert.deepEqual(
+		problems({ fields: { site: { needed_for: 'exports' } } }),
+		[],
+	);
+	assert.match(
+		problems({
+			fields: { site: { required: true, needed_for: 'exports' } },
+		})[0]!,
+		/required and needed_for/,
+	);
+	assert.match(
+		problems({ fields: { site: { requried: true } } })[0]!,
+		/requried/,
+	);
+});
+
+it('refuses a check that would change something, or that can not run', () => {
+	assert.match(problems({ check: { op: 'items.create' } })[0]!, /not a read/);
+	assert.match(problems({ check: { op: 'items.get' } })[0]!, /also needs id/);
+	assert.match(problems({ check: { op: 'nope' } })[0]!, /doesn't exist/);
+	assert.match(problems({ check: { none: '' } })[0]!, /must say why/);
+	assert.match(
+		problems({ check: { none: 'TODO say why' } })[0]!,
+		/must say why/,
+	);
+	// Words this short match answers that have nothing to do with the key.
+	assert.match(
+		problems({
+			check: { op: 'me.get', refused: { status: 403, says: 'no' } },
+		})[0]!,
+		/6 characters/,
+	);
+});
+
+it('reads the auth types from the code, not from an example in a comment', () => {
+	const source = `
+/**
+ *   Example: PickAuth<'api_key' | 'oauth_2'> for plugins that support both.
+ */
+// PickAuth<'oauth_2'>
+export type Options = { authType?: PickAuth<'bot_token'>; };`;
+	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
+});
+
+it('takes the hosts a value is the first part of, whole domains only', () => {
+	const site = (host_of: unknown) =>
+		problems({ fields: { site: { required: true, host_of } } });
+	assert.deepEqual(site(['.acme.com', '.eu.acme.com']), []);
+	for (const wrong of [['.com'], ['acme.com'], [], '.acme.com'])
+		assert.match(site(wrong)[0]!, /host_of/);
+});
+
+it('keeps to one way to say a thing', () => {
+	assert.match(
+		problems({ check: { none: 'every read is billed', op: 'me.get' } })[0]!,
+		/both none and op/,
+	);
+	assert.deepEqual(problems({ instead_of_key: ['site'] }), []);
+	assert.match(problems({ instead_of_key: ['secret'] })[0]!, /instead_of_key/);
+	assert.match(problems({ instead_of_key: ['api_key'] })[0]!, /instead_of_key/);
+});
+
+it('reads auth types past comment marks inside strings', () => {
+	const source = `
+const hosts = 'https://*.acme.com/*';
+/** @example PickAuth<'oauth_2'> */
+type Options = { authType?: PickAuth<'api_key' | 'bot_token'> }; // PickAuth<'managed'>
+`;
+	assert.deepEqual(offeredAuthTypes(source), [['api_key', 'bot_token']]);
+});
+
+it('refuses a recommended sign-in the plugin does not offer, or the catalog can not carry', () => {
+	const source = (types: string) => `authType?: PickAuth<${types}>;`;
+	const read = (recommended: string | undefined, from: string) =>
+		readRecommendedAuth(recommended, from, ['api_key']);
+	assert.deepEqual(read('managed', source("'api_key' | 'managed'")), {
+		auth: 'managed',
+	});
+	assert.deepEqual(read(undefined, source("'api_key'")), {});
+	assert.match(read('managed', source("'api_key'")).problem!, /api_key/);
+	assert.ok(
+		read('managed_pricing', source("'api_key' | 'managed_pricing'")).problem,
+	);
+	// Clerk's source names no types, so its one sign-in counts.
+	assert.deepEqual(read('api_key', ''), { auth: 'api_key' });
+	assert.ok(read('managed', '').problem);
+});
+
+it('tells a change to the form from a change to the docs', () => {
+	const yaml = 'displayName: Acme\nconnect:\n  check: { op: me.get }\n';
+	assert.equal(changesConnect(yaml, yaml.replace('Acme', 'Acme Inc')), false);
+	assert.equal(changesConnect(yaml, yaml.replace('me.get', 'you.get')), true);
+	assert.equal(changesConnect(yaml, `${yaml}recommendedAuth: oauth_2\n`), true);
+	assert.equal(changesConnect(yaml, ': not yaml: ['), true);
+	assert.equal(
+		changesConnect('displayName: Acme\n', 'displayName: Acme\nconnect:\n'),
+		true,
+	);
+});
+
+it('reads real authentication declarations between template literals and block comments', () => {
+	const source = [
+		'const route = `https://${host}/api/*`;',
+		"type Options = { authType?: PickAuth<'bot_token'> };",
+		"/** Legacy example: PickAuth<'api_key' | 'oauth_2'> */",
+		"const example = `PickAuth<'oauth_2' | 'managed'>`;",
+	].join('\n');
+	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
+});
+
+it('preserves qualified and renamed PickAuth methods when the factory defaults to OAuth', () => {
+	for (const source of [
+		"type Login = SDK.PickAuth<'api_key' | 'oauth_2'>;",
+		"type Login = SDK.Core.PickAuth<'api_key' | 'oauth_2'>;",
+		"import type { PickAuth as Login } from 'corsair/core'; type T = Login<'api_key' | 'oauth_2'>;",
+		"import { type PickAuth as Auth } from 'corsair/core'; type T = Auth<'api_key' | 'oauth_2'>;",
+	]) {
+		assert.deepEqual(
+			offeredAuthTypes(source),
+			[['api_key', 'oauth_2']],
+			source,
+		);
+		assert.deepEqual(readRecommendedAuth('api_key', source, ['oauth_2']), {
+			auth: 'api_key',
+		});
+	}
+});
+
+it('ignores sample imports and unrelated qualified type names', () => {
+	const source = [
+		'const help = "import { PickAuth as Login } from \'corsair/core\'";',
+		"type Other = Login<'oauth_2'> | SDK.Other<'api_key'>;",
+		"/* type Methods = SDK.PickAuth<'api_key'>; */",
+		"const example = `SDK.PickAuth<'oauth_2'>`;",
+		"import { PickAuth as Local } from 'corsair/core';",
+		"type Separate = Another.Local<'bot_token'>;",
+	].join('\n');
+	assert.deepEqual(offeredAuthTypes(source), []);
+});

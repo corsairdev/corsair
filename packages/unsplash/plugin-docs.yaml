@@ -3,8 +3,23 @@ description: "Search photos and photographers, browse topics, curate collections
 category: design
 docsUrl: https://unsplash.com/documentation
 recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: Access key }
+  check:
+    op: topics.list
 overviewNote: |
-  Use an application Access Key for public photos, search, topics, and statistics. For operations on a connected user’s profile, photos, or collections, use oauth_2 with your Unsplash application and the relevant scopes.
+  Use an application Access Key for public photos, search, topics, and statistics. To connect an Unsplash account through Corsair Hub, set `authType` to `managed`. To use your own OAuth application, choose `oauth_2` and request the scopes your operations need.
+  Managed sign-in requests public access and permission to read and edit the connected user’s profile, photos, and collections. Unsplash access tokens have no scheduled expiry. Ask the user to reconnect if they revoke access or if Unsplash rotates a refresh token and the SDK never receives or saves the replacement.
+
+  **Connecting multiple accounts.** By default, each tenant has one Unsplash connection. Signing in with another Unsplash account replaces the previous connection for all workers. To keep several accounts in one tenant, set both `multiTenancy: true` and `multiAccount: true` in `createCorsair`. Select an account with `corsair.withTenant(tenantId, { accounts: { unsplash: accountId } })`.
+
+  **Switching OAuth apps.** A late callback or Hub delivery can overwrite a newer grant for the same account, even after the old workers stop. If the new app returns only an access token, the old refresh token can also remain on that account. For a switch or rollback, prefer a separate tenant or a database with its own callback and delivery routes. This also lets you keep both grants active.
+
+  1. Stop the old workers. If you reuse the connection, stop issuing links and wait for earlier sign-ins to finish or expire and all pending deliveries to complete.
+  2. Create a Corsair instance with the new Unsplash `authType` (`managed` or `oauth_2`). Use that instance to create a fresh Connect link for the target tenant.
+  3. Confirm the app and permissions on the consent screen. After sign-in, verify the account with `profile.get({})` if you requested `read_user`. Start the workers with the same configuration and tenant.
+
   Unsplash API applications should use the hotlinked URLs in photo.urls and credit the photographer and Unsplash. When a user chooses a photo for a download-like use, pass the photo’s links.download_location to photos.trackDownload, including its original query. Display the image from photo.urls.
   List calls return pagination.nextPage when the vendor sends it. The rateLimit fields come from Unsplash’s response headers. Demo applications are limited to 50 API calls per hour.
 examples:

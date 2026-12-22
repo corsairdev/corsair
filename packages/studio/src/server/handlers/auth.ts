@@ -12,7 +12,11 @@ import {
 	createAccountKeyManager,
 	createIntegrationKeyManager,
 } from 'corsair/core';
-import { localPkceVerifier, newPkceNonce, pkceAuthParams } from 'corsair/oauth';
+import {
+	buildOAuthAuthorizeUrl,
+	localPkceVerifier,
+	newPkceNonce,
+} from 'corsair/oauth';
 import { readJsonBody } from '../router';
 import type { HandlerFn } from '../types';
 
@@ -252,7 +256,12 @@ export const startOAuth: HandlerFn = async (ctx) => {
 		if (!m?.[1]) {
 			return {
 				status: 'needs_code',
-				authUrl: buildAuthUrl(oauthCfg, clientId, redirectUri, verifier),
+				authUrl: buildOAuthAuthorizeUrl({
+					oauthConfig: oauthCfg,
+					clientId,
+					redirectUri,
+					codeVerifier: verifier,
+				}),
 				redirectUri,
 				note: 'This redirect URI is not a localhost URL — complete the flow manually and paste the code back in.',
 			};
@@ -263,7 +272,12 @@ export const startOAuth: HandlerFn = async (ctx) => {
 		redirectUri = `http://localhost:${localhostPort}`;
 	}
 
-	const authUrl = buildAuthUrl(oauthCfg, clientId, redirectUri, verifier);
+	const authUrl = buildOAuthAuthorizeUrl({
+		oauthConfig: oauthCfg,
+		clientId,
+		redirectUri,
+		codeVerifier: verifier,
+	});
 
 	const key = `${pluginId}:${tenantId}`;
 	const existing = pendingListeners.get(key);
@@ -314,23 +328,6 @@ export const startOAuth: HandlerFn = async (ctx) => {
 
 	return { status: 'pending_oauth', authUrl, redirectUri };
 };
-
-function buildAuthUrl(
-	oauthCfg: OAuthConfig,
-	clientId: string,
-	redirectUri: string,
-	codeVerifier: string | undefined,
-): string {
-	const params: Record<string, string | null> = {
-		client_id: clientId,
-		redirect_uri: redirectUri,
-		response_type: 'code',
-		scope: oauthCfg.scopes.join(' '),
-		...oauthCfg.authParams,
-		...(codeVerifier ? pkceAuthParams(codeVerifier, oauthCfg.authParams) : {}),
-	};
-	return `${oauthCfg.authUrl}?${querystring.stringify(params)}`;
-}
 
 export const exchangeOAuth: HandlerFn = async (ctx) => {
 	const body = await readJsonBody(ctx.req);

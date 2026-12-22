@@ -1,0 +1,399 @@
+---
+title: "Ticket Tailor API: Holds"
+sidebarTitle: "Holds"
+description: "Ticket Tailor API reference for Holds: 5 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`holds.create`
+
+Reserve ticket quantities by ticket type for an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.tickettailor.api.holds.create({
+	body: {
+		event_id: 'ev_123',
+		note: 'Reserved seats',
+		ticket_type_id: { tt_1: 1, tt_2: 5 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_id: string,
+  note: string,
+  ticket_type_id: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `created_at` | `object \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `total_on_hold` | `number \| string \| null` | No | — |
+| `updated_at` | `object \| null` | No | — |
+| `quantities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quantities full type">
+
+```text
+{
+  ticket_type_id?: string | null,
+  quantity?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`holds.delete`
+
+Delete a hold.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.holds.delete({ hold_id: 'ho_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hold_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1` | Yes | — |
+
+
+
+---
+
+## get
+
+`holds.get`
+
+Get a hold by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.holds.get({ hold_id: 'ho_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hold_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `created_at` | `object \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `total_on_hold` | `number \| string \| null` | No | — |
+| `updated_at` | `object \| null` | No | — |
+| `quantities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quantities full type">
+
+```text
+{
+  ticket_type_id?: string | null,
+  quantity?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`holds.list`
+
+List holds.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.holds.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `created_at.gt` | `number` | No | — |
+| `created_at.gte` | `number` | No | — |
+| `created_at.lt` | `number` | No | — |
+| `created_at.lte` | `number` | No | — |
+| `updated_at` | `number` | No | — |
+| `updated_at.gt` | `number` | No | — |
+| `updated_at.gte` | `number` | No | — |
+| `updated_at.lt` | `number` | No | — |
+| `updated_at.lte` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  created_at?: {
+    date?: string | null,
+    formatted?: string | null,
+    iso?: string | null,
+    time?: string | null,
+    timezone?: string | null,
+    unix?: number | string | null
+  } | null,
+  event_id?: string | null,
+  note?: string | null,
+  total_on_hold?: number | string | null,
+  updated_at?: {
+    date?: string | null,
+    formatted?: string | null,
+    iso?: string | null,
+    time?: string | null,
+    timezone?: string | null,
+    unix?: number | string | null
+  } | null,
+  quantities?: {
+    ticket_type_id?: string | null,
+    quantity?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`holds.update`
+
+Change held quantities by ticket type ID. Set a quantity to zero to release those tickets.
+
+**Risk:** `write`
+
+```ts
+await corsair.tickettailor.api.holds.update({
+	hold_id: 'ho_123',
+	body: { note: 'Reserved seats' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hold_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Map ticket type IDs to quantities under `body.ticket_type_id`. A zero quantity releases the corresponding tickets.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note?: string,
+  ticket_type_id?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `created_at` | `object \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `total_on_hold` | `number \| string \| null` | No | — |
+| `updated_at` | `object \| null` | No | — |
+| `quantities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quantities full type">
+
+```text
+{
+  ticket_type_id?: string | null,
+  quantity?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

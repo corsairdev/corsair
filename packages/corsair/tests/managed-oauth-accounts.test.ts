@@ -1,6 +1,9 @@
+import { sql } from 'kysely';
 import { createAccountKeyManager, createCorsair } from '../core';
+import * as accounts from '../core/account-lookup';
 import type { CorsairPlugin } from '../core/plugins';
 import { getCorsairInternal } from '../core/utils/corsair-instance';
+import { registerHubWebhookTenantLink } from '../hub/report-connection-status';
 import { signDeliveryEnvelope } from '../hub/signing/envelope';
 import { setupCorsair } from '../setup';
 import { processCorsair } from '../tunnel';
@@ -8,6 +11,7 @@ import { createTestDatabase } from './setup-db';
 
 jest.mock('../hub/report-connection-status', () => ({
 	...jest.requireActual('../hub/report-connection-status'),
+	registerHubWebhookTenantLink: jest.fn().mockResolvedValue(undefined),
 	reportPluginConnectionStatus: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -25,6 +29,7 @@ import {
 } from '../hub/managed-oauth';
 import { subscribeAndReport } from '../oauth/subscribe-report';
 import { resolveOAuthWebhookTenantLink } from '../webhooks/resolve-oauth-tenant-link';
+import * as tenantLinks from '../webhooks/tenant-links';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
 const SECRET = 'csec_accounts';
@@ -98,6 +103,78 @@ describe('managed oauth delivery by account identity', () => {
 		await deliver('at-default');
 		expect(await rows()).toHaveLength(1);
 		expect(await km().get_access_token()).toBe('at-default');
+	});
+
+	it('publishes all managed reconnect credentials in one config update', async () => {
+		await deliver('old');
+		// Each config update is visible to an independent refresh once committed.
+		await sql`CREATE TABLE delivery_writes (id INTEGER PRIMARY KEY)`.execute(
+			database().db,
+		);
+		await sql`CREATE TRIGGER count_delivery AFTER UPDATE OF config ON corsair_accounts
+			BEGIN INSERT INTO delivery_writes (id) VALUES (NULL); END`.execute(
+			database().db,
+		);
+		await processManagedOAuthDelivery(corsair, {
+			plugin: 'gmail',
+			tenantId: 't1',
+			accessToken: 'connected',
+			refreshToken: 'connected-rt',
+			expiresIn: 3600,
+			scope: 'read',
+		});
+		const { rows } = await sql<{
+			count: number;
+		}>`SELECT COUNT(*) AS count FROM delivery_writes`.execute(database().db);
+		expect(rows[0]?.count).toBe(1);
+		const stored = km();
+		expect(await stored.get_access_token()).toBe('connected');
+		expect(await stored.get_refresh_token()).toBe('connected-rt');
+		expect(await stored.get_scope()).toBe('read');
+		expect(Number(await stored.get_expires_at())).toBeGreaterThan(
+			Date.now() / 1000,
+		);
+	});
+
+	it('does not deliver a grant after a different login takes the selected row', async () => {
+		await deliver('first', { id: 'a' });
+		const resolve = accounts.resolveAccount;
+		const lookup = jest
+			.spyOn(accounts, 'resolveAccount')
+			.mockImplementationOnce(async (input) => {
+				const selected = await resolve(input);
+				// Single-account reconnect between the named lookup and the write lock.
+				await accounts.upsertAccount({
+					database: database(),
+					kek: KEK,
+					integrationName: 'gmail',
+					tenantId: 't1',
+					identity: { id: 'b' },
+					allowMany: false,
+				});
+				await processManagedOAuthDelivery(corsair, {
+					plugin: 'gmail',
+					tenantId: 't1',
+					account: { id: 'b' },
+					accessToken: 'second',
+					refreshToken: 'second-rt',
+				});
+				return selected;
+			});
+		try {
+			const late = processManagedOAuthDelivery(corsair, {
+				plugin: 'gmail',
+				tenantId: 't1',
+				account: { id: 'a' },
+				accessToken: 'late',
+				refreshToken: 'late-rt',
+			});
+			await expect(late).rejects.toThrow('Managed account changed');
+			expect(await km('b').get_access_token()).toBe('second');
+			expect(await km('b').get_refresh_token()).toBe('second-rt');
+		} finally {
+			lookup.mockRestore();
+		}
 	});
 
 	it('a delivery with no account is refused when the tenant has two accounts', async () => {
@@ -202,6 +279,103 @@ describe('managed oauth delivery by account identity', () => {
 		expect(err.code).toBe('account_limit');
 		expect(await rows()).toHaveLength(5);
 		expect(await km('id1').get_access_token()).toBe('at-1');
+	});
+
+	it('still tells Hub about the link when the local copy cannot be saved', async () => {
+		getCorsairInternal(corsair).hub = {
+			apiUrl: 'https://hub.example',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		};
+		const link = { linkType: 'team_id', externalId: 'T1' };
+		jest.mocked(resolveOAuthWebhookTenantLink).mockResolvedValueOnce(link);
+		const save = jest
+			.spyOn(tenantLinks, 'setWebhookTenantLink')
+			.mockRejectedValueOnce(new Error('db down'));
+		await deliver('at', { id: 'a' }).finally(() => save.mockRestore());
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ link }),
+		);
+	});
+
+	it.each([
+		{ name: 'the refresh token kept', rotations: [undefined] },
+		{ name: 'the refresh token rotated', rotations: ['r1'] },
+		{ name: 'two rotations', rotations: ['r1', 'r2'] },
+		{ name: 'no refresh token in the delivery', rotations: ['r1'], omit: true },
+	])(
+		'keeps the link when tokens refresh during the lookup ($name)',
+		async ({ rotations, omit }) => {
+			const send = (accessToken: string, refreshToken?: string) =>
+				processManagedOAuthDelivery(corsair, {
+					plugin: 'gmail',
+					tenantId: 't1',
+					accessToken,
+					refreshToken,
+					account: { id: 'a' },
+				});
+			if (omit) await send('earlier', 'r0');
+			jest
+				.mocked(resolveOAuthWebhookTenantLink)
+				.mockImplementationOnce(async () => {
+					const keys = km('a');
+					for (const [i, refresh_token] of rotations.entries())
+						await keys.saveManagedTokens!(
+							{ access_token: `refreshed-${i}`, refresh_token },
+							undefined,
+							{
+								accountId: await keys.getManagedAccountId!(),
+								accessToken: await keys.get_access_token(),
+								refreshToken: await keys.get_refresh_token(),
+							},
+						);
+					return { linkType: 'team_id', externalId: 'T1' };
+				});
+			await send('at', omit ? undefined : 'r0');
+			expect(await km('a').get_access_token()).toBe(
+				`refreshed-${rotations.length - 1}`,
+			);
+			expect(await teamIdOf('a')).toBe('T1');
+		},
+	);
+
+	it('keeps the link when Hub repeats a sign-in and the repeat cannot look it up', async () => {
+		jest
+			.mocked(resolveOAuthWebhookTenantLink)
+			.mockImplementationOnce(async () => {
+				await deliver('at', { id: 'a' });
+				return { linkType: 'team_id', externalId: 'T1' };
+			})
+			.mockRejectedValueOnce(new Error('provider down'));
+		await deliver('at', { id: 'a' });
+		expect(await teamIdOf('a')).toBe('T1');
+	});
+
+	it('ignores a late managed webhook lookup after a second delivery', async () => {
+		getCorsairInternal(corsair).hub = {
+			apiUrl: 'https://hub.example',
+			projectApiKey: 'fixture',
+			signingSecret: 'fixture',
+		};
+		const account = { id: 'a' };
+		jest
+			.mocked(resolveOAuthWebhookTenantLink)
+			.mockImplementationOnce(async () => {
+				await deliver('at-new', account);
+				return { linkType: 'team_id', externalId: 'old' };
+			})
+			.mockResolvedValueOnce({ linkType: 'team_id', externalId: 'current' });
+		await deliver('at-old', account);
+		expect(await km('a').get_access_token()).toBe('at-new');
+		expect(await teamIdOf('a')).toBe('current');
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledTimes(1);
+		expect(registerHubWebhookTenantLink).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({
+				link: { linkType: 'team_id', externalId: 'current' },
+			}),
+		);
 	});
 
 	it('the webhook tenant link is stored on the delivered account, not the default', async () => {

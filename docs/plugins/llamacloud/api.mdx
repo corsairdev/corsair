@@ -1,0 +1,1552 @@
+---
+title: "LlamaCloud API reference"
+sidebarTitle: "API"
+description: "API reference for the LlamaCloud plugin in Corsair: every `llamacloud.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Batches
+
+### cancel
+
+`batches.cancel`
+
+Request cancellation of a batch processing job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.batches.cancel({ batch_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `batch_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `source_directory_id` | `string` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  source_directory_file_id: string,
+  job_reference?: {
+    id: string,
+    type: string
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`batches.get`
+
+Get batch processing status and available results
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.batches.get({
+	batch_id: 'task-12',
+	project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a',
+	expand: ['results'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `batch_id` | `string` | Yes | — |
+| `expand` | `results[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `source_directory_id` | `string` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  source_directory_file_id: string,
+  job_reference?: {
+    id: string,
+    type: string
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`batches.list`
+
+List batch processing jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.batches.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `status` | `PENDING \| RUNNING \| COMPLETED \| FAILED \| CANCELLED \| THROTTLED` | No | — |
+| `created_at_on_or_after` | `string` | No | — |
+| `created_at_on_or_before` | `string` | No | — |
+| `source_directory_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  status: string,
+  source_directory_id: string,
+  results?: {
+    source_directory_file_id: string,
+    job_reference?: {
+      id: string,
+      type: string
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Classify
+
+### cancel
+
+`classify.cancel`
+
+Request cancellation of a classification job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.classify.cancel({ job_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `parse_job_id` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string | null,
+  confidence: number,
+  reasoning?: string,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`classify.create`
+
+Start a billable classification job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.classify.create({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', file_input: '119362a8-842a-4325-b1c7-7f6d4574cd21', configuration_id: 'cfg-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `webhook_configuration_ids` | `string[]` | No | — |
+| `file_input` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `parse_job_id` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string | null,
+  confidence: number,
+  reasoning?: string,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`classify.get`
+
+Get classification status and available results
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.classify.get({ job_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `parse_job_id` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  type: string | null,
+  confidence: number,
+  reasoning?: string,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`classify.list`
+
+List classification jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.classify.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `status` | `PENDING \| RUNNING \| COMPLETED \| FAILED \| CANCELLED` | No | — |
+| `created_at_on_or_after` | `string` | No | — |
+| `created_at_on_or_before` | `string` | No | — |
+| `job_ids` | `string[]` | No | — |
+| `configuration_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  status: string,
+  configuration_id?: string | null,
+  parse_job_id?: string | null,
+  result?: {
+    type: string | null,
+    confidence: number,
+    reasoning?: string,
+    truncated?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Directories
+
+### create
+
+`directories.create`
+
+Create a directory for project files
+
+**Risk:** `write`
+
+```ts
+await corsair.llamacloud.api.directories.create({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', name: 'Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `type` | `user \| ephemeral` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`directories.get`
+
+Get a directory by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.directories.get({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', directory_id: 'dir-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `directory_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+
+
+---
+
+### getFile
+
+`directories.getFile`
+
+Get metadata for one directory entry
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.directories.getFile({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', directory_id: 'dir-123', directory_file_id: 'df-3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `directory_id` | `string` | Yes | — |
+| `directory_file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `directory_id` | `string` | Yes | — |
+| `unique_id` | `string` | Yes | — |
+| `display_name` | `string` | Yes | — |
+| `file_id` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`directories.list`
+
+List project directories
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.directories.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `name` | `string` | No | — |
+| `type` | `user \| index \| ephemeral` | No | — |
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  name: string,
+  description?: string | null,
+  type?: string | null,
+  expires_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFiles
+
+`directories.listFiles`
+
+Page through directory entries
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.directories.listFiles({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', directory_id: 'dir-123', page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `directory_id` | `string` | Yes | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `display_name_contains` | `string` | No | — |
+| `unique_id` | `string` | No | — |
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  directory_id: string,
+  unique_id: string,
+  display_name: string,
+  file_id?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`directories.rename`
+
+Rename a directory
+
+**Risk:** `write`
+
+```ts
+await corsair.llamacloud.api.directories.rename({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', directory_id: 'dir-123', name: 'Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `directory_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Extract
+
+### cancel
+
+`extract.cancel`
+
+Request cancellation of a extraction job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.extract.cancel({ job_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `extract_result` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+### create
+
+`extract.create`
+
+Start a billable extraction job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.extract.create({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', file_input: '119362a8-842a-4325-b1c7-7f6d4574cd21', configuration_id: 'cfg-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `webhook_configuration_ids` | `string[]` | No | — |
+| `file_input` | `string` | Yes | — |
+| `configuration_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `extract_result` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+### get
+
+`extract.get`
+
+Get extraction status and available results
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.extract.get({ job_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `configuration_id` | `string \| null` | No | — |
+| `extract_result` | `Record<string, JsonValue> \| Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`extract.list`
+
+List extraction jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.extract.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `status` | `PENDING \| RUNNING \| COMPLETED \| FAILED \| CANCELLED \| THROTTLED` | No | — |
+| `created_at_on_or_after` | `string` | No | — |
+| `created_at_on_or_before` | `string` | No | — |
+| `job_ids` | `string[]` | No | — |
+| `configuration_id` | `string` | No | — |
+| `review_status` | `pending \| approved \| rejected \| none` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  status: string,
+  configuration_id?: string | null,
+  extract_result?: Record<string, JsonValue> | Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### get
+
+`files.get`
+
+Read file metadata without a signed download link
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.files.get({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', file_id: '119362a8-842a-4325-b1c7-7f6d4574cd21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_file_id` | `string \| null` | No | — |
+| `file_size` | `number \| string \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `last_modified_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List uploaded files
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.files.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `file_ids` | `string[]` | No | — |
+| `file_name` | `string` | No | — |
+| `external_file_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  name: string,
+  external_file_id?: string | null,
+  file_size?: number | string | null,
+  file_type?: string | null,
+  last_modified_at?: string | null,
+  expires_at?: string | null,
+  purpose?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a base64 document for processing
+
+**Risk:** `write`
+
+```ts
+await corsair.llamacloud.api.files.upload({
+	project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a',
+	filename: 'report.txt',
+	base64: 'UmVwb3J0',
+	purpose: 'parse',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `filename` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+| `purpose` | `user_data \| parse \| extract \| split \| classify \| sheet \| agent_app` | Yes | — |
+| `external_file_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `external_file_id` | `string \| null` | No | — |
+| `file_size` | `number \| string \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `last_modified_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read organization metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.organizations.get({ organization_id: '149744dd-9002-4411-a6c7-9635da372caa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List organizations visible to the key
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.organizations.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Parse
+
+### cancel
+
+`parse.cancel`
+
+Request cancellation of a parsing job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.parse.cancel({ job_id: 'task-12', project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `tier` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `error_code` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`parse.create`
+
+Start a billable parsing job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.parse.create({
+	project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a',
+	file_id: '119362a8-842a-4325-b1c7-7f6d4574cd21',
+	tier: 'fast',
+	version: 'latest',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `webhook_configuration_ids` | `string[]` | No | — |
+| `file_id` | `string` | Yes | — |
+| `tier` | `fast \| cost_effective \| agentic \| agentic_plus` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `project_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `tier` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `error_code` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`parse.delete`
+
+Delete a parse job and its results
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llamacloud.api.parse.delete({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', job_id: 'task-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`parse.get`
+
+Get parsing status and available results
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.parse.get({
+	job_id: 'task-12',
+	project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a',
+	expand: ['markdown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `job_id` | `string` | Yes | — |
+| `expand` | `(markdown \| text)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object` | Yes | — |
+| `text` | `object \| null` | No | — |
+| `markdown` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  status: string,
+  tier?: string | null,
+  name?: string | null,
+  error_code?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  pages: {
+    page_number: number,
+    text: string
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="markdown full type">
+
+```text
+{
+  pages: (
+    {
+      page_number: number,
+      markdown: string,
+      success: true
+    } | {
+      page_number: number,
+      success: false
+    }
+  )[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`parse.list`
+
+List parsing jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.parse.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `status` | `PENDING \| RUNNING \| COMPLETED \| FAILED \| CANCELLED` | No | — |
+| `created_at_on_or_after` | `string` | No | — |
+| `created_at_on_or_before` | `string` | No | — |
+| `job_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project_id: string,
+  status: string,
+  tier?: string | null,
+  name?: string | null,
+  error_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Get project details
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.projects.get({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `organization_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `external_id` | `string \| null` | No | — |
+| `is_default` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List available projects
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.projects.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `external_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name: string,
+  organization_id: string,
+  external_id?: string | null,
+  is_default?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhook Configs
+
+### get
+
+`webhookConfigs.get`
+
+Inspect a saved configuration without credentials
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.webhookConfigs.get({ project_id: 'a9a57884-921e-4ec2-b555-f4e5a97ec02a', config_id: 'whc-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `tenant_type` | `project \| project_default` | No | — |
+| `config_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `tenant_type` | `project \| project_default` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `has_secret` | `boolean` | Yes | — |
+| `webhook_events` | `string[] \| null` | No | — |
+| `webhook_output_format` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhookConfigs.list`
+
+List webhook configuration metadata
+
+**Risk:** `read`
+
+```ts
+await corsair.llamacloud.api.webhookConfigs.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | — |
+| `organization_id` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `tenant_type` | `project \| project_default` | No | — |
+| `include_total` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+| `total_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tenant_type: project | project_default,
+  tenant_id: string,
+  has_secret: boolean,
+  webhook_events?: string[] | null,
+  webhook_output_format?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

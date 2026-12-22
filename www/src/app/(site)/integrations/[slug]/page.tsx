@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { IntegrationDetailPage } from '@/components/integrations/detail/integration-detail-page';
+import { connectMethodFor, needsNothingFromVendor } from '@/lib/connect-method';
 import {
 	integrationMetaDescription,
 	integrationMetaTitle,
 } from '@/lib/integration-seo';
 import { getCatalogIntegrationById } from '@/server/catalog-integration-cache';
+import { getConnectMethods } from '@/server/connect-methods';
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
@@ -23,16 +25,29 @@ export async function generateMetadata({
 	params,
 }: PageProps): Promise<Metadata> {
 	const { slug } = await params;
-	const integration = await getCatalogIntegrationById(slug);
+	const [integration, methods] = await Promise.all([
+		getCatalogIntegrationById(slug),
+		getConnectMethods(),
+	]);
 
 	if (!integration) {
 		return { title: 'Integration not found' };
 	}
 
+	const method = connectMethodFor(
+		integration.id,
+		integration.authTypes,
+		methods,
+	);
 	const title = integrationMetaTitle(integration.displayName);
 	const description = integrationMetaDescription(
 		integration.displayName,
 		integration.counts.api,
+		method === 'corsair_account' || method === 'corsair_account_free'
+			? 'no_account'
+			: needsNothingFromVendor(method)
+				? 'handled'
+				: 'yours',
 	);
 
 	return {
@@ -58,11 +73,23 @@ export async function generateMetadata({
 
 export default async function IntegrationDetailRoute({ params }: PageProps) {
 	const { slug } = await params;
-	const integration = await getCatalogIntegrationById(slug);
+	const [integration, methods] = await Promise.all([
+		getCatalogIntegrationById(slug),
+		getConnectMethods(),
+	]);
 
 	if (!integration) {
 		notFound();
 	}
 
-	return <IntegrationDetailPage integration={integration} />;
+	return (
+		<IntegrationDetailPage
+			integration={integration}
+			connectMethod={connectMethodFor(
+				integration.id,
+				integration.authTypes,
+				methods,
+			)}
+		/>
+	);
 }

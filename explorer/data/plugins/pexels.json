@@ -1,16 +1,18 @@
 {
   "id": "pexels",
   "displayName": "Pexels",
-  "description": "Pexels is a free stock photo and video library. This plugin searches photos and videos, reads their rendition URLs and metadata, lists the curated and popular feeds, and browses the media collections of the API key.",
+  "description": "Pexels is a free stock photo and video library. This plugin searches photos and videos, downloads them in the size you pick, lists the curated and popular feeds, and browses collections.",
   "npmPackageName": "@corsair-dev/pexels",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
   "counts": {
-    "api": 9,
+    "api": 11,
     "webhooks": 0,
     "db": 0
   },
   "docsUrl": "https://www.pexels.com/api",
+  "category": "design",
   "auth": [
     {
       "authType": "api_key",
@@ -18,11 +20,19 @@
       "accountFields": ["api_key", "webhook_signature"]
     }
   ],
+  "connect": {
+    "check": {
+      "op": "collections.list",
+      "args": {
+        "per_page": 1
+      }
+    }
+  },
   "api": [
     {
       "path": "pexels.api.collections.list",
       "shortPath": "collections.list",
-      "description": "List the collections of the API key",
+      "description": "List the key owner's own collections. Needs your own Pexels key",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -31,7 +41,7 @@
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -95,7 +105,7 @@
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -177,7 +187,7 @@
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -191,9 +201,15 @@
         "kind": "object",
         "fields": [
           {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Collection id"
+          },
+          {
             "key": "media",
             "optional": false,
-            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, photographer?: string | null, photographer_url?: string | null, photographer_id?: number | null, avg_color?: string | null, src?: { original?: string | null, large2x?: string | null, large?: string | null, medium?: string | null, small?: string | null, landscape?: string | null, portrait?: string | null, tiny?: string | null } | null, liked?: boolean | null, alt?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, link?: string | null }[] | null, type?: string | null }[]",
+            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, photographer?: string | null, photographer_url?: string | null, photographer_id?: number | null, avg_color?: string | null, src?: { original?: string | null, large2x?: string | null, large?: string | null, medium?: string | null, small?: string | null, landscape?: string | null, portrait?: string | null, tiny?: string | null } | null, liked?: boolean | null, alt?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, fps?: number | null, size?: number | null, link?: string | null }[] | null, type?: string | null }[]",
             "description": "Media items on this page"
           },
           {
@@ -241,7 +257,7 @@
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -294,9 +310,97 @@
       }
     },
     {
+      "path": "pexels.api.photos.download",
+      "shortPath": "photos.download",
+      "description": "Download a photo in the size you pick, up to 25 MB, with who to credit. An app that takes a file URL can take the link from photos.get instead",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photoId",
+            "optional": false,
+            "type": "number",
+            "description": "Photo id"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "original | large2x | large | medium | small | portrait | landscape | tiny",
+            "description": "Which size to download. Defaults to original; large (940 x 650) is enough to look at"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "photo",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, creator?: string | null, creator_url?: string | null, alt?: string | null }",
+            "description": "The photo and who to credit"
+          }
+        ]
+      }
+    },
+    {
       "path": "pexels.api.photos.get",
       "shortPath": "photos.get",
-      "description": "Read one photo by id with its rendition URLs",
+      "description": "Read one photo by id, with public links to each size",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -384,7 +488,7 @@
     {
       "path": "pexels.api.photos.search",
       "shortPath": "photos.search",
-      "description": "Search photos by query, orientation, size and color",
+      "description": "Search free stock photos by query, orientation, size, colour and language. Credit the photographer and link to Pexels where you use one",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -411,19 +515,19 @@
             "key": "color",
             "optional": true,
             "type": "string",
-            "description": "Dominant color filter: a color name or a hex value"
+            "description": "Colour filter: red, orange, yellow, green, turquoise, blue, violet, pink, brown, black, gray, white or a hex value such as #ff8800"
           },
           {
             "key": "locale",
             "optional": true,
-            "type": "string",
-            "description": "Search locale, e.g. en-US, de-DE, ja-JP"
+            "type": "en-US | pt-BR | es-ES | ca-ES | de-DE | it-IT | fr-FR | sv-SE | id-ID | pl-PL | ja-JP | zh-TW | zh-CN | ko-KR | th-TH | nl-NL | hu-HU | vi-VN | cs-CZ | da-DK | fi-FI | uk-UA | el-GR | ro-RO | nb-NO | sk-SK | tr-TR | ru-RU",
+            "description": "Language the query is written in. Defaults to en-US"
           },
           {
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -476,9 +580,97 @@
       }
     },
     {
+      "path": "pexels.api.videos.download",
+      "shortPath": "videos.download",
+      "description": "Download a video file, the largest up to 25 MB unless you pick one, with who to credit. An app that takes a file URL can take the link from videos.get instead",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "videoId",
+            "optional": false,
+            "type": "number",
+            "description": "Video id"
+          },
+          {
+            "key": "videoFileId",
+            "optional": true,
+            "type": "number",
+            "description": "Which rendition: an id from the video_files of videos.get. Defaults to the largest one up to 25 MB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "video",
+            "optional": false,
+            "type": "{ id?: number | null, url?: string | null, creator?: string | null, creator_url?: string | null, duration?: number | null, width?: number | null, height?: number | null }",
+            "description": "The video and who to credit"
+          }
+        ]
+      }
+    },
+    {
       "path": "pexels.api.videos.get",
       "shortPath": "videos.get",
-      "description": "Read one video by id with its downloadable renditions",
+      "description": "Read one video by id, with public links to each file",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -563,7 +755,7 @@
           {
             "key": "video_files",
             "optional": true,
-            "type": "{ id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, link?: string | null }[] | null",
+            "type": "{ id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, fps?: number | null, size?: number | null, link?: string | null }[] | null",
             "description": "Downloadable renditions"
           }
         ]
@@ -605,7 +797,7 @@
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -621,8 +813,14 @@
           {
             "key": "videos",
             "optional": false,
-            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, avg_color?: string | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, link?: string | null }[] | null }[]",
+            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, avg_color?: string | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, fps?: number | null, size?: number | null, link?: string | null }[] | null }[]",
             "description": "Popular videos on this page"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pexels page for these results"
           },
           {
             "key": "page",
@@ -660,7 +858,7 @@
     {
       "path": "pexels.api.videos.search",
       "shortPath": "videos.search",
-      "description": "Search videos by query and orientation",
+      "description": "Search free stock videos by query, orientation, size and language. Credit the creator and link to Pexels where you use one",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -686,14 +884,14 @@
           {
             "key": "locale",
             "optional": true,
-            "type": "string",
-            "description": "Search locale, e.g. en-US, de-DE, ja-JP"
+            "type": "en-US | pt-BR | es-ES | ca-ES | de-DE | it-IT | fr-FR | sv-SE | id-ID | pl-PL | ja-JP | zh-TW | zh-CN | ko-KR | th-TH | nl-NL | hu-HU | vi-VN | cs-CZ | da-DK | fi-FI | uk-UA | el-GR | ro-RO | nb-NO | sk-SK | tr-TR | ru-RU",
+            "description": "Language the query is written in. Defaults to en-US"
           },
           {
             "key": "page",
             "optional": true,
             "type": "number",
-            "description": "Page number"
+            "description": "Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0"
           },
           {
             "key": "per_page",
@@ -709,8 +907,14 @@
           {
             "key": "videos",
             "optional": false,
-            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, avg_color?: string | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, link?: string | null }[] | null }[]",
+            "type": "{ id?: number | null, width?: number | null, height?: number | null, url?: string | null, image?: string | null, duration?: number | null, full_res?: any | null, tags?: string[] | null, avg_color?: string | null, video_pictures?: { id?: number | null, nr?: number | null, picture?: string | null }[] | null, user?: { id?: number | null, name?: string | null, url?: string | null } | null, video_files?: { id?: number | null, quality?: string | null, file_type?: string | null, width?: number | null, height?: number | null, fps?: number | null, size?: number | null, link?: string | null }[] | null }[]",
             "description": "Videos on this page"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pexels page for these results"
           },
           {
             "key": "page",
@@ -747,6 +951,5 @@
     }
   ],
   "webhooks": [],
-  "db": [],
-  "category": "design"
+  "db": []
 }

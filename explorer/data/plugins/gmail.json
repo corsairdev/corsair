@@ -11,6 +11,7 @@
     "db": 4
   },
   "docsUrl": "https://developers.google.com/workspace/gmail/api/guides",
+  "category": "email",
   "auth": [
     {
       "authType": "oauth_2",
@@ -36,7 +37,7 @@
     {
       "path": "gmail.api.drafts.create",
       "shortPath": "drafts.create",
-      "description": "Create a new draft",
+      "description": "Create a draft. Its message takes to, subject, text or html, and attachments, as messages.send does",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -49,8 +50,8 @@
           {
             "key": "draft",
             "optional": true,
-            "type": "{ message?: { raw?: string, threadId?: string } }",
-            "description": "Draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text."
+            "type": "{ message?: { to?: string | string[], cc?: string | string[], bcc?: string | string[], from?: string, subject?: string, text?: string, html?: string, attachments?: (string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[], inReplyTo?: string, raw?: string, threadId?: string } }",
+            "description": "The draft. Its message takes the same fields as messages.send: to, subject, text or html, attachments."
           }
         ]
       },
@@ -208,8 +209,8 @@
           {
             "key": "message",
             "optional": true,
-            "type": "{ raw?: string, threadId?: string }",
-            "description": "Optional message body when sending without a draft id. raw must be base64url-encoded RFC 2822, not plain text."
+            "type": "{ to?: string | string[], cc?: string | string[], bcc?: string | string[], from?: string, subject?: string, text?: string, html?: string, attachments?: (string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[], inReplyTo?: string, raw?: string, threadId?: string }",
+            "description": "The message, when sending without a draft id. Same fields as messages.send."
           }
         ]
       },
@@ -268,7 +269,7 @@
     {
       "path": "gmail.api.drafts.update",
       "shortPath": "drafts.update",
-      "description": "Update an existing draft",
+      "description": "Replace a draft with a new message: pass the whole of it, attachments included",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -286,8 +287,8 @@
           {
             "key": "draft",
             "optional": true,
-            "type": "{ message?: { raw?: string, threadId?: string } }",
-            "description": "Updated draft payload. message.raw must be a base64url-encoded RFC 2822 email, not plain text."
+            "type": "{ message?: { to?: string | string[], cc?: string | string[], bcc?: string | string[], from?: string, subject?: string, text?: string, html?: string, attachments?: (string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[], inReplyTo?: string, raw?: string, threadId?: string } }",
+            "description": "The draft as it should be now: the whole message, since it replaces the old one, attachments included. Same fields as messages.send."
           }
         ]
       },
@@ -785,7 +786,19 @@
             "key": "fileId",
             "optional": true,
             "type": "string",
-            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
           }
         ]
       }
@@ -1048,24 +1061,78 @@
     {
       "path": "gmail.api.messages.send",
       "shortPath": "messages.send",
-      "description": "Send an email to one or more recipients",
+      "description": "Send an email: to, subject and text or html, with files in attachments. To reply, add the threadId and inReplyTo",
       "riskLevel": "write",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "userId",
+            "key": "to",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Who it goes to: \"ada@example.com\" or \"Ada <ada@example.com>\", or a list."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Copied: \"ada@example.com\" or \"Ada <ada@example.com>\", or a list."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Copied without the others seeing: \"ada@example.com\" or \"Ada <ada@example.com>\", or a list."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Only to send as an alias set up in Gmail; defaults to the account itself."
+          },
+          {
+            "key": "subject",
             "optional": true,
             "type": "string"
           },
           {
-            "key": "raw",
-            "optional": false,
+            "key": "text",
+            "optional": true,
             "type": "string",
-            "description": "Base64url-encoded RFC 2822 email — do NOT pass plain email text. Build the MIME message (From, To, Subject, Content-Type headers, blank line, body; lines separated by \\r\\n), then base64url-encode: standard base64, replace + with -, / with _, remove trailing =."
+            "description": "The body as plain text."
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string",
+            "description": "The body as HTML. With text as well, the reader sees one."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files to attach, 25 MB in all."
+          },
+          {
+            "key": "inReplyTo",
+            "optional": true,
+            "type": "string",
+            "description": "For a reply: the Message-ID header of the email it answers, like <abc@mail.example.com>. Also pass that email's threadId and its subject."
+          },
+          {
+            "key": "raw",
+            "optional": true,
+            "type": "string",
+            "description": "Instead of the fields above, the whole email. Base64url-encoded RFC 2822 email — do NOT pass plain email text. Build the MIME message (From, To, Subject, Content-Type headers, blank line, body; lines separated by \\r\\n), then base64url-encode: standard base64, replace + with -, / with _, remove trailing =."
           },
           {
             "key": "threadId",
+            "optional": true,
+            "type": "string",
+            "description": "The conversation this belongs to, for a reply."
+          },
+          {
+            "key": "userId",
             "optional": true,
             "type": "string"
           }
@@ -1758,6 +1825,5 @@
         }
       ]
     }
-  ],
-  "category": "email"
+  ]
 }

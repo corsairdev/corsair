@@ -16,6 +16,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { TIMELY_OAUTH_AUTHORIZE_URL, TIMELY_OAUTH_TOKEN_URL } from './client';
 import {
 	Accounts,
@@ -47,8 +48,8 @@ import {
 
 export type TimelyPluginOptions = {
 	/** Timely only offers OAuth 2.0 (no API keys or personal tokens). */
-	authType?: PickAuth<'oauth_2'>;
-	/** A ready Timely access token; skips the stored OAuth credentials. */
+	authType?: PickAuth<'managed' | 'oauth_2'>;
+	/** A ready Timely access token; skips the stored OAuth credentials. A managed connection ignores it. */
 	key?: string;
 	/** Default Timely workspace (account) id for every call. */
 	accountId?: string | number;
@@ -62,7 +63,9 @@ export type TimelyPluginOptions = {
 
 export type TimelyContext = CorsairPluginContext<
 	typeof TimelySchema,
-	TimelyPluginOptions
+	TimelyPluginOptions,
+	undefined,
+	typeof timelyAuthConfig
 >;
 
 export type TimelyKeyBuilderContext = KeyBuilderContext<TimelyPluginOptions>;
@@ -364,6 +367,7 @@ export const timelyAuthConfig = {
 	oauth_2: {
 		account: ['account_id'] as const,
 	},
+	managed: { account: ['account_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type BaseTimelyPlugin<T extends TimelyPluginOptions> = CorsairPlugin<
@@ -379,6 +383,17 @@ export type InternalTimelyPlugin = BaseTimelyPlugin<TimelyPluginOptions>;
 
 export type ExternalTimelyPlugin<T extends TimelyPluginOptions> =
 	BaseTimelyPlugin<T>;
+
+/**
+ * Core saves a one-hour expiry after a refresh that returned none, and later
+ * calls would then rotate the pair on a schedule. Timely tokens work until
+ * Timely refuses them, so an account without an expiry keeps having none.
+ */
+function withoutMadeUpExpiry<
+	K extends { set_expires_at: (value: string) => Promise<void> },
+>(keys: K): K {
+	return { ...keys, set_expires_at: async () => {} };
+}
 
 export function timely<const T extends TimelyPluginOptions>(
 	incomingOptions: TimelyPluginOptions & T = {} as TimelyPluginOptions & T,
@@ -412,31 +427,67 @@ export function timely<const T extends TimelyPluginOptions>(
 		},
 		keyBuilder: async (ctx: TimelyKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				if (
+					(ctx.authType ?? options.authType) !== 'managed' &&
+					options.webhookSecret
+				)
+					return options.webhookSecret;
 				// Missing secret → '' → the handler rejects the delivery (fail closed).
-				return (await ctx.keys.get_webhook_signature()) ?? '';
+				return (await ctx.keys?.get_webhook_signature()) ?? '';
 			}
 
-			if (options.key) return options.key;
-
-			if (ctx.authType === 'oauth_2') {
-				// Timely access tokens do not expire. Without a client secret or a hub
-				// there is no refresh path, but a stored token still works as is.
-				const credentials = await ctx.keys.get_integration_credentials();
-				if (!credentials.client_secret && !ctx.hub) {
-					const stored = await ctx.keys.get_access_token();
-					if (stored) return stored;
-					throw new AuthMissingError('timely', 'oauth_2');
+			// A managed connection always uses its own token, never the option.
+			const managed = (ctx.authType ?? options.authType) === 'managed';
+			if (options.key && !managed) return options.key;
+			if (!ctx.keys)
+				throw new AuthMissingError('timely', ctx.authType ?? options.authType);
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				// Timely can issue a refresh token even when expires_in is null.
+				// Keep that pair until a 401 instead of rotating it on every call.
+				if (ctx.hub && !(await ctx.keys.get_expires_at())) {
+					// Let the resolver bind the retry to the login that supplied
+					// this token. The expiry is only a cache hint, never stored.
+					const noExpiry: typeof ctx & {
+						_refreshAuth?: () => Promise<string>;
+					} = {
+						...ctx,
+						keys: {
+							...withoutMadeUpExpiry(ctx.keys),
+							get_expires_at: async () => String(Number.MAX_SAFE_INTEGER),
+						},
+					};
+					const token = await resolveManagedAccessToken(noExpiry, 'timely');
+					Object.assign(ctx, { _refreshAuth: noExpiry._refreshAuth });
+					return token;
 				}
-				// Returns the stored token; refreshes (rotating refresh token) only
-				// when the token is missing or a call came back 401.
-				return getOAuthAccessToken(ctx, {
-					plugin: 'timely',
-					tokenUrl: TIMELY_OAUTH_TOKEN_URL,
-				});
+				return resolveManagedAccessToken(ctx, 'timely');
 			}
-
-			throw new AuthMissingError('timely', ctx.authType ?? defaultAuthType);
+			// Timely access tokens do not expire. Without a client secret or a hub
+			// there is no refresh path, but a stored token still works as is.
+			const credentials = await ctx.keys.get_integration_credentials();
+			if (!credentials.client_secret && !ctx.hub) {
+				const stored = await ctx.keys.get_access_token();
+				if (stored) return stored;
+				throw new AuthMissingError('timely', 'oauth_2');
+			}
+			// Returns the stored token; refreshes (rotating refresh token) only
+			// when the token is missing or a call came back 401.
+			const refresh = {
+				plugin: 'timely',
+				tokenUrl: TIMELY_OAUTH_TOKEN_URL,
+			};
+			if (await ctx.keys.get_expires_at())
+				return getOAuthAccessToken(ctx, refresh);
+			const noExpiry: typeof ctx & { _refreshAuth?: () => Promise<string> } = {
+				...ctx,
+				keys: withoutMadeUpExpiry(ctx.keys),
+			};
+			const token = await getOAuthAccessToken(noExpiry, refresh);
+			Object.assign(ctx, { _refreshAuth: noExpiry._refreshAuth });
+			return token;
 		},
 	} satisfies InternalTimelyPlugin;
 }

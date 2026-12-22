@@ -1577,7 +1577,7 @@ await corsair.outlook.api.folders.update({});
 
 `messages.addAttachment`
 
-Add an attachment to a message
+Attach a file to a draft: pass it in file. To send or draft an email with files in one call, use attachments on messages.send or messages.createDraft
 
 **Risk:** `write`
 
@@ -1589,7 +1589,8 @@ await corsair.outlook.api.messages.addAttachment({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | A draft: a sent message takes no files. |
+| `file` | `string \| object` | No | The file to attach: a public URL to it, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. Up to 25 MB. Give this, contentBytes or item. |
 | `name` | `string` | No | — |
 | `user_id` | `string` | No | — |
 | `odata_type` | `string` | No | — |
@@ -1599,16 +1600,19 @@ await corsair.outlook.api.messages.addAttachment({});
 | `contentLocation` | `string` | No | — |
 | `isInline` | `boolean` | No | — |
 | `item` | `Record<string, any>` | No | — |
-| `attachment` | `object` | No | — |
 
 <AccordionGroup>
-<Accordion title="attachment full type">
+<Accordion title="file full type">
 
 ```text
-{
-  name: string,
-  mimetype: string,
-  s3key: string
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
 }
 ```
 </Accordion>
@@ -1767,7 +1771,24 @@ await corsair.outlook.api.messages.createDraft({});
 | `to_recipients` | `string[]` | No | — |
 | `cc_recipients` | `string[]` | No | — |
 | `bcc_recipients` | `string[]` | No | — |
-| `attachment` | `Record<string, any>` | No | — |
+| `attachments` | `object[]` | No | Files to attach, 25 MB in all. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2578,8 +2599,25 @@ await corsair.outlook.api.messages.send({});
 | `cc_emails` | `string[]` | No | — |
 | `bcc_emails` | `string[]` | No | — |
 | `from_address` | `string` | No | — |
-| `save_to_sent_items` | `boolean` | No | — |
-| `attachment` | `Record<string, any>` | No | — |
+| `save_to_sent_items` | `boolean` | No | Defaults to true. false is refused for a large message (about 2.5 MB of attachments, or less with a long body): Outlook always saves those. |
+| `attachments` | `object[]` | No | Files to attach, 25 MB in all. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

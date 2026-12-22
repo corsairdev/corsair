@@ -71,7 +71,7 @@ function headers(raw: string, secret: string) {
 	};
 }
 
-async function testAccounts() {
+async function testAccounts(authType: 'managed' | 'api_key' | 'oauth_2') {
 	const db = createTestDatabase();
 	await createIntegrationAndAccount(db.db, 'autodesk', 'north');
 	const date = new Date();
@@ -91,6 +91,7 @@ async function testAccounts() {
 	const corsair = createCorsair({
 		plugins: [
 			autodesk({
+				authType,
 				webhookHooks: {
 					data: { folderAdded: { after }, versionModified: { after } },
 				},
@@ -109,42 +110,59 @@ async function testAccounts() {
 	return { corsair, db, after };
 }
 
-it('routes both signed data events with account secrets and projects metadata', async () => {
-	const { corsair, db, after } = await testAccounts();
-	try {
-		const folder = delivery('folderAdded', 'north');
-		const version = delivery('versionModified', 'south');
-		await expect(
-			processWebhook(corsair, headers(folder, secrets.north), folder),
-		).resolves.toMatchObject({
-			plugin: 'autodesk',
-			action: 'data.folderAdded',
-			response: { success: true },
-		});
-		await expect(
-			processWebhook(corsair, headers(version, secrets.south), version),
-		).resolves.toMatchObject({
-			plugin: 'autodesk',
-			action: 'data.versionModified',
-			response: { success: true },
-		});
-		await expect(
-			processWebhook(corsair, headers(folder, secrets.south), folder),
-		).resolves.toMatchObject({ response: { statusCode: 401, success: false } });
-		await expect(
-			processWebhook(corsair, headers(folder, secrets.north), `${folder}\n`),
-		).resolves.toMatchObject({ response: { statusCode: 401, success: false } });
-		expect(after.mock.calls.map(([ctx]) => ctx.tenantId)).toEqual([
-			'north',
-			'south',
-		]);
-		expect(
-			after.mock.calls.map(([, response]) => response.data.payload),
-		).toEqual([examples.folderAdded.payload, examples.versionModified.payload]);
-		expect(
-			JSON.stringify(after.mock.calls.map(([, response]) => response)),
-		).not.toMatch(/private-attribute|private-user|private-url/);
-	} finally {
-		db.cleanup();
-	}
-});
+it.each(['api_key', 'oauth_2', 'managed'] as const)(
+	'%s verifies both signed data events with the matching account secret',
+	async (authType) => {
+		const { corsair, db, after } = await testAccounts(authType);
+		try {
+			const folder = delivery('folderAdded', 'north');
+			await expect(
+				corsair.withTenant('north').autodesk.webhooks.data.folderAdded.handler({
+					payload: JSON.parse(folder),
+					rawBody: folder,
+					headers: {},
+				}),
+			).resolves.toMatchObject({ success: false, statusCode: 401 });
+			const version = delivery('versionModified', 'south');
+			await expect(
+				processWebhook(corsair, headers(folder, secrets.north), folder),
+			).resolves.toMatchObject({
+				plugin: 'autodesk',
+				action: 'data.folderAdded',
+				response: { success: true },
+			});
+			await expect(
+				processWebhook(corsair, headers(version, secrets.south), version),
+			).resolves.toMatchObject({
+				plugin: 'autodesk',
+				action: 'data.versionModified',
+				response: { success: true },
+			});
+			await expect(
+				processWebhook(corsair, headers(folder, secrets.south), folder),
+			).resolves.toMatchObject({
+				response: { statusCode: 401, success: false },
+			});
+			await expect(
+				processWebhook(corsair, headers(folder, secrets.north), `${folder}\n`),
+			).resolves.toMatchObject({
+				response: { statusCode: 401, success: false },
+			});
+			expect(after.mock.calls.map(([ctx]) => ctx.tenantId)).toEqual([
+				'north',
+				'south',
+			]);
+			expect(
+				after.mock.calls.map(([, response]) => response.data.payload),
+			).toEqual([
+				examples.folderAdded.payload,
+				examples.versionModified.payload,
+			]);
+			expect(
+				JSON.stringify(after.mock.calls.map(([, response]) => response)),
+			).not.toMatch(/private-attribute|private-user|private-url/);
+		} finally {
+			db.cleanup();
+		}
+	},
+);
