@@ -39,14 +39,14 @@ await corsair.drata.api.devices.createForCustomConnection({
   personnelId: number | string,
   alias?: string,
   antivirusEnabled?: boolean | null,
-  antivirusExplanation?: Record<string, any>,
+  antivirusExplanation?: string | Record<string, any>,
   appList?: {
     name: string,
     version: string,
     description?: string | null
   }[],
   autoUpdateEnabled?: boolean | null,
-  autoUpdateExplanation?: Record<string, any>,
+  autoUpdateExplanation?: string | Record<string, any>,
   browserExtensions?: {
     name: string,
     version: string,
@@ -54,18 +54,18 @@ await corsair.drata.api.devices.createForCustomConnection({
   }[],
   externalId?: string,
   firewallEnabled?: boolean | null,
-  firewallExplanation?: Record<string, any>,
+  firewallExplanation?: string | Record<string, any>,
   passwordManagerEnabled?: boolean | null,
   encryptionEnabled?: boolean | null,
-  encryptionExplanation?: Record<string, any>,
+  encryptionExplanation?: string | Record<string, any>,
   model?: string,
   serialNumber?: string,
   macAddress?: string | null,
-  passwordManagerExplanation?: Record<string, any>,
+  passwordManagerExplanation?: string | Record<string, any>,
   platformName: MACOS | WINDOWS | LINUX | UNIX | ANDROID,
   platformVersion: string,
   screenLockEnabled?: boolean | null,
-  screenLockExplanation?: Record<string, any>,
+  screenLockExplanation?: string | Record<string, any>,
   screenLockTime?: number,
   windowsServices?: {
     description: string,
@@ -101,7 +101,7 @@ await corsair.drata.api.devices.createForCustomConnection({
 | `identifiers` | `object[] \| null` | No | — |
 | `documents` | `object[] \| null` | No | — |
 | `screenLockTime` | `number \| string \| null` | Yes | — |
-| `screenLockExplanation` | `Record<string, any> \| null` | Yes | — |
+| `screenLockExplanation` | `string \| Record<string, any> \| null` | Yes | — |
 | `antivirusEnabled` | `boolean \| null` | Yes | — |
 | `antivirusExplanation` | `string \| Record<string, any> \| null` | Yes | — |
 | `autoUpdateEnabled` | `boolean \| null` | Yes | — |
@@ -252,7 +252,7 @@ await corsair.drata.api.devices.get({ deviceId: 1 });
 | `identifiers` | `object[] \| null` | No | — |
 | `documents` | `object[] \| null` | No | — |
 | `screenLockTime` | `number \| string \| null` | Yes | — |
-| `screenLockExplanation` | `Record<string, any> \| null` | Yes | — |
+| `screenLockExplanation` | `string \| Record<string, any> \| null` | Yes | — |
 | `antivirusEnabled` | `boolean \| null` | Yes | — |
 | `antivirusExplanation` | `string \| Record<string, any> \| null` | Yes | — |
 | `autoUpdateEnabled` | `boolean \| null` | Yes | — |
@@ -376,48 +376,57 @@ await corsair.drata.api.devices.list({ size: 1 });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: number | string,
-    assetId: number | string | null,
-    osVersion: string | null,
-    serialNumber: string | null,
-    model: string | null,
-    macAddress: string | null,
-    lastCheckedAt: string | null,
-    sourceType: string,
-    createdAt: string,
-    updatedAt: string,
-    deletedAt: string | null,
-    appsCount: number | string | null,
-    screenLockTime: number | string | null,
-    screenLockExplanation: Record<string, any> | null,
-    antivirusEnabled: boolean | null,
-    antivirusExplanation: string | Record<string, any> | null,
-    autoUpdateEnabled: boolean | null,
-    autoUpdateExplanation: string | Record<string, any> | null,
-    encryptionEnabled: boolean | null,
-    encryptionExplanation: string | Record<string, any> | null,
-    firewallEnabled: boolean | null,
-    firewallExplanation: string | Record<string, any> | null,
-    personnelId: number | string,
-    externalId: string | null
-  }[],
-  pagination: {
-    cursor: string | null,
-    totalCount?: number | string | null
-  }
-} | {
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: string | Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: string | Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: string | Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: string | Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: string | Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
 }
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -447,26 +456,35 @@ await corsair.drata.api.devices.listApps({ deviceId: 1, size: 1 });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: number | string,
-    installedApp: string
-  }[],
-  pagination: {
-    cursor: string | null,
-    totalCount?: number | string | null
-  }
-} | {
+  id: number | string,
+  installedApp: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
 }
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -501,48 +519,57 @@ await corsair.drata.api.devices.listForConnection({ connectionId: 1, size: 1 });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: number | string,
-    assetId: number | string | null,
-    osVersion: string | null,
-    serialNumber: string | null,
-    model: string | null,
-    macAddress: string | null,
-    lastCheckedAt: string | null,
-    sourceType: string,
-    createdAt: string,
-    updatedAt: string,
-    deletedAt: string | null,
-    appsCount: number | string | null,
-    screenLockTime: number | string | null,
-    screenLockExplanation: Record<string, any> | null,
-    antivirusEnabled: boolean | null,
-    antivirusExplanation: string | Record<string, any> | null,
-    autoUpdateEnabled: boolean | null,
-    autoUpdateExplanation: string | Record<string, any> | null,
-    encryptionEnabled: boolean | null,
-    encryptionExplanation: string | Record<string, any> | null,
-    firewallEnabled: boolean | null,
-    firewallExplanation: string | Record<string, any> | null,
-    personnelId: number | string,
-    externalId: string | null
-  }[],
-  pagination: {
-    cursor: string | null,
-    totalCount?: number | string | null
-  }
-} | {
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: string | Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: string | Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: string | Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: string | Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: string | Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
 }
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -577,48 +604,57 @@ await corsair.drata.api.devices.listForPerson({ personnelId: 1, size: 1 });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: number | string,
-    assetId: number | string | null,
-    osVersion: string | null,
-    serialNumber: string | null,
-    model: string | null,
-    macAddress: string | null,
-    lastCheckedAt: string | null,
-    sourceType: string,
-    createdAt: string,
-    updatedAt: string,
-    deletedAt: string | null,
-    appsCount: number | string | null,
-    screenLockTime: number | string | null,
-    screenLockExplanation: Record<string, any> | null,
-    antivirusEnabled: boolean | null,
-    antivirusExplanation: string | Record<string, any> | null,
-    autoUpdateEnabled: boolean | null,
-    autoUpdateExplanation: string | Record<string, any> | null,
-    encryptionEnabled: boolean | null,
-    encryptionExplanation: string | Record<string, any> | null,
-    firewallEnabled: boolean | null,
-    firewallExplanation: string | Record<string, any> | null,
-    personnelId: number | string,
-    externalId: string | null
-  }[],
-  pagination: {
-    cursor: string | null,
-    totalCount?: number | string | null
-  }
-} | {
+  id: number | string,
+  assetId: number | string | null,
+  osVersion: string | null,
+  serialNumber: string | null,
+  model: string | null,
+  macAddress: string | null,
+  lastCheckedAt: string | null,
+  sourceType: string,
+  createdAt: string,
+  updatedAt: string,
+  deletedAt: string | null,
+  appsCount: number | string | null,
+  screenLockTime: number | string | null,
+  screenLockExplanation: string | Record<string, any> | null,
+  antivirusEnabled: boolean | null,
+  antivirusExplanation: string | Record<string, any> | null,
+  autoUpdateEnabled: boolean | null,
+  autoUpdateExplanation: string | Record<string, any> | null,
+  encryptionEnabled: boolean | null,
+  encryptionExplanation: string | Record<string, any> | null,
+  firewallEnabled: boolean | null,
+  firewallExplanation: string | Record<string, any> | null,
+  personnelId: number | string,
+  externalId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
 }
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

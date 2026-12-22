@@ -479,7 +479,9 @@ it('requires approval for artifact and recipe replacement', () => {
 	] as const)
 		expect(endpointMeta[k].riskLevel).toBe('destructive');
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://developers.drata.com/openapi/reference/v2/overview/
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'accessReview.listApplications',
 		'accessReview.listApplicationUsers',
@@ -577,8 +579,61 @@ it('accepts empty accounts with no result collection or count', () => {
 		'azureConnections.list',
 		'gcpConnections.list',
 		'gitlabConnections.list',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['policies.createVersion', 'workspaces.list'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'policies.createVersion',
+		);
+	}
+});
+it('accepts documented explanation text, nullable evidence fields and numeric account IDs', () => {
+	for (const id of [
+		'devices.createForCustomConnection',
+		'evidenceLibrary.create',
+		'evidenceLibrary.update',
+		'vendorDocuments.upload',
+		'vendors.create',
+		'vendors.update',
+	] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		const fields =
+			id === 'devices.createForCustomConnection'
+				? {
+						antivirusExplanation: 'Disabled',
+						screenLockExplanation: 'ScreenLock delay is immediate',
+					}
+				: id.startsWith('vendors.')
+					? { accountId: 36 }
+					: id === 'vendorDocuments.upload'
+						? { securityReviewId: null }
+						: {
+								controlIds: null,
+								description: null,
+								implementationGuidance: null,
+								renewalDate: null,
+								ticketUrl: null,
+							};
+		const body = {
+			...(c.args.body as object),
+			...fields,
+			...(id.startsWith('evidenceLibrary.') ? { file: undefined } : {}),
+		};
+		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toMatchObject({
+			body: fields,
+		});
+	}
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
