@@ -1,18 +1,10 @@
 // https://www.koyeb.com/docs/reference/api
 export const routes = {
-	'account.getAccountActivities': {
+	'account.listActivities': {
 		method: 'GET',
 		path: '/v1/account/activities',
 		description: 'Get Account Activities.',
 		riskLevel: 'read',
-		empty: false,
-	},
-	'account.createInvite': {
-		method: 'POST',
-		path: '/v1/account/invite',
-		description:
-			'DEPRECATED: this has been replaced by WorkOS and will be dropped soon.',
-		riskLevel: 'destructive',
 		empty: false,
 	},
 	'account.getCurrentOrganization': {
@@ -20,34 +12,6 @@ export const routes = {
 		path: '/v1/account/organization',
 		description: 'Get Current Organization.',
 		riskLevel: 'read',
-		empty: false,
-	},
-	'account.listUserOrganizationInvitations': {
-		method: 'GET',
-		path: '/v1/account/organization_invitations',
-		description: 'List User Organization Invitations.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'account.getUserOrganizationInvitation': {
-		method: 'GET',
-		path: '/v1/account/organization_invitations/{id}',
-		description: 'Get User Organization Invitation.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'account.acceptOrganizationInvitation': {
-		method: 'POST',
-		path: '/v1/account/organization_invitations/{id}/accept',
-		description: 'Accept Organization Invitation.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'account.declineOrganizationInvitation': {
-		method: 'POST',
-		path: '/v1/account/organization_invitations/{id}/decline',
-		description: 'Decline Organization Invitation.',
-		riskLevel: 'destructive',
 		empty: false,
 	},
 	'account.listUserOrganizations': {
@@ -64,129 +28,94 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'account.updateUser': {
-		method: 'PUT',
-		path: '/v1/account/profile',
-		description: 'Update User.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'account.updateUser2': {
-		method: 'PATCH',
-		path: '/v1/account/profile',
-		description: 'Update User.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'account.getUserSettings': {
+	'account.getSettings': {
 		method: 'GET',
 		path: '/v1/account/settings',
 		description: 'Get User Settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'account.updateUserSettings': {
+	'account.updateSettings': {
 		method: 'PATCH',
 		path: '/v1/account/settings',
 		description: 'Update User Settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'billing.hasUnpaidInvoices': {
+	'billing.checkUnpaidInvoices': {
 		method: 'GET',
 		path: '/v1/billing/has_unpaid_invoices',
 		description: 'Experimental: Has unpaid invoices.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billing.manage': {
-		method: 'GET',
-		path: '/v1/billing/manage',
-		description: 'Manage.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'billing.nextInvoice': {
+	'billing.getNextInvoice': {
 		method: 'GET',
 		path: '/v1/billing/next_invoice',
 		description: 'Experimental: Fetch next invoice.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.createOrganization': {
+	'organizations.create': {
 		method: 'POST',
 		path: '/v1/organizations',
 		description: 'Create Organization.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'organizations.getOrganization': {
+	'organizations.get': {
 		method: 'GET',
 		path: '/v1/organizations/{id}',
 		description: 'Get Organization.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.deleteOrganization': {
+	'organizations.delete': {
 		method: 'DELETE',
 		path: '/v1/organizations/{id}',
 		description: 'Delete an Organization.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizations.updateOrganization': {
-		method: 'PUT',
-		path: '/v1/organizations/{id}',
-		description: 'Update Organization.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'organizations.updateOrganization2': {
+	'organizations.update': {
 		method: 'PATCH',
 		path: '/v1/organizations/{id}',
 		description: 'Update Organization.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'organizations.deactivateOrganization': {
+	'organizations.deactivate': {
 		method: 'POST',
 		path: '/v1/organizations/{id}/deactivate',
 		description: 'Deactivate an Organization.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizations.updateOrganizationDefaultProject': {
+	'organizations.setDefaultProject': {
 		method: 'PUT',
 		path: '/v1/organizations/{id}/default_project',
 		description: "Update Organization's default project.",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'organizations.updateOrganizationName': {
+	'organizations.rename': {
 		method: 'PUT',
 		path: '/v1/organizations/{id}/name',
 		description: 'Update Organization Name.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'organizations.updateOrganizationPlan': {
+	'organizations.changePlan': {
 		method: 'POST',
 		path: '/v1/organizations/{id}/plan',
 		description: 'Update Organization plan.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizations.reactivateOrganization': {
+	'organizations.reactivate': {
 		method: 'POST',
 		path: '/v1/organizations/{id}/reactivate',
 		description: 'Reactivate an Organization.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'organizations.switchOrganization': {
-		method: 'POST',
-		path: '/v1/organizations/{id}/switch',
-		description: 'Switch Organization context.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -208,133 +137,119 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/organizations/{organization_id}/budget',
 		description: 'Create Budget.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.updateBudget': {
 		method: 'PUT',
 		path: '/v1/organizations/{organization_id}/budget',
 		description: 'Update Budget.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'account.updateUserV2': {
-		method: 'PUT',
-		path: '/v2/account/profile',
-		description: 'Update User V2.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'account.updateUserV22': {
+	'account.updateProfile': {
 		method: 'PATCH',
 		path: '/v2/account/profile',
 		description: 'Update User V2.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'coupons.redeemCoupon': {
+	'coupons.redeem': {
 		method: 'POST',
 		path: '/v1/coupons',
 		description: 'Redeem Coupon.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'coupons.checkCoupon': {
+	'coupons.check': {
 		method: 'GET',
 		path: '/v1/coupons/{code}',
 		description: 'Check Coupon.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizationInvitations.listOrganizationInvitations': {
+	'organizationInvitations.list': {
 		method: 'GET',
 		path: '/v1/organization_invitations',
 		description: 'List Organization Invitations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizationInvitations.createOrganizationInvitation': {
+	'organizationInvitations.create': {
 		method: 'POST',
 		path: '/v1/organization_invitations',
 		description: 'Create Organization Invitation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizationInvitations.getOrganizationInvitation': {
+	'organizationInvitations.get': {
 		method: 'GET',
 		path: '/v1/organization_invitations/{id}',
 		description: 'Get Organization Invitation.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizationInvitations.deleteOrganizationInvitation': {
+	'organizationInvitations.delete': {
 		method: 'DELETE',
 		path: '/v1/organization_invitations/{id}',
 		description: 'Delete Organization Invitation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizationInvitations.resendOrganizationInvitation': {
+	'organizationInvitations.resend': {
 		method: 'POST',
 		path: '/v1/organization_invitations/{id}/resend',
 		description: 'Resend Organization Invitation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'organizationMembers.listOrganizationMembers': {
+	'organizationMembers.list': {
 		method: 'GET',
 		path: '/v1/organization_members',
 		description: 'List organization members.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizationMembers.removeOrganizationMember': {
+	'organizationMembers.remove': {
 		method: 'DELETE',
 		path: '/v1/organization_members/{id}',
 		description: 'Remove an organization member.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.listProjects': {
+	'projects.list': {
 		method: 'GET',
 		path: '/v1/projects',
 		description: 'List projects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.createProject': {
+	'projects.create': {
 		method: 'POST',
 		path: '/v1/projects',
 		description: 'Create project.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.getProject': {
+	'projects.get': {
 		method: 'GET',
 		path: '/v1/projects/{id}',
 		description: 'Get project.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.deleteProject': {
+	'projects.delete': {
 		method: 'DELETE',
 		path: '/v1/projects/{id}',
 		description: 'Delete project.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.updateProject': {
-		method: 'PUT',
-		path: '/v1/projects/{id}',
-		description: 'Update project.',
-		riskLevel: 'write',
-		empty: false,
-	},
-	'projects.updateProject2': {
+	'projects.update': {
 		method: 'PATCH',
 		path: '/v1/projects/{id}',
 		description: 'Update project.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organizations.getQuotas': {
@@ -344,42 +259,35 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'subscriptions.getSubscription': {
+	'subscriptions.get': {
 		method: 'GET',
 		path: '/v1/subscriptions/{id}',
 		description: 'Get Subscription.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.getOrganizationSummary': {
+	'organizations.getSummary': {
 		method: 'GET',
 		path: '/v1/organizations/{organization_id}/summary',
 		description: 'Get organization usage summary.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.deleteUser': {
-		method: 'DELETE',
-		path: '/v1/users/{id}',
-		description: 'Delete user.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'users.deleteUserV2': {
+	'users.delete': {
 		method: 'DELETE',
 		path: '/v2/users/{id}',
 		description: 'V2 Delete user.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'activities.listActivities': {
+	'activities.list': {
 		method: 'GET',
 		path: '/v1/activities',
 		description: 'List Activities.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'notifications.listNotifications': {
+	'notifications.list': {
 		method: 'GET',
 		path: '/v1/notifications',
 		description: 'List Notifications.',
@@ -393,14 +301,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'catalog.listCatalogInstances': {
+	'catalog.listInstances': {
 		method: 'GET',
 		path: '/v1/catalog/instances',
 		description: 'List Instances.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'catalog.getCatalogInstance': {
+	'catalog.getInstance': {
 		method: 'GET',
 		path: '/v1/catalog/instances/{id}',
 		description: 'Get Instance.',
@@ -428,21 +336,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'quotas.getOrganizationWorkspaceQuotas': {
+	'quotas.getWorkspaceLimits': {
 		method: 'GET',
 		path: '/v1/quotas/organizations/{organization_id}/{workspace_id}/quotas',
 		description: 'Get Organization Workspace Quotas.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'search.search': {
+	'search.query': {
 		method: 'GET',
 		path: '/v1/search',
 		description: 'Search.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'appEvents.listAppEvents': {
+	'appEvents.list': {
 		method: 'GET',
 		path: '/v1/app_events',
 		description: 'List App events.',
@@ -456,252 +364,217 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'apps.createApp': {
+	'apps.create': {
 		method: 'POST',
 		path: '/v1/apps',
 		description: 'Create App.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'apps.getApp': {
+	'apps.get': {
 		method: 'GET',
 		path: '/v1/apps/{id}',
 		description: 'Get App.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'apps.deleteApp': {
+	'apps.delete': {
 		method: 'DELETE',
 		path: '/v1/apps/{id}',
 		description: 'Delete App.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'apps.updateApp': {
-		method: 'PUT',
+	'apps.update': {
+		method: 'PATCH',
 		path: '/v1/apps/{id}',
 		description: 'Update App.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'apps.updateApp2': {
-		method: 'PATCH',
-		path: '/v1/apps/{id}',
-		description: 'Update App.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'apps.pauseApp': {
+	'apps.pause': {
 		method: 'POST',
 		path: '/v1/apps/{id}/pause',
 		description: 'Pause App.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'apps.resumeApp': {
+	'apps.resume': {
 		method: 'POST',
 		path: '/v1/apps/{id}/resume',
 		description: 'Resume App.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'deployment.getDeploymentScaling': {
+	'deployments.getScaling': {
 		method: 'GET',
 		path: '/v1/deployment/{id}/scaling',
 		description: 'Get Deployment Scaling.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deploymentEvents.listDeploymentEvents': {
+	'deploymentEvents.list': {
 		method: 'GET',
 		path: '/v1/deployment_events',
 		description: 'List Deployment events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deployments.listDeployments': {
+	'deployments.list': {
 		method: 'GET',
 		path: '/v1/deployments',
 		description: 'List Deployments.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deployments.getDeployment': {
+	'deployments.get': {
 		method: 'GET',
 		path: '/v1/deployments/{id}',
 		description: 'Get Deployment.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deployments.cancelDeployment': {
+	'deployments.cancel': {
 		method: 'POST',
 		path: '/v1/deployments/{id}/cancel',
 		description: 'Cancel Deployment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.listDomains': {
+	'domains.list': {
 		method: 'GET',
 		path: '/v1/domains',
 		description: 'List Domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.createDomain': {
+	'domains.create': {
 		method: 'POST',
 		path: '/v1/domains',
 		description: 'Create Domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.getDomain': {
+	'domains.get': {
 		method: 'GET',
 		path: '/v1/domains/{id}',
 		description: 'Get Domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.deleteDomain': {
+	'domains.delete': {
 		method: 'DELETE',
 		path: '/v1/domains/{id}',
 		description: 'Delete Domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domains.updateDomain': {
+	'domains.update': {
 		method: 'PATCH',
 		path: '/v1/domains/{id}',
 		description: 'Update Domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'instanceSnapshotEvents.listInstanceSnapshotEvents': {
+	'instanceSnapshotEvents.list': {
 		method: 'GET',
 		path: '/v1/instance_snapshot_events',
 		description: 'List Instance Snapshot Events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'instanceSnapshots.listInstanceSnapshots': {
+	'instanceSnapshots.list': {
 		method: 'GET',
 		path: '/v1/instance_snapshots',
 		description: 'List Instance Snapshots.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'instanceSnapshots.createInstanceSnapshot': {
+	'instanceSnapshots.create': {
 		method: 'POST',
 		path: '/v1/instance_snapshots',
 		description: 'Create Instance Snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'instanceSnapshots.getInstanceSnapshot': {
+	'instanceSnapshots.get': {
 		method: 'GET',
 		path: '/v1/instance_snapshots/{id}',
 		description: 'Get Instance Snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'instanceSnapshots.deleteInstanceSnapshot': {
+	'instanceSnapshots.delete': {
 		method: 'DELETE',
 		path: '/v1/instance_snapshots/{id}',
 		description: 'Delete Instance Snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'instanceEvents.listInstanceEvents': {
+	'instanceEvents.list': {
 		method: 'GET',
 		path: '/v1/instance_events',
 		description: 'List Instance events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'instances.listInstances': {
+	'instances.list': {
 		method: 'GET',
 		path: '/v1/instances',
 		description: 'List Instances.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'instances.getInstance': {
+	'instances.get': {
 		method: 'GET',
 		path: '/v1/instances/{id}',
 		description: 'Get Instance.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumeEvents.listPersistentVolumeEvents': {
+	'volumeEvents.list': {
 		method: 'GET',
 		path: '/v1/volume_events',
 		description: 'List Persistent Volume events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.listPersistentVolumes': {
+	'volumes.list': {
 		method: 'GET',
 		path: '/v1/volumes',
 		description: 'List all PersistentVolumes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.createPersistentVolume': {
+	'volumes.create': {
 		method: 'POST',
 		path: '/v1/volumes',
 		description: 'Create a PersistentVolume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.getPersistentVolume': {
+	'volumes.get': {
 		method: 'GET',
 		path: '/v1/volumes/{id}',
 		description: 'Get a PersistentVolume.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.deletePersistentVolume': {
+	'volumes.delete': {
 		method: 'DELETE',
 		path: '/v1/volumes/{id}',
 		description: 'Delete a PersistentVolume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.updatePersistentVolume': {
+	'volumes.update': {
 		method: 'POST',
 		path: '/v1/volumes/{id}',
 		description: 'Update a PersistentVolume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'provisioning.createStageAttempt': {
-		method: 'POST',
-		path: '/v1/provisioning/{deployment_id}/status/{stage}/{attempt}',
-		description: 'Create an attempt for a stage.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'provisioning.declareStageProgress': {
-		method: 'PATCH',
-		path: '/v1/provisioning/{deployment_id}/status/{stage}/{attempt}',
-		description: 'Declare stage progress.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'provisioning.declareStepProgress': {
-		method: 'PATCH',
-		path: '/v1/provisioning/{deployment_id}/status/{stage}/{attempt}/{step}',
-		description: 'Declare step progress.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'quotas.reviewOrganizationCapacity': {
-		method: 'POST',
-		path: '/v1/quotas/capacity',
-		description: 'DEPRECATED: Review Organization Capacity.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'quotas.getOrganizationQuotasUsage': {
+	'quotas.getUsage': {
 		method: 'GET',
 		path: '/v1/quotas/organizations/{organization_id}/usage',
 		description:
@@ -709,203 +582,196 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'regionalDeploymentEvents.listRegionalDeploymentEvents': {
+	'regionalDeploymentEvents.list': {
 		method: 'GET',
 		path: '/v1/regional_deployment_events',
 		description: 'List Regional Deployment events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'regionalDeployments.listRegionalDeployments': {
+	'regionalDeployments.list': {
 		method: 'GET',
 		path: '/v1/regional_deployments',
 		description: 'List Regional Deployments.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'regionalDeployments.getRegionalDeployment': {
+	'regionalDeployments.get': {
 		method: 'GET',
 		path: '/v1/regional_deployments/{id}',
 		description: 'Get Regional Deployment.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servicePools.listServicePools': {
+	'servicePools.list': {
 		method: 'GET',
 		path: '/v1/service_pools',
 		description: 'List ServicePools.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servicePools.createServicePool': {
+	'servicePools.create': {
 		method: 'POST',
 		path: '/v1/service_pools',
 		description: 'Create a ServicePool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servicePools.getServicePool': {
+	'servicePools.get': {
 		method: 'GET',
 		path: '/v1/service_pools/{id}',
 		description: 'Get a ServicePool.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servicePools.deleteServicePool': {
+	'servicePools.delete': {
 		method: 'DELETE',
 		path: '/v1/service_pools/{id}',
 		description: 'Delete a ServicePool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servicePools.updateServicePool': {
+	'servicePools.update': {
 		method: 'PUT',
 		path: '/v1/service_pools/{id}',
 		description: 'Update Service Pool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'serviceEvents.listServiceEvents': {
+	'serviceEvents.list': {
 		method: 'GET',
 		path: '/v1/service_events',
 		description: 'List Service events.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.listServices': {
+	'services.list': {
 		method: 'GET',
 		path: '/v1/services',
 		description: 'List Services.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createService': {
+	'services.create': {
 		method: 'POST',
 		path: '/v1/services',
 		description: 'Create Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getService': {
+	'services.get': {
 		method: 'GET',
 		path: '/v1/services/{id}',
 		description: 'Get Service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.deleteService': {
+	'services.delete': {
 		method: 'DELETE',
 		path: '/v1/services/{id}',
 		description: 'Delete Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.updateService': {
-		method: 'PUT',
-		path: '/v1/services/{id}',
-		description: 'Update Service.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'services.updateService2': {
+	'services.update': {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
 		description: 'Update Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.pauseService': {
+	'services.pause': {
 		method: 'POST',
 		path: '/v1/services/{id}/pause',
 		description: 'Pause Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.reDeploy': {
+	'services.redeploy': {
 		method: 'POST',
 		path: '/v1/services/{id}/redeploy',
 		description: 'ReDeploy Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.resumeService': {
+	'services.resume': {
 		method: 'POST',
 		path: '/v1/services/{id}/resume',
 		description: 'Resume Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceScaling': {
+	'services.getScaling': {
 		method: 'GET',
 		path: '/v1/services/{id}/scale',
 		description: 'Get Service Scaling.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.deleteServiceScaling': {
+	'services.deleteScaling': {
 		method: 'DELETE',
 		path: '/v1/services/{id}/scale',
 		description: 'Delete Service Scaling.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.updateServiceScaling': {
+	'services.updateScaling': {
 		method: 'PUT',
 		path: '/v1/services/{id}/scale',
 		description: 'Update Service Scaling.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'views.queryServicesView': {
+	'views.queryServices': {
 		method: 'GET',
 		path: '/v1/views/services',
 		description: 'Query the Services view.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snapshots.listSnapshots': {
+	'snapshots.list': {
 		method: 'GET',
 		path: '/v1/snapshots',
 		description: 'List all Snapshots.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snapshots.createSnapshot': {
+	'snapshots.create': {
 		method: 'POST',
 		path: '/v1/snapshots',
 		description: 'Create a Snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snapshots.getSnapshot': {
+	'snapshots.get': {
 		method: 'GET',
 		path: '/v1/snapshots/{id}',
 		description: 'Get a Snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snapshots.deleteSnapshot': {
+	'snapshots.delete': {
 		method: 'DELETE',
 		path: '/v1/snapshots/{id}',
 		description: 'Delete a Snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snapshots.updateSnapshot': {
+	'snapshots.rename': {
 		method: 'POST',
 		path: '/v1/snapshots/{id}',
 		description: 'Update a Snapshot.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'usages.getOrganizationUsage': {
+	'usages.getOrganization': {
 		method: 'GET',
 		path: '/v1/usages',
 		description: 'Get organization usage.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'usages.getOrganizationUsageDetails': {
+	'usages.getOrganizationDetails': {
 		method: 'GET',
 		path: '/v1/usages/details',
 		description: 'Get organization usage details.',

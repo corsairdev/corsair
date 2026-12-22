@@ -194,3 +194,13 @@ it('accepts encoded punctuation in identifiers and rejects traversal', async () 
 	}
 	throw new Error('Expected an operation with a string identifier');
 });
+
+it('uses one current route for each update and omits private provisioning reports', () => {
+	const paths = Object.values(routes).map((x) => x.path);
+	expect(paths).not.toContain('/v1/quotas/capacity');
+	expect(paths.some((path) => path.startsWith('/v1/provisioning/'))).toBe(
+		false,
+	);
+	expect(routes['services.update'].method).toBe('PATCH');
+	expect(routes['account.updateProfile'].path).toBe('/v2/account/profile');
+});

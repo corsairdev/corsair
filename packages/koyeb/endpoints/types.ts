@@ -15,34 +15,11 @@ const numeric = z.union([
 ]);
 
 export const koyebEndpointInputSchemas = {
-	'account.getAccountActivities': z.strictObject({
+	'account.listActivities': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-	}),
-	'account.createInvite': z.strictObject({
-		body: z.strictObject({
-			email: z.string().optional(),
-			name: z.string().optional(),
-			message: z.string().optional(),
-		}),
 	}),
 	'account.getCurrentOrganization': z.strictObject({}),
-	'account.listUserOrganizationInvitations': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
-		statuses: z
-			.array(z.enum(['INVALID', 'PENDING', 'ACCEPTED', 'REFUSED', 'EXPIRED']))
-			.optional(),
-	}),
-	'account.getUserOrganizationInvitation': z.strictObject({ id: pathId }),
-	'account.acceptOrganizationInvitation': z.strictObject({
-		id: pathId,
-		body: z.record(z.string(), z.json()),
-	}),
-	'account.declineOrganizationInvitation': z.strictObject({
-		id: pathId,
-		body: z.record(z.string(), z.json()),
-	}),
 	'account.listUserOrganizations': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -63,43 +40,20 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 	}),
 	'account.getCurrentUser': z.strictObject({}),
-	'account.updateUser': z.strictObject({
-		body: z.strictObject({
-			id: z.string().optional(),
-			email: z.string().optional(),
-			current_password: z.string().optional(),
-			password: z.string().optional(),
-			newsletter_subscribed: z.boolean().optional(),
-			name: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'account.updateUser2': z.strictObject({
-		body: z.strictObject({
-			id: z.string().optional(),
-			email: z.string().optional(),
-			current_password: z.string().optional(),
-			password: z.string().optional(),
-			newsletter_subscribed: z.boolean().optional(),
-			name: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'account.getUserSettings': z.strictObject({}),
-	'account.updateUserSettings': z.strictObject({
+	'account.getSettings': z.strictObject({}),
+	'account.updateSettings': z.strictObject({
 		body: z.strictObject({
 			failed_deployment_email_notification: z.boolean().optional(),
 		}),
 	}),
-	'billing.hasUnpaidInvoices': z.strictObject({}),
-	'billing.manage': z.strictObject({}),
-	'billing.nextInvoice': z.strictObject({}),
-	'organizations.createOrganization': z.strictObject({
+	'billing.checkUnpaidInvoices': z.strictObject({}),
+	'billing.getNextInvoice': z.strictObject({}),
+	'organizations.create': z.strictObject({
 		body: z.strictObject({ name: z.string().optional() }),
 	}),
-	'organizations.getOrganization': z.strictObject({ id: pathId }),
-	'organizations.deleteOrganization': z.strictObject({ id: pathId }),
-	'organizations.updateOrganization': z.strictObject({
+	'organizations.get': z.strictObject({ id: pathId }),
+	'organizations.delete': z.strictObject({ id: pathId }),
+	'organizations.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			id: z.string().optional(),
@@ -184,104 +138,19 @@ export const koyebEndpointInputSchemas = {
 		}),
 		update_mask: z.string().optional(),
 	}),
-	'organizations.updateOrganization2': z.strictObject({
-		id: pathId,
-		body: z.strictObject({
-			id: z.string().optional(),
-			external_id: z.string().optional(),
-			provisioning: z.boolean().optional(),
-			address1: z.string().optional(),
-			address2: z.string().optional(),
-			city: z.string().optional(),
-			postal_code: z.string().optional(),
-			state: z.string().optional(),
-			country: z.string().optional(),
-			company: z.boolean().optional(),
-			vat_number: z.string().optional(),
-			billing_name: z.string().optional(),
-			billing_email: z.string().optional(),
-			name: z.string().optional(),
-			plan: z
-				.enum([
-					'hobby',
-					'starter',
-					'startup',
-					'business',
-					'enterprise',
-					'internal',
-					'hobby23',
-					'no_plan',
-					'pro',
-					'scale',
-					'partner_csp',
-					'partner_csp_unit',
-				])
-				.optional(),
-			plan_updated_at: z.string().optional(),
-			has_payment_method: z.boolean().optional(),
-			subscription_id: z.string().optional(),
-			current_subscription_id: z.string().optional(),
-			latest_subscription_id: z.string().optional(),
-			signup_qualification: z.record(z.string(), z.json()).optional(),
-			status: z
-				.enum([
-					'WARNING',
-					'LOCKED',
-					'ACTIVE',
-					'DEACTIVATING',
-					'DEACTIVATED',
-					'DELETING',
-					'DELETED',
-				])
-				.optional(),
-			status_message: z
-				.enum([
-					'NEW',
-					'EMAIL_NOT_VALIDATED',
-					'BILLING_INFO_MISSING',
-					'LOCKED',
-					'PAYMENT_FAILURE',
-					'VALID',
-					'PENDING_VERIFICATION',
-					'VERIFICATION_FAILED',
-					'REVIEWING_ACCOUNT',
-					'PLAN_UPGRADE_REQUIRED',
-				])
-				.optional(),
-			deactivation_reason: z
-				.enum([
-					'INVALID',
-					'REQUESTED_BY_OWNER',
-					'SUBSCRIPTION_TERMINATION',
-					'LOCKED_BY_ADMIN',
-					'VERIFICATION_FAILED',
-					'TRIAL_DID_NOT_CONVERT',
-				])
-				.optional(),
-			verified: z.boolean().optional(),
-			qualifies_for_hobby23: z.boolean().optional(),
-			reprocess_after: z.string().optional(),
-			trialing: z.boolean().optional(),
-			trial_starts_at: z.string().optional(),
-			trial_ends_at: z.string().optional(),
-			email_domain_allowlist: z.array(z.string()).optional(),
-			default_project_id: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'organizations.deactivateOrganization': z.strictObject({
+	'organizations.deactivate': z.strictObject({
 		id: pathId,
 		body: z.strictObject({ skip_confirmation: z.boolean().optional() }),
 	}),
-	'organizations.updateOrganizationDefaultProject': z.strictObject({
+	'organizations.setDefaultProject': z.strictObject({
 		id: pathId,
 		body: z.strictObject({ default_project_id: z.string().optional() }),
 	}),
-	'organizations.updateOrganizationName': z.strictObject({
+	'organizations.rename': z.strictObject({
 		id: pathId,
 		body: z.strictObject({ name: z.string().optional() }),
 	}),
-	'organizations.updateOrganizationPlan': z.strictObject({
+	'organizations.changePlan': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			plan: z
@@ -303,11 +172,7 @@ export const koyebEndpointInputSchemas = {
 			coupon_code: z.string().optional(),
 		}),
 	}),
-	'organizations.reactivateOrganization': z.strictObject({
-		id: pathId,
-		body: z.record(z.string(), z.json()),
-	}),
-	'organizations.switchOrganization': z.strictObject({
+	'organizations.reactivate': z.strictObject({
 		id: pathId,
 		body: z.record(z.string(), z.json()),
 	}),
@@ -321,7 +186,7 @@ export const koyebEndpointInputSchemas = {
 		organization_id: pathId,
 		body: z.strictObject({ amount: z.string().optional() }),
 	}),
-	'account.updateUserV2': z.strictObject({
+	'account.updateProfile': z.strictObject({
 		body: z.strictObject({
 			id: z.string().optional(),
 			email: z.string().optional(),
@@ -332,22 +197,11 @@ export const koyebEndpointInputSchemas = {
 		}),
 		update_mask: z.string().optional(),
 	}),
-	'account.updateUserV22': z.strictObject({
-		body: z.strictObject({
-			id: z.string().optional(),
-			email: z.string().optional(),
-			current_password: z.string().optional(),
-			password: z.string().optional(),
-			newsletter_subscribed: z.boolean().optional(),
-			name: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'coupons.redeemCoupon': z.strictObject({
+	'coupons.redeem': z.strictObject({
 		body: z.strictObject({ code: z.string().optional() }),
 	}),
-	'coupons.checkCoupon': z.strictObject({ code: pathId }),
-	'organizationInvitations.listOrganizationInvitations': z.strictObject({
+	'coupons.check': z.strictObject({ code: pathId }),
+	'organizationInvitations.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		statuses: z
@@ -355,20 +209,20 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 		user_id: z.string().optional(),
 	}),
-	'organizationInvitations.createOrganizationInvitation': z.strictObject({
+	'organizationInvitations.create': z.strictObject({
 		body: z.strictObject({ email: z.string().optional() }),
 	}),
-	'organizationInvitations.getOrganizationInvitation': z.strictObject({
+	'organizationInvitations.get': z.strictObject({
 		id: pathId,
 	}),
-	'organizationInvitations.deleteOrganizationInvitation': z.strictObject({
+	'organizationInvitations.delete': z.strictObject({
 		id: pathId,
 	}),
-	'organizationInvitations.resendOrganizationInvitation': z.strictObject({
+	'organizationInvitations.resend': z.strictObject({
 		id: pathId,
 		body: z.record(z.string(), z.json()),
 	}),
-	'organizationMembers.listOrganizationMembers': z.strictObject({
+	'organizationMembers.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		organization_id: z.string().optional(),
@@ -387,36 +241,23 @@ export const koyebEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'organizationMembers.removeOrganizationMember': z.strictObject({
+	'organizationMembers.remove': z.strictObject({
 		id: pathId,
 	}),
-	'projects.listProjects': z.strictObject({
+	'projects.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	'projects.createProject': z.strictObject({
+	'projects.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
 		}),
 	}),
-	'projects.getProject': z.strictObject({ id: pathId }),
-	'projects.deleteProject': z.strictObject({ id: pathId }),
-	'projects.updateProject': z.strictObject({
-		id: pathId,
-		body: z.strictObject({
-			id: z.string().optional(),
-			name: z.string().optional(),
-			description: z.string().optional(),
-			organization_id: z.string().optional(),
-			updated_at: z.string().optional(),
-			created_at: z.string().optional(),
-			service_count: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'projects.updateProject2': z.strictObject({
+	'projects.get': z.strictObject({ id: pathId }),
+	'projects.delete': z.strictObject({ id: pathId }),
+	'projects.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			id: z.string().optional(),
@@ -430,18 +271,17 @@ export const koyebEndpointInputSchemas = {
 		update_mask: z.string().optional(),
 	}),
 	'organizations.getQuotas': z.strictObject({ organization_id: pathId }),
-	'subscriptions.getSubscription': z.strictObject({ id: pathId }),
-	'organizations.getOrganizationSummary': z.strictObject({
+	'subscriptions.get': z.strictObject({ id: pathId }),
+	'organizations.getSummary': z.strictObject({
 		organization_id: pathId,
 	}),
-	'users.deleteUser': z.strictObject({ id: pathId }),
-	'users.deleteUserV2': z.strictObject({ id: pathId }),
-	'activities.listActivities': z.strictObject({
+	'users.delete': z.strictObject({ id: pathId }),
+	'activities.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		types: z.array(z.string()).optional(),
 	}),
-	'notifications.listNotifications': z.strictObject({
+	'notifications.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		mark_read: z.string().optional(),
@@ -450,12 +290,12 @@ export const koyebEndpointInputSchemas = {
 		unseen: z.string().optional(),
 	}),
 	'catalog.listDatacenters': z.strictObject({}),
-	'catalog.listCatalogInstances': z.strictObject({
+	'catalog.listInstances': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		id: z.string().optional(),
 	}),
-	'catalog.getCatalogInstance': z.strictObject({ id: pathId }),
+	'catalog.getInstance': z.strictObject({ id: pathId }),
 	'catalog.listRegions': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -463,12 +303,12 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'catalog.getRegion': z.strictObject({ id: pathId }),
 	'catalog.listUsage': z.strictObject({ region: z.string().optional() }),
-	'quotas.getOrganizationWorkspaceQuotas': z.strictObject({
+	'quotas.getWorkspaceLimits': z.strictObject({
 		organization_id: pathId,
 		workspace_id: pathId,
 	}),
-	'search.search': z.strictObject({ query: z.string().optional() }),
-	'appEvents.listAppEvents': z.strictObject({
+	'search.query': z.strictObject({ query: z.string().optional() }),
+	'appEvents.list': z.strictObject({
 		app_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
@@ -481,7 +321,7 @@ export const koyebEndpointInputSchemas = {
 		name: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'apps.createApp': z.strictObject({
+	'apps.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			life_cycle: z
@@ -489,9 +329,9 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'apps.getApp': z.strictObject({ id: pathId }),
-	'apps.deleteApp': z.strictObject({ id: pathId }),
-	'apps.updateApp': z.strictObject({
+	'apps.get': z.strictObject({ id: pathId }),
+	'apps.delete': z.strictObject({ id: pathId }),
+	'apps.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -501,31 +341,21 @@ export const koyebEndpointInputSchemas = {
 		}),
 		update_mask: z.string().optional(),
 	}),
-	'apps.updateApp2': z.strictObject({
-		id: pathId,
-		body: z.strictObject({
-			name: z.string().optional(),
-			life_cycle: z
-				.strictObject({ delete_when_empty: z.boolean().optional() })
-				.optional(),
-		}),
-		update_mask: z.string().optional(),
-	}),
-	'apps.pauseApp': z.strictObject({ id: pathId }),
-	'apps.resumeApp': z.strictObject({ id: pathId }),
-	'deployment.getDeploymentScaling': z.strictObject({
+	'apps.pause': z.strictObject({ id: pathId }),
+	'apps.resume': z.strictObject({ id: pathId }),
+	'deployments.getScaling': z.strictObject({
 		id: pathId,
 		region: z.string().optional(),
 		replica_index: z.number().int().optional(),
 	}),
-	'deploymentEvents.listDeploymentEvents': z.strictObject({
+	'deploymentEvents.list': z.strictObject({
 		deployment_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'deployments.listDeployments': z.strictObject({
+	'deployments.list': z.strictObject({
 		app_id: z.string().optional(),
 		service_id: z.string().optional(),
 		limit: z.string().optional(),
@@ -554,9 +384,9 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'deployments.getDeployment': z.strictObject({ id: pathId }),
-	'deployments.cancelDeployment': z.strictObject({ id: pathId }),
-	'domains.listDomains': z.strictObject({
+	'deployments.get': z.strictObject({ id: pathId }),
+	'deployments.cancel': z.strictObject({ id: pathId }),
+	'domains.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		types: z.array(z.enum(['AUTOASSIGNED', 'CUSTOM'])).optional(),
@@ -567,7 +397,7 @@ export const koyebEndpointInputSchemas = {
 		name: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'domains.createDomain': z.strictObject({
+	'domains.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			type: z.enum(['AUTOASSIGNED', 'CUSTOM']).optional(),
@@ -578,9 +408,9 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'domains.getDomain': z.strictObject({ id: pathId }),
-	'domains.deleteDomain': z.strictObject({ id: pathId }),
-	'domains.updateDomain': z.strictObject({
+	'domains.get': z.strictObject({ id: pathId }),
+	'domains.delete': z.strictObject({ id: pathId }),
+	'domains.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			app_id: z.string().optional(),
@@ -589,14 +419,14 @@ export const koyebEndpointInputSchemas = {
 		update_mask: z.string().optional(),
 		dry_run: z.boolean().optional(),
 	}),
-	'instanceSnapshotEvents.listInstanceSnapshotEvents': z.strictObject({
+	'instanceSnapshotEvents.list': z.strictObject({
 		instance_snapshot_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'instanceSnapshots.listInstanceSnapshots': z.strictObject({
+	'instanceSnapshots.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		name: z.string().optional(),
@@ -621,7 +451,7 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'instanceSnapshots.createInstanceSnapshot': z.strictObject({
+	'instanceSnapshots.create': z.strictObject({
 		body: z.strictObject({
 			instance_id: z.string().optional(),
 			name: z.string().optional(),
@@ -634,16 +464,16 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'instanceSnapshots.getInstanceSnapshot': z.strictObject({ id: pathId }),
-	'instanceSnapshots.deleteInstanceSnapshot': z.strictObject({ id: pathId }),
-	'instanceEvents.listInstanceEvents': z.strictObject({
+	'instanceSnapshots.get': z.strictObject({ id: pathId }),
+	'instanceSnapshots.delete': z.strictObject({ id: pathId }),
+	'instanceEvents.list': z.strictObject({
 		instance_ids: z.array(z.string()).optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'instances.listInstances': z.strictObject({
+	'instances.list': z.strictObject({
 		app_id: z.string().optional(),
 		service_id: z.string().optional(),
 		deployment_id: z.string().optional(),
@@ -671,15 +501,15 @@ export const koyebEndpointInputSchemas = {
 		ending_time: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'instances.getInstance': z.strictObject({ id: pathId }),
-	'volumeEvents.listPersistentVolumeEvents': z.strictObject({
+	'instances.get': z.strictObject({ id: pathId }),
+	'volumeEvents.list': z.strictObject({
 		persistent_volume_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'volumes.listPersistentVolumes': z.strictObject({
+	'volumes.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		service_id: z.string().optional(),
@@ -687,7 +517,7 @@ export const koyebEndpointInputSchemas = {
 		name: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'volumes.createPersistentVolume': z.strictObject({
+	'volumes.create': z.strictObject({
 		body: z.strictObject({
 			volume_type: z
 				.enum([
@@ -702,111 +532,39 @@ export const koyebEndpointInputSchemas = {
 			snapshot_id: z.string().optional(),
 		}),
 	}),
-	'volumes.getPersistentVolume': z.strictObject({ id: pathId }),
-	'volumes.deletePersistentVolume': z.strictObject({ id: pathId }),
-	'volumes.updatePersistentVolume': z.strictObject({
+	'volumes.get': z.strictObject({ id: pathId }),
+	'volumes.delete': z.strictObject({ id: pathId }),
+	'volumes.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
 			max_size: z.number().int().optional(),
 		}),
 	}),
-	'provisioning.createStageAttempt': z.strictObject({
-		deployment_id: pathId,
-		stage: pathId,
-		attempt: pathId,
-		body: z.strictObject({
-			secret: z.string().optional(),
-			status: z
-				.enum([
-					'UNKNOWN',
-					'PENDING',
-					'RUNNING',
-					'FAILED',
-					'COMPLETED',
-					'ABORTED',
-				])
-				.optional(),
-			started_at: z.string().optional(),
-			messages: z.array(z.string()).optional(),
-			steps: z.array(z.string()).optional(),
-		}),
-	}),
-	'provisioning.declareStageProgress': z.strictObject({
-		deployment_id: pathId,
-		stage: pathId,
-		attempt: pathId,
-		body: z.strictObject({
-			secret: z.string().optional(),
-			status: z
-				.enum([
-					'UNKNOWN',
-					'PENDING',
-					'RUNNING',
-					'FAILED',
-					'COMPLETED',
-					'ABORTED',
-				])
-				.optional(),
-			finished_at: z.string().optional(),
-			messages: z.array(z.string()).optional(),
-			image_pushed: z.boolean().optional(),
-			internal_failure: z.boolean().optional(),
-			retryable_failure: z.boolean().optional(),
-		}),
-	}),
-	'provisioning.declareStepProgress': z.strictObject({
-		deployment_id: pathId,
-		stage: pathId,
-		attempt: pathId,
-		step: pathId,
-		body: z.strictObject({
-			secret: z.string().optional(),
-			status: z
-				.enum([
-					'UNKNOWN',
-					'PENDING',
-					'RUNNING',
-					'FAILED',
-					'COMPLETED',
-					'ABORTED',
-				])
-				.optional(),
-			started_at: z.string().optional(),
-			finished_at: z.string().optional(),
-			messages: z.array(z.string()).optional(),
-		}),
-	}),
-	'quotas.reviewOrganizationCapacity': z.strictObject({
-		body: z.strictObject({
-			plan: z.string().optional(),
-			trialing: z.boolean().optional(),
-		}),
-	}),
-	'quotas.getOrganizationQuotasUsage': z.strictObject({
+	'quotas.getUsage': z.strictObject({
 		organization_id: pathId,
 	}),
-	'regionalDeploymentEvents.listRegionalDeploymentEvents': z.strictObject({
+	'regionalDeploymentEvents.list': z.strictObject({
 		regional_deployment_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'regionalDeployments.listRegionalDeployments': z.strictObject({
+	'regionalDeployments.list': z.strictObject({
 		deployment_id: z.string().optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'regionalDeployments.getRegionalDeployment': z.strictObject({ id: pathId }),
-	'servicePools.listServicePools': z.strictObject({
+	'regionalDeployments.get': z.strictObject({ id: pathId }),
+	'servicePools.list': z.strictObject({
 		name: z.string().optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		status: z.string().optional(),
 	}),
-	'servicePools.createServicePool': z.strictObject({
+	'servicePools.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			size: z.number().int().optional(),
@@ -1076,9 +834,9 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'servicePools.getServicePool': z.strictObject({ id: pathId }),
-	'servicePools.deleteServicePool': z.strictObject({ id: pathId }),
-	'servicePools.updateServicePool': z.strictObject({
+	'servicePools.get': z.strictObject({ id: pathId }),
+	'servicePools.delete': z.strictObject({ id: pathId }),
+	'servicePools.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			size: z.number().int().optional(),
@@ -1349,14 +1107,14 @@ export const koyebEndpointInputSchemas = {
 		}),
 		update_mask: z.string().optional(),
 	}),
-	'serviceEvents.listServiceEvents': z.strictObject({
+	'serviceEvents.list': z.strictObject({
 		service_id: z.string().optional(),
 		types: z.array(z.string()).optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		order: z.string().optional(),
 	}),
-	'services.listServices': z.strictObject({
+	'services.list': z.strictObject({
 		app_id: z.string().optional(),
 		limit: z.string().optional(),
 		offset: z.string().optional(),
@@ -1391,7 +1149,7 @@ export const koyebEndpointInputSchemas = {
 		regions: z.array(z.string()).optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'services.createService': z.strictObject({
+	'services.create': z.strictObject({
 		body: z.strictObject({
 			app_id: z.string().optional(),
 			definition: z
@@ -1670,9 +1428,9 @@ export const koyebEndpointInputSchemas = {
 		}),
 		dry_run: z.boolean().optional(),
 	}),
-	'services.getService': z.strictObject({ id: pathId }),
-	'services.deleteService': z.strictObject({ id: pathId }),
-	'services.updateService': z.strictObject({
+	'services.get': z.strictObject({ id: pathId }),
+	'services.delete': z.strictObject({ id: pathId }),
+	'services.update': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			definition: z
@@ -2026,362 +1784,8 @@ export const koyebEndpointInputSchemas = {
 		update_mask: z.string().optional(),
 		dry_run: z.boolean().optional(),
 	}),
-	'services.updateService2': z.strictObject({
-		id: pathId,
-		body: z.strictObject({
-			definition: z
-				.strictObject({
-					name: z.string().optional(),
-					type: z
-						.enum([
-							'INVALID',
-							'WEB',
-							'WORKER',
-							'DATABASE',
-							'SANDBOX',
-							'INFERENCE',
-						])
-						.optional(),
-					strategy: z
-						.strictObject({
-							type: z
-								.enum([
-									'DEPLOYMENT_STRATEGY_TYPE_INVALID',
-									'DEPLOYMENT_STRATEGY_TYPE_DEFAULT',
-									'DEPLOYMENT_STRATEGY_TYPE_CANARY',
-									'DEPLOYMENT_STRATEGY_TYPE_ROLLING',
-									'DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN',
-									'DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE',
-								])
-								.optional(),
-						})
-						.optional(),
-					routes: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								path: z.string().optional(),
-								security_policies: z
-									.strictObject({
-										basic_auths: z.json().optional(),
-										api_keys: z.json().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.string().optional(),
-							}),
-						)
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					env: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								key: z.string().optional(),
-								value: z.string().optional(),
-								secret: z.string().optional(),
-							}),
-						)
-						.optional(),
-					regions: z.array(z.string()).optional(),
-					scalings: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								min: z.number().int().optional(),
-								max: z.number().int().optional(),
-								targets: z.array(z.json()).optional(),
-							}),
-						)
-						.optional(),
-					instance_types: z
-						.array(
-							z.strictObject({
-								scopes: z.array(z.string()).optional(),
-								type: z.string().optional(),
-							}),
-						)
-						.optional(),
-					health_checks: z
-						.array(
-							z.strictObject({
-								grace_period: z.number().int().optional(),
-								interval: z.number().int().optional(),
-								restart_limit: z.number().int().optional(),
-								timeout: z.number().int().optional(),
-								tcp: z
-									.strictObject({ port: z.number().int().optional() })
-									.optional(),
-								http: z
-									.strictObject({
-										port: z.number().int().optional(),
-										path: z.string().optional(),
-										method: z.string().optional(),
-										headers: z.json().optional(),
-									})
-									.optional(),
-								grpc: z
-									.strictObject({
-										port: z.number().int().optional(),
-										service: z.string().optional(),
-									})
-									.optional(),
-							}),
-						)
-						.optional(),
-					volumes: z
-						.array(
-							z.strictObject({
-								id: z.string().optional(),
-								path: z.string().optional(),
-								replica_index: z.number().int().optional(),
-								scopes: z.array(z.string()).optional(),
-							}),
-						)
-						.optional(),
-					config_files: z
-						.array(
-							z.strictObject({
-								path: z.string().optional(),
-								permissions: z.string().optional(),
-								content: z.string().optional(),
-							}),
-						)
-						.optional(),
-					skip_cache: z.boolean().optional(),
-					mesh: z
-						.enum([
-							'DEPLOYMENT_MESH_AUTO',
-							'DEPLOYMENT_MESH_ENABLED',
-							'DEPLOYMENT_MESH_DISABLED',
-						])
-						.optional(),
-					network_policy: z
-						.strictObject({
-							egress: z
-								.strictObject({
-									mode: z
-										.enum([
-											'EGRESS_POLICY_MODE_DEFAULT',
-											'EGRESS_POLICY_MODE_DENY_ALL',
-										])
-										.optional(),
-									allow_list: z.array(z.json()).optional(),
-								})
-								.optional(),
-							mesh: z
-								.strictObject({
-									scope: z
-										.enum([
-											'MESH_SCOPE_UNSPECIFIED',
-											'MESH_SCOPE_ORGANIZATION',
-											'MESH_SCOPE_WORKSPACE',
-											'MESH_SCOPE_APP',
-											'MESH_SCOPE_CUSTOM',
-										])
-										.optional(),
-									name: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					kill_timeout_secs: z.number().int().optional(),
-					container_runtime: z.string().optional(),
-					image_volumes: z
-						.array(
-							z.strictObject({
-								image: z.string().optional(),
-								path: z.string().optional(),
-							}),
-						)
-						.optional(),
-					docker: z
-						.strictObject({
-							image: z.string().optional(),
-							command: z.string().optional(),
-							args: z.array(z.string()).optional(),
-							image_registry_secret: z.string().optional(),
-							entrypoint: z.array(z.string()).optional(),
-							privileged: z.boolean().optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							repository: z.string().optional(),
-							branch: z.string().optional(),
-							tag: z.string().optional(),
-							sha: z.string().optional(),
-							build_command: z.string().optional(),
-							run_command: z.string().optional(),
-							no_deploy_on_push: z.boolean().optional(),
-							workdir: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							credential_source: z.string().optional(),
-							skip_submodules: z.boolean().optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									pg_version: z.number().int().optional(),
-									region: z.string().optional(),
-									instance_type: z.string().optional(),
-									roles: z.array(z.json()).optional(),
-									databases: z.array(z.json()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							id: z.string().optional(),
-							buildpack: z
-								.strictObject({
-									build_command: z.string().optional(),
-									run_command: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-							docker: z
-								.strictObject({
-									dockerfile: z.string().optional(),
-									entrypoint: z.array(z.string()).optional(),
-									command: z.string().optional(),
-									args: z.array(z.string()).optional(),
-									target: z.string().optional(),
-									privileged: z.boolean().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					model: z
-						.strictObject({
-							model: z.string().optional(),
-							version: z.string().optional(),
-							flavor: z.string().optional(),
-						})
-						.optional(),
-				})
-				.optional(),
-			metadata: z
-				.strictObject({
-					trigger: z
-						.strictObject({
-							type: z
-								.enum(['UNKNOWN_TYPE', 'GIT', 'RESUME', 'DATABASE_SYNC'])
-								.optional(),
-							actor: z.enum(['UNKNOWN_ACTOR', 'USER', 'SYSTEM']).optional(),
-							git: z
-								.strictObject({
-									provider: z.enum(['UNKNOWN', 'GITHUB']).optional(),
-									repository: z.string().optional(),
-									branch: z.string().optional(),
-									sha: z.string().optional(),
-									message: z.string().optional(),
-									sender_username: z.string().optional(),
-									sender_avatar_url: z.string().optional(),
-									sender_profile_url: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					database: z
-						.strictObject({
-							neon_postgres: z
-								.strictObject({
-									reset_role_passwords: z.array(z.string()).optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					git: z
-						.strictObject({
-							last_provisioned_deployment_id: z.string().optional(),
-							git_env: z
-								.strictObject({
-									sha: z.string().optional(),
-									commit_author: z.string().optional(),
-									commit_message: z.string().optional(),
-								})
-								.optional(),
-						})
-						.optional(),
-					archive: z
-						.strictObject({
-							last_provisioned_deployment_id: z.string().optional(),
-						})
-						.optional(),
-					proxy_ports: z
-						.array(
-							z.strictObject({
-								host: z.string().optional(),
-								public_port: z.number().int().optional(),
-								port: z.number().int().optional(),
-								protocol: z.enum(['tcp']).optional(),
-							}),
-						)
-						.optional(),
-					sandbox: z
-						.strictObject({
-							public_url: z.string().optional(),
-							routing_key: z.string().optional(),
-							internal_url: z.string().optional(),
-						})
-						.optional(),
-					docker: z
-						.strictObject({
-							resolved_digest: z.string().optional(),
-							resolved_entrypoint: z.array(z.string()).optional(),
-							resolved_cmd: z.array(z.string()).optional(),
-						})
-						.optional(),
-				})
-				.optional(),
-			skip_build: z.boolean().optional(),
-			save_only: z.boolean().optional(),
-			life_cycle: z
-				.strictObject({
-					delete_after_sleep: z.number().int().optional(),
-					delete_after_create: z.number().int().optional(),
-				})
-				.optional(),
-			instance_snapshot_id: z.string().optional(),
-		}),
-		update_mask: z.string().optional(),
-		dry_run: z.boolean().optional(),
-	}),
-	'services.pauseService': z.strictObject({ id: pathId }),
-	'services.reDeploy': z.strictObject({
+	'services.pause': z.strictObject({ id: pathId }),
+	'services.redeploy': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			deployment_group: z.string().optional(),
@@ -2390,14 +1794,14 @@ export const koyebEndpointInputSchemas = {
 			skip_build: z.boolean().optional(),
 		}),
 	}),
-	'services.resumeService': z.strictObject({
+	'services.resume': z.strictObject({
 		id: pathId,
 		skip_build: z.boolean().optional(),
 		use_cache: z.boolean().optional(),
 	}),
-	'services.getServiceScaling': z.strictObject({ id: pathId }),
-	'services.deleteServiceScaling': z.strictObject({ id: pathId }),
-	'services.updateServiceScaling': z.strictObject({
+	'services.getScaling': z.strictObject({ id: pathId }),
+	'services.deleteScaling': z.strictObject({ id: pathId }),
+	'services.updateScaling': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			scalings: z
@@ -2410,7 +1814,7 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'views.queryServicesView': z.strictObject({
+	'views.queryServices': z.strictObject({
 		search: z.string().optional(),
 		'filters.types': z
 			.array(
@@ -2487,7 +1891,7 @@ export const koyebEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'snapshots.listSnapshots': z.strictObject({
+	'snapshots.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
 		organization_id: z.string().optional(),
@@ -2507,23 +1911,23 @@ export const koyebEndpointInputSchemas = {
 		region: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
-	'snapshots.createSnapshot': z.strictObject({
+	'snapshots.create': z.strictObject({
 		body: z.strictObject({
 			parent_volume_id: z.string().optional(),
 			name: z.string().optional(),
 		}),
 	}),
-	'snapshots.getSnapshot': z.strictObject({ id: pathId }),
-	'snapshots.deleteSnapshot': z.strictObject({ id: pathId }),
-	'snapshots.updateSnapshot': z.strictObject({
+	'snapshots.get': z.strictObject({ id: pathId }),
+	'snapshots.delete': z.strictObject({ id: pathId }),
+	'snapshots.rename': z.strictObject({
 		id: pathId,
 		body: z.strictObject({ name: z.string().optional() }),
 	}),
-	'usages.getOrganizationUsage': z.strictObject({
+	'usages.getOrganization': z.strictObject({
 		starting_time: z.string().optional(),
 		ending_time: z.string().optional(),
 	}),
-	'usages.getOrganizationUsageDetails': z.strictObject({
+	'usages.getOrganizationDetails': z.strictObject({
 		starting_time: z.string().optional(),
 		ending_time: z.string().optional(),
 		limit: z.string().optional(),
@@ -2532,7 +1936,7 @@ export const koyebEndpointInputSchemas = {
 	}),
 };
 export const koyebEndpointOutputSchemas = {
-	'account.getAccountActivities': z.looseObject({
+	'account.listActivities': z.looseObject({
 		activities: z
 			.array(
 				z.looseObject({
@@ -2545,7 +1949,6 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'account.createInvite': z.record(z.string(), z.json()),
 	'account.getCurrentOrganization': z.looseObject({
 		organization: z
 			.looseObject({
@@ -2581,100 +1984,6 @@ export const koyebEndpointOutputSchemas = {
 				trial_ends_at: z.string().nullish(),
 				email_domain_allowlist: z.array(z.string()).nullish(),
 				default_project_id: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'account.listUserOrganizationInvitations': z.looseObject({
-		invitations: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'account.getUserOrganizationInvitation': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				organization: z
-					.looseObject({
-						id: z.string().nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.string().nullish(),
-				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
-				inviter_id: z.string().nullish(),
-				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'account.acceptOrganizationInvitation': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				organization: z
-					.looseObject({
-						id: z.string().nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.string().nullish(),
-				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
-				inviter_id: z.string().nullish(),
-				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'account.declineOrganizationInvitation': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				organization: z
-					.looseObject({
-						id: z.string().nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.string().nullish(),
-				invitee: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
-				inviter_id: z.string().nullish(),
-				inviter: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-					.nullish(),
 			})
 			.nullish(),
 	}),
@@ -2714,49 +2023,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'account.updateUser': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'account.updateUser2': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'account.getUserSettings': z.looseObject({
+	'account.getSettings': z.looseObject({
 		settings: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2765,7 +2032,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'account.updateUserSettings': z.looseObject({
+	'account.updateSettings': z.looseObject({
 		settings: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2774,11 +2041,10 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'billing.hasUnpaidInvoices': z.looseObject({
+	'billing.checkUnpaidInvoices': z.looseObject({
 		has_unpaid_invoices: z.boolean().nullish(),
 	}),
-	'billing.manage': z.looseObject({ url: z.string().nullish() }),
-	'billing.nextInvoice': z.looseObject({
+	'billing.getNextInvoice': z.looseObject({
 		stripe_invoice: z.record(z.string(), z.json()).nullish(),
 		lines: z.array(z.looseObject({})).nullish(),
 		discounts: z
@@ -2790,7 +2056,7 @@ export const koyebEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'organizations.createOrganization': z.looseObject({
+	'organizations.create': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2828,7 +2094,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.getOrganization': z.looseObject({
+	'organizations.get': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2866,7 +2132,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.deleteOrganization': z.looseObject({
+	'organizations.delete': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2904,7 +2170,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.updateOrganization': z.looseObject({
+	'organizations.update': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2942,7 +2208,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.updateOrganization2': z.looseObject({
+	'organizations.deactivate': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -2980,7 +2246,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.deactivateOrganization': z.looseObject({
+	'organizations.setDefaultProject': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3018,7 +2284,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.updateOrganizationDefaultProject': z.looseObject({
+	'organizations.rename': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3056,7 +2322,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.updateOrganizationName': z.looseObject({
+	'organizations.changePlan': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3094,7 +2360,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.updateOrganizationPlan': z.looseObject({
+	'organizations.reactivate': z.looseObject({
 		organization: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3132,45 +2398,6 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.reactivateOrganization': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.string().nullish(),
-				external_id: z.string().nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.string().nullish(),
-				current_subscription_id: z.string().nullish(),
-				latest_subscription_id: z.string().nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.switchOrganization': z.record(z.string(), z.json()),
 	'organizations.getBudget': z.looseObject({
 		budget: z
 			.looseObject({
@@ -3196,7 +2423,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'account.updateUserV2': z.looseObject({
+	'account.updateProfile': z.looseObject({
 		user: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3217,35 +2444,14 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'account.updateUserV22': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'coupons.redeemCoupon': z.record(z.string(), z.json()),
-	'coupons.checkCoupon': z.looseObject({
+	'coupons.redeem': z.record(z.string(), z.json()),
+	'coupons.check': z.looseObject({
 		name: z.string(),
 		percent_off: numeric.nullish(),
 		amount_off: z.string().nullish(),
 		currency: z.string().nullish(),
 	}),
-	'organizationInvitations.listOrganizationInvitations': z.looseObject({
+	'organizationInvitations.list': z.looseObject({
 		invitations: z
 			.array(
 				z.looseObject({
@@ -3258,7 +2464,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		count: numeric.nullish(),
 	}),
-	'organizationInvitations.createOrganizationInvitation': z.looseObject({
+	'organizationInvitations.create': z.looseObject({
 		invitation: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3285,7 +2491,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizationInvitations.getOrganizationInvitation': z.looseObject({
+	'organizationInvitations.get': z.looseObject({
 		invitation: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3312,11 +2518,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizationInvitations.deleteOrganizationInvitation': z.record(
-		z.string(),
-		z.json(),
-	),
-	'organizationInvitations.resendOrganizationInvitation': z.looseObject({
+	'organizationInvitations.delete': z.record(z.string(), z.json()),
+	'organizationInvitations.resend': z.looseObject({
 		invitation: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3343,7 +2546,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizationMembers.listOrganizationMembers': z.looseObject({
+	'organizationMembers.list': z.looseObject({
 		members: z
 			.array(
 				z.looseObject({
@@ -3356,7 +2559,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		count: numeric.nullish(),
 	}),
-	'organizationMembers.removeOrganizationMember': z.looseObject({
+	'organizationMembers.remove': z.looseObject({
 		member: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3379,7 +2582,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'projects.listProjects': z.looseObject({
+	'projects.list': z.looseObject({
 		projects: z
 			.array(
 				z.looseObject({
@@ -3392,7 +2595,7 @@ export const koyebEndpointOutputSchemas = {
 		limit: numeric.nullish(),
 		offset: numeric.nullish(),
 	}),
-	'projects.createProject': z.looseObject({
+	'projects.create': z.looseObject({
 		project: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3405,7 +2608,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'projects.getProject': z.looseObject({
+	'projects.get': z.looseObject({
 		project: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3418,21 +2621,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'projects.deleteProject': z.record(z.string(), z.json()),
-	'projects.updateProject': z.looseObject({
-		project: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				service_count: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'projects.updateProject2': z.looseObject({
+	'projects.delete': z.record(z.string(), z.json()),
+	'projects.update': z.looseObject({
 		project: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3475,7 +2665,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'subscriptions.getSubscription': z.looseObject({
+	'subscriptions.get': z.looseObject({
 		subscription: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3505,7 +2695,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'organizations.getOrganizationSummary': z.looseObject({
+	'organizations.getSummary': z.looseObject({
 		summary: z
 			.looseObject({
 				organization_id: z.string().nullish(),
@@ -3519,7 +2709,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.deleteUser': z.looseObject({
+	'users.delete': z.looseObject({
 		user: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3540,28 +2730,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'users.deleteUserV2': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.string().nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.string().nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'activities.listActivities': z.looseObject({
+	'activities.list': z.looseObject({
 		activities: z
 			.array(
 				z.looseObject({
@@ -3574,7 +2743,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'notifications.listNotifications': z.looseObject({
+	'notifications.list': z.looseObject({
 		notifications: z
 			.array(
 				z.looseObject({
@@ -3594,7 +2763,7 @@ export const koyebEndpointOutputSchemas = {
 	'catalog.listDatacenters': z.looseObject({
 		datacenters: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
 	}),
-	'catalog.listCatalogInstances': z.looseObject({
+	'catalog.listInstances': z.looseObject({
 		instances: z
 			.array(
 				z.looseObject({
@@ -3608,7 +2777,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		count: numeric.nullish(),
 	}),
-	'catalog.getCatalogInstance': z.looseObject({
+	'catalog.getInstance': z.looseObject({
 		instance: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3668,7 +2837,7 @@ export const koyebEndpointOutputSchemas = {
 			.looseObject({ instances: z.record(z.string(), z.json()).nullish() })
 			.nullish(),
 	}),
-	'quotas.getOrganizationWorkspaceQuotas': z.looseObject({
+	'quotas.getWorkspaceLimits': z.looseObject({
 		quotas: z
 			.looseObject({
 				apps: z.string().nullish(),
@@ -3698,7 +2867,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'search.search': z.looseObject({
+	'search.query': z.looseObject({
 		organizations: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
@@ -3732,7 +2901,7 @@ export const koyebEndpointOutputSchemas = {
 			.nullish(),
 		instances: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
 	}),
-	'appEvents.listAppEvents': z.looseObject({
+	'appEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -3759,7 +2928,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'apps.createApp': z.looseObject({
+	'apps.create': z.looseObject({
 		app: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3780,7 +2949,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'apps.getApp': z.looseObject({
+	'apps.get': z.looseObject({
 		app: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3801,8 +2970,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'apps.deleteApp': z.record(z.string(), z.json()),
-	'apps.updateApp': z.looseObject({
+	'apps.delete': z.record(z.string(), z.json()),
+	'apps.update': z.looseObject({
 		app: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3823,35 +2992,14 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'apps.updateApp2': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'apps.pauseApp': z.record(z.string(), z.json()),
-	'apps.resumeApp': z.record(z.string(), z.json()),
-	'deployment.getDeploymentScaling': z.looseObject({
+	'apps.pause': z.record(z.string(), z.json()),
+	'apps.resume': z.record(z.string(), z.json()),
+	'deployments.getScaling': z.looseObject({
 		replicas: z
 			.array(z.looseObject({ region: z.string().nullish() }))
 			.nullish(),
 	}),
-	'deploymentEvents.listDeploymentEvents': z.looseObject({
+	'deploymentEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -3862,7 +3010,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'deployments.listDeployments': z.looseObject({
+	'deployments.list': z.looseObject({
 		deployments: z
 			.array(
 				z.looseObject({
@@ -3877,7 +3025,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'deployments.getDeployment': z.looseObject({
+	'deployments.get': z.looseObject({
 		deployment: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3913,8 +3061,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'deployments.cancelDeployment': z.record(z.string(), z.json()),
-	'domains.listDomains': z.looseObject({
+	'deployments.cancel': z.record(z.string(), z.json()),
+	'domains.list': z.looseObject({
 		domains: z
 			.array(
 				z.looseObject({
@@ -3930,7 +3078,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		count: numeric.nullish(),
 	}),
-	'domains.createDomain': z.looseObject({
+	'domains.create': z.looseObject({
 		domain: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3952,7 +3100,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domains.getDomain': z.looseObject({
+	'domains.get': z.looseObject({
 		domain: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3974,8 +3122,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domains.deleteDomain': z.record(z.string(), z.json()),
-	'domains.updateDomain': z.looseObject({
+	'domains.delete': z.record(z.string(), z.json()),
+	'domains.update': z.looseObject({
 		domain: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -3997,7 +3145,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instanceSnapshotEvents.listInstanceSnapshotEvents': z.looseObject({
+	'instanceSnapshotEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -4008,7 +3156,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'instanceSnapshots.listInstanceSnapshots': z.looseObject({
+	'instanceSnapshots.list': z.looseObject({
 		instance_snapshots: z
 			.array(
 				z.looseObject({
@@ -4025,7 +3173,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'instanceSnapshots.createInstanceSnapshot': z.looseObject({
+	'instanceSnapshots.create': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4047,7 +3195,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instanceSnapshots.getInstanceSnapshot': z.looseObject({
+	'instanceSnapshots.get': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4069,7 +3217,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instanceSnapshots.deleteInstanceSnapshot': z.looseObject({
+	'instanceSnapshots.delete': z.looseObject({
 		instance_snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4091,7 +3239,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'instanceEvents.listInstanceEvents': z.looseObject({
+	'instanceEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -4102,7 +3250,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'instances.listInstances': z.looseObject({
+	'instances.list': z.looseObject({
 		instances: z
 			.array(
 				z.looseObject({
@@ -4119,7 +3267,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		order: z.string().nullish(),
 	}),
-	'instances.getInstance': z.looseObject({
+	'instances.get': z.looseObject({
 		instance: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4144,7 +3292,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'volumeEvents.listPersistentVolumeEvents': z.looseObject({
+	'volumeEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -4155,7 +3303,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'volumes.listPersistentVolumes': z.looseObject({
+	'volumes.list': z.looseObject({
 		volumes: z
 			.array(
 				z.looseObject({
@@ -4171,7 +3319,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'volumes.createPersistentVolume': z.looseObject({
+	'volumes.create': z.looseObject({
 		volume: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4191,7 +3339,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'volumes.getPersistentVolume': z.looseObject({
+	'volumes.get': z.looseObject({
 		volume: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4211,7 +3359,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'volumes.deletePersistentVolume': z.looseObject({
+	'volumes.delete': z.looseObject({
 		volume: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4231,7 +3379,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'volumes.updatePersistentVolume': z.looseObject({
+	'volumes.update': z.looseObject({
 		volume: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4251,13 +3399,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'provisioning.createStageAttempt': z.record(z.string(), z.json()),
-	'provisioning.declareStageProgress': z.record(z.string(), z.json()),
-	'provisioning.declareStepProgress': z.record(z.string(), z.json()),
-	'quotas.reviewOrganizationCapacity': z.looseObject({
-		has_capacity: z.boolean().nullish(),
-	}),
-	'quotas.getOrganizationQuotasUsage': z.looseObject({
+	'quotas.getUsage': z.looseObject({
 		usage: z
 			.looseObject({
 				apps_used: numeric.nullish(),
@@ -4278,7 +3420,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'regionalDeploymentEvents.listRegionalDeploymentEvents': z.looseObject({
+	'regionalDeploymentEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -4289,7 +3431,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'regionalDeployments.listRegionalDeployments': z.looseObject({
+	'regionalDeployments.list': z.looseObject({
 		regional_deployments: z
 			.array(
 				z.looseObject({
@@ -4305,7 +3447,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'regionalDeployments.getRegionalDeployment': z.looseObject({
+	'regionalDeployments.get': z.looseObject({
 		regional_deployment: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4342,7 +3484,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servicePools.listServicePools': z.looseObject({
+	'servicePools.list': z.looseObject({
 		service_pools: z
 			.array(
 				z.looseObject({
@@ -4358,7 +3500,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'servicePools.createServicePool': z.looseObject({
+	'servicePools.create': z.looseObject({
 		service_pool: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4381,7 +3523,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servicePools.getServicePool': z.looseObject({
+	'servicePools.get': z.looseObject({
 		service_pool: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4404,8 +3546,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servicePools.deleteServicePool': z.record(z.string(), z.json()),
-	'servicePools.updateServicePool': z.looseObject({
+	'servicePools.delete': z.record(z.string(), z.json()),
+	'servicePools.update': z.looseObject({
 		service_pool: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4428,7 +3570,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'serviceEvents.listServiceEvents': z.looseObject({
+	'serviceEvents.list': z.looseObject({
 		events: z
 			.array(
 				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
@@ -4439,7 +3581,7 @@ export const koyebEndpointOutputSchemas = {
 		order: z.string().nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'services.listServices': z.looseObject({
+	'services.list': z.looseObject({
 		services: z
 			.array(
 				z.looseObject({
@@ -4457,7 +3599,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'services.createService': z.looseObject({
+	'services.create': z.looseObject({
 		service: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4485,7 +3627,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.getService': z.looseObject({
+	'services.get': z.looseObject({
 		service: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4513,8 +3655,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.deleteService': z.record(z.string(), z.json()),
-	'services.updateService': z.looseObject({
+	'services.delete': z.record(z.string(), z.json()),
+	'services.update': z.looseObject({
 		service: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4542,36 +3684,8 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.updateService2': z.looseObject({
-		service: z
-			.looseObject({
-				id: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				organization_id: z.string().nullish(),
-				project_id: z.string().nullish(),
-				app_id: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				active_deployment_id: z.string().nullish(),
-				latest_deployment_id: z.string().nullish(),
-				last_provisioned_deployment_id: z.string().nullish(),
-				state: z.looseObject({}).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'services.pauseService': z.record(z.string(), z.json()),
-	'services.reDeploy': z.looseObject({
+	'services.pause': z.record(z.string(), z.json()),
+	'services.redeploy': z.looseObject({
 		deployment: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4607,13 +3721,13 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.resumeService': z.record(z.string(), z.json()),
-	'services.getServiceScaling': z.looseObject({
+	'services.resume': z.record(z.string(), z.json()),
+	'services.getScaling': z.looseObject({
 		scalings: z.array(z.looseObject({})).nullish(),
 	}),
-	'services.deleteServiceScaling': z.record(z.string(), z.json()),
-	'services.updateServiceScaling': z.record(z.string(), z.json()),
-	'views.queryServicesView': z.looseObject({
+	'services.deleteScaling': z.record(z.string(), z.json()),
+	'services.updateScaling': z.record(z.string(), z.json()),
+	'views.queryServices': z.looseObject({
 		services: z
 			.array(
 				z.looseObject({
@@ -4632,7 +3746,7 @@ export const koyebEndpointOutputSchemas = {
 		count: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'snapshots.listSnapshots': z.looseObject({
+	'snapshots.list': z.looseObject({
 		snapshots: z
 			.array(
 				z.looseObject({
@@ -4649,7 +3763,7 @@ export const koyebEndpointOutputSchemas = {
 		offset: numeric.nullish(),
 		has_next: z.boolean().nullish(),
 	}),
-	'snapshots.createSnapshot': z.looseObject({
+	'snapshots.create': z.looseObject({
 		snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4666,7 +3780,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'snapshots.getSnapshot': z.looseObject({
+	'snapshots.get': z.looseObject({
 		snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4683,7 +3797,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'snapshots.deleteSnapshot': z.looseObject({
+	'snapshots.delete': z.looseObject({
 		snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4700,7 +3814,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'snapshots.updateSnapshot': z.looseObject({
+	'snapshots.rename': z.looseObject({
 		snapshot: z
 			.looseObject({
 				id: z.string().nullish(),
@@ -4717,7 +3831,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'usages.getOrganizationUsage': z.looseObject({
+	'usages.getOrganization': z.looseObject({
 		usage: z
 			.looseObject({
 				organization_id: z.string().nullish(),
@@ -4725,7 +3839,7 @@ export const koyebEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'usages.getOrganizationUsageDetails': z.looseObject({
+	'usages.getOrganizationDetails': z.looseObject({
 		usage_details: z
 			.array(z.looseObject({ region: z.string().nullish() }))
 			.nullish(),
