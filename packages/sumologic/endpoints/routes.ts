@@ -2765,9 +2765,9 @@ export const routes = {
 	'metricsSearches.update': {
 		path: '/v2/metricsSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replace the whole metrics search. Include every setting you want to keep.',
+			'Replace the metrics search. Settings you omit, including the description and visual settings, may be lost.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -5112,8 +5112,9 @@ export const routes = {
 	'macros.editMacro': {
 		path: '/v2/macros/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
-		description: 'Edits an existing macro by id.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the macro definition. Omitted settings, including arguments and their validation rules, may be lost.',
 		fixed: {},
 		status: 200,
 		form: false,

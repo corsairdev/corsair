@@ -231,7 +231,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `metricsSearches.list` | read | List all metrics search pages under the Personal folder created by the user or under folders viewable by user. |
 | `metricsSearches.create` | write | Creates a new metrics search page. |
 | `metricsSearches.get` | read | Get a metrics search page by the given identifier. |
-| `metricsSearches.update` | write | Replace the whole metrics search. Include every setting you want to keep. |
+| `metricsSearches.update` | destructive | Replace the metrics search. Settings you omit, including the description and visual settings, may be lost. |
 | `metricsSearches.delete` | destructive | Delete metrics search page by the given identifier. |
 | `slos.sli` | read | Bulk fetch SLI values, error budget remaining and SLI computation status for the current compliance period. |
 | `parsers.search` | read | Search for a folder or parser in the cloud SIEM parsers library structure. |
@@ -406,7 +406,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `macros.list` | read | List all viewable macros for the customer. |
 | `macros.create` | write | Creates a new macro. |
 | `macros.get` | read | Get a macro by the given identifier. |
-| `macros.editMacro` | write | Edits an existing macro by id. |
+| `macros.editMacro` | destructive | Replace the macro definition. Omitted settings, including arguments and their validation rules, may be lost. |
 | `macros.delete` | destructive | Delete a macro by id. |
 | `featureSettings.list` | read | Get a list of opt-in/out features for the organization. |
 | `featureSettings.update` | destructive | Update feature settings for the organization. |
