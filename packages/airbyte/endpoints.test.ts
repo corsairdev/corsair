@@ -344,7 +344,15 @@ it('routes privileged settings away from workspaces.create', () => {
 	expect(
 		endpointSchemas[c.id].input.safeParse({
 			...c.args,
-			body: { ...(c.args.body as object), ['notifications']: true },
+			body: { ...(c.args.body as object), ['notifications']: {} },
 		}).success,
+	).toBe(false);
+});
+
+it('accepts the same notification object on the protected workspace operation', () => {
+	const c = cases.find((x) => x.id === 'workspaces.createWithNotifications')!;
+	expect(endpointSchemas[c.id].input.safeParse(c.args).success).toBe(true);
+	expect(
+		endpointSchemas['workspaces.create'].input.safeParse(c.args).success,
 	).toBe(false);
 });
