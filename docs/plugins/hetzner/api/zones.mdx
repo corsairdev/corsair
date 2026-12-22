@@ -13,7 +13,7 @@ Part of the [Hetzner Cloud API reference](/plugins/hetzner/api), which lists eve
 
 `zones.addRrsetRecords`
 
-Adds resource records (RRs) to an RRSet in the Zone.
+Add Records to an RRSet. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -87,7 +87,7 @@ await corsair.hetzner.api.zones.addRrsetRecords({
 
 `zones.changePrimaryNameservers`
 
-Overwrites the primary nameservers of a Zone.
+Replace the complete list of primary nameservers for a secondary zone. Reads omit TSIG keys, so supply the original keys again.
 
 **Risk:** `destructive`
 
@@ -222,7 +222,7 @@ await corsair.hetzner.api.zones.changeProtection({
 
 `zones.changeRrsetProtection`
 
-Changes the protection of an RRSet in the Zone.
+Change an RRSet's Protection. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -290,7 +290,7 @@ await corsair.hetzner.api.zones.changeRrsetProtection({
 
 `zones.changeRrsetTtl`
 
-Changes the Time To Live (TTL) of an RRSet in the Zone.
+Change an RRSet's TTL. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -456,7 +456,7 @@ await corsair.hetzner.api.zones.create({
   rrsets?: {
     name: string,
     type: A | AAAA | CAA | CNAME | DS | HINFO | HTTPS | MX | NS | PTR | RP | SOA | SRV | SVCB | TLSA | TXT,
-    ttl?: number,
+    ttl?: number | null,
     records: {
       value: JsonValue,
       comment?: JsonValue
@@ -524,7 +524,7 @@ await corsair.hetzner.api.zones.create({
 
 `zones.createRrset`
 
-Create an RRSet in the Zone.
+Create an RRSet. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -666,7 +666,7 @@ await corsair.hetzner.api.zones.delete({ id_or_name: '01234567-89ab-4cde-8123-45
 
 `zones.deleteRrset`
 
-Deletes an RRSet from the Zone.
+Delete an RRSet. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -1185,7 +1185,7 @@ await corsair.hetzner.api.zones.listRrsets({ id_or_name: '01234567-89ab-4cde-812
 
 `zones.removeRrsetRecords`
 
-Removes resource records (RRs) from an existing RRSet in the Zone.
+Remove Records from an RRSet. Requires a primary zone.
 
 **Risk:** `destructive`
 
@@ -1258,7 +1258,7 @@ await corsair.hetzner.api.zones.removeRrsetRecords({
 
 `zones.setRrsetRecords`
 
-Overwrites the resource records (RRs) of an existing RRSet in the Zone.
+Replace all records in this primary zone RRset. Read zones.getRrset first to retain existing entries.
 
 **Risk:** `destructive`
 
@@ -1331,7 +1331,7 @@ await corsair.hetzner.api.zones.setRrsetRecords({
 
 `zones.update`
 
-Updates a Zone.
+Update zone metadata. Supplying labels replaces the whole label map. Include every label to keep.
 
 **Risk:** `write`
 
@@ -1397,7 +1397,7 @@ await corsair.hetzner.api.zones.update({
 
 `zones.updateRrset`
 
-Updates an RRSet in the Zone.
+Update zone metadata. Supplying labels replaces the whole label map. Include every label to keep.
 
 **Risk:** `write`
 
@@ -1465,9 +1465,9 @@ await corsair.hetzner.api.zones.updateRrset({
 
 `zones.updateRrsetRecords`
 
-Updates resource records' (RRs) comments of an existing RRSet in the Zone.
+Change comments only on records in a primary zone. DNS values stay unchanged.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.hetzner.api.zones.updateRrsetRecords({

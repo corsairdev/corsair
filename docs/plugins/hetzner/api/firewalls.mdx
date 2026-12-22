@@ -83,7 +83,7 @@ await corsair.hetzner.api.firewalls.applyToResources({
 
 `firewalls.create`
 
-Create a Firewall.
+Create a firewall. If apply_to selects servers, the rules immediately change their network access.
 
 **Risk:** `destructive`
 
@@ -107,12 +107,12 @@ await corsair.hetzner.api.firewalls.create({
   name: string,
   labels?: Record<string, JsonValue>,
   rules?: {
-    description?: string,
+    description?: string | null,
     direction: in | out,
     source_ips?: string[],
     destination_ips?: string[],
     protocol: tcp | udp | icmp | esp | gre,
-    port?: string
+    port: string | null
   }[],
   apply_to?: {
     type: server | label_selector,
@@ -534,7 +534,7 @@ await corsair.hetzner.api.firewalls.removeFromResources({
 
 `firewalls.setRules`
 
-Set the rules of a Firewall.
+Replace every rule. Read firewalls.get and edit its rules first. An empty array removes all rules and can block inbound traffic.
 
 **Risk:** `destructive`
 
@@ -542,7 +542,12 @@ Set the rules of a Firewall.
 await corsair.hetzner.api.firewalls.setRules({
 	id: 1,
 	body: {
-		rules: [{ direction: 'in', protocol: 'tcp' }],
+		rules: [{
+			direction: 'in',
+			protocol: 'tcp',
+			port: '443',
+			source_ips: ['0.0.0.0/0', '::/0'],
+		}],
 	},
 });
 ```
@@ -560,12 +565,12 @@ await corsair.hetzner.api.firewalls.setRules({
 ```text
 {
   rules: {
-    description?: string,
+    description?: string | null,
     direction: in | out,
     source_ips?: string[],
     destination_ips?: string[],
     protocol: tcp | udp | icmp | esp | gre,
-    port?: string
+    port: string | null
   }[]
 }
 ```
@@ -600,7 +605,7 @@ await corsair.hetzner.api.firewalls.setRules({
 
 `firewalls.update`
 
-Update a Firewall.
+Update firewall metadata. Supplying labels replaces the whole label map. Include every label to keep.
 
 **Risk:** `write`
 

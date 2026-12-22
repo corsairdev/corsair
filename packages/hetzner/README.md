@@ -2,7 +2,7 @@
 
 Manage servers, volumes, networks, firewalls, load balancers, IP addresses and DNS zones in a Hetzner Cloud project.
 
-Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation, rescue mode and disk changes can incur charges or interrupt service. Only server creation returns a generated root password. Save it immediately.
+Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation and disk changes can incur charges or interrupt service. Creation and rebuild may return a generated root password once. Save it immediately.
 
 Install with `pnpm add corsair @corsair-dev/hetzner zod`.
 

@@ -13,9 +13,9 @@ Part of the [Hetzner Cloud API reference](/plugins/hetzner/api), which lists eve
 
 `servers.addToPlacementGroup`
 
-Adds a Server to a Placement Group.
+Add a powered-off server to a placement group. Remove its existing placement first.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.hetzner.api.servers.addToPlacementGroup({
@@ -208,7 +208,7 @@ await corsair.hetzner.api.servers.attachToNetwork({
 
 `servers.changeAliasIps`
 
-Changes the alias IPs of an already attached Network.
+Replace all alias IPs on this network attachment. Send the complete list to keep existing aliases.
 
 **Risk:** `destructive`
 
@@ -406,7 +406,7 @@ await corsair.hetzner.api.servers.changeProtection({
 
 `servers.changeType`
 
-Changes the type (Cores, RAM and disk sizes) of a Server.
+Resize a powered-off server and change its billing rate. Disk growth cannot be reversed. Poll actions.get for completion.
 
 **Risk:** `destructive`
 
@@ -471,13 +471,18 @@ await corsair.hetzner.api.servers.changeType({
 
 `servers.create`
 
-Creates a new Server.
+Provision a paid server. Poll actions.get with action.id, then read the address from servers.get. Save any generated root password now.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.hetzner.api.servers.create({
-	body: { name: 'example', server_type: 'example', image: 'example' },
+	body: {
+		name: 'web-1',
+		server_type: 'cx23',
+		image: 'ubuntu-24.04',
+		location: 'fsn1',
+	},
 });
 ```
 
@@ -510,8 +515,8 @@ await corsair.hetzner.api.servers.create({
   public_net?: {
     enable_ipv4?: boolean,
     enable_ipv6?: boolean,
-    ipv4?: number,
-    ipv6?: number
+    ipv4?: number | null,
+    ipv6?: number | null
   }
 }
 ```
@@ -620,7 +625,7 @@ await corsair.hetzner.api.servers.create({
 
 `servers.createImage`
 
-Creates an Image (snapshot) from a Server by copying the contents of its disks.
+Create a snapshot billed per GB. Shut down the server first to ensure a consistent disk. Poll actions.get.
 
 **Risk:** `destructive`
 
@@ -718,7 +723,7 @@ await corsair.hetzner.api.servers.createImage({
 
 `servers.delete`
 
-Deletes a Server.
+Delete the server and its local disk permanently. Check the deletion policy for attached IPs first.
 
 **Risk:** `destructive`
 
@@ -880,7 +885,7 @@ await corsair.hetzner.api.servers.detachIso({ id: 1 });
 
 `servers.disableBackup`
 
-Disables the automatic backup option and deletes all existing Backups for a Server.
+Disable automatic backups and delete the stored backups. Convert any backups you need to paid snapshots first.
 
 **Risk:** `destructive`
 
@@ -978,7 +983,7 @@ await corsair.hetzner.api.servers.disableRescue({ id: 1 });
 
 `servers.enableBackup`
 
-Enables and configures the automatic daily backup option for the Server.
+Enable daily backups with seven slots. This adds 20% to the server price.
 
 **Risk:** `destructive`
 
@@ -1391,7 +1396,7 @@ await corsair.hetzner.api.servers.listActionsForServer({ id: 1, page: 1, per_pag
 
 `servers.powerOff`
 
-Cuts power to the Server.
+Cut power immediately. Unsaved data may be lost. Use servers.shutDown for an orderly shutdown. Billing continues.
 
 **Risk:** `destructive`
 
@@ -1538,7 +1543,7 @@ await corsair.hetzner.api.servers.reboot({ id: 1 });
 
 `servers.rebuild`
 
-Rebuilds a Server overwriting its disk with the content of an Image, thereby **destroying all data** on the target Server.
+Overwrite the entire server disk with the image, destroying all previous data. Save any new root password and poll actions.get.
 
 **Risk:** `destructive`
 
@@ -1603,7 +1608,7 @@ await corsair.hetzner.api.servers.rebuild({
 
 `servers.removeFromPlacementGroup`
 
-Removes a Server from a Placement Group.
+Remove the server from its placement group. Power it off first.
 
 **Risk:** `destructive`
 
@@ -1652,7 +1657,7 @@ await corsair.hetzner.api.servers.removeFromPlacementGroup({ id: 1 });
 
 `servers.reset`
 
-Cuts power to a Server and starts it again.
+Hard reset the server without a graceful shutdown. Unsaved data may be lost.
 
 **Risk:** `destructive`
 
@@ -1701,7 +1706,7 @@ await corsair.hetzner.api.servers.reset({ id: 1 });
 
 `servers.shutDown`
 
-Shuts down a Server gracefully by sending an ACPI shutdown request.
+Request a graceful shutdown. Check servers.get for off state. The server remains billable.
 
 **Risk:** `destructive`
 
@@ -1750,7 +1755,7 @@ await corsair.hetzner.api.servers.shutDown({ id: 1 });
 
 `servers.update`
 
-Updates a Server.
+Update server metadata. Supplying labels replaces the whole label map. Include every label to keep.
 
 **Risk:** `write`
 

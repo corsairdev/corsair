@@ -596,3 +596,82 @@ it.each(requestExamples)(
 		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 	},
 );
+
+it('edits and saves firewall rules without losing a nullable description or sending a null ICMP port', async () => {
+	const rule = {
+		direction: 'in',
+		protocol: 'icmp',
+		source_ips: ['192.0.2.0/24'],
+		destination_ips: [],
+		description: null,
+		port: null,
+	};
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ firewall: { id: 42, rules: [rule] } }),
+		)
+		.mockResolvedValueOnce(Response.json({ actions: [] }));
+	const result = await api.firewalls.get({ id: 42 });
+	const rules = result.firewall.rules!.map((entry) => ({
+		...(entry as object),
+		source_ips: ['192.0.2.16/32'],
+	}));
+	await call('firewalls.setRules', { id: 42, body: { rules } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		rules: [
+			{
+				direction: 'in',
+				protocol: 'icmp',
+				description: null,
+				source_ips: ['192.0.2.16/32'],
+				destination_ips: [],
+			},
+		],
+	});
+});
+it('never falls back to certificate upload or accepts private keys', async () => {
+	const item = cases.find((x) => x.id === 'certificates.createManaged')!;
+	const body = { name: 'web', domain_names: ['example.com'] };
+	for (const extra of [{ private_key: key }, { type: 'uploaded' }])
+		await expect(
+			call(item.id, { body: { ...body, ...extra } }),
+		).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json(item.response, { status: 201 }));
+	expect(await call(item.id, { body })).toMatchObject({
+		action: { id: 13 },
+		certificate: { id: 897 },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		...body,
+		type: 'managed',
+	});
+});
+it('accepts null address choices and an inherited record TTL', () => {
+	expect(
+		endpointSchemas['servers.create'].input.safeParse({
+			body: {
+				name: 'web',
+				server_type: 'cx23',
+				image: 'ubuntu-24.04',
+				public_net: { ipv4: null, ipv6: null },
+			},
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['zones.create'].input.safeParse({
+			body: {
+				name: 'example.org',
+				mode: 'primary',
+				rrsets: [
+					{
+						name: 'www',
+						type: 'A',
+						ttl: null,
+						records: [{ value: '192.0.2.1' }],
+					},
+				],
+			},
+		}).success,
+	).toBe(true);
+});

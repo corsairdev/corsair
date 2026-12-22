@@ -200,12 +200,15 @@ export const hetznerEndpointInputSchemas = {
 			rules: z
 				.array(
 					z.strictObject({
-						description: z.string().optional(),
+						description: z.string().nullish(),
 						direction: z.enum(['in', 'out']),
 						source_ips: z.array(z.string()).optional(),
 						destination_ips: z.array(z.string()).optional(),
 						protocol: z.enum(['tcp', 'udp', 'icmp', 'esp', 'gre']),
-						port: z.string().optional(),
+						port: z
+							.string()
+							.nullish()
+							.transform((value) => value ?? undefined),
 					}),
 				)
 				.optional(),
@@ -408,12 +411,15 @@ export const hetznerEndpointInputSchemas = {
 		body: z.strictObject({
 			rules: z.array(
 				z.strictObject({
-					description: z.string().optional(),
+					description: z.string().nullish(),
 					direction: z.enum(['in', 'out']),
 					source_ips: z.array(z.string()).optional(),
 					destination_ips: z.array(z.string()).optional(),
 					protocol: z.enum(['tcp', 'udp', 'icmp', 'esp', 'gre']),
-					port: z.string().optional(),
+					port: z
+						.string()
+						.nullish()
+						.transform((value) => value ?? undefined),
 				}),
 			),
 		}),
@@ -1888,8 +1894,8 @@ export const hetznerEndpointInputSchemas = {
 				.strictObject({
 					enable_ipv4: z.boolean().optional(),
 					enable_ipv6: z.boolean().optional(),
-					ipv4: z.number().int().optional(),
-					ipv6: z.number().int().optional(),
+					ipv4: z.number().int().nullish(),
+					ipv6: z.number().int().nullish(),
 				})
 				.optional(),
 		}),
@@ -2559,7 +2565,7 @@ export const hetznerEndpointInputSchemas = {
 							'TLSA',
 							'TXT',
 						]),
-						ttl: z.number().int().optional(),
+						ttl: z.number().int().nullish(),
 						records: z.array(
 							z.strictObject({ value: z.json(), comment: z.json().optional() }),
 						),
@@ -2838,6 +2844,14 @@ export const hetznerEndpointInputSchemas = {
 				.array(z.strictObject({ destination: z.string(), gateway: z.string() }))
 				.optional(),
 			expose_routes_to_vswitch: z.boolean().optional(),
+		}),
+	}),
+	'certificates.createManaged': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			type: z.literal('managed').default('managed'),
+			domain_names: z.array(z.string().min(1)).min(1),
+			labels: z.record(z.string(), z.string()).optional(),
 		}),
 	}),
 };
@@ -5322,5 +5336,21 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 			expose_routes_to_vswitch: z.boolean().nullish(),
 		}),
+	}),
+	'certificates.createManaged': z.looseObject({
+		certificate: z.looseObject({
+			id: numeric,
+			name: z.string().nullish(),
+			domain_names: z.array(z.string()).nullish(),
+			status: z
+				.looseObject({
+					issuance: z.string().nullish(),
+					renewal: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+		action: z
+			.looseObject({ id: numeric, status: z.string().nullish() })
+			.nullish(),
 	}),
 };

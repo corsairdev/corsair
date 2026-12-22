@@ -46,7 +46,8 @@ export const routes = {
 	'certificates.update': {
 		method: 'PUT',
 		path: '/certificates/{id}',
-		description: 'Updates the Certificate properties.',
+		description:
+			'Update certificate metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -67,7 +68,8 @@ export const routes = {
 	'certificates.retry': {
 		method: 'POST',
 		path: '/certificates/{id}/actions/retry',
-		description: 'Retry a failed Certificate issuance or renewal.',
+		description:
+			'Retry issuance or renewal of a managed certificate only after failure. Check the returned action with actions.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -81,7 +83,8 @@ export const routes = {
 	'firewalls.create': {
 		method: 'POST',
 		path: '/firewalls',
-		description: 'Create a Firewall.',
+		description:
+			'Create a firewall. If apply_to selects servers, the rules immediately change their network access.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -109,7 +112,8 @@ export const routes = {
 	'firewalls.update': {
 		method: 'PUT',
 		path: '/firewalls/{id}',
-		description: 'Update a Firewall.',
+		description:
+			'Update firewall metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -144,7 +148,8 @@ export const routes = {
 	'firewalls.setRules': {
 		method: 'POST',
 		path: '/firewalls/{id}/actions/set_rules',
-		description: 'Set the rules of a Firewall.',
+		description:
+			'Replace every rule. Read firewalls.get and edit its rules first. An empty array removes all rules and can block inbound traffic.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -158,7 +163,8 @@ export const routes = {
 	'floatingIps.create': {
 		method: 'POST',
 		path: '/floating_ips',
-		description: 'Create a Floating IP.',
+		description:
+			'Allocate a billable Floating IP. Charges continue until deletion, even when unassigned.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -186,7 +192,8 @@ export const routes = {
 	'floatingIps.update': {
 		method: 'PUT',
 		path: '/floating_ips/{id}',
-		description: 'Update a Floating IP.',
+		description:
+			'Update floating ip metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -264,7 +271,8 @@ export const routes = {
 	'images.update': {
 		method: 'PUT',
 		path: '/images/{id}',
-		description: 'Updates the Image.',
+		description:
+			'Edit a backup or snapshot. Converting a backup to a snapshot incurs storage charges. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -327,7 +335,8 @@ export const routes = {
 	'loadBalancers.create': {
 		method: 'POST',
 		path: '/load_balancers',
-		description: 'Creates a Load Balancer.',
+		description:
+			'Provision a paid load balancer. Poll actions.get with action.id for readiness.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -355,7 +364,8 @@ export const routes = {
 	'loadBalancers.update': {
 		method: 'PUT',
 		path: '/load_balancers/{id}',
-		description: 'Updates a Load Balancer.',
+		description:
+			'Update load balancer metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -421,7 +431,7 @@ export const routes = {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/change_type',
 		description:
-			'Changes the type (Max Services, Max Targets and Max Connections) of a Load Balancer.',
+			'Change the load balancer plan and its price. Follow the returned action with actions.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -463,7 +473,8 @@ export const routes = {
 	'loadBalancers.updateService': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/update_service',
-		description: 'Updates a Load Balancer Service.',
+		description:
+			'Change a live listener. Sending a certificate list replaces the existing selection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -528,7 +539,8 @@ export const routes = {
 	'networks.update': {
 		method: 'PUT',
 		path: '/networks/{id}',
-		description: 'Update a Network.',
+		description:
+			'Update network metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -556,7 +568,8 @@ export const routes = {
 	'networks.addSubnet': {
 		method: 'POST',
 		path: '/networks/{id}/actions/add_subnet',
-		description: 'Adds a new subnet to the Network.',
+		description:
+			'Add a subnet to the live network. Omitting ip_range allocates the first available /24.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -619,7 +632,8 @@ export const routes = {
 	'placementGroups.update': {
 		method: 'PUT',
 		path: '/placement_groups/{id}',
-		description: 'Updates the Placement Group properties.',
+		description:
+			'Update placement group metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -647,7 +661,8 @@ export const routes = {
 	'primaryIps.create': {
 		method: 'POST',
 		path: '/primary_ips',
-		description: 'Create a new Primary IP.',
+		description:
+			'Allocate a billable Primary IP. Charges continue until deletion.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -682,7 +697,8 @@ export const routes = {
 	'primaryIps.update': {
 		method: 'PUT',
 		path: '/primary_ips/{id}',
-		description: 'Update a Primary IP.',
+		description:
+			'Update primary ip metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -745,7 +761,8 @@ export const routes = {
 	'servers.create': {
 		method: 'POST',
 		path: '/servers',
-		description: 'Creates a new Server.',
+		description:
+			'Provision a paid server. Poll actions.get with action.id, then read the address from servers.get. Save any generated root password now.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -773,14 +790,16 @@ export const routes = {
 	'servers.update': {
 		method: 'PUT',
 		path: '/servers/{id}',
-		description: 'Updates a Server.',
+		description:
+			'Update server metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'servers.delete': {
 		method: 'DELETE',
 		path: '/servers/{id}',
-		description: 'Deletes a Server.',
+		description:
+			'Delete the server and its local disk permanently. Check the deletion policy for attached IPs first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -794,8 +813,9 @@ export const routes = {
 	'servers.addToPlacementGroup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/add_to_placement_group',
-		description: 'Adds a Server to a Placement Group.',
-		riskLevel: 'destructive',
+		description:
+			'Add a powered-off server to a placement group. Remove its existing placement first.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'servers.attachIso': {
@@ -815,7 +835,8 @@ export const routes = {
 	'servers.changeAliasIps': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_alias_ips',
-		description: 'Changes the alias IPs of an already attached Network.',
+		description:
+			'Replace all alias IPs on this network attachment. Send the complete list to keep existing aliases.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -837,7 +858,8 @@ export const routes = {
 	'servers.changeType': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_type',
-		description: 'Changes the type (Cores, RAM and disk sizes) of a Server.',
+		description:
+			'Resize a powered-off server and change its billing rate. Disk growth cannot be reversed. Poll actions.get for completion.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -845,7 +867,7 @@ export const routes = {
 		method: 'POST',
 		path: '/servers/{id}/actions/create_image',
 		description:
-			'Creates an Image (snapshot) from a Server by copying the contents of its disks.',
+			'Create a snapshot billed per GB. Shut down the server first to ensure a consistent disk. Poll actions.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -867,7 +889,7 @@ export const routes = {
 		method: 'POST',
 		path: '/servers/{id}/actions/disable_backup',
 		description:
-			'Disables the automatic backup option and deletes all existing Backups for a Server.',
+			'Disable automatic backups and delete the stored backups. Convert any backups you need to paid snapshots first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -882,14 +904,15 @@ export const routes = {
 		method: 'POST',
 		path: '/servers/{id}/actions/enable_backup',
 		description:
-			'Enables and configures the automatic daily backup option for the Server.',
+			'Enable daily backups with seven slots. This adds 20% to the server price.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'servers.powerOff': {
 		method: 'POST',
 		path: '/servers/{id}/actions/poweroff',
-		description: 'Cuts power to the Server.',
+		description:
+			'Cut power immediately. Unsaved data may be lost. Use servers.shutDown for an orderly shutdown. Billing continues.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -911,21 +934,23 @@ export const routes = {
 		method: 'POST',
 		path: '/servers/{id}/actions/rebuild',
 		description:
-			'Rebuilds a Server overwriting its disk with the content of an Image, thereby **destroying all data** on the target Server.',
+			'Overwrite the entire server disk with the image, destroying all previous data. Save any new root password and poll actions.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'servers.removeFromPlacementGroup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/remove_from_placement_group',
-		description: 'Removes a Server from a Placement Group.',
+		description:
+			'Remove the server from its placement group. Power it off first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'servers.reset': {
 		method: 'POST',
 		path: '/servers/{id}/actions/reset',
-		description: 'Cuts power to a Server and starts it again.',
+		description:
+			'Hard reset the server without a graceful shutdown. Unsaved data may be lost.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -933,7 +958,7 @@ export const routes = {
 		method: 'POST',
 		path: '/servers/{id}/actions/shutdown',
 		description:
-			'Shuts down a Server gracefully by sending an ACPI shutdown request.',
+			'Request a graceful shutdown. Check servers.get for off state. The server remains billable.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -969,8 +994,9 @@ export const routes = {
 	'sshKeys.update': {
 		method: 'PUT',
 		path: '/ssh_keys/{id}',
-		description: 'Updates an SSH key.',
-		riskLevel: 'write',
+		description:
+			'Update ssh key metadata. Supplying labels replaces the whole label map. Include every label to keep.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'sshKeys.delete': {
@@ -990,7 +1016,8 @@ export const routes = {
 	'volumes.create': {
 		method: 'POST',
 		path: '/volumes',
-		description: 'Creates a new Volume attached to a Server.',
+		description:
+			'Create billable block storage. Attaching a server also mounts the volume if automount is enabled.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1018,14 +1045,15 @@ export const routes = {
 	'volumes.update': {
 		method: 'PUT',
 		path: '/volumes/{id}',
-		description: 'Updates the Volume properties.',
+		description:
+			'Update volume metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'volumes.delete': {
 		method: 'DELETE',
 		path: '/volumes/{id}',
-		description: 'Deletes a volume.',
+		description: 'Permanently delete a detached volume and all its data.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1060,7 +1088,8 @@ export const routes = {
 	'volumes.resize': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/resize',
-		description: 'Changes the size of a Volume.',
+		description:
+			'Grow the volume and increase storage charges. Shrinking is not supported. Resize the filesystem separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1088,7 +1117,8 @@ export const routes = {
 	'zones.update': {
 		method: 'PUT',
 		path: '/zones/{id_or_name}',
-		description: 'Updates a Zone.',
+		description:
+			'Update zone metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1131,7 +1161,8 @@ export const routes = {
 	'zones.changePrimaryNameservers': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/actions/change_primary_nameservers',
-		description: 'Overwrites the primary nameservers of a Zone.',
+		description:
+			'Replace the complete list of primary nameservers for a secondary zone. Reads omit TSIG keys, so supply the original keys again.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1167,7 +1198,7 @@ export const routes = {
 	'zones.createRrset': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets',
-		description: 'Create an RRSet in the Zone.',
+		description: 'Create an RRSet. Requires a primary zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1181,28 +1212,29 @@ export const routes = {
 	'zones.updateRrset': {
 		method: 'PUT',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
-		description: 'Updates an RRSet in the Zone.',
+		description:
+			'Update zone metadata. Supplying labels replaces the whole label map. Include every label to keep.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'zones.deleteRrset': {
 		method: 'DELETE',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
-		description: 'Deletes an RRSet from the Zone.',
+		description: 'Delete an RRSet. Requires a primary zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'zones.changeRrsetProtection': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_protection',
-		description: 'Changes the protection of an RRSet in the Zone.',
+		description: "Change an RRSet's Protection. Requires a primary zone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'zones.changeRrsetTtl': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_ttl',
-		description: 'Changes the Time To Live (TTL) of an RRSet in the Zone.',
+		description: "Change an RRSet's TTL. Requires a primary zone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1210,22 +1242,21 @@ export const routes = {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/set_records',
 		description:
-			'Overwrites the resource records (RRs) of an existing RRSet in the Zone.',
+			'Replace all records in this primary zone RRset. Read zones.getRrset first to retain existing entries.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'zones.addRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/add_records',
-		description: 'Adds resource records (RRs) to an RRSet in the Zone.',
+		description: 'Add Records to an RRSet. Requires a primary zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'zones.removeRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/remove_records',
-		description:
-			'Removes resource records (RRs) from an existing RRSet in the Zone.',
+		description: 'Remove Records from an RRSet. Requires a primary zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1233,14 +1264,22 @@ export const routes = {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/update_records',
 		description:
-			"Updates resource records' (RRs) comments of an existing RRSet in the Zone.",
-		riskLevel: 'destructive',
+			'Change comments only on records in a primary zone. DNS values stay unchanged.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'networks.createWithRoutes': {
 		method: 'POST',
 		path: '/networks',
 		description: 'Create a network with routes, subnets or vSwitch exposure.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'certificates.createManaged': {
+		method: 'POST',
+		path: '/certificates',
+		description:
+			"Request a managed Let's Encrypt certificate for domains hosted on Hetzner DNS. Poll actions.get with action.id before adding it to an HTTPS service.",
 		riskLevel: 'destructive',
 		empty: false,
 	},

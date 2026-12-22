@@ -58,6 +58,7 @@ export const endpoints = {
 		get: operation('actions.get'),
 	},
 	certificates: {
+		createManaged: operation('certificates.createManaged'),
 		list: operation('certificates.list'),
 		listActions: operation('certificates.listActions'),
 		getAction: operation('certificates.getAction'),

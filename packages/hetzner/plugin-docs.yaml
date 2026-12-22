@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Project API token", "placeholder": "Create a token under Security → API tokens in your Hetzner Cloud project"}}
   check: {"op": "servers.list", "args": {"page": 1, "per_page": 1}}
 overviewNote: |
-  Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation, rescue mode and disk changes can incur charges or interrupt service. Only server creation returns a generated root password. Save it immediately.
+  Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation and disk changes can incur charges or interrupt service. Creation and rebuild may return a generated root password once. Save it immediately.
 
   See the [Hetzner Cloud API reference](https://docs.hetzner.cloud/cloud.spec.json).
 examples:
@@ -17,6 +17,8 @@ examples:
     title: "List Servers."
     args: {"page": 1, "per_page": 1}
 apiExamples:
+  certificates.createManaged:
+    args: {"body": {"name": "my website cert", "type": "managed", "domain_names": ["example.com", "webmail.example.com", "www.example.com"]}}
   networks.createWithRoutes:
     args: {"body": {"name": "routed", "ip_range": "10.0.0.0/16", "routes": [{"destination": "10.1.0.0/16", "gateway": "10.0.0.2"}]}}
   actions.list:
@@ -60,7 +62,7 @@ apiExamples:
   firewalls.removeFromResources:
     args: {"id": 1, "body": {"remove_from": [{"type": "server","server":{"id":123}}]}}
   firewalls.setRules:
-    args: {"id": 1, "body": {"rules": [{"direction": "in", "protocol": "tcp"}]}}
+    args: {"id": 1, "body": {"rules": [{"direction": "in", "protocol": "tcp", "port": "443", "source_ips": ["0.0.0.0/0", "::/0"]}]}}
   floatingIps.list:
     args: {"page": 1, "per_page": 1}
   floatingIps.create:
@@ -230,7 +232,7 @@ apiExamples:
   servers.list:
     args: {"page": 1, "per_page": 1}
   servers.create:
-    args: {"body": {"name": "example", "server_type": "example", "image": "example"}}
+    args: {"body": {"name": "web-1", "server_type": "cx23", "image": "ubuntu-24.04", "location": "fsn1"}}
   servers.listActions:
     args: {"page": 1, "per_page": 1}
   servers.getAction:

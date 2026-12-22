@@ -6,13 +6,13 @@ description: "Manage servers, volumes, networks, firewalls, load balancers, IP a
 
 Use **Hetzner Cloud** through Corsair: one client, typed API calls.
 
-Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation, rescue mode and disk changes can incur charges or interrupt service. Only server creation returns a generated root password. Save it immediately.
+Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation and disk changes can incur charges or interrupt service. Creation and rebuild may return a generated root password once. Save it immediately.
 
 See the [Hetzner Cloud API reference](https://docs.hetzner.cloud/cloud.spec.json).
 
 **What you get:**
 
-- 175 typed API operations
+- 176 typed API operations
 
 ## Setup
 
@@ -110,11 +110,17 @@ await tenant.hetzner.api.servers.list({ page: 1, per_page: 1 });
 ```
 
 
-**`certificates.delete`**
+**`certificates.createManaged`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.hetzner.api.certificates.delete({ id: 1 });
+await tenant.hetzner.api.certificates.createManaged({
+	body: {
+		name: 'my website cert',
+		type: 'managed',
+		domain_names: ['example.com', 'webmail.example.com', 'www.example.com'],
+	},
+});
 ```
 
 

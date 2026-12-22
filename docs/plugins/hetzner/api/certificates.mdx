@@ -1,13 +1,91 @@
 ---
 title: "Hetzner Cloud API: Certificates"
 sidebarTitle: "Certificates"
-description: "Hetzner Cloud API reference for Certificates: 8 `hetzner.api.*` operations with input and output types."
+description: "Hetzner Cloud API reference for Certificates: 9 `hetzner.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Hetzner Cloud API reference](/plugins/hetzner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createManaged
+
+`certificates.createManaged`
+
+Request a managed Let's Encrypt certificate for domains hosted on Hetzner DNS. Poll actions.get with action.id before adding it to an HTTPS service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hetzner.api.certificates.createManaged({
+	body: {
+		name: 'my website cert',
+		type: 'managed',
+		domain_names: ['example.com', 'webmail.example.com', 'www.example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: managed,
+  domain_names: string[],
+  labels?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate` | `object` | Yes | — |
+| `action` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  domain_names?: string[] | null,
+  status?: {
+    issuance?: string | null,
+    renewal?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  id: number | string,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## delete
 
@@ -316,7 +394,7 @@ await corsair.hetzner.api.certificates.listActionsForCertificate({ id: 1, page: 
 
 `certificates.retry`
 
-Retry a failed Certificate issuance or renewal.
+Retry issuance or renewal of a managed certificate only after failure. Check the returned action with actions.get.
 
 **Risk:** `destructive`
 
@@ -365,7 +443,7 @@ await corsair.hetzner.api.certificates.retry({ id: 1 });
 
 `certificates.update`
 
-Updates the Certificate properties.
+Update certificate metadata. Supplying labels replaces the whole label map. Include every label to keep.
 
 **Risk:** `write`
 
