@@ -312,26 +312,6 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'account.balance')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { private_key: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply({ ...(c.response as object), ...content, private_key: key }, 200),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'applications.get')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -452,4 +432,70 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+
+import { match } from './webhooks';
+
+it('leaves other apps’ requests alone', () => {
+	expect(
+		match({
+			headers: { 'content-type': 'application/json' },
+			body: { request_id: 'other' },
+		}),
+	).toBe(false);
+});
+it.each([43, 44, 45])(
+	'keeps paid partial insight status %i',
+	async (status) => {
+		const c = cases.find((x) => x.id === 'insight.getAdvanced')!;
+		mock.mockResolvedValueOnce(
+			reply({ ...(c.response as object), status, request_price: '0.03' }, 200),
+		);
+		expect(await call(c.id, c.args)).toMatchObject({
+			status,
+			request_price: '0.03',
+		});
+	},
+);
+it('keeps custom event content and user fields', async () => {
+	const c = cases.find((x) => x.id === 'conversations.getEvent')!;
+	const body = { pin: '9', headers: customerFields };
+	mock.mockResolvedValueOnce(reply({ ...(c.response as object), body }, 200));
+	expect(await call(c.id, c.args)).toMatchObject({ body });
+});
+it('shows a Verify error fragment without the full address', async () => {
+	const c = cases.find((x) => x.id === 'verify.checkCode')!;
+	mock.mockResolvedValueOnce(
+		reply({ type: 'https://example.org/verify#wrong-code' }, 400),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow('wrong-code');
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

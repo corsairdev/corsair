@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
 const serviceOrigins = {
@@ -85,31 +86,6 @@ async function readBytes(response: Response) {
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
-const privateField =
-	/^(?:api[-_]?secret|private[-_]?key|password|auth[-_]?token|secret|authorization|signature[-_]?secret|pin|otp|credentials|__proto__|constructor|prototype)$/i;
-const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					(typeof v !== 'object' && typeof v !== 'string'),
-			)
-			.map(([k, v]) => [
-				k,
-				userMap.test(k)
-					? v
-					: callbackField.test(k) && typeof v === 'string'
-						? callback(v, false)
-						: scrub(v),
-			]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	resolved: string,
@@ -119,7 +95,7 @@ export async function send(
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
-	checkCallbacks(args);
+	validateCallbacks(id, args);
 	const fields = { ...args };
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
@@ -251,7 +227,7 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			return scrub(JSON.parse(data));
+			return project(id, JSON.parse(data));
 		}
 		const text = await read(response);
 		if (id === 'video.downloadArchive') return mediaFile(JSON.parse(text)?.url);
@@ -261,9 +237,14 @@ export async function send(
 			value?.['error-code'] ??
 				(route.service === 'insight' ? value?.status : undefined),
 		);
-		if (code && code !== '0' && code !== '200')
+		if (
+			code &&
+			code !== '0' &&
+			code !== '200' &&
+			!(route.service === 'insight' && ['43', '44', '45'].includes(code))
+		)
 			throw new VonageFailure('Vonage ' + id + ' failed (200) ' + code);
-		const clean = scrub(value);
+		const clean = project(id, value);
 		if (
 			id === 'subaccounts.createSubAccount' &&
 			typeof value?.secret === 'string' &&
@@ -273,8 +254,7 @@ export async function send(
 			return { ...clean, secret: value.secret };
 		return clean;
 	} catch (error) {
-		if (error instanceof VonageFailure || error instanceof ResponseTooLarge)
-			throw error;
+		if (!(error instanceof SyntaxError)) throw error;
 		return undefined;
 	}
 }
@@ -301,7 +281,7 @@ function details(payload: unknown) {
 			obj['error-code'] ??
 			item?.code ??
 			error?.code ??
-			obj.type,
+			(typeof obj.type === 'string' ? obj.type.split('#').at(-1) : undefined),
 	);
 	const type = fixedCode(item?.type);
 	return [...new Set([code, type].filter(Boolean))].join(' ');
@@ -314,32 +294,6 @@ async function errorCode(response: Response) {
 	}
 }
 
-const callbackField =
-	/^(?:moHttpUrl|mo-callback-url|dr-callback-url|answer_url|event_url|callback|callback_url)$/i;
-function callback(value: unknown, writing: boolean) {
-	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
-	let u: URL;
-	try {
-		u = new URL(value);
-	} catch {
-		return value;
-	}
-	if (!u.password) return value;
-	if (writing) {
-		if (/^(?:\*|%2a){3}$/i.test(u.password))
-			throw new Error('Enter the real password for the callback URL.');
-		return value;
-	}
-	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
-}
-function checkCallbacks(value: unknown): void {
-	if (!value || typeof value !== 'object') return;
-	for (const [field, entry] of Object.entries(value)) {
-		if (userMap.test(field)) continue;
-		if (callbackField.test(field)) callback(entry, true);
-		else checkCallbacks(entry);
-	}
-}
 function downloadName(id: string, args: Record<string, unknown>) {
 	switch (id) {
 		case 'reports.downloadReport':
@@ -368,3 +322,132 @@ async function mediaFile(address: unknown) {
 }
 
 class VonageFailure extends Error {}
+function callback(value: unknown, writing: boolean) {
+	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
+	let u: URL;
+	try {
+		u = new URL(value);
+	} catch {
+		return value;
+	}
+	if (!u.password) return value;
+	if (writing) {
+		if (/^(?:\*|%2a){3}$/i.test(u.password))
+			throw new Error('Enter the real password for the callback URL.');
+		return value;
+	}
+	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
+}
+
+// Only provider-owned paths carry credentials. A star selects each item of a documented array.
+const protectedFields: Readonly<Record<string, readonly string[]>> = {
+	'applications.createUser': ['channels.sip.*.password'],
+	'applications.getUser': ['channels.sip.*.password'],
+	'applications.update': ['keys.private_key'],
+	'applications.updateUser': ['channels.sip.*.password'],
+	'conversations.createMember': [
+		'channel.from.authorization',
+		'channel.to.authorization',
+	],
+	'conversations.getCurrentUser': [
+		'channel.from.authorization',
+		'channel.to.authorization',
+	],
+	'conversations.getMember': [
+		'channel.from.authorization',
+		'channel.to.authorization',
+	],
+	'conversations.updateMember': [
+		'channel.from.authorization',
+		'channel.to.authorization',
+	],
+	'subaccounts.list': ['_embedded.subaccounts.*.secret'],
+	'subaccounts.modifySubaccount': ['secret'],
+	'subaccounts.retrieveSubaccount': ['secret'],
+	'voice.listProviders': ['*.credentials'],
+};
+const callbackFields: Readonly<Record<string, readonly string[]>> = {
+	'account.update': ['drCallBackUrl', 'moCallBackUrl'],
+	'applications.create': [
+		'capabilities.messages.webhooks.inbound_url.address',
+		'capabilities.messages.webhooks.status_url.address',
+		'capabilities.rtc.webhooks.event_url.address',
+		'capabilities.verify.webhooks.status_url.address',
+		'capabilities.voice.webhooks.answer_url.address',
+		'capabilities.voice.webhooks.event_url.address',
+		'capabilities.voice.webhooks.fallback_answer_url.address',
+	],
+	'applications.get': [
+		'capabilities.messages.webhooks.inbound_url.address',
+		'capabilities.messages.webhooks.status_url.address',
+		'capabilities.rtc.webhooks.event_url.address',
+		'capabilities.verify.webhooks.status_url.address',
+		'capabilities.voice.webhooks.answer_url.address',
+		'capabilities.voice.webhooks.event_url.address',
+		'capabilities.voice.webhooks.fallback_answer_url.address',
+	],
+	'applications.list': [
+		'_embedded.applications.*.capabilities.messages.webhooks.inbound_url.address',
+		'_embedded.applications.*.capabilities.messages.webhooks.status_url.address',
+		'_embedded.applications.*.capabilities.rtc.webhooks.event_url.address',
+		'_embedded.applications.*.capabilities.verify.webhooks.status_url.address',
+		'_embedded.applications.*.capabilities.voice.webhooks.answer_url.address',
+		'_embedded.applications.*.capabilities.voice.webhooks.event_url.address',
+		'_embedded.applications.*.capabilities.voice.webhooks.fallback_answer_url.address',
+	],
+	'applications.update': [
+		'capabilities.messages.webhooks.inbound_url.address',
+		'capabilities.messages.webhooks.status_url.address',
+		'capabilities.rtc.webhooks.event_url.address',
+		'capabilities.verify.webhooks.status_url.address',
+		'capabilities.voice.webhooks.answer_url.address',
+		'capabilities.voice.webhooks.event_url.address',
+		'capabilities.voice.webhooks.fallback_answer_url.address',
+	],
+	'numbers.list': ['numbers.*.moHttpUrl'],
+	'numbers.search': ['numbers.*.moHttpUrl'],
+	'numbers.update': ['moHttpUrl'],
+	'reports.abortJob': ['callback_url'],
+	'reports.createJob': ['callback_url'],
+	'reports.getJob': ['callback_url'],
+	'video.getRender': ['callbackUrl'],
+	'video.listRenders': ['items.*.callbackUrl'],
+	'video.startRender': ['callbackUrl'],
+};
+function validateCallbacks(id: string, args: Record<string, unknown>) {
+	const body = args.body ?? args;
+	for (const field of callbackFields[id] ?? [])
+		visit(body, field.split('.'), 'check');
+}
+
+// Payloads vary by endpoint. Traverse only the fields named by that endpoint's schema.
+function visit(
+	value: unknown,
+	path: string[],
+	action: 'hide' | 'mask' | 'check',
+): void {
+	if (!value || typeof value !== 'object') return;
+	const [field, ...rest] = path;
+	if (!field) return;
+	if (field === '*') {
+		if (Array.isArray(value))
+			for (const item of value) visit(item, rest, action);
+		return;
+	}
+	if (!Object.hasOwn(value, field)) return;
+	const obj = value as Record<string, unknown>;
+	if (rest.length) {
+		visit(obj[field], rest, action);
+		return;
+	}
+	if (action === 'hide') Reflect.deleteProperty(obj, field);
+	else if (action === 'mask') obj[field] = callback(obj[field], false);
+	else callback(obj[field], true);
+}
+function project(id: string, value: unknown) {
+	for (const path of protectedFields[id] ?? [])
+		visit(value, path.split('.'), 'hide');
+	for (const path of callbackFields[id] ?? [])
+		visit(value, path.split('.'), 'mask');
+	return value;
+}

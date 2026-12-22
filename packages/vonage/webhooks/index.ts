@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 // The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
@@ -20,6 +21,13 @@ const ref = z.string().optional().catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
 	messageId: ref,
+	to: ref,
+	from: ref,
+	data: ref,
+	concatRef: ref,
+	concatPart: ref,
+	concatTotal: ref,
+	errorCode: ref,
 	sender: ref,
 	text: ref,
 	message: z.record(z.string(), z.unknown()).optional(),
@@ -81,6 +89,13 @@ function parse(data: unknown) {
 		event_type === 'inbound' || (event_type === 'message' && !x.status);
 	return eventSchema.safeParse({
 		event_type,
+		to: x.to,
+		from: x.from ?? x.msisdn,
+		data: incoming ? x.data : undefined,
+		concatRef: x['concat-ref'],
+		concatPart: x['concat-part'],
+		concatTotal: x['concat-total'],
+		errorCode: x['err-code'],
 		messageId: x.message_uuid ?? x.messageId,
 		status: x.status,
 		callId: x.uuid,
@@ -89,7 +104,11 @@ function parse(data: unknown) {
 		requestId: x.request_id,
 		sender: incoming ? (x.msisdn ?? x.from) : undefined,
 		text: incoming ? x.text : undefined,
-		message: incoming && event_type === 'message' ? x : undefined,
+		message: incoming
+			? Object.fromEntries(
+					Object.entries(x).filter(([field]) => field !== 'sig'),
+				)
+			: undefined,
 	}).data;
 }
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -100,9 +119,19 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 	return matches.length === 1 && typeof val === 'string' ? val : undefined;
 }
 export function match(request: RawWebhookRequest) {
-	return Boolean(
-		header(request.headers, 'content-type') && parse(request.body),
-	);
+	if (!parse(request.body)) return false;
+	if (form(request.body)?.sig) return true;
+	const token = header(request.headers, 'authorization')?.match(
+		/^Bearer [\w-]+\.([\w-]+)\.[\w-]+$/i,
+	)?.[1];
+	if (!token || token.length > 8192) return false;
+	try {
+		return (
+			JSON.parse(Buffer.from(token, 'base64url').toString()).iss === 'Vonage'
+		);
+	} catch {
+		return false;
+	}
 }
 function verify(
 	request: { headers: RawWebhookRequest['headers']; rawBody?: string },

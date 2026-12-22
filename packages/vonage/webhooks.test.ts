@@ -26,7 +26,9 @@ it.each(Object.entries(events))(
 				'messageId=msg_1&msisdn=12025550101' +
 				(event === 'delivery'
 					? '&status=delivered&text=sensitive&timestamp=' + timestamp
-					: '&text=sensitive&timestamp=' + timestamp + '&type=text');
+					: '&text=sensitive&timestamp=' +
+						timestamp +
+						'&to=15550000000&type=text');
 			const rawBody =
 				message +
 				'&sig=' +
@@ -113,6 +115,7 @@ it.each(Object.entries(events))(
 			expect(delivered).toMatchObject({
 				messageId: 'msg_1',
 				sender: '12025550101',
+				to: '15550000000',
 				text: 'sensitive',
 			});
 		if (event === 'voice') expect(delivered.callId).toBe('call_1');

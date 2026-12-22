@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -20,6 +22,7 @@ export const vonageEndpointInputSchemas = {
 		})
 		.refine((v) => !!(v.moCallBackUrl || v.drCallBackUrl)),
 	'numbers.list': z.strictObject({
+		country: z.string().length(2).optional(),
 		index: z.number().int().positive().optional(),
 		size: z.number().int().min(1).max(100).optional(),
 		pattern: z.string().min(1).optional(),
@@ -900,6 +903,11 @@ export const vonageEndpointInputSchemas = {
 				.optional(),
 			capabilities: z
 				.strictObject({
+					verify: z
+						.looseObject({
+							webhooks: z.record(z.string(), z.json()).optional(),
+						})
+						.optional(),
 					voice: z
 						.strictObject({
 							webhooks: z.record(z.string(), z.json()).optional(),
