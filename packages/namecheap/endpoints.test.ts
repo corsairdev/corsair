@@ -722,22 +722,37 @@ it("passes on Namecheap's own reason with its number", async () => {
 	expect(String(failure)).toContain('2011168: ' + reason);
 	expect(String(failure)).not.toContain('Check the outcome');
 });
-it('removes the key and the transfer code from the reason before cutting it', async () => {
+it('replaces the key and every form of the transfer code in the reason', async () => {
 	const code = 'aB3$xYz-9(q';
 	const encoded = Buffer.from(code).toString('base64');
-	mock.mockResolvedValueOnce(
-		new Response(
-			`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">${'x'.repeat(190)} ${key} ${key.toUpperCase()} ${code} base64:${encoded} ${encoded}</Error></Errors></ApiResponse>`,
-		),
-	);
 	const c = cases.find((x) => x.id === 'transfer.create')!;
-	const failure = await call(c.id, { ...c.args, EPPCode: code }).catch(
-		(error: unknown) => error,
-	);
-	const shown = JSON.stringify(failure) + String(failure);
-	expect(failure).toMatchObject({ status: 400 });
-	for (const secret of [key, key.toUpperCase(), code, encoded])
-		expect(shown).not.toContain(secret.slice(0, 8));
+	const reason = async (text: string) => {
+		mock.mockResolvedValueOnce(
+			new Response(
+				`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">${text}</Error></Errors></ApiResponse>`,
+			),
+		);
+		return call(c.id, { ...c.args, EPPCode: code }).catch(
+			(error: unknown) => error,
+		);
+	};
+	// One at a time, so no form can hide behind another or behind the length limit.
+	for (const secret of [
+		key,
+		key.toUpperCase(),
+		code,
+		encoded,
+		'base64:' + encoded,
+	]) {
+		const failure = await reason(`Refused ${secret} here`);
+		expect(failure).toMatchObject({
+			body: { message: 'Refused [redacted] here' },
+		});
+		expect(String(failure)).toContain('Refused [redacted] here');
+	}
+	// Redacted before it is cut, so the limit can't leave the start of a key.
+	const long = await reason('x'.repeat(190) + ' ' + key);
+	expect(JSON.stringify(long) + String(long)).not.toContain(key.slice(0, 6));
 });
 it('keeps the retry warning where a host that shows only the body can see it', async () => {
 	const c = cases.find((x) => x.id === 'domains.create')!;
@@ -757,4 +772,17 @@ it('keeps the retry warning where a host that shows only the body can see it', a
 		expect(failure).toMatchObject({ body: { message } });
 		expect(String(failure)).toContain(message);
 	}
+	// The same for an answer that is OK but says the purchase was not made.
+	mock.mockResolvedValueOnce(
+		new Response(
+			String(c.response)
+				.replace('Registered="true"', 'Registered="false"')
+				.replace(/ (?:OrderID|ChargedAmount|TransactionID)="[^"]*"/g, ''),
+		),
+	);
+	const refused = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(refused).toMatchObject({
+		status: 400,
+		body: { message: 'Check the outcome before retrying.' },
+	});
 });

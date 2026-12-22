@@ -534,7 +534,9 @@ export async function send(
 						/^false$/i.test(value),
 				),
 			)
-		)
+		) {
+			// An answer that says no without a reason. A purchase may still have gone through.
+			const reason = refusal('', secrets, paid);
 			throw new ApiError(
 				{ method, url: id },
 				{
@@ -542,13 +544,11 @@ export async function send(
 					ok: false,
 					statusText: 'Rejected',
 					url: id,
-					body: undefined,
+					body: reason.body,
 				},
-				'Namecheap rejected ' +
-					id +
-					' (HTTP 200)' +
-					(paid ? '. Check the outcome before retrying.' : ''),
+				'Namecheap rejected ' + id + ' (HTTP 200)' + reason.suffix,
 			);
+		}
 		return parsed;
 	} catch (error) {
 		if (error instanceof ApiError || error instanceof RangeError) throw error;
