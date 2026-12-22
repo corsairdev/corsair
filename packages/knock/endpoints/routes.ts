@@ -30,7 +30,7 @@ export const routes = {
 	'objects.bulkAddSubscriptions': {
 		method: 'POST',
 		path: '/v1/objects/{collection}/bulk/subscriptions/add',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Bulk add subscriptions.',
 		empty: false,
 	},
@@ -65,7 +65,7 @@ export const routes = {
 	'users.markGuideInteractedBatch': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/interacted',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as interacted.',
 		empty: false,
 	},
@@ -86,14 +86,14 @@ export const routes = {
 	'users.markGuideUnarchived': {
 		method: 'DELETE',
 		path: '/v1/users/{user_id}/guides/messages/archived',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as unarchived.',
 		empty: false,
 	},
 	'users.markGuideArchivedBatch': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/archived',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as archived.',
 		empty: false,
 	},
@@ -261,7 +261,7 @@ export const routes = {
 	'tenants.bulkSet': {
 		method: 'POST',
 		path: '/v1/tenants/bulk/set',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Bulk set tenants.',
 		empty: false,
 	},
@@ -282,7 +282,7 @@ export const routes = {
 	'audiences.addMembers': {
 		method: 'POST',
 		path: '/v1/audiences/{key}/members',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add members.',
 		empty: true,
 	},
@@ -303,7 +303,7 @@ export const routes = {
 	'users.markGuideArchived': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/{message_id}/archived',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as archived.',
 		empty: false,
 	},
@@ -366,7 +366,7 @@ export const routes = {
 	'users.markGuideSeenBatch': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/seen',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as seen.',
 		empty: false,
 	},
@@ -394,7 +394,7 @@ export const routes = {
 	'objects.addSubscriptions': {
 		method: 'POST',
 		path: '/v1/objects/{collection}/{object_id}/subscriptions',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add subscriptions.',
 		empty: false,
 	},
@@ -464,14 +464,14 @@ export const routes = {
 	'users.markGuideSeen': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/{message_id}/seen',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as seen.',
 		empty: false,
 	},
 	'objects.bulkSet': {
 		method: 'POST',
 		path: '/v1/objects/{collection}/bulk/set',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Bulk set objects.',
 		empty: false,
 	},
@@ -541,7 +541,7 @@ export const routes = {
 	'users.markGuideInteracted': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/guides/messages/{message_id}/interacted',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Mark guide as interacted.',
 		empty: false,
 	},
