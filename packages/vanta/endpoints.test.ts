@@ -134,7 +134,7 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id) && init?.body instanceof FormData) {
+		if (multipart.has(c.id)) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -168,7 +168,9 @@ it.each(cases)(
 			expect(String(init?.body)).toBe('test');
 		} else
 			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-				c.args.body,
+				c.id === 'vendors.create'
+					? { ...(c.args.body as object), isVisibleToAuditors: false }
+					: c.args.body,
 			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + token);
@@ -387,6 +389,128 @@ it('accepts an unassigned group and a nullable subprocessor receipt', async () =
 	mock.mockResolvedValueOnce(Response.json(null, { status: 201 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
+it('creates a vendor with a safe visibility value and leaves visibility alone on ordinary edits', async () => {
+	for (const id of ['vendors.create', 'vendors.update'] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(Response.json(c.response));
+		await call(id, c.args);
+		const sent = JSON.parse(String(mock.mock.calls.at(-1)?.[1]?.body));
+		if (id === 'vendors.create') expect(sent.isVisibleToAuditors).toBe(false);
+		else expect(sent).not.toHaveProperty('isVisibleToAuditors');
+	}
+});
+it('preserves customer notes when reading and updating a vendor', async () => {
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const get = cases.find((c) => c.id === 'vendors.get')!;
+	const update = cases.find((c) => c.id === 'vendors.update')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(get.response as object), additionalNotes: text }),
+	);
+	const vendor = await api.vendors.get({ vendorId: 'vendor' });
+	expect(vendor.additionalNotes).toBe(text);
+	mock.mockResolvedValueOnce(Response.json(update.response));
+	await api.vendors.update({
+		vendorId: 'vendor',
+		body: { additionalNotes: vendor.additionalNotes },
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).additionalNotes,
+	).toEqual(text);
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'businessUnits.list',
+		'contracts.list',
+		'controls.list',
+		'controls.listDeactivatedControls',
+		'controls.listDocuments',
+		'controls.listTests',
+		'customAssets.list',
+		'customerTrust.listAccounts',
+		'customerTrust.listQuestionnaires',
+		'customerTrust.listAssignableUsers',
+		'customerTrust.listQuestionnaireResponses',
+		'customerTrust.listTagCategories',
+		'discoveredVendors.list',
+		'discoveredVendors.listAccounts',
+		'documents.list',
+		'documents.listControls',
+		'documents.listLinks',
+		'documents.listFiles',
+		'fourthParties.list',
+		'fourthParties.listVendors',
+		'frameworks.list',
+		'frameworks.listControls',
+		'groups.list',
+		'groups.listImportableIdpGroups',
+		'integrations.list',
+		'integrations.listResourceKindSummaries',
+		'issues.list',
+		'knowledgeBase.listAnswerLibraryEntries',
+		'monitoredComputers.list',
+		'people.list',
+		'policies.list',
+		'programScopes.list',
+		'riskRegisters.list',
+		'riskScenarios.list',
+		'riskScenarios.listControls',
+		'riskScenarios.listAccountMappings',
+		'riskScenarios.listCustomAssetMappings',
+		'riskScenarios.listEnterpriseRiskMappings',
+		'riskScenarios.listIntegrationMappings',
+		'riskScenarios.listIssueMappings',
+		'riskSettings.list',
+		'riskTasks.list',
+		'slaSettings.list',
+		'taskRequirementSets.list',
+		'taskRequirementSets.listCustomRequirements',
+		'tests.list',
+		'trustCenters.listAccessRequests',
+		'trustCenters.listActivityEvents',
+		'trustCenters.listComplianceFrameworks',
+		'trustCenters.listControls',
+		'trustCenters.listDataCollected',
+		'trustCenters.listFaqCategories',
+		'trustCenters.listFaqs',
+		'trustCenters.listHistoricalAccessRequests',
+		'trustCenters.listResourceCategories',
+		'trustCenters.listSubprocessors',
+		'trustCenters.listSubscriberGroups',
+		'trustCenters.listSubscribers',
+		'trustCenters.listUpdates',
+		'trustCenters.listVideos',
+		'trustCenters.listViewers',
+		'users.list',
+		'vendorAlertSettings.list',
+		'vendorAlerts.list',
+		'vendorAssessmentTypes.list',
+		'vendorCategories.list',
+		'vendorCustomFields.list',
+		'vendorDocumentTypes.list',
+		'vendorQuestionnaires.list',
+		'vendorRiskAttributes.list',
+		'vendorSecurityIncidentAlerts.list',
+		'vendors.list',
+		'vendors.listAssessments',
+		'vendors.listAssessmentQuestions',
+		'vendors.listDocuments',
+		'vendors.listFourthParties',
+		'vendors.listSecurityReviews',
+		'eventLogs.list',
+		'integrations.listResources',
+		'knowledgeBase.listResources',
+		'riskScenarios.listVendorFindingMappings',
+		'trustCenters.listChatbotConversations',
+		'trustCenters.listResources',
+		'vendors.listExternalFindings',
+		'vendors.listFindings',
+		'vulnerabilities.list',
+		'vulnerabilityRemediations.list',
+		'vulnerableAssets.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'businessUnits.list')!;
 	const wire = {
@@ -519,4 +643,28 @@ it('retries a rejected grant once, then lets a second 401 through', async () => 
 	await expect(get()).rejects.toMatchObject({ status: 401 });
 	expect(mock).toHaveBeenCalledTimes(6);
 	expect(issuer).toHaveBeenCalledTimes(3);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'organization.get')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'businessUnits.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		['businessUnitId']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('businessUnitId');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

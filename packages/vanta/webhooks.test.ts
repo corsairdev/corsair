@@ -60,6 +60,7 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 		data: {
 			eventType: 'questionnaire',
 			resourceId: 'q1',
+			questionnaireId: 'q1',
 			deliveryId: 'msg_test',
 		},
 	});
@@ -73,6 +74,7 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 		data: {
 			eventType: 'questionnaire',
 			resourceId: 'q1',
+			questionnaireId: 'q1',
 			deliveryId: 'msg_test',
 		},
 	});
@@ -116,5 +118,18 @@ it('returns the comment id separately without its text', async () => {
 		deliveryId: 'delivery',
 		relatedType: 'comment',
 		relatedId: 'change',
+		commentId: 'change',
+		evidenceId: 'item',
+	});
+});
+it('retains usable secondary IDs even when another identifier is malformed', async () => {
+	const result = await webhooks.events.received.handler({} as never, {
+		hubVerified: true,
+		headers: { 'svix-id': 'delivery' },
+		payload: { evidence: { id: 7 }, comment: { id: 1 }, export: { id: {} } },
+	});
+	expect(result).toMatchObject({
+		success: true,
+		data: { commentId: '1', evidenceId: '7' },
 	});
 });

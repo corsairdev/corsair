@@ -8,13 +8,20 @@ import { z } from 'zod';
 import type { VantaContext } from '../index';
 
 // Route all signed deliveries through one handler. Only the delivery category leaves the receiver.
-const opaque = z
-	.union([z.string().min(1).max(512), z.number().int()])
-	.transform(String);
+const opaque = z.union([z.string().min(1), z.number().int()]).transform(String);
 const eventSchema = z.object({
 	eventType: z.string().min(1).max(128),
 	deliveryId: opaque,
 	resourceId: opaque,
+	vendorId: opaque.optional().catch(undefined),
+	auditId: opaque.optional().catch(undefined),
+	evidenceId: opaque.optional().catch(undefined),
+	commentId: opaque.optional().catch(undefined),
+	accessRequestId: opaque.optional().catch(undefined),
+	exportId: opaque.optional().catch(undefined),
+	questionnaireId: opaque.optional().catch(undefined),
+	informationRequestId: opaque.optional().catch(undefined),
+	controlId: opaque.optional().catch(undefined),
 	relatedId: opaque.optional(),
 	relatedType: z.string().optional(),
 });
@@ -39,13 +46,23 @@ function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 			'control',
 		].find(
 			(k) =>
-				typeof body?.[k]?.[k === 'trustCenter' ? 'slugId' : 'id'] === 'string',
+				opaque.safeParse(body?.[k]?.[k === 'trustCenter' ? 'slugId' : 'id'])
+					.success,
 		);
 		if (!kind) return;
 		const relatedType = ['comment', 'accessRequest', 'export'].find(
-			(key) => typeof body[key]?.id === 'string',
+			(key) => opaque.safeParse(body[key]?.id).success,
 		);
 		const data = {
+			vendorId: body?.vendor?.id,
+			auditId: body?.audit?.id,
+			evidenceId: body?.evidence?.id,
+			commentId: body?.comment?.id,
+			accessRequestId: body?.accessRequest?.id,
+			exportId: body?.export?.id,
+			questionnaireId: body?.questionnaire?.id,
+			informationRequestId: body?.informationRequest?.id,
+			controlId: body?.control?.id,
 			...(relatedType ? { relatedType, relatedId: body[relatedType].id } : {}),
 			eventType: kind,
 			resourceId:

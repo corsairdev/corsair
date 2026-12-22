@@ -2195,7 +2195,7 @@ export const routes = {
 		method: 'POST',
 		path: '/vendors',
 		description:
-			'Create a vendor using Vanta’s default auditor visibility. Check this setting before entering sensitive data.',
+			'Create a vendor hidden from auditors. Use setAuditorVisibility to grant them access.',
 		riskLevel: 'write',
 		empty: false,
 	},

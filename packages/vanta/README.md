@@ -300,7 +300,7 @@ pnpm add @corsair-dev/vanta
 | `vendorDocumentTypes.list` | `vanta.api.vendorDocumentTypes.list` | `read` | Lists Vanta-provided and custom document types accepted by the vendor document upload APIs. |
 | `vendorQuestionnaires.list` | `vanta.api.vendorQuestionnaires.list` | `read` | Lists the organization's in-app vendor questionnaire templates. |
 | `vendorRiskAttributes.list` | `vanta.api.vendorRiskAttributes.list` | `read` | Returns a list of vendor risk attributes. |
-| `vendors.create` | `vanta.api.vendors.create` | `write` | Create a vendor using Vanta’s default auditor visibility. Check this setting before entering sensitive data. |
+| `vendors.create` | `vanta.api.vendors.create` | `write` | Create a vendor hidden from auditors. Use setAuditorVisibility to grant them access. |
 | `vendors.createFinding` | `vanta.api.vendors.createFinding` | `write` | Add vendor finding. |
 | `vendors.delete` | `vanta.api.vendors.delete` | `destructive` | Deletes a vendor. |
 | `vendors.deleteFinding` | `vanta.api.vendors.deleteFinding` | `destructive` | Deletes a finding. |
