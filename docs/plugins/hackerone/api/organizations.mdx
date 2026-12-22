@@ -9,82 +9,6 @@ robots: "noindex"
 Part of the [HackerOne API reference](/plugins/hackerone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createAnInvitation
-
-`organizations.createAnInvitation`
-
-Create an invitation
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hackerone.api.organizations.createAnInvitation({
-	organization_id: '101',
-	body: {
-		data: {
-			type: 'invitation-organization-member',
-			attributes: {
-				email: 'string',
-				organization_member_group_ids: [0],
-				organization_admin: true,
-				notify: true,
-			},
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: {
-    type: string,
-    attributes: {
-      email: string,
-      organization_member_group_ids?: number[],
-      organization_admin?: boolean,
-      notify?: boolean
-    }
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | number | null,
-  type?: string | null,
-  attributes?: Record<string, any> | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## createGroup
 
 `organizations.createGroup`
@@ -190,23 +114,23 @@ await corsair.hackerone.api.organizations.createGroup({
 
 ---
 
-## eligibilitySettings
+## getAuditLog
 
-`organizations.eligibilitySettings`
+`organizations.getAuditLog`
 
-Get All Eligibility Settings
+Get audit log
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.eligibilitySettings({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+await corsair.hackerone.api.organizations.getAuditLog({ id: '101', 'page[number]': 1, 'page[size]': 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
 | `page[number]` | `number` | No | — |
 | `page[size]` | `number` | No | — |
 
@@ -225,17 +149,8 @@ await corsair.hackerone.api.organizations.eligibilitySettings({ organization_id:
 ```text
 {
   id?: string | number | null,
-  type: string,
-  attributes?: {
-    title?: string | null,
-    vulnerability_information?: string | null,
-    impact?: string | null,
-    message?: string | null,
-    name?: string | null,
-    state?: string | null,
-    created_at?: string | null,
-    updated_at?: string | null
-  } | null
+  type?: string | null,
+  attributes?: Record<string, any> | null
 }[]
 ```
 </Accordion>
@@ -245,16 +160,16 @@ await corsair.hackerone.api.organizations.eligibilitySettings({ organization_id:
 
 ---
 
-## eligibilitySettingsDetail
+## getEligibilitySetting
 
-`organizations.eligibilitySettingsDetail`
+`organizations.getEligibilitySetting`
 
 Get Eligibility Setting
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.eligibilitySettingsDetail({ organization_id: '101', id: '101' });
+await corsair.hackerone.api.organizations.getEligibilitySetting({ organization_id: '101', id: '101' });
 ```
 
 **Input**
@@ -298,25 +213,24 @@ await corsair.hackerone.api.organizations.eligibilitySettingsDetail({ organizati
 
 ---
 
-## getAuditLog
+## getGroup
 
-`organizations.getAuditLog`
+`organizations.getGroup`
 
-Get audit log
+Get Group
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.getAuditLog({ id: '101', 'page[number]': 1, 'page[size]': 1 });
+await corsair.hackerone.api.organizations.getGroup({ organization_id: '101', id: '101' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
-| `page[number]` | `number` | No | — |
-| `page[size]` | `number` | No | — |
 
 
 
@@ -324,8 +238,7 @@ await corsair.hackerone.api.organizations.getAuditLog({ id: '101', 'page[number]
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `links` | `Record<string, any> \| null` | No | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -333,9 +246,71 @@ await corsair.hackerone.api.organizations.getAuditLog({ id: '101', 'page[number]
 ```text
 {
   id?: string | number | null,
-  type?: string | null,
-  attributes?: Record<string, any> | null
-}[]
+  type: string,
+  attributes?: {
+    title?: string | null,
+    vulnerability_information?: string | null,
+    impact?: string | null,
+    message?: string | null,
+    name?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMember
+
+`organizations.getMember`
+
+Get Member
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.organizations.getMember({ organization_id: '101', id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    vulnerability_information?: string | null,
+    impact?: string | null,
+    message?: string | null,
+    name?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -390,16 +365,29 @@ await corsair.hackerone.api.organizations.getPendingInvitations({ organization_i
 
 ---
 
-## groups
+## invite
 
-`organizations.groups`
+`organizations.invite`
 
-Get All Groups
+Create an invitation
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.hackerone.api.organizations.groups({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+await corsair.hackerone.api.organizations.invite({
+	organization_id: '101',
+	body: {
+		data: {
+			type: 'invitation-organization-member',
+			attributes: {
+				email: 'string',
+				organization_member_group_ids: [0],
+				organization_admin: true,
+				notify: true,
+			},
+		},
+	},
+});
 ```
 
 **Input**
@@ -407,88 +395,22 @@ await corsair.hackerone.api.organizations.groups({ organization_id: '101', 'page
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | — |
-| `page[number]` | `number` | No | — |
-| `page[size]` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `links` | `Record<string, any> \| null` | No | — |
+| `body` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="body full type">
 
 ```text
 {
-  id?: string | number | null,
-  type: string,
-  attributes?: {
-    title?: string | null,
-    vulnerability_information?: string | null,
-    impact?: string | null,
-    message?: string | null,
-    name?: string | null,
-    state?: string | null,
-    created_at?: string | null,
-    updated_at?: string | null
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## groupsDetail
-
-`organizations.groupsDetail`
-
-Get Group
-
-**Risk:** `read`
-
-```ts
-await corsair.hackerone.api.organizations.groupsDetail({ organization_id: '101', id: '101' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id?: string | number | null,
-  type: string,
-  attributes?: {
-    title?: string | null,
-    vulnerability_information?: string | null,
-    impact?: string | null,
-    message?: string | null,
-    name?: string | null,
-    state?: string | null,
-    created_at?: string | null,
-    updated_at?: string | null
-  } | null
+  data: {
+    type: string,
+    attributes: {
+      email: string,
+      organization_member_group_ids?: number[],
+      organization_admin?: boolean,
+      notify?: boolean
+    }
+  }
 }
 ```
 </Accordion>
@@ -496,36 +418,11 @@ await corsair.hackerone.api.organizations.groupsDetail({ organization_id: '101',
 
 
 
----
-
-## inboxes
-
-`organizations.inboxes`
-
-Get All Inboxes
-
-**Risk:** `read`
-
-```ts
-await corsair.hackerone.api.organizations.inboxes({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `organization_id` | `string` | Yes | — |
-| `page[number]` | `number` | No | — |
-| `page[size]` | `number` | No | — |
-
-
-
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `links` | `Record<string, any> \| null` | No | — |
+| `data` | `object \| null` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -533,18 +430,9 @@ await corsair.hackerone.api.organizations.inboxes({ organization_id: '101', 'pag
 ```text
 {
   id?: string | number | null,
-  type: string,
-  attributes?: {
-    title?: string | null,
-    vulnerability_information?: string | null,
-    impact?: string | null,
-    message?: string | null,
-    name?: string | null,
-    state?: string | null,
-    created_at?: string | null,
-    updated_at?: string | null
-  } | null
-}[]
+  type?: string | null,
+  attributes?: Record<string, any> | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -607,16 +495,16 @@ await corsair.hackerone.api.organizations.list({ 'page[number]': 1, 'page[size]'
 
 ---
 
-## members
+## listEligibilitySettings
 
-`organizations.members`
+`organizations.listEligibilitySettings`
 
-Get All Members
+Get All Eligibility Settings
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.members({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+await corsair.hackerone.api.organizations.listEligibilitySettings({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
 ```
 
 **Input**
@@ -662,16 +550,16 @@ await corsair.hackerone.api.organizations.members({ organization_id: '101', 'pag
 
 ---
 
-## membersDetail
+## listGroups
 
-`organizations.membersDetail`
+`organizations.listGroups`
 
-Get Member
+Get All Groups
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.membersDetail({ organization_id: '101', id: '101' });
+await corsair.hackerone.api.organizations.listGroups({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
 ```
 
 **Input**
@@ -679,7 +567,8 @@ await corsair.hackerone.api.organizations.membersDetail({ organization_id: '101'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
 
 
 
@@ -687,7 +576,8 @@ await corsair.hackerone.api.organizations.membersDetail({ organization_id: '101'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `links` | `Record<string, any> \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -706,7 +596,7 @@ await corsair.hackerone.api.organizations.membersDetail({ organization_id: '101'
     created_at?: string | null,
     updated_at?: string | null
   } | null
-}
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -715,16 +605,126 @@ await corsair.hackerone.api.organizations.membersDetail({ organization_id: '101'
 
 ---
 
-## programs
+## listInboxes
 
-`organizations.programs`
+`organizations.listInboxes`
+
+Get All Inboxes
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.organizations.listInboxes({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    vulnerability_information?: string | null,
+    impact?: string | null,
+    message?: string | null,
+    name?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`organizations.listMembers`
+
+Get All Members
+
+**Risk:** `read`
+
+```ts
+await corsair.hackerone.api.organizations.listMembers({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `page[number]` | `number` | No | — |
+| `page[size]` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    vulnerability_information?: string | null,
+    impact?: string | null,
+    message?: string | null,
+    name?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrograms
+
+`organizations.listPrograms`
 
 Get All Programs
 
 **Risk:** `read`
 
 ```ts
-await corsair.hackerone.api.organizations.programs({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
+await corsair.hackerone.api.organizations.listPrograms({ organization_id: '101', 'page[number]': 1, 'page[size]': 1 });
 ```
 
 **Input**

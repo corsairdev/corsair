@@ -6,56 +6,56 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.eligibilitySettings': {
+	'organizations.listEligibilitySettings': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/eligibility_settings',
 		description: 'Get All Eligibility Settings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.eligibilitySettingsDetail': {
+	'organizations.getEligibilitySetting': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/eligibility_settings/{id}',
 		description: 'Get Eligibility Setting',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.inboxes': {
+	'organizations.listInboxes': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/inboxes',
 		description: 'Get All Inboxes',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.groupsDetail': {
+	'organizations.getGroup': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/groups/{id}',
 		description: 'Get Group',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.groups': {
+	'organizations.listGroups': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/groups',
 		description: 'Get All Groups',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.members': {
+	'organizations.listMembers': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/members',
 		description: 'Get All Members',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.membersDetail': {
+	'organizations.getMember': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/members/{id}',
 		description: 'Get Member',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.programs': {
+	'organizations.listPrograms': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/programs',
 		description: 'Get All Programs',
@@ -69,63 +69,63 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.allowedReporters': {
+	'programs.listAllowedReporters': {
 		method: 'GET',
 		path: '/programs/{id}/allowed_reporters',
 		description: 'Get Allowed Reporters',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.bountyTable': {
+	'programs.getBountyTable': {
 		method: 'GET',
 		path: '/programs/{id}/bounty_table',
 		description: 'Get Bounty Table',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.campaigns': {
+	'programs.listCampaigns': {
 		method: 'GET',
 		path: '/programs/{id}/campaigns',
 		description: 'Get All Campaigns',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.commonResponses': {
+	'programs.listCommonResponses': {
 		method: 'GET',
 		path: '/programs/{id}/common_responses',
 		description: 'Get Common Responses',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.members': {
+	'programs.listMembers': {
 		method: 'GET',
 		path: '/programs/{id}/members',
 		description: 'Get Program Members',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.reporters': {
+	'programs.listReporters': {
 		method: 'GET',
 		path: '/programs/{id}/reporters',
 		description: 'Get Reporters',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.swag': {
+	'programs.listSwag': {
 		method: 'GET',
 		path: '/programs/{id}/swag',
 		description: 'Get Awarded Swag',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.thanks': {
+	'programs.listThanks': {
 		method: 'GET',
 		path: '/programs/{id}/thanks',
 		description: 'Get Thanks to Hackers',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.triageReviews': {
+	'programs.listTriageReviews': {
 		method: 'GET',
 		path: '/programs/{id}/triage_reviews',
 		description: 'Get Triage Reviews',
@@ -153,28 +153,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'activities.getActivity': {
+	'activities.get': {
 		method: 'GET',
 		path: '/activities/{id}',
 		description: 'Get activity',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'activities.queryActivities': {
+	'activities.query': {
 		method: 'GET',
 		path: '/incremental/activities',
 		description: 'Query activities',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'analytics.getAnalyticsData': {
+	'analytics.get': {
 		method: 'GET',
 		path: '/analytics',
 		description: 'Get analytics data',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'email.sendEmail': {
+	'email.send': {
 		method: 'POST',
 		path: '/email',
 		description: 'Send email',
@@ -195,7 +195,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'organizations.createAnInvitation': {
+	'organizations.invite': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/invitations',
 		description: 'Create an invitation',
@@ -258,7 +258,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.getYourProgramsBalance': {
+	'programs.getBalance': {
 		method: 'GET',
 		path: '/programs/{id}/billing/balance',
 		description: 'Get your programs balance',
@@ -283,7 +283,7 @@ export const routes = {
 		method: 'POST',
 		path: '/programs/{id}/campaigns',
 		description: 'Create campaign',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'programs.getCampaign': {
@@ -297,7 +297,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/programs/{program_id}/campaigns/{id}',
 		description: 'Update campaign',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'programs.launchCampaign': {
@@ -314,14 +314,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'programs.createACveRequest': {
+	'programs.createCveRequest': {
 		method: 'POST',
 		path: '/programs/{id}/cve_requests',
 		description: 'Create a cve request',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'programs.getAllCveRequests': {
+	'programs.listCveRequests': {
 		method: 'GET',
 		path: '/programs/{id}/cve_requests',
 		description: 'Get all cve requests',
@@ -335,7 +335,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'programs.inviteHackersToProgram': {
+	'programs.inviteHackers': {
 		method: 'POST',
 		path: '/programs/{id}/hacker_invitations',
 		description: 'Invite hackers to program',
@@ -353,7 +353,7 @@ export const routes = {
 		method: 'POST',
 		path: '/programs/{id}/policy_attachments',
 		description: 'Upload policy attachments',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'programs.updatePolicy': {
@@ -419,154 +419,154 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.importAssetsWithCsvFile': {
+	'assets.importCsv': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/asset_imports',
 		description: 'Import assets with csv file',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.retrieveAnAssetsImport': {
+	'assets.getImport': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/asset_imports/{asset_import_id}',
 		description: 'Retrieve an assets import',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.attachScreenshotToAsset': {
+	'assets.attachScreenshot': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/asset_screenshots',
 		description: 'Attach screenshot to asset',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.getAllAssetTagCategories': {
+	'assets.listTagCategories': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/asset_tag_categories',
 		description: 'Get all asset tag categories',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.createAssetTagCategory': {
+	'assets.createTagCategory': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/asset_tag_categories',
 		description: 'Create asset tag category',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.getAllAssetTags': {
+	'assets.listTags': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/asset_tags',
 		description: 'Get all asset tags',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.createAssetTag': {
+	'assets.createTag': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/asset_tags',
 		description: 'Create asset tag',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.listAssetPorts': {
+	'assets.listPorts': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/assets/{asset_id}/ports',
 		description: 'List asset ports',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.createAssetPort': {
+	'assets.createPort': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/assets/{asset_id}/ports',
 		description: 'Create asset port',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.addAssetToScope': {
+	'assets.addToScope': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/assets/{asset_id}/scopes',
 		description: 'Add asset to scope',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.updateAssetScope': {
+	'assets.updateScope': {
 		method: 'PUT',
 		path: '/organizations/{organization_id}/assets/{asset_id}/scopes/{id}',
 		description: 'Update asset scope',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.archiveAssetScopes': {
+	'assets.archiveScopes': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/assets/{asset_id}/scopes/archive',
 		description: 'Archive asset scopes',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.getAsset': {
+	'assets.get': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/assets/{asset_id}',
 		description: 'Get asset',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.updateAsset': {
+	'assets.update': {
 		method: 'PUT',
 		path: '/organizations/{organization_id}/assets/{asset_id}',
 		description: 'Update asset',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.getAllAssets': {
+	'assets.list': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/assets',
 		description: 'Get all assets',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assets.createAsset': {
+	'assets.create': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/assets',
 		description: 'Create asset',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.archiveAssets': {
+	'assets.archive': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/assets/archive',
 		description: 'Archive assets',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'automations.getAllAutomations': {
+	'automations.list': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/automations',
 		description: 'Get all automations',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'automations.getAutomation': {
+	'automations.get': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/automations/{automation_id}',
 		description: 'Get automation',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'automations.getAllAutomationRuns': {
+	'automations.listRuns': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/automations/{automation_id}/runs',
 		description: 'Get all automation runs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'automations.getAutomationRun': {
+	'automations.getRun': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/automations/{automation_id}/runs/{run_id}',
 		description: 'Get automation run',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'findings.getAllWorkboards': {
+	'findings.listWorkboards': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/findings/workboards',
 		description: 'Get all workboards',
@@ -577,7 +577,7 @@ export const routes = {
 		method: 'POST',
 		path: '/organizations/{organization_id}/findings/workboards',
 		description: 'Create workboard',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'findings.getWorkboard': {
@@ -591,7 +591,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/organizations/{organization_id}/findings/workboards/{id}',
 		description: 'Update workboard',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'findings.deleteWorkboard': {
@@ -601,7 +601,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'findings.getAllViews': {
+	'findings.listViews': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/findings/workboards/{workboard_id}/views',
 		description: 'Get all views',
@@ -612,7 +612,7 @@ export const routes = {
 		method: 'POST',
 		path: '/organizations/{organization_id}/findings/workboards/{workboard_id}/views',
 		description: 'Create view',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'findings.getView': {
@@ -626,7 +626,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/organizations/{organization_id}/findings/workboards/{workboard_id}/views/{id}',
 		description: 'Update view',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'findings.deleteView': {
@@ -654,14 +654,14 @@ export const routes = {
 		method: 'PUT',
 		path: '/reports/{id}/assignee',
 		description: 'Update assignee',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.uploadAttachments': {
 		method: 'POST',
 		path: '/reports/attachments',
 		description: 'Upload attachments',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.awardBounty': {
@@ -689,7 +689,7 @@ export const routes = {
 		method: 'POST',
 		path: '/reports/{id}/bounty_suggestions',
 		description: 'Create bounty suggestion',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.closeComments': {
@@ -703,7 +703,7 @@ export const routes = {
 		method: 'POST',
 		path: '/reports/{id}/custom_field_values',
 		description: 'Manage custom field values',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.updateCves': {
@@ -731,7 +731,7 @@ export const routes = {
 		method: 'POST',
 		path: '/reports/{id}/inboxes',
 		description: 'Update inboxes',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.addParticipant': {
@@ -769,11 +769,11 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'reports.updateReportTags': {
+	'reports.updateTags': {
 		method: 'PUT',
 		path: '/reports/{id}/report_tags',
 		description: 'Update report tags',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'reports.requestRetest': {
@@ -860,7 +860,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'reports.createReport': {
+	'reports.create': {
 		method: 'POST',
 		path: '/reports',
 		description: 'Create report',
@@ -871,17 +871,17 @@ export const routes = {
 		method: 'POST',
 		path: '/reports/{id}/issue_tracker_reference_id',
 		description: 'Update reference',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'users.getUser': {
+	'users.getByUsername': {
 		method: 'GET',
 		path: '/users/{username}',
 		description: 'Get user',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'users.getUserById': {
+	'users.getById': {
 		method: 'GET',
 		path: '/user_by_id/{id}',
 		description: 'Get user by id',

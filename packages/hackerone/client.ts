@@ -4,8 +4,8 @@ import { routes } from './endpoints/routes';
 
 const multipart = new Set<string>([
 	'programs.uploadPolicyAttachments',
-	'assets.importAssetsWithCsvFile',
-	'assets.attachScreenshotToAsset',
+	'assets.importCsv',
+	'assets.attachScreenshot',
 	'reports.uploadAttachments',
 ]);
 const binaryDownloads = new Set<string>(['reports.generatePdf']);
@@ -94,6 +94,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);

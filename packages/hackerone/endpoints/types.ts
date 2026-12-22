@@ -68,39 +68,39 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.eligibilitySettings': z.strictObject({
+	'organizations.listEligibilitySettings': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.eligibilitySettingsDetail': z.strictObject({
+	'organizations.getEligibilitySetting': z.strictObject({
 		organization_id: pathId,
 		id: pathId,
 	}),
-	'organizations.inboxes': z.strictObject({
+	'organizations.listInboxes': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.groupsDetail': z.strictObject({
+	'organizations.getGroup': z.strictObject({
 		organization_id: pathId,
 		id: pathId,
 	}),
-	'organizations.groups': z.strictObject({
+	'organizations.listGroups': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.members': z.strictObject({
+	'organizations.listMembers': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.membersDetail': z.strictObject({
+	'organizations.getMember': z.strictObject({
 		organization_id: pathId,
 		id: pathId,
 	}),
-	'organizations.programs': z.strictObject({
+	'organizations.listPrograms': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
@@ -109,44 +109,44 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.allowedReporters': z.strictObject({
+	'programs.listAllowedReporters': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.bountyTable': z.strictObject({ id: pathId }),
-	'programs.campaigns': z.strictObject({
+	'programs.getBountyTable': z.strictObject({ id: pathId }),
+	'programs.listCampaigns': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.commonResponses': z.strictObject({
+	'programs.listCommonResponses': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.members': z.strictObject({
+	'programs.listMembers': z.strictObject({
 		id: pathId,
 		'filter[exclude_system_users]': z.boolean().optional(),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.reporters': z.strictObject({
+	'programs.listReporters': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.swag': z.strictObject({
+	'programs.listSwag': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.thanks': z.strictObject({
+	'programs.listThanks': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.triageReviews': z.strictObject({
+	'programs.listTriageReviews': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
@@ -206,8 +206,8 @@ export const hackeroneEndpointInputSchemas = {
 		'page[size]': z.number().int().optional(),
 	}),
 	'reports.get': z.strictObject({ id: pathId }),
-	'activities.getActivity': z.strictObject({ id: pathId }),
-	'activities.queryActivities': z.strictObject({
+	'activities.get': z.strictObject({ id: pathId }),
+	'activities.query': z.strictObject({
 		handle: z.string().min(1),
 		report_id: z.number().int().optional(),
 		updated_at_after: z.string().min(1).optional(),
@@ -217,7 +217,7 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'analytics.getAnalyticsData': z.strictObject({
+	'analytics.get': z.strictObject({
 		key: z.string().min(1),
 		interval: z.string().min(1),
 		start_at: z.string().min(1),
@@ -225,7 +225,7 @@ export const hackeroneEndpointInputSchemas = {
 		team_id: z.string().min(1).optional(),
 		organization_id: z.string().min(1),
 	}),
-	'email.sendEmail': z.strictObject({
+	'email.send': z.strictObject({
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -247,7 +247,7 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'organizations.createAnInvitation': z.strictObject({
+	'organizations.invite': z.strictObject({
 		organization_id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -408,7 +408,7 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.getYourProgramsBalance': z.strictObject({ id: pathId }),
+	'programs.getBalance': z.strictObject({ id: pathId }),
 	'programs.getPaymentTransactions': z.strictObject({
 		id: pathId,
 		month: z.number().int().optional(),
@@ -424,7 +424,7 @@ export const hackeroneEndpointInputSchemas = {
 				attributes: z.looseObject({
 					recipient: z.string().optional(),
 					recipient_id: z.string().optional(),
-					amount: z.number().int(),
+					amount: z.number().nonnegative(),
 					reference: z.string(),
 					title: z.string(),
 					currency: z.string(),
@@ -481,7 +481,7 @@ export const hackeroneEndpointInputSchemas = {
 		program_id: pathId,
 		id: pathId,
 	}),
-	'programs.createACveRequest': z.strictObject({
+	'programs.createCveRequest': z.strictObject({
 		id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -517,13 +517,13 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'programs.getAllCveRequests': z.strictObject({ id: pathId }),
+	'programs.listCveRequests': z.strictObject({ id: pathId }),
 	'programs.getHackerInvitations': z.strictObject({
 		id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'programs.inviteHackersToProgram': z.strictObject({
+	'programs.inviteHackers': z.strictObject({
 		id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -625,24 +625,24 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'assets.importAssetsWithCsvFile': z.strictObject({
+	'assets.importCsv': z.strictObject({
 		organization_id: pathId,
 		body: z.strictObject({ file: binaryFile }),
 	}),
-	'assets.retrieveAnAssetsImport': z.strictObject({
+	'assets.getImport': z.strictObject({
 		organization_id: pathId,
 		asset_import_id: pathId,
 	}),
-	'assets.attachScreenshotToAsset': z.strictObject({
+	'assets.attachScreenshot': z.strictObject({
 		organization_id: pathId,
 		body: z.strictObject({ file: binaryFile, asset_id: z.number().int() }),
 	}),
-	'assets.getAllAssetTagCategories': z.strictObject({
+	'assets.listTagCategories': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'assets.createAssetTagCategory': z.strictObject({
+	'assets.createTagCategory': z.strictObject({
 		organization_id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -651,12 +651,12 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.getAllAssetTags': z.strictObject({
+	'assets.listTags': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'assets.createAssetTag': z.strictObject({
+	'assets.createTag': z.strictObject({
 		organization_id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -668,11 +668,11 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.listAssetPorts': z.strictObject({
+	'assets.listPorts': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 	}),
-	'assets.createAssetPort': z.strictObject({
+	'assets.createPort': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 		body: z.looseObject({
@@ -685,7 +685,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.addAssetToScope': z.strictObject({
+	'assets.addToScope': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 		body: z.looseObject({
@@ -710,7 +710,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.updateAssetScope': z.strictObject({
+	'assets.updateScope': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 		id: pathId,
@@ -726,7 +726,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.archiveAssetScopes': z.strictObject({
+	'assets.archiveScopes': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 		body: z.looseObject({
@@ -738,11 +738,8 @@ export const hackeroneEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'assets.getAsset': z.strictObject({
-		organization_id: pathId,
-		asset_id: pathId,
-	}),
-	'assets.updateAsset': z.strictObject({
+	'assets.get': z.strictObject({ organization_id: pathId, asset_id: pathId }),
+	'assets.update': z.strictObject({
 		organization_id: pathId,
 		asset_id: pathId,
 		body: z.looseObject({
@@ -770,7 +767,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.getAllAssets': z.strictObject({
+	'assets.list': z.strictObject({
 		organization_id: pathId,
 		'filter[asset_tag_ids][]': z.array(z.number().int()).optional(),
 		'filter[asset_types][]': z.array(z.string().min(1)).optional(),
@@ -784,7 +781,7 @@ export const hackeroneEndpointInputSchemas = {
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'assets.createAsset': z.strictObject({
+	'assets.create': z.strictObject({
 		organization_id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -813,7 +810,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'assets.archiveAssets': z.strictObject({
+	'assets.archive': z.strictObject({
 		organization_id: pathId,
 		body: z.looseObject({
 			data: z.array(
@@ -824,28 +821,28 @@ export const hackeroneEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'automations.getAllAutomations': z.strictObject({
+	'automations.list': z.strictObject({
 		organization_id: pathId,
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'automations.getAutomation': z.strictObject({
+	'automations.get': z.strictObject({
 		organization_id: pathId,
 		automation_id: pathId,
 	}),
-	'automations.getAllAutomationRuns': z.strictObject({
+	'automations.listRuns': z.strictObject({
 		organization_id: pathId,
 		automation_id: pathId,
 		'filter[status]': z.string().min(1).optional(),
 		'page[number]': z.number().int().optional(),
 		'page[size]': z.number().int().optional(),
 	}),
-	'automations.getAutomationRun': z.strictObject({
+	'automations.getRun': z.strictObject({
 		organization_id: pathId,
 		automation_id: pathId,
 		run_id: pathId,
 	}),
-	'findings.getAllWorkboards': z.strictObject({
+	'findings.listWorkboards': z.strictObject({
 		organization_id: pathId,
 		'page[size]': z.number().int().optional(),
 		'page[after]': z.string().min(1).optional(),
@@ -871,7 +868,7 @@ export const hackeroneEndpointInputSchemas = {
 		organization_id: pathId,
 		id: pathId,
 	}),
-	'findings.getAllViews': z.strictObject({
+	'findings.listViews': z.strictObject({
 		organization_id: pathId,
 		workboard_id: pathId,
 		'page[size]': z.number().int().optional(),
@@ -965,8 +962,8 @@ export const hackeroneEndpointInputSchemas = {
 		body: z.looseObject({
 			data: z.looseObject({
 				message: z.string(),
-				amount: z.number().int().optional(),
-				bonus_amount: z.number().int().optional(),
+				amount: z.number().nonnegative().optional(),
+				bonus_amount: z.number().nonnegative().optional(),
 			}),
 		}),
 	}),
@@ -1075,7 +1072,7 @@ export const hackeroneEndpointInputSchemas = {
 		}),
 	}),
 	'reports.removeEscalation': z.strictObject({ id: pathId }),
-	'reports.updateReportTags': z.strictObject({
+	'reports.updateTags': z.strictObject({
 		id: pathId,
 		body: z.looseObject({
 			data: z.looseObject({
@@ -1227,7 +1224,7 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'reports.createReport': z.strictObject({
+	'reports.create': z.strictObject({
 		body: z.looseObject({
 			data: z.looseObject({
 				type: z.string(),
@@ -1257,24 +1254,24 @@ export const hackeroneEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'users.getUser': z.strictObject({ username: pathId }),
-	'users.getUserById': z.strictObject({ id: pathId }),
+	'users.getByUsername': z.strictObject({ username: pathId }),
+	'users.getById': z.strictObject({ id: pathId }),
 };
 export const hackeroneEndpointOutputSchemas = {
 	'organizations.list': page,
-	'organizations.eligibilitySettings': page,
-	'organizations.eligibilitySettingsDetail': item,
-	'organizations.inboxes': page,
-	'organizations.groupsDetail': item,
-	'organizations.groups': page,
-	'organizations.members': page,
-	'organizations.membersDetail': item,
-	'organizations.programs': page,
+	'organizations.listEligibilitySettings': page,
+	'organizations.getEligibilitySetting': item,
+	'organizations.listInboxes': page,
+	'organizations.getGroup': item,
+	'organizations.listGroups': page,
+	'organizations.listMembers': page,
+	'organizations.getMember': item,
+	'organizations.listPrograms': page,
 	'programs.list': page,
-	'programs.allowedReporters': page,
-	'programs.bountyTable': item,
-	'programs.campaigns': page,
-	'programs.commonResponses': z.looseObject({
+	'programs.listAllowedReporters': page,
+	'programs.getBountyTable': item,
+	'programs.listCampaigns': page,
+	'programs.listCommonResponses': z.looseObject({
 		data: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -1282,21 +1279,21 @@ export const hackeroneEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'programs.members': page,
-	'programs.reporters': page,
-	'programs.swag': page,
-	'programs.thanks': page,
-	'programs.triageReviews': page,
+	'programs.listMembers': page,
+	'programs.listReporters': page,
+	'programs.listSwag': page,
+	'programs.listThanks': page,
+	'programs.listTriageReviews': page,
 	'programs.get': item,
 	'reports.list': page,
 	'reports.get': item,
-	'activities.getActivity': resultItem,
-	'activities.queryActivities': resultPage,
-	'analytics.getAnalyticsData': z.array(entity),
-	'email.sendEmail': resultItem,
+	'activities.get': resultItem,
+	'activities.query': resultPage,
+	'analytics.get': z.array(entity),
+	'email.send': resultItem,
 	'organizations.getAuditLog': resultPage,
 	'organizations.getPendingInvitations': resultPage,
-	'organizations.createAnInvitation': resultItem,
+	'organizations.invite': resultItem,
 	'organizations.updateGroup': resultItem,
 	'organizations.createGroup': resultItem,
 	'organizations.removeMember': resultItem,
@@ -1305,7 +1302,7 @@ export const hackeroneEndpointOutputSchemas = {
 	'programs.getAllowedReporterUsernameHistory': resultItem,
 	'programs.getAllowedReportersHistory': resultPage,
 	'programs.getAuditLog': resultItem,
-	'programs.getYourProgramsBalance': resultItem,
+	'programs.getBalance': resultItem,
 	'programs.getPaymentTransactions': z.looseObject({ id: z.unknown() }),
 	'programs.awardBounty': resultItem,
 	'programs.createCampaign': resource,
@@ -1313,10 +1310,10 @@ export const hackeroneEndpointOutputSchemas = {
 	'programs.updateCampaign': resource,
 	'programs.launchCampaign': resource,
 	'programs.endCampaignPrematurely': resource,
-	'programs.createACveRequest': resource,
-	'programs.getAllCveRequests': resource,
+	'programs.createCveRequest': resource,
+	'programs.listCveRequests': resource,
 	'programs.getHackerInvitations': resultPage,
-	'programs.inviteHackersToProgram': resultItem,
+	'programs.inviteHackers': resultItem,
 	'programs.notifyExternalPlatform': resultItem,
 	'programs.uploadPolicyAttachments': resource,
 	'programs.updatePolicy': resultItem,
@@ -1328,33 +1325,33 @@ export const hackeroneEndpointOutputSchemas = {
 	'programs.sendMessagesToHackers': resource,
 	'programs.getIntegrations': resultPage,
 	'programs.getWeaknesses': resultPage,
-	'assets.importAssetsWithCsvFile': resultItem,
-	'assets.retrieveAnAssetsImport': resultItem,
-	'assets.attachScreenshotToAsset': resource,
-	'assets.getAllAssetTagCategories': resultPage,
-	'assets.createAssetTagCategory': resource,
-	'assets.getAllAssetTags': resultPage,
-	'assets.createAssetTag': resultItem,
-	'assets.listAssetPorts': resultPage,
-	'assets.createAssetPort': resultItem,
-	'assets.addAssetToScope': resultPage,
-	'assets.updateAssetScope': resultItem,
-	'assets.archiveAssetScopes': resultPage,
-	'assets.getAsset': resultItem,
-	'assets.updateAsset': resource,
-	'assets.getAllAssets': resultPage,
-	'assets.createAsset': resource,
-	'assets.archiveAssets': resultPage,
-	'automations.getAllAutomations': resultPage,
-	'automations.getAutomation': resultItem,
-	'automations.getAllAutomationRuns': resultPage,
-	'automations.getAutomationRun': resultItem,
-	'findings.getAllWorkboards': resultPage,
+	'assets.importCsv': resultItem,
+	'assets.getImport': resultItem,
+	'assets.attachScreenshot': resource,
+	'assets.listTagCategories': resultPage,
+	'assets.createTagCategory': resource,
+	'assets.listTags': resultPage,
+	'assets.createTag': resultItem,
+	'assets.listPorts': resultPage,
+	'assets.createPort': resultItem,
+	'assets.addToScope': resultPage,
+	'assets.updateScope': resultItem,
+	'assets.archiveScopes': resultPage,
+	'assets.get': resultItem,
+	'assets.update': resource,
+	'assets.list': resultPage,
+	'assets.create': resource,
+	'assets.archive': resultPage,
+	'automations.list': resultPage,
+	'automations.get': resultItem,
+	'automations.listRuns': resultPage,
+	'automations.getRun': resultItem,
+	'findings.listWorkboards': resultPage,
 	'findings.createWorkboard': resultItem,
 	'findings.getWorkboard': resultItem,
 	'findings.updateWorkboard': resultItem,
 	'findings.deleteWorkboard': resultItem,
-	'findings.getAllViews': resultPage,
+	'findings.listViews': resultPage,
 	'findings.createView': resultItem,
 	'findings.getView': resultItem,
 	'findings.updateView': resultItem,
@@ -1378,7 +1375,7 @@ export const hackeroneEndpointOutputSchemas = {
 	'reports.redactReport': resource,
 	'reports.escalateReport': resultItem,
 	'reports.removeEscalation': resultItem,
-	'reports.updateReportTags': resource,
+	'reports.updateTags': resource,
 	'reports.requestRetest': resource,
 	'reports.approveRetest': resource,
 	'reports.rejectRetest': resource,
@@ -1391,8 +1388,8 @@ export const hackeroneEndpointOutputSchemas = {
 	'reports.updateTitle': resultItem,
 	'reports.transferReport': z.looseObject({ was_successful: z.unknown() }),
 	'reports.updateWeakness': resource,
-	'reports.createReport': resource,
+	'reports.create': resource,
 	'reports.updateReference': z.looseObject({ relationships: z.unknown() }),
-	'users.getUser': z.looseObject({ id: z.unknown() }),
-	'users.getUserById': z.looseObject({ id: z.unknown() }),
+	'users.getByUsername': z.looseObject({ id: z.unknown() }),
+	'users.getById': z.looseObject({ id: z.unknown() }),
 };

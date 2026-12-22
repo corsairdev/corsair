@@ -22,8 +22,8 @@ type Case = {
 
 const multipart = new Set<string>([
 	'programs.uploadPolicyAttachments',
-	'assets.importAssetsWithCsvFile',
-	'assets.attachScreenshotToAsset',
+	'assets.importCsv',
+	'assets.attachScreenshot',
 	'reports.uploadAttachments',
 ]);
 const binaryDownloads = new Set<string>(['reports.generatePdf']);
@@ -280,6 +280,16 @@ it('encodes custom field predicates and retains scope and report content', async
 		),
 	).toBe('A B');
 });
+it.each(['programs.awardBounty', 'reports.awardBounty'] as const)(
+	'accepts decimal amounts on %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		const args = JSON.parse(JSON.stringify(c.args));
+		const target = args.body.data.attributes ?? args.body.data;
+		target.amount = 23.5;
+		expect(endpointSchemas[id].input.safeParse(args).success).toBe(true);
+	},
+);
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.list')!;
 	const wire = {
@@ -293,7 +303,9 @@ it('drops nested access credentials without changing numeric values', async () =
 });
 
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'organizations.eligibilitySettings')!;
+	const c = cases.find(
+		(x) => x.id === 'organizations.listEligibilitySettings',
+	)!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, organization_id: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
