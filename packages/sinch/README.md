@@ -52,11 +52,11 @@ pnpm add @corsair-dev/sinch
 | `fax.getDomain` | `sinch.api.fax.getDomain` | `read` | Get domain. |
 | `fax.getEmailsForNumber` | `sinch.api.fax.getEmailsForNumber` | `read` | List emails for a number. |
 | `fax.getEmailsForProject` | `sinch.api.fax.getEmailsForProject` | `read` | List emails. |
-| `fax.getes` | `sinch.api.fax.getes` | `read` | List faxes. |
 | `fax.getInfoPerId` | `sinch.api.fax.getInfoPerId` | `read` | Get fax. |
 | `fax.getNumbersByEmail` | `sinch.api.fax.getNumbersByEmail` | `read` | Get numbers for email. |
 | `fax.getService` | `sinch.api.fax.getService` | `read` | Get a service. |
 | `fax.getTemplate` | `sinch.api.fax.getTemplate` | `read` | Get template. |
+| `fax.list` | `sinch.api.fax.list` | `read` | List faxes. |
 | `fax.listBlockRules` | `sinch.api.fax.listBlockRules` | `read` | List number blocking rules. |
 | `fax.listCoverPages` | `sinch.api.fax.listCoverPages` | `read` | List cover pages. |
 | `fax.listDomains` | `sinch.api.fax.listDomains` | `read` | List domains. |
@@ -82,7 +82,7 @@ pnpm add @corsair-dev/sinch
 | `numbers.deprovisionEmergencyAddress` | `sinch.api.numbers.deprovisionEmergencyAddress` | `destructive` | Remove the emergency address for a number. |
 | `numbers.getActiveNumber` | `sinch.api.numbers.getActiveNumber` | `read` | Retrieve an active phone number. |
 | `numbers.getAvailableNumber` | `sinch.api.numbers.getAvailableNumber` | `read` | Search for a specific phone number. |
-| `numbers.getCallbackConfiguration` | `sinch.api.numbers.getCallbackConfiguration` | `destructive` | Get callbacks configuration. |
+| `numbers.getCallbackConfiguration` | `sinch.api.numbers.getCallbackConfiguration` | `read` | Get callbacks configuration. |
 | `numbers.getEmergencyAddress` | `sinch.api.numbers.getEmergencyAddress` | `read` | Get the emergency address for a number. |
 | `numbers.getNumberOrder` | `sinch.api.numbers.getNumberOrder` | `read` | Get a number order. |
 | `numbers.getNumberOrderRegistration` | `sinch.api.numbers.getNumberOrderRegistration` | `read` | Get number order registration. |
@@ -122,12 +122,12 @@ pnpm add @corsair-dev/sinch
 | `sms.updateBatchMessage` | `sinch.api.sms.updateBatchMessage` | `destructive` | Update a Batch message. |
 | `sms.updateGroup` | `sinch.api.sms.updateGroup` | `write` | Update a group. |
 | `transcoding.transcodeMessage` | `sinch.api.transcoding.transcodeMessage` | `read` | Transcode a message. |
+| `verification.getStatusById` | `sinch.api.verification.getStatusById` | `read` | Get verification by ID. |
+| `verification.getStatusByIdentity` | `sinch.api.verification.getStatusByIdentity` | `read` | Get verification by Identity. |
+| `verification.getStatusByReference` | `sinch.api.verification.getStatusByReference` | `read` | Get verification by Reference. |
 | `verification.startVerification` | `sinch.api.verification.startVerification` | `destructive` | Start verification. |
-| `verification.verificationStatusById` | `sinch.api.verification.verificationStatusById` | `read` | Get verification by ID. |
-| `verification.verificationStatusByIdentity` | `sinch.api.verification.verificationStatusByIdentity` | `read` | Get verification by Identity. |
-| `verification.verificationStatusByReference` | `sinch.api.verification.verificationStatusByReference` | `read` | Get verification by Reference. |
 | `voice.callouts` | `sinch.api.voice.callouts` | `destructive` | Callout Request. |
-| `voice.getCallbackUrls` | `sinch.api.voice.getCallbackUrls` | `destructive` | Get Callback URLs. |
+| `voice.getCallbackUrls` | `sinch.api.voice.getCallbackUrls` | `read` | Get Callback URLs. |
 | `voice.getCallResult` | `sinch.api.voice.getCallResult` | `read` | Get information about a call. |
 | `voice.getConferenceInfo` | `sinch.api.voice.getConferenceInfo` | `read` | Get Conference Info. |
 | `voice.getNumbers` | `sinch.api.voice.getNumbers` | `read` | Get Numbers. |
