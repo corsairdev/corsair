@@ -258,6 +258,11 @@ export const endpoints = {
 		createRunbookSnapshot: operation('projects.createRunbookSnapshot'),
 		getVariableSet: operation('projects.getVariableSet'),
 		updateVariableSet: operation('projects.updateVariableSet'),
+		createDeploymentChannel: operation('projects.createDeploymentChannel'),
+		createWithDeploymentSettings: operation(
+			'projects.createWithDeploymentSettings',
+		),
+		publishRunbookSnapshot: operation('projects.publishRunbookSnapshot'),
 	},
 	projectTriggers: {
 		list: operation('projectTriggers.list'),
@@ -409,6 +414,7 @@ export const endpoints = {
 		),
 		get: operation('buildInformation.get'),
 		delete: operation('buildInformation.delete'),
+		overwrite: operation('buildInformation.overwrite'),
 	},
 	channels: {
 		getAllChannels: operation('channels.getAllChannels'),
