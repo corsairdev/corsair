@@ -1,16 +1,16 @@
 ---
 title: "Sinch plugin"
 sidebarTitle: "Overview"
-description: "Send messages with Sinch Conversation API, manage conversations and contacts, inspect delivery and receive signed callbacks."
+description: "Manage Sinch conversations, SMS batches, contacts and numbers, initiate calls and verifications, send faxes and receive signed Conversation events."
 ---
 
 Use **Sinch** through Corsair: one client, typed API calls, and incoming webhooks.
 
-In Sinch Build, open Settings and create an access key for the project. Set key to its secret and clientId to its ID. Copy projectId from the project overview and set region to us, eu or br to match the app. Use page_token for the next page when supplied. Connect lists project apps. Basic authentication uses the access key pair directly. Enable HMAC on the app callback. Save a unique webhook_signature per account. The plugin checks the SHA-256 HMAC over the raw body, nonce and timestamp within five minutes. Deduplicate by nonce before acting. Handlers receive the event type only. See the [API reference](https://developers.sinch.com/docs/conversation/api-reference/conversation).
+In Sinch Build, open Settings and create an access key for the project. Set key to its secret and clientId to its ID. Copy projectId from the project overview and set region to us, eu or br to match the app. Use page_token for the next page when supplied. Connect lists project apps. Basic authentication uses the access key pair directly. For existing SMS plans set planId and smsToken. The region must match the SMS plan. For Voice or Verification supply the active application key as applicationId and its secret as applicationSecret. Numbers and Fax use the project access key. Use a separate connection when applications differ. Verify the outcome of outbound calls before retrying. For production use projectAuth set to oauth to exchange the project key pair for short-lived bearer tokens. Each process shares concurrent grants and refreshes a rejected grant once. Basic is the default for direct evaluation. Enable HMAC on the app callback. Save a unique webhook_signature per account. The plugin checks the SHA-256 HMAC over the raw body, nonce and timestamp within five minutes. Your application must deduplicate by nonce and account in persistent storage before acting. The verifier checks freshness but does not store prior deliveries. Handlers receive the event type, nonce and available resource IDs. See the [API reference](https://developers.sinch.com/docs/conversation/api-reference/conversation).
 
 **What you get:**
 
-- 32 typed API operations
+- 132 typed API operations
 - 22 incoming webhook event types
 
 ## Setup
@@ -105,20 +105,15 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sinch.api.apps.listApps({});
+await tenant.sinch.api.apps.list({});
 ```
 
 
-**`capability.queryCapability`**
+**`apps.delete`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.sinch.api.capability.queryCapability({
-	body: {
-		app_id: '123456789',
-		recipient: {},
-	},
-});
+await tenant.sinch.api.apps.delete({ app_id: '123456789' });
 ```
 
 

@@ -1,0 +1,889 @@
+---
+title: "Sinch API: Sms"
+sidebarTitle: "Sms"
+description: "Sinch API reference for Sms: 20 `sinch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sinch API reference](/plugins/sinch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelBatchMessage
+
+`sms.cancelBatchMessage`
+
+Cancel a batch message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.cancelBatchMessage({ batch_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createGroup
+
+`sms.createGroup`
+
+Create a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.sms.createGroup({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members?: string[],
+  name?: string,
+  child_groups?: string[],
+  auto_update?: {
+    to: string,
+    add?: {
+      first_word: string,
+      second_word?: string
+    },
+    remove?: {
+      first_word: string,
+      second_word?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `child_groups` | `string[] \| null` | No | — |
+| `auto_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_update full type">
+
+```text
+{
+  to?: string | number | null,
+  add?: string | {
+  } | null,
+  remove?: string | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroup
+
+`sms.deleteGroup`
+
+Delete a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.deleteGroup({ group_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deliveryFeedback
+
+`sms.deliveryFeedback`
+
+Send delivery feedback for a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.deliveryFeedback({
+	batch_id: '123456789',
+	body: {
+		recipients: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipients: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBatchMessage
+
+`sms.getBatchMessage`
+
+Get a batch message.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.getBatchMessage({ batch_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getDeliveryReportByBatchId
+
+`sms.getDeliveryReportByBatchId`
+
+Retrieve a delivery report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.getDeliveryReportByBatchId({ batch_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `type` | `summary \| full` | No | — |
+| `status` | `(Queued \| Dispatched \| Aborted \| Cancelled \| Failed \| Delivered \| Expired \| Rejected \| Deleted \| Unknown)[]` | No | — |
+| `code` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `client_reference` | `string \| null` | No | — |
+| `statuses` | `object[]` | Yes | — |
+| `total_message_count` | `string \| number` | Yes | — |
+| `type` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryReportByPhoneNumber
+
+`sms.getDeliveryReportByPhoneNumber`
+
+Retrieve a recipient delivery report.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.getDeliveryReportByPhoneNumber({ batch_id: '123456789', recipient_msisdn: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `recipient_msisdn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applied_originator` | `string \| null` | No | — |
+| `at` | `string` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `client_reference` | `string \| null` | No | — |
+| `code` | `string \| number` | Yes | — |
+| `encoding` | `string \| null` | No | — |
+| `number_of_message_parts` | `string \| number \| null` | No | — |
+| `operator` | `string \| null` | No | — |
+| `operator_status_at` | `string \| null` | No | — |
+| `recipient` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+
+
+
+---
+
+## getDeliveryReports
+
+`sms.getDeliveryReports`
+
+Retrieve a list of delivery reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.getDeliveryReports({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `status` | `(Queued \| Dispatched \| Aborted \| Cancelled \| Failed \| Delivered \| Expired \| Rejected \| Deleted \| Unknown)[]` | No | — |
+| `code` | `number[]` | No | — |
+| `client_reference` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number \| null` | No | — |
+| `page` | `string \| number \| null` | No | — |
+| `page_size` | `string \| number \| null` | No | — |
+| `delivery_reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery_reports full type">
+
+```text
+{
+  status?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMembers
+
+`sms.getMembers`
+
+Get phone numbers for a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.getMembers({ group_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## listBatches
+
+`sms.listBatches`
+
+List Batches.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.listBatches({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `from` | `string[]` | No | — |
+| `client_reference` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number \| null` | No | — |
+| `page` | `string \| number \| null` | No | — |
+| `batches` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page_size` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listGroups
+
+`sms.listGroups`
+
+List Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.listGroups({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number \| null` | No | — |
+| `page` | `string \| number \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `page_size` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundMessages
+
+`sms.listInboundMessages`
+
+List incoming messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.listInboundMessages({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `to` | `string[]` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `client_reference` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `string \| number \| null` | No | — |
+| `page` | `string \| number \| null` | No | — |
+| `inbounds` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page_size` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## preview
+
+`sms.preview`
+
+Dry run.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.preview({
+	body: {
+		to: ['sample'],
+		body: 'sample',
+		udh: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_recipient` | `boolean` | No | — |
+| `number_of_recipients` | `number` | No | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number_of_recipients` | `string \| number` | Yes | — |
+| `number_of_messages` | `string \| number` | Yes | — |
+| `per_recipient` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="per_recipient full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceBatch
+
+`sms.replaceBatch`
+
+Replace a batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.replaceBatch({
+	batch_id: '123456789',
+	body: {
+		to: ['sample'],
+		body: 'sample',
+		udh: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## replaceGroup
+
+`sms.replaceGroup`
+
+Replace a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.replaceGroup({
+	group_id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members?: string[],
+  name?: string,
+  child_groups?: string[],
+  auto_update?: {
+    to: string,
+    add?: {
+      first_word: string,
+      second_word?: string
+    },
+    remove?: {
+      first_word: string,
+      second_word?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `child_groups` | `string[] \| null` | No | — |
+| `auto_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_update full type">
+
+```text
+{
+  to?: string | number | null,
+  add?: string | {
+  } | null,
+  remove?: string | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveGroup
+
+`sms.retrieveGroup`
+
+Retrieve a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.retrieveGroup({ group_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `child_groups` | `string[] \| null` | No | — |
+| `auto_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_update full type">
+
+```text
+{
+  to?: string | number | null,
+  add?: string | {
+  } | null,
+  remove?: string | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveInboundMessage
+
+`sms.retrieveInboundMessage`
+
+Retrieve inbound message.
+
+**Risk:** `read`
+
+```ts
+await corsair.sinch.api.sms.retrieveInboundMessage({ inbound_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## send
+
+`sms.send`
+
+Send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.send({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateBatchMessage
+
+`sms.updateBatchMessage`
+
+Update a Batch message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sinch.api.sms.updateBatchMessage({
+	batch_id: '123456789',
+	body: { udh: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `body` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## updateGroup
+
+`sms.updateGroup`
+
+Update a group.
+
+**Risk:** `write`
+
+```ts
+await corsair.sinch.api.sms.updateGroup({
+	group_id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  add?: string[],
+  remove?: string[],
+  name?: string,
+  add_from_group?: string,
+  remove_from_group?: string,
+  auto_update?: {
+    to: string,
+    add?: {
+      first_word: string,
+      second_word?: string
+    },
+    remove?: {
+      first_word: string,
+      second_word?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+| `child_groups` | `string[] \| null` | No | — |
+| `auto_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_update full type">
+
+```text
+{
+  to?: string | number | null,
+  add?: string | {
+  } | null,
+  remove?: string | {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
