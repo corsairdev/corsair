@@ -62,7 +62,10 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const rawVcl = c.id === 'vcl.download' || c.id === 'vcl.getBoilerplate';
+		mock.mockResolvedValueOnce(
+			rawVcl ? new Response(String(c.response)) : reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -116,9 +119,17 @@ it.each(cases)(
 				: undefined,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe(rawVcl ? 'text/plain' : 'application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/x-www-form-urlencoded',
+		);
 		expect(h.get('Fastly-Key')).toBe('' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		if (c.status !== 204 && c.response !== null) {
+		if (rawVcl) {
+			expect(result).toBe(c.response);
+			mock.mockResolvedValueOnce(new Response(''));
+			await expect(call(c.id, c.args)).resolves.toBe('');
+		} else if (c.status !== 204 && c.response !== null) {
 			mock.mockResolvedValueOnce(new Response('invalid JSON'));
 			await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		}

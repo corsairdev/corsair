@@ -122,7 +122,10 @@ export async function send(
 		return encodeURIComponent(String(value));
 	});
 	const url = new URL('https://api.fastly.com' + target);
-	const headers = new Headers({ Accept: 'application/json' });
+	const textResponse = id === 'vcl.download' || id === 'vcl.getBoilerplate';
+	const headers = new Headers({
+		Accept: textResponse ? 'text/plain' : 'application/json',
+	});
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('fastly', 'api_key');
 	headers.set('Fastly-Key', '' + key);
@@ -197,6 +200,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		if (textResponse) return text;
 		return omitCredentials(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof RangeError) {

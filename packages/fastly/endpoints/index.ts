@@ -273,6 +273,8 @@ export const endpoints = {
 	vcl: {
 		create: operation('vcl.create'),
 		delete: operation('vcl.delete'),
+		download: operation('vcl.download'),
+		getBoilerplate: operation('vcl.getBoilerplate'),
 		get: operation('vcl.get'),
 		getGenerated: operation('vcl.getGenerated'),
 		list: operation('vcl.list'),

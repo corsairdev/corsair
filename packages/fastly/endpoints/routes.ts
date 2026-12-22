@@ -1078,6 +1078,20 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
+	'vcl.download': {
+		method: 'GET',
+		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}/download',
+		description: 'Read the raw VCL source of the named file.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'vcl.getBoilerplate': {
+		method: 'GET',
+		path: '/service/{service_id}/version/{version_id}/boilerplate',
+		description: 'Read the VCL boilerplate for a service version.',
+		riskLevel: 'read',
+		empty: false,
+	},
 	'vcl.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}',

@@ -1286,6 +1286,15 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		vcl_name: resourceName,
 	}),
+	'vcl.download': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+		vcl_name: resourceName,
+	}),
+	'vcl.getBoilerplate': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+	}),
 	'vcl.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
@@ -3446,6 +3455,8 @@ export const fastlyEndpointOutputSchemas = {
 	'vcl.delete': z
 		.looseObject({ status: z.string().nullish() })
 		.refine(hasResult, 'Missing response fields'),
+	'vcl.download': z.string(),
+	'vcl.getBoilerplate': z.string(),
 	'vcl.get': z
 		.looseObject({
 			main: z.union([z.boolean(), numeric]).nullish(),
