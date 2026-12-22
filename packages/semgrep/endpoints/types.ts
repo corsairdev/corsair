@@ -50,17 +50,30 @@ export const semgrepEndpointInputSchemas = {
 					]),
 				)
 				.optional(),
-			repository_id: z.number().int().optional(),
+			repository_id: identifier.optional(),
 			since: z.string().min(1).optional(),
 			statuses: z
-				.enum([
-					'SCAN_STATUS_RUNNING',
-					'SCAN_STATUS_COMPLETED',
-					'SCAN_STATUS_PENDING',
-					'SCAN_STATUS_CANCELLED',
-					'SCAN_STATUS_ERROR',
-					'SCAN_STATUS_NEVER_FINISHED',
-					'SCAN_STATUS_SKIPPED',
+				.union([
+					z.enum([
+						'SCAN_STATUS_RUNNING',
+						'SCAN_STATUS_COMPLETED',
+						'SCAN_STATUS_PENDING',
+						'SCAN_STATUS_CANCELLED',
+						'SCAN_STATUS_ERROR',
+						'SCAN_STATUS_NEVER_FINISHED',
+						'SCAN_STATUS_SKIPPED',
+					]),
+					z.array(
+						z.enum([
+							'SCAN_STATUS_RUNNING',
+							'SCAN_STATUS_COMPLETED',
+							'SCAN_STATUS_PENDING',
+							'SCAN_STATUS_CANCELLED',
+							'SCAN_STATUS_ERROR',
+							'SCAN_STATUS_NEVER_FINISHED',
+							'SCAN_STATUS_SKIPPED',
+						]),
+					),
 				])
 				.optional(),
 			total_time: z
@@ -258,20 +271,17 @@ export const semgrepEndpointInputSchemas = {
 			pageSize: z.number().min(1.0).max(100.0).optional(),
 		}),
 	}),
-	'teams.checkRbacStatus': z.strictObject({ deploymentId: z.number().int() }),
-	'teams.get': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
-	}),
+	'teams.checkRbacStatus': z.strictObject({ deploymentId: identifier }),
+	'teams.get': z.strictObject({ deploymentId: identifier, teamId: identifier }),
 	'teams.listUsers': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
+		deploymentId: identifier,
+		teamId: identifier,
 		limit: z.number().int().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'teams.listRepos': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
+		deploymentId: identifier,
+		teamId: identifier,
 		limit: z.number().int().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
@@ -351,18 +361,8 @@ export const semgrepEndpointInputSchemas = {
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 		body: z.strictObject({
-			managed_scan_config: z
-				.strictObject({
-					diff_scan: z
-						.strictObject({ enabled: z.boolean().optional() })
-						.optional(),
-					full_scan: z
-						.strictObject({ enabled: z.boolean().optional() })
-						.optional(),
-				})
-				.optional(),
 			primary_branch: z.string().min(1).optional(),
-			tags: z.string().min(1).optional(),
+			tags: z.union([z.string().min(1), z.array(z.string().min(1))]).optional(),
 		}),
 	}),
 	'projects.toggleManagedScan': z.strictObject({
@@ -462,7 +462,7 @@ export const semgrepEndpointInputSchemas = {
 				})
 				.optional(),
 			ref: z.string().min(1).optional(),
-			repositoryId: z.string().min(1).optional(),
+			repositoryId: identifier.optional(),
 			sbomOutputFormat: z
 				.enum(['SBOM_OUTPUT_FORMAT_JSON', 'SBOM_OUTPUT_FORMAT_XML'])
 				.optional(),
@@ -580,7 +580,7 @@ export const semgrepEndpointInputSchemas = {
 	}),
 	'ticketing.deleteTicket': z.strictObject({
 		deploymentId: identifier,
-		externalTicketId: z.number().int(),
+		externalTicketId: z.union([z.number().int(), z.string().regex(/^\d+$/)]),
 	}),
 	'ticketing.unlinkTicket': z.strictObject({
 		deploymentId: identifier,
@@ -692,6 +692,26 @@ export const semgrepEndpointInputSchemas = {
 			(x) =>
 				x.body?.new_triage_state !== undefined ||
 				x.body?.new_note !== undefined,
+		)
+		.refine(
+			({ body }) =>
+				Object.entries(body).some(
+					([key, v]) =>
+						![
+							'issue_type',
+							'limit',
+							'include_historical',
+							'new_triage_state',
+							'new_triage_reason',
+							'new_note',
+						].includes(key) &&
+						(Array.isArray(v)
+							? v.length > 0
+							: typeof v === 'string'
+								? !!v.trim()
+								: v != null),
+				),
+			'Select issues by ID or filter',
 		),
 	'projects.archiveMany': z.strictObject({
 		deploymentId: identifier,
@@ -742,11 +762,11 @@ export const semgrepEndpointInputSchemas = {
 	}),
 	'projects.archive': z.strictObject({
 		deploymentId: identifier,
-		repoId: pathId,
+		repoId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ isArchived: z.boolean().optional() }),
 	}),
 	'teams.create': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		body: z.strictObject({
 			team: z
 				.strictObject({
@@ -772,7 +792,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'teams.list': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		body: z.strictObject({
 			limit: z.string().min(1).optional(),
 			cursor: z.string().min(1).optional(),
@@ -780,12 +800,12 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'teams.delete': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
+		deploymentId: identifier,
+		teamId: identifier,
 	}),
 	'teams.update': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
+		deploymentId: identifier,
+		teamId: identifier,
 		body: z.strictObject({
 			team: z
 				.strictObject({
@@ -793,7 +813,7 @@ export const semgrepEndpointInputSchemas = {
 					repositories: z
 						.array(
 							z.strictObject({
-								repositoryId: z.string().min(1).optional(),
+								repositoryId: identifier.optional(),
 								action: z
 									.enum([
 										'UPDATE_ACTION_ADD',
@@ -830,15 +850,15 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'policies.getDetectionPolicySummary': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 	}),
 	'policies.getDetectionPolicy': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		product: pathId,
 	}),
 	'policies.applyDetectionPolicy': z.strictObject({
 		ifMatch: z.string().regex(/^[!-~]+$/),
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		product: pathId,
 		body: z.strictObject({
 			bundle: z.strictObject({
@@ -862,7 +882,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'policies.dryRunDetectionPolicy': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		product: pathId,
 		body: z.strictObject({
 			bundle: z.strictObject({
@@ -886,11 +906,11 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'policies.getRemediationPolicies': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 	}),
 	'policies.applyRemediationPolicies': z.strictObject({
 		ifMatch: z.string().regex(/^[!-~]+$/),
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		body: z.strictObject({
 			bundle: z.strictObject({
 				deployment_slug: z.string().min(1).optional(),
@@ -918,7 +938,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'policies.dryRunRemediationPolicies': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		body: z.strictObject({
 			bundle: z.strictObject({
 				deployment_slug: z.string().min(1).optional(),
@@ -946,7 +966,7 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'policies.getVocab': z.strictObject({
-		deploymentId: z.number().int(),
+		deploymentId: identifier,
 		product: z.string().min(1).optional(),
 	}),
 	'reports.getFindings': z.strictObject({
@@ -2502,6 +2522,11 @@ export const semgrepEndpointInputSchemas = {
 		body: z.strictObject({ scanIds: z.array(z.string().min(1)).optional() }),
 	}),
 	'scans.get': z.strictObject({ deploymentId: identifier, scanId: identifier }),
+	'issues.get': z.strictObject({
+		deploymentId: identifier,
+		issueId: identifier,
+		includeGuidance: z.boolean().optional(),
+	}),
 };
 export const semgrepEndpointOutputSchemas = {
 	'deployments.list': z.looseObject({
@@ -2526,7 +2551,7 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				name: z.string(),
 				primary_branch: z.string().optional().nullable(),
-				tags: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
 				url: z.string().optional().nullable(),
 			})
 			.optional()
@@ -2534,7 +2559,11 @@ export const semgrepEndpointOutputSchemas = {
 	}),
 	'projects.list': z.looseObject({
 		projects: z.array(
-			z.looseObject({ id: numeric, name: z.string(), tags: z.string() }),
+			z.looseObject({
+				id: numeric,
+				name: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
+			}),
 		),
 	}),
 	'scans.search': z.looseObject({
@@ -2596,7 +2625,10 @@ export const semgrepEndpointOutputSchemas = {
 	'teams.listRepos': z.looseObject({
 		deploymentId: z.string().optional().nullable(),
 		teamId: z.string().optional().nullable(),
-		repositoryIds: z.array(z.string()).optional().nullable(),
+		repositoryIds: z
+			.array(z.union([z.number(), z.string()]))
+			.optional()
+			.nullable(),
 		limit: z.string().optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
@@ -2622,7 +2654,7 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				name: z.string(),
 				primary_branch: z.string().optional().nullable(),
-				tags: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
 				url: z.string().optional().nullable(),
 			})
 			.optional()
@@ -2641,7 +2673,7 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				name: z.string(),
 				primary_branch: z.string().optional().nullable(),
-				tags: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
 				url: z.string().optional().nullable(),
 			})
 			.optional()
@@ -2663,7 +2695,7 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				name: z.string(),
 				primary_branch: z.string().optional().nullable(),
-				tags: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
 				url: z.string().optional().nullable(),
 			})
 			.optional()
@@ -2682,7 +2714,7 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				name: z.string(),
 				primary_branch: z.string().optional().nullable(),
-				tags: z.string(),
+				tags: z.union([z.string(), z.array(z.string())]),
 				url: z.string().optional().nullable(),
 			})
 			.optional()
@@ -2700,7 +2732,21 @@ export const semgrepEndpointOutputSchemas = {
 				findingPath: z.string().nullish(),
 				createdAt: z.string().nullish(),
 				updatedAt: z.string().nullish(),
-				repository: z.object({ name: z.string().nullish() }).nullish(),
+				ref: z.string().nullish(),
+				refUrl: z.string().nullish(),
+				mode: z.string().nullish(),
+				findingPathUrl: z.string().nullish(),
+				reviewComments: z.array(z.record(z.string(), z.unknown())).nullish(),
+				externalTicket: z.record(z.string(), z.unknown()).nullish(),
+				historicalInfo: z.record(z.string(), z.unknown()).nullish(),
+				repository: z
+					.object({
+						name: z.string().nullish(),
+						url: z.string().nullish(),
+						scmType: z.string().nullish(),
+						visibility: z.string().nullish(),
+					})
+					.nullish(),
 			}),
 		),
 		cursor: z.string().nullish(),
@@ -2994,9 +3040,9 @@ export const semgrepEndpointOutputSchemas = {
 				commit: z.string().optional().nullable(),
 				startTime: z.string().optional().nullable(),
 				completeTime: z.string().optional().nullable(),
-				exitCode: z.string().optional().nullable(),
+				exitCode: z.union([z.string(), z.number()]).optional().nullable(),
 				isFullScan: z.boolean().optional().nullable(),
-				duration: z.string().optional().nullable(),
+				duration: z.union([z.string(), z.number()]).optional().nullable(),
 				findingsCounts: z.record(z.string(), z.unknown()).optional().nullable(),
 				reportedFindingsCounts: z
 					.record(z.string(), z.unknown())
@@ -3004,6 +3050,40 @@ export const semgrepEndpointOutputSchemas = {
 					.nullable(),
 				status: z.string().optional().nullable(),
 				enabledProducts: z.array(z.string()).optional().nullable(),
+			})
+			.optional()
+			.nullable(),
+	}),
+	'issues.get': z.looseObject({
+		data: z
+			.looseObject({
+				id: z.string().optional().nullable(),
+				deploymentId: z.string().optional().nullable(),
+				title: z.string().optional().nullable(),
+				description: z.string().optional().nullable(),
+				reasoning: z.string().optional().nullable(),
+				createdAt: z.string().optional().nullable(),
+				lastDetectedAt: z.string().optional().nullable(),
+				detectionState: z.string().optional().nullable(),
+				severity: z.string().optional().nullable(),
+				triageState: z.string().optional().nullable(),
+				triageReason: z.string().optional().nullable(),
+				triagedAt: z.string().optional().nullable(),
+				actions: z.array(z.string()).optional().nullable(),
+				workflowIds: z.array(z.string()).optional().nullable(),
+				identities: z.array(z.string()).optional().nullable(),
+				triggerSources: z.array(z.string()).optional().nullable(),
+				projectIds: z.array(z.string()).optional().nullable(),
+				refIds: z.array(z.string()).optional().nullable(),
+				filePaths: z.array(z.string()).optional().nullable(),
+				dependencyPaths: z.array(z.string()).optional().nullable(),
+				directDependencies: z.array(z.string()).optional().nullable(),
+				domains: z.array(z.string()).optional().nullable(),
+				cwes: z.array(z.string()).optional().nullable(),
+				owasps: z.array(z.string()).optional().nullable(),
+				issueUrl: z.string().optional().nullable(),
+				ruleIds: z.array(z.string()).optional().nullable(),
+				remediation: z.record(z.string(), z.unknown()).optional().nullable(),
 			})
 			.optional()
 			.nullable(),

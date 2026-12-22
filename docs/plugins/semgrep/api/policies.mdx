@@ -13,7 +13,7 @@ Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every ope
 
 `policies.applyDetectionPolicy`
 
-Apply a detection policy
+Strictly applies a candidate detection policy bundle for one product: the submitted bundle replaces the current state, and exceptions absent from it are deleted.
 
 **Risk:** `destructive`
 
@@ -33,7 +33,7 @@ await corsair.semgrep.api.policies.applyDetectionPolicy({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ifMatch` | `string` | Yes | — |
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `product` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -78,7 +78,7 @@ await corsair.semgrep.api.policies.applyDetectionPolicy({
 
 `policies.applyRemediationPolicies`
 
-Apply remediation policies
+Strictly applies a candidate remediation policies bundle: the submitted list replaces the current state, and policies absent from it are deleted.
 
 **Risk:** `destructive`
 
@@ -97,7 +97,7 @@ await corsair.semgrep.api.policies.applyRemediationPolicies({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ifMatch` | `string` | Yes | — |
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -144,7 +144,7 @@ await corsair.semgrep.api.policies.applyRemediationPolicies({
 
 `policies.dryRunDetectionPolicy`
 
-Preview a detection policy apply
+Validates a candidate detection policy bundle and returns the diff a strict apply would produce, without changing anything.
 
 **Risk:** `read`
 
@@ -162,7 +162,7 @@ await corsair.semgrep.api.policies.dryRunDetectionPolicy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `product` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -210,7 +210,7 @@ await corsair.semgrep.api.policies.dryRunDetectionPolicy({
 
 `policies.dryRunRemediationPolicies`
 
-Preview a remediation policies apply
+Validates a candidate remediation policies bundle and returns the diff a strict apply would produce, without changing anything.
 
 **Risk:** `read`
 
@@ -227,7 +227,7 @@ await corsair.semgrep.api.policies.dryRunRemediationPolicies({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -277,7 +277,7 @@ await corsair.semgrep.api.policies.dryRunRemediationPolicies({
 
 `policies.getDetectionPolicy`
 
-Get a detection policy
+Returns the detection policy bundle for one product (code or secrets), including its exceptions, plus the state_version required to apply changes.
 
 **Risk:** `read`
 
@@ -289,7 +289,7 @@ await corsair.semgrep.api.policies.getDetectionPolicy({ deploymentId: 120, produ
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `product` | `string` | Yes | — |
 
 
@@ -309,7 +309,7 @@ await corsair.semgrep.api.policies.getDetectionPolicy({ deploymentId: 120, produ
 
 `policies.getDetectionPolicySummary`
 
-Get the detection policy summary
+Returns the detection policy bundles and state_versions for every enabled product in one read-only call.
 
 **Risk:** `read`
 
@@ -321,7 +321,7 @@ await corsair.semgrep.api.policies.getDetectionPolicySummary({ deploymentId: 120
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 
 
 
@@ -340,7 +340,7 @@ await corsair.semgrep.api.policies.getDetectionPolicySummary({ deploymentId: 120
 
 `policies.getRemediationPolicies`
 
-Get remediation policies
+Returns the remediation policies bundle for the deployment plus the state_version required to apply changes.
 
 **Risk:** `read`
 
@@ -352,7 +352,7 @@ await corsair.semgrep.api.policies.getRemediationPolicies({ deploymentId: 120 })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 
 
 
@@ -371,7 +371,7 @@ await corsair.semgrep.api.policies.getRemediationPolicies({ deploymentId: 120 })
 
 `policies.getVocab`
 
-Get the policy vocabulary
+Returns the condition types, action types, and value enums this API accepts, so bundles can be validated client-side (for example in CI) without a round trip.
 
 **Risk:** `read`
 
@@ -383,7 +383,7 @@ await corsair.semgrep.api.policies.getVocab({ deploymentId: 120 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deploymentId` | `number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
 | `product` | `string` | No | — |
 
 

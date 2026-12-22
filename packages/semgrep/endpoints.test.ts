@@ -185,14 +185,14 @@ it('keeps secret metadata while dropping matched values and snippets', async () 
 					status: 'open',
 					secret_value: key,
 					match: key,
-					reviewComments: [key],
+					ref: 'main',
 					snippet: key,
 				},
 			],
 		}),
 	);
 	expect(await api.secrets.list({ deploymentId: 120 })).toEqual({
-		findings: [{ id: 120, status: 'open' }],
+		findings: [{ id: 120, status: 'open', ref: 'main' }],
 	});
 });
 
@@ -205,6 +205,86 @@ it.each([
 	expect(mock).not.toHaveBeenCalled();
 });
 
+it('keeps scanning controls out of project edits and supports provider tag arrays', () => {
+	const args = { deploymentSlug: 'team', projectName: 'team/repo' };
+	expect(
+		endpointSchemas['projects.update'].input.safeParse({
+			...args,
+			body: { managed_scan_config: { full_scan: { enabled: false } } },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['projects.update'].input.safeParse({
+			...args,
+			body: { tags: ['tag'] },
+		}).success,
+	).toBe(true);
+	for (const id of [
+		'projects.get',
+		'projects.update',
+		'projects.addTags',
+		'projects.deleteTags',
+		'projects.toggleManagedScan',
+		'projects.list',
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		const wire = JSON.parse(JSON.stringify(c.response));
+		const project = wire.project ?? wire.projects?.[0] ?? {};
+		project.tags = ['tag'];
+		if (id === 'projects.list') wire.projects = [project];
+		else wire.project = project;
+		expect(endpointSchemas[id].output.parse(wire)).toEqual(wire);
+	}
+});
+it('requires a real triage selection and approval', async () => {
+	expect(endpointMeta['triage.apply'].riskLevel).toBe('destructive');
+	for (const issue_ids of [undefined, []])
+		await expect(
+			call('triage.apply', {
+				deploymentSlug: 'team',
+				body: { issue_type: 'sast', new_note: 'note', issue_ids },
+			}),
+		).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts provider IDs and numerical scan measurements', () => {
+	expect(
+		endpointSchemas['teams.listRepos'].input.safeParse({
+			teamId: '1234',
+			deploymentId: '120',
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['teams.listRepos'].output.parse({
+			repositoryIds: [1111, 2222],
+		}),
+	).toMatchObject({ repositoryIds: [1111, 2222] });
+	expect(
+		endpointSchemas['scans.get'].output.parse({
+			scan: { exitCode: 0, duration: 501.4 },
+		}),
+	).toMatchObject({ scan: { exitCode: 0, duration: 501.4 } });
+	expect(
+		endpointSchemas['scans.search'].input.safeParse({
+			deploymentId: '120',
+			body: { statuses: ['SCAN_STATUS_COMPLETED'] },
+		}).success,
+	).toBe(true);
+});
+
+it('passes both string identifiers from a team to its repository list', async () => {
+	const team = endpointSchemas['teams.get'].output.parse({
+		team: { id: '1234', deploymentId: '120' },
+	}).team!;
+	mock.mockResolvedValueOnce(Response.json({ repositoryIds: [1111] }));
+	expect(
+		await call('teams.listRepos', {
+			teamId: team.id,
+			deploymentId: team.deploymentId,
+		}),
+	).toMatchObject({ repositoryIds: [1111] });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('1234');
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'deployments.list')!;
 	const wire = {

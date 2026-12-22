@@ -13,7 +13,7 @@ Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every ope
 
 `projects.addTags`
 
-Add tags to project
+Add tags to a project for a deployment you have access to.
 
 **Risk:** `write`
 
@@ -66,7 +66,7 @@ await corsair.semgrep.api.projects.addTags({
   managed_scan_config?: Record<string, any> | null,
   name: string,
   primary_branch?: string | null,
-  tags: string,
+  tags: string | string[],
   url?: string | null
 } | null
 ```
@@ -81,7 +81,7 @@ await corsair.semgrep.api.projects.addTags({
 
 `projects.archive`
 
-Archive project
+Archive or unarchive a project in Semgrep.
 
 **Risk:** `destructive`
 
@@ -98,7 +98,7 @@ await corsair.semgrep.api.projects.archive({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `deploymentId` | `string \| number` | Yes | — |
-| `repoId` | `string` | Yes | — |
+| `repoId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -178,7 +178,7 @@ await corsair.semgrep.api.projects.archive({
 
 `projects.archiveMany`
 
-Bulk archive projects
+Archive or unarchive many projects that match the given filters.
 
 **Risk:** `destructive`
 
@@ -241,7 +241,7 @@ await corsair.semgrep.api.projects.archiveMany({
 
 `projects.delete`
 
-Delete project
+Delete a project for a deployment you have access to.
 
 **Risk:** `destructive`
 
@@ -272,7 +272,7 @@ await corsair.semgrep.api.projects.delete({ deploymentSlug: 'example', projectNa
 
 `projects.deleteTags`
 
-Remove tags from project
+Remove tags from a project for a deployment you have access to.
 
 **Risk:** `destructive`
 
@@ -312,7 +312,7 @@ await corsair.semgrep.api.projects.deleteTags({
   managed_scan_config?: Record<string, any> | null,
   name: string,
   primary_branch?: string | null,
-  tags: string,
+  tags: string | string[],
   url?: string | null
 } | null
 ```
@@ -327,7 +327,7 @@ await corsair.semgrep.api.projects.deleteTags({
 
 `projects.get`
 
-Get project details
+Retrieve details for a single project associated with a deployment that you have access to.
 
 **Risk:** `read`
 
@@ -362,7 +362,7 @@ await corsair.semgrep.api.projects.get({ deploymentSlug: 'example', projectName:
   managed_scan_config?: Record<string, any> | null,
   name: string,
   primary_branch?: string | null,
-  tags: string,
+  tags: string | string[],
   url?: string | null
 } | null
 ```
@@ -377,7 +377,7 @@ await corsair.semgrep.api.projects.get({ deploymentSlug: 'example', projectName:
 
 `projects.list`
 
-List all projects
+Request the list of projects that have been scanned or onboarded to Managed Scans.
 
 **Risk:** `read`
 
@@ -408,7 +408,7 @@ await corsair.semgrep.api.projects.list({ deploymentSlug: 'example', page: 1, pa
 {
   id: number | string,
   name: string,
-  tags: string
+  tags: string | string[]
 }[]
 ```
 </Accordion>
@@ -422,7 +422,7 @@ await corsair.semgrep.api.projects.list({ deploymentSlug: 'example', page: 1, pa
 
 `projects.toggleManagedScan`
 
-Toggle Managed Scans for a project
+Enable or disable Semgrep Managed Scans for a project.
 
 **Risk:** `destructive`
 
@@ -478,7 +478,7 @@ await corsair.semgrep.api.projects.toggleManagedScan({
   managed_scan_config?: Record<string, any> | null,
   name: string,
   primary_branch?: string | null,
-  tags: string,
+  tags: string | string[],
   url?: string | null
 } | null
 ```
@@ -493,7 +493,7 @@ await corsair.semgrep.api.projects.toggleManagedScan({
 
 `projects.update`
 
-Update project details
+Change the primary branch or tags for a project. Use toggleManagedScan for scan settings.
 
 **Risk:** `write`
 
@@ -501,7 +501,9 @@ Update project details
 await corsair.semgrep.api.projects.update({
 	deploymentSlug: 'example',
 	projectName: 'team/repo',
-	body: {},
+	body: {
+		tags: ['reviewed'],
+	},
 });
 ```
 
@@ -518,16 +520,8 @@ await corsair.semgrep.api.projects.update({
 
 ```text
 {
-  managed_scan_config?: {
-    diff_scan?: {
-      enabled?: boolean
-    },
-    full_scan?: {
-      enabled?: boolean
-    }
-  },
   primary_branch?: string,
-  tags?: string
+  tags?: string | string[]
 }
 ```
 </Accordion>
@@ -553,7 +547,7 @@ await corsair.semgrep.api.projects.update({
   managed_scan_config?: Record<string, any> | null,
   name: string,
   primary_branch?: string | null,
-  tags: string,
+  tags: string | string[],
   url?: string | null
 } | null
 ```

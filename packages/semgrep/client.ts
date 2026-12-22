@@ -53,6 +53,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);
@@ -166,7 +167,9 @@ export async function send(
 	try {
 		const text = await read(response);
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
 }

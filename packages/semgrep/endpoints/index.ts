@@ -132,4 +132,5 @@ export const endpoints = {
 		getMedianOpenAgeByProduct: operation('reports.getMedianOpenAgeByProduct'),
 		getMedianOpenAgeBySeverity: operation('reports.getMedianOpenAgeBySeverity'),
 	},
+	issues: { get: operation('issues.get') },
 };
