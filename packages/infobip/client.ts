@@ -256,6 +256,7 @@ export async function send(
 		}
 		const text = await read(response);
 		const decoded = JSON.parse(text);
+		if (id === 'people.getLists') return decoded;
 		if (path.startsWith('/people/3/lists/') && path.includes('/items'))
 			return decoded;
 		return scrub(decoded);

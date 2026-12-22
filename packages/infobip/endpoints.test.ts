@@ -376,6 +376,15 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
 });
+it('preserves caller-owned list names and item fields at the People lists endpoint', async () => {
+	const c = cases.find((x) => x.id === 'people.getLists')!;
+	const data = {
+		'my list': [{ secret: 'column value' }],
+		secret: [{ password: 'label' }],
+	};
+	mock.mockResolvedValueOnce(reply(data, 200));
+	expect(await call(c.id, c.args)).toEqual(data);
+});
 
 it.each([
 	'numbers.updateBrand',
