@@ -9,7 +9,13 @@
       "data": {
         "meActor": {
           "id": "actor",
-          "__typename": "User"
+          "__typename": "User",
+          "accounts": [
+            {
+              "id": "account-id",
+              "name": "acme"
+            }
+          ]
         }
       }
     },
@@ -18,7 +24,7 @@
     "form": false,
     "location": null,
     "payload": {
-      "query": "query CurrentUser { meActor { id __typename } }",
+      "query": "query CurrentUser { meActor { id __typename accounts { id name } } }",
       "variables": {}
     },
     "accept": "application/json",
@@ -623,7 +629,11 @@
                     "status": "FINISHED"
                   }
                 }
-              ]
+              ],
+              "pageInfo": {
+                "hasNextPage": true,
+                "endCursor": "page/2+"
+              }
             }
           }
         }
@@ -634,7 +644,7 @@
     "form": false,
     "location": null,
     "payload": {
-      "query": "query ProjectRuns($appId:String!,$limit:Int!){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit){edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}",
+      "query": "query ProjectRuns($appId:String!,$limit:Int!,$after:String){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit,after:$after){pageInfo{hasNextPage endCursor} edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}",
       "variables": {
         "appId": "demo",
         "limit": 10

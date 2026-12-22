@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { expo } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -411,4 +412,41 @@ it('keeps workflow output names and accepts simulator controls', async () => {
 			frameAncestors: ['https://example.org'],
 		}),
 	).toHaveProperty('android');
+});
+
+it('passes the returned workflow cursor to the next page', async () => {
+	const c = fixture('workflows.listRuns');
+	mock.mockResolvedValueOnce(reply(c)).mockResolvedValueOnce(reply(c));
+	const result = await api.workflows.listRuns({ appId: 'demo', limit: 1 });
+	const page = result.data.app.byId.runs.pageInfo;
+	expect(page.hasNextPage).toBe(true);
+	await api.workflows.listRuns({
+		appId: 'demo',
+		limit: 1,
+		after: page.endCursor!,
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).variables.after).toBe(
+		'page/2+',
+	);
+	expect(
+		await receive('account.current', fixture('account.current').response),
+	).toMatchObject({ data: { meActor: { accounts: [{ name: 'acme' }] } } });
+});
+it('retains simulator artifact metadata without the download URL', async () => {
+	const c = fixture('simulators.get');
+	const data = {
+		...(c.response as { data: object }).data,
+		artifacts: [{ id: 'file', kind: 'log', downloadUrl: key }],
+	};
+	expect(await receive(c.id, { data })).toMatchObject({
+		data: { artifacts: [{ id: 'file', kind: 'log' }] },
+	});
+	expect(JSON.stringify(await receive(c.id, { data }))).not.toContain(key);
+});
+it('classifies Expo GraphQL sign-in errors', async () => {
+	await expect(
+		receive('account.current', {
+			errors: [{ extensions: { errorCode: 'UNAUTHORIZED_ERROR' } }],
+		}),
+	).rejects.toMatchObject({ status: 401 });
 });

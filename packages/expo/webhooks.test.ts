@@ -105,3 +105,41 @@ it('rejects forged deliveries before a caller can skip the handler', async () =>
 	await processWebhook(hooked, req.headers, req.rawBody);
 	expect(before).toHaveBeenCalledTimes(1);
 });
+
+it.each(['build', 'submit'] as const)(
+	'reads optional details on signed %s deliveries',
+	async (event) => {
+		const after = jest.fn();
+		const app = createCorsair({
+			plugins: [
+				expo({
+					webhookSecret: secret,
+					webhookHooks: {
+						build: { completed: { after } },
+						submission: { completed: { after } },
+					},
+				}),
+			],
+		});
+		const error = {
+			message: 'Version code already used',
+			errorCode: 'SUBMISSION_SERVICE_ANDROID_OLD_VERSION_CODE_ERROR',
+		};
+		const details =
+			event === 'build'
+				? { metadata: { appVersion: '1.0.2', buildProfile: 'production' } }
+				: { submissionInfo: { error }, metadata: { appVersion: 99 } };
+		const raw = JSON.stringify({ ...deliveries[event], ...details });
+		await processWebhook(
+			app,
+			{
+				'expo-signature':
+					'sha1=' + createHmac('sha1', secret).update(raw).digest('hex'),
+			},
+			raw,
+		);
+		expect(after.mock.calls[0]![1].data).toMatchObject(
+			event === 'build' ? details.metadata : { error },
+		);
+	},
+);

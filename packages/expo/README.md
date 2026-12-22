@@ -24,7 +24,7 @@ Enable enhanced push security for each project. Send up to 100 messages for one 
 
 | Operation | Risk | Purpose |
 | --- | --- | --- |
-| `account.current` | read | Verify the account or robot behind the token. |
+| `account.current` | read | Read the current actor and the account names to use with projects.list. |
 | `projects.get` | read | Read a project by EAS project ID. |
 | `builds.get` | read | Read the state of a build. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts. |
 | `builds.list` | read | List builds by project with a zero-based offset. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts. |
@@ -39,6 +39,6 @@ Enable enhanced push security for each project. Send up to 100 messages for one 
 | `projects.list` | read | Find project IDs using the account name, offset and limit. |
 | `channels.list` | read | List recent update channels for a project. |
 | `submissions.list` | read | List recent submissions for a project. |
-| `workflows.listRuns` | read | List recent workflow runs for a project. |
+| `workflows.listRuns` | read | List workflow runs. If pageInfo.hasNextPage is true, pass pageInfo.endCursor as after. |
 | `builds.cancel` | destructive | Cancel a running build. |
 | `workflows.cancel` | destructive | Cancel a running workflow run. |

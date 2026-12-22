@@ -1,3 +1,4 @@
+// The EAS CLI schema evolves independently of REST responses.
 import { z } from 'zod';
 
 const text = z.string().min(1);
@@ -182,6 +183,7 @@ export const expoEndpointInputSchemas = {
 		limit: z.int().min(1).max(100),
 	}),
 	'workflows.listRuns': z.strictObject({
+		after: z.string().optional(),
 		appId: text,
 		limit: z.int().min(1).max(100),
 	}),
@@ -191,7 +193,11 @@ export const expoEndpointInputSchemas = {
 export const expoEndpointOutputSchemas = {
 	'account.current': z.looseObject({
 		data: z.looseObject({
-			meActor: z.looseObject({ id: text, __typename: text }),
+			meActor: z.looseObject({
+				id: text,
+				__typename: text,
+				accounts: z.array(z.object({ id: text, name: text })).optional(),
+			}),
 		}),
 	}),
 	'projects.get': z.looseObject({
@@ -293,6 +299,10 @@ export const expoEndpointOutputSchemas = {
 				byId: z.looseObject({
 					id: text,
 					runs: z.looseObject({
+						pageInfo: z.object({
+							hasNextPage: z.boolean(),
+							endCursor: z.string().nullish(),
+						}),
 						edges: z.array(
 							z.looseObject({
 								node: z.looseObject({ id: text, status: text }),

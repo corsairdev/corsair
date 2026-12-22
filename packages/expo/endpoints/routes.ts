@@ -3,7 +3,8 @@ export const routes = {
 		path: '/graphql',
 		method: 'POST',
 		riskLevel: 'read',
-		description: 'Verify the account or robot behind the token.',
+		description:
+			'Read the current actor and the account names to use with projects.list.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -203,7 +204,8 @@ export const routes = {
 		path: '/graphql',
 		method: 'POST',
 		riskLevel: 'read',
-		description: 'List recent workflow runs for a project.',
+		description:
+			'List workflow runs. If pageInfo.hasNextPage is true, pass pageInfo.endCursor as after.',
 		fixed: {},
 		status: 200,
 		form: false,

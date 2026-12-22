@@ -50,6 +50,8 @@ async function readBytes(response: Response) {
 	}
 }
 
+// Each route has its own input and response schema. The shared transport
+// handles their values as unknown until the selected schema validates them.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -83,7 +85,8 @@ export async function send(
 	});
 	const graph = target === '/graphql';
 	const queries: Record<string, string> = {
-		'account.current': 'query CurrentUser { meActor { id __typename } }',
+		'account.current':
+			'query CurrentUser { meActor { id __typename accounts { id name } } }',
 		'projects.get':
 			'query Project($appId: String!) { app { byId(appId: $appId) { id slug } } }',
 		'builds.get':
@@ -97,7 +100,7 @@ export async function send(
 		'submissions.list':
 			'query ProjectSubmissions($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id submissions(filter:{},offset:$offset,limit:$limit){id status platform createdAt completedAt}}}}',
 		'workflows.listRuns':
-			'query ProjectRuns($appId:String!,$limit:Int!){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit){edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}',
+			'query ProjectRuns($appId:String!,$limit:Int!,$after:String){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit,after:$after){pageInfo{hasNextPage endCursor} edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}',
 		'builds.cancel':
 			'mutation cancelBuild($buildId:ID!){build{cancelBuild(buildId:$buildId){id status}}}',
 		'workflows.cancel':
@@ -145,7 +148,7 @@ export async function send(
 	function failure(status: number, code?: string) {
 		const bad =
 			code &&
-			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
+			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized(?:_error)?|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
 		const effective = response.ok && bad ? 401 : status;
@@ -170,28 +173,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -302,7 +291,7 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 				'webPreviewToken',
 				'previewApiUrl',
 				'authToken',
-				'artifacts',
+				'downloadUrl',
 			]
 		: ['artifacts', 'logFileUrls', 'logFiles'];
 	return Object.fromEntries(

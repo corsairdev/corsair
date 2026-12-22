@@ -31,8 +31,20 @@ const normalized = z.object({
 	status: z.enum(['errored', 'finished', 'canceled']),
 });
 const wireSchema = normalized
-	.omit({ kind: true })
+	.omit({ kind: true, buildProfile: true, appVersion: true, error: true })
 	.extend({
+		metadata: z
+			.object({
+				buildProfile: z.string().optional().catch(undefined),
+				appVersion: z.string().optional().catch(undefined),
+			})
+			.optional()
+			.catch(undefined),
+		error: normalized.shape.error.catch(undefined),
+		submissionInfo: z
+			.object({ error: normalized.shape.error.catch(undefined) })
+			.optional()
+			.catch(undefined),
 		buildDetailsPageUrl: z.string().optional(),
 		submissionDetailsPageUrl: z.string().optional(),
 	})
@@ -41,8 +53,15 @@ const wireSchema = normalized
 			Boolean(v.buildDetailsPageUrl) !== Boolean(v.submissionDetailsPageUrl),
 	);
 const eventSchema = wireSchema.transform((v) =>
-	normalized.parse({ ...v, kind: v.buildDetailsPageUrl ? 'build' : 'submit' }),
+	normalized.parse({
+		...v,
+		buildProfile: v.metadata?.buildProfile,
+		appVersion: v.metadata?.appVersion,
+		error: v.submissionInfo?.error ?? v.error,
+		kind: v.buildDetailsPageUrl ? 'build' : 'submit',
+	}),
 );
+// Webhooks arrive as JSON text or an unvalidated object. Both need wire validation.
 function parse(body: unknown) {
 	try {
 		return eventSchema.parse(
