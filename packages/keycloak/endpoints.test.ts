@@ -116,7 +116,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	} else
 		expect(
 			init?.body
-				? ['xml', 'text'].includes(c.encoding)
+				? ['xml', 'text', 'description'].includes(c.encoding)
 					? init.body
 					: c.form
 						? Object.fromEntries(new URLSearchParams(String(init.body)))

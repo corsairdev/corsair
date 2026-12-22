@@ -216,7 +216,9 @@ export async function send(
 			file.filename,
 		);
 	}
-	if (!upload && body !== undefined)
+	if (String(route.encoding) === 'description' && typeof body === 'string')
+		headers.set('Content-Type', 'application/xml');
+	else if (!upload && body !== undefined)
 		headers.set(
 			'Content-Type',
 			String(route.encoding) === 'form'
@@ -240,7 +242,9 @@ export async function send(
 				upload ??
 				(body === undefined
 					? undefined
-					: ['text', 'xml'].includes(route.encoding)
+					: (String(route.encoding) === 'description' &&
+								typeof body === 'string') ||
+							['text', 'xml'].includes(route.encoding)
 						? String(body)
 						: String(route.encoding) === 'form'
 							? new URLSearchParams(

@@ -1566,7 +1566,7 @@ export const routes = {
 		status: 200,
 		form: false,
 		reply: 'json',
-		encoding: 'json',
+		encoding: 'description',
 	},
 	'clientPolicies.getPolicies': {
 		path: '/admin/realms/{realm}/client-policies/policies',
@@ -3753,7 +3753,7 @@ export const routes = {
 		fixed: {},
 		status: 201,
 		form: false,
-		reply: 'created',
+		reply: 'json',
 		encoding: 'json',
 	},
 	'clients.createAuthzResourceServerPermissionEvaluate': {
@@ -3808,7 +3808,7 @@ export const routes = {
 		fixed: {},
 		status: 201,
 		form: false,
-		reply: 'created',
+		reply: 'json',
 		encoding: 'json',
 	},
 	'clients.createAuthzResourceServerPolicyEvaluate': {

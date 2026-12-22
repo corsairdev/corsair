@@ -1663,7 +1663,7 @@ export const keycloakEndpointInputSchemas = {
 	}),
 	'clients.convertDescription': z.strictObject({
 		realm: z.string().min(1),
-		body: jsonObject,
+		body: z.union([jsonObject, z.string().min(1)]),
 	}),
 	'clientPolicies.getPolicies': z.strictObject({
 		realm: z.string().min(1),
@@ -2272,7 +2272,7 @@ export const keycloakEndpointInputSchemas = {
 	'organizations.createIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
-		body: jsonObject,
+		body: z.string().min(1),
 	}),
 	'organizations.getIdentityProviders': z.strictObject({
 		realm: z.string().min(1),
@@ -2315,7 +2315,7 @@ export const keycloakEndpointInputSchemas = {
 	'organizations.createMembers': z.strictObject({
 		realm: z.string().min(1),
 		'org-id': z.string().min(1),
-		body: jsonObject,
+		body: z.string().min(1),
 	}),
 	'organizations.createMembersInviteExistingUser': z.strictObject({
 		realm: z.string().min(1),
@@ -3251,6 +3251,7 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.getAuthzResourceServerPermission': z.array(jsonObject).nullable(),
 	'clients.createAuthzResourceServerPermission': z.looseObject({
 		id: z.string().optional(),
+		name: z.string().optional(),
 	}),
 	'clients.createAuthzResourceServerPermissionEvaluate':
 		responsePolicyEvaluationResponse,
@@ -3260,6 +3261,7 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.getAuthzResourceServerPolicy': z.array(jsonObject).nullable(),
 	'clients.createAuthzResourceServerPolicy': z.looseObject({
 		id: z.string().optional(),
+		name: z.string().optional(),
 	}),
 	'clients.createAuthzResourceServerPolicyEvaluate':
 		responsePolicyEvaluationResponse,
