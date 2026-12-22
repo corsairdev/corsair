@@ -25,7 +25,7 @@ function plain(text: string): string {
 	const entity = /&(#\d+|#x[\da-f]+|[a-z][a-z\d]*);/i.exec(text)?.[0];
 	if (entity) {
 		throw new BlogMarkdownError(
-			`Write the character itself instead of "${entity}", or \\${entity} to show those letters.`,
+			`Write the character itself instead of "${entity}".`,
 		);
 	}
 	return text;
