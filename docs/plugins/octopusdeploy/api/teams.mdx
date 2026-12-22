@@ -33,7 +33,7 @@ await corsair.octopusdeploy.api.teams.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -46,7 +46,7 @@ await corsair.octopusdeploy.api.teams.create({
   MemberUserIds: string[],
   Name: string,
   Slug?: string,
-  SpaceId?: string
+  SpaceId?: string | number
 }
 ```
 </Accordion>
@@ -64,14 +64,14 @@ await corsair.octopusdeploy.api.teams.create({
 | `CanChangeRoles` | `boolean \| null` | No | — |
 | `Description` | `string \| null` | No | — |
 | `ExternalSecurityGroups` | `Record<string, JsonValue>[] \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `MemberUserIds` | `string[] \| null` | No | — |
 | `Name` | `string \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 
 
 
@@ -93,8 +93,8 @@ await corsair.octopusdeploy.api.teams.delete({ spaceId: 'Spaces-1', id: 'sample'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -142,7 +142,7 @@ await corsair.octopusdeploy.api.teams.get({ spaceId: 'Spaces-1', id: 'Teams-1' }
 
 `teams.getAllTeams`
 
-Get a list of Teams.
+Lists all of the Teams in the supplied Octopus Deploy Space.
 
 **Risk:** `read`
 
@@ -154,7 +154,7 @@ await corsair.octopusdeploy.api.teams.getAllTeams({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 
 
 
@@ -167,7 +167,7 @@ await corsair.octopusdeploy.api.teams.getAllTeams({ spaceId: 'Spaces-1' });
 
 `teams.getMembershipPreview`
 
-Preview Users that would belong to the specified Team.
+Lists all the Users that would belong to the specified Team, including information about whether they are directly assigned and/or indirectly assigned via external security groups.
 
 **Risk:** `read`
 
@@ -187,7 +187,7 @@ await corsair.octopusdeploy.api.teams.getMembershipPreview({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -197,11 +197,11 @@ await corsair.octopusdeploy.api.teams.getMembershipPreview({
 {
   Description?: string,
   ExternalSecurityGroups: Record<string, JsonValue>[],
-  Id?: string,
+  Id?: string | number,
   MemberUserIds: string[],
   Name: string,
   Slug?: string,
-  SpaceId?: string
+  SpaceId?: string | number
 }
 ```
 </Accordion>
@@ -218,7 +218,7 @@ await corsair.octopusdeploy.api.teams.getMembershipPreview({
 
 `teams.getScopedUserRoles`
 
-Get a list of a Team's Scoped User Roles.
+List all the Scoped User Roles for the Team.
 
 **Risk:** `read`
 
@@ -235,8 +235,8 @@ await corsair.octopusdeploy.api.teams.getScopedUserRoles({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
 
@@ -246,7 +246,7 @@ await corsair.octopusdeploy.api.teams.getScopedUserRoles({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `Items` | `Record<string, JsonValue>[] \| null` | No | — |
 | `ItemsPerPage` | `number \| string \| null` | No | — |
 | `ItemType` | `string \| null` | No | — |
@@ -265,7 +265,7 @@ await corsair.octopusdeploy.api.teams.getScopedUserRoles({
 
 `teams.list`
 
-Get a list of Teams.
+Lists all of the Teams in the system or Octopus Deploy Space (if provided).
 
 **Risk:** `read`
 
@@ -318,7 +318,7 @@ await corsair.octopusdeploy.api.teams.list({ spaceId: 'Spaces-1', skip: 0, take:
 
 `teams.update`
 
-Modify an existing Team.
+The Everyone Team is treated as a special case and its members and external groups may not be changed.
 
 **Risk:** `destructive`
 
@@ -334,8 +334,8 @@ await corsair.octopusdeploy.api.teams.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -345,11 +345,11 @@ await corsair.octopusdeploy.api.teams.update({
 {
   Description?: string,
   ExternalSecurityGroups?: Record<string, JsonValue>[],
-  Id: string,
+  Id: string | number,
   MemberUserIds?: string[],
   Name: string,
   Slug?: string,
-  SpaceId?: string
+  SpaceId?: string | number
 }
 ```
 </Accordion>
@@ -367,14 +367,14 @@ await corsair.octopusdeploy.api.teams.update({
 | `CanChangeRoles` | `boolean \| null` | No | — |
 | `Description` | `string \| null` | No | — |
 | `ExternalSecurityGroups` | `Record<string, JsonValue>[] \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `MemberUserIds` | `string[] \| null` | No | — |
 | `Name` | `string \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 
 
 

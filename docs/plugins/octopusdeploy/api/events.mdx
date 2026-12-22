@@ -13,7 +13,7 @@ Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which li
 
 `events.get`
 
-List Events.
+A list of all audit events collected to date, ordered by the date of the event in descending order.
 
 **Risk:** `read`
 
@@ -25,7 +25,7 @@ await corsair.octopusdeploy.api.events.get({ spaceId: 'Spaces-1', skip: 0, take:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `aiEventsOnly` | `boolean` | No | — |
 | `apiKeyIds` | `string[]` | No | — |
 | `asCsv` | `boolean` | No | — |
@@ -36,7 +36,7 @@ await corsair.octopusdeploy.api.events.get({ spaceId: 'Spaces-1', skip: 0, take:
 | `eventGroups` | `string[]` | No | — |
 | `excludeDifference` | `boolean` | No | — |
 | `from` | `string` | No | — |
-| `fromAutoId` | `number` | No | — |
+| `fromAutoId` | `string \| number` | No | — |
 | `ids` | `string` | No | — |
 | `includeInternalEvents` | `boolean` | No | — |
 | `projectGroups` | `string[]` | No | — |
@@ -48,20 +48,30 @@ await corsair.octopusdeploy.api.events.get({ spaceId: 'Spaces-1', skip: 0, take:
 | `take` | `number` | No | — |
 | `tenants` | `string[]` | No | — |
 | `to` | `string` | No | — |
-| `toAutoId` | `number` | No | — |
+| `toAutoId` | `string \| number` | No | — |
 | `user` | `string` | No | — |
 | `users` | `string[]` | No | — |
 
 
 
-**Output:** `string \| object`
+**Output:** `object \| string`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```text
-string | {
-  Id?: string | null,
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | string | {
+  Id?: string | number | null,
   Items?: Record<string, JsonValue>[] | null,
   ItemsPerPage?: number | string | null,
   ItemType?: string | null,
@@ -83,7 +93,7 @@ string | {
 
 `events.getAgents`
 
-List Event Agents.
+An Event Agent represents a source of events.
 
 **Risk:** `read`
 
@@ -95,7 +105,7 @@ await corsair.octopusdeploy.api.events.getAgents({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 
 
 
@@ -120,8 +130,8 @@ await corsair.octopusdeploy.api.events.getById({ spaceId: 'Spaces-1', id: 'sampl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -136,7 +146,7 @@ await corsair.octopusdeploy.api.events.getById({ spaceId: 'Spaces-1', id: 'sampl
 | `ChangeDetails` | `Record<string, JsonValue> \| null` | No | — |
 | `Comments` | `string \| null` | No | — |
 | `Details` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IdentityEstablishedWith` | `string \| null` | No | — |
 | `IpAddress` | `string \| null` | No | — |
 | `IsService` | `boolean \| null` | No | — |
@@ -150,9 +160,9 @@ await corsair.octopusdeploy.api.events.getById({ spaceId: 'Spaces-1', id: 'sampl
 | `OnBehalfOf` | `string \| null` | No | — |
 | `RelatedDocumentIds` | `string[] \| null` | No | — |
 | `ServiceAccountType` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 | `UserAgent` | `string \| null` | No | — |
-| `UserId` | `string \| null` | No | — |
+| `UserId` | `string \| number \| null` | No | — |
 | `Username` | `string \| null` | No | — |
 
 
@@ -175,7 +185,7 @@ await corsair.octopusdeploy.api.events.getCategories({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `appliesTo` | `string` | No | — |
 
 
@@ -189,7 +199,7 @@ await corsair.octopusdeploy.api.events.getCategories({ spaceId: 'Spaces-1' });
 
 `events.getDocumentTypes`
 
-List Document Types.
+The list of document types that you can use for the documentTypes parameter when searching for events.
 
 **Risk:** `read`
 
@@ -201,7 +211,7 @@ await corsair.octopusdeploy.api.events.getDocumentTypes({ spaceId: 'Spaces-1' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 
 
 
@@ -214,7 +224,7 @@ await corsair.octopusdeploy.api.events.getDocumentTypes({ spaceId: 'Spaces-1' })
 
 `events.getGroups`
 
-List Event Groups.
+The list of event groups that you can use when searching for events.
 
 **Risk:** `read`
 
@@ -226,7 +236,7 @@ await corsair.octopusdeploy.api.events.getGroups({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `appliesTo` | `string` | No | — |
 
 

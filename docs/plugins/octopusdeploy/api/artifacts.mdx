@@ -13,7 +13,7 @@ Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which li
 
 `artifacts.create`
 
-Create a new artifact.
+Creates a new artifact.
 
 **Risk:** `write`
 
@@ -28,7 +28,7 @@ await corsair.octopusdeploy.api.artifacts.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -37,10 +37,10 @@ await corsair.octopusdeploy.api.artifacts.create({
 ```text
 {
   Filename: string,
-  LogCorrelationId?: string,
-  ServerTaskId: string,
+  LogCorrelationId?: string | number,
+  ServerTaskId: string | number,
   Source?: string,
-  SpaceId: string
+  SpaceId: string | number
 }
 ```
 </Accordion>
@@ -54,14 +54,14 @@ await corsair.octopusdeploy.api.artifacts.create({
 |------|------|----------|-------------|
 | `Created` | `string \| null` | No | — |
 | `Filename` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `LogCorrelationId` | `string \| null` | No | — |
-| `ServerTaskId` | `string \| null` | No | — |
+| `LogCorrelationId` | `string \| number \| null` | No | — |
+| `ServerTaskId` | `string \| number \| null` | No | — |
 | `Source` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 
 
 
@@ -83,8 +83,8 @@ await corsair.octopusdeploy.api.artifacts.delete({ spaceId: 'Spaces-1', id: 'sam
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -131,7 +131,7 @@ await corsair.octopusdeploy.api.artifacts.get({ spaceId: 'Spaces-1', id: 'Artifa
 
 `artifacts.getContent`
 
-Download artifact content.
+Get the content associated with an artifact. Returns a file.
 
 **Risk:** `read`
 
@@ -143,8 +143,8 @@ await corsair.octopusdeploy.api.artifacts.getContent({ spaceId: 'Spaces-1', id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -152,7 +152,15 @@ await corsair.octopusdeploy.api.artifacts.getContent({ spaceId: 'Spaces-1', id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `base64` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -162,7 +170,7 @@ await corsair.octopusdeploy.api.artifacts.getContent({ spaceId: 'Spaces-1', id: 
 
 `artifacts.list`
 
-List artifacts.
+Lists all of the artifacts in the supplied Octopus Deploy Space, from all releases.
 
 **Risk:** `read`
 
@@ -229,8 +237,8 @@ await corsair.octopusdeploy.api.artifacts.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -252,14 +260,14 @@ await corsair.octopusdeploy.api.artifacts.update({
 |------|------|----------|-------------|
 | `Created` | `string \| null` | No | — |
 | `Filename` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `LogCorrelationId` | `string \| null` | No | — |
-| `ServerTaskId` | `string \| null` | No | — |
+| `LogCorrelationId` | `string \| number \| null` | No | — |
+| `ServerTaskId` | `string \| number \| null` | No | — |
 | `Source` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 
 
 
@@ -269,7 +277,7 @@ await corsair.octopusdeploy.api.artifacts.update({
 
 `artifacts.updateContent`
 
-Upload artifact content.
+Sets the content associated with an artifact.
 
 **Risk:** `destructive`
 
@@ -285,16 +293,22 @@ await corsair.octopusdeploy.api.artifacts.updateContent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `spaceId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
 <AccordionGroup>
 <Accordion title="body full type">
 
 ```text
-{
-  base64: string
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
 }
 ```
 </Accordion>

@@ -13,7 +13,7 @@ Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which li
 
 `tenants.create`
 
-Create a new Tenant.
+Creates a new Tenant, optionally cloning an existing tenant if the clone query string parameter is provided.
 
 **Risk:** `write`
 
@@ -28,7 +28,7 @@ await corsair.octopusdeploy.api.tenants.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -42,7 +42,7 @@ await corsair.octopusdeploy.api.tenants.create({
   Name: string,
   ProjectEnvironments?: Record<string, JsonValue>,
   Slug?: string,
-  SpaceId: string,
+  SpaceId: string | number,
   TenantTags?: string[]
 }
 ```
@@ -55,11 +55,11 @@ await corsair.octopusdeploy.api.tenants.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ClonedFromTenantId` | `string \| null` | No | — |
+| `ClonedFromTenantId` | `string \| number \| null` | No | — |
 | `CustomFields` | `string[] \| null` | No | — |
 | `Description` | `string \| null` | No | — |
 | `Icon` | `Record<string, JsonValue> \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IsDisabled` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
@@ -67,7 +67,7 @@ await corsair.octopusdeploy.api.tenants.create({
 | `Name` | `string \| null` | No | — |
 | `ProjectEnvironments` | `Record<string, JsonValue> \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 | `TenantTags` | `string[] \| null` | No | — |
 
 
@@ -90,8 +90,8 @@ await corsair.octopusdeploy.api.tenants.delete({ spaceId: 'Spaces-1', id: 'sampl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -140,7 +140,7 @@ await corsair.octopusdeploy.api.tenants.get({ spaceId: 'Spaces-1', id: 'Tenants-
 
 `tenants.getAllTenants`
 
-List all tenants.
+Lists all of the tenants in the supplied Octopus Deploy Space.
 
 **Risk:** `read`
 
@@ -152,12 +152,12 @@ await corsair.octopusdeploy.api.tenants.getAllTenants({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `ids` | `string[]` | No | — |
 | `isDisabled` | `boolean` | No | — |
 | `name` | `string` | No | — |
 | `partialName` | `string` | No | — |
-| `projectId` | `string` | No | — |
+| `projectId` | `string \| number` | No | — |
 | `tags` | `string[]` | No | — |
 
 
@@ -183,8 +183,8 @@ await corsair.octopusdeploy.api.tenants.getCommonVariables({ spaceId: 'Spaces-1'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `tenantId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
 | `includeMissingVariables` | `boolean` | No | — |
 
 
@@ -194,7 +194,7 @@ await corsair.octopusdeploy.api.tenants.getCommonVariables({ spaceId: 'Spaces-1'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `MissingVariables` | `Record<string, JsonValue>[] \| null` | No | — |
-| `TenantId` | `string \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `Variables` | `Record<string, JsonValue>[] \| null` | No | — |
 
 
@@ -217,8 +217,8 @@ await corsair.octopusdeploy.api.tenants.getLogo({ spaceId: 'Spaces-1', id: 'samp
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -243,11 +243,11 @@ await corsair.octopusdeploy.api.tenants.getMissingVariables({ spaceId: 'Spaces-1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `environmentId` | `string` | No | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `environmentId` | `string \| number` | No | — |
 | `includeDetails` | `boolean` | No | — |
-| `projectId` | `string` | No | — |
-| `tenantId` | `string` | No | — |
+| `projectId` | `string \| number` | No | — |
+| `tenantId` | `string \| number` | No | — |
 
 
 
@@ -272,8 +272,8 @@ await corsair.octopusdeploy.api.tenants.getProjectVariables({ spaceId: 'Spaces-1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `tenantId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
 | `includeMissingVariables` | `boolean` | No | — |
 
 
@@ -283,7 +283,7 @@ await corsair.octopusdeploy.api.tenants.getProjectVariables({ spaceId: 'Spaces-1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `MissingVariables` | `Record<string, JsonValue>[] \| null` | No | — |
-| `TenantId` | `string \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `Variables` | `Record<string, JsonValue>[] \| null` | No | — |
 
 
@@ -294,7 +294,7 @@ await corsair.octopusdeploy.api.tenants.getProjectVariables({ spaceId: 'Spaces-1
 
 `tenants.getStatus`
 
-Report back the status of multi-tenancy.
+If multi-tenancy is enabled, \"Enabled\" will be true, otherwise it will be false.
 
 **Risk:** `read`
 
@@ -306,7 +306,7 @@ await corsair.octopusdeploy.api.tenants.getStatus({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 
 
 
@@ -315,7 +315,7 @@ await corsair.octopusdeploy.api.tenants.getStatus({ spaceId: 'Spaces-1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Enabled` | `boolean \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
@@ -340,8 +340,8 @@ await corsair.octopusdeploy.api.tenants.getVariables({ spaceId: 'Spaces-1', id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -349,14 +349,14 @@ await corsair.octopusdeploy.api.tenants.getVariables({ spaceId: 'Spaces-1', id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `LibraryVariables` | `Record<string, JsonValue> \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `ProjectVariables` | `Record<string, JsonValue> \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
-| `TenantId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `TenantName` | `string \| null` | No | — |
 
 
@@ -367,7 +367,7 @@ await corsair.octopusdeploy.api.tenants.getVariables({ spaceId: 'Spaces-1', id: 
 
 `tenants.list`
 
-Get a list of tenants.
+Lists all of the tenants in the supplied Octopus Deploy Space.
 
 **Risk:** `read`
 
@@ -434,7 +434,7 @@ await corsair.octopusdeploy.api.tenants.testTenantTag({ spaceId: 'Spaces-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `tags` | `string[]` | No | — |
 | `tenantIds` | `string[]` | No | — |
 
@@ -470,8 +470,8 @@ await corsair.octopusdeploy.api.tenants.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -480,12 +480,12 @@ await corsair.octopusdeploy.api.tenants.update({
 ```text
 {
   Description?: string,
-  Id: string,
+  Id: string | number,
   IsDisabled?: boolean,
   Name: string,
   ProjectEnvironments?: Record<string, JsonValue>,
   Slug?: string,
-  SpaceId: string,
+  SpaceId: string | number,
   TenantTags?: string[]
 }
 ```
@@ -498,11 +498,11 @@ await corsair.octopusdeploy.api.tenants.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ClonedFromTenantId` | `string \| null` | No | — |
+| `ClonedFromTenantId` | `string \| number \| null` | No | — |
 | `CustomFields` | `string[] \| null` | No | — |
 | `Description` | `string \| null` | No | — |
 | `Icon` | `Record<string, JsonValue> \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IsDisabled` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
@@ -510,7 +510,7 @@ await corsair.octopusdeploy.api.tenants.update({
 | `Name` | `string \| null` | No | — |
 | `ProjectEnvironments` | `Record<string, JsonValue> \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 | `TenantTags` | `string[] \| null` | No | — |
 
 
@@ -541,8 +541,8 @@ await corsair.octopusdeploy.api.tenants.updateCommonVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `tenantId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -551,8 +551,8 @@ await corsair.octopusdeploy.api.tenants.updateCommonVariables({
 ```text
 {
   ConcurrencyToken?: string,
-  SpaceId: string,
-  TenantId: string,
+  SpaceId: string | number,
+  TenantId: string | number,
   Variables: Record<string, JsonValue>[]
 }
 ```
@@ -565,7 +565,7 @@ await corsair.octopusdeploy.api.tenants.updateCommonVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `TenantId` | `string \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `Variables` | `Record<string, JsonValue>[] \| null` | No | — |
 
 
@@ -592,17 +592,22 @@ await corsair.octopusdeploy.api.tenants.updateLogo({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
 
 <AccordionGroup>
 <Accordion title="body full type">
 
 ```text
-{
-  filename: string,
-  base64: string
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
 }
 ```
 </Accordion>
@@ -639,8 +644,8 @@ await corsair.octopusdeploy.api.tenants.updateProjectVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `tenantId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `tenantId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -649,8 +654,8 @@ await corsair.octopusdeploy.api.tenants.updateProjectVariables({
 ```text
 {
   ConcurrencyToken?: string,
-  SpaceId: string,
-  TenantId: string,
+  SpaceId: string | number,
+  TenantId: string | number,
   Variables: Record<string, JsonValue>[]
 }
 ```
@@ -663,7 +668,7 @@ await corsair.octopusdeploy.api.tenants.updateProjectVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `TenantId` | `string \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `Variables` | `Record<string, JsonValue>[] \| null` | No | — |
 
 
@@ -690,8 +695,8 @@ await corsair.octopusdeploy.api.tenants.updateVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -700,10 +705,10 @@ await corsair.octopusdeploy.api.tenants.updateVariables({
 ```text
 {
   ConcurrencyToken?: string,
-  Id: string,
+  Id: string | number,
   LibraryVariables?: Record<string, JsonValue>,
   ProjectVariables?: Record<string, JsonValue>,
-  SpaceId: string,
+  SpaceId: string | number,
   TenantName?: string
 }
 ```
@@ -716,14 +721,14 @@ await corsair.octopusdeploy.api.tenants.updateVariables({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `LibraryVariables` | `Record<string, JsonValue> \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `ProjectVariables` | `Record<string, JsonValue> \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
-| `TenantId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+| `TenantId` | `string \| number \| null` | No | — |
 | `TenantName` | `string \| null` | No | — |
 
 

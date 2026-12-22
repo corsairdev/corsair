@@ -93,9 +93,9 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		credentials: 'omit',
 	});
 	if (c.encoding === 'raw') {
-		expect(Buffer.from(init?.body as Uint8Array).toString('base64')).toBe(
-			'ZmlsZQ==',
-		);
+		expect(
+			Buffer.from(await (init?.body as File).arrayBuffer()).toString('base64'),
+		).toBe('ZmlsZQ==');
 	} else if (c.encoding === 'multipart') {
 		expect(init?.body).toBeInstanceOf(FormData);
 		const file = (init?.body as FormData).get('file') as File;

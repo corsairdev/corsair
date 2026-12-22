@@ -13,7 +13,7 @@ Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which li
 
 `machines.createDeploymentTarget`
 
-Create a MachineResource.
+Creates a new deployment target.
 
 **Risk:** `destructive`
 
@@ -33,7 +33,7 @@ await corsair.octopusdeploy.api.machines.createDeploymentTarget({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -44,12 +44,12 @@ await corsair.octopusdeploy.api.machines.createDeploymentTarget({
   Endpoint?: Record<string, JsonValue>,
   EnvironmentIds: string[],
   IsDisabled?: boolean,
-  MachinePolicyId?: string,
+  MachinePolicyId?: string | number,
   Name: string,
   Roles: string[],
   SkipInitialHealthCheck?: boolean,
   Slug?: string,
-  SpaceId: string,
+  SpaceId: string | number,
   TenantedDeploymentParticipation?: Untenanted | TenantedOrUntenanted | Tenanted,
   TenantIds?: string[],
   TenantTags?: string[],
@@ -71,13 +71,13 @@ await corsair.octopusdeploy.api.machines.createDeploymentTarget({
 | `EnvironmentIds` | `string[] \| null` | No | — |
 | `HasLatestCalamari` | `boolean \| null` | No | — |
 | `HealthStatus` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IsDisabled` | `boolean \| null` | No | — |
 | `IsInProcess` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `MachinePolicyId` | `string \| null` | No | — |
+| `MachinePolicyId` | `string \| number \| null` | No | — |
 | `Name` | `string \| null` | No | — |
 | `OperatingSystem` | `string \| null` | No | — |
 | `OperatingSystemVersion` | `string \| null` | No | — |
@@ -86,7 +86,7 @@ await corsair.octopusdeploy.api.machines.createDeploymentTarget({
 | `ShellVersion` | `string \| null` | No | — |
 | `SkipInitialHealthCheck` | `boolean \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 | `StatusSummary` | `string \| null` | No | — |
 | `TenantedDeploymentParticipation` | `string \| null` | No | — |
 | `TenantIds` | `string[] \| null` | No | — |
@@ -114,8 +114,8 @@ await corsair.octopusdeploy.api.machines.deleteDeploymentTarget({ spaceId: 'Spac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -168,7 +168,7 @@ await corsair.octopusdeploy.api.machines.get({ spaceId: 'Spaces-1', id: 'Machine
 
 `machines.getAllDeploymentTargets`
 
-Get a list of Deployment Targets.
+Lists all of the Deployment Targets in the supplied Space.
 
 **Risk:** `read`
 
@@ -180,7 +180,7 @@ await corsair.octopusdeploy.api.machines.getAllDeploymentTargets({ spaceId: 'Spa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `ids` | `string[]` | No | — |
 | `thumbprint` | `string` | No | — |
 
@@ -207,8 +207,8 @@ await corsair.octopusdeploy.api.machines.getConnection({ spaceId: 'Spaces-1', id
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -217,13 +217,13 @@ await corsair.octopusdeploy.api.machines.getConnection({ spaceId: 'Spaces-1', id
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `CurrentTentacleVersion` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `LastChecked` | `string \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `Logs` | `Record<string, JsonValue>[] \| null` | No | — |
-| `MachineId` | `string \| null` | No | — |
+| `MachineId` | `string \| number \| null` | No | — |
 | `Status` | `string \| null` | No | — |
 
 
@@ -234,7 +234,7 @@ await corsair.octopusdeploy.api.machines.getConnection({ spaceId: 'Spaces-1', id
 
 `machines.getDeploymentTargetsSummary`
 
-Summarise deployment targets and their health by deployment target type.
+Counts the deployment targets in the supplied Octopus Deploy Space, grouped by deployment target type, with a breakdown by health status.
 
 **Risk:** `read`
 
@@ -246,7 +246,7 @@ await corsair.octopusdeploy.api.machines.getDeploymentTargetsSummary({ spaceId: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `commStyles` | `string[]` | No | — |
 | `deploymentTargetTypes` | `string[]` | No | — |
 | `environmentIds` | `string[]` | No | — |
@@ -280,7 +280,7 @@ await corsair.octopusdeploy.api.machines.getDeploymentTargetsSummary({ spaceId: 
 
 `machines.getDeploymentTargetsV`
 
-List machines sorted by health status.
+List all of the registered machines in the supplied Octopus Deploy Space, from all environments.
 
 **Risk:** `read`
 
@@ -292,7 +292,7 @@ await corsair.octopusdeploy.api.machines.getDeploymentTargetsV({ spaceId: 'Space
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `commStyles` | `string[]` | No | — |
 | `deploymentTargetTypes` | `string[]` | No | — |
 | `environmentIds` | `string[]` | No | — |
@@ -344,8 +344,8 @@ await corsair.octopusdeploy.api.machines.getLatestDeploymentPerProjectForDeploym
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `partialName` | `string` | No | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
@@ -371,7 +371,7 @@ await corsair.octopusdeploy.api.machines.getLatestDeploymentPerProjectForDeploym
 
 `machines.getTasksForDeploymentTarget`
 
-Get a list of Tasks for the given Deployment Target.
+Get a history of related Tasks (ie.
 
 **Risk:** `read`
 
@@ -388,8 +388,8 @@ await corsair.octopusdeploy.api.machines.getTasksForDeploymentTarget({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
 | `type` | `Deployment \| RunbookRun` | No | — |
@@ -400,7 +400,7 @@ await corsair.octopusdeploy.api.machines.getTasksForDeploymentTarget({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `Items` | `Record<string, JsonValue>[] \| null` | No | — |
 | `ItemsPerPage` | `number \| string \| null` | No | — |
 | `ItemType` | `string \| null` | No | — |
@@ -431,8 +431,8 @@ await corsair.octopusdeploy.api.machines.getVariablesScopedToSingleDeploymentTar
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `machineId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `machineId` | `string \| number` | Yes | — |
 
 
 
@@ -450,7 +450,7 @@ await corsair.octopusdeploy.api.machines.getVariablesScopedToSingleDeploymentTar
 
 `machines.list`
 
-List machines.
+List all the registered machines in the supplied Octopus Deploy Space, from all environments.
 
 **Risk:** `read`
 
@@ -540,7 +540,7 @@ await corsair.octopusdeploy.api.machines.updateDeploymentTarget({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `machineid` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -552,12 +552,12 @@ await corsair.octopusdeploy.api.machines.updateDeploymentTarget({
   Endpoint?: Record<string, JsonValue>,
   EnvironmentIds: string[],
   IsDisabled?: boolean,
-  MachineId: string,
-  MachinePolicyId?: string,
+  MachineId: string | number,
+  MachinePolicyId?: string | number,
   Name: string,
   Roles: string[],
   Slug?: string,
-  SpaceId: string,
+  SpaceId: string | number,
   TenantedDeploymentParticipation?: Untenanted | TenantedOrUntenanted | Tenanted,
   TenantIds?: string[],
   TenantTags?: string[],
@@ -579,13 +579,13 @@ await corsair.octopusdeploy.api.machines.updateDeploymentTarget({
 | `EnvironmentIds` | `string[] \| null` | No | — |
 | `HasLatestCalamari` | `boolean \| null` | No | — |
 | `HealthStatus` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IsDisabled` | `boolean \| null` | No | — |
 | `IsInProcess` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `MachinePolicyId` | `string \| null` | No | — |
+| `MachinePolicyId` | `string \| number \| null` | No | — |
 | `Name` | `string \| null` | No | — |
 | `OperatingSystem` | `string \| null` | No | — |
 | `OperatingSystemVersion` | `string \| null` | No | — |
@@ -594,7 +594,7 @@ await corsair.octopusdeploy.api.machines.updateDeploymentTarget({
 | `ShellVersion` | `string \| null` | No | — |
 | `SkipInitialHealthCheck` | `boolean \| null` | No | — |
 | `Slug` | `string \| null` | No | — |
-| `SpaceId` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
 | `StatusSummary` | `string \| null` | No | — |
 | `TenantedDeploymentParticipation` | `string \| null` | No | — |
 | `TenantIds` | `string[] \| null` | No | — |

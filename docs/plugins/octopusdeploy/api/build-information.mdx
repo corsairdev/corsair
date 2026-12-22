@@ -1,7 +1,7 @@
 ---
 title: "Octopus Deploy API: Build Information"
 sidebarTitle: "Build Information"
-description: "Octopus Deploy API reference for Build Information: 5 `octopusdeploy.api.*` operations with input and output types."
+description: "Octopus Deploy API reference for Build Information: 6 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -31,7 +31,7 @@ await corsair.octopusdeploy.api.buildInformation.bulkDeleteBuildInformation({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -40,7 +40,7 @@ await corsair.octopusdeploy.api.buildInformation.bulkDeleteBuildInformation({
 ```text
 {
   Ids: string[],
-  SpaceId: string
+  SpaceId: string | number
 }
 ```
 </Accordion>
@@ -57,7 +57,7 @@ await corsair.octopusdeploy.api.buildInformation.bulkDeleteBuildInformation({
 
 `buildInformation.create`
 
-Create or update a specific build information record describing the vcs information for a given package.
+Create or update a specific build information record describing the vcs information for a given package. Use buildInformation.overwrite for Replace, OverwriteMode.
 
 **Risk:** `write`
 
@@ -77,7 +77,7 @@ await corsair.octopusdeploy.api.buildInformation.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -87,9 +87,9 @@ await corsair.octopusdeploy.api.buildInformation.create({
 {
   OctopusBuildInformation: Record<string, JsonValue>,
   OverwriteMode?: FailIfExists | OverwriteExisting | IgnoreIfExists,
-  PackageId: string,
+  PackageId: string | number,
   Replace?: boolean,
-  SpaceId: string,
+  SpaceId: string | number,
   Version: string
 }
 ```
@@ -108,13 +108,13 @@ await corsair.octopusdeploy.api.buildInformation.create({
 | `BuildUrl` | `string \| null` | No | — |
 | `Commits` | `Record<string, JsonValue>[] \| null` | No | — |
 | `Created` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IncompleteDataWarning` | `string \| null` | No | — |
 | `IssueTrackerName` | `string \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `PackageId` | `string \| null` | No | — |
+| `PackageId` | `string \| number \| null` | No | — |
 | `VcsCommitNumber` | `string \| null` | No | — |
 | `VcsCommitUrl` | `string \| null` | No | — |
 | `VcsRoot` | `string \| null` | No | — |
@@ -142,8 +142,8 @@ await corsair.octopusdeploy.api.buildInformation.delete({ spaceId: 'Spaces-1', i
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -168,8 +168,8 @@ await corsair.octopusdeploy.api.buildInformation.get({ spaceId: 'Spaces-1', id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -183,13 +183,13 @@ await corsair.octopusdeploy.api.buildInformation.get({ spaceId: 'Spaces-1', id: 
 | `BuildUrl` | `string \| null` | No | — |
 | `Commits` | `Record<string, JsonValue>[] \| null` | No | — |
 | `Created` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `IncompleteDataWarning` | `string \| null` | No | — |
 | `IssueTrackerName` | `string \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `PackageId` | `string \| null` | No | — |
+| `PackageId` | `string \| number \| null` | No | — |
 | `VcsCommitNumber` | `string \| null` | No | — |
 | `VcsCommitUrl` | `string \| null` | No | — |
 | `VcsRoot` | `string \| null` | No | — |
@@ -205,7 +205,7 @@ await corsair.octopusdeploy.api.buildInformation.get({ spaceId: 'Spaces-1', id: 
 
 `buildInformation.getAllBuildInformation`
 
-List build information for a package.
+Retrieve a list of build information records describing the vcs information for a given package.
 
 **Risk:** `read`
 
@@ -217,12 +217,12 @@ await corsair.octopusdeploy.api.buildInformation.getAllBuildInformation({ spaceI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
 | `filter` | `string` | No | — |
 | `includeWorkItems` | `boolean` | No | — |
 | `latest` | `boolean` | No | — |
-| `packageId` | `string` | No | — |
-| `partialPackageId` | `string` | No | — |
+| `packageId` | `string \| number` | No | — |
+| `partialPackageId` | `string \| number` | No | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
 
@@ -232,7 +232,7 @@ await corsair.octopusdeploy.api.buildInformation.getAllBuildInformation({ spaceI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
 | `Items` | `Record<string, JsonValue>[] \| null` | No | — |
 | `ItemsPerPage` | `number \| string \| null` | No | — |
 | `ItemType` | `string \| null` | No | — |
@@ -242,6 +242,80 @@ await corsair.octopusdeploy.api.buildInformation.getAllBuildInformation({ spaceI
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `NumberOfPages` | `number \| string \| null` | No | — |
 | `TotalResults` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## overwrite
+
+`buildInformation.overwrite`
+
+Create or update a specific build information record describing the vcs information for a given package. Can change Replace, OverwriteMode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.buildInformation.overwrite({
+	spaceId: 'Spaces-1',
+	body: {
+		OctopusBuildInformation: {},
+		PackageId: 'sample',
+		SpaceId: 'sample',
+		Version: 'sample',
+		Replace: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  OctopusBuildInformation: Record<string, JsonValue>,
+  OverwriteMode?: FailIfExists | OverwriteExisting | IgnoreIfExists,
+  PackageId: string | number,
+  Replace?: boolean,
+  SpaceId: string | number,
+  Version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Branch` | `string \| null` | No | — |
+| `BuildEnvironment` | `string \| null` | No | — |
+| `BuildNumber` | `string \| null` | No | — |
+| `BuildUrl` | `string \| null` | No | — |
+| `Commits` | `Record<string, JsonValue>[] \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `IncompleteDataWarning` | `string \| null` | No | — |
+| `IssueTrackerName` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `PackageId` | `string \| number \| null` | No | — |
+| `VcsCommitNumber` | `string \| null` | No | — |
+| `VcsCommitUrl` | `string \| null` | No | — |
+| `VcsRoot` | `string \| null` | No | — |
+| `VcsType` | `string \| null` | No | — |
+| `Version` | `string \| null` | No | — |
+| `WorkItems` | `Record<string, JsonValue>[] \| null` | No | — |
 
 
 
