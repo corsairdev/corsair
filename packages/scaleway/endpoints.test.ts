@@ -99,6 +99,10 @@ it.each(cases)(
 				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('X-Auth-Token')).toBe('' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
@@ -145,30 +149,24 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'servers.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			api_key: key,
-			nested: {
-				kube_config: key,
-				kubeconfig: key,
-				connectionString: key,
-				connection_uri: key,
-				private_key: key,
-			},
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 it('accepts real disk slots in volume maps', () => {
 	const c = cases.find((x) => x.id === 'servers.create')!;
@@ -221,7 +219,7 @@ it('accepts any successful no-content response for documented empty routes', asy
 	await expect(call(c.id, c.args)).resolves.toBeNull();
 });
 
-it('preserves scalar map entries while removing nested credentials', async () => {
+it('preserves customer metadata including nested key names', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({
 			servers: [],
@@ -234,7 +232,11 @@ it('preserves scalar map entries while removing nested credentials', async () =>
 	);
 	expect(await call('servers.list', { zone: 'fr-par-1' })).toEqual({
 		servers: [],
-		metadata: { env: 'prod', token: 'label', sub: { description: 'example' } },
+		metadata: {
+			env: 'prod',
+			token: 'label',
+			sub: { api_key: key, description: 'example' },
+		},
 	});
 });
 
@@ -342,8 +344,13 @@ it.each([
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'images.get')!;
 	const save = cases.find((x) => x.id === 'images.update')!;
 	mock
@@ -408,5 +415,91 @@ it.each([
 		expect(
 			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
 		).toBe(true);
+	},
+);
+
+it.each([
+	['images.get', 'images.set', 'image', 'tags', 'tags'],
+	['images.get', 'images.update', 'image', 'tags', 'tags'],
+	['ips.get', 'ips.update', 'ip', 'tags', 'tags'],
+	[
+		'placementGroups.get',
+		'placementGroups.set',
+		'placement_group',
+		'tags',
+		'tags',
+	],
+	[
+		'placementGroups.get',
+		'placementGroups.update',
+		'placement_group',
+		'tags',
+		'tags',
+	],
+	[
+		'securityGroups.get',
+		'securityGroups.set',
+		'security_group',
+		'tags',
+		'tags',
+	],
+	[
+		'securityGroups.get',
+		'securityGroups.update',
+		'security_group',
+		'tags',
+		'tags',
+	],
+	['servers.get', 'servers.update', 'server', 'tags', 'tags'],
+	[
+		'servers.getPrivateNic',
+		'servers.updatePrivateNic',
+		'private_nic',
+		'tags',
+		'tags',
+	],
+	['snapshots.get', 'snapshots.set', 'snapshot', 'tags', 'tags'],
+	['snapshots.get', 'snapshots.update', 'snapshot', 'tags', 'tags'],
+	['volumes.get', 'volumes.set', 'volume', 'tags', 'tags'],
+	['volumes.get', 'volumes.update', 'volume', 'tags', 'tags'],
+] as const)(
+	'round-trips customer keys from %s through %s',
+	async (read, edit, resource, field, argument) => {
+		const load = cases.find((x) => x.id === read)!;
+		const save = cases.find((x) => x.id === edit)!;
+		const customer = {
+			secret: 'one',
+			token: 'two',
+			authorization: 'three',
+			webhook_url: 'four',
+		};
+		const payload: unknown =
+			String(field) === 'tags'
+				? Object.keys(customer)
+				: String(field) === 'custom_labels'
+					? JSON.stringify(customer)
+					: customer;
+		const data = structuredClone(load.response) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const target = resource ? data[resource]! : data;
+		Object.assign(target, { [field]: payload });
+		mock
+			.mockResolvedValueOnce(Response.json(data))
+			.mockResolvedValueOnce(reply(save.response, save.status));
+		const result = (await call(read, load.args)) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const value = (resource ? result[resource]! : result)[field];
+		expect(value).toEqual(payload);
+		await call(edit, {
+			...save.args,
+			body: { ...(save.args.body as object), [argument]: value },
+		});
+		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument]).toEqual(
+			payload,
+		);
 	},
 );
