@@ -360,6 +360,12 @@ function sanitize(
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
 				if (
+					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+						k,
+					)
+				)
+					return false;
+				if (
 					k === 'Value' &&
 					(Reflect.get(value, 'IsSensitive') === true || v === credential)
 				)

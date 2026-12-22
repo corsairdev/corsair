@@ -4699,61 +4699,229 @@ export const octopusdeployEndpointOutputSchemas = {
 		Username: text.nullish(),
 		DisplayName: text.nullish(),
 	}),
-	'actionTemplates.list': page(actionTemplateResource),
+	'actionTemplates.list': page(actionTemplateResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'actionTemplates.get': actionTemplateResource,
-	'artifacts.list': page(artifactResource),
+	'artifacts.list': page(artifactResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'artifacts.get': artifactResource,
-	'certificates.list': page(certificateResource),
+	'certificates.list': page(certificateResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'certificates.get': certificateResource,
-	'deploymentprocesses.list': page(deploymentProcessResource),
+	'deploymentprocesses.list': page(deploymentProcessResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'deploymentprocesses.get': deploymentProcessResource,
-	'deployments.list': page(deploymentResource),
+	'deployments.list': page(deploymentResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'deployments.get': deploymentResource,
-	'machines.list': page(machineResource),
+	'machines.list': page(machineResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'machines.get': machineResource,
-	'environments.list': page(environmentResource),
+	'environments.list': page(environmentResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'environments.get': environmentResource,
-	'feeds.list': page(feedResource),
+	'feeds.list': page(feedResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'feeds.get': feedResource,
-	'interruptions.list': page(interruptionResource),
+	'interruptions.list': page(interruptionResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'interruptions.get': interruptionResource,
-	'libraryVariableSets.list': page(libraryVariableSetResource),
+	'libraryVariableSets.list': page(libraryVariableSetResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'libraryVariableSets.get': libraryVariableSetResource,
-	'lifecycles.list': page(lifecycleResource),
+	'lifecycles.list': page(lifecycleResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'lifecycles.get': lifecycleResource,
-	'machinePolicies.list': page(machinePolicyResource),
+	'machinePolicies.list': page(machinePolicyResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'machinePolicies.get': machinePolicyResource,
-	'packages.list': page(packageFromBuiltInFeedResource),
+	'packages.list': page(packageFromBuiltInFeedResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'packages.get': packageResource,
-	'projectGroups.list': page(projectGroupResource),
+	'projectGroups.list': page(projectGroupResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'projectGroups.get': projectGroupResource,
-	'projects.list': page(projectResource),
+	'projects.list': page(projectResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'projects.get': projectResource,
-	'projectTriggers.list': page(projectTriggerResource),
+	'projectTriggers.list': page(projectTriggerResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'projectTriggers.get': projectTriggerResource,
-	'releases.list': page(releaseResource),
+	'releases.list': page(releaseResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'releases.get': releaseResource,
-	'runbookRuns.list': page(runbookRunResource),
+	'runbookRuns.list': page(runbookRunResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'runbookRuns.get': runbookRunResource,
-	'runbooks.list': page(runbookResource),
+	'runbooks.list': page(runbookResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'runbooks.get': runbookResource,
-	'runbookSnapshots.list': page(runbookSnapshotResource),
+	'runbookSnapshots.list': page(runbookSnapshotResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'runbookSnapshots.get': runbookSnapshotResource,
-	'spaces.list': page(spaceResource),
+	'spaces.list': page(spaceResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'spaces.get': spaceResource,
-	'tagSets.list': page(tagSetResource),
+	'tagSets.list': page(tagSetResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'tagSets.get': tagSetResource,
-	'tasks.list': page(taskResource),
+	'tasks.list': page(taskResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'tasks.get': taskResource,
-	'teams.list': page(teamResource),
+	'teams.list': page(teamResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'teams.get': teamResource,
-	'tenants.list': page(tenantResource),
+	'tenants.list': page(tenantResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'tenants.get': tenantResource,
-	'users.list': page(userResource),
+	'users.list': page(userResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'users.get': userResource,
-	'workerPools.list': page(workerPoolResource),
+	'workerPools.list': page(workerPoolResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'workerPools.get': workerPoolResource,
-	'workers.list': page(workerResource),
+	'workers.list': page(workerResource).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'workers.get': workerResource,
 	'deployments.create': deploymentResource,
 	'releases.create': releaseResource,
@@ -4791,7 +4959,13 @@ export const octopusdeployEndpointOutputSchemas = {
 	'actionTemplates.updateLogo': jsonObject,
 	'actionTemplates.getUsages': z.array(jsonObject),
 	'actionTemplates.getAllActionTemplateVersions': z.array(jsonObject),
-	'approvalRules.list': responseApprovalRuleResourcePaginatedCollection,
+	'approvalRules.list': responseApprovalRuleResourcePaginatedCollection.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'Items') != null,
+		'Missing Items list',
+	),
 	'approvalRules.create': z.union([
 		responseApprovalRuleResource,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4810,7 +4984,13 @@ export const octopusdeployEndpointOutputSchemas = {
 	'artifacts.getContent': FileOutputSchema,
 	'artifacts.updateContent': z.null(),
 	'buildInformation.getAllBuildInformation':
-		responseOctopusPackageVersionBuildInformationMappedResourceCollection,
+		responseOctopusPackageVersionBuildInformationMappedResourceCollection.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'Items') != null,
+			'Missing Items list',
+		),
 	'buildInformation.create':
 		responseOctopusPackageVersionBuildInformationMappedResource,
 	'buildInformation.bulkDeleteBuildInformation': z.null(),
@@ -4978,7 +5158,13 @@ export const octopusdeployEndpointOutputSchemas = {
 	'observability.deleteKubernetesMonitor': jsonObject,
 	'feeds.getPackages': z.array(jsonObject),
 	'packages.bulkDeletePackages': z.null(),
-	'packages.listNotes': responsePackageNoteListResource,
+	'packages.listNotes': responsePackageNoteListResource.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'packages.delete': z.null(),
 	'parentEnvironments.create': z.union([
 		responseCreateParentEnvironmentResponse,

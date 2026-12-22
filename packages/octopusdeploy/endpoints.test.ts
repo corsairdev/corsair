@@ -443,9 +443,16 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		WebhookUrl: 'https://name:pass@example.org/hook',
 	};
+	const secured = {
+		...fields,
+		kube_config: key,
+		kubeconfig: key,
+		connectionString: key,
+		connection_uri: key,
+	};
 	const data = Array.isArray(c.response)
-		? [fields]
-		: { ...(c.response as object), ...fields };
+		? [secured]
+		: { ...(c.response as object), ...secured };
 
 	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
 	const result = await call(c.id, c.args);
@@ -453,6 +460,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
+	expect(JSON.stringify(item)).not.toContain(key);
 	expect(item).toMatchObject({
 		...fields,
 		WebhookUrl: 'https://name:***@example.org/hook',
