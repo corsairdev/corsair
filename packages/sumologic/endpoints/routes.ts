@@ -120,7 +120,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lookupTables.lookupTable': {
+	'lookupTables.get': {
 		path: '/v1/lookupTables/{id}',
 		method: 'GET',
 		riskLevel: 'read',

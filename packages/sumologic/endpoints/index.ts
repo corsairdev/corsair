@@ -92,7 +92,7 @@ export const endpoints = {
 		start: operation('scheduledViews.start'),
 	},
 	lookupTables: {
-		lookupTable: operation('lookupTables.lookupTable'),
+		get: operation('lookupTables.get'),
 		requestJobStatus: operation('lookupTables.requestJobStatus'),
 		createTable: operation('lookupTables.createTable'),
 		updateTable: operation('lookupTables.updateTable'),

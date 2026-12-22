@@ -2784,7 +2784,7 @@ export const sumologicEndpointInputSchemas = {
 	}),
 	'scheduledViews.get': z.strictObject({ id: z.string().min(1) }),
 	'scheduledViews.getQuota': z.strictObject({}),
-	'lookupTables.lookupTable': z.strictObject({ id: z.string().min(1) }),
+	'lookupTables.get': z.strictObject({ id: z.string().min(1) }),
 	'lookupTables.requestJobStatus': z.strictObject({ jobId: z.string().min(1) }),
 	'partitions.list': z.strictObject({
 		limit: z.number().int().min(1).max(1000).optional(),
@@ -3795,7 +3795,7 @@ export const sumologicEndpointOutputSchemas = {
 	'scheduledViews.list': modelListScheduledViewsResponse,
 	'scheduledViews.get': modelScheduledView,
 	'scheduledViews.getQuota': modelScheduledViewsQuotaUsage,
-	'lookupTables.lookupTable': modelLookupTable,
+	'lookupTables.get': modelLookupTable,
 	'lookupTables.requestJobStatus': modelLookupAsyncJobStatus,
 	'partitions.list': modelListPartitionsResponse,
 	'partitions.get': modelPartition,

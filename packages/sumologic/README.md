@@ -37,7 +37,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `scheduledViews.list` | read | Get a list of scheduled views. |
 | `scheduledViews.get` | read | Get a scheduled view. |
 | `scheduledViews.getQuota` | read | Provides information about scheduled views quota. |
-| `lookupTables.lookupTable` | read | Get a lookup table. |
+| `lookupTables.get` | read | Get a lookup table. |
 | `lookupTables.requestJobStatus` | read | Get the status of an async job. |
 | `partitions.list` | read | Get a list of partitions. |
 | `partitions.get` | read | Get a partition. |
