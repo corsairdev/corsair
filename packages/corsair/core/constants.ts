@@ -766,6 +766,7 @@ export const BaseProviders = [
 	'incidentio',
 	'infisical',
 	'influxdb',
+	'infobip',
 	'inkbox',
 	'insightly',
 	'insightoai',
@@ -2462,6 +2463,7 @@ export const ProviderDisplayNames = {
 	incidentio: 'incident.io',
 	infisical: 'Infisical',
 	influxdb: 'InfluxDB',
+	infobip: 'Infobip',
 	inkbox: 'Inkbox',
 	insightly: 'Insightly',
 	insightoai: 'Insighto.ai',
@@ -4165,6 +4167,7 @@ export type AllProviders =
 	| 'incidentio'
 	| 'infisical'
 	| 'influxdb'
+	| 'infobip'
 	| 'inkbox'
 	| 'insightly'
 	| 'insightoai'
