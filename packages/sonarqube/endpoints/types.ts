@@ -799,7 +799,7 @@ export const sonarqubeEndpointInputSchemas = {
 		ps: z.number().int().positive().optional(),
 		q: z.string().min(1).optional(),
 	}),
-	'qualityprofiles.changelog': z.strictObject({
+	'qualityProfiles.changelog': z.strictObject({
 		language: z.string().min(1).optional(),
 		organization: z.string().min(1).optional(),
 		p: z.number().int().positive().optional(),
@@ -808,19 +808,19 @@ export const sonarqubeEndpointInputSchemas = {
 		since: z.string().min(1).optional(),
 		to: z.string().min(1).optional(),
 	}),
-	'qualityprofiles.inheritance': z.strictObject({
+	'qualityProfiles.inheritance': z.strictObject({
 		language: z.string().min(1).optional(),
 		organization: z.string().min(1).optional(),
 		qualityProfile: z.string().min(1).optional(),
 	}),
-	'qualityprofiles.projects': z.strictObject({
+	'qualityProfiles.projects': z.strictObject({
 		key: z.string().min(1),
 		p: z.number().int().positive().optional(),
 		ps: z.number().int().positive().optional(),
 		q: z.string().min(1).optional(),
 		selected: z.string().min(1).optional(),
 	}),
-	'qualityprofiles.search': z.strictObject({
+	'qualityProfiles.search': z.strictObject({
 		defaults: z.string().min(1).optional(),
 		language: z.string().min(1).optional(),
 		organization: z.string().min(1).optional(),
@@ -908,16 +908,14 @@ export const sonarqubeEndpointInputSchemas = {
 	'fixSuggestions.createAiFixSuggestion': z.strictObject({
 		body: requestFixSuggestionPostRequest,
 	}),
-	'dashboards.listDashboards': z.strictObject({
+	'dashboards.list': z.strictObject({
 		resourceId: z.string(),
 		resourceType: z.enum(['project', 'portfolio']),
 		q: z.string().optional(),
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(5000).optional(),
 	}),
-	'dashboards.createDashboard': z.strictObject({
-		body: requestCreateDashboardRequest,
-	}),
+	'dashboards.create': z.strictObject({ body: requestCreateDashboardRequest }),
 	'authorizations.searchGroups': z.strictObject({
 		managed: z.boolean().optional(),
 		q: z.string().optional(),
@@ -937,14 +935,14 @@ export const sonarqubeEndpointInputSchemas = {
 	'authorizations.addGroupMembership': z.strictObject({
 		body: requestGroupMembershipCreateRestRequest,
 	}),
-	'architecture.sdksGet': z.strictObject({ organizationId: z.string() }),
-	'architecture.sdksPost': z.strictObject({ body: requestPostSdkBody }),
-	'architecture.projectRelationshipsGet': z.strictObject({
+	'architecture.getSdks': z.strictObject({ organizationId: z.string() }),
+	'architecture.createSdks': z.strictObject({ body: requestPostSdkBody }),
+	'architecture.getProjectRelationships': z.strictObject({
 		projectId: z.string(),
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(1000).optional(),
 	}),
-	'architecture.projectRelationshipsPost': z.strictObject({
+	'architecture.createProjectRelationships': z.strictObject({
 		body: requestPostProjectRelationshipBody,
 	}),
 	'architecture.getProjectIntendedArchitectures': z.strictObject({
@@ -961,41 +959,41 @@ export const sonarqubeEndpointInputSchemas = {
 	'architecture.createProjectDirective': z.strictObject({
 		body: requestCreateProjectDirectiveRequest,
 	}),
-	'architecture.patternsGet': z.strictObject({ organizationId: z.string() }),
-	'architecture.patternsPost': z.strictObject({ body: requestPostPattern }),
-	'architecture.organizationPlaceholdersGet': z.strictObject({
+	'architecture.getPatterns': z.strictObject({ organizationId: z.string() }),
+	'architecture.createPatterns': z.strictObject({ body: requestPostPattern }),
+	'architecture.getOrganizationPlaceholders': z.strictObject({
 		organizationId: z.string(),
 	}),
-	'architecture.organizationPlaceholdersPost': z.strictObject({
+	'architecture.createOrganizationPlaceholders': z.strictObject({
 		body: requestPostOrganizationPlaceholderBody,
 	}),
-	'architecture.organizationModelsGet': z.strictObject({
+	'architecture.getOrganizationModels': z.strictObject({
 		organizationId: z.string(),
 	}),
-	'architecture.organizationModelsPost': z.strictObject({
+	'architecture.createOrganizationModels': z.strictObject({
 		body: requestPostOrganizationModel,
 	}),
-	'architecture.directivesGet': z.strictObject({
+	'architecture.getDirectives': z.strictObject({
 		projectId: z.string(),
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(1000).optional(),
 	}),
-	'architecture.directivesPost': z.strictObject({
+	'architecture.createDirectives': z.strictObject({
 		body: requestPostDirectiveBody,
 	}),
-	'architecture.boundaryDescriptorsGet': z.strictObject({
+	'architecture.getBoundaryDescriptors': z.strictObject({
 		projectId: z.string(),
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(1000).optional(),
 	}),
-	'architecture.boundaryDescriptorsPost': z.strictObject({
+	'architecture.createBoundaryDescriptors': z.strictObject({
 		body: requestPostBoundaryDescriptorBody,
 	}),
-	'architecture.assertionsGet': z.strictObject({ organizationId: z.string() }),
-	'architecture.assertionsPost': z.strictObject({
+	'architecture.getAssertions': z.strictObject({ organizationId: z.string() }),
+	'architecture.createAssertions': z.strictObject({
 		body: requestPostAssertionBody,
 	}),
-	'architecture.analysisPost': z.strictObject({
+	'architecture.createAnalysis': z.strictObject({
 		body: requestPostAnalysisBody,
 	}),
 	'a3s.createPrivateAnalysis': z.strictObject({
@@ -1010,9 +1008,9 @@ export const sonarqubeEndpointInputSchemas = {
 		id: z.string().min(1),
 		body: requestUserUpdateRestRequest,
 	}),
-	'dashboards.getDashboard': z.strictObject({ id: z.string().min(1) }),
-	'dashboards.deleteDashboard': z.strictObject({ id: z.string().min(1) }),
-	'dashboards.updateDashboard': z.strictObject({
+	'dashboards.get': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.delete': z.strictObject({ id: z.string().min(1) }),
+	'dashboards.update': z.strictObject({
 		id: z.string().min(1),
 		body: requestUpdateDashboardRequest,
 	}),
@@ -1022,19 +1020,19 @@ export const sonarqubeEndpointInputSchemas = {
 		id: z.string().min(1),
 		body: requestGroupUpdateRestRequest,
 	}),
-	'architecture.sdksIdGet': z.strictObject({ id: z.string().min(1) }),
-	'architecture.sdksIdDelete': z.strictObject({ id: z.string().min(1) }),
-	'architecture.sdksIdPatch': z.strictObject({
+	'architecture.getSdksById': z.strictObject({ id: z.string().min(1) }),
+	'architecture.deleteSdks': z.strictObject({ id: z.string().min(1) }),
+	'architecture.updateSdks': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchSdkBody,
 	}),
-	'architecture.projectRelationshipsIdGet': z.strictObject({
+	'architecture.getProjectRelationshipsById': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.projectRelationshipsIdDelete': z.strictObject({
+	'architecture.deleteProjectRelationships': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.projectRelationshipsIdPatch': z.strictObject({
+	'architecture.updateProjectRelationships': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchProjectRelationshipBody,
 	}),
@@ -1053,45 +1051,45 @@ export const sonarqubeEndpointInputSchemas = {
 		id: z.string().min(1),
 		body: requestUpdateProjectDirectiveRequest,
 	}),
-	'architecture.patternsIdGet': z.strictObject({ id: z.string().min(1) }),
-	'architecture.patternsIdDelete': z.strictObject({ id: z.string().min(1) }),
-	'architecture.patternsIdPatch': z.strictObject({
+	'architecture.getPatternsById': z.strictObject({ id: z.string().min(1) }),
+	'architecture.deletePatterns': z.strictObject({ id: z.string().min(1) }),
+	'architecture.updatePatterns': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchPattern,
 	}),
-	'architecture.organizationPlaceholdersIdGet': z.strictObject({
+	'architecture.getOrganizationPlaceholdersById': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.organizationPlaceholdersIdDelete': z.strictObject({
+	'architecture.deleteOrganizationPlaceholders': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.organizationPlaceholdersIdPatch': z.strictObject({
+	'architecture.updateOrganizationPlaceholders': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchOrganizationPlaceholderBody,
 	}),
-	'architecture.organizationModelsIdGet': z.strictObject({
+	'architecture.getOrganizationModelsById': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.organizationModelsIdDelete': z.strictObject({
+	'architecture.deleteOrganizationModels': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.organizationModelsIdPatch': z.strictObject({
+	'architecture.updateOrganizationModels': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchOrganizationModel,
 	}),
-	'architecture.boundaryDescriptorsIdGet': z.strictObject({
+	'architecture.getBoundaryDescriptorsById': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.boundaryDescriptorsIdDelete': z.strictObject({
+	'architecture.deleteBoundaryDescriptors': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.boundaryDescriptorsIdPatch': z.strictObject({
+	'architecture.updateBoundaryDescriptors': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchBoundaryDescriptor,
 	}),
-	'architecture.assertionsIdGet': z.strictObject({ id: z.string().min(1) }),
-	'architecture.assertionsIdDelete': z.strictObject({ id: z.string().min(1) }),
-	'architecture.assertionsIdPatch': z.strictObject({
+	'architecture.getAssertionsById': z.strictObject({ id: z.string().min(1) }),
+	'architecture.deleteAssertions': z.strictObject({ id: z.string().min(1) }),
+	'architecture.updateAssertions': z.strictObject({
 		id: z.string().min(1),
 		body: requestPatchAssertionBody,
 	}),
@@ -1102,7 +1100,7 @@ export const sonarqubeEndpointInputSchemas = {
 		type: z.enum(['cyclonedx', 'cyclonedx_16', 'spdx_23', 'spdx_30']),
 		onlyProductionScope: z.boolean().optional(),
 	}),
-	'sca.getScaRiskReport': z.strictObject({
+	'sca.getRiskReport': z.strictObject({
 		component: z.string(),
 		branch: z.string().optional(),
 		pullRequestKey: z.string().optional(),
@@ -1115,13 +1113,13 @@ export const sonarqubeEndpointInputSchemas = {
 	'remediationAgent.getBacklogJob': z.strictObject({
 		jobId: z.string().min(1),
 	}),
-	'onboarding.getOnboardingStatistics': z.strictObject({
+	'onboarding.getStatistics': z.strictObject({
 		organizationKey: z.string().optional(),
 		enterpriseId: z.string().optional(),
 		startDate: z.string().optional(),
 		endDate: z.string().optional(),
 	}),
-	'onboarding.getOnboardingProjects': z.strictObject({
+	'onboarding.getProjects': z.strictObject({
 		organizationKey: z.string().optional(),
 		q: z.string().optional(),
 		scanStatus: z.enum(['SCANNED', 'NOT_SCANNED']).optional(),
@@ -1129,11 +1127,11 @@ export const sonarqubeEndpointInputSchemas = {
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(1).max(500).optional(),
 	}),
-	'onboarding.getOnboardingOverview': z.strictObject({
+	'onboarding.getOverview': z.strictObject({
 		organizationKey: z.string().optional(),
 		enterpriseId: z.string().optional(),
 	}),
-	'onboarding.getOnboardingOrganizations': z.strictObject({
+	'onboarding.getOrganizations': z.strictObject({
 		enterpriseId: z.string(),
 		q: z.string().optional(),
 		sort: z.enum(['NAME', 'PROGRESS']).optional(),
@@ -1359,12 +1357,12 @@ export const sonarqubeEndpointInputSchemas = {
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(5000).optional(),
 	}),
-	'architecture.udgBundlesGet': z.strictObject({
+	'architecture.getUdgBundles': z.strictObject({
 		projectId: z.string(),
 		branchId: z.string().optional(),
 		analysisId: z.string().optional(),
 	}),
-	'architecture.snapshotsGet': z.strictObject({
+	'architecture.getSnapshots': z.strictObject({
 		organizationId: z.string(),
 		branchId: z.string(),
 		pageIndex: z.number().int().min(1).optional(),
@@ -1420,29 +1418,29 @@ export const sonarqubeEndpointInputSchemas = {
 		pageIndex: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).max(1000).optional(),
 	}),
-	'architecture.projectConfigurationsGet': z.strictObject({
+	'architecture.getProjectConfigurations': z.strictObject({
 		projectId: z.string().optional(),
 		projectKey: z.string().optional(),
 	}),
-	'architecture.organizationFindingsGet': z.strictObject({
+	'architecture.getOrganizationFindings': z.strictObject({
 		organizationId: z.string(),
 	}),
-	'architecture.organizationComponentsGet': z.strictObject({
+	'architecture.getOrganizationComponents': z.strictObject({
 		organizationId: z.string(),
 	}),
-	'architecture.organizationComponentsIdGet': z.strictObject({
+	'architecture.getOrganizationComponentsById': z.strictObject({
 		id: z.string().min(1),
 	}),
-	'architecture.organizationArchitecturesGet': z.strictObject({
+	'architecture.getOrganizationArchitectures': z.strictObject({
 		organizationId: z.string(),
 	}),
-	'architecture.externalInterfacesGet': z.strictObject({
+	'architecture.getExternalInterfaces': z.strictObject({
 		organizationId: z.string(),
 		componentId: z.string().optional(),
 		direction: z.enum(['EXIT_POINT', 'ENTRY_POINT']).optional(),
 	}),
-	'architecture.directivesIdGet': z.strictObject({ id: z.string().min(1) }),
-	'architecture.directivesIdDelete': z.strictObject({ id: z.string().min(1) }),
+	'architecture.getDirectivesById': z.strictObject({ id: z.string().min(1) }),
+	'architecture.deleteDirectives': z.strictObject({ id: z.string().min(1) }),
 	'architecture.getCurrentArchitectures': z.strictObject({
 		organizationId: z.string(),
 		branchId: z.string(),
@@ -1467,7 +1465,7 @@ export const sonarqubeEndpointInputSchemas = {
 	'analysis.downloadJre': z.strictObject({ id: z.string().min(1) }),
 	'analysis.downloadScannerEngine': z.strictObject({}),
 	'analysis.getActiveRules': z.strictObject({ projectKey: z.string() }),
-	'agentic.searchAgenticJobs': z.strictObject({
+	'agentic.searchJobs': z.strictObject({
 		id: z.string().optional(),
 		status: z
 			.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'FAILED'])
@@ -2043,19 +2041,19 @@ export const sonarqubeEndpointInputSchemas = {
 			visibility: z.enum(['private', 'public']),
 		}),
 	}),
-	'qualitygates.addGroup': z.strictObject({
+	'qualityGates.addGroup': z.strictObject({
 		body: z.looseObject({ gateName: z.string(), groupName: z.string() }),
 	}),
-	'qualitygates.addUser': z.strictObject({
+	'qualityGates.addUser': z.strictObject({
 		body: z.looseObject({ gateName: z.string(), login: z.string() }),
 	}),
-	'qualitygates.copy': z.strictObject({
+	'qualityGates.copy': z.strictObject({
 		body: z.looseObject({ name: z.string(), sourceName: z.string() }),
 	}),
-	'qualitygates.create': z.strictObject({
+	'qualityGates.create': z.strictObject({
 		body: z.looseObject({ name: z.string() }),
 	}),
-	'qualitygates.createCondition': z.strictObject({
+	'qualityGates.createCondition': z.strictObject({
 		body: z.looseObject({
 			error: z.string(),
 			gateName: z.string(),
@@ -2063,62 +2061,62 @@ export const sonarqubeEndpointInputSchemas = {
 			op: z.enum(['GT', 'LT']).optional(),
 		}),
 	}),
-	'qualitygates.deleteCondition': z.strictObject({
+	'qualityGates.deleteCondition': z.strictObject({
 		body: z.looseObject({ id: z.string() }),
 	}),
-	'qualitygates.deselect': z.strictObject({
+	'qualityGates.deselect': z.strictObject({
 		body: z.looseObject({ projectKey: z.string() }),
 	}),
-	'qualitygates.destroy': z.strictObject({
+	'qualityGates.destroy': z.strictObject({
 		body: z.looseObject({ name: z.string() }),
 	}),
-	'qualitygates.getByProject': z.strictObject({ project: z.string() }),
-	'qualitygates.list': z.strictObject({}),
-	'qualitygates.projectStatus': z.strictObject({
+	'qualityGates.getByProject': z.strictObject({ project: z.string() }),
+	'qualityGates.list': z.strictObject({}),
+	'qualityGates.projectStatus': z.strictObject({
 		analysisId: z.string().optional(),
 		branch: z.string().optional(),
 		projectId: z.string().optional(),
 		projectKey: z.string().optional(),
 		pullRequest: z.string().optional(),
 	}),
-	'qualitygates.removeGroup': z.strictObject({
+	'qualityGates.removeGroup': z.strictObject({
 		body: z.looseObject({ gateName: z.string(), groupName: z.string() }),
 	}),
-	'qualitygates.removeUser': z.strictObject({
+	'qualityGates.removeUser': z.strictObject({
 		body: z.looseObject({ gateName: z.string(), login: z.string() }),
 	}),
-	'qualitygates.rename': z.strictObject({
+	'qualityGates.rename': z.strictObject({
 		body: z.looseObject({ currentName: z.string(), name: z.string() }),
 	}),
-	'qualitygates.search': z.strictObject({
+	'qualityGates.search': z.strictObject({
 		gateName: z.string(),
 		page: z.number().int().optional(),
 		pageSize: z.string().optional(),
 		query: z.string().optional(),
 		selected: z.enum(['all', 'deselected', 'selected']).optional(),
 	}),
-	'qualitygates.searchGroups': z.strictObject({
+	'qualityGates.searchGroups': z.strictObject({
 		gateName: z.string(),
 		p: z.number().int().optional(),
 		ps: z.number().int().optional(),
 		q: z.string().optional(),
 		selected: z.enum(['all', 'deselected', 'selected']).optional(),
 	}),
-	'qualitygates.searchUsers': z.strictObject({
+	'qualityGates.searchUsers': z.strictObject({
 		gateName: z.string(),
 		p: z.number().int().optional(),
 		ps: z.number().int().optional(),
 		q: z.string().optional(),
 		selected: z.enum(['all', 'deselected', 'selected']).optional(),
 	}),
-	'qualitygates.select': z.strictObject({
+	'qualityGates.select': z.strictObject({
 		body: z.looseObject({ gateName: z.string(), projectKey: z.string() }),
 	}),
-	'qualitygates.setAsDefault': z.strictObject({
+	'qualityGates.setAsDefault': z.strictObject({
 		body: z.looseObject({ name: z.string() }),
 	}),
-	'qualitygates.show': z.strictObject({ name: z.string() }),
-	'qualitygates.updateCondition': z.strictObject({
+	'qualityGates.show': z.strictObject({ name: z.string() }),
+	'qualityGates.updateCondition': z.strictObject({
 		body: z.looseObject({
 			error: z.string(),
 			id: z.string(),
@@ -2126,7 +2124,7 @@ export const sonarqubeEndpointInputSchemas = {
 			op: z.enum(['GT', 'LT']).optional(),
 		}),
 	}),
-	'qualityprofiles.activateRule': z.strictObject({
+	'qualityProfiles.activateRule': z.strictObject({
 		body: z.looseObject({
 			impacts: z.string().optional(),
 			key: z.string(),
@@ -2139,7 +2137,7 @@ export const sonarqubeEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'qualityprofiles.activateRules': z.strictObject({
+	'qualityProfiles.activateRules': z.strictObject({
 		body: z.looseObject({
 			activation: z.boolean().optional(),
 			active_impactSeverities: z
@@ -2226,30 +2224,30 @@ export const sonarqubeEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'qualityprofiles.addProject': z.strictObject({
+	'qualityProfiles.addProject': z.strictObject({
 		body: z.looseObject({
 			language: z.string(),
 			project: z.string(),
 			qualityProfile: z.string(),
 		}),
 	}),
-	'qualityprofiles.changeParent': z.strictObject({
+	'qualityProfiles.changeParent': z.strictObject({
 		body: z.looseObject({
 			language: z.string(),
 			parentQualityProfile: z.string().optional(),
 			qualityProfile: z.string(),
 		}),
 	}),
-	'qualityprofiles.copy': z.strictObject({
+	'qualityProfiles.copy': z.strictObject({
 		body: z.looseObject({ fromKey: z.string(), toName: z.string() }),
 	}),
-	'qualityprofiles.create': z.strictObject({
+	'qualityProfiles.create': z.strictObject({
 		body: z.looseObject({ language: z.string(), name: z.string() }),
 	}),
-	'qualityprofiles.deactivateRule': z.strictObject({
+	'qualityProfiles.deactivateRule': z.strictObject({
 		body: z.looseObject({ key: z.string(), rule: z.string() }),
 	}),
-	'qualityprofiles.deactivateRules': z.strictObject({
+	'qualityProfiles.deactivateRules': z.strictObject({
 		body: z.looseObject({
 			activation: z.boolean().optional(),
 			active_impactSeverities: z
@@ -2332,20 +2330,20 @@ export const sonarqubeEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'qualityprofiles.delete': z.strictObject({
+	'qualityProfiles.delete': z.strictObject({
 		body: z.looseObject({ language: z.string(), qualityProfile: z.string() }),
 	}),
-	'qualityprofiles.removeProject': z.strictObject({
+	'qualityProfiles.removeProject': z.strictObject({
 		body: z.looseObject({
 			language: z.string(),
 			project: z.string(),
 			qualityProfile: z.string(),
 		}),
 	}),
-	'qualityprofiles.rename': z.strictObject({
+	'qualityProfiles.rename': z.strictObject({
 		body: z.looseObject({ key: z.string(), name: z.string() }),
 	}),
-	'qualityprofiles.setDefault': z.strictObject({
+	'qualityProfiles.setDefault': z.strictObject({
 		body: z.looseObject({ language: z.string(), qualityProfile: z.string() }),
 	}),
 	'rules.create': z.strictObject({
@@ -3646,7 +3644,7 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityprofiles.changelog': z.looseObject({
+	'qualityProfiles.changelog': z.looseObject({
 		total: z.union([z.number(), z.string()]).optional(),
 		ps: z.union([z.number(), z.string()]).optional(),
 		p: z.union([z.number(), z.string()]).optional(),
@@ -3667,7 +3665,7 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityprofiles.inheritance': z.looseObject({
+	'qualityProfiles.inheritance': z.looseObject({
 		profile: z
 			.looseObject({
 				key: z.string().nullish(),
@@ -3700,7 +3698,7 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityprofiles.projects': z.looseObject({
+	'qualityProfiles.projects': z.looseObject({
 		paging: z
 			.looseObject({
 				pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -3719,7 +3717,7 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityprofiles.search': z.looseObject({
+	'qualityProfiles.search': z.looseObject({
 		profiles: z
 			.array(
 				z.looseObject({
@@ -3879,87 +3877,88 @@ export const sonarqubeEndpointOutputSchemas = {
 	'remediationAgent.createPullRequestJob': responseJob,
 	'remediationAgent.createBacklogJob': responseJob,
 	'fixSuggestions.createAiFixSuggestion': responseFixSuggestionResponse,
-	'dashboards.listDashboards': responseDashboardsResponse,
-	'dashboards.createDashboard': responseDashboardResponse,
+	'dashboards.list': responseDashboardsResponse,
+	'dashboards.create': responseDashboardResponse,
 	'authorizations.searchGroups': responseGroupsSearchRestResponse,
 	'authorizations.createGroup': responseGroupRestResponse,
 	'authorizations.searchGroupMemberships':
 		responseGroupsMembershipSearchRestResponse,
 	'authorizations.addGroupMembership': responseGroupMembershipRestResponse,
-	'architecture.sdksGet': responseSdkListResponse,
-	'architecture.sdksPost': responseSdk,
-	'architecture.projectRelationshipsGet':
+	'architecture.getSdks': responseSdkListResponse,
+	'architecture.createSdks': responseSdk,
+	'architecture.getProjectRelationships':
 		responseProjectRelationshipPagedResponse,
-	'architecture.projectRelationshipsPost': responseProjectRelationship,
+	'architecture.createProjectRelationships': responseProjectRelationship,
 	'architecture.getProjectIntendedArchitectures':
 		responseGetProjectIntendedArchitecturesResponse,
 	'architecture.createProjectIntendedArchitecture':
 		responseIntendedArchitectureResource,
 	'architecture.getProjectDirectives': responseGetProjectDirectivesResponse,
 	'architecture.createProjectDirective': responseProjectDirective,
-	'architecture.patternsGet': z.array(jsonObject),
-	'architecture.patternsPost': responseArchitecturePattern,
-	'architecture.organizationPlaceholdersGet':
+	'architecture.getPatterns': z.array(jsonObject),
+	'architecture.createPatterns': responseArchitecturePattern,
+	'architecture.getOrganizationPlaceholders':
 		responseOrganizationPlaceholderListResponse,
-	'architecture.organizationPlaceholdersPost': responseOrganizationPlaceholder,
-	'architecture.organizationModelsGet': responseOrganizationModelsResponse,
-	'architecture.organizationModelsPost': responseOrganizationModel,
-	'architecture.directivesGet': responseDirectivePagedResponse,
-	'architecture.directivesPost': responseDirective,
-	'architecture.boundaryDescriptorsGet':
+	'architecture.createOrganizationPlaceholders':
+		responseOrganizationPlaceholder,
+	'architecture.getOrganizationModels': responseOrganizationModelsResponse,
+	'architecture.createOrganizationModels': responseOrganizationModel,
+	'architecture.getDirectives': responseDirectivePagedResponse,
+	'architecture.createDirectives': responseDirective,
+	'architecture.getBoundaryDescriptors':
 		responseBoundaryDescriptorPagedResponse,
-	'architecture.boundaryDescriptorsPost': responseBoundaryDescriptor,
-	'architecture.assertionsGet': responseAssertionListResponse,
-	'architecture.assertionsPost': responseAssertion,
-	'architecture.analysisPost': z.string(),
+	'architecture.createBoundaryDescriptors': responseBoundaryDescriptor,
+	'architecture.getAssertions': responseAssertionListResponse,
+	'architecture.createAssertions': responseAssertion,
+	'architecture.createAnalysis': z.string(),
 	'a3s.createPrivateAnalysis': responseAnalysis,
 	'usersManagement.fetchUser': responseUserRestResponseForAdmins,
 	'usersManagement.deactivateUser': z.null(),
 	'usersManagement.updateUser': responseUserRestResponseForAdmins,
-	'dashboards.getDashboard': responseDashboardResponse,
-	'dashboards.deleteDashboard': z.null(),
-	'dashboards.updateDashboard': responseDashboardResponse,
+	'dashboards.get': responseDashboardResponse,
+	'dashboards.delete': z.null(),
+	'dashboards.update': responseDashboardResponse,
 	'authorizations.fetchGroup': responseGroupRestResponse,
 	'authorizations.deleteGroup': z.null(),
 	'authorizations.updateGroup': responseGroupRestResponse,
-	'architecture.sdksIdGet': responseSdk,
-	'architecture.sdksIdDelete': z.null(),
-	'architecture.sdksIdPatch': responseSdk,
-	'architecture.projectRelationshipsIdGet': responseProjectRelationship,
-	'architecture.projectRelationshipsIdDelete': z.null(),
-	'architecture.projectRelationshipsIdPatch': responseProjectRelationship,
+	'architecture.getSdksById': responseSdk,
+	'architecture.deleteSdks': z.null(),
+	'architecture.updateSdks': responseSdk,
+	'architecture.getProjectRelationshipsById': responseProjectRelationship,
+	'architecture.deleteProjectRelationships': z.null(),
+	'architecture.updateProjectRelationships': responseProjectRelationship,
 	'architecture.deleteProjectIntendedArchitecture': z.null(),
 	'architecture.updateProjectIntendedArchitecture':
 		responseIntendedArchitectureResource,
 	'architecture.getProjectDirective': responseProjectDirective,
 	'architecture.deleteProjectDirective': z.null(),
 	'architecture.updateProjectDirective': responseProjectDirective,
-	'architecture.patternsIdGet': responseArchitecturePattern,
-	'architecture.patternsIdDelete': z.null(),
-	'architecture.patternsIdPatch': responseArchitecturePattern,
-	'architecture.organizationPlaceholdersIdGet': responseOrganizationPlaceholder,
-	'architecture.organizationPlaceholdersIdDelete': z.null(),
-	'architecture.organizationPlaceholdersIdPatch':
+	'architecture.getPatternsById': responseArchitecturePattern,
+	'architecture.deletePatterns': z.null(),
+	'architecture.updatePatterns': responseArchitecturePattern,
+	'architecture.getOrganizationPlaceholdersById':
 		responseOrganizationPlaceholder,
-	'architecture.organizationModelsIdGet': responseOrganizationModel,
-	'architecture.organizationModelsIdDelete': z.null(),
-	'architecture.organizationModelsIdPatch': responseOrganizationModel,
-	'architecture.boundaryDescriptorsIdGet': responseBoundaryDescriptor,
-	'architecture.boundaryDescriptorsIdDelete': z.null(),
-	'architecture.boundaryDescriptorsIdPatch': responseBoundaryDescriptor,
-	'architecture.assertionsIdGet': responseAssertion,
-	'architecture.assertionsIdDelete': z.null(),
-	'architecture.assertionsIdPatch': responseAssertion,
+	'architecture.deleteOrganizationPlaceholders': z.null(),
+	'architecture.updateOrganizationPlaceholders':
+		responseOrganizationPlaceholder,
+	'architecture.getOrganizationModelsById': responseOrganizationModel,
+	'architecture.deleteOrganizationModels': z.null(),
+	'architecture.updateOrganizationModels': responseOrganizationModel,
+	'architecture.getBoundaryDescriptorsById': responseBoundaryDescriptor,
+	'architecture.deleteBoundaryDescriptors': z.null(),
+	'architecture.updateBoundaryDescriptors': responseBoundaryDescriptor,
+	'architecture.getAssertionsById': responseAssertion,
+	'architecture.deleteAssertions': z.null(),
+	'architecture.updateAssertions': responseAssertion,
 	'sca.getSbomReport': jsonObject,
-	'sca.getScaRiskReport': z.array(jsonObject),
+	'sca.getRiskReport': z.array(jsonObject),
 	'remediationAgent.getPullRequestJob': responseJob,
 	'remediationAgent.getBlockedRules': responseBlockedRules,
 	'remediationAgent.getBacklogJob': responseJob,
-	'onboarding.getOnboardingStatistics': responseOnboardingStatisticsResponse,
-	'onboarding.getOnboardingProjects': responseOnboardingProjectsResponse,
-	'onboarding.getOnboardingOverview': responseOnboardingOverviewResponse,
-	'onboarding.getOnboardingOrganizations':
-		responseOnboardingOrganizationsResponse,
+	'onboarding.getStatistics': responseOnboardingStatisticsResponse,
+	'onboarding.getProjects': responseOnboardingProjectsResponse,
+	'onboarding.getOverview': responseOnboardingOverviewResponse,
+	'onboarding.getOrganizations': responseOnboardingOrganizationsResponse,
 	'history.getScaResolutionHistory': responseScaResolutionHistoryResponse,
 	'history.getProjectScaResolution': responseProjectScaResolutionResponse,
 	'history.getProjectMeasures': responseProjectMeasuresResponse,
@@ -3976,20 +3975,20 @@ export const sonarqubeEndpointOutputSchemas = {
 	'dashboards.listBuiltInDashboards': responseBuiltInDashboardsResponse,
 	'dashboards.getBuiltInDashboard': responseBuiltInDashboardResponse,
 	'components.getProjects': responseProjectsSearchRestResponse,
-	'architecture.udgBundlesGet': responseUdgBundlesResponse,
-	'architecture.snapshotsGet': responseSnapshotPagedResponse,
+	'architecture.getUdgBundles': responseUdgBundlesResponse,
+	'architecture.getSnapshots': responseSnapshotPagedResponse,
 	'architecture.getProjectSummaries': responseGetProjectSummariesResponse,
 	'architecture.getProjectFindings': responseGetProjectFindingsResponse,
-	'architecture.projectConfigurationsGet': z.array(jsonObject),
-	'architecture.organizationFindingsGet': responseOrganizationFindingsResponse,
-	'architecture.organizationComponentsGet':
+	'architecture.getProjectConfigurations': z.array(jsonObject),
+	'architecture.getOrganizationFindings': responseOrganizationFindingsResponse,
+	'architecture.getOrganizationComponents':
 		responseOrganizationComponentListResponse,
-	'architecture.organizationComponentsIdGet': responseOrganizationComponent,
-	'architecture.organizationArchitecturesGet':
+	'architecture.getOrganizationComponentsById': responseOrganizationComponent,
+	'architecture.getOrganizationArchitectures':
 		responseOrganizationArchitectureResponse,
-	'architecture.externalInterfacesGet': responseExternalInterfaceListResponse,
-	'architecture.directivesIdGet': responseDirective,
-	'architecture.directivesIdDelete': z.null(),
+	'architecture.getExternalInterfaces': responseExternalInterfaceListResponse,
+	'architecture.getDirectivesById': responseDirective,
+	'architecture.deleteDirectives': z.null(),
 	'architecture.getCurrentArchitectures':
 		responseGetCurrentArchitecturesResponse,
 	'analysis.getVersion': z.string(),
@@ -3997,7 +3996,7 @@ export const sonarqubeEndpointOutputSchemas = {
 	'analysis.downloadJre': responseJreInfoRestResponse,
 	'analysis.downloadScannerEngine': responseEngineInfoRestResponse,
 	'analysis.getActiveRules': z.array(jsonObject),
-	'agentic.searchAgenticJobs': responseAgenticJobsSearchRestResponse,
+	'agentic.searchJobs': responseAgenticJobsSearchRestResponse,
 	'agentic.downloadJobLogs': jsonObject,
 	'a3s.getPrivateOrgEntitlement': responseOrgEntitlement,
 	'mcpOauth.revokeMcpOAuthAuthorizations': z.null(),
@@ -4091,39 +4090,39 @@ export const sonarqubeEndpointOutputSchemas = {
 	'projects.setContainsAiCode': z.null(),
 	'projects.updateKey': z.null(),
 	'projects.updateVisibility': z.null(),
-	'qualitygates.addGroup': z.null(),
-	'qualitygates.addUser': z.null(),
-	'qualitygates.copy': z.null(),
-	'qualitygates.create': jsonObject,
-	'qualitygates.createCondition': jsonObject,
-	'qualitygates.deleteCondition': z.null(),
-	'qualitygates.deselect': z.null(),
-	'qualitygates.destroy': z.null(),
-	'qualitygates.getByProject': jsonObject,
-	'qualitygates.list': jsonObject,
-	'qualitygates.projectStatus': jsonObject,
-	'qualitygates.removeGroup': z.null(),
-	'qualitygates.removeUser': z.null(),
-	'qualitygates.rename': z.null(),
-	'qualitygates.search': jsonObject,
-	'qualitygates.searchGroups': jsonObject,
-	'qualitygates.searchUsers': jsonObject,
-	'qualitygates.select': z.null(),
-	'qualitygates.setAsDefault': z.null(),
-	'qualitygates.show': jsonObject,
-	'qualitygates.updateCondition': z.null(),
-	'qualityprofiles.activateRule': z.null(),
-	'qualityprofiles.activateRules': z.null(),
-	'qualityprofiles.addProject': z.null(),
-	'qualityprofiles.changeParent': z.null(),
-	'qualityprofiles.copy': jsonObject,
-	'qualityprofiles.create': jsonObject,
-	'qualityprofiles.deactivateRule': z.null(),
-	'qualityprofiles.deactivateRules': z.null(),
-	'qualityprofiles.delete': z.null(),
-	'qualityprofiles.removeProject': z.null(),
-	'qualityprofiles.rename': z.null(),
-	'qualityprofiles.setDefault': z.null(),
+	'qualityGates.addGroup': z.null(),
+	'qualityGates.addUser': z.null(),
+	'qualityGates.copy': z.null(),
+	'qualityGates.create': jsonObject,
+	'qualityGates.createCondition': jsonObject,
+	'qualityGates.deleteCondition': z.null(),
+	'qualityGates.deselect': z.null(),
+	'qualityGates.destroy': z.null(),
+	'qualityGates.getByProject': jsonObject,
+	'qualityGates.list': jsonObject,
+	'qualityGates.projectStatus': jsonObject,
+	'qualityGates.removeGroup': z.null(),
+	'qualityGates.removeUser': z.null(),
+	'qualityGates.rename': z.null(),
+	'qualityGates.search': jsonObject,
+	'qualityGates.searchGroups': jsonObject,
+	'qualityGates.searchUsers': jsonObject,
+	'qualityGates.select': z.null(),
+	'qualityGates.setAsDefault': z.null(),
+	'qualityGates.show': jsonObject,
+	'qualityGates.updateCondition': z.null(),
+	'qualityProfiles.activateRule': z.null(),
+	'qualityProfiles.activateRules': z.null(),
+	'qualityProfiles.addProject': z.null(),
+	'qualityProfiles.changeParent': z.null(),
+	'qualityProfiles.copy': jsonObject,
+	'qualityProfiles.create': jsonObject,
+	'qualityProfiles.deactivateRule': z.null(),
+	'qualityProfiles.deactivateRules': z.null(),
+	'qualityProfiles.delete': z.null(),
+	'qualityProfiles.removeProject': z.null(),
+	'qualityProfiles.rename': z.null(),
+	'qualityProfiles.setDefault': z.null(),
 	'rules.create': jsonObject,
 	'rules.delete': z.null(),
 	'rules.update': jsonObject,

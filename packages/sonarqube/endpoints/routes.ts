@@ -104,7 +104,7 @@ export const routes = {
 	'issues.addComment': {
 		path: '/api/issues/add_comment',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add a comment.',
 		fixed: {},
 		status: 200,
@@ -159,7 +159,7 @@ export const routes = {
 	'issues.doTransition': {
 		path: '/api/issues/do_transition',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Do workflow transition on an issue.',
 		fixed: {},
 		status: 200,
@@ -170,7 +170,7 @@ export const routes = {
 	'issues.editComment': {
 		path: '/api/issues/edit_comment',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Edit a comment.',
 		fixed: {},
 		status: 200,
@@ -192,7 +192,7 @@ export const routes = {
 	'issues.setTags': {
 		path: '/api/issues/set_tags',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set tags on an issue.',
 		fixed: {},
 		status: 200,
@@ -333,7 +333,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualityprofiles.changelog': {
+	'qualityProfiles.changelog': {
 		path: '/api/qualityprofiles/changelog',
 		method: 'GET',
 		riskLevel: 'read',
@@ -345,7 +345,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualityprofiles.inheritance': {
+	'qualityProfiles.inheritance': {
 		path: '/api/qualityprofiles/inheritance',
 		method: 'GET',
 		riskLevel: 'read',
@@ -356,7 +356,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualityprofiles.projects': {
+	'qualityProfiles.projects': {
 		path: '/api/qualityprofiles/projects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -368,7 +368,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualityprofiles.search': {
+	'qualityProfiles.search': {
 		path: '/api/qualityprofiles/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -502,7 +502,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.listDashboards': {
+	'dashboards.list': {
 		path: '/api/v2/dashboards',
 		method: 'GET',
 		riskLevel: 'read',
@@ -513,7 +513,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.createDashboard': {
+	'dashboards.create': {
 		path: '/api/v2/dashboards',
 		method: 'POST',
 		riskLevel: 'write',
@@ -568,7 +568,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.sdksGet': {
+	'architecture.getSdks': {
 		path: '/api/v2/architecture/sdks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -579,7 +579,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.sdksPost': {
+	'architecture.createSdks': {
 		path: '/api/v2/architecture/sdks',
 		method: 'POST',
 		riskLevel: 'write',
@@ -590,7 +590,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.projectRelationshipsGet': {
+	'architecture.getProjectRelationships': {
 		path: '/api/v2/architecture/project-relationships',
 		method: 'GET',
 		riskLevel: 'read',
@@ -601,7 +601,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.projectRelationshipsPost': {
+	'architecture.createProjectRelationships': {
 		path: '/api/v2/architecture/project-relationships',
 		method: 'POST',
 		riskLevel: 'write',
@@ -656,7 +656,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.patternsGet': {
+	'architecture.getPatterns': {
 		path: '/api/v2/architecture/patterns',
 		method: 'GET',
 		riskLevel: 'read',
@@ -667,7 +667,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.patternsPost': {
+	'architecture.createPatterns': {
 		path: '/api/v2/architecture/patterns',
 		method: 'POST',
 		riskLevel: 'write',
@@ -678,7 +678,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationPlaceholdersGet': {
+	'architecture.getOrganizationPlaceholders': {
 		path: '/api/v2/architecture/organization-placeholders',
 		method: 'GET',
 		riskLevel: 'read',
@@ -689,7 +689,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationPlaceholdersPost': {
+	'architecture.createOrganizationPlaceholders': {
 		path: '/api/v2/architecture/organization-placeholders',
 		method: 'POST',
 		riskLevel: 'write',
@@ -700,7 +700,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationModelsGet': {
+	'architecture.getOrganizationModels': {
 		path: '/api/v2/architecture/organization-models',
 		method: 'GET',
 		riskLevel: 'read',
@@ -711,7 +711,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationModelsPost': {
+	'architecture.createOrganizationModels': {
 		path: '/api/v2/architecture/organization-models',
 		method: 'POST',
 		riskLevel: 'write',
@@ -722,7 +722,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.directivesGet': {
+	'architecture.getDirectives': {
 		path: '/api/v2/architecture/directives',
 		method: 'GET',
 		riskLevel: 'read',
@@ -733,7 +733,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.directivesPost': {
+	'architecture.createDirectives': {
 		path: '/api/v2/architecture/directives',
 		method: 'POST',
 		riskLevel: 'write',
@@ -744,7 +744,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.boundaryDescriptorsGet': {
+	'architecture.getBoundaryDescriptors': {
 		path: '/api/v2/architecture/boundary-descriptors',
 		method: 'GET',
 		riskLevel: 'read',
@@ -755,7 +755,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.boundaryDescriptorsPost': {
+	'architecture.createBoundaryDescriptors': {
 		path: '/api/v2/architecture/boundary-descriptors',
 		method: 'POST',
 		riskLevel: 'write',
@@ -766,7 +766,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.assertionsGet': {
+	'architecture.getAssertions': {
 		path: '/api/v2/architecture/assertions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -777,7 +777,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.assertionsPost': {
+	'architecture.createAssertions': {
 		path: '/api/v2/architecture/assertions',
 		method: 'POST',
 		riskLevel: 'write',
@@ -788,7 +788,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.analysisPost': {
+	'architecture.createAnalysis': {
 		path: '/api/v2/architecture/analysis',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -843,7 +843,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.getDashboard': {
+	'dashboards.get': {
 		path: '/api/v2/dashboards/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -854,7 +854,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboards.deleteDashboard': {
+	'dashboards.delete': {
 		path: '/api/v2/dashboards/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -865,7 +865,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dashboards.updateDashboard': {
+	'dashboards.update': {
 		path: '/api/v2/dashboards/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -909,7 +909,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.sdksIdGet': {
+	'architecture.getSdksById': {
 		path: '/api/v2/architecture/sdks/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -920,7 +920,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.sdksIdDelete': {
+	'architecture.deleteSdks': {
 		path: '/api/v2/architecture/sdks/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -931,7 +931,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.sdksIdPatch': {
+	'architecture.updateSdks': {
 		path: '/api/v2/architecture/sdks/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -942,7 +942,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.projectRelationshipsIdGet': {
+	'architecture.getProjectRelationshipsById': {
 		path: '/api/v2/architecture/project-relationships/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -953,7 +953,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.projectRelationshipsIdDelete': {
+	'architecture.deleteProjectRelationships': {
 		path: '/api/v2/architecture/project-relationships/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -964,7 +964,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.projectRelationshipsIdPatch': {
+	'architecture.updateProjectRelationships': {
 		path: '/api/v2/architecture/project-relationships/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1030,7 +1030,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.patternsIdGet': {
+	'architecture.getPatternsById': {
 		path: '/api/v2/architecture/patterns/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1041,7 +1041,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.patternsIdDelete': {
+	'architecture.deletePatterns': {
 		path: '/api/v2/architecture/patterns/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1052,7 +1052,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.patternsIdPatch': {
+	'architecture.updatePatterns': {
 		path: '/api/v2/architecture/patterns/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1063,7 +1063,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationPlaceholdersIdGet': {
+	'architecture.getOrganizationPlaceholdersById': {
 		path: '/api/v2/architecture/organization-placeholders/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1074,7 +1074,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationPlaceholdersIdDelete': {
+	'architecture.deleteOrganizationPlaceholders': {
 		path: '/api/v2/architecture/organization-placeholders/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1085,7 +1085,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.organizationPlaceholdersIdPatch': {
+	'architecture.updateOrganizationPlaceholders': {
 		path: '/api/v2/architecture/organization-placeholders/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1096,7 +1096,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationModelsIdGet': {
+	'architecture.getOrganizationModelsById': {
 		path: '/api/v2/architecture/organization-models/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1107,7 +1107,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationModelsIdDelete': {
+	'architecture.deleteOrganizationModels': {
 		path: '/api/v2/architecture/organization-models/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1118,7 +1118,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.organizationModelsIdPatch': {
+	'architecture.updateOrganizationModels': {
 		path: '/api/v2/architecture/organization-models/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1129,7 +1129,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.boundaryDescriptorsIdGet': {
+	'architecture.getBoundaryDescriptorsById': {
 		path: '/api/v2/architecture/boundary-descriptors/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1140,7 +1140,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.boundaryDescriptorsIdDelete': {
+	'architecture.deleteBoundaryDescriptors': {
 		path: '/api/v2/architecture/boundary-descriptors/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1151,7 +1151,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.boundaryDescriptorsIdPatch': {
+	'architecture.updateBoundaryDescriptors': {
 		path: '/api/v2/architecture/boundary-descriptors/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1162,7 +1162,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.assertionsIdGet': {
+	'architecture.getAssertionsById': {
 		path: '/api/v2/architecture/assertions/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1173,7 +1173,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.assertionsIdDelete': {
+	'architecture.deleteAssertions': {
 		path: '/api/v2/architecture/assertions/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1184,7 +1184,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'architecture.assertionsIdPatch': {
+	'architecture.updateAssertions': {
 		path: '/api/v2/architecture/assertions/{id}',
 		method: 'PATCH',
 		riskLevel: 'write',
@@ -1206,7 +1206,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'sca.getScaRiskReport': {
+	'sca.getRiskReport': {
 		path: '/api/v2/sca/risk-reports',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1251,7 +1251,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'onboarding.getOnboardingStatistics': {
+	'onboarding.getStatistics': {
 		path: '/api/v2/onboarding/statistics',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1262,7 +1262,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'onboarding.getOnboardingProjects': {
+	'onboarding.getProjects': {
 		path: '/api/v2/onboarding/projects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1273,7 +1273,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'onboarding.getOnboardingOverview': {
+	'onboarding.getOverview': {
 		path: '/api/v2/onboarding/overview',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1284,7 +1284,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'onboarding.getOnboardingOrganizations': {
+	'onboarding.getOrganizations': {
 		path: '/api/v2/onboarding/organizations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1460,7 +1460,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.udgBundlesGet': {
+	'architecture.getUdgBundles': {
 		path: '/api/v2/architecture/udg-bundles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1471,7 +1471,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.snapshotsGet': {
+	'architecture.getSnapshots': {
 		path: '/api/v2/architecture/snapshots',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1504,7 +1504,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.projectConfigurationsGet': {
+	'architecture.getProjectConfigurations': {
 		path: '/api/v2/architecture/project-configurations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1515,7 +1515,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationFindingsGet': {
+	'architecture.getOrganizationFindings': {
 		path: '/api/v2/architecture/organization-findings',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1526,7 +1526,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationComponentsGet': {
+	'architecture.getOrganizationComponents': {
 		path: '/api/v2/architecture/organization-components',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1537,7 +1537,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationComponentsIdGet': {
+	'architecture.getOrganizationComponentsById': {
 		path: '/api/v2/architecture/organization-components/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1548,7 +1548,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.organizationArchitecturesGet': {
+	'architecture.getOrganizationArchitectures': {
 		path: '/api/v2/architecture/organization-architectures',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1559,7 +1559,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.externalInterfacesGet': {
+	'architecture.getExternalInterfaces': {
 		path: '/api/v2/architecture/external-interfaces',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1570,7 +1570,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.directivesIdGet': {
+	'architecture.getDirectivesById': {
 		path: '/api/v2/architecture/directives/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1581,7 +1581,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'architecture.directivesIdDelete': {
+	'architecture.deleteDirectives': {
 		path: '/api/v2/architecture/directives/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1659,7 +1659,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agentic.searchAgenticJobs': {
+	'agentic.searchJobs': {
 		path: '/api/v2/agentic/jobs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2058,7 +2058,7 @@ export const routes = {
 	'applications.setTags': {
 		path: '/api/applications/set_tags',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set tags.',
 		fixed: {},
 		status: 204,
@@ -2179,7 +2179,7 @@ export const routes = {
 	'issues.setSeverity': {
 		path: '/api/issues/set_severity',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set severity.',
 		fixed: {},
 		status: 200,
@@ -2693,7 +2693,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.addGroup': {
+	'qualityGates.addGroup': {
 		path: '/api/qualitygates/add_group',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2704,7 +2704,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.addUser': {
+	'qualityGates.addUser': {
 		path: '/api/qualitygates/add_user',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2715,7 +2715,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.copy': {
+	'qualityGates.copy': {
 		path: '/api/qualitygates/copy',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2726,7 +2726,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.create': {
+	'qualityGates.create': {
 		path: '/api/qualitygates/create',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2737,7 +2737,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'form',
 	},
-	'qualitygates.createCondition': {
+	'qualityGates.createCondition': {
 		path: '/api/qualitygates/create_condition',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2748,7 +2748,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'form',
 	},
-	'qualitygates.deleteCondition': {
+	'qualityGates.deleteCondition': {
 		path: '/api/qualitygates/delete_condition',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2759,7 +2759,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.deselect': {
+	'qualityGates.deselect': {
 		path: '/api/qualitygates/deselect',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2770,7 +2770,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.destroy': {
+	'qualityGates.destroy': {
 		path: '/api/qualitygates/destroy',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2781,7 +2781,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.getByProject': {
+	'qualityGates.getByProject': {
 		path: '/api/qualitygates/get_by_project',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2792,7 +2792,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.list': {
+	'qualityGates.list': {
 		path: '/api/qualitygates/list',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2803,7 +2803,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.projectStatus': {
+	'qualityGates.projectStatus': {
 		path: '/api/qualitygates/project_status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2814,7 +2814,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.removeGroup': {
+	'qualityGates.removeGroup': {
 		path: '/api/qualitygates/remove_group',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2825,7 +2825,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.removeUser': {
+	'qualityGates.removeUser': {
 		path: '/api/qualitygates/remove_user',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2836,7 +2836,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.rename': {
+	'qualityGates.rename': {
 		path: '/api/qualitygates/rename',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2847,7 +2847,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.search': {
+	'qualityGates.search': {
 		path: '/api/qualitygates/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2858,7 +2858,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.searchGroups': {
+	'qualityGates.searchGroups': {
 		path: '/api/qualitygates/search_groups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2869,7 +2869,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.searchUsers': {
+	'qualityGates.searchUsers': {
 		path: '/api/qualitygates/search_users',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2880,7 +2880,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.select': {
+	'qualityGates.select': {
 		path: '/api/qualitygates/select',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2891,7 +2891,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.setAsDefault': {
+	'qualityGates.setAsDefault': {
 		path: '/api/qualitygates/set_as_default',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2902,7 +2902,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualitygates.show': {
+	'qualityGates.show': {
 		path: '/api/qualitygates/show',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2913,7 +2913,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'qualitygates.updateCondition': {
+	'qualityGates.updateCondition': {
 		path: '/api/qualitygates/update_condition',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2924,7 +2924,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.activateRule': {
+	'qualityProfiles.activateRule': {
 		path: '/api/qualityprofiles/activate_rule',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2935,7 +2935,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.activateRules': {
+	'qualityProfiles.activateRules': {
 		path: '/api/qualityprofiles/activate_rules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2946,7 +2946,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.addProject': {
+	'qualityProfiles.addProject': {
 		path: '/api/qualityprofiles/add_project',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2957,10 +2957,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.changeParent': {
+	'qualityProfiles.changeParent': {
 		path: '/api/qualityprofiles/change_parent',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Change parent.',
 		fixed: {},
 		status: 204,
@@ -2968,7 +2968,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.copy': {
+	'qualityProfiles.copy': {
 		path: '/api/qualityprofiles/copy',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2979,7 +2979,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'form',
 	},
-	'qualityprofiles.create': {
+	'qualityProfiles.create': {
 		path: '/api/qualityprofiles/create',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2990,7 +2990,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'form',
 	},
-	'qualityprofiles.deactivateRule': {
+	'qualityProfiles.deactivateRule': {
 		path: '/api/qualityprofiles/deactivate_rule',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3001,7 +3001,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.deactivateRules': {
+	'qualityProfiles.deactivateRules': {
 		path: '/api/qualityprofiles/deactivate_rules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3012,7 +3012,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.delete': {
+	'qualityProfiles.delete': {
 		path: '/api/qualityprofiles/delete',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3023,7 +3023,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.removeProject': {
+	'qualityProfiles.removeProject': {
 		path: '/api/qualityprofiles/remove_project',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3034,7 +3034,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.rename': {
+	'qualityProfiles.rename': {
 		path: '/api/qualityprofiles/rename',
 		method: 'POST',
 		riskLevel: 'write',
@@ -3045,7 +3045,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'form',
 	},
-	'qualityprofiles.setDefault': {
+	'qualityProfiles.setDefault': {
 		path: '/api/qualityprofiles/set_default',
 		method: 'POST',
 		riskLevel: 'destructive',

@@ -127,23 +127,23 @@ export const endpoints = {
 		updateKey: operation('projects.updateKey'),
 		updateVisibility: operation('projects.updateVisibility'),
 	},
-	qualityprofiles: {
-		changelog: operation('qualityprofiles.changelog'),
-		inheritance: operation('qualityprofiles.inheritance'),
-		projects: operation('qualityprofiles.projects'),
-		search: operation('qualityprofiles.search'),
-		activateRule: operation('qualityprofiles.activateRule'),
-		activateRules: operation('qualityprofiles.activateRules'),
-		addProject: operation('qualityprofiles.addProject'),
-		changeParent: operation('qualityprofiles.changeParent'),
-		copy: operation('qualityprofiles.copy'),
-		create: operation('qualityprofiles.create'),
-		deactivateRule: operation('qualityprofiles.deactivateRule'),
-		deactivateRules: operation('qualityprofiles.deactivateRules'),
-		delete: operation('qualityprofiles.delete'),
-		removeProject: operation('qualityprofiles.removeProject'),
-		rename: operation('qualityprofiles.rename'),
-		setDefault: operation('qualityprofiles.setDefault'),
+	qualityProfiles: {
+		changelog: operation('qualityProfiles.changelog'),
+		inheritance: operation('qualityProfiles.inheritance'),
+		projects: operation('qualityProfiles.projects'),
+		search: operation('qualityProfiles.search'),
+		activateRule: operation('qualityProfiles.activateRule'),
+		activateRules: operation('qualityProfiles.activateRules'),
+		addProject: operation('qualityProfiles.addProject'),
+		changeParent: operation('qualityProfiles.changeParent'),
+		copy: operation('qualityProfiles.copy'),
+		create: operation('qualityProfiles.create'),
+		deactivateRule: operation('qualityProfiles.deactivateRule'),
+		deactivateRules: operation('qualityProfiles.deactivateRules'),
+		delete: operation('qualityProfiles.delete'),
+		removeProject: operation('qualityProfiles.removeProject'),
+		rename: operation('qualityProfiles.rename'),
+		setDefault: operation('qualityProfiles.setDefault'),
 	},
 	rules: {
 		repositories: operation('rules.repositories'),
@@ -183,11 +183,11 @@ export const endpoints = {
 		),
 	},
 	dashboards: {
-		listDashboards: operation('dashboards.listDashboards'),
-		createDashboard: operation('dashboards.createDashboard'),
-		getDashboard: operation('dashboards.getDashboard'),
-		deleteDashboard: operation('dashboards.deleteDashboard'),
-		updateDashboard: operation('dashboards.updateDashboard'),
+		list: operation('dashboards.list'),
+		create: operation('dashboards.create'),
+		get: operation('dashboards.get'),
+		delete: operation('dashboards.delete'),
+		update: operation('dashboards.update'),
 		listBuiltInDashboards: operation('dashboards.listBuiltInDashboards'),
 		getBuiltInDashboard: operation('dashboards.getBuiltInDashboard'),
 	},
@@ -202,11 +202,11 @@ export const endpoints = {
 		removeGroupMembership: operation('authorizations.removeGroupMembership'),
 	},
 	architecture: {
-		sdksGet: operation('architecture.sdksGet'),
-		sdksPost: operation('architecture.sdksPost'),
-		projectRelationshipsGet: operation('architecture.projectRelationshipsGet'),
-		projectRelationshipsPost: operation(
-			'architecture.projectRelationshipsPost',
+		getSdks: operation('architecture.getSdks'),
+		createSdks: operation('architecture.createSdks'),
+		getProjectRelationships: operation('architecture.getProjectRelationships'),
+		createProjectRelationships: operation(
+			'architecture.createProjectRelationships',
 		),
 		getProjectIntendedArchitectures: operation(
 			'architecture.getProjectIntendedArchitectures',
@@ -216,34 +216,38 @@ export const endpoints = {
 		),
 		getProjectDirectives: operation('architecture.getProjectDirectives'),
 		createProjectDirective: operation('architecture.createProjectDirective'),
-		patternsGet: operation('architecture.patternsGet'),
-		patternsPost: operation('architecture.patternsPost'),
-		organizationPlaceholdersGet: operation(
-			'architecture.organizationPlaceholdersGet',
+		getPatterns: operation('architecture.getPatterns'),
+		createPatterns: operation('architecture.createPatterns'),
+		getOrganizationPlaceholders: operation(
+			'architecture.getOrganizationPlaceholders',
 		),
-		organizationPlaceholdersPost: operation(
-			'architecture.organizationPlaceholdersPost',
+		createOrganizationPlaceholders: operation(
+			'architecture.createOrganizationPlaceholders',
 		),
-		organizationModelsGet: operation('architecture.organizationModelsGet'),
-		organizationModelsPost: operation('architecture.organizationModelsPost'),
-		directivesGet: operation('architecture.directivesGet'),
-		directivesPost: operation('architecture.directivesPost'),
-		boundaryDescriptorsGet: operation('architecture.boundaryDescriptorsGet'),
-		boundaryDescriptorsPost: operation('architecture.boundaryDescriptorsPost'),
-		assertionsGet: operation('architecture.assertionsGet'),
-		assertionsPost: operation('architecture.assertionsPost'),
-		analysisPost: operation('architecture.analysisPost'),
-		sdksIdGet: operation('architecture.sdksIdGet'),
-		sdksIdDelete: operation('architecture.sdksIdDelete'),
-		sdksIdPatch: operation('architecture.sdksIdPatch'),
-		projectRelationshipsIdGet: operation(
-			'architecture.projectRelationshipsIdGet',
+		getOrganizationModels: operation('architecture.getOrganizationModels'),
+		createOrganizationModels: operation(
+			'architecture.createOrganizationModels',
 		),
-		projectRelationshipsIdDelete: operation(
-			'architecture.projectRelationshipsIdDelete',
+		getDirectives: operation('architecture.getDirectives'),
+		createDirectives: operation('architecture.createDirectives'),
+		getBoundaryDescriptors: operation('architecture.getBoundaryDescriptors'),
+		createBoundaryDescriptors: operation(
+			'architecture.createBoundaryDescriptors',
 		),
-		projectRelationshipsIdPatch: operation(
-			'architecture.projectRelationshipsIdPatch',
+		getAssertions: operation('architecture.getAssertions'),
+		createAssertions: operation('architecture.createAssertions'),
+		createAnalysis: operation('architecture.createAnalysis'),
+		getSdksById: operation('architecture.getSdksById'),
+		deleteSdks: operation('architecture.deleteSdks'),
+		updateSdks: operation('architecture.updateSdks'),
+		getProjectRelationshipsById: operation(
+			'architecture.getProjectRelationshipsById',
+		),
+		deleteProjectRelationships: operation(
+			'architecture.deleteProjectRelationships',
+		),
+		updateProjectRelationships: operation(
+			'architecture.updateProjectRelationships',
 		),
 		deleteProjectIntendedArchitecture: operation(
 			'architecture.deleteProjectIntendedArchitecture',
@@ -254,57 +258,59 @@ export const endpoints = {
 		getProjectDirective: operation('architecture.getProjectDirective'),
 		deleteProjectDirective: operation('architecture.deleteProjectDirective'),
 		updateProjectDirective: operation('architecture.updateProjectDirective'),
-		patternsIdGet: operation('architecture.patternsIdGet'),
-		patternsIdDelete: operation('architecture.patternsIdDelete'),
-		patternsIdPatch: operation('architecture.patternsIdPatch'),
-		organizationPlaceholdersIdGet: operation(
-			'architecture.organizationPlaceholdersIdGet',
+		getPatternsById: operation('architecture.getPatternsById'),
+		deletePatterns: operation('architecture.deletePatterns'),
+		updatePatterns: operation('architecture.updatePatterns'),
+		getOrganizationPlaceholdersById: operation(
+			'architecture.getOrganizationPlaceholdersById',
 		),
-		organizationPlaceholdersIdDelete: operation(
-			'architecture.organizationPlaceholdersIdDelete',
+		deleteOrganizationPlaceholders: operation(
+			'architecture.deleteOrganizationPlaceholders',
 		),
-		organizationPlaceholdersIdPatch: operation(
-			'architecture.organizationPlaceholdersIdPatch',
+		updateOrganizationPlaceholders: operation(
+			'architecture.updateOrganizationPlaceholders',
 		),
-		organizationModelsIdGet: operation('architecture.organizationModelsIdGet'),
-		organizationModelsIdDelete: operation(
-			'architecture.organizationModelsIdDelete',
+		getOrganizationModelsById: operation(
+			'architecture.getOrganizationModelsById',
 		),
-		organizationModelsIdPatch: operation(
-			'architecture.organizationModelsIdPatch',
+		deleteOrganizationModels: operation(
+			'architecture.deleteOrganizationModels',
 		),
-		boundaryDescriptorsIdGet: operation(
-			'architecture.boundaryDescriptorsIdGet',
+		updateOrganizationModels: operation(
+			'architecture.updateOrganizationModels',
 		),
-		boundaryDescriptorsIdDelete: operation(
-			'architecture.boundaryDescriptorsIdDelete',
+		getBoundaryDescriptorsById: operation(
+			'architecture.getBoundaryDescriptorsById',
 		),
-		boundaryDescriptorsIdPatch: operation(
-			'architecture.boundaryDescriptorsIdPatch',
+		deleteBoundaryDescriptors: operation(
+			'architecture.deleteBoundaryDescriptors',
 		),
-		assertionsIdGet: operation('architecture.assertionsIdGet'),
-		assertionsIdDelete: operation('architecture.assertionsIdDelete'),
-		assertionsIdPatch: operation('architecture.assertionsIdPatch'),
-		udgBundlesGet: operation('architecture.udgBundlesGet'),
-		snapshotsGet: operation('architecture.snapshotsGet'),
+		updateBoundaryDescriptors: operation(
+			'architecture.updateBoundaryDescriptors',
+		),
+		getAssertionsById: operation('architecture.getAssertionsById'),
+		deleteAssertions: operation('architecture.deleteAssertions'),
+		updateAssertions: operation('architecture.updateAssertions'),
+		getUdgBundles: operation('architecture.getUdgBundles'),
+		getSnapshots: operation('architecture.getSnapshots'),
 		getProjectSummaries: operation('architecture.getProjectSummaries'),
 		getProjectFindings: operation('architecture.getProjectFindings'),
-		projectConfigurationsGet: operation(
-			'architecture.projectConfigurationsGet',
+		getProjectConfigurations: operation(
+			'architecture.getProjectConfigurations',
 		),
-		organizationFindingsGet: operation('architecture.organizationFindingsGet'),
-		organizationComponentsGet: operation(
-			'architecture.organizationComponentsGet',
+		getOrganizationFindings: operation('architecture.getOrganizationFindings'),
+		getOrganizationComponents: operation(
+			'architecture.getOrganizationComponents',
 		),
-		organizationComponentsIdGet: operation(
-			'architecture.organizationComponentsIdGet',
+		getOrganizationComponentsById: operation(
+			'architecture.getOrganizationComponentsById',
 		),
-		organizationArchitecturesGet: operation(
-			'architecture.organizationArchitecturesGet',
+		getOrganizationArchitectures: operation(
+			'architecture.getOrganizationArchitectures',
 		),
-		externalInterfacesGet: operation('architecture.externalInterfacesGet'),
-		directivesIdGet: operation('architecture.directivesIdGet'),
-		directivesIdDelete: operation('architecture.directivesIdDelete'),
+		getExternalInterfaces: operation('architecture.getExternalInterfaces'),
+		getDirectivesById: operation('architecture.getDirectivesById'),
+		deleteDirectives: operation('architecture.deleteDirectives'),
 		getCurrentArchitectures: operation('architecture.getCurrentArchitectures'),
 	},
 	a3s: {
@@ -313,15 +319,13 @@ export const endpoints = {
 	},
 	sca: {
 		getSbomReport: operation('sca.getSbomReport'),
-		getScaRiskReport: operation('sca.getScaRiskReport'),
+		getRiskReport: operation('sca.getRiskReport'),
 	},
 	onboarding: {
-		getOnboardingStatistics: operation('onboarding.getOnboardingStatistics'),
-		getOnboardingProjects: operation('onboarding.getOnboardingProjects'),
-		getOnboardingOverview: operation('onboarding.getOnboardingOverview'),
-		getOnboardingOrganizations: operation(
-			'onboarding.getOnboardingOrganizations',
-		),
+		getStatistics: operation('onboarding.getStatistics'),
+		getProjects: operation('onboarding.getProjects'),
+		getOverview: operation('onboarding.getOverview'),
+		getOrganizations: operation('onboarding.getOrganizations'),
 	},
 	history: {
 		getScaResolutionHistory: operation('history.getScaResolutionHistory'),
@@ -342,7 +346,7 @@ export const endpoints = {
 		getActiveRules: operation('analysis.getActiveRules'),
 	},
 	agentic: {
-		searchAgenticJobs: operation('agentic.searchAgenticJobs'),
+		searchJobs: operation('agentic.searchJobs'),
 		downloadJobLogs: operation('agentic.downloadJobLogs'),
 	},
 	mcpOauth: {
@@ -438,28 +442,28 @@ export const endpoints = {
 		delete: operation('projectLinks.delete'),
 		search: operation('projectLinks.search'),
 	},
-	qualitygates: {
-		addGroup: operation('qualitygates.addGroup'),
-		addUser: operation('qualitygates.addUser'),
-		copy: operation('qualitygates.copy'),
-		create: operation('qualitygates.create'),
-		createCondition: operation('qualitygates.createCondition'),
-		deleteCondition: operation('qualitygates.deleteCondition'),
-		deselect: operation('qualitygates.deselect'),
-		destroy: operation('qualitygates.destroy'),
-		getByProject: operation('qualitygates.getByProject'),
-		list: operation('qualitygates.list'),
-		projectStatus: operation('qualitygates.projectStatus'),
-		removeGroup: operation('qualitygates.removeGroup'),
-		removeUser: operation('qualitygates.removeUser'),
-		rename: operation('qualitygates.rename'),
-		search: operation('qualitygates.search'),
-		searchGroups: operation('qualitygates.searchGroups'),
-		searchUsers: operation('qualitygates.searchUsers'),
-		select: operation('qualitygates.select'),
-		setAsDefault: operation('qualitygates.setAsDefault'),
-		show: operation('qualitygates.show'),
-		updateCondition: operation('qualitygates.updateCondition'),
+	qualityGates: {
+		addGroup: operation('qualityGates.addGroup'),
+		addUser: operation('qualityGates.addUser'),
+		copy: operation('qualityGates.copy'),
+		create: operation('qualityGates.create'),
+		createCondition: operation('qualityGates.createCondition'),
+		deleteCondition: operation('qualityGates.deleteCondition'),
+		deselect: operation('qualityGates.deselect'),
+		destroy: operation('qualityGates.destroy'),
+		getByProject: operation('qualityGates.getByProject'),
+		list: operation('qualityGates.list'),
+		projectStatus: operation('qualityGates.projectStatus'),
+		removeGroup: operation('qualityGates.removeGroup'),
+		removeUser: operation('qualityGates.removeUser'),
+		rename: operation('qualityGates.rename'),
+		search: operation('qualityGates.search'),
+		searchGroups: operation('qualityGates.searchGroups'),
+		searchUsers: operation('qualityGates.searchUsers'),
+		select: operation('qualityGates.select'),
+		setAsDefault: operation('qualityGates.setAsDefault'),
+		show: operation('qualityGates.show'),
+		updateCondition: operation('qualityGates.updateCondition'),
 	},
 	views: {
 		addApplication: operation('views.addApplication'),

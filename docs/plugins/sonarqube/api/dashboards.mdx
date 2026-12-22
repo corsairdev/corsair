@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createDashboard
+## create
 
-`dashboards.createDashboard`
+`dashboards.create`
 
 Create a custom dashboard.
 
 **Risk:** `write`
 
 ```ts
-await corsair.sonarqube.api.dashboards.createDashboard({
+await corsair.sonarqube.api.dashboards.create({
 	body: {
 		name: 'sample',
 		layout: 'sample',
@@ -71,16 +71,16 @@ await corsair.sonarqube.api.dashboards.createDashboard({
 
 ---
 
-## deleteDashboard
+## delete
 
-`dashboards.deleteDashboard`
+`dashboards.delete`
 
 Delete a custom dashboard.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sonarqube.api.dashboards.deleteDashboard({ id: 'sample' });
+await corsair.sonarqube.api.dashboards.delete({ id: 'sample' });
 ```
 
 **Input**
@@ -92,6 +92,45 @@ await corsair.sonarqube.api.dashboards.deleteDashboard({ id: 'sample' });
 
 
 **Output:** `null`
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Get a custom dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.dashboards.get({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `layout` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `createdById` | `string \| null` | No | — |
+| `resourceType` | `string \| null` | No | — |
+| `resourceId` | `string \| null` | No | — |
+| `updatedById` | `string \| null` | No | — |
+
 
 
 ---
@@ -131,23 +170,27 @@ await corsair.sonarqube.api.dashboards.getBuiltInDashboard({ key: 'sample' });
 
 ---
 
-## getDashboard
+## list
 
-`dashboards.getDashboard`
+`dashboards.list`
 
-Get a custom dashboard.
+List dashboards for a resource.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sonarqube.api.dashboards.getDashboard({ id: 'sample' });
+await corsair.sonarqube.api.dashboards.list({ resourceId: 'sample', resourceType: 'project', pageSize: 1 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `resourceId` | `string` | Yes | — |
+| `resourceType` | `project \| portfolio` | Yes | — |
+| `q` | `string` | No | — |
+| `pageIndex` | `number` | No | — |
+| `pageSize` | `number` | No | — |
 
 
 
@@ -155,16 +198,8 @@ await corsair.sonarqube.api.dashboards.getDashboard({ id: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `layout` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `createdAt` | `number \| string \| null` | No | — |
-| `updatedAt` | `number \| string \| null` | No | — |
-| `createdById` | `string \| null` | No | — |
-| `resourceType` | `string \| null` | No | — |
-| `resourceId` | `string \| null` | No | — |
-| `updatedById` | `string \| null` | No | — |
+| `dashboards` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page` | `Record<string, JsonValue> \| null` | No | — |
 
 
 
@@ -204,51 +239,16 @@ await corsair.sonarqube.api.dashboards.listBuiltInDashboards({ pageSize: 1 });
 
 ---
 
-## listDashboards
+## update
 
-`dashboards.listDashboards`
-
-List dashboards for a resource.
-
-**Risk:** `read`
-
-```ts
-await corsair.sonarqube.api.dashboards.listDashboards({ resourceId: 'sample', resourceType: 'project', pageSize: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `resourceId` | `string` | Yes | — |
-| `resourceType` | `project \| portfolio` | Yes | — |
-| `q` | `string` | No | — |
-| `pageIndex` | `number` | No | — |
-| `pageSize` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `dashboards` | `Record<string, JsonValue>[] \| null` | No | — |
-| `page` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
-## updateDashboard
-
-`dashboards.updateDashboard`
+`dashboards.update`
 
 Update a custom dashboard.
 
 **Risk:** `write`
 
 ```ts
-await corsair.sonarqube.api.dashboards.updateDashboard({
+await corsair.sonarqube.api.dashboards.update({
 	id: 'sample',
 	body: { name: 'sample', description: 'sample' },
 });
