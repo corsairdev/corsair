@@ -23,12 +23,13 @@ import {
 } from './webhooks';
 
 export const courierAuthConfig = {
-	api_key: {},
+	api_key: { account: ['region'] },
 } as const satisfies PluginAuthConfig;
 
 export type CourierPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
+	region?: string;
 	webhookSecret?: string;
 	hooks?: CourierPlugin<CourierPluginOptions>['hooks'];
 	webhookHooks?: CourierPlugin<CourierPluginOptions>['webhookHooks'];
@@ -120,7 +121,10 @@ export function courier<const T extends CourierPluginOptions>(
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
 			if (!key) throw new AuthMissingError('courier', 'api_key');
-			return key;
+			const region =
+				(await storedValue(() => ctx.keys?.get_region?.())) ??
+				(fallback ? options.region?.trim() : undefined);
+			return JSON.stringify({ key, region });
 		},
 	};
 }

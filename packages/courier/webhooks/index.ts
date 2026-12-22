@@ -16,16 +16,20 @@ export const events = {
 	'audiences:user:matched': 'events.audiencesUserMatched',
 	'audiences:user:unmatched': 'events.audiencesUserUnmatched',
 	'preferences:user:updated': 'events.preferencesUserUpdated',
+	'audiences:created': 'events.audiencesCreated',
+	'audiences:updated': 'events.audiencesUpdated',
+	'audiences:deleted': 'events.audiencesDeleted',
 } as const;
 type Event = keyof typeof events;
-const ref = z
-	.string()
-	.regex(/^[A-Za-z0-9_-]{1,160}$/)
-	.optional();
+const ref = z.string().min(1).max(512).optional().catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
 	eventId: ref,
 	resourceId: ref,
+	status: ref,
+	submissionId: ref,
+	userId: ref,
+	topicId: ref,
 });
 function parse(body: unknown) {
 	try {
@@ -33,6 +37,10 @@ function parse(body: unknown) {
 		return eventSchema.safeParse({
 			event_type: x?.type,
 			eventId: x?.id,
+			status: x?.data?.status,
+			submissionId: x?.data?.submission_id,
+			userId: x?.data?.user_id,
+			topicId: x?.data?.topic_id,
 			resourceId:
 				x?.data?.id ??
 				x?.data?.messageId ??
@@ -118,16 +126,22 @@ export const webhooks = {
 		audiencesUserMatched: receive('audiences:user:matched'),
 		audiencesUserUnmatched: receive('audiences:user:unmatched'),
 		preferencesUserUpdated: receive('preferences:user:updated'),
+		audiencesCreated: receive('audiences:created'),
+		audiencesUpdated: receive('audiences:updated'),
+		audiencesDeleted: receive('audiences:deleted'),
 	},
 };
 export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				type: z.literal(event),
+				id: z.string().optional(),
+				data: z.looseObject({}),
+			}),
 			response: eventSchema,
-			description:
-				'Courier ' + event + ' notification with sensitive fields omitted.',
+			description: 'Courier ' + event + ' notification.',
 		},
 	]),
 );

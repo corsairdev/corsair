@@ -61,7 +61,14 @@ function scrub(value: unknown): unknown {
 					v === null ||
 					(typeof v !== 'object' && typeof v !== 'string'),
 			)
-			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
+			.map(([k, v]) => [
+				k,
+				userMap.test(k)
+					? v
+					: callbackField.test(k) && typeof v === 'string'
+						? callback(v, false)
+						: scrub(v),
+			]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -73,6 +80,7 @@ export async function send(
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
+	checkCallbacks(args);
 	const fields = { ...args };
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
@@ -85,19 +93,42 @@ export async function send(
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const key = resolved;
+	const { key, region } = JSON.parse(resolved) as {
+		key: string;
+		region: string;
+	};
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
-
-	const url = new URL('https://api.courier.com' + target);
+	if (typeof fields.retryKey === 'string') {
+		headers.set('Idempotency-Key', fields.retryKey);
+		fields.retryKey = undefined;
+	}
+	const zone = (region ?? 'us')
+		.toLowerCase()
+		.replace(/^https?:\/\//, '')
+		.split('/')[0];
+	if (
+		!zone ||
+		!['eu', 'us', 'api.eu.courier.com', 'api.courier.com'].includes(zone)
+	)
+		throw new Error('Use the us or eu Courier region');
+	const service =
+		zone === 'eu' || zone === 'api.eu.courier.com'
+			? 'https://api.eu.courier.com'
+			: 'https://api.courier.com';
+	const url = new URL(service + target);
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
-		for (const item of Array.isArray(value) ? value : [value])
+		if (Array.isArray(value)) {
+			url.searchParams.set(k, value.join(','));
+			continue;
+		}
+		for (const item of [value])
 			url.searchParams.append(
 				k,
 				typeof item === 'object' ? JSON.stringify(item) : String(item),
@@ -122,7 +153,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -137,9 +168,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -155,5 +187,66 @@ export async function send(
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+
+const callbackField = /^webhook_url$/i;
+function callback(value: unknown, writing: boolean) {
+	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
+	let u: URL;
+	try {
+		u = new URL(value);
+	} catch {
+		return value;
+	}
+	if (!u.password) return value;
+	if (writing) {
+		if (/^(?:\*|%2a){3}$/i.test(u.password))
+			throw new Error('Enter the real password for the callback URL.');
+		return value;
+	}
+	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
+}
+function checkCallbacks(value: unknown): void {
+	if (!value || typeof value !== 'object') return;
+	for (const [field, entry] of Object.entries(value)) {
+		if (userMap.test(field)) continue;
+		if (callbackField.test(field)) callback(entry, true);
+		else checkCallbacks(entry);
 	}
 }

@@ -4,6 +4,7 @@ import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { courier } from './index';
 
 const key = process.env.COURIER_API_KEY?.trim();
+const region = process.env.COURIER_REGION?.trim();
 const enabled = key;
 if (!enabled)
 	process.stderr.write(
@@ -23,6 +24,7 @@ if (!enabled)
 			}).courier;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
+
 			expect(await account.api.messages.list({})).toBeDefined();
 		} finally {
 			cleanup();

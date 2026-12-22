@@ -20,15 +20,18 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	service: string;
+	scheme: string;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
 
+const region = 'us';
 const plugin = courier({
 	key,
-
+	region,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).courier.api;
@@ -107,8 +110,11 @@ it('limits each credential fallback to an implicit default account', async () =>
 			'endpoint',
 		);
 	const saved = randomBytes(24).toString('hex');
-	const stored = await resolve(scope, { get_api_key: async () => saved });
-	expect(stored).toBe(saved);
+	const stored = await resolve(scope, {
+		get_api_key: async () => saved,
+		get_region: async () => null,
+	});
+	expect(JSON.parse(stored)).toEqual({ key: saved, region });
 	for (const s of [
 		{},
 		{ tenantId: 'default' },
@@ -174,6 +180,22 @@ it('allows a template data key that is also a publication setting', () => {
 		}).success,
 	).toBe(true);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'messages.list')!;
 	const content = {
@@ -216,6 +238,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 		}).courier;
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
+		await account.keys.set_region(region);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
 		expect(await account.api.messages.list({})).toBeDefined();
 	} finally {
@@ -224,13 +247,23 @@ it('runs the Connect read with a temporary stored account', async () => {
 });
 it('rejects a malformed credential without echoing it', async () => {
 	const bad = key + '\ninvalid';
-	const account = createCorsair({ plugins: [courier({ key: bad })] }).courier;
+	const account = createCorsair({
+		plugins: [courier({ key: bad, region })],
+	}).courier;
 	const error = await account.api.messages.list({}).catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'messages.list')!;
 	const text =
@@ -266,4 +299,66 @@ it('round trips a password reset template through read and save', async () => {
 	expect(
 		JSON.parse(String(mock.mock.calls[1]![1]?.body)).notification.content,
 	).toEqual(content);
+});
+it.each(['messages.send', 'journeys.invoke'])(
+	'passes the retry key for %s only as a header',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const retryKey = 'f4024057-8497-4c22-8c13-2dc96a604e7e';
+		await call(c.id, { ...c.args, retryKey });
+		const [url, init] = mock.mock.calls[0]!;
+		expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(retryKey);
+		expect(String(url) + String(init?.body)).not.toContain(retryKey);
+	},
+);
+
+it.each([
+	'notifications.createPreview',
+	'notifications.archive',
+	'journeys.archive',
+	'journeys.archiveTemplate',
+	'workspacePreferences.archiveTopic',
+	'profiles.create',
+] as const)('R7 guards %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('destructive'),
+);
+it('R7 uses the EU API host', async () => {
+	const eu = createCorsair({
+		plugins: [courier({ key, region: 'eu' })],
+	}).courier;
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await eu.api.messages.list({});
+	expect(new URL(String(mock.mock.calls[0]![0])).origin).toBe(
+		'https://api.eu.courier.com',
+	);
+});
+
+it('R7 joins Courier list filters with commas', async () => {
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await call('messages.list', { tag: ['one', 'two'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('tag'),
+	).toEqual(['one,two']);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

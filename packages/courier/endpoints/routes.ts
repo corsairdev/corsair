@@ -142,7 +142,7 @@ export const routes = {
 	'broadcasts.update': {
 		method: 'PUT',
 		path: '/broadcasts/{broadcastId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update Broadcast.',
 		empty: false,
 	},
@@ -172,6 +172,20 @@ export const routes = {
 		path: '/broadcasts/{broadcastId}/duplicate',
 		riskLevel: 'write',
 		description: 'Duplicate Broadcast.',
+		empty: false,
+	},
+	'broadcasts.retrieveContent': {
+		method: 'GET',
+		path: '/broadcasts/{broadcastId}/content',
+		riskLevel: 'read',
+		description: 'Get Broadcast content.',
+		empty: false,
+	},
+	'broadcasts.putContent': {
+		method: 'PUT',
+		path: '/broadcasts/{broadcastId}/content',
+		riskLevel: 'destructive',
+		description: 'Update Broadcast content.',
 		empty: false,
 	},
 	'broadcasts.schedule': {
@@ -205,7 +219,7 @@ export const routes = {
 	'bulk.createJob': {
 		method: 'POST',
 		path: '/bulk',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a bulk job.',
 		empty: false,
 	},
@@ -240,7 +254,7 @@ export const routes = {
 	'journeys.archiveTemplate': {
 		method: 'DELETE',
 		path: '/journeys/{templateId}/templates/{notificationId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive a Journey-scoped Notification Template.',
 		empty: true,
 	},
@@ -261,7 +275,7 @@ export const routes = {
 	'journeys.archive': {
 		method: 'DELETE',
 		path: '/journeys/{templateId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive a Journey.',
 		empty: true,
 	},
@@ -323,11 +337,27 @@ export const routes = {
 		description: 'Fetch a Journey run.',
 		empty: false,
 	},
+	'journeys.getTemplateContent': {
+		method: 'GET',
+		path: '/journeys/{templateId}/templates/{notificationId}/content',
+		riskLevel: 'read',
+		description: 'Fetch the content of a Journey-scoped Notification Template.',
+		empty: false,
+	},
+	'journeys.replaceTemplateContent': {
+		method: 'PUT',
+		path: '/journeys/{templateId}/templates/{notificationId}/content',
+		riskLevel: 'destructive',
+		description:
+			'Replace the content of a Journey-scoped Notification Template.',
+		empty: false,
+	},
 	'journeys.invoke': {
 		method: 'POST',
 		path: '/journeys/{templateId}/invoke',
 		riskLevel: 'destructive',
-		description: 'Invoke a Journey.',
+		description:
+			'Invoke a Journey. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'journeys.listRuns': {
@@ -463,6 +493,20 @@ export const routes = {
 		description: 'Cancel message.',
 		empty: false,
 	},
+	'messages.getContent': {
+		method: 'GET',
+		path: '/messages/{message_id}/output',
+		riskLevel: 'read',
+		description: 'Get message content.',
+		empty: false,
+	},
+	'messages.getHistory': {
+		method: 'GET',
+		path: '/messages/{message_id}/history',
+		riskLevel: 'read',
+		description: 'Get message history.',
+		empty: false,
+	},
 	'messages.get': {
 		method: 'GET',
 		path: '/messages/{message_id}',
@@ -543,7 +587,7 @@ export const routes = {
 	'previews.updateDeviceSet': {
 		method: 'PUT',
 		path: '/previews/device-sets/{deviceSetId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update Device Set.',
 		empty: false,
 	},
@@ -592,7 +636,7 @@ export const routes = {
 	'routingStrategies.create': {
 		method: 'POST',
 		path: '/routing-strategies',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create Routing Strategy.',
 		empty: false,
 	},
@@ -613,7 +657,7 @@ export const routes = {
 	'notifications.archive': {
 		method: 'DELETE',
 		path: '/notifications/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive Notification Template.',
 		empty: true,
 	},
@@ -667,6 +711,20 @@ export const routes = {
 		description: 'List Notification Templates.',
 		empty: false,
 	},
+	'notifications.getContent': {
+		method: 'GET',
+		path: '/notifications/{id}/content',
+		riskLevel: 'read',
+		description: 'Get Notification Content.',
+		empty: false,
+	},
+	'notifications.putContent': {
+		method: 'PUT',
+		path: '/notifications/{id}/content',
+		riskLevel: 'destructive',
+		description: 'Replace Notification Content.',
+		empty: false,
+	},
 	'notifications.getMetrics': {
 		method: 'GET',
 		path: '/notifications/{id}/metrics',
@@ -693,7 +751,7 @@ export const routes = {
 		path: '/notifications/{id}/elements/{elementId}',
 		riskLevel: 'write',
 		description:
-			'Replace Notification Element. Use notifications.putElementAndPublish to change live settings.',
+			'Replace Notification Element. Use notifications.putElementAndPublish to change live settings. Replacing an element also replaces its translations.',
 		empty: false,
 	},
 	'notifications.putLocale': {
@@ -784,8 +842,9 @@ export const routes = {
 	'profiles.create': {
 		method: 'POST',
 		path: '/profiles/{user_id}',
-		riskLevel: 'write',
-		description: 'Create a Profile.',
+		riskLevel: 'destructive',
+		description:
+			'Merge values into a profile. Joining an audience can start a journey.',
 		empty: false,
 	},
 	'profiles.delete': {
@@ -813,7 +872,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/profiles/{user_id}',
 		riskLevel: 'destructive',
-		description: 'Update a Profile.',
+		description:
+			'Merge values into a profile. Joining an audience can start a journey.',
 		empty: true,
 	},
 	'profiles.deleteListSubscription': {
@@ -854,7 +914,7 @@ export const routes = {
 	'workspacePreferences.archiveTopic': {
 		method: 'DELETE',
 		path: '/preferences/sections/{section_id}/topics/{topic_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Archive Topic in Section.',
 		empty: true,
 	},
@@ -890,8 +950,9 @@ export const routes = {
 	'notifications.createPreview': {
 		method: 'POST',
 		path: '/notifications/{id}/previews/runs',
-		riskLevel: 'write',
-		description: 'Create Preview Run.',
+		riskLevel: 'destructive',
+		description:
+			'Run a paid notification preview. Requires the metered preview add-on.',
 		empty: false,
 	},
 	'notifications.listPreviews': {
@@ -912,7 +973,8 @@ export const routes = {
 		method: 'POST',
 		path: '/send',
 		riskLevel: 'destructive',
-		description: 'Send a message.',
+		description:
+			'Send a message. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'users.addTenant': {
@@ -1039,7 +1101,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/notifications/{id}/elements/{elementId}',
 		riskLevel: 'destructive',
-		description: 'Replace Notification Element. Allows changes to state.',
+		description:
+			'Replace Notification Element. Allows changes to state. Replacing an element also replaces its translations.',
 		empty: false,
 	},
 	'notifications.putLocaleAndPublish': {

@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { courier } from './index';
-import { events } from './webhooks';
+import { events, webhookSchemas } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
 const before = jest.fn((ctx, args) => ({ ctx, args }));
@@ -23,7 +23,12 @@ it.each(Object.entries(events))(
 		const rawBody = JSON.stringify({
 			type: event,
 			data: event.startsWith('audiences:')
-				? { audience_id: 'resource_01', text: 'sensitive' }
+				? {
+						audience_id: 'resource_01',
+						user_id: 'u.1',
+						status: 'sent',
+						text: 'sensitive',
+					}
 				: { id: 'resource_01', text: 'sensitive' },
 		});
 		const t = Math.floor(Date.now() / 1000);
@@ -36,6 +41,9 @@ it.each(Object.entries(events))(
 					.update(t + '.' + rawBody)
 					.digest('hex'),
 		};
+		expect(
+			webhookSchemas[action]!.payload.safeParse(JSON.parse(rawBody)).success,
+		).toBe(true);
 		const req = {
 			headers,
 			rawBody,

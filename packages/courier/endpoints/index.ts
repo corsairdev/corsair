@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Courier ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid Courier ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -51,6 +60,8 @@ export const endpoints = {
 		list: operation('messages.list'),
 		archive: operation('messages.archive'),
 		cancel: operation('messages.cancel'),
+		getContent: operation('messages.getContent'),
+		getHistory: operation('messages.getHistory'),
 		get: operation('messages.get'),
 		resend: operation('messages.resend'),
 		send: operation('messages.send'),
@@ -88,6 +99,8 @@ export const endpoints = {
 		create: operation('broadcasts.create'),
 		list: operation('broadcasts.list'),
 		duplicate: operation('broadcasts.duplicate'),
+		retrieveContent: operation('broadcasts.retrieveContent'),
+		putContent: operation('broadcasts.putContent'),
 		schedule: operation('broadcasts.schedule'),
 		send: operation('broadcasts.send'),
 	},
@@ -134,6 +147,8 @@ export const endpoints = {
 		createTemplate: operation('journeys.createTemplate'),
 		listTemplates: operation('journeys.listTemplates'),
 		getRun: operation('journeys.getRun'),
+		getTemplateContent: operation('journeys.getTemplateContent'),
+		replaceTemplateContent: operation('journeys.replaceTemplateContent'),
 		invoke: operation('journeys.invoke'),
 		listRuns: operation('journeys.listRuns'),
 		listRunSteps: operation('journeys.listRunSteps'),
@@ -177,6 +192,8 @@ export const endpoints = {
 		replaceSubmissionChecks: operation('notifications.replaceSubmissionChecks'),
 		create: operation('notifications.create'),
 		list: operation('notifications.list'),
+		getContent: operation('notifications.getContent'),
+		putContent: operation('notifications.putContent'),
 		getMetrics: operation('notifications.getMetrics'),
 		listVersions: operation('notifications.listVersions'),
 		publish: operation('notifications.publish'),

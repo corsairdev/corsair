@@ -795,7 +795,7 @@
     "path": "/broadcasts/123456789",
     "method": "PUT",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "broadcasts.cancel",
@@ -905,6 +905,56 @@
     "method": "POST",
     "status": 201,
     "risk": "write"
+  },
+  {
+    "id": "broadcasts.retrieveContent",
+    "args": {
+      "broadcastId": "123456789"
+    },
+    "response": {
+      "version": "sample",
+      "elements": [
+        {
+          "checksum": "sample",
+          "type": "sample"
+        }
+      ]
+    },
+    "path": "/broadcasts/123456789/content",
+    "method": "GET",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "broadcasts.putContent",
+    "args": {
+      "broadcastId": "123456789",
+      "body": {
+        "content": {
+          "version": "sample",
+          "elements": [
+            {
+              "type": {}
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "id": "123456789",
+      "version": "sample",
+      "elements": [
+        {
+          "id": "123456789",
+          "checksum": "sample"
+        }
+      ],
+      "state": "DRAFT"
+    },
+    "path": "/broadcasts/123456789/content",
+    "method": "PUT",
+    "status": 200,
+    "risk": "destructive"
   },
   {
     "id": "broadcasts.schedule",
@@ -1032,7 +1082,7 @@
     "path": "/bulk",
     "method": "POST",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "bulk.getUsers",
@@ -1240,7 +1290,7 @@
     "path": "/journeys/123456789/templates/123456789",
     "method": "DELETE",
     "status": 204,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "journeys.getTemplate",
@@ -1305,7 +1355,7 @@
     "path": "/journeys/123456789",
     "method": "DELETE",
     "status": 204,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "journeys.get",
@@ -1367,7 +1417,10 @@
         "cancelation_token": "sample"
       }
     },
-    "response": {},
+    "response": {
+      "run_id": "1-5f0c3b9a-abcdef0123456789",
+      "status": "CANCELED"
+    },
     "path": "/journeys/cancel",
     "method": "POST",
     "status": 202,
@@ -1516,6 +1569,75 @@
     "method": "GET",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "journeys.getTemplateContent",
+    "args": {
+      "templateId": "123456789",
+      "notificationId": "123456789"
+    },
+    "response": {
+      "version": "2022-01-01",
+      "elements": [
+        {
+          "id": "elem_channel_1",
+          "type": "channel",
+          "checksum": "abc123def456",
+          "elements": [
+            {
+              "id": "elem_meta_1",
+              "type": "meta",
+              "checksum": "meta_abc123"
+            },
+            {
+              "id": "elem_text_1",
+              "type": "text",
+              "checksum": "text_abc123"
+            }
+          ]
+        }
+      ]
+    },
+    "path": "/journeys/123456789/templates/123456789/content",
+    "method": "GET",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "journeys.replaceTemplateContent",
+    "args": {
+      "templateId": "123456789",
+      "notificationId": "123456789",
+      "body": {
+        "content": {
+          "version": "sample",
+          "elements": [
+            {
+              "type": {}
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "id": "nt_01kx4h2jdafq8bk9aftxak4b40",
+      "version": "2022-01-01",
+      "elements": [
+        {
+          "id": "elem_1",
+          "checksum": "abc123"
+        },
+        {
+          "id": "elem_2",
+          "checksum": "def456"
+        }
+      ],
+      "state": "DRAFT"
+    },
+    "path": "/journeys/123456789/templates/123456789/content",
+    "method": "PUT",
+    "status": 200,
+    "risk": "destructive"
   },
   {
     "id": "journeys.invoke",
@@ -1948,6 +2070,50 @@
     "risk": "destructive"
   },
   {
+    "id": "messages.getContent",
+    "args": {
+      "message_id": "123456789"
+    },
+    "response": {
+      "results": [
+        {
+          "channel": "string",
+          "channel_id": "abc-123",
+          "content": {
+            "html": "string",
+            "title": "Example Name",
+            "body": "string",
+            "subject": "string",
+            "text": "string",
+            "blocks": [
+              {
+                "type": "string",
+                "text": "string"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "path": "/messages/123456789/output",
+    "method": "GET",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "messages.getHistory",
+    "args": {
+      "message_id": "123456789"
+    },
+    "response": {
+      "results": [{}]
+    },
+    "path": "/messages/123456789/history",
+    "method": "GET",
+    "status": 200,
+    "risk": "read"
+  },
+  {
     "id": "messages.get",
     "args": {
       "message_id": "123456789"
@@ -2079,7 +2245,7 @@
     "path": "/preferences/sections/123456789/topics/123456789",
     "method": "DELETE",
     "status": 204,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "workspacePreferences.getTopic",
@@ -2368,7 +2534,7 @@
     "path": "/previews/device-sets/123456789",
     "method": "PUT",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "previews.createDeviceSet",
@@ -2432,7 +2598,7 @@
     "path": "/notifications/123456789/previews/runs",
     "method": "POST",
     "status": 201,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "notifications.listPreviews",
@@ -2710,7 +2876,7 @@
     "path": "/routing-strategies",
     "method": "POST",
     "status": 201,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "routingStrategies.list",
@@ -2798,7 +2964,7 @@
     "path": "/notifications/123456789",
     "method": "DELETE",
     "status": 204,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "notifications.retrieve",
@@ -3066,6 +3232,81 @@
     "method": "GET",
     "status": 200,
     "risk": "read"
+  },
+  {
+    "id": "notifications.getContent",
+    "args": {
+      "id": "123456789"
+    },
+    "response": {
+      "version": "2022-01-01",
+      "elements": [
+        {
+          "id": "elem_channel_1",
+          "type": "channel",
+          "checksum": "abc123def456",
+          "locales": {
+            "es": {
+              "checksum": "es_abc123"
+            },
+            "fr": {
+              "checksum": "fr_abc123"
+            }
+          },
+          "elements": [
+            {
+              "id": "elem_meta_1",
+              "type": "meta",
+              "checksum": "meta_abc123"
+            },
+            {
+              "id": "elem_text_1",
+              "type": "text",
+              "checksum": "text_abc123"
+            }
+          ]
+        }
+      ]
+    },
+    "path": "/notifications/123456789/content",
+    "method": "GET",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "notifications.putContent",
+    "args": {
+      "id": "123456789",
+      "body": {
+        "content": {
+          "version": "sample",
+          "elements": [
+            {
+              "type": {}
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "id": "nt_01kx4h2jdafq8bk9aftxak4b40",
+      "version": "2022-01-01",
+      "elements": [
+        {
+          "id": "elem_1",
+          "checksum": "abc123"
+        },
+        {
+          "id": "elem_2",
+          "checksum": "def456"
+        }
+      ],
+      "state": "DRAFT"
+    },
+    "path": "/notifications/123456789/content",
+    "method": "PUT",
+    "status": 200,
+    "risk": "destructive"
   },
   {
     "id": "notifications.getMetrics",
@@ -3847,7 +4088,7 @@
     "path": "/profiles/123456789",
     "method": "POST",
     "status": 200,
-    "risk": "write"
+    "risk": "destructive"
   },
   {
     "id": "profiles.delete",
