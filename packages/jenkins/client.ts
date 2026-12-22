@@ -166,7 +166,7 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
 			effective >= 500 && route.riskLevel !== 'read'
 				? '. Check the outcome before retrying.'
@@ -370,10 +370,9 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 
 	return Object.fromEntries(
 		fields
-			.filter(([k, v]) => {
+			.filter(([k]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
+
 				if (
 					k === 'value' &&
 					(Reflect.get(value, 'sensitive') === true ||

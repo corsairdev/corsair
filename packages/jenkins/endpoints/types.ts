@@ -171,22 +171,62 @@ export const jenkinsEndpointOutputSchemas = {
 		authenticated: z.literal(true),
 		anonymous: z.literal(false),
 	}),
-	'jobs.list': z.looseObject({ jobs: z.array(job) }),
+	'jobs.list': z
+		.looseObject({ jobs: z.array(job) })
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'jobs') != null,
+			'Missing jobs list',
+		),
 	'jobs.get': job,
 	'jobs.children': z.looseObject({ jobs: z.array(job) }),
-	'builds.list': z.looseObject({ builds: z.array(build) }),
+	'builds.list': z
+		.looseObject({ builds: z.array(build) })
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'builds.get': build,
 	'builds.lastBuild': build,
 	'builds.lastSuccessfulBuild': build,
 	'builds.lastFailedBuild': build,
 	'builds.lastCompletedBuild': build,
-	'queue.list': z.looseObject({ items: z.array(queued) }),
+	'queue.list': z
+		.looseObject({ items: z.array(queued) })
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'items') != null,
+			'Missing items list',
+		),
 	'queue.get': queued,
-	'agents.list': z.looseObject({ computer: z.array(agent) }),
+	'agents.list': z
+		.looseObject({ computer: z.array(agent) })
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'agents.get': agent,
-	'views.list': z.looseObject({
-		views: z.array(z.looseObject({ name: text, url: text.nullish() })),
-	}),
+	'views.list': z
+		.looseObject({
+			views: z.array(z.looseObject({ name: text, url: text.nullish() })),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'views.jobs': z.looseObject({ jobs: z.array(job) }),
 	'jobs.build': z.union([
 		z.strictObject({ queueId: num.int().positive() }),
@@ -233,16 +273,24 @@ export const jenkinsEndpointOutputSchemas = {
 	'views.remove': z.looseObject({ redirected: z.literal(true) }),
 	'views.addJob': z.null(),
 	'views.removeJob': z.null(),
-	'plugins.list': z.looseObject({
-		plugins: z.array(
-			z.looseObject({
-				shortName: text,
-				version: text.nullish(),
-				active: flag.nullish(),
-				enabled: flag.nullish(),
-			}),
+	'plugins.list': z
+		.looseObject({
+			plugins: z.array(
+				z.looseObject({
+					shortName: text,
+					version: text.nullish(),
+					active: flag.nullish(),
+					enabled: flag.nullish(),
+				}),
+			),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
 		),
-	}),
 	'plugins.install': z.looseObject({ redirected: z.literal(true) }),
 	'controller.status': z.looseObject({
 		quietingDown: flag,
@@ -251,7 +299,17 @@ export const jenkinsEndpointOutputSchemas = {
 	}),
 	'controller.quietDown': z.looseObject({ redirected: z.literal(true) }),
 	'controller.cancelQuietDown': z.looseObject({ redirected: z.literal(true) }),
-	'credentials.list': z.looseObject({
-		credentials: z.array(z.looseObject({ id: text, typeName: text.nullish() })),
-	}),
+	'credentials.list': z
+		.looseObject({
+			credentials: z.array(
+				z.looseObject({ id: text, typeName: text.nullish() }),
+			),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 };

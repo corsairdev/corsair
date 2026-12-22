@@ -22,12 +22,14 @@ function operation<K extends Id>(
 			const issue = input.error.issues[0];
 			const path =
 				issue?.path
-					.map((part) =>
-						typeof part === 'number'
-							? String(part)
-							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+					.map((part, index) =>
+						index > 0 && id === 'jobs.buildWithParameters'
+							? 'field'
+							: typeof part === 'number'
 								? String(part)
-								: 'field',
+								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+									? String(part)
+									: 'field',
 					)
 					.join('.') || 'request';
 			throw new Error('Invalid ' + id + ' input at ' + path);

@@ -489,3 +489,44 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it('retains a rejected HTTP status even with an authentication error code', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'unauthorized' }, { status: 403 }),
+	);
+	await expect(api.account.current({})).rejects.toMatchObject({
+		status: 403,
+		code: 'unauthorized',
+	});
+});
+it('drops numeric credentials and marked parameters while keeping ordinary numbers', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			number: 2,
+			password: 3124,
+			actions: [
+				{
+					parameters: [
+						{ sensitive: true, value: 5 },
+						{ name: 'Retries', value: 3 },
+					],
+				},
+			],
+		}),
+	);
+	expect(await api.builds.get({ jobPath: 'main', number: 2 })).toEqual({
+		number: 2,
+		actions: [
+			{ parameters: [{ sensitive: true }, { name: 'Retries', value: 3 }] },
+		],
+	});
+});
+it('never exposes caller-defined parameter names in validation failures', async () => {
+	const error = await call('jobs.buildWithParameters', {
+		jobPath: 'main',
+		body: { [key]: 123 },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('body.field');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
