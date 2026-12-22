@@ -11,7 +11,7 @@ type Engine = CloroSnapshot['engine'];
  * header, so the result says what the call cost (Hub meters managed-pricing
  * calls by it). The schema then parses the whole answer.
  */
-async function runMonitor(path: string, key: string, body: object) {
+export async function runMonitor(path: string, key: string, body: object) {
 	const answer = await sendCloroRequest(path, key, { method: 'POST', body });
 	const parsed = answer.body;
 	if (
@@ -26,7 +26,9 @@ async function runMonitor(path: string, key: string, body: object) {
 
 type Snapshot = Pick<CloroSnapshot, 'text' | 'model' | 'sourceUrls'>;
 
-function urls(items: readonly { url?: string; link?: string }[] | undefined) {
+type Linked = { url?: string | null; link?: string | null };
+
+function urls(items: readonly Linked[] | null | undefined) {
 	return (items ?? []).flatMap((item) => {
 		const url = item.url ?? item.link;
 		return url ? [url] : [];
@@ -83,7 +85,7 @@ export const chatgpt: CloroEndpoints['monitorChatgpt'] = async (ctx, input) => {
 		? parsed.prompt
 		: [parsed.prompt];
 	const snapshot = {
-		text: last?.text,
+		text: last?.text ?? undefined,
 		model: last?.model ?? undefined,
 		sourceUrls: urls(last?.sources),
 	};
@@ -98,30 +100,6 @@ export const chatgpt: CloroEndpoints['monitorChatgpt'] = async (ctx, input) => {
 	return response;
 };
 
-export const perplexity: CloroEndpoints['monitorPerplexity'] = async (
-	ctx,
-	input,
-) => {
-	const parsed = CloroEndpointInputSchemas.monitorPerplexity.parse(input);
-	const response = CloroEndpointOutputSchemas.monitorPerplexity.parse(
-		await runMonitor('v1/monitor/perplexity', ctx.key, parsed),
-	);
-
-	const snapshot = {
-		text: response.result.text,
-		sourceUrls: urls(response.result.sources),
-	};
-	await saveSnapshot(
-		ctx,
-		'perplexity',
-		parsed.prompt,
-		{ country: parsed.country, area: parsed.state },
-		snapshot,
-	);
-	await logRun(ctx, 'perplexity', snapshot);
-	return response;
-};
-
 export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	const parsed = CloroEndpointInputSchemas.monitorGemini.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGemini.parse(
@@ -129,7 +107,7 @@ export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(
@@ -143,27 +121,6 @@ export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	return response;
 };
 
-export const copilot: CloroEndpoints['monitorCopilot'] = async (ctx, input) => {
-	const parsed = CloroEndpointInputSchemas.monitorCopilot.parse(input);
-	const response = CloroEndpointOutputSchemas.monitorCopilot.parse(
-		await runMonitor('v1/monitor/copilot', ctx.key, parsed),
-	);
-
-	const snapshot = {
-		text: response.result.text,
-		sourceUrls: urls(response.result.sources),
-	};
-	await saveSnapshot(
-		ctx,
-		'copilot',
-		parsed.prompt,
-		{ country: parsed.country, area: parsed.state },
-		snapshot,
-	);
-	await logRun(ctx, 'copilot', snapshot);
-	return response;
-};
-
 export const googleAiMode: CloroEndpoints['monitorGoogleAiMode'] = async (
 	ctx,
 	input,
@@ -174,7 +131,7 @@ export const googleAiMode: CloroEndpoints['monitorGoogleAiMode'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(
@@ -201,7 +158,7 @@ export const googleSearch: CloroEndpoints['monitorGoogleSearch'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.aioverview?.text,
+		text: response.result.aioverview?.text ?? undefined,
 		sourceUrls: urls(response.result.organicResults),
 	};
 	await saveSnapshot(
@@ -236,5 +193,92 @@ export const googleNews: CloroEndpoints['monitorGoogleNews'] = async (
 		snapshot,
 	);
 	await logRun(ctx, 'googleNews', snapshot);
+	return response;
+};
+
+export const googleProduct: CloroEndpoints['monitorGoogleProduct'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorGoogleProduct.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorGoogleProduct.parse(
+		await runMonitor('v1/monitor/google/product', ctx.key, parsed),
+	);
+	// No snapshot: the token doesn't say which search it came from.
+	await logEventFromContext(
+		ctx,
+		'cloro.monitor.googleProduct',
+		{ count: response.result.productResults?.length ?? 0 },
+		'completed',
+	);
+	return response;
+};
+
+export const bingSearch: CloroEndpoints['monitorBingSearch'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorBingSearch.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorBingSearch.parse(
+		await runMonitor('v1/monitor/bing', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.aioverview?.text ?? undefined,
+		sourceUrls: urls(response.result.organicResults),
+	};
+	await saveSnapshot(
+		ctx,
+		'bing',
+		parsed.query,
+		{ country: parsed.country },
+		snapshot,
+	);
+	await logRun(ctx, 'bing', snapshot);
+	return response;
+};
+
+export const bingAiMode: CloroEndpoints['monitorBingAiMode'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorBingAiMode.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorBingAiMode.parse(
+		await runMonitor('v1/monitor/bing/aimode', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.text ?? undefined,
+		sourceUrls: urls(response.result.sources),
+	};
+	await saveSnapshot(
+		ctx,
+		'bingAimode',
+		parsed.prompt,
+		{ country: parsed.country, area: parsed.state },
+		snapshot,
+	);
+	await logRun(ctx, 'bingAimode', snapshot);
+	return response;
+};
+
+export const metaAi: CloroEndpoints['monitorMetaAi'] = async (ctx, input) => {
+	const parsed = CloroEndpointInputSchemas.monitorMetaAi.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorMetaAi.parse(
+		await runMonitor('v1/monitor/meta-ai', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.text ?? undefined,
+		sourceUrls: urls(response.result.sources),
+	};
+	await saveSnapshot(
+		ctx,
+		'metaAi',
+		parsed.prompt,
+		{ country: parsed.country, area: parsed.state },
+		snapshot,
+	);
+	await logRun(ctx, 'metaAi', snapshot);
 	return response;
 };

@@ -10,6 +10,26 @@ import { cloro } from './index';
 const HUB_URL = 'https://hub.test';
 const PROVIDER = 'https://api.cloro.dev/';
 
+// cloro's rows of Hub's job table: a task is charged once, when a read sees it
+// end, and read only by the customer who started it.
+const KINDS = [
+	{
+		plugin: 'cloro',
+		operation: 'tasks.create',
+		role: 'start',
+		id_path: 'task.id',
+		status_operation: 'tasks.get',
+	},
+	{
+		plugin: 'cloro',
+		operation: 'tasks.get',
+		role: 'status',
+		id_arg: 'taskId',
+		status_path: 'task.status',
+		usage_path: 'credits.creditsCharged',
+	},
+];
+
 // `unknown` because request bodies are parsed JSON, read with matchers.
 type Sent = { url: string; body: Record<string, unknown>; headers: Headers };
 
@@ -43,7 +63,7 @@ function mockNetwork(
 		if (url.endsWith('/managed-pricing/credentials')) {
 			body = { api_key: 'cloro-hub-minted-key', expires_in: 300, ...hubExtra };
 		} else if (url.endsWith('/managed-pricing/job-kinds')) {
-			body = { kinds: [] };
+			body = { kinds: KINDS };
 		} else if (url.startsWith(PROVIDER)) {
 			body = providerReply;
 			headers = providerHeaders;
@@ -56,6 +76,10 @@ function mockNetwork(
 	return {
 		toHub: () =>
 			sent.filter((s) => s.url.endsWith('/managed-pricing/credentials')),
+		jobStarts: () =>
+			sent.filter((s) => s.url.endsWith('/managed-pricing/jobs')),
+		jobReports: () =>
+			sent.filter((s) => s.url.endsWith('/managed-pricing/jobs/report')),
 		outcomes: () =>
 			sent.filter((s) => s.url.endsWith('/managed-pricing/usage/outcome')),
 		toProvider: () => sent.filter((s) => s.url.startsWith(PROVIDER)),
@@ -158,6 +182,68 @@ describe('cloro on managed pricing', () => {
 			expect(net.outcomes()[0]?.body).toEqual(
 				expect.objectContaining({ outcome: 'failed' }),
 			);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	const task = {
+		id: 'b27a21e1-7c39-4aa2-a347-23e828c426f9',
+		taskType: 'CHATGPT',
+		status: 'QUEUED',
+	};
+
+	it('tells Hub which task a customer started', async () => {
+		const net = mockNetwork(
+			{
+				success: true,
+				task,
+				credits: { creditsToCharge: 5, creditsCharged: null },
+			},
+			{},
+			{ usage_path: 'creditsCharged' },
+		);
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.cloro.api.tasks.create({
+				taskType: 'CHATGPT',
+				payload: { prompt: 'What does Stripe do?', country: 'US' },
+			});
+			expect(net.jobStarts()).toHaveLength(1);
+			expect(net.jobStarts()[0]?.body).toMatchObject({
+				plugin: 'cloro',
+				operation: 'tasks.create',
+				providerJobId: task.id,
+			});
+			// The charge waits for the task to end.
+			expect(net.outcomes().filter((o) => o.body.usage)).toHaveLength(0);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it("asks Hub for the task's key by its id, and reports what it cost", async () => {
+		const net = mockNetwork(
+			{
+				task: { ...task, status: 'COMPLETED' },
+				credits: { creditsToCharge: 5, creditsCharged: 7 },
+				response: answer.result,
+			},
+			{},
+		);
+		const { corsair, testDb } = await createClient();
+		try {
+			await corsair.cloro.api.tasks.get({ taskId: task.id });
+			expect(net.toHub()[0]?.body).toMatchObject({
+				operation: 'tasks.get',
+				jobId: task.id,
+			});
+			expect(net.jobReports()[0]?.body).toMatchObject({
+				operation: 'tasks.get',
+				providerJobId: task.id,
+				providerStatus: 'COMPLETED',
+				units: 7,
+			});
 		} finally {
 			testDb.cleanup();
 		}

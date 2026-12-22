@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { CloroEndpoints } from '..';
 import { makeCloroRequest } from '../client';
+import { runMonitor } from './monitor';
 import { CloroEndpointInputSchemas, CloroEndpointOutputSchemas } from './types';
 
 export const countries: CloroEndpoints['utilityCountries'] = async (
@@ -60,3 +61,19 @@ export const credits: CloroEndpoints['utilityCredits'] = async (ctx, input) => {
 	);
 	return result;
 };
+
+export const resolveGoogleLink: CloroEndpoints['utilityResolveGoogleLink'] =
+	async (ctx, input) => {
+		const parsed =
+			CloroEndpointInputSchemas.utilityResolveGoogleLink.parse(input);
+		const result = CloroEndpointOutputSchemas.utilityResolveGoogleLink.parse(
+			await runMonitor('v1/monitor/google/goto', ctx.key, parsed),
+		);
+		await logEventFromContext(
+			ctx,
+			'cloro.utility.resolveGoogleLink',
+			{},
+			'completed',
+		);
+		return result;
+	};
