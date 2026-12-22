@@ -437,7 +437,7 @@ export const routes = {
 	'domainsV2.listActions': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/{domain}/actions',
-		description: 'Returns a paginated list of recent actions for the domain.',
+		description: 'List recent actions for this customer and domain.',
 		riskLevel: 'read',
 		empty: false,
 	},

@@ -16,6 +16,22 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const godaddyEndpointInputSchemas = {
 	'domains.suggest': z.strictObject({
 		query: z.string().optional(),
@@ -337,7 +353,7 @@ export const godaddyEndpointInputSchemas = {
 	}),
 	'zones.listRecords': z.strictObject({
 		zone: pathId,
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		pageSize: z.number().int().optional(),
 		totalRequired: z.boolean().optional(),
 		fields: z.string().optional(),
@@ -5580,7 +5596,7 @@ export const godaddyEndpointInputSchemas = {
 		domain: pathId,
 		type: pathId,
 		name: pathId,
-		offset: z.number().int().optional(),
+		offset: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		limit: z.number().int().optional(),
 	}),
 	'domainsV1.replaceRecordsByName': z.strictObject({
@@ -10173,13 +10189,13 @@ export const godaddyEndpointInputSchemas = {
 			.optional(),
 		'registeredStores.default': z.boolean().optional(),
 		pageSize: z.number().int().optional(),
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		totalRequired: z.boolean().optional(),
 	}),
 	'channels.get': z.strictObject({ channelId: pathId }),
 	'customers.list': z.strictObject({
 		storeId: pathId,
-		page: z.number().int().optional(),
+		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 		pageSize: z.number().int().optional(),
 		pageToken: z.string().optional(),
 		totalRequired: z.boolean().optional(),
@@ -10565,24 +10581,26 @@ export const godaddyEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'domains.checkAvailability': z.looseObject({
-		domain: z.string().nullish(),
-		unicodeDomain: z.string().nullish(),
-		available: z.boolean().nullish(),
-		definitive: z.boolean().nullish(),
-		inventory: z.string().nullish(),
-		prices: z.array(z.looseObject({})).nullish(),
-		error: z
-			.looseObject({
-				name: z.string().nullish(),
-				correlationId: z.union([z.string(), z.number()]).nullish(),
-				message: z.string().nullish(),
-				informationLink: z.string().nullish(),
-				details: z.array(z.json()).nullish(),
-				links: z.array(z.json()).nullish(),
-			})
-			.nullish(),
-	}),
+	'domains.checkAvailability': z
+		.looseObject({
+			domain: z.string().nullish(),
+			unicodeDomain: z.string().nullish(),
+			available: z.boolean().nullish(),
+			definitive: z.boolean().nullish(),
+			inventory: z.string().nullish(),
+			prices: z.array(z.looseObject({})).nullish(),
+			error: z
+				.looseObject({
+					name: z.string().nullish(),
+					correlationId: z.union([z.string(), z.number()]).nullish(),
+					message: z.string().nullish(),
+					informationLink: z.string().nullish(),
+					details: z.array(z.json()).nullish(),
+					links: z.array(z.json()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domains.checkBulkAvailability': z.looseObject({
 		items: z.array(
 			z.looseObject({
@@ -10591,39 +10609,41 @@ export const godaddyEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'registrations.quote': z.looseObject({
-		quoteToken: z.string().nullish(),
-		expiresAt: z.string().nullish(),
-		domain: z.string().nullish(),
-		available: z.boolean().nullish(),
-		price: z
-			.looseObject({
-				currencyCode: z.string().nullish(),
-				value: numeric.nullish(),
-			})
-			.nullish(),
-		renewalPrice: z
-			.looseObject({
-				currencyCode: z.string().nullish(),
-				value: numeric.nullish(),
-			})
-			.nullish(),
-		period: numeric.nullish(),
-		resolved: z
-			.looseObject({
-				profileId: z.union([z.string(), z.number()]).nullish(),
-				contactSource: z.string().nullish(),
-				registrantSummary: z.string().nullish(),
-				autoRenew: z.boolean().nullish(),
-				privacy: z.boolean().nullish(),
-				nameServers: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-		requiredAgreements: z.array(z.looseObject({})).nullish(),
-		irreversible: z.boolean().nullish(),
-		inventory: z.string().nullish(),
-		fees: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
-	}),
+	'registrations.quote': z
+		.looseObject({
+			quoteToken: z.string().nullish(),
+			expiresAt: z.string().nullish(),
+			domain: z.string().nullish(),
+			available: z.boolean().nullish(),
+			price: z
+				.looseObject({
+					currencyCode: z.string().nullish(),
+					value: numeric.nullish(),
+				})
+				.nullish(),
+			renewalPrice: z
+				.looseObject({
+					currencyCode: z.string().nullish(),
+					value: numeric.nullish(),
+				})
+				.nullish(),
+			period: numeric.nullish(),
+			resolved: z
+				.looseObject({
+					profileId: z.union([z.string(), z.number()]).nullish(),
+					contactSource: z.string().nullish(),
+					registrantSummary: z.string().nullish(),
+					autoRenew: z.boolean().nullish(),
+					privacy: z.boolean().nullish(),
+					nameServers: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			requiredAgreements: z.array(z.looseObject({})).nullish(),
+			irreversible: z.boolean().nullish(),
+			inventory: z.string().nullish(),
+			fees: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'registrations.create': z.looseObject({
 		registrationId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
@@ -10700,22 +10720,26 @@ export const godaddyEndpointOutputSchemas = {
 		updatedAt: z.string().nullish(),
 		links: z.array(z.looseObject({})).nullish(),
 	}),
-	'profileSchemas.get': z.record(z.string(), z.json()),
-	'renewals.quote': z.looseObject({
-		domain: z.string().nullish(),
-		period: numeric.nullish(),
-		price: z
-			.looseObject({
-				currencyCode: z.string().nullish(),
-				value: numeric.nullish(),
-			})
-			.nullish(),
-		currentExpiresAt: z.string().nullish(),
-		resolvedNewExpiresAt: z.string().nullish(),
-		quoteToken: z.string().nullish(),
-		expiresAt: z.string().nullish(),
-		irreversible: z.boolean().nullish(),
-	}),
+	'profileSchemas.get': z
+		.record(z.string(), z.json())
+		.refine(hasResult, 'Missing response fields'),
+	'renewals.quote': z
+		.looseObject({
+			domain: z.string().nullish(),
+			period: numeric.nullish(),
+			price: z
+				.looseObject({
+					currencyCode: z.string().nullish(),
+					value: numeric.nullish(),
+				})
+				.nullish(),
+			currentExpiresAt: z.string().nullish(),
+			resolvedNewExpiresAt: z.string().nullish(),
+			quoteToken: z.string().nullish(),
+			expiresAt: z.string().nullish(),
+			irreversible: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'renewals.create': z.looseObject({
 		renewalId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
@@ -10780,7 +10804,10 @@ export const godaddyEndpointOutputSchemas = {
 			),
 			links: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'items'),
+			'Expected items collection',
+		),
 	'domains.get': z.looseObject({
 		domain: z.string().nullish(),
 		idnDomain: z.string().nullish(),
@@ -10886,35 +10913,42 @@ export const godaddyEndpointOutputSchemas = {
 			totalPages: numeric.nullish(),
 			links: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
-	'zones.createRecord': z.looseObject({
-		recordId: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		type: z.string().nullish(),
-		data: z.string().nullish(),
-		ttl: numeric.nullish(),
-		priority: numeric.nullish(),
-		service: z.string().nullish(),
-		port: numeric.nullish(),
-		weight: numeric.nullish(),
-		protocol: z.string().nullish(),
-		flag: numeric.nullish(),
-		tag: z.string().nullish(),
-	}),
-	'zones.replaceRecord': z.looseObject({
-		recordId: z.union([z.string(), z.number()]).nullish(),
-		name: z.string().nullish(),
-		type: z.string().nullish(),
-		data: z.string().nullish(),
-		ttl: numeric.nullish(),
-		priority: numeric.nullish(),
-		service: z.string().nullish(),
-		port: numeric.nullish(),
-		weight: numeric.nullish(),
-		protocol: z.string().nullish(),
-		flag: numeric.nullish(),
-		tag: z.string().nullish(),
-	}),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'items'),
+			'Expected items collection',
+		),
+	'zones.createRecord': z
+		.looseObject({
+			recordId: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			type: z.string().nullish(),
+			data: z.string().nullish(),
+			ttl: numeric.nullish(),
+			priority: numeric.nullish(),
+			service: z.string().nullish(),
+			port: numeric.nullish(),
+			weight: numeric.nullish(),
+			protocol: z.string().nullish(),
+			flag: numeric.nullish(),
+			tag: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'zones.replaceRecord': z
+		.looseObject({
+			recordId: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			type: z.string().nullish(),
+			data: z.string().nullish(),
+			ttl: numeric.nullish(),
+			priority: numeric.nullish(),
+			service: z.string().nullish(),
+			port: numeric.nullish(),
+			weight: numeric.nullish(),
+			protocol: z.string().nullish(),
+			flag: numeric.nullish(),
+			tag: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'zones.deleteRecord': z.null(),
 	'operations.get': z.looseObject({
 		operationId: z.union([z.string(), z.number()]).nullish(),
@@ -10976,24 +11010,28 @@ export const godaddyEndpointOutputSchemas = {
 			url: z.string().nullish(),
 		}),
 	),
-	'domainsV1.checkAvailability': z.looseObject({
-		available: z.boolean().nullish(),
-		currency: z.string().nullish(),
-		definitive: z.boolean().nullish(),
-		domain: z.string().nullish(),
-		period: numeric.nullish(),
-		price: numeric.nullish(),
-	}),
+	'domainsV1.checkAvailability': z
+		.looseObject({
+			available: z.boolean().nullish(),
+			currency: z.string().nullish(),
+			definitive: z.boolean().nullish(),
+			domain: z.string().nullish(),
+			period: numeric.nullish(),
+			price: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domainsV1.checkBulkAvailability': z.looseObject({
 		domains: z.array(z.looseObject({})),
 	}),
 	'domainsV1.validateContacts': z.null(),
-	'domainsV1.purchase': z.looseObject({
-		currency: z.string().nullish(),
-		itemCount: numeric.nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		total: numeric.nullish(),
-	}),
+	'domainsV1.purchase': z
+		.looseObject({
+			currency: z.string().nullish(),
+			itemCount: numeric.nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			total: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domainsV1.getPurchaseSchema': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		models: z.array(z.record(z.string(), z.json())).nullish(),
@@ -11120,41 +11158,47 @@ export const godaddyEndpointOutputSchemas = {
 	'domainsV1.replaceRecordsByName': z.null(),
 	'domainsV1.deleteRecordsByName': z.null(),
 	'domainsV1.replaceRecordsByType': z.null(),
-	'domainsV1.renew': z.looseObject({
-		currency: z.string().nullish(),
-		itemCount: numeric.nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		total: numeric.nullish(),
-	}),
-	'domainsV1.transferIn': z.looseObject({
-		currency: z.string().nullish(),
-		itemCount: numeric.nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		total: numeric.nullish(),
-	}),
+	'domainsV1.renew': z
+		.looseObject({
+			currency: z.string().nullish(),
+			itemCount: numeric.nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			total: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domainsV1.transferIn': z
+		.looseObject({
+			currency: z.string().nullish(),
+			itemCount: numeric.nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			total: numeric.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domainsV1.verifyEmail': z.null(),
 	'domainsV2.cancelRegistrantChange': z.null(),
-	'domainsV2.getRegistrantChange': z.looseObject({
-		createDate: z.string().nullish(),
-		gainingContact: z
-			.looseObject({
-				email: z.string().nullish(),
-				firstName: z.string().nullish(),
-				lastName: z.string().nullish(),
-				organization: z.string().nullish(),
-			})
-			.nullish(),
-		losingContact: z
-			.looseObject({
-				email: z.string().nullish(),
-				firstName: z.string().nullish(),
-				lastName: z.string().nullish(),
-				organization: z.string().nullish(),
-			})
-			.nullish(),
-		otherDomainsAffected: numeric.nullish(),
-		shopperEmail: z.string().nullish(),
-	}),
+	'domainsV2.getRegistrantChange': z
+		.looseObject({
+			createDate: z.string().nullish(),
+			gainingContact: z
+				.looseObject({
+					email: z.string().nullish(),
+					firstName: z.string().nullish(),
+					lastName: z.string().nullish(),
+					organization: z.string().nullish(),
+				})
+				.nullish(),
+			losingContact: z
+				.looseObject({
+					email: z.string().nullish(),
+					firstName: z.string().nullish(),
+					lastName: z.string().nullish(),
+					organization: z.string().nullish(),
+				})
+				.nullish(),
+			otherDomainsAffected: numeric.nullish(),
+			shopperEmail: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'domainsV2.replaceNameservers': z.null(),
 	'domainsV2.requestTransfer': z.null(),
 	'domainsV2.acceptTransferIn': z.null(),
@@ -11328,7 +11372,10 @@ export const godaddyEndpointOutputSchemas = {
 			totalPages: numeric.nullish(),
 			links: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'items'),
+			'Expected items collection',
+		),
 	'channels.get': z.looseObject({
 		channelId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -11358,7 +11405,10 @@ export const godaddyEndpointOutputSchemas = {
 			totalPages: numeric.nullish(),
 			customers: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'customers'),
+			'Expected customers collection',
+		),
 	'customers.create': z.looseObject({
 		links: z.array(z.looseObject({})),
 	}),
@@ -11404,7 +11454,10 @@ export const godaddyEndpointOutputSchemas = {
 			pageToken: z.string().nullish(),
 			links: z.array(z.looseObject({})).nullish(),
 		})
-		.partial(),
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'items'),
+			'Expected items collection',
+		),
 	'payments.create': z.looseObject({
 		paymentRequestId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
@@ -11497,9 +11550,11 @@ export const godaddyEndpointOutputSchemas = {
 			errors: z.array(z.looseObject({ message: z.string().nullish() })),
 		}),
 	]),
-	'certificates.create': z.looseObject({
-		certificateId: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'certificates.create': z
+		.looseObject({
+			certificateId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'certificates.validate': z.null(),
 	'certificates.get': z.looseObject({
 		certificateId: z.union([z.string(), z.number()]).nullish(),
@@ -11602,6 +11657,8 @@ export const godaddyEndpointOutputSchemas = {
 	'certificates.reissue': z.null(),
 	'certificates.renew': z.null(),
 	'certificates.revoke': z.null(),
-	'certificates.getSiteSeal': z.looseObject({ html: z.string().nullish() }),
+	'certificates.getSiteSeal': z
+		.looseObject({ html: z.string().nullish() })
+		.refine(hasResult, 'Missing response fields'),
 	'certificates.verifyDomainControl': z.null(),
 };
