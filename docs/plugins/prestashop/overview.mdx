@@ -6,11 +6,11 @@ description: "Manage PrestaShop catalog, order, inventory, customer, tax and sto
 
 Use **PrestaShop** through Corsair: one client, typed API calls.
 
-On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. PUT replaces the resource and PATCH changes selected fields. Nested associations require separate resource calls. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
+On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Also enable POST for creates, PATCH for partial changes, PUT for replacements and DELETE for removal on each relevant resource. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. PUT replaces the resource and PATCH changes selected fields. Nested associations require separate resource calls. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
 
 **What you get:**
 
-- 281 typed API operations
+- 331 typed API operations
 
 ## Setup
 
@@ -113,7 +113,14 @@ await tenant.prestashop.api.products.list({ limit: '0,1' });
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.prestashop.api.addresses.create({
-	body: { name: 'Store record' },
+	body: {
+		id_country: 1,
+		alias: 'Office',
+		lastname: 'Smith',
+		firstname: 'Alex',
+		address1: '10 Example Road',
+		city: 'London',
+	},
 });
 ```
 
