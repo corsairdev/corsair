@@ -10770,15 +10770,17 @@ export const godaddyEndpointOutputSchemas = {
 		updatedAt: z.string().nullish(),
 		links: z.array(z.looseObject({})).nullish(),
 	}),
-	'domains.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				domain: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		links: z.array(z.looseObject({})).nullish(),
-	}),
+	'domains.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					domain: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			links: z.array(z.looseObject({})).nullish(),
+		})
+		.partial(),
 	'domains.get': z.looseObject({
 		domain: z.string().nullish(),
 		idnDomain: z.string().nullish(),
@@ -10871,18 +10873,20 @@ export const godaddyEndpointOutputSchemas = {
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
-	'zones.listRecords': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				data: z.string().nullish(),
-			}),
-		),
-		totalItems: numeric.nullish(),
-		totalPages: numeric.nullish(),
-		links: z.array(z.looseObject({})).nullish(),
-	}),
+	'zones.listRecords': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					data: z.string().nullish(),
+				}),
+			),
+			totalItems: numeric.nullish(),
+			totalPages: numeric.nullish(),
+			links: z.array(z.looseObject({})).nullish(),
+		})
+		.partial(),
 	'zones.createRecord': z.looseObject({
 		recordId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -11311,18 +11315,20 @@ export const godaddyEndpointOutputSchemas = {
 		total: numeric.nullish(),
 		yyyymm: z.string().nullish(),
 	}),
-	'channels.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		totalItems: numeric.nullish(),
-		totalPages: numeric.nullish(),
-		links: z.array(z.looseObject({})).nullish(),
-	}),
+	'channels.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			totalItems: numeric.nullish(),
+			totalPages: numeric.nullish(),
+			links: z.array(z.looseObject({})).nullish(),
+		})
+		.partial(),
 	'channels.get': z.looseObject({
 		channelId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -11345,12 +11351,14 @@ export const godaddyEndpointOutputSchemas = {
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
-	'customers.list': z.looseObject({
-		links: z.array(z.looseObject({})),
-		totalItems: numeric.nullish(),
-		totalPages: numeric.nullish(),
-		customers: z.array(z.looseObject({})).nullish(),
-	}),
+	'customers.list': z
+		.looseObject({
+			links: z.array(z.looseObject({})),
+			totalItems: numeric.nullish(),
+			totalPages: numeric.nullish(),
+			customers: z.array(z.looseObject({})).nullish(),
+		})
+		.partial(),
 	'customers.create': z.looseObject({
 		links: z.array(z.looseObject({})),
 	}),
@@ -11383,18 +11391,20 @@ export const godaddyEndpointOutputSchemas = {
 		}),
 		links: z.array(z.looseObject({})).nullish(),
 	}),
-	'payments.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				type: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		currentPage: numeric.nullish(),
-		pageSize: numeric.nullish(),
-		pageToken: z.string().nullish(),
-		links: z.array(z.looseObject({})).nullish(),
-	}),
+	'payments.list': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					type: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			currentPage: numeric.nullish(),
+			pageSize: numeric.nullish(),
+			pageToken: z.string().nullish(),
+			links: z.array(z.looseObject({})).nullish(),
+		})
+		.partial(),
 	'payments.create': z.looseObject({
 		paymentRequestId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),

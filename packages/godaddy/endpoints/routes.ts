@@ -624,7 +624,8 @@ export const routes = {
 	'orders.execute': {
 		method: 'POST',
 		path: '/v1/commerce/order-subgraph',
-		description: 'Proxies GraphQL to the order subgraph.',
+		description:
+			'Run an order query or mutation. A mutation can change orders and billing.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -307,26 +307,6 @@ it.each(cases.filter((item) => item.response === null))(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).not.toContain(key);
-});
-
 it('delivers PEMs as named Corsair files', async () => {
 	const c = cases.find((c) => c.id === 'certificates.download')!;
 	mock.mockResolvedValueOnce(
@@ -371,3 +351,104 @@ it.each(providerSamples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'domains.list',
+	'zones.listRecords',
+	'channels.list',
+	'customers.list',
+	'payments.list',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'zones.listRecords')!;
+	const save = cases.find((x) => x.id === 'zones.createRecord')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					items: [
+						{
+							type: 'TXT',
+							name: '@',
+							data: content,
+							ttl: 600,
+							recordId: 'rec',
+						},
+					],
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		items: Array<{ data: string }>;
+	};
+	const value = result.items![0]!.data!;
+	expect(value).toBe(content);
+	await call(save.id, {
+		...save.args,
+		body: { name: '@', type: 'TXT', ttl: 600, data: value },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).data).toBe(content);
+});
+
+it('masks only the callback password and rejects the placeholder before sending', async () => {
+	const c = cases.find((x) => x.id === 'payments.get')!;
+	const link = 'https://account:example@example.org/hooks?target=2';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...(c.response as object),
+			callbackConfig: { url: link },
+			info: link,
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		callbackConfig: { url: 'https://account:***@example.org/hooks?target=2' },
+		info: link,
+	});
+	await expect(
+		call('certificates.setCallback', {
+			certificateId: '1',
+			callbackUrl: 'https://account:***@example.org/hooks',
+		}),
+	).rejects.toThrow('real callback password');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('returns a pending purchase without an order id and accepts the resulting domain for DNS', async () => {
+	const buy = cases.find((x) => x.id === 'registrations.create')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'PENDING' }, { status: 202 }),
+	);
+	await expect(call(buy.id, buy.args)).resolves.toMatchObject({
+		status: 'PENDING',
+	});
+	const dns = cases.find((x) => x.id === 'zones.createRecord')!;
+	mock.mockResolvedValueOnce(reply(dns.response, 201));
+	await call(dns.id, { ...dns.args, zone: 'example.org' });
+	expect(String(mock.mock.calls[1]![0])).toContain('example.org');
+});
