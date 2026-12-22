@@ -13,9 +13,9 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `hosting.buildManifest`
 
-Build an agent manifest for a site and return the bytes to sign.
+Prepare the Agent Presence Manifest without publishing it.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.porkbun.api.hosting.buildManifest({
@@ -49,7 +49,7 @@ await corsair.porkbun.api.hosting.buildManifest({
     updated?: string,
     id?: string | number,
     description?: string,
-    ttl?: number
+    ttl?: number | string
   }[],
   entity?: Record<string, JsonValue>,
   policy?: Record<string, JsonValue>,
@@ -110,7 +110,7 @@ await corsair.porkbun.api.hosting.buildManifest({
 
 `hosting.create`
 
-Buy a hosting plan (static, WordPress or paid Link in Bio).
+Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -150,47 +150,47 @@ await corsair.porkbun.api.hosting.create({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `orderId` | `string \| number \| null` | No | — |
-| `hosting` | `object \| null` | No | — |
-| `charged` | `number \| string \| null` | No | — |
-| `cost` | `object \| null` | No | — |
-| `message` | `string \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="hosting full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  domain?: string | null,
-  product?: string | null,
-  plan?: string | null,
-  server?: string | null,
-  status?: string | null,
-  trial?: boolean | null,
-  trialEndsAt?: string | null,
-  autoRenew?: boolean | null,
-  sku?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="cost full type">
-
-```text
-{
-  amount?: number | string | null,
-  formatted?: string | null,
-  interval?: string | null
-} | null
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
+  status: SUCCESS,
+  orderId?: string | number | null,
+  hosting?: {
+    domain?: string | null,
+    product?: string | null,
+    plan?: string | null,
+    server?: string | null,
+    status?: string | null,
+    trial?: boolean | null,
+    trialEndsAt?: string | null,
+    autoRenew?: boolean | null,
+    sku?: string | null
+  } | null,
+  charged?: number | string | null,
+  cost?: {
+    amount?: number | string | null,
+    formatted?: string | null,
+    interval?: string | null
+  } | null,
+  message?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -201,7 +201,7 @@ await corsair.porkbun.api.hosting.create({
 
 Take an on-demand backup.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.porkbun.api.hosting.createBackup({
@@ -296,7 +296,7 @@ await corsair.porkbun.api.hosting.createDirectory({
 
 Create a staging site.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.porkbun.api.hosting.createStaging({
@@ -742,9 +742,9 @@ await corsair.porkbun.api.hosting.get({ domain: 'example.com' });
 
 `hosting.getFile`
 
-Download website files as Corsair files. A batch may also include paths with errors.
+Read files from Secure Static Hosting. Each returned item contains a file or a failure for that path.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.porkbun.api.hosting.getFile({
@@ -1423,7 +1423,7 @@ await corsair.porkbun.api.hosting.setStagingEnvironment({
 
 `hosting.setStagingGate`
 
-Set staging password protection.
+Change staging access. Set your own password since the response hides it. Turning the gate off exposes the staging site.
 
 **Risk:** `destructive`
 

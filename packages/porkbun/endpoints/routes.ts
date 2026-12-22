@@ -42,7 +42,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/create/{domain}',
 		description:
-			'Register a domain, paid from account credit, directly in USDC, or by card.',
+			'Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -50,7 +50,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/renew/{domain}',
 		description:
-			'Renew a domain, paid from account credit, directly in USDC, or by card.',
+			'Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -58,7 +58,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/transfer/{domain}',
 		description:
-			'Initiates an inbound domain transfer to Porkbun, paid from account credit, directly in USDC, or by card.',
+			'Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -75,7 +75,7 @@ export const routes = {
 		path: '/domain/prepareTransfer/{domain}',
 		description:
 			'Create the Porkbun DNS zone for a domain whose inbound transfer is held at `PENDINGDNS`, so records can be added **before** the domain moves.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'domain.startTransfer': {
@@ -150,7 +150,8 @@ export const routes = {
 	'domain.updateNameservers': {
 		method: 'POST',
 		path: '/domain/updateNs/{domain}',
-		description: 'Update the nameservers for the domain at the registry.',
+		description:
+			'Replace the entire nameserver set at the registry. Use dryRun to preview the change.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -260,7 +261,7 @@ export const routes = {
 		method: 'POST',
 		path: '/dns/editByNameType/{domain}/{type}/{subdomain}',
 		description:
-			'Replace the content of all records matching the given subdomain and type.',
+			'Replace all matching records at the specified subdomain. An explicit empty string targets the root domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -275,7 +276,7 @@ export const routes = {
 		method: 'POST',
 		path: '/dns/deleteByNameType/{domain}/{type}/{subdomain}',
 		description:
-			'Delete all DNS records matching the given subdomain and type.',
+			'Delete all matching records at the specified subdomain. An explicit empty string targets the root domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -297,7 +298,8 @@ export const routes = {
 	'closeout.buy': {
 		method: 'POST',
 		path: '/closeout/buy/{domain}',
-		description: 'Buy a closeout outright.',
+		description:
+			'Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -378,7 +380,8 @@ export const routes = {
 	'hosting.create': {
 		method: 'POST',
 		path: '/hosting/create/{domain}',
-		description: 'Buy a hosting plan (static, WordPress or paid Link in Bio).',
+		description:
+			'Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -408,8 +411,8 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/getFile/{domain}',
 		description:
-			'Download website files as Corsair files. A batch may also include paths with errors.',
-		riskLevel: 'destructive',
+			'Read files from Secure Static Hosting. Each returned item contains a file or a failure for that path.',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'hosting.deleteFile': {
@@ -469,7 +472,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/createMailbox/{domain}',
 		description:
-			'Buy one email hosting mailbox ($36.00 a year, renewing automatically; the current price is in /email/getMailboxes) and set it up in the same call.',
+			'Create a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -477,7 +480,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/renewMailbox/{domain}',
 		description:
-			'Add a year to a mailbox now, at its renewal price (`renewalPrice` in /email/getMailboxes; $36.00, or the legacy price for mailboxes that still qualify).',
+			'Renew a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -507,14 +510,16 @@ export const routes = {
 	'account.setAutoTopUp': {
 		method: 'POST',
 		path: '/account/autoTopup',
-		description: 'Set the top-up amount, and/or switch auto top-up on or off.',
+		description:
+			'Configure automatic charges to your saved payment method when account credit drops below the threshold.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'account.topUp': {
 		method: 'POST',
 		path: '/account/topup',
-		description: 'Top up account credit now.',
+		description:
+			'Charge the saved payment method now. Omitting amount uses the configured amount or $50 by default. Use dryRun to preview first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -956,7 +961,7 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/createBackup/{domain}',
 		description: 'Take an on-demand backup.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'hosting.deleteBackup': {
@@ -984,7 +989,7 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/createStaging/{domain}',
 		description: 'Create a staging site.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'hosting.resetStaging': {
@@ -1011,7 +1016,8 @@ export const routes = {
 	'hosting.setStagingGate': {
 		method: 'POST',
 		path: '/hosting/setStagingGate/{domain}',
-		description: 'Set staging password protection.',
+		description:
+			'Change staging access. Set your own password since the response hides it. Turning the gate off exposes the staging site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1108,9 +1114,8 @@ export const routes = {
 	'hosting.buildManifest': {
 		method: 'POST',
 		path: '/hosting/manifest/{domain}',
-		description:
-			'Build an agent manifest for a site and return the bytes to sign.',
-		riskLevel: 'destructive',
+		description: 'Prepare the Agent Presence Manifest without publishing it.',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'hosting.publishManifest': {
@@ -1123,7 +1128,8 @@ export const routes = {
 	'linkinbio.addScheduledLink': {
 		method: 'POST',
 		path: '/linkinbio/addLink/{domain}',
-		description: 'Change link visibility, dates or access restrictions.',
+		description:
+			'Add a link with a schedule or access restrictions. Publishing it affects the live page.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

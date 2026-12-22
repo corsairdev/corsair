@@ -91,7 +91,7 @@ await corsair.porkbun.api.email.addForward({
 
 `email.createMailbox`
 
-Buy one email hosting mailbox ($36.00 a year, renewing automatically; the current price is in /email/getMailboxes) and set it up in the same call.
+Create a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -131,37 +131,44 @@ await corsair.porkbun.api.email.createMailbox({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `domain` | `string \| null` | No | — |
-| `mailbox` | `object \| null` | No | — |
-| `dnsChanges` | `Record<string, JsonValue> \| null` | No | — |
-| `clientSettings` | `Record<string, JsonValue> \| null` | No | — |
-| `orderId` | `string \| number \| null` | No | — |
-| `charged` | `number \| string \| null` | No | — |
-| `message` | `string \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="mailbox full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  address?: string | null,
-  status?: string | null,
-  trial?: boolean | null,
-  expires?: string | null,
-  quota?: string | null,
-  autoRenews?: boolean | null,
-  renewalPrice?: number | string | null
-} | null
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
+  status: SUCCESS,
+  domain?: string | null,
+  mailbox?: {
+    id?: string | number | null,
+    address?: string | null,
+    status?: string | null,
+    trial?: boolean | null,
+    expires?: string | null,
+    quota?: string | null,
+    autoRenews?: boolean | null,
+    renewalPrice?: number | string | null
+  } | null,
+  dnsChanges?: Record<string, JsonValue> | null,
+  clientSettings?: Record<string, JsonValue> | null,
+  orderId?: string | number | null,
+  charged?: number | string | null,
+  message?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -333,7 +340,7 @@ await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
 
 `email.renewMailbox`
 
-Add a year to a mailbox now, at its renewal price (`renewalPrice` in /email/getMailboxes; $36.00, or the legacy price for mailboxes that still qualify).
+Renew a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -372,16 +379,32 @@ await corsair.porkbun.api.email.renewMailbox({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `mailbox` | `Record<string, JsonValue> \| null` | No | — |
-| `orderId` | `string \| number \| null` | No | — |
-| `charged` | `number \| string \| null` | No | — |
-| `message` | `string \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
+  status: SUCCESS,
+  mailbox?: Record<string, JsonValue> | null,
+  orderId?: string | number | null,
+  charged?: number | string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

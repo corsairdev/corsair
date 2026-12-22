@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `closeout.buy`
 
-Buy a closeout outright.
+Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -49,19 +49,35 @@ await corsair.porkbun.api.closeout.buy({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `domain` | `string \| null` | No | — |
-| `orderId` | `string \| number \| null` | No | — |
-| `closeoutId` | `string \| number \| null` | No | — |
-| `closeoutPrice` | `number \| string \| null` | No | — |
-| `renewalPrice` | `number \| string \| null` | No | — |
-| `totalPrice` | `number \| string \| null` | No | — |
-| `message` | `string \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
+  status: SUCCESS,
+  domain?: string | null,
+  orderId?: string | number | null,
+  closeoutId?: string | number | null,
+  closeoutPrice?: number | string | null,
+  renewalPrice?: number | string | null,
+  totalPrice?: number | string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

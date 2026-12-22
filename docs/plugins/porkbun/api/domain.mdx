@@ -801,7 +801,7 @@ await corsair.porkbun.api.domain.listTransfers({});
 
 Create the Porkbun DNS zone for a domain whose inbound transfer is held at `PENDINGDNS`, so records can be added **before** the domain moves.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.porkbun.api.domain.prepareTransfer({ domain: 'example.com' });
@@ -835,7 +835,7 @@ await corsair.porkbun.api.domain.prepareTransfer({ domain: 'example.com' });
 
 `domain.register`
 
-Register a domain, paid from account credit, directly in USDC, or by card.
+Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -881,6 +881,16 @@ await corsair.porkbun.api.domain.register({
 
 ```text
 {
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
   status?: string | null,
   domain?: string | null,
   cost?: number | string | null,
@@ -921,7 +931,7 @@ await corsair.porkbun.api.domain.register({
 
 `domain.renew`
 
-Renew a domain, paid from account credit, directly in USDC, or by card.
+Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -964,6 +974,16 @@ await corsair.porkbun.api.domain.renew({
 
 ```text
 {
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
   status?: string | null,
   domain?: string | null,
   expirationDate?: string | null,
@@ -1053,7 +1073,7 @@ await corsair.porkbun.api.domain.startTransfer({
 
 `domain.transfer`
 
-Initiates an inbound domain transfer to Porkbun, paid from account credit, directly in USDC, or by card.
+Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
 
 **Risk:** `destructive`
 
@@ -1098,6 +1118,16 @@ await corsair.porkbun.api.domain.transfer({
 
 ```text
 {
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string,
+  x402Url?: string,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string
+} | {
   status?: string | null,
   domain?: string | null,
   orderId?: string | number | null,
@@ -1371,7 +1401,7 @@ await corsair.porkbun.api.domain.updateGlue({
 
 `domain.updateNameservers`
 
-Update the nameservers for the domain at the registry.
+Replace the entire nameserver set at the registry. Use dryRun to preview the change.
 
 **Risk:** `destructive`
 
@@ -1397,7 +1427,8 @@ await corsair.porkbun.api.domain.updateNameservers({
 
 ```text
 {
-  ns: string[]
+  ns: string[],
+  dryRun?: boolean
 }
 ```
 </Accordion>

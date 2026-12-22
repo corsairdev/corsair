@@ -99,7 +99,7 @@ it.each(cases)(
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			c.id === 'hosting.uploadWordPressMedia'
 				? { data: 'SGk=', filename: 'note.txt' }
-				: c.args.body,
+				: (c.args.body ?? (c.method === 'POST' ? {} : undefined)),
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('Accept')).toBe('application/json');
@@ -361,8 +361,9 @@ it.each(providerSamples)(
 	},
 );
 
-it('prevents read-only execution of manifest builds that can mark site files', () => {
-	expect(endpointMeta['hosting.buildManifest'].riskLevel).toBe('destructive');
+it('treats manifest preparation and file downloads as reads', () => {
+	expect(endpointMeta['hosting.buildManifest'].riskLevel).toBe('read');
+	expect(endpointMeta['hosting.getFile'].riskLevel).toBe('read');
 });
 
 it('passes through the machine code without echoing the error message', async () => {
@@ -617,3 +618,90 @@ it.each([
 		);
 	},
 );
+
+it.each(['INVALID_API_KEYS_001', 'API_KEY_REQUIRED'])(
+	'maps %s to authentication failure on both vendor paths',
+	async (code) => {
+		for (const status of [200, 400]) {
+			mock.mockResolvedValueOnce(
+				Response.json({ status: 'ERROR', code }, { status }),
+			);
+			await expect(call('account.ping', {})).rejects.toMatchObject({
+				status: 401,
+			});
+		}
+	},
+);
+it.each(['card', 'usdc'])(
+	'returns the %s payment handoff without retrying or charging',
+	async (payWith) => {
+		const request = cases.find((x) => x.id === 'domain.register')!;
+		const checkout =
+			payWith === 'card'
+				? { payUrl: 'https://example.org/checkout', cardPaymentId: 'c1' }
+				: { x402Url: 'https://example.org/x402', usdcCheckoutId: 'u1' };
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{ status: 'ERROR', code: 'PAYMENT_REQUIRED', ...checkout },
+				{ status: 402 },
+			),
+		);
+		expect(
+			await call(request.id, {
+				...request.args,
+				body: { ...(request.args.body as object), payWith },
+			}),
+		).toMatchObject({
+			status: 'PAYMENT_REQUIRED',
+			charged: false,
+			...checkout,
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it('returns header-only USDC terms for the caller to review', async () => {
+	const request = cases.find((x) => x.id === 'domain.register')!;
+	mock.mockResolvedValueOnce(
+		new Response(null, {
+			status: 402,
+			headers: { 'PAYMENT-REQUIRED': 'example-terms' },
+		}),
+	);
+	expect(
+		await call(request.id, {
+			...request.args,
+			body: { ...(request.args.body as object), payWith: 'usdc' },
+		}),
+	).toMatchObject({
+		status: 'PAYMENT_REQUIRED',
+		charged: false,
+		paymentRequired: 'example-terms',
+	});
+});
+it.each(['dns.updateByNameType', 'dns.deleteByNameType'] as const)(
+	'requires an explicit root or subdomain for %s',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		await expect(call(id, { ...c.args, subdomain: undefined })).rejects.toThrow(
+			'subdomain',
+		);
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		await call(id, { ...c.args, subdomain: '' });
+		expect(new URL(String(mock.mock.calls[0]![0])).search).toBe('');
+	},
+);
+it('normalizes numeric record fields and refuses an empty nameserver set', async () => {
+	const c = cases.find((x) => x.id === 'dns.updateRecord')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, body: { ttl: '600', prio: '10' } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		ttl: 600,
+		prio: 10,
+	});
+	await expect(
+		call('domain.updateNameservers', {
+			domain: 'example.org',
+			body: { ns: [] },
+		}),
+	).rejects.toThrow();
+});

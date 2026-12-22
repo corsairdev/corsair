@@ -167,8 +167,10 @@ export async function send(
 			(value === undefined || value === '') &&
 			id.startsWith('dns.') &&
 			id.endsWith('ByNameType')
-		)
+		) {
+			fields[name] = undefined;
 			return '';
+		}
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
@@ -192,7 +194,7 @@ export async function send(
 		headers.set('Idempotency-Key', fields.idempotencyKey);
 		fields.idempotencyKey = undefined;
 	}
-	let body = fields.body;
+	let body = fields.body ?? (method === 'POST' ? {} : undefined);
 	if (body && typeof body === 'object') {
 		if (
 			id === 'hosting.deploy' &&
@@ -259,11 +261,53 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		const code = errorCode(await read(response).catch(() => ''), key);
+		const text = await read(response).catch(() => '');
+		const code = errorCode(text, key);
+		if (
+			response.status === 402 &&
+			[
+				'domain.register',
+				'domain.renew',
+				'domain.transfer',
+				'closeout.buy',
+				'hosting.create',
+				'email.createMailbox',
+				'email.renewMailbox',
+			].includes(id) &&
+			body &&
+			typeof body === 'object' &&
+			'payWith' in body &&
+			(body.payWith === 'card' || body.payWith === 'usdc')
+		) {
+			const terms = response.headers.get('PAYMENT-REQUIRED');
+			const payload = z
+				.object({
+					payUrl: z.string().url().optional(),
+					x402Url: z.string().url().optional(),
+					cardPaymentId: z.union([z.string(), z.number()]).optional(),
+					usdcCheckoutId: z.union([z.string(), z.number()]).optional(),
+					expiresAt: z.string().optional(),
+				})
+				.safeParse(parsePayment(text));
+			if (
+				(code.trim() === 'PAYMENT_REQUIRED' || (!code && terms)) &&
+				payload.success &&
+				(terms || payload.data.payUrl || payload.data.x402Url)
+			) {
+				return {
+					...payload.data,
+					status: 'PAYMENT_REQUIRED',
+					method: body.payWith,
+					charged: false,
+					...(terms ? { paymentRequired: terms } : {}),
+				};
+			}
+		}
+		const status = invalidKey(code) ? 401 : response.status;
 		throw new ApiError(
 			{ method, url: id },
 			{
-				status: response.status,
+				status,
 				ok: false,
 				statusText: 'Request failed',
 				url: id,
@@ -293,6 +337,7 @@ export async function send(
 		) {
 			const code = errorCode(text, key);
 			const status =
+				invalidKey(code) ||
 				/^(?: INVALID_API_KEY| INVALID_API_KEYS| INVALID_CREDENTIALS| AUTHENTICATION_FAILED| UNAUTHORIZED| INVALID_SECRET_API_KEY| AUTH_FAILED)$/.test(
 					code,
 				)
@@ -347,5 +392,16 @@ export async function send(
 			);
 		}
 		return undefined;
+	}
+}
+
+function invalidKey(code: string) {
+	return ['INVALID_API_KEYS_001', 'API_KEY_REQUIRED'].includes(code.trim());
+}
+function parsePayment(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return {};
 	}
 }

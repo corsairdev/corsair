@@ -197,7 +197,10 @@ export const porkbunEndpointInputSchemas = {
 			.regex(/^[!-~]+$/)
 			.optional(),
 		domain: pathId,
-		body: z.strictObject({ ns: z.array(z.string()) }),
+		body: z.strictObject({
+			ns: z.array(z.string().min(1)).min(1),
+			dryRun: z.boolean().optional(),
+		}),
 	}),
 	'domain.getGlue': z.strictObject({ domain: pathId }),
 	'domain.createGlue': z.strictObject({
@@ -406,8 +409,18 @@ export const porkbunEndpointInputSchemas = {
 				'OPENPGPKEY',
 			]),
 			content: z.string(),
-			ttl: z.number().int().optional(),
-			prio: z.number().int().optional(),
+			ttl: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
+			prio: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			notes: z.string().optional(),
 			dryRun: z.boolean().optional(),
 		}),
@@ -444,8 +457,18 @@ export const porkbunEndpointInputSchemas = {
 				])
 				.optional(),
 			content: z.string().optional(),
-			ttl: z.number().int().optional(),
-			prio: z.number().int().optional(),
+			ttl: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
+			prio: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			notes: z.string().nullish(),
 		}),
 	}),
@@ -458,11 +481,21 @@ export const porkbunEndpointInputSchemas = {
 			.optional(),
 		domain: pathId,
 		type: pathId,
-		subdomain: z.union([pathId, z.literal('')]).optional(),
+		subdomain: z.union([pathId, z.literal('')]),
 		body: z.strictObject({
 			content: z.string(),
-			ttl: z.number().int().optional(),
-			prio: z.number().int().optional(),
+			ttl: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
+			prio: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			notes: z.string().nullish(),
 		}),
 	}),
@@ -475,6 +508,7 @@ export const porkbunEndpointInputSchemas = {
 			.optional(),
 		domain: pathId,
 		id: pathId,
+		body: z.strictObject({ dryRun: z.boolean().optional() }).optional(),
 	}),
 	'dns.deleteByNameType': z.strictObject({
 		idempotencyKey: z
@@ -485,7 +519,7 @@ export const porkbunEndpointInputSchemas = {
 			.optional(),
 		domain: pathId,
 		type: pathId,
-		subdomain: z.union([pathId, z.literal('')]).optional(),
+		subdomain: z.union([pathId, z.literal('')]),
 	}),
 	'closeout.search': z.strictObject({
 		query: z.string().optional(),
@@ -576,8 +610,26 @@ export const porkbunEndpointInputSchemas = {
 							name: z.string().optional(),
 							type: z.string().optional(),
 							content: z.string().optional(),
-							ttl: z.number().int().optional(),
-							prio: z.number().int().optional(),
+							ttl: z
+								.union([
+									z.number().int(),
+									z
+										.string()
+										.regex(/^\d+$/)
+										.transform(Number)
+										.pipe(z.number().int()),
+								])
+								.optional(),
+							prio: z
+								.union([
+									z.number().int(),
+									z
+										.string()
+										.regex(/^\d+$/)
+										.transform(Number)
+										.pipe(z.number().int()),
+								])
+								.optional(),
 						}),
 					)
 					.optional(),
@@ -1165,7 +1217,12 @@ export const porkbunEndpointInputSchemas = {
 			type: z.string(),
 			name: z.string().optional(),
 			content: z.string().optional(),
-			ttl: z.number().int().optional(),
+			ttl: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			priority: z.number().int().optional(),
 			proxied: z.boolean().optional(),
 			comment: z.string().optional(),
@@ -1186,7 +1243,12 @@ export const porkbunEndpointInputSchemas = {
 			type: z.string().optional(),
 			name: z.string().optional(),
 			content: z.string().optional(),
-			ttl: z.number().int().optional(),
+			ttl: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			priority: z.number().int().optional(),
 			proxied: z.boolean().optional(),
 			comment: z.string().optional(),
@@ -1645,7 +1707,16 @@ export const porkbunEndpointInputSchemas = {
 					updated: z.string().optional(),
 					id: z.union([z.string(), z.number().int()]).optional(),
 					description: z.string().optional(),
-					ttl: z.number().int().optional(),
+					ttl: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				}),
 			),
 			entity: z.record(z.string(), z.json()).optional(),
@@ -1739,6 +1810,17 @@ export const porkbunEndpointInputSchemas = {
 		}),
 	}),
 };
+const paymentRequired = z.object({
+	status: z.literal('PAYMENT_REQUIRED'),
+	charged: z.literal(false),
+	method: z.enum(['card', 'usdc']),
+	payUrl: z.string().optional(),
+	x402Url: z.string().optional(),
+	cardPaymentId: z.union([z.string(), z.number()]).optional(),
+	usdcCheckoutId: z.union([z.string(), z.number()]).optional(),
+	paymentRequired: z.string().optional(),
+	expiresAt: z.string().optional(),
+});
 export const porkbunEndpointOutputSchemas = {
 	'account.ping': z.looseObject({
 		status: z.literal('SUCCESS'),
@@ -1794,110 +1876,119 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		ttlRemaining: numeric.nullish(),
 	}),
-	'domain.register': z
-		.union([
-			z.looseObject({
-				status: z.string().nullish(),
-				domain: z.string().nullish(),
-				cost: numeric.nullish(),
-				orderId: z.union([z.string(), z.number()]).nullish(),
-				limits: z.looseObject({}).nullish(),
-				balance: numeric.nullish(),
-				ttlRemaining: numeric.nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-			z.looseObject({
-				status: z.string().nullish(),
-				dryRun: z.boolean().nullish(),
-				wouldSucceed: z.boolean().nullish(),
-				operation: z.string().nullish(),
-				domain: z.string().nullish(),
-				tld: z.string().nullish(),
-				available: z.string().nullish(),
-				premium: z.boolean().nullish(),
-				duration: numeric.nullish(),
-				cost: numeric.nullish(),
-				costDisplay: z.string().nullish(),
-				balance: numeric.nullish(),
-				sufficientFunds: z.boolean().nullish(),
-				monthlySpendLimit: numeric.nullish(),
-				monthlySpendSoFar: numeric.nullish(),
-				withinMonthlySpendLimit: z.boolean().nullish(),
-				message: z.string().nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-		])
-		.refine(hasResult, 'Missing response fields'),
-	'domain.renew': z
-		.union([
-			z.looseObject({
-				status: z.string().nullish(),
-				domain: z.string().nullish(),
-				expirationDate: z.string().nullish(),
-				cost: numeric.nullish(),
-				orderId: z.union([z.string(), z.number()]).nullish(),
-				limits: z.looseObject({}).nullish(),
-				balance: numeric.nullish(),
-				ttlRemaining: numeric.nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-			z.looseObject({
-				status: z.string().nullish(),
-				dryRun: z.boolean().nullish(),
-				wouldSucceed: z.boolean().nullish(),
-				operation: z.string().nullish(),
-				domain: z.string().nullish(),
-				tld: z.string().nullish(),
-				available: z.string().nullish(),
-				premium: z.boolean().nullish(),
-				duration: numeric.nullish(),
-				cost: numeric.nullish(),
-				costDisplay: z.string().nullish(),
-				balance: numeric.nullish(),
-				sufficientFunds: z.boolean().nullish(),
-				monthlySpendLimit: numeric.nullish(),
-				monthlySpendSoFar: numeric.nullish(),
-				withinMonthlySpendLimit: z.boolean().nullish(),
-				message: z.string().nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-		])
-		.refine(hasResult, 'Missing response fields'),
-	'domain.transfer': z
-		.union([
-			z.looseObject({
-				status: z.string().nullish(),
-				domain: z.string().nullish(),
-				orderId: z.union([z.string(), z.number()]).nullish(),
-				transferId: z.union([z.string(), z.number()]).nullish(),
-				message: z.string().nullish(),
-				balance: numeric.nullish(),
-				ttlRemaining: numeric.nullish(),
-				limits: z.looseObject({}).nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-			z.looseObject({
-				status: z.string().nullish(),
-				dryRun: z.boolean().nullish(),
-				wouldSucceed: z.boolean().nullish(),
-				operation: z.string().nullish(),
-				domain: z.string().nullish(),
-				tld: z.string().nullish(),
-				available: z.string().nullish(),
-				premium: z.boolean().nullish(),
-				duration: numeric.nullish(),
-				cost: numeric.nullish(),
-				costDisplay: z.string().nullish(),
-				balance: numeric.nullish(),
-				sufficientFunds: z.boolean().nullish(),
-				monthlySpendLimit: numeric.nullish(),
-				monthlySpendSoFar: numeric.nullish(),
-				withinMonthlySpendLimit: z.boolean().nullish(),
-				message: z.string().nullish(),
-				requestId: z.union([z.string(), z.number()]).nullish(),
-			}),
-		])
-		.refine(hasResult, 'Missing response fields'),
+	'domain.register': z.union([
+		paymentRequired,
+		z
+			.union([
+				z.looseObject({
+					status: z.string().nullish(),
+					domain: z.string().nullish(),
+					cost: numeric.nullish(),
+					orderId: z.union([z.string(), z.number()]).nullish(),
+					limits: z.looseObject({}).nullish(),
+					balance: numeric.nullish(),
+					ttlRemaining: numeric.nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+				z.looseObject({
+					status: z.string().nullish(),
+					dryRun: z.boolean().nullish(),
+					wouldSucceed: z.boolean().nullish(),
+					operation: z.string().nullish(),
+					domain: z.string().nullish(),
+					tld: z.string().nullish(),
+					available: z.string().nullish(),
+					premium: z.boolean().nullish(),
+					duration: numeric.nullish(),
+					cost: numeric.nullish(),
+					costDisplay: z.string().nullish(),
+					balance: numeric.nullish(),
+					sufficientFunds: z.boolean().nullish(),
+					monthlySpendLimit: numeric.nullish(),
+					monthlySpendSoFar: numeric.nullish(),
+					withinMonthlySpendLimit: z.boolean().nullish(),
+					message: z.string().nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+			])
+			.refine(hasResult, 'Missing response fields'),
+	]),
+	'domain.renew': z.union([
+		paymentRequired,
+		z
+			.union([
+				z.looseObject({
+					status: z.string().nullish(),
+					domain: z.string().nullish(),
+					expirationDate: z.string().nullish(),
+					cost: numeric.nullish(),
+					orderId: z.union([z.string(), z.number()]).nullish(),
+					limits: z.looseObject({}).nullish(),
+					balance: numeric.nullish(),
+					ttlRemaining: numeric.nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+				z.looseObject({
+					status: z.string().nullish(),
+					dryRun: z.boolean().nullish(),
+					wouldSucceed: z.boolean().nullish(),
+					operation: z.string().nullish(),
+					domain: z.string().nullish(),
+					tld: z.string().nullish(),
+					available: z.string().nullish(),
+					premium: z.boolean().nullish(),
+					duration: numeric.nullish(),
+					cost: numeric.nullish(),
+					costDisplay: z.string().nullish(),
+					balance: numeric.nullish(),
+					sufficientFunds: z.boolean().nullish(),
+					monthlySpendLimit: numeric.nullish(),
+					monthlySpendSoFar: numeric.nullish(),
+					withinMonthlySpendLimit: z.boolean().nullish(),
+					message: z.string().nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+			])
+			.refine(hasResult, 'Missing response fields'),
+	]),
+	'domain.transfer': z.union([
+		paymentRequired,
+		z
+			.union([
+				z.looseObject({
+					status: z.string().nullish(),
+					domain: z.string().nullish(),
+					orderId: z.union([z.string(), z.number()]).nullish(),
+					transferId: z.union([z.string(), z.number()]).nullish(),
+					message: z.string().nullish(),
+					balance: numeric.nullish(),
+					ttlRemaining: numeric.nullish(),
+					limits: z.looseObject({}).nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+				z.looseObject({
+					status: z.string().nullish(),
+					dryRun: z.boolean().nullish(),
+					wouldSucceed: z.boolean().nullish(),
+					operation: z.string().nullish(),
+					domain: z.string().nullish(),
+					tld: z.string().nullish(),
+					available: z.string().nullish(),
+					premium: z.boolean().nullish(),
+					duration: numeric.nullish(),
+					cost: numeric.nullish(),
+					costDisplay: z.string().nullish(),
+					balance: numeric.nullish(),
+					sufficientFunds: z.boolean().nullish(),
+					monthlySpendLimit: numeric.nullish(),
+					monthlySpendSoFar: numeric.nullish(),
+					withinMonthlySpendLimit: z.boolean().nullish(),
+					message: z.string().nullish(),
+					requestId: z.union([z.string(), z.number()]).nullish(),
+				}),
+			])
+			.refine(hasResult, 'Missing response fields'),
+	]),
 	'domain.getTransferSetup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -2192,16 +2283,19 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'closeout.buy': z.looseObject({
-		status: z.literal('SUCCESS'),
-		domain: z.string().nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		closeoutId: z.union([z.string(), z.number()]).nullish(),
-		closeoutPrice: numeric.nullish(),
-		renewalPrice: numeric.nullish(),
-		totalPrice: numeric.nullish(),
-		message: z.string().nullish(),
-	}),
+	'closeout.buy': z.union([
+		paymentRequired,
+		z.looseObject({
+			status: z.literal('SUCCESS'),
+			domain: z.string().nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			closeoutId: z.union([z.string(), z.number()]).nullish(),
+			closeoutPrice: numeric.nullish(),
+			renewalPrice: numeric.nullish(),
+			totalPrice: numeric.nullish(),
+			message: z.string().nullish(),
+		}),
+	]),
 	'aftermarket.search': z
 		.looseObject({
 			status: z.literal('SUCCESS'),
@@ -2323,32 +2417,35 @@ export const porkbunEndpointOutputSchemas = {
 			(value) => Array.isArray(value) || hasCollection(value, 'plans'),
 			'Expected plans collection',
 		),
-	'hosting.create': z.looseObject({
-		status: z.literal('SUCCESS'),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		hosting: z
-			.looseObject({
-				domain: z.string().nullish(),
-				product: z.string().nullish(),
-				plan: z.string().nullish(),
-				server: z.string().nullish(),
-				status: z.string().nullish(),
-				trial: z.boolean().nullish(),
-				trialEndsAt: z.string().nullish(),
-				autoRenew: z.boolean().nullish(),
-				sku: z.string().nullish(),
-			})
-			.nullish(),
-		charged: numeric.nullish(),
-		cost: z
-			.looseObject({
-				amount: numeric.nullish(),
-				formatted: z.string().nullish(),
-				interval: z.string().nullish(),
-			})
-			.nullish(),
-		message: z.string().nullish(),
-	}),
+	'hosting.create': z.union([
+		paymentRequired,
+		z.looseObject({
+			status: z.literal('SUCCESS'),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			hosting: z
+				.looseObject({
+					domain: z.string().nullish(),
+					product: z.string().nullish(),
+					plan: z.string().nullish(),
+					server: z.string().nullish(),
+					status: z.string().nullish(),
+					trial: z.boolean().nullish(),
+					trialEndsAt: z.string().nullish(),
+					autoRenew: z.boolean().nullish(),
+					sku: z.string().nullish(),
+				})
+				.nullish(),
+			charged: numeric.nullish(),
+			cost: z
+				.looseObject({
+					amount: numeric.nullish(),
+					formatted: z.string().nullish(),
+					interval: z.string().nullish(),
+				})
+				.nullish(),
+			message: z.string().nullish(),
+		}),
+	]),
 	'hosting.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		hosting: z
@@ -2493,34 +2590,40 @@ export const porkbunEndpointOutputSchemas = {
 		charged: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'email.createMailbox': z.looseObject({
-		status: z.literal('SUCCESS'),
-		domain: z.string().nullish(),
-		mailbox: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				address: z.string().nullish(),
-				status: z.string().nullish(),
-				trial: z.boolean().nullish(),
-				expires: z.string().nullish(),
-				quota: z.string().nullish(),
-				autoRenews: z.boolean().nullish(),
-				renewalPrice: numeric.nullish(),
-			})
-			.nullish(),
-		dnsChanges: z.record(z.string(), z.json()).nullish(),
-		clientSettings: z.record(z.string(), z.json()).nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		charged: numeric.nullish(),
-		message: z.string().nullish(),
-	}),
-	'email.renewMailbox': z.looseObject({
-		status: z.literal('SUCCESS'),
-		mailbox: z.record(z.string(), z.json()).nullish(),
-		orderId: z.union([z.string(), z.number()]).nullish(),
-		charged: numeric.nullish(),
-		message: z.string().nullish(),
-	}),
+	'email.createMailbox': z.union([
+		paymentRequired,
+		z.looseObject({
+			status: z.literal('SUCCESS'),
+			domain: z.string().nullish(),
+			mailbox: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					address: z.string().nullish(),
+					status: z.string().nullish(),
+					trial: z.boolean().nullish(),
+					expires: z.string().nullish(),
+					quota: z.string().nullish(),
+					autoRenews: z.boolean().nullish(),
+					renewalPrice: numeric.nullish(),
+				})
+				.nullish(),
+			dnsChanges: z.record(z.string(), z.json()).nullish(),
+			clientSettings: z.record(z.string(), z.json()).nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			charged: numeric.nullish(),
+			message: z.string().nullish(),
+		}),
+	]),
+	'email.renewMailbox': z.union([
+		paymentRequired,
+		z.looseObject({
+			status: z.literal('SUCCESS'),
+			mailbox: z.record(z.string(), z.json()).nullish(),
+			orderId: z.union([z.string(), z.number()]).nullish(),
+			charged: numeric.nullish(),
+			message: z.string().nullish(),
+		}),
+	]),
 	'email.setPassword': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
