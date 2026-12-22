@@ -1,5 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError, toFileOutput } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -33,46 +33,6 @@ async function read(response: Response) {
 	}
 }
 
-// Preserve user-defined map keys even when they overlap an account field.
-const credentialFields = new Set([
-	'apikey',
-	'apitoken',
-	'webhooksecret',
-	'accesstoken',
-	'refreshtoken',
-]);
-const ownedMaps = new Set([
-	'metadata',
-	'labels',
-	'tags',
-	'properties',
-	'preferences',
-	'custom_fields',
-	'custom_attributes',
-	'answerPartsValues',
-	'customFields',
-	'attributes',
-]);
-// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key, field]) => {
-				if (['__proto__', 'prototype', 'constructor'].includes(key))
-					return false;
-				if (
-					field == null ||
-					typeof field === 'boolean' ||
-					typeof field === 'number'
-				)
-					return true;
-				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
-			})
-			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
@@ -97,9 +57,10 @@ export async function send(
 
 	const url = new URL('https://app.sidetracker.io' + target);
 	const headers = new Headers({ Accept: 'application/json' });
+	key = key.replace(/^(?:Token|Bearer) +/i, '');
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('sidetracker', 'api_key');
-	headers.set('Authorization', 'Token ' + key);
+	headers.set('Authorization', key);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -113,26 +74,46 @@ export async function send(
 				);
 	}
 
-	let response: Response;
-	try {
-		response = await fetch(url.toString(), {
-			method,
-			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
-			redirect: 'manual',
-			credentials: 'omit',
-			signal: AbortSignal.timeout(180000),
-		});
-	} catch {
-		throw new Error(
-			'Sidetracker connection failed.' +
-				(route.riskLevel === 'read'
-					? ''
-					: ' Check the outcome before retrying.'),
-		);
+	// https://sidetracker.io/api-quick-start/ uses the raw key.
+	// https://app.sidetracker.io/api/schema specifies Token. Only an explicit
+	// login refusal permits a second attempt, including for a write.
+	const payload = body === undefined ? undefined : JSON.stringify(body);
+	const issue = async (auth: Headers) => {
+		try {
+			return await fetch(url.toString(), {
+				method,
+				headers: auth,
+				body: payload,
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(180000),
+			});
+		} catch {
+			throw new Error(
+				'Sidetracker connection failed.' +
+					(route.riskLevel === 'read'
+						? ''
+						: ' Check the outcome before retrying.'),
+			);
+		}
+	};
+	let response = await issue(headers);
+	let failure = response.ok ? undefined : await readFailure(response);
+	if (
+		response.status === 403 &&
+		failure &&
+		typeof failure === 'object' &&
+		Object.keys(failure).length === 1 &&
+		'detail' in failure &&
+		failure.detail === 'No such organization'
+	) {
+		const alternate = new Headers(headers);
+		alternate.set('Authorization', 'Token ' + key);
+		response = await issue(alternate);
+		failure = response.ok ? undefined : await readFailure(response);
 	}
 	if (!response.ok) {
-		const code = await failureCode(response, key, headers);
+		const code = providerCode(failure, key, headers);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -159,16 +140,6 @@ export async function send(
 			return data.length === 0 ? null : undefined;
 		}
 		const bytes = await read(response);
-		const contentType = response.headers.get('content-type');
-		if (
-			id === 'qrcodes.create' &&
-			contentType?.startsWith('image/') &&
-			bytes.length
-		)
-			return toFileOutput(bytes, contentType, {
-				text: false,
-				maxBytes: 25 * 1024 * 1024,
-			});
 		const text = bytes.toString('utf8');
 		if (response.status === 204 && !text) return null;
 		if (!text && route.riskLevel !== 'read') return null;
@@ -190,7 +161,7 @@ export async function send(
 				},
 				'Sidetracker rejected ' + id,
 			);
-		return scrub(data);
+		return data;
 	} catch (error) {
 		if (
 			error instanceof ApiError ||
@@ -240,7 +211,7 @@ function providerCode(
 	}
 	return token;
 }
-async function failureCode(response: Response, key: string, headers: Headers) {
+async function readFailure(response: Response): Promise<unknown> {
 	if (!response.body) return;
 	const reader = response.body.getReader();
 	try {
@@ -256,11 +227,7 @@ async function failureCode(response: Response, key: string, headers: Headers) {
 			}
 			parts.push(chunk.value);
 		}
-		return providerCode(
-			JSON.parse(Buffer.concat(parts).toString('utf8')),
-			key,
-			headers,
-		);
+		return JSON.parse(Buffer.concat(parts).toString('utf8'));
 	} catch {
 		return;
 	} finally {

@@ -25,11 +25,11 @@ function verify(
 ) {
 	const [url, init] = mock.mock.calls[0] ?? [];
 	expect(String(url)).toBe('https://app.sidetracker.io' + path);
-	expect(new Headers(init?.headers).get('authorization')).toBe(`Token ${key}`);
+	expect(new Headers(init?.headers).get('authorization')).toBe(key);
 	expect(init?.method).toBe(method);
 }
 
-it('lists lists with the token header', async () => {
+it('lists lists with the raw authorization header', async () => {
 	const mock = respond({ results: [{ name: 'Leads' }] });
 	await expect(api.lists.list({ page: 1, page_size: 10 })).resolves.toEqual({
 		results: [{ name: 'Leads' }],
@@ -43,14 +43,6 @@ it('gets one list', async () => {
 		results: [{ name: 'Leads' }],
 	});
 	verify(mock, '/api/lists/list_1');
-});
-
-it('creates a qr code', async () => {
-	const mock = respond({ url: 'https://example.org/code.png' });
-	await expect(api.qrcodes.create({})).resolves.toEqual({
-		url: 'https://example.org/code.png',
-	});
-	verify(mock, '/api/generate_qrcode', 'POST');
 });
 
 it('removes the key from HTTP errors', async () => {
@@ -69,7 +61,7 @@ it('removes the key from HTTP errors', async () => {
 it('accepts an empty write receipt but rejects an absent list envelope', async () => {
 	respond({});
 	await expect(
-		api.notes.add({ session_id: 's1', body: { note: 'Reviewed' } }),
+		api.notes.add({ session_id: 's1', body: { content: 'Reviewed' } }),
 	).resolves.toEqual({});
 	await expect(api.lists.list({})).rejects.toThrow('Invalid or empty');
 });

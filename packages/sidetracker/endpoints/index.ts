@@ -60,7 +60,6 @@ export const endpoints = {
 		delete: operation('lists.delete'),
 		create: operation('lists.create'),
 	},
-	qrcodes: { create: operation('qrcodes.create') },
 	rows: {
 		add: operation('rows.add'),
 		delete: operation('rows.delete'),

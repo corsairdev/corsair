@@ -6,13 +6,6 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'qrcodes.create': {
-		method: 'POST',
-		path: '/api/generate_qrcode',
-		description: 'Generate a QR code.',
-		riskLevel: 'write',
-		empty: false,
-	},
 	'lists.get': {
 		method: 'GET',
 		path: '/api/lists/{unique_id}',
@@ -58,7 +51,8 @@ export const routes = {
 	'rows.update': {
 		method: 'PUT',
 		path: '/api/lists/{unique_id}/update/row/{row_id}',
-		description: 'Update row in list.',
+		description:
+			'Update the selected columns in an existing list row. The supplied values overwrite saved data.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -72,7 +66,8 @@ export const routes = {
 	'sessions.listConversions': {
 		method: 'GET',
 		path: '/api/tracking/conversions',
-		description: 'Retrieve converted sessions.',
+		description:
+			'List converted sessions. Page size is capped at 100 with attribution (default), or 500 with attribution set to 0.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -121,7 +116,8 @@ export const routes = {
 	'sessions.update': {
 		method: 'PUT',
 		path: '/api/tracking/session/{session_id}/update',
-		description: 'Update tracker session by id.',
+		description:
+			'Change the name, description or metadata of a session. Send the complete metadata map to avoid losing existing fields.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

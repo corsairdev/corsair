@@ -97,7 +97,11 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe('Token ' + key);
+		expect(h.get('accept')).toBe('application/json');
+		expect(h.get('content-type')).toBe(
+			c.args.body !== undefined ? 'application/json' : null,
+		);
+		expect(h.get('Authorization')).toBe(key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
@@ -202,16 +206,6 @@ it('rejects an inconsistent preset before sending a request', async () => {
 	).rejects.toThrow('preset');
 	expect(mock).not.toHaveBeenCalled();
 });
-it('returns a QR image as a file when the response is binary', async () => {
-	mock.mockResolvedValueOnce(
-		new Response('image', { headers: { 'Content-Type': 'image/png' } }),
-	);
-	expect(await api.qrcodes.create({})).toMatchObject({
-		contentType: 'image/png',
-		byteLength: 5,
-		contentBase64: 'aW1hZ2U=',
-	});
-});
 it('warns about an uncertain write outcome after a dropped connection', async () => {
 	const write = cases.find((c) => c.risk !== 'read')!;
 	mock.mockRejectedValueOnce(new TypeError('fetch failed'));
@@ -243,27 +237,6 @@ it('refuses non-printable keys without echoing the value', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'lists.list')!;
-	const metadata = { password: 'label', api_key: 'column', token: 'name' };
-	const payload = {
-		...(c.response as object),
-		metadata,
-		details: {
-			api_key: key,
-			body: 'content',
-			has_password: true,
-			headers: { count: 1 },
-		},
-	};
-	mock.mockResolvedValueOnce(Response.json(payload));
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject({
-		metadata,
-		details: { body: 'content', has_password: true, headers: { count: 1 } },
-	});
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('returns only the fixed provider code and status on a rejected request', async () => {
 	const c = cases.find((v) => v.id === 'lists.list')!;
 	mock.mockResolvedValueOnce(
@@ -296,4 +269,156 @@ it('does not retry a GET after quota exhaustion even without a retry header', as
 	);
 	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 429 });
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+const customerFields = {
+	password: 'label',
+	api_key: 'custom',
+	access_token: 'alias',
+	secret: 'customer',
+	token: 'name',
+	authorization: 'class',
+	webhook_url: 'https://example.org/hook',
+};
+
+// https://sidetracker.io/wp-content/uploads/2024/02/SideTracker-V1.postman_collection.json_.zip
+// The five published Postman bodies are exercised by the wire cases above.
+// https://app.sidetracker.io/api/schema — both list creation presets.
+it('accepts both published list examples and rejects incorrect note and session casing', () => {
+	for (const body of [
+		{
+			name: 'New Tracking List',
+			description: 'A list for tracking various events.',
+			preset: 'tracking',
+			columns: ['SessionID', 'IpAddress', 'Country', 'Browser'],
+		},
+		{
+			name: 'New Checks List',
+			description: 'A list for performing checks.',
+			preset: 'checks',
+			columns: ['CheckID', 'PageURL', 'EventID'],
+		},
+	])
+		expect(
+			endpointSchemas['lists.create'].input.safeParse({
+				preset: body.preset,
+				body,
+			}).success,
+		).toBe(true);
+	expect(
+		endpointSchemas['notes.add'].input.safeParse({
+			session_id: 's',
+			body: { note: 'old' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['sessions.update'].input.safeParse({
+			session_id: 's',
+			body: { Name: 'old' },
+		}).success,
+	).toBe(false);
+});
+it('respects conversion page limits with and without attribution', () => {
+	const input = endpointSchemas['sessions.listConversions'].input;
+	expect(input.safeParse({ page_size: 101 }).success).toBe(false);
+	expect(input.safeParse({ page_size: 500, attribution: '0' }).success).toBe(
+		true,
+	);
+	expect(input.safeParse({ page_size: 501, attribution: '0' }).success).toBe(
+		false,
+	);
+});
+it.each(['', 'Bearer ', 'Token '])(
+	'uses the raw key first with pasted prefix %s',
+	async (prefix) => {
+		const client = createCorsair({
+			plugins: [sidetracker({ key: prefix + key })],
+		}).sidetracker.api;
+		mock.mockResolvedValueOnce(Response.json([]));
+		await client.lists.list({});
+		expect(mock).toHaveBeenCalledTimes(1);
+		expect(
+			new Headers(mock.mock.calls[0]?.[1]?.headers).get('authorization'),
+		).toBe(key);
+	},
+);
+const denied = () =>
+	Response.json({ detail: 'No such organization' }, { status: 403 });
+it.each(['lists.list', 'notes.add'] as const)(
+	'retries %s with Token exactly once after login refusal',
+	async (id) => {
+		const c = cases.find((v) => v.id === id)!;
+		mock
+			.mockResolvedValueOnce(denied())
+			.mockResolvedValueOnce(Response.json(c.response));
+		expect(await call(id, c.args)).toEqual(c.response);
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual([key, 'Token ' + key]);
+		expect(mock.mock.calls[1]?.[0]).toBe(mock.mock.calls[0]?.[0]);
+		expect(mock.mock.calls[1]?.[1]?.body).toBe(mock.mock.calls[0]?.[1]?.body);
+	},
+);
+it('stops after a second login refusal', async () => {
+	mock.mockResolvedValueOnce(denied()).mockResolvedValueOnce(denied());
+	await expect(api.lists.list({})).rejects.toMatchObject({ status: 403 });
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+it.each([
+	Response.json({ detail: 'Permission denied' }, { status: 403 }),
+	Response.json({ detail: 'No such organization', other: 1 }, { status: 403 }),
+	Response.json({ detail: 'No such organization' }, { status: 401 }),
+	Response.json({ detail: 'No such organization' }, { status: 500 }),
+])('never replays a write after another refusal', async (response) => {
+	mock.mockResolvedValueOnce(response);
+	await expect(
+		api.notes.add({ session_id: 's1', body: { content: 'Note' } }),
+	).rejects.toMatchObject({ status: response.status });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('does not retry a timed-out write', async () => {
+	mock.mockRejectedValueOnce(new DOMException('Timeout', 'TimeoutError'));
+	await expect(
+		api.notes.add({ session_id: 's1', body: { content: 'Note' } }),
+	).rejects.toThrow('Check the outcome');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('keeps custom columns and nested row maps through read, change and save', async () => {
+	const ids = { unique_id: 'list', row_id: 'row' };
+	const data = {
+		Name: 'Original',
+		MetaData: customerFields,
+		TrackData: customerFields,
+		meta_data: customerFields,
+		data: customerFields,
+		...customerFields,
+	};
+	mock
+		.mockResolvedValueOnce(Response.json(data))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const row = await api.rows.get(ids);
+	await call('rows.update', { ...ids, body: { ...row, Name: 'Changed' } });
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		...data,
+		Name: 'Changed',
+	});
+});
+it('keeps session metadata intact when changing the session name', async () => {
+	const session_id = 'session';
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ metadata: customerFields, name: 'Before' }),
+		)
+		.mockResolvedValueOnce(Response.json({}));
+	const session = await api.sessions.get({ session_id });
+	await call('sessions.update', {
+		session_id,
+		body: { ...session, name: 'After' },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		metadata: customerFields,
+		name: 'After',
+	});
 });

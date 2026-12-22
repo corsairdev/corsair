@@ -6,13 +6,13 @@ description: "Manage Sidetracker lists and rows, review sessions and conversions
 
 Use **Sidetracker** through Corsair: one client, typed API calls.
 
-Copy the API key from Settings → API. The connection reads one page of lists. Use page and page_size to continue. The conversions endpoint accepts repeated tag, label and sales_status filters. Check the filters before using results because the server ignores unknown filter values. Sidetracker leaves most response fields and several request bodies unspecified. For row, session and note edits, pass the fields accepted by your account in body. A trigger may contact a third party. Verify its configuration before running it.
+Copy your API key from Settings → API. The client accepts a pasted Token or Bearer prefix. It sends the raw key first and retries once with the Token prefix only after the specific organization authentication refusal. This fallback has not been verified with a live key. Use lists.list for list IDs, and copy your tracked domain and trigger IDs from Sidetracker. Use page and page_size for pagination. Conversions allow 100 items per page with attribution (default), or 500 with attribution set to 0. Repeat tag, label and sales_status filters. Check filters before acting because Sidetracker ignores malformed filters. Use content for a note, lowercase name, description and metadata for sessions, and the exact column names in your list for rows.
 
-See the [Sidetracker API reference](https://sidetracker.io/api-quick-start/).
+See the [API quick start](https://sidetracker.io/api-quick-start/) and [Postman requests](https://sidetracker.io/wp-content/uploads/2024/02/SideTracker-V1.postman_collection.json_.zip).
 
 **What you get:**
 
-- 23 typed API operations
+- 22 typed API operations
 
 ## Setup
 
@@ -115,12 +115,12 @@ await tenant.sidetracker.api.lists.list({ page: 1, page_size: 10 });
 ```ts
 const tenant = corsair.withTenant('acme');
 await tenant.sidetracker.api.lists.create({
-	preset: 'checks',
+	preset: 'tracking',
 	body: {
-		name: 'New Checks List',
-		description: 'A list for performing checks.',
-		preset: 'checks',
-		columns: ['CheckID', 'PageURL', 'EventID'],
+		preset: 'tracking',
+		name: 'Tester',
+		description: 'Test list',
+		columns: ['SessionID', 'IpAddress', 'Country', 'Browser'],
 	},
 });
 ```

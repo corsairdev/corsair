@@ -20,12 +20,12 @@ Create a list.
 
 ```ts
 await corsair.sidetracker.api.lists.create({
-	preset: 'checks',
+	preset: 'tracking',
 	body: {
-		name: 'New Checks List',
-		description: 'A list for performing checks.',
-		preset: 'checks',
-		columns: ['CheckID', 'PageURL', 'EventID'],
+		preset: 'tracking',
+		name: 'Tester',
+		description: 'Test list',
+		columns: ['SessionID', 'IpAddress', 'Country', 'Browser'],
 	},
 });
 ```
@@ -154,7 +154,7 @@ Add a note.
 ```ts
 await corsair.sidetracker.api.notes.add({
 	session_id: 'example',
-	body: { note: 'Reviewed' },
+	body: { content: 'Note content here' },
 });
 ```
 
@@ -163,7 +163,18 @@ await corsair.sidetracker.api.notes.add({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `session_id` | `string \| number` | Yes | — |
-| `body` | `Record<string, any>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -249,52 +260,6 @@ await corsair.sidetracker.api.notes.list({ session_id: 'example' });
 
 ---
 
-## Qrcodes
-
-### create
-
-`qrcodes.create`
-
-Generate a QR code.
-
-**Risk:** `write`
-
-```ts
-await corsair.sidetracker.api.qrcodes.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `Record<string, any>` | No | — |
-
-
-
-**Output:** `object \| Record<string, any> \| any[] \| null`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  contentBase64?: string,
-  text?: string,
-  contentType: string,
-  byteLength: number,
-  filename?: string,
-  contentOmitted?: not_requested | over_limit,
-  fileId?: string,
-  sourceUrl?: string,
-  sourceUrlExpiresAt?: string
-} | Record<string, any> | any[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
 ## Rows
 
 ### add
@@ -308,7 +273,33 @@ Add row to list.
 ```ts
 await corsair.sidetracker.api.rows.add({
 	unique_id: 'example',
-	body: { Name: 'Example' },
+	body: {
+		SessionID: 'a6c818e6-e357-4ca0-90db-***',
+		Name: 'Sander',
+		Description: 'Created account with id: 123456789',
+		DomainName: 'Tester',
+		IpAddress: '0.0.0.0:8000',
+		Browser: 'Chrome',
+		Device: 'Browser',
+		Referrer: 'https://www.google.com',
+		ReferrerParams: '{\'gclid\': \'some-google-ppc-value\'}',
+		TrackData: {
+			clickEvents: [],
+			parameterEvents: [],
+		},
+		MetaData: {
+			tags: [],
+		},
+		Message: 'Row added today',
+		TriggerID: '1212',
+		EventID: 'abab',
+		EventKey: 'gclid',
+		EventValue: 'some-google-ppc-value',
+		EventElementType: 'referrer',
+		EventDescription: 'Event for testing',
+		Country: 'US',
+		DomainID: 'abc',
+	},
 });
 ```
 
@@ -317,7 +308,37 @@ await corsair.sidetracker.api.rows.add({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `unique_id` | `string \| number` | Yes | — |
-| `body` | `Record<string, any>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SessionID?: string | number,
+  Name?: string,
+  Description?: string,
+  DomainName?: string,
+  IpAddress?: string,
+  Browser?: string,
+  Device?: string,
+  Referrer?: string,
+  ReferrerParams?: string | Record<string, any>,
+  TrackData?: Record<string, any>,
+  MetaData?: Record<string, any>,
+  Message?: string,
+  TriggerID?: string | number,
+  EventID?: string | number,
+  EventKey?: string,
+  EventValue?: string | number | boolean,
+  EventElementType?: string,
+  EventDescription?: string,
+  Country?: string,
+  DomainID?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -408,7 +429,7 @@ await corsair.sidetracker.api.rows.get({ row_id: 'example', unique_id: 'example'
 
 `rows.update`
 
-Update row in list.
+Update the selected columns in an existing list row. The supplied values overwrite saved data.
 
 **Risk:** `destructive`
 
@@ -416,7 +437,7 @@ Update row in list.
 await corsair.sidetracker.api.rows.update({
 	row_id: 'example',
 	unique_id: 'example',
-	body: { Name: 'Example' },
+	body: { Name: 'Jane Doe' },
 });
 ```
 
@@ -426,7 +447,37 @@ await corsair.sidetracker.api.rows.update({
 |------|------|----------|-------------|
 | `row_id` | `string \| number` | Yes | — |
 | `unique_id` | `string \| number` | Yes | — |
-| `body` | `Record<string, any>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SessionID?: string | number,
+  Name?: string,
+  Description?: string,
+  DomainName?: string,
+  IpAddress?: string,
+  Browser?: string,
+  Device?: string,
+  Referrer?: string,
+  ReferrerParams?: string | Record<string, any>,
+  TrackData?: Record<string, any>,
+  MetaData?: Record<string, any>,
+  Message?: string,
+  TriggerID?: string | number,
+  EventID?: string | number,
+  EventKey?: string,
+  EventValue?: string | number | boolean,
+  EventElementType?: string,
+  EventDescription?: string,
+  Country?: string,
+  DomainID?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -518,7 +569,7 @@ await corsair.sidetracker.api.sessions.list({ domain_id: 'example', page: 1, pag
 
 `sessions.listConversions`
 
-Retrieve converted sessions.
+List converted sessions. Page size is capped at 100 with attribution (default), or 500 with attribution set to 0.
 
 **Risk:** `read`
 
@@ -563,14 +614,22 @@ await corsair.sidetracker.api.sessions.listConversions({
 
 `sessions.update`
 
-Update tracker session by id.
+Change the name, description or metadata of a session. Send the complete metadata map to avoid losing existing fields.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.sidetracker.api.sessions.update({
 	session_id: 'example',
-	body: { Name: 'Example' },
+	body: {
+		name: 'Jane Doe',
+		description: 'Any description thats relevant to this visitor.',
+		metadata: {
+			tags: ['Signed up', 'Activated'],
+			signup: true,
+			activation: true,
+		},
+	},
 });
 ```
 
@@ -579,7 +638,20 @@ await corsair.sidetracker.api.sessions.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `session_id` | `string \| number` | Yes | — |
-| `body` | `Record<string, any>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
