@@ -707,3 +707,54 @@ it('names the address error when Namecheap lists another error first', async () 
 	expect(String(failure)).toContain('1011150');
 	expect(String(failure)).not.toContain('2010324');
 });
+// Words the sandbox answered with on 2026-12-22.
+it("passes on Namecheap's own reason with its number", async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="2011168">Invalid nameservers.\n Namecheap BasicDNS can not be used as &quot;Custom DNS&quot;.</Error></Errors></ApiResponse>',
+		),
+	);
+	const c = cases.find((x) => x.id === 'dns.setCustom')!;
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	const reason =
+		'Invalid nameservers. Namecheap BasicDNS can not be used as "Custom DNS"';
+	expect(failure).toMatchObject({ status: 400, body: { message: reason } });
+	expect(String(failure)).toContain('2011168: ' + reason);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('removes the key and the transfer code from the reason before cutting it', async () => {
+	const code = 'aB3$xYz-9(q';
+	const encoded = Buffer.from(code).toString('base64');
+	mock.mockResolvedValueOnce(
+		new Response(
+			`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">${'x'.repeat(190)} ${key} ${key.toUpperCase()} ${code} base64:${encoded} ${encoded}</Error></Errors></ApiResponse>`,
+		),
+	);
+	const c = cases.find((x) => x.id === 'transfer.create')!;
+	const failure = await call(c.id, { ...c.args, EPPCode: code }).catch(
+		(error: unknown) => error,
+	);
+	const shown = JSON.stringify(failure) + String(failure);
+	expect(failure).toMatchObject({ status: 400 });
+	for (const secret of [key, key.toUpperCase(), code, encoded])
+		expect(shown).not.toContain(secret.slice(0, 8));
+});
+it('keeps the retry warning where a host that shows only the body can see it', async () => {
+	const c = cases.find((x) => x.id === 'domains.create')!;
+	for (const [body, message] of [
+		[
+			'<Error Number="3031510">Error From Enom.</Error>',
+			'Error From Enom. Check the outcome before retrying.',
+		],
+		['<Error Number="3031510"/>', 'Check the outcome before retrying.'],
+	]) {
+		mock.mockResolvedValueOnce(
+			new Response(
+				`<ApiResponse Status="ERROR"><Errors>${body}</Errors></ApiResponse>`,
+			),
+		);
+		const failure = await call(c.id, c.args).catch((error: unknown) => error);
+		expect(failure).toMatchObject({ body: { message } });
+		expect(String(failure)).toContain(message);
+	}
+});
