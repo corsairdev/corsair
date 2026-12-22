@@ -21,7 +21,7 @@ export type BlogPost = BlogPostMeta & {
 	metaTitle?: string;
 	metaDescription?: string;
 	keywords: string[];
-	/** A site path, /blog-images/<name>, 1200 x 630. */
+	/** A site path, /blog-images/<name>. The cover when there is no share image. */
 	shareImage?: string;
 	faqs: BlogFaq[];
 };
@@ -131,7 +131,17 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 				.select()
 				.from(blogPost)
 				.where(and(eq(blogPost.slug, slug), isPublished));
-			if (!row) return null;
+			if (!row) {
+				// "No such post" is only true of a table that has posts.
+				filled(
+					await db
+						.select({ slug: blogPost.slug })
+						.from(blogPost)
+						.where(isPublished)
+						.limit(1),
+				);
+				return null;
+			}
 
 			return {
 				...toPostMeta(row),
@@ -139,7 +149,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 				metaTitle: row.metaTitle ?? undefined,
 				metaDescription: row.metaDescription ?? undefined,
 				keywords: row.keywords,
-				shareImage: row.shareImage ?? undefined,
+				shareImage: row.shareImage ?? row.coverImage ?? undefined,
 				faqs: row.faqs.map((faq, index) => ({ id: `faq-${index}`, ...faq })),
 			};
 		},

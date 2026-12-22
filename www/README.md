@@ -28,7 +28,7 @@ description: One or two sentences, at most 300 characters.
 metaTitle: Oura MCP for Claude
 metaDescription: About 155 characters.
 keywords: [oura mcp, oura claude]
-shareImage: ./share.png # 1200 x 630
+shareImage: ./share.png # 1200 x 630, coverImage is used without one
 faqs:
   - question: Is it free?
     answer: Yes.
@@ -57,6 +57,8 @@ FROM (
 ) v
 WHERE p.slug = v.slug;
 ```
+
+The first version of each of the 105 posts that came from Sanity is its original Sanity record, kept for reference. This statement doesn't match it.
 
 An edit made in the database shows on the site within a day. Publish any post to show it now.
 

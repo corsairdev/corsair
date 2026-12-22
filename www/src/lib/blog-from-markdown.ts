@@ -2,7 +2,7 @@ import type { PortableTextBlock } from '@portabletext/types';
 import type { Token, Tokens } from 'marked';
 import { marked } from 'marked';
 
-import type { BlogBlock } from '@/lib/blog-blocks';
+import type { BlogBlock, ImageBlock } from '@/lib/blog-blocks';
 
 type Span = { _type: 'span'; _key: string; text: string; marks: string[] };
 type Link = { _type: 'link'; _key: string; href: string };
@@ -95,6 +95,22 @@ function codeInfo(info = '') {
 	return { ...(language && { language }), ...(filename && { filename }) };
 }
 
+export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
+	const { href, title, tokens } = image;
+	// From the parts: the token's own text keeps its backslashes.
+	const alt = tokens
+		.map((part) => ('text' in part ? part.text : part.raw))
+		.join('');
+	if (!alt) throw new BlogMarkdownError(`Image ${href} needs alt text.`);
+	return {
+		_type: 'image',
+		_key,
+		src: href,
+		alt,
+		...(title && { caption: title }),
+	};
+}
+
 /**
  * A post written in Markdown, as blocks. Takes what a post page can show: H2,
  * H3, paragraphs, lists, quotes, code, images and links. Anything else (a
@@ -163,21 +179,7 @@ export function blocksFromMarkdown(markdown: string): BlogBlock[] {
 		} else if (token.type === 'paragraph') {
 			const [first, ...rest] = token.tokens ?? [];
 			if (first?.type === 'image' && rest.length === 0) {
-				const { href, title } = first as Tokens.Image;
-				// From the parts: the token's own text keeps its backslashes.
-				const text = (first as Tokens.Image).tokens
-					.map((part) => ('text' in part ? part.text : part.raw))
-					.join('');
-				if (!text) {
-					throw new BlogMarkdownError(`Image ${href} needs alt text.`);
-				}
-				blocks.push({
-					_type: 'image',
-					_key: nextKey(),
-					src: href,
-					alt: text,
-					...(title && { caption: title }),
-				});
+				blocks.push(imageBlock(first as Tokens.Image, nextKey()));
 			} else {
 				addText(token.tokens ?? [], 'normal');
 			}

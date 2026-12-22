@@ -11,7 +11,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import matter from 'gray-matter';
+import type { Tokens } from 'marked';
 import { marked } from 'marked';
+
+import { imageBlock } from '../src/lib/blog-from-markdown';
+import { portableTextToMarkdown } from '../src/lib/llms-full';
 
 const SITE = process.env.BLOG_SITE_URL ?? 'https://corsair.dev';
 const secret = process.env.BLOG_PUBLISH_TOKEN;
@@ -70,15 +74,18 @@ async function publish(target: string) {
 		if (data[field]) data[field] = await upload(data[field], folder);
 	}
 
-	let markdown = content;
+	let markdown = '';
 	for (const token of marked.lexer(content)) {
 		const image = token.type === 'paragraph' ? token.tokens?.[0] : undefined;
-		if (image?.type !== 'image') continue;
-		const src = await upload(image.href, folder);
-		// Functions, so a "$" in the text isn't read as a replacement pattern.
-		markdown = markdown.replace(image.raw, (raw) =>
-			raw.replace(`](${image.href}`, () => `](${src}`),
-		);
+		if (image?.type !== 'image') {
+			markdown += token.raw;
+			continue;
+		}
+		const block = imageBlock(image as Tokens.Image, '');
+		block.src = await upload(block.src, folder);
+		const uploaded = portableTextToMarkdown([block], { forEditing: true });
+		// A function, so a "$" in the text isn't read as a replacement pattern.
+		markdown += token.raw.replace(image.raw, () => uploaded);
 	}
 
 	const saved = await call('/api/blog/posts', {

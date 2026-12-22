@@ -66,7 +66,11 @@ export const postInput = z
 	// A misspelled field in a post's front matter is an error, not ignored.
 	.strict();
 
-/** The checked post, its body as blocks. Throws ZodError or BlogMarkdownError. */
+/**
+ * The checked post, its body as blocks. Throws ZodError or BlogMarkdownError.
+ * `input` is unknown because it is a request body: nothing about it holds until
+ * postInput has parsed it.
+ */
 export function parsePostInput(input: unknown) {
 	const { markdown, ...post } = postInput.parse(input);
 	const body = blocksFromMarkdown(markdown);
