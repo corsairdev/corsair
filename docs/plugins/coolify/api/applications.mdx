@@ -204,6 +204,9 @@ await corsair.coolify.api.applications.createEnv({
   key: string,
   value: string,
   is_preview?: boolean,
+  comment?: string | null,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
   is_literal?: boolean,
   is_multiline?: boolean,
   is_shown_once?: boolean
@@ -236,7 +239,7 @@ await corsair.coolify.api.applications.createEnv({
 
 `applications.createFromDockerfile`
 
-Create new application based on a simple Dockerfile (without git).
+Create an application from a plain-text Dockerfile without Git.
 
 **Risk:** `destructive`
 
@@ -298,6 +301,7 @@ await corsair.coolify.api.applications.createFromDockerfile({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -439,6 +443,7 @@ await corsair.coolify.api.applications.createFromDockerImage({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -599,6 +604,7 @@ await corsair.coolify.api.applications.createFromGitea({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -770,6 +776,7 @@ await corsair.coolify.api.applications.createFromGitHub({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -1015,6 +1022,7 @@ await corsair.coolify.api.applications.createPublic({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -1295,6 +1303,7 @@ await corsair.coolify.api.applications.createWithDeployKey({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -1601,6 +1610,8 @@ await corsair.coolify.api.applications.get({ uuid: '01234567-89ab-4cde-8123-4567
 | `id` | `string \| number \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `repository_project_id` | `string \| number \| null` | No | — |
+| `docker_compose_raw` | `string \| null` | No | — |
+| `dockerfile` | `string \| null` | No | — |
 | `uuid` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `fqdn` | `string \| null` | No | — |
@@ -1915,6 +1926,8 @@ await corsair.coolify.api.applications.list({});
   id?: string | number | null,
   description?: string | null,
   repository_project_id?: string | number | null,
+  docker_compose_raw?: string | null,
+  dockerfile?: string | null,
   uuid?: string | number | null,
   name?: string | null,
   fqdn?: string | null,
@@ -2866,7 +2879,7 @@ await corsair.coolify.api.applications.stop({ uuid: '01234567-89ab-4cde-8123-456
 
 `applications.update`
 
-Edit the application. Sending docker_compose_raw replaces the entire compose file. Read applications.get before changing it.
+Edit the application. Use plain text for custom labels and nginx configuration. Only Dockerfile applications can replace their Dockerfile. Read applications.get before changing settings.
 
 **Risk:** `destructive`
 
@@ -2935,6 +2948,7 @@ await corsair.coolify.api.applications.update({
   limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
+  custom_nginx_configuration?: string | null,
   custom_docker_run_options?: string,
   post_deployment_command?: string,
   post_deployment_command_container?: string,
@@ -3049,6 +3063,9 @@ await corsair.coolify.api.applications.updateEnv({
   key: string,
   value: string,
   is_preview?: boolean,
+  comment?: string | null,
+  is_buildtime?: boolean,
+  is_runtime?: boolean,
   is_literal?: boolean,
   is_multiline?: boolean,
   is_shown_once?: boolean
@@ -3110,6 +3127,9 @@ await corsair.coolify.api.applications.updateEnvBulk({
     key?: string,
     value?: string,
     is_preview?: boolean,
+    comment?: string | null,
+    is_buildtime?: boolean,
+    is_runtime?: boolean,
     is_literal?: boolean,
     is_multiline?: boolean,
     is_shown_once?: boolean

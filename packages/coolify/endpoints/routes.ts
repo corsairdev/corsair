@@ -72,7 +72,7 @@ export const routes = {
 		method: 'POST',
 		path: '/applications/dockerfile',
 		description:
-			'Create new application based on a simple Dockerfile (without git).',
+			'Create an application from a plain-text Dockerfile without Git.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -102,7 +102,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/applications/{uuid}',
 		description:
-			'Edit the application. Sending docker_compose_raw replaces the entire compose file. Read applications.get before changing it.',
+			'Edit the application. Use plain text for custom labels and nginx configuration. Only Dockerfile applications can replace their Dockerfile. Read applications.get before changing settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -779,8 +779,7 @@ export const routes = {
 	'servers.getProxy': {
 		method: 'GET',
 		path: '/servers/{uuid}/proxy',
-		description:
-			'Get proxy settings for a server owned by the authenticated team.',
+		description: 'Get proxy settings without the private proxy configuration.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -984,7 +983,8 @@ export const routes = {
 	'services.create': {
 		method: 'POST',
 		path: '/services',
-		description: 'Create a one-click / custom service.',
+		description:
+			'Create a one-click service or supply a complete plain-text docker_compose_raw file.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1006,7 +1006,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/services/{uuid}',
 		description:
-			'Update the service. Sending docker_compose_raw replaces the entire compose file. Read services.get and edit the complete file before saving.',
+			'Update the service. Sending docker_compose_raw replaces the entire compose file. Read services.get and edit the complete plain-text source before saving.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1535,7 +1535,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/databases/{uuid}',
 		description:
-			'Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads omit credentials, so send only fields to change.',
+			'Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads hide credentials and configuration files. Each supplied *_conf field replaces the whole file. Supply the complete plain text or omit it to preserve the current file.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

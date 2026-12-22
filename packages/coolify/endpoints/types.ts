@@ -23,6 +23,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -137,6 +138,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -276,6 +278,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -415,6 +418,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -554,6 +558,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -670,6 +675,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -768,6 +774,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -891,6 +898,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
+			custom_nginx_configuration: z.string().nullish(),
 			custom_docker_run_options: z.string().optional(),
 			post_deployment_command: z.string().optional(),
 			post_deployment_command_container: z.string().optional(),
@@ -1931,6 +1939,9 @@ export const coolifyEndpointInputSchemas = {
 			key: z.string(),
 			value: z.string(),
 			is_preview: z.boolean().optional(),
+			comment: z.string().max(256).nullish(),
+			is_buildtime: z.boolean().optional(),
+			is_runtime: z.boolean().optional(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -1942,6 +1953,9 @@ export const coolifyEndpointInputSchemas = {
 			key: z.string(),
 			value: z.string(),
 			is_preview: z.boolean().optional(),
+			comment: z.string().max(256).nullish(),
+			is_buildtime: z.boolean().optional(),
+			is_runtime: z.boolean().optional(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -1955,6 +1969,9 @@ export const coolifyEndpointInputSchemas = {
 					key: z.string().optional(),
 					value: z.string().optional(),
 					is_preview: z.boolean().optional(),
+					comment: z.string().max(256).nullish(),
+					is_buildtime: z.boolean().optional(),
+					is_runtime: z.boolean().optional(),
 					is_literal: z.boolean().optional(),
 					is_multiline: z.boolean().optional(),
 					is_shown_once: z.boolean().optional(),
@@ -1974,6 +1991,7 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({
 			key: z.string(),
 			value: z.string(),
+			comment: z.string().max(256).nullish(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -1984,6 +2002,7 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({
 			key: z.string(),
 			value: z.string(),
+			comment: z.string().max(256).nullish(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -1996,6 +2015,7 @@ export const coolifyEndpointInputSchemas = {
 				z.strictObject({
 					key: z.string().optional(),
 					value: z.string().optional(),
+					comment: z.string().max(256).nullish(),
 					is_literal: z.boolean().optional(),
 					is_multiline: z.boolean().optional(),
 					is_shown_once: z.boolean().optional(),
@@ -2015,6 +2035,7 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({
 			key: z.string(),
 			value: z.string(),
+			comment: z.string().max(256).nullish(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -2025,6 +2046,7 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({
 			key: z.string(),
 			value: z.string(),
+			comment: z.string().max(256).nullish(),
 			is_literal: z.boolean().optional(),
 			is_multiline: z.boolean().optional(),
 			is_shown_once: z.boolean().optional(),
@@ -2037,6 +2059,7 @@ export const coolifyEndpointInputSchemas = {
 				z.strictObject({
 					key: z.string().optional(),
 					value: z.string().optional(),
+					comment: z.string().max(256).nullish(),
 					is_literal: z.boolean().optional(),
 					is_multiline: z.boolean().optional(),
 					is_shown_once: z.boolean().optional(),
@@ -2176,6 +2199,8 @@ export const coolifyEndpointInputSchemas = {
 			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
 			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			mongo_conf: z.string().optional(),
+			mongo_initdb_root_password: z.string().optional(),
+			mongo_initdb_database: z.string().optional(),
 			mongo_initdb_root_username: z.string().optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
@@ -2297,7 +2322,7 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			description: z.string().optional(),
+			description: z.string().nullish(),
 			image: z.string().optional(),
 			is_public: z.boolean().optional(),
 			public_port: z.number().int().optional(),
@@ -2448,6 +2473,8 @@ export const coolifyEndpointOutputSchemas = {
 			id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
 			repository_project_id: z.union([z.string(), z.number()]).nullish(),
+			docker_compose_raw: z.string().nullish(),
+			dockerfile: z.string().nullish(),
 			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			fqdn: z.string().nullish(),
@@ -2546,6 +2573,8 @@ export const coolifyEndpointOutputSchemas = {
 		id: z.union([z.string(), z.number()]).nullish(),
 		description: z.string().nullish(),
 		repository_project_id: z.union([z.string(), z.number()]).nullish(),
+		docker_compose_raw: z.string().nullish(),
+		dockerfile: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		fqdn: z.string().nullish(),
@@ -3580,7 +3609,6 @@ export const coolifyEndpointOutputSchemas = {
 		proxy_error_page: z.string().nullish(),
 		generate_exact_labels: z.boolean().nullish(),
 		traefik_certificate_resolver: z.string().nullish(),
-		configuration: z.string().nullish(),
 	}),
 	'servers.updateProxy': z.looseObject({
 		proxy_type: z.string().nullish(),
@@ -3590,7 +3618,6 @@ export const coolifyEndpointOutputSchemas = {
 		proxy_error_page: z.string().nullish(),
 		generate_exact_labels: z.boolean().nullish(),
 		traefik_certificate_resolver: z.string().nullish(),
-		configuration: z.string().nullish(),
 	}),
 	'servers.restartProxy': z
 		.looseObject({ message: z.string().nullish() })
@@ -3877,6 +3904,7 @@ export const coolifyEndpointOutputSchemas = {
 	'services.list': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
+			docker_compose_raw: z.string().nullish(),
 			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			environment_id: z.union([z.string(), z.number()]).nullish(),
@@ -3900,6 +3928,7 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'services.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
+		docker_compose_raw: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		environment_id: z.union([z.string(), z.number()]).nullish(),

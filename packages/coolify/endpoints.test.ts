@@ -12,7 +12,9 @@ import { coolify } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,6 +37,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -42,6 +45,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -51,6 +55,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// The session, build and release APIs return different unvalidated envelopes.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -96,7 +101,9 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+			c.id === 'applications.createFromDockerfile'
+				? { ...(c.args.body as object), dockerfile: 'ZXhhbXBsZQ==' }
+				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('Accept')).toBe('application/json');
@@ -142,6 +149,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -243,6 +251,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -265,6 +274,7 @@ it('accepts encoded punctuation in identifiers and rejects traversal', async () 
 	throw new Error('Expected an operation with a string identifier');
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -313,6 +323,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -447,14 +458,12 @@ it.each([
 			authorization: 'three',
 			webhook_url: 'four',
 		};
-		const payload: unknown =
-			String(field) === 'tags'
-				? Object.keys(customer)
-				: String(field) === 'custom_labels'
-					? JSON.stringify(customer)
-					: customer;
+		const payload = Object.entries(customer)
+			.map(([name, value]) => name + '=' + value)
+			.join('\n');
 		const data = structuredClone(load.response) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const target = resource ? data[resource]! : data;
@@ -464,6 +473,7 @@ it.each([
 			.mockResolvedValueOnce(reply(save.response, save.status));
 		const result = (await call(read, load.args)) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const value = (resource ? result[resource]! : result)[field];
@@ -472,9 +482,12 @@ it.each([
 			...save.args,
 			body: { ...(save.args.body as object), [argument]: value },
 		});
-		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument]).toEqual(
-			payload,
-		);
+		expect(
+			Buffer.from(
+				JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument],
+				'base64',
+			).toString(),
+		).toEqual(payload);
 	},
 );
 
@@ -506,6 +519,9 @@ it.each([
 	'tags',
 	'storages',
 	'shared-variables',
+	'deployments',
+	'subscription',
+	'vulnerabilities',
 	'api',
 ])('accepts the pasted %s page', async (page) => {
 	const client = createCorsair({
@@ -536,6 +552,7 @@ it('returns compose source but omits credentials from resources, environments an
 		http_basic_auth_password: key,
 		destination: { server },
 		docker_compose_raw: 'services: {}',
+		docker_compose: 'PASSWORD=' + key,
 	};
 	const db = {
 		uuid: 'db',
@@ -551,6 +568,7 @@ it('returns compose source but omits credentials from resources, environments an
 		databases: [db],
 		destination: { server },
 		docker_compose_raw: 'services: {}',
+		docker_compose: 'PASSWORD=' + key,
 	};
 	const environment = {
 		id: 1,
@@ -561,6 +579,10 @@ it('returns compose source but omits credentials from resources, environments an
 	};
 	const records: Partial<Record<Id, object>> = {
 		'servers.get': server,
+		'servers.getProxy': { configuration: key },
+		'servers.updateProxy': { configuration: key },
+		'applications.list': [app],
+		'services.list': [service],
 		'servers.getSentinel': {
 			geoip_maxmind_license_key: key,
 			is_sentinel_enabled: true,
@@ -575,7 +597,7 @@ it('returns compose source but omits credentials from resources, environments an
 		const ex = cases.find((x) => x.id === id)!;
 		mock.mockResolvedValueOnce(
 			Response.json(
-				id === 'resources.list'
+				Array.isArray(records[id])
 					? records[id]
 					: { ...(ex.response as object), ...records[id] },
 			),
@@ -602,4 +624,113 @@ it.each(
 	expect(JSON.stringify(await call(ex.id, ex.args))).not.toMatch(
 		/"value"|"real_value"|"private_key"|"token"/,
 	);
+});
+
+// ApplicationsController stores encoded labels, while the Application model
+// exposes nginx and Dockerfile text and ServicesController returns raw YAML.
+it('decodes stored labels and sends each edited application field once as Base64', async () => {
+	const labels = 'traefik.enable=true';
+	const dockerfile = 'FROM alpine\nRUN echo café';
+	const nginx = 'server { listen 80; }';
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				uuid: 'app',
+				status: 'running:healthy',
+				custom_labels: Buffer.from(labels).toString('base64'),
+				dockerfile,
+				custom_nginx_configuration: nginx,
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ uuid: 'app' }));
+	const app = await api.applications.get({ uuid: 'app' });
+	expect(app).toMatchObject({
+		custom_labels: labels,
+		dockerfile,
+		custom_nginx_configuration: nginx,
+	});
+	await api.applications.update({
+		uuid: 'app',
+		body: {
+			custom_labels: app.custom_labels! + '\napp=web',
+			dockerfile: app.dockerfile!,
+			custom_nginx_configuration: app.custom_nginx_configuration,
+		},
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		custom_labels: Buffer.from(labels + '\napp=web').toString('base64'),
+		dockerfile: Buffer.from(dockerfile).toString('base64'),
+		custom_nginx_configuration: Buffer.from(nginx).toString('base64'),
+	});
+});
+it('uses raw YAML on read and encodes exactly once on both service writes', async () => {
+	const raw = 'services:\n  web:\n    image: nginx';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			uuid: 'svc',
+			docker_compose_raw: raw,
+			docker_compose: key,
+		}),
+	);
+	const service = await api.services.get({ uuid: 'svc' });
+	expect(service).not.toHaveProperty('docker_compose');
+	for (const id of ['services.create', 'services.update'] as const) {
+		const fixture = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(Response.json(fixture.response));
+		const edited = service.docker_compose_raw + '\n    restart: always';
+		await call(id, {
+			...fixture.args,
+			body: { ...(fixture.args.body as object), docker_compose_raw: edited },
+		});
+		const body = JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+		expect(Buffer.from(body.docker_compose_raw, 'base64').toString()).toBe(
+			raw + '\n    restart: always',
+		);
+	}
+});
+it.each([
+	['databases.createPostgreSQL', 'postgres_conf'],
+	['databases.createRedis', 'redis_conf'],
+	['databases.createMongoDB', 'mongo_conf'],
+	['databases.createKeyDB', 'keydb_conf'],
+	['databases.createMySQL', 'mysql_conf'],
+	['databases.createMariaDB', 'mariadb_conf'],
+] as const)(
+	'encodes %s configuration and its update',
+	async (create, field) => {
+		for (const id of [create, 'databases.update'] as const) {
+			const fixture = cases.find((x) => x.id === id)!;
+			mock.mockResolvedValueOnce(Response.json(fixture.response));
+			const extra =
+				id === 'databases.update'
+					? { description: null }
+					: id === 'databases.createMongoDB'
+						? { mongo_initdb_root_password: key, mongo_initdb_database: 'app' }
+						: {};
+			await call(id, {
+				...fixture.args,
+				body: {
+					...(fixture.args.body as object),
+					[field]: 'option=1',
+					...extra,
+				},
+			});
+			expect(
+				JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)),
+			).toMatchObject({ [field]: 'b3B0aW9uPTE=', ...extra });
+		}
+	},
+);
+it('keeps application variable flags and comments without encoding values', async () => {
+	const fixture = cases.find((x) => x.id === 'applications.updateEnv')!;
+	mock.mockResolvedValueOnce(Response.json(fixture.response));
+	const body = {
+		key: 'ENV',
+		value: 'plain',
+		is_runtime: true,
+		is_buildtime: false,
+		comment: 'runtime only',
+	};
+	await call(fixture.id, { ...fixture.args, body });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
 });

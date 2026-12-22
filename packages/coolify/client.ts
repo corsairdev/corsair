@@ -6,12 +6,8 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -56,7 +52,7 @@ async function read(response: Response) {
 }
 
 // Coolify exposes the same records directly, in environments, and under a
-// destination. Walk resource relationships only. Compose and user maps stay intact.
+// destination. Walk resource relationships only. Keep the raw compose source and user maps intact.
 const databaseFields = [
 	'database_url',
 	'internal_db_url',
@@ -82,6 +78,7 @@ const databaseFields = [
 	'dragonfly_conf',
 ];
 const applicationFields = [
+	'docker_compose',
 	'git_https_password',
 	'http_basic_auth_password',
 	'custom_ssl_cert_key',
@@ -101,12 +98,24 @@ const serverFields = [
 	'private_key',
 ];
 const environmentFields = ['value', 'real_value'];
+// Coolify stores custom labels as Base64 but also returns generated plain labels.
+// The Application model exposes Dockerfiles and nginx configuration as text.
+function plainLabels(value: string) {
+	const bytes = Buffer.from(value, 'base64');
+	if (bytes.toString('base64') !== value) return value;
+	const decoded = bytes.toString('utf8');
+	return Buffer.from(decoded).equals(bytes) && decoded.includes('=')
+		? decoded
+		: value;
+}
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown) {
 	const resourceFields = [
 		...databaseFields,
 		...applicationFields,
 		...serverFields,
 	];
+	// Nested API responses mix records, arrays and nullable fields.
 	function visit(record: unknown, fields: string[], depth = 0) {
 		if (!record || typeof record !== 'object') return;
 		if (depth > 32) throw new Error('Response too deep');
@@ -116,6 +125,8 @@ function omitCredentials(id: keyof typeof routes, value: unknown) {
 		}
 		for (const field of fields) Reflect.deleteProperty(record, field);
 		if (fields !== resourceFields) return;
+		if ('custom_labels' in record && typeof record.custom_labels === 'string')
+			record.custom_labels = plainLabels(record.custom_labels);
 		for (const key of [
 			'applications',
 			'application',
@@ -168,6 +179,8 @@ function omitCredentials(id: keyof typeof routes, value: unknown) {
 		)
 	)
 		visit(value, resourceFields);
+	if (id === 'servers.getProxy' || id === 'servers.updateProxy')
+		visit(value, ['configuration']);
 	return value;
 }
 
@@ -177,6 +190,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -218,7 +232,7 @@ export async function send(
 	const segments = host.pathname
 		.replace(/\/+$/, '')
 		.replace(
-			/\/(?:api(?:\/v1)?|login|dashboard|security|keys|settings|sources|destinations|team|profile|onboarding|notifications|terminal|tags|storages|shared-variables|projects?|servers?|applications?|services?|databases?)(?:\/.*)?$/,
+			/\/(?:api(?:\/v1)?|login|dashboard|deployments|subscription|vulnerabilities|security|keys|settings|sources|destinations|team|profile|onboarding|notifications|terminal|tags|storages|shared-variables|projects?|servers?|applications?|services?|databases?)(?:\/.*)?$/,
 			'',
 		);
 	const origin = host.origin + segments;
@@ -228,6 +242,29 @@ export async function send(
 		throw new AuthMissingError('coolify', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
+	// Only encode the controller's top-level file fields. Nested variables stay untouched.
+	if (body && typeof body === 'object') {
+		const files =
+			id === 'services.create' || id === 'services.update'
+				? ['docker_compose_raw']
+				: id.startsWith('applications.')
+					? ['custom_labels', 'custom_nginx_configuration', 'dockerfile']
+					: id.startsWith('databases.')
+						? [
+								'postgres_conf',
+								'redis_conf',
+								'keydb_conf',
+								'mariadb_conf',
+								'mongo_conf',
+								'mysql_conf',
+							]
+						: [];
+		for (const field of files) {
+			const value = Reflect.get(body, field);
+			if (typeof value === 'string')
+				Reflect.set(body, field, Buffer.from(value, 'utf8').toString('base64'));
+		}
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {

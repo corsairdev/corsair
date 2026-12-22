@@ -230,6 +230,7 @@ await corsair.coolify.api.databases.createEnv({
 {
   key: string,
   value: string,
+  comment?: string | null,
   is_literal?: boolean,
   is_multiline?: boolean,
   is_shown_once?: boolean
@@ -435,6 +436,8 @@ await corsair.coolify.api.databases.createMongoDB({
   environment_uuid?: string | number,
   destination_uuid?: string | number,
   mongo_conf?: string,
+  mongo_initdb_root_password?: string,
+  mongo_initdb_database?: string,
   mongo_initdb_root_username?: string,
   name?: string,
   description?: string,
@@ -1943,7 +1946,7 @@ await corsair.coolify.api.databases.stop({ uuid: '01234567-89ab-4cde-8123-456789
 
 `databases.update`
 
-Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads omit credentials, so send only fields to change.
+Change database settings. Public access exposes the database and instant_deploy can interrupt clients. Reads hide credentials and configuration files. Each supplied *_conf field replaces the whole file. Supply the complete plain text or omit it to preserve the current file.
 
 **Risk:** `destructive`
 
@@ -1967,7 +1970,7 @@ await corsair.coolify.api.databases.update({
 ```text
 {
   name?: string,
-  description?: string,
+  description?: string | null,
   image?: string,
   is_public?: boolean,
   public_port?: number,
@@ -2125,6 +2128,7 @@ await corsair.coolify.api.databases.updateEnv({
 {
   key: string,
   value: string,
+  comment?: string | null,
   is_literal?: boolean,
   is_multiline?: boolean,
   is_shown_once?: boolean
@@ -2185,6 +2189,7 @@ await corsair.coolify.api.databases.updateEnvBulk({
   data: {
     key?: string,
     value?: string,
+    comment?: string | null,
     is_literal?: boolean,
     is_multiline?: boolean,
     is_shown_once?: boolean
