@@ -1,6 +1,6 @@
 // https://github.com/namecheap/go-namecheap-sdk/blob/master/docs/namecheap-api-v2.md
 export const routes = {
-	'domains.getList': {
+	'domains.list': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get list for domains.',
@@ -14,14 +14,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.getInfo': {
+	'domains.get': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get info for domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.getTldList': {
+	'domains.listTlds': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get tld list for domains.',
@@ -56,7 +56,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.getList': {
+	'dns.listNameservers': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get list for dns.',
@@ -113,7 +113,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ns.getInfo': {
+	'ns.get': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get info for ns.',
@@ -127,7 +127,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'transfer.getList': {
+	'transfer.list': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get list for transfer.',
@@ -204,42 +204,42 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ssl.editDCVMethod': {
+	'ssl.editDcvMethod': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Edit dcvmethod for ssl.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ssl.getApproverEmailList': {
+	'ssl.listApproverEmails': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get approver email list for ssl.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ssl.getInfo': {
+	'ssl.get': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get info for ssl.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ssl.getList': {
+	'ssl.list': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get list for ssl.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ssl.parseCSR': {
+	'ssl.parseCsr': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Parse csr for ssl.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ssl.purchasemoresans': {
+	'ssl.purchaseAdditionalSans': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Purchasemoresans for ssl.',
@@ -267,14 +267,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ssl.resendfulfillmentemail': {
+	'ssl.resendFulfillmentEmail': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Resendfulfillmentemail for ssl.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ssl.revokecertificate': {
+	'ssl.revoke': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Revokecertificate for ssl.',
@@ -285,7 +285,7 @@ export const routes = {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Create for address.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'address.delete': {
@@ -295,14 +295,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'address.getInfo': {
+	'address.get': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get info for address.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'address.getList': {
+	'address.list': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Get list for address.',
@@ -313,14 +313,14 @@ export const routes = {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Set default for address.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'address.update': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Update for address.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'users.getPricing': {
@@ -334,10 +334,10 @@ export const routes = {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Update for users.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'whoisguard.changeemailaddress': {
+	'whoisguard.changeEmailAddress': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Changeemailaddress for whoisguard.',
@@ -358,7 +358,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'whoisguard.getlist': {
+	'whoisguard.list': {
 		method: 'GET',
 		path: '/xml.response',
 		description: 'Getlist for whoisguard.',

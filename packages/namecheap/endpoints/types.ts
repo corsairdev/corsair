@@ -26,7 +26,7 @@ const node = z.object({
 	),
 });
 export const namecheapEndpointInputSchemas = {
-	'domains.getList': z.strictObject({
+	'domains.list': z.strictObject({
 		Page: z.number().int().positive().optional(),
 		PageSize: z.number().int().positive().optional(),
 		SearchTerm: z.string().min(1).optional(),
@@ -34,8 +34,8 @@ export const namecheapEndpointInputSchemas = {
 		ListType: z.string().min(1).optional(),
 	}),
 	'domains.check': z.strictObject({ DomainList: z.string().min(1) }),
-	'domains.getInfo': z.strictObject({ DomainName: z.string().min(1) }),
-	'domains.getTldList': z.strictObject({}),
+	'domains.get': z.strictObject({ DomainName: z.string().min(1) }),
+	'domains.listTlds': z.strictObject({}),
 	'domains.getRegistrarLock': z.strictObject({ DomainName: z.string().min(1) }),
 	'domains.setRegistrarLock': z.strictObject({
 		DomainName: z.string().min(1),
@@ -48,7 +48,7 @@ export const namecheapEndpointInputSchemas = {
 		Years: z.number().int().positive(),
 	}),
 	'dns.getEmailForwarding': z.strictObject({ DomainName: z.string().min(1) }),
-	'dns.getList': z.strictObject({
+	'dns.listNameservers': z.strictObject({
 		SLD: z.string().min(1),
 		TLD: z.string().min(1),
 	}),
@@ -110,13 +110,13 @@ export const namecheapEndpointInputSchemas = {
 		OldIP: z.string().min(1),
 		IP: z.string().min(1),
 	}),
-	'ns.getInfo': z.strictObject({
+	'ns.get': z.strictObject({
 		SLD: z.string().min(1),
 		TLD: z.string().min(1),
 		Nameserver: z.string().min(1),
 	}),
 	'transfer.getStatus': z.strictObject({ TransferID: z.string().min(1) }),
-	'transfer.getList': z.strictObject({
+	'transfer.list': z.strictObject({
 		Page: z.number().int().positive().optional(),
 		PageSize: z.number().int().positive().optional(),
 	}),
@@ -252,7 +252,7 @@ export const namecheapEndpointInputSchemas = {
 		Type: z.string().min(1),
 		SANStoADD: z.string().min(1).optional(),
 	}),
-	'ssl.editDCVMethod': z
+	'ssl.editDcvMethod': z
 		.strictObject({
 			CertificateID: z.string().min(1),
 			DCVMethod: z.string().min(1).optional(),
@@ -268,24 +268,24 @@ export const namecheapEndpointInputSchemas = {
 							x.DNSNames.split(',').length === x.DCVMethods.split(',').length,
 					),
 		),
-	'ssl.getApproverEmailList': z.strictObject({
+	'ssl.listApproverEmails': z.strictObject({
 		DomainName: z.string().min(1),
 		CertificateType: z.string().min(1),
 	}),
-	'ssl.getInfo': z.strictObject({
+	'ssl.get': z.strictObject({
 		CertificateID: z.string().min(1),
 		Returncertificate: z.string().min(1).optional(),
 		Returntype: z.string().min(1).optional(),
 	}),
-	'ssl.getList': z.strictObject({
+	'ssl.list': z.strictObject({
 		ListType: z.string().min(1).optional(),
 		SearchTerm: z.string().min(1).optional(),
 		Page: z.number().int().positive().optional(),
 		PageSize: z.number().int().positive().optional(),
 		SortBy: z.string().min(1).optional(),
 	}),
-	'ssl.parseCSR': z.strictObject({ csr: z.string().min(1) }),
-	'ssl.purchasemoresans': z.strictObject({
+	'ssl.parseCsr': z.strictObject({ csr: z.string().min(1) }),
+	'ssl.purchaseAdditionalSans': z.strictObject({
 		CertificateID: z.string().min(1),
 		NumberOfSANSToAdd: z.string().min(1),
 	}),
@@ -304,10 +304,10 @@ export const namecheapEndpointInputSchemas = {
 	'ssl.resendApproverEmail': z.strictObject({
 		CertificateID: z.string().min(1),
 	}),
-	'ssl.resendfulfillmentemail': z.strictObject({
+	'ssl.resendFulfillmentEmail': z.strictObject({
 		CertificateID: z.string().min(1),
 	}),
-	'ssl.revokecertificate': z.strictObject({
+	'ssl.revoke': z.strictObject({
 		CertificateID: z.string().min(1),
 		CertificateType: z.string().min(1),
 	}),
@@ -331,8 +331,8 @@ export const namecheapEndpointInputSchemas = {
 		Fax: z.string().min(1).optional(),
 	}),
 	'address.delete': z.strictObject({ AddressId: z.string().min(1) }),
-	'address.getInfo': z.strictObject({ AddressId: z.string().min(1) }),
-	'address.getList': z.strictObject({}),
+	'address.get': z.strictObject({ AddressId: z.string().min(1) }),
+	'address.list': z.strictObject({}),
 	'address.setDefault': z.strictObject({ AddressId: z.string().min(1) }),
 	'address.update': z.strictObject({
 		AddressId: z.string().min(1),
@@ -376,7 +376,7 @@ export const namecheapEndpointInputSchemas = {
 		PhoneExt: z.string().min(1).optional(),
 		Fax: z.string().min(1).optional(),
 	}),
-	'whoisguard.changeemailaddress': z.strictObject({
+	'whoisguard.changeEmailAddress': z.strictObject({
 		WhoisguardID: z.string().min(1),
 	}),
 	'whoisguard.disable': z.strictObject({ WhoisguardID: z.string().min(1) }),
@@ -384,14 +384,14 @@ export const namecheapEndpointInputSchemas = {
 		WhoisguardID: z.string().min(1),
 		ForwardedToEmail: z.string().min(1),
 	}),
-	'whoisguard.getlist': z.strictObject({
+	'whoisguard.list': z.strictObject({
 		ListType: z.string().min(1).optional(),
 		Page: z.number().int().positive().optional(),
 		PageSize: z.number().int().positive().optional(),
 	}),
 };
 export const namecheapEndpointOutputSchemas = {
-	'domains.getList': z.object({
+	'domains.list': z.object({
 		result: z.literal('DomainGetListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -401,12 +401,12 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'domains.getInfo': z.object({
+	'domains.get': z.object({
 		result: z.literal('DomainGetInfoResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'domains.getTldList': z.object({
+	'domains.listTlds': z.object({
 		result: z.literal('Tlds'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -431,7 +431,7 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'dns.getList': z.object({
+	'dns.listNameservers': z.object({
 		result: z.literal('DomainDNSGetListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -471,7 +471,7 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ns.getInfo': z.object({
+	'ns.get': z.object({
 		result: z.literal('DomainNSInfoResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -481,7 +481,7 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'transfer.getList': z.object({
+	'transfer.list': z.object({
 		result: z.literal('TransferGetListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -536,32 +536,32 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.editDCVMethod': z.object({
+	'ssl.editDcvMethod': z.object({
 		result: z.literal('SSLEditDCVMethodResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.getApproverEmailList': z.object({
+	'ssl.listApproverEmails': z.object({
 		result: z.literal('GetApproverEmailListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.getInfo': z.object({
+	'ssl.get': z.object({
 		result: z.literal('SSLGetInfoResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.getList': z.object({
+	'ssl.list': z.object({
 		result: z.literal('SSLListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.parseCSR': z.object({
+	'ssl.parseCsr': z.object({
 		result: z.literal('SSLParseCSRResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.purchasemoresans': z.object({
+	'ssl.purchaseAdditionalSans': z.object({
 		result: z.literal('SSLPurchaseMoreSansResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -581,12 +581,12 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.resendfulfillmentemail': z.object({
+	'ssl.resendFulfillmentEmail': z.object({
 		result: z.literal('SSLResendFulfillmentEmailResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'ssl.revokecertificate': z.object({
+	'ssl.revoke': z.object({
 		result: z.literal('SSLRevokeCertificateResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -601,12 +601,12 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'address.getInfo': z.object({
+	'address.get': z.object({
 		result: z.literal('GetAddressInfoResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'address.getList': z.object({
+	'address.list': z.object({
 		result: z.literal('AddressGetListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -631,7 +631,7 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'whoisguard.changeemailaddress': z.object({
+	'whoisguard.changeEmailAddress': z.object({
 		result: z.literal('WhoisguardChangeEmailAddressResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
@@ -646,7 +646,7 @@ export const namecheapEndpointOutputSchemas = {
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),
 	}),
-	'whoisguard.getlist': z.object({
+	'whoisguard.list': z.object({
 		result: z.literal('WhoisguardGetListResult'),
 		items: z.array(node).min(1),
 		paging: z.record(z.string(), z.string()).optional(),

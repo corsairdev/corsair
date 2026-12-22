@@ -36,10 +36,10 @@ async function read(response: Response) {
 }
 
 const commands = {
-	'domains.getList': ['namecheap.domains.getList', 'DomainGetListResult'],
+	'domains.list': ['namecheap.domains.getList', 'DomainGetListResult'],
 	'domains.check': ['namecheap.domains.check', 'DomainCheckResult'],
-	'domains.getInfo': ['namecheap.domains.getInfo', 'DomainGetInfoResult'],
-	'domains.getTldList': ['namecheap.domains.getTldList', 'Tlds'],
+	'domains.get': ['namecheap.domains.getInfo', 'DomainGetInfoResult'],
+	'domains.listTlds': ['namecheap.domains.getTldList', 'Tlds'],
 	'domains.getRegistrarLock': [
 		'namecheap.domains.getRegistrarLock',
 		'DomainGetRegistrarLockResult',
@@ -53,7 +53,10 @@ const commands = {
 		'namecheap.domains.dns.getEmailForwarding',
 		'DomainDNSGetEmailForwardingResult',
 	],
-	'dns.getList': ['namecheap.domains.dns.getList', 'DomainDNSGetListResult'],
+	'dns.listNameservers': [
+		'namecheap.domains.dns.getList',
+		'DomainDNSGetListResult',
+	],
 	'dns.getHosts': ['namecheap.domains.dns.getHosts', 'DomainDNSGetHostsResult'],
 	'dns.setDefault': [
 		'namecheap.domains.dns.setDefault',
@@ -67,12 +70,12 @@ const commands = {
 	'ns.create': ['namecheap.domains.ns.create', 'DomainNSCreateResult'],
 	'ns.delete': ['namecheap.domains.ns.delete', 'DomainNSDeleteResult'],
 	'ns.update': ['namecheap.domains.ns.update', 'DomainNSUpdateResult'],
-	'ns.getInfo': ['namecheap.domains.ns.getInfo', 'DomainNSInfoResult'],
+	'ns.get': ['namecheap.domains.ns.getInfo', 'DomainNSInfoResult'],
 	'transfer.getStatus': [
 		'namecheap.domains.transfer.getStatus',
 		'DomainTransferGetStatusResult',
 	],
-	'transfer.getList': [
+	'transfer.list': [
 		'namecheap.domains.transfer.getList',
 		'TransferGetListResult',
 	],
@@ -104,18 +107,18 @@ const commands = {
 	],
 	'ssl.activate': ['namecheap.ssl.activate', 'SSLActivateResult'],
 	'ssl.create': ['namecheap.ssl.create', 'SSLCreateResult'],
-	'ssl.editDCVMethod': [
+	'ssl.editDcvMethod': [
 		'namecheap.ssl.editDCVMethod',
 		'SSLEditDCVMethodResult',
 	],
-	'ssl.getApproverEmailList': [
+	'ssl.listApproverEmails': [
 		'namecheap.ssl.getApproverEmailList',
 		'GetApproverEmailListResult',
 	],
-	'ssl.getInfo': ['namecheap.ssl.getInfo', 'SSLGetInfoResult'],
-	'ssl.getList': ['namecheap.ssl.getList', 'SSLListResult'],
-	'ssl.parseCSR': ['namecheap.ssl.parseCSR', 'SSLParseCSRResult'],
-	'ssl.purchasemoresans': [
+	'ssl.get': ['namecheap.ssl.getInfo', 'SSLGetInfoResult'],
+	'ssl.list': ['namecheap.ssl.getList', 'SSLListResult'],
+	'ssl.parseCsr': ['namecheap.ssl.parseCSR', 'SSLParseCSRResult'],
+	'ssl.purchaseAdditionalSans': [
 		'namecheap.ssl.purchasemoresans',
 		'SSLPurchaseMoreSansResult',
 	],
@@ -125,24 +128,18 @@ const commands = {
 		'namecheap.ssl.resendApproverEmail',
 		'SSLResendApproverEmailResult',
 	],
-	'ssl.resendfulfillmentemail': [
+	'ssl.resendFulfillmentEmail': [
 		'namecheap.ssl.resendfulfillmentemail',
 		'SSLResendFulfillmentEmailResult',
 	],
-	'ssl.revokecertificate': [
+	'ssl.revoke': [
 		'namecheap.ssl.revokecertificate',
 		'SSLRevokeCertificateResult',
 	],
 	'address.create': ['namecheap.users.address.create', 'AddressCreateResult'],
 	'address.delete': ['namecheap.users.address.delete', 'AddressDeleteResult'],
-	'address.getInfo': [
-		'namecheap.users.address.getInfo',
-		'GetAddressInfoResult',
-	],
-	'address.getList': [
-		'namecheap.users.address.getList',
-		'AddressGetListResult',
-	],
+	'address.get': ['namecheap.users.address.getInfo', 'GetAddressInfoResult'],
+	'address.list': ['namecheap.users.address.getList', 'AddressGetListResult'],
 	'address.setDefault': [
 		'namecheap.users.address.setDefault',
 		'AddressSetDefaultResult',
@@ -150,7 +147,7 @@ const commands = {
 	'address.update': ['namecheap.users.address.update', 'AddressUpdateResult'],
 	'users.getPricing': ['namecheap.users.getPricing', 'UserGetPricingResult'],
 	'users.update': ['namecheap.users.update', 'UserUpdateResult'],
-	'whoisguard.changeemailaddress': [
+	'whoisguard.changeEmailAddress': [
 		'namecheap.whoisguard.changeemailaddress',
 		'WhoisguardChangeEmailAddressResult',
 	],
@@ -162,7 +159,7 @@ const commands = {
 		'namecheap.whoisguard.enable',
 		'WhoisguardEnableResult',
 	],
-	'whoisguard.getlist': [
+	'whoisguard.list': [
 		'namecheap.whoisguard.getlist',
 		'WhoisguardGetListResult',
 	],
