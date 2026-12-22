@@ -3,7 +3,7 @@
   "displayName": "Hevy",
   "description": "Read and update your Hevy workouts, routines, exercise notes and body measurements.",
   "npmPackageName": "@corsair-dev/hevy",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
   "recommendedAuth": "api_key",
   "counts": {
@@ -21,6 +21,18 @@
         "webhook_signature",
         "api_origin",
         "webhook_secret"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "hevy_user_id"
       ]
     }
   ],
@@ -619,7 +631,7 @@
     {
       "path": "hevy.api.pinnedNotes.create",
       "shortPath": "pinnedNotes.create",
-      "description": "Pin a note to an exercise template for the account authenticated by the personal API key.",
+      "description": "Pin a note to an exercise template on the connected account.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -639,7 +651,7 @@
     {
       "path": "hevy.api.pinnedNotes.delete",
       "shortPath": "pinnedNotes.delete",
-      "description": "Delete a pinned note for the account authenticated by the personal API key.",
+      "description": "Delete a pinned note on the connected account.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -764,7 +776,7 @@
     {
       "path": "hevy.api.routineFolders.get",
       "shortPath": "routineFolders.get",
-      "description": "Get a single routine folder by id for the account authenticated by the personal API key.",
+      "description": "Get a single routine folder by id on the connected account.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -861,7 +873,7 @@
     {
       "path": "hevy.api.routines.create",
       "shortPath": "routines.create",
-      "description": "Create a new routine for the account authenticated by the personal API key.",
+      "description": "Create a new routine on the connected account.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -881,7 +893,7 @@
     {
       "path": "hevy.api.routines.get",
       "shortPath": "routines.get",
-      "description": "Get a routine by its Id for the account authenticated by the personal API key.",
+      "description": "Get a routine by its Id on the connected account.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -908,7 +920,7 @@
     {
       "path": "hevy.api.routines.list",
       "shortPath": "routines.list",
-      "description": "Get a paginated list of routines for the account authenticated by the personal API key.",
+      "description": "Get a paginated list of routines on the connected account.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -953,7 +965,7 @@
     {
       "path": "hevy.api.routines.update",
       "shortPath": "routines.update",
-      "description": "Update an existing routine for the account authenticated by the personal API key.",
+      "description": "Update an existing routine on the connected account.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -979,7 +991,7 @@
     {
       "path": "hevy.api.user.get",
       "shortPath": "user.get",
-      "description": "Get user info for the account authenticated by the personal API key.",
+      "description": "Get user info on the connected account.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1020,7 +1032,7 @@
     {
       "path": "hevy.api.workouts.create",
       "shortPath": "workouts.create",
-      "description": "Create a new workout for the account authenticated by the personal API key.",
+      "description": "Create a new workout on the connected account.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -1121,7 +1133,7 @@
     {
       "path": "hevy.api.workouts.list",
       "shortPath": "workouts.list",
-      "description": "Get a paginated list of workouts for the account authenticated by the personal API key.",
+      "description": "Get a paginated list of workouts on the connected account.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1217,7 +1229,7 @@
     {
       "path": "hevy.api.workouts.update",
       "shortPath": "workouts.update",
-      "description": "Update an existing workout for the account authenticated by the personal API key.",
+      "description": "Update an existing workout on the connected account.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -1272,14 +1284,27 @@
     {
       "path": "hevy.webhooks.workouts.created",
       "shortPath": "workouts.created",
-      "description": "A personal Hevy workout was saved.",
+      "description": "A Hevy workout was saved.",
       "payload": {
         "kind": "object",
         "fields": [
           {
             "key": "workoutId",
             "optional": false,
-            "type": "string"
+            "type": "string",
+            "description": "The saved workout; read it with workouts.get."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "workout.created",
+            "description": "Sent by an OAuth app webhook."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "The Hevy user who saved it, sent by an OAuth app webhook."
           }
         ]
       },
