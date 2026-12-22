@@ -4513,32 +4513,38 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'directory.findGroups': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				folders: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-				query: z.string().optional().nullable(),
-				source: z.string().optional().nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
-	'user.findDelegateUsers': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				delegateUsers: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+	'directory.findGroups': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					folders: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+					query: z.string().optional().nullable(),
+					source: z.string().optional().nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
+	'user.findDelegateUsers': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					delegateUsers: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'user.getAliases': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4825,18 +4831,21 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'remediation.findIncidents': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				incidents: z
-					.array(z.looseObject({ id: z.string() }))
-					.optional()
-					.nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+	'remediation.findIncidents': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					incidents: z
+						.array(z.looseObject({ id: z.string() }))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'remediation.getIncident': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4870,30 +4879,36 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'gateway.findProcessingMessages': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				messages: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
-	'gateway.findHeldMessages': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				heldEmails: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+	'gateway.findProcessingMessages': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					messages: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
+	'gateway.findHeldMessages': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					heldEmails: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'gateway.reject': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -4943,18 +4958,21 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'messageFinder.search': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				trackedEmails: z
-					.array(z.record(z.string(), z.unknown()))
-					.optional()
-					.nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+	'messageFinder.search': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					trackedEmails: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'ttp.decodeUrl': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -5018,9 +5036,15 @@ export const mimecastEndpointOutputSchemas = {
 		outboundIpAddresses: z.array(z.string()).optional().nullable(),
 	}),
 	'email.deleteOutboundIpAddresses': z.null(),
-	'journaling.listServices': z.looseObject({
-		services: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'journaling.listServices': z.union([
+		z.looseObject({
+			services: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'journaling.createServices': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5282,29 +5306,38 @@ export const mimecastEndpointOutputSchemas = {
 		meta: responseMeta.nullish(),
 	}),
 	'ttp.deleteManagedUrl': z.null(),
-	'ttp.listManagedUrls': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				action: z.record(z.string(), z.unknown()).optional().nullable(),
-				comment: z.string().optional().nullable(),
-				disableLogClick: z.boolean().optional().nullable(),
-				disableRewrite: z.boolean().optional().nullable(),
-				disableUserAwareness: z.boolean().optional().nullable(),
-				domain: z.string().optional().nullable(),
-				id: z.string().optional().nullable(),
-				matchType: z.record(z.string(), z.unknown()).optional().nullable(),
-				path: z.string().optional().nullable(),
-				port: numeric.optional().nullable(),
-				queryString: z.string().optional().nullable(),
-				scheme: z.string().optional().nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
-	'policyManagement.listGreylistingPolicies': z.looseObject({
-		policies: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'ttp.listManagedUrls': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					action: z.record(z.string(), z.unknown()).optional().nullable(),
+					comment: z.string().optional().nullable(),
+					disableLogClick: z.boolean().optional().nullable(),
+					disableRewrite: z.boolean().optional().nullable(),
+					disableUserAwareness: z.boolean().optional().nullable(),
+					domain: z.string().optional().nullable(),
+					id: z.string().optional().nullable(),
+					matchType: z.record(z.string(), z.unknown()).optional().nullable(),
+					path: z.string().optional().nullable(),
+					port: numeric.optional().nullable(),
+					queryString: z.string().optional().nullable(),
+					scheme: z.string().optional().nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
+	'policyManagement.listGreylistingPolicies': z.union([
+		z.looseObject({
+			policies: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createGreylistingPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5343,41 +5376,44 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateGreylistingPolicies': z.null(),
 	'policyManagement.deleteGreylistingPolicies': z.null(),
-	'policyManagement.listDeliveryRoutePolicies': z.looseObject({
-		id: z.string().optional().nullable(),
-		description: z.string().optional().nullable(),
-		definitionId: z.string().optional().nullable(),
-		fromPart: z.string().optional().nullable(),
-		from: z
-			.looseObject({
-				type: z.string().optional().nullable(),
-				group: z.record(z.string(), z.unknown()).optional().nullable(),
-				domain: z.string().optional().nullable(),
-				emailAddress: z.string().optional().nullable(),
-				attribute: z.record(z.string(), z.unknown()).optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-		to: z
-			.looseObject({
-				type: z.string().optional().nullable(),
-				group: z.record(z.string(), z.unknown()).optional().nullable(),
-				domain: z.string().optional().nullable(),
-				emailAddress: z.string().optional().nullable(),
-				attribute: z.record(z.string(), z.unknown()).optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-		enabled: z.boolean().optional().nullable(),
-		enforced: z.boolean().optional().nullable(),
-		fromDateTime: z.string().optional().nullable(),
-		toDateTime: z.string().optional().nullable(),
-		fromEternal: z.boolean().optional().nullable(),
-		toEternal: z.boolean().optional().nullable(),
-		override: z.boolean().optional().nullable(),
-		bidirectional: z.boolean().optional().nullable(),
-		sourceIPs: z.array(z.string()).optional().nullable(),
-	}),
+	'policyManagement.listDeliveryRoutePolicies': z.union([
+		z.looseObject({
+			id: z.string().optional().nullable(),
+			description: z.string().optional().nullable(),
+			definitionId: z.string().optional().nullable(),
+			fromPart: z.string().optional().nullable(),
+			from: z
+				.looseObject({
+					type: z.string().optional().nullable(),
+					group: z.record(z.string(), z.unknown()).optional().nullable(),
+					domain: z.string().optional().nullable(),
+					emailAddress: z.string().optional().nullable(),
+					attribute: z.record(z.string(), z.unknown()).optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+			to: z
+				.looseObject({
+					type: z.string().optional().nullable(),
+					group: z.record(z.string(), z.unknown()).optional().nullable(),
+					domain: z.string().optional().nullable(),
+					emailAddress: z.string().optional().nullable(),
+					attribute: z.record(z.string(), z.unknown()).optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+			enabled: z.boolean().optional().nullable(),
+			enforced: z.boolean().optional().nullable(),
+			fromDateTime: z.string().optional().nullable(),
+			toDateTime: z.string().optional().nullable(),
+			fromEternal: z.boolean().optional().nullable(),
+			toEternal: z.boolean().optional().nullable(),
+			override: z.boolean().optional().nullable(),
+			bidirectional: z.boolean().optional().nullable(),
+			sourceIPs: z.array(z.string()).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createDeliveryRoutePolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5418,12 +5454,15 @@ export const mimecastEndpointOutputSchemas = {
 	'policyManagement.updateDeliveryRoutePolicies': z.null(),
 	'policyManagement.deleteDeliveryRoutePolicies': z.null(),
 	'policyManagement.verifyDeliveryRoute': z.null(),
-	'policyManagement.listDeliveryRouteDefinitions': z.looseObject({
-		definitions: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'policyManagement.listDeliveryRouteDefinitions': z.union([
+		z.looseObject({
+			definitions: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createDeliveryRouteDefinitions': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5438,12 +5477,15 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateDeliveryRouteDefinitions': z.null(),
 	'policyManagement.deleteDeliveryRouteDefinitions': z.null(),
-	'policyManagement.listAntiSpoofingPolicies': z.looseObject({
-		definitions: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'policyManagement.listAntiSpoofingPolicies': z.union([
+		z.looseObject({
+			definitions: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createAntiSpoofingPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5481,12 +5523,15 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateAntiSpoofingPolicies': z.null(),
 	'policyManagement.deleteAntiSpoofingPolicies': z.null(),
-	'policyManagement.listAntiSpoofingBypassPolicies': z.looseObject({
-		definitions: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'policyManagement.listAntiSpoofingBypassPolicies': z.union([
+		z.looseObject({
+			definitions: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createAntiSpoofingBypassPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5525,12 +5570,15 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateAntiSpoofingBypassPolicies': z.null(),
 	'policyManagement.deleteAntiSpoofingBypassPolicies': z.null(),
-	'policyManagement.listDnsAuthenticationOutboundDefinitions': z.looseObject({
-		definitions: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'policyManagement.listDnsAuthenticationOutboundDefinitions': z.union([
+		z.looseObject({
+			definitions: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createDnsAuthenticationOutboundDefinitions': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5550,9 +5598,15 @@ export const mimecastEndpointOutputSchemas = {
 		id: z.string().optional().nullable(),
 		status: z.string().optional().nullable(),
 	}),
-	'policyManagement.listDnsAuthenticationOutboundPolicies': z.looseObject({
-		policies: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'policyManagement.listDnsAuthenticationOutboundPolicies': z.union([
+		z.looseObject({
+			policies: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createDnsAuthenticationOutboundPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5592,12 +5646,15 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'policyManagement.updateDnsAuthenticationOutboundPolicies': z.null(),
 	'policyManagement.deleteDnsAuthenticationOutboundPolicies': z.null(),
-	'policyManagement.listBlockedSendersPolicies': z.looseObject({
-		definitions: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'policyManagement.listBlockedSendersPolicies': z.union([
+		z.looseObject({
+			definitions: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'policyManagement.createBlockedSendersPolicies': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
@@ -5685,16 +5742,22 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'archive.search': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-				queryDuration: numeric.optional().nullable(),
-			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+	'archive.search': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					items: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+					queryDuration: numeric.optional().nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'archive.getMessagePart': z.looseObject({
 		data: z.array(
 			z.looseObject({ urls: z.array(z.string()).optional().nullable() }),
@@ -5727,13 +5790,19 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		failed: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'dataretention.searchMessagesInSmartTag': z.looseObject({
-		messages: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({ nextPage: z.string().optional().nullable() })
-			.optional()
-			.nullable(),
-	}),
+	'dataretention.searchMessagesInSmartTag': z.union([
+		z.looseObject({
+			messages: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({ nextPage: z.string().optional().nullable() })
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dataretention.getSmartTags': z.looseObject({
 		smartTags: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		meta: z
@@ -5790,30 +5859,36 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'ttp.searchHash': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				failedHashes: z.array(z.unknown()).optional().nullable(),
-				hashStatus: z
+	'ttp.searchHash': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					failedHashes: z.array(z.unknown()).optional().nullable(),
+					hashStatus: z
+						.array(z.record(z.string(), z.unknown()))
+						.optional()
+						.nullable(),
+				}),
+			),
+			fail: failures,
+			meta: responseMeta.nullish(),
+		}),
+		z.strictObject({}),
+	]),
+	'ttp.getFeed': z.string(),
+	'attribute.findAttributeTypes': z.union([
+		z.looseObject({
+			data: z.looseObject({
+				attributeTypes: z
 					.array(z.record(z.string(), z.unknown()))
 					.optional()
 					.nullable(),
 			}),
-		),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
-	'ttp.getFeed': z.string(),
-	'attribute.findAttributeTypes': z.looseObject({
-		data: z.looseObject({
-			attributeTypes: z
-				.array(z.record(z.string(), z.unknown()))
-				.optional()
-				.nullable(),
+			fail: failures,
+			meta: responseMeta.nullish(),
 		}),
-		fail: failures,
-		meta: responseMeta.nullish(),
-	}),
+		z.strictObject({}),
+	]),
 	'user.addDelegateUser': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -5948,17 +6023,20 @@ export const mimecastEndpointOutputSchemas = {
 		users: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
 	'user.createUsers': z.null(),
-	'authz.listRoles': z.looseObject({
-		roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({
-				count: numeric.optional().nullable(),
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'authz.listRoles': z.union([
+		z.looseObject({
+			roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({
+					count: numeric.optional().nullable(),
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'authz.createRoles': z.looseObject({ id: z.string().optional().nullable() }),
 	'authz.getRolesExport': download,
 	'authz.getRolesTemplate': z.looseObject({
@@ -5991,20 +6069,23 @@ export const mimecastEndpointOutputSchemas = {
 	'authz.createRolesCopy': z.looseObject({
 		id: z.string().optional().nullable(),
 	}),
-	'authz.listRolesPrincipals': z.looseObject({
-		principals: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-		meta: z
-			.looseObject({
-				count: numeric.optional().nullable(),
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'authz.listRolesPrincipals': z.union([
+		z.looseObject({
+			principals: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					count: numeric.optional().nullable(),
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'authz.createRolesPrincipals': z.looseObject({
 		success: z.array(z.string()),
 		failed: z.array(z.array(z.string())),
@@ -6042,16 +6123,19 @@ export const mimecastEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'directory.listGroups': z.looseObject({
-		groups: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({
-				nextPage: z.string().optional().nullable(),
-				count: numeric.optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'directory.listGroups': z.union([
+		z.looseObject({
+			groups: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({
+					nextPage: z.string().optional().nullable(),
+					count: numeric.optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'directory.createGroups': z.looseObject({
 		groupId: z.string().optional().nullable(),
 		uniqueId: z.string().optional().nullable(),
@@ -6080,16 +6164,19 @@ export const mimecastEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'directory.listGroupMembers': z.looseObject({
-		members: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({
-				nextPage: z.string().optional().nullable(),
-				count: numeric.optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'directory.listGroupMembers': z.union([
+		z.looseObject({
+			members: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({
+					nextPage: z.string().optional().nullable(),
+					count: numeric.optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'directory.addGroupMembers': z.looseObject({
 		members: z
 			.array(
@@ -6238,16 +6325,22 @@ export const mimecastEndpointOutputSchemas = {
 		fail: failures,
 		meta: responseMeta.nullish(),
 	}),
-	'domain.listExternalDomains': z.looseObject({
-		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'domain.listExternalDomains': z.union([
+		z.looseObject({
+			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'domain.getExternalDomains': z.looseObject({
 		id: z.string().optional().nullable(),
 		domain: z.string().optional().nullable(),
 	}),
-	'domain.listPendingDomains': z.looseObject({
-		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'domain.listPendingDomains': z.union([
+		z.looseObject({
+			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'domain.createPendingDomains': z.looseObject({
 		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
@@ -6263,9 +6356,12 @@ export const mimecastEndpointOutputSchemas = {
 	'domain.verifyPending': z.looseObject({
 		results: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'domain.listInternalDomains': z.looseObject({
-		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'domain.listInternalDomains': z.union([
+		z.looseObject({
+			domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'domain.getInternalDomains': z.looseObject({
 		id: z.string().optional().nullable(),
 		domain: z.string().optional().nullable(),
@@ -6401,9 +6497,10 @@ export const mimecastEndpointOutputSchemas = {
 	'threats.getStatsByRecipient': z.looseObject({
 		value: z.array(z.record(z.string(), z.unknown())),
 	}),
-	'threats.listEvents': z.looseObject({
-		value: z.array(z.record(z.string(), z.unknown())),
-	}),
+	'threats.listEvents': z.union([
+		z.looseObject({ value: z.array(z.record(z.string(), z.unknown())) }),
+		z.strictObject({}),
+	]),
 	'threats.getDetails': z.looseObject({
 		source: z.string().optional().nullable(),
 		event: z
@@ -6463,45 +6560,51 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		reportedEmail: z.string().optional().nullable(),
 	}),
-	'threatReporting.listThreatReports': z.looseObject({
-		value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({ nextPage: z.string().optional().nullable() })
-			.optional()
-			.nullable(),
-	}),
-	'threatReporting.listReportedEmails': z.looseObject({
-		message: z
-			.looseObject({
-				messageId: z.string().optional().nullable(),
-				messageAggregateId: z.string().optional().nullable(),
-				subject: z.string().optional().nullable(),
-				sentDate: z.string().optional().nullable(),
-				lastReportedDate: z.string().optional().nullable(),
-				senderHeaders: z.array(z.string()).optional().nullable(),
-				recipientsCount: numeric.optional().nullable(),
-				reportersCount: numeric.optional().nullable(),
-				recipients: z.array(z.string()).optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-		threatAnalysis: z
-			.looseObject({
-				threatAnalysisId: z.string().optional().nullable(),
-				resolvedDate: z.string().optional().nullable(),
-				classification: z.string().optional().nullable(),
-				details: z.string().optional().nullable(),
-				type: z.string().optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-		threatReports: z.string().optional().nullable(),
-		urlClicks: z.string().optional().nullable(),
-		meta: z
-			.looseObject({ nextPage: z.string().optional().nullable() })
-			.optional()
-			.nullable(),
-	}),
+	'threatReporting.listThreatReports': z.union([
+		z.looseObject({
+			value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({ nextPage: z.string().optional().nullable() })
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
+	'threatReporting.listReportedEmails': z.union([
+		z.looseObject({
+			message: z
+				.looseObject({
+					messageId: z.string().optional().nullable(),
+					messageAggregateId: z.string().optional().nullable(),
+					subject: z.string().optional().nullable(),
+					sentDate: z.string().optional().nullable(),
+					lastReportedDate: z.string().optional().nullable(),
+					senderHeaders: z.array(z.string()).optional().nullable(),
+					recipientsCount: numeric.optional().nullable(),
+					reportersCount: numeric.optional().nullable(),
+					recipients: z.array(z.string()).optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+			threatAnalysis: z
+				.looseObject({
+					threatAnalysisId: z.string().optional().nullable(),
+					resolvedDate: z.string().optional().nullable(),
+					classification: z.string().optional().nullable(),
+					details: z.string().optional().nullable(),
+					type: z.string().optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+			threatReports: z.string().optional().nullable(),
+			urlClicks: z.string().optional().nullable(),
+			meta: z
+				.looseObject({ nextPage: z.string().optional().nullable() })
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'threatReporting.retrieveReportedEmail': z.looseObject({
 		message: z
 			.looseObject({
@@ -6530,9 +6633,12 @@ export const mimecastEndpointOutputSchemas = {
 		threatReports: z.string().optional().nullable(),
 		urlClicks: z.string().optional().nullable(),
 	}),
-	'threatReporting.listSubscriptions': z.looseObject({
-		value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'threatReporting.listSubscriptions': z.union([
+		z.looseObject({
+			value: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'threatReporting.createSubscriptions': z.looseObject({
 		subscriptionId: z.string().optional().nullable(),
 		expirationDateTime: z.string().optional().nullable(),
@@ -6627,23 +6733,26 @@ export const mimecastEndpointOutputSchemas = {
 				meta: z.record(z.string(), z.unknown()).optional().nullable(),
 			}),
 		),
-	'humanRisk.searchIndividuals': z.looseObject({
-		individuals: z
-			.array(
-				z.looseObject({
-					id: z.string(),
-					behaviors: z.array(z.looseObject({ type: z.string() })),
-					attacks: z.array(z.looseObject({ type: z.string() })),
-				}),
-			)
-			.optional()
-			.nullable(),
-		meta: z
-			.record(z.string(), z.unknown())
-			.and(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'humanRisk.searchIndividuals': z.union([
+		z.looseObject({
+			individuals: z
+				.array(
+					z.looseObject({
+						id: z.string(),
+						behaviors: z.array(z.looseObject({ type: z.string() })),
+						attacks: z.array(z.looseObject({ type: z.string() })),
+					}),
+				)
+				.optional()
+				.nullable(),
+			meta: z
+				.record(z.string(), z.unknown())
+				.and(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'humanRisk.getIndividualsRiskProfiles': z.looseObject({
 		individuals: z.array(
 			z.looseObject({
@@ -6781,12 +6890,15 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'email.updateDefaultPolicy': z.null(),
-	'connector.listConnectors': z.looseObject({
-		connectors: z
-			.array(z.record(z.string(), z.unknown()))
-			.optional()
-			.nullable(),
-	}),
+	'connector.listConnectors': z.union([
+		z.looseObject({
+			connectors: z
+				.array(z.record(z.string(), z.unknown()))
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'connector.createConnectors': z.looseObject({
 		consentRequestId: z.string().optional().nullable(),
 		consentRequestLink: z.string().optional().nullable(),
@@ -6809,9 +6921,12 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'connector.updateConnectors': z.null(),
 	'connector.deleteConnectors': z.null(),
-	'role.listRoles': z.looseObject({
-		roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-	}),
+	'role.listRoles': z.union([
+		z.looseObject({
+			roles: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'gateway.getStatistics': z.looseObject({
 		lastOutboundDateTime: z.string().optional().nullable(),
 		firstOutboundDateTime: z.string().optional().nullable(),
@@ -6835,29 +6950,32 @@ export const mimecastEndpointOutputSchemas = {
 		updatedAt: z.string().optional().nullable(),
 		archivedAt: z.string().optional().nullable(),
 	}),
-	'dmarcTasks.getAllTasks': z.looseObject({
-		items: z
-			.array(
-				z.looseObject({
-					id: z.string(),
-					title: z.string(),
-					type: z.string(),
-					status: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		meta: z
-			.looseObject({
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcTasks.getAllTasks': z.union([
+		z.looseObject({
+			items: z
+				.array(
+					z.looseObject({
+						id: z.string(),
+						title: z.string(),
+						type: z.string(),
+						status: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcTasks.deleteTasks': z.null(),
 	'dmarcTasks.getTask': z.looseObject({
 		id: z.string(),
@@ -6980,24 +7098,27 @@ export const mimecastEndpointOutputSchemas = {
 		domains: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
 	'dmarcDomainGroups.createDomainGroups': z.looseObject({ id: z.string() }),
-	'dmarcDomainGroups.listDomainGroups': z.looseObject({
-		items: z
-			.array(
-				z.looseObject({ id: z.string(), name: z.string(), type: z.string() }),
-			)
-			.optional()
-			.nullable(),
-		meta: z
-			.looseObject({
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcDomainGroups.listDomainGroups': z.union([
+		z.looseObject({
+			items: z
+				.array(
+					z.looseObject({ id: z.string(), name: z.string(), type: z.string() }),
+				)
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcDomainGroups.deleteDomainGroups': z.null(),
 	'dmarcDomainGroups.updateDomainGroups': z.null(),
 	'dmarcDomainGroups.getDomainGroup': z.looseObject({
@@ -7015,28 +7136,31 @@ export const mimecastEndpointOutputSchemas = {
 	}),
 	'dmarcDomainGroups.addToDomainGroups': z.null(),
 	'dmarcDomainGroups.removeFromDomainGroups': z.null(),
-	'dmarcDetectedDomains.listAutoDetectedDomains': z.looseObject({
-		items: z
-			.array(
-				z.looseObject({
-					id: z.string(),
-					domain: z.string(),
-					acceptanceStatus: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		meta: z
-			.looseObject({
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcDetectedDomains.listAutoDetectedDomains': z.union([
+		z.looseObject({
+			items: z
+				.array(
+					z.looseObject({
+						id: z.string(),
+						domain: z.string(),
+						acceptanceStatus: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcDetectedDomains.updateAutoDetectedDomains': z.null(),
 	'dmarcEvents.getEvents': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
@@ -7174,19 +7298,22 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 		nextTrigger: z.string().optional().nullable(),
 	}),
-	'dmarcNotifications.listNotifications': z.looseObject({
-		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcNotifications.listNotifications': z.union([
+		z.looseObject({
+			items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcNotifications.deleteNotifications': z.null(),
 	'dmarcNotifications.getNotifications': z.looseObject({
 		id: z.string().optional().nullable(),
@@ -7253,20 +7380,23 @@ export const mimecastEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'dmarcReportMetadata.getReportMetadata': z.record(z.string(), z.unknown()),
-	'dmarcReports.queryReports': z.looseObject({
-		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		meta: z
-			.looseObject({
-				handle: z.string(),
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcReports.queryReports': z.union([
+		z.looseObject({
+			items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			meta: z
+				.looseObject({
+					handle: z.string(),
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcReports.getResult': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		meta: z
@@ -7328,22 +7458,25 @@ export const mimecastEndpointOutputSchemas = {
 	'dmarcSources.getComplianceStatistics': z.looseObject({
 		items: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'dmarcUsers.getAllUserDetails': z.looseObject({
-		items: z
-			.array(z.looseObject({ id: z.string(), userEmail: z.string() }))
-			.optional()
-			.nullable(),
-		meta: z
-			.looseObject({
-				pageSize: numeric,
-				nextPage: z.string().optional().nullable(),
-				previousPage: z.string().optional().nullable(),
-				orderBy: z.array(z.string()).optional().nullable(),
-				totalCount: numeric,
-			})
-			.optional()
-			.nullable(),
-	}),
+	'dmarcUsers.getAllUserDetails': z.union([
+		z.looseObject({
+			items: z
+				.array(z.looseObject({ id: z.string(), userEmail: z.string() }))
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					pageSize: numeric,
+					nextPage: z.string().optional().nullable(),
+					previousPage: z.string().optional().nullable(),
+					orderBy: z.array(z.string()).optional().nullable(),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'dmarcUsers.createUser': z.looseObject({
 		id: z.string(),
 		userName: z.string().optional().nullable(),

@@ -431,6 +431,51 @@ it('accepts numeric DNS TTLs and preserves DMARC null filters', () => {
 	).toBe(false);
 });
 
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'directory.findGroups',
+		'user.findDelegateUsers',
+		'remediation.findIncidents',
+		'gateway.findProcessingMessages',
+		'gateway.findHeldMessages',
+		'messageFinder.search',
+		'journaling.listServices',
+		'ttp.listManagedUrls',
+		'policyManagement.listGreylistingPolicies',
+		'policyManagement.listDeliveryRoutePolicies',
+		'policyManagement.listDeliveryRouteDefinitions',
+		'policyManagement.listAntiSpoofingPolicies',
+		'policyManagement.listAntiSpoofingBypassPolicies',
+		'policyManagement.listDnsAuthenticationOutboundDefinitions',
+		'policyManagement.listDnsAuthenticationOutboundPolicies',
+		'policyManagement.listBlockedSendersPolicies',
+		'archive.search',
+		'dataretention.searchMessagesInSmartTag',
+		'ttp.searchHash',
+		'attribute.findAttributeTypes',
+		'authz.listRoles',
+		'authz.listRolesPrincipals',
+		'directory.listGroups',
+		'directory.listGroupMembers',
+		'domain.listExternalDomains',
+		'domain.listPendingDomains',
+		'domain.listInternalDomains',
+		'threats.listEvents',
+		'threatReporting.listThreatReports',
+		'threatReporting.listReportedEmails',
+		'threatReporting.listSubscriptions',
+		'humanRisk.searchIndividuals',
+		'connector.listConnectors',
+		'role.listRoles',
+		'dmarcTasks.getAllTasks',
+		'dmarcDomainGroups.listDomainGroups',
+		'dmarcDetectedDomains.listAutoDetectedDomains',
+		'dmarcNotifications.listNotifications',
+		'dmarcReports.queryReports',
+		'dmarcUsers.getAllUserDetails',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('posts an encoded client grant once and rejects application failures', async () => {
 	const account = createCorsair({
 		plugins: [mimecast({ key, clientId: 'second' })],
@@ -502,4 +547,28 @@ it('retries a rejected grant once, then lets a second 401 through', async () => 
 	await expect(get()).rejects.toMatchObject({ status: 401 });
 	expect(mock).toHaveBeenCalledTimes(6);
 	expect(issuer).toHaveBeenCalledTimes(3);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'account.get')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'account.getDashboardNotifications')!;
+	const error = await call(c.id, {
+		...c.args,
+		['body']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('body');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
