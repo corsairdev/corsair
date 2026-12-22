@@ -244,3 +244,16 @@ it.each(examples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it.each([
+	['floatingIps.create', { server: null, description: null }],
+	['floatingIps.update', { description: null }],
+	['primaryIps.create', { assignee_id: null }],
+	['zones.createRrset', { ttl: null }],
+	['zones.addRrsetRecords', { ttl: null }],
+] as const)('accepts documented nullable fields for %s', async (op, patch) => {
+	const c = cases.find((x) => x.id === op)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(op, { ...c.args, body: { ...(c.args.body as object), ...patch } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toMatchObject(patch);
+});

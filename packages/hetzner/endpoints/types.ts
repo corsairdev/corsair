@@ -289,9 +289,9 @@ export const hetznerEndpointInputSchemas = {
 	'floatingIps.create': z.strictObject({
 		body: z.strictObject({
 			type: z.enum(['ipv4', 'ipv6']),
-			server: z.number().int().optional(),
+			server: z.number().int().nullish(),
 			home_location: z.union([z.string(), z.number().int()]).optional(),
-			description: z.string().optional(),
+			description: z.string().nullish(),
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
@@ -332,7 +332,7 @@ export const hetznerEndpointInputSchemas = {
 	'floatingIps.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
-			description: z.string().optional(),
+			description: z.string().nullish(),
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
@@ -1105,7 +1105,7 @@ export const hetznerEndpointInputSchemas = {
 			type: z.enum(['ipv4', 'ipv6']),
 			location: z.union([z.string(), z.number().int()]).optional(),
 			assignee_type: z.enum(['server', 'unassigned']).optional(),
-			assignee_id: z.number().int().optional(),
+			assignee_id: z.number().int().nullish(),
 			auto_delete: z.boolean().optional(),
 		}),
 	}),
@@ -1803,7 +1803,7 @@ export const hetznerEndpointInputSchemas = {
 				'TLSA',
 				'TXT',
 			]),
-			ttl: z.number().int().optional(),
+			ttl: z.number().int().nullish(),
 			records: z.array(
 				z.strictObject({ value: z.string(), comment: z.string().optional() }),
 			),
@@ -1853,7 +1853,7 @@ export const hetznerEndpointInputSchemas = {
 		rr_name: pathId,
 		rr_type: pathId,
 		body: z.strictObject({
-			ttl: z.number().int().optional(),
+			ttl: z.number().int().nullish(),
 			records: z.array(
 				z.strictObject({ value: z.string(), comment: z.string().optional() }),
 			),
