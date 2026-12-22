@@ -80,7 +80,7 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question:
 				"Can a LinkedIn MCP server look up other people's profiles or emails?",
 			answer:
-				"Not through LinkedIn's own sign-in. With LinkedIn connected in Corsair, your agent can read your own profile and post, comment and react as you. To look someone up, add Corsair People to the same link: give it a person's LinkedIn profile URL and it returns their profile or work email, for 2 credits when it finds one. A miss is free.",
+				"Not through LinkedIn's own sign-in. With LinkedIn connected in Corsair, your agent can read your own profile and publish posts as you. To look someone up, add Corsair People to the same link: give it a person's LinkedIn profile URL and it returns their profile or work email, for 2 credits when it finds one. A miss is free.",
 		},
 		{
 			id: 'company-employees',
@@ -92,7 +92,7 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			id: 'post-from-claude',
 			question: 'Can I post to LinkedIn from Claude or ChatGPT?',
 			answer:
-				'Yes. Connect LinkedIn in Corsair, add Corsair to your client and ask in plain words. Your agent can publish posts with images or video, comment and react as you. Put LinkedIn on a link in Strict mode and every post waits for your approval.',
+				'Yes. Connect LinkedIn in Corsair, add Corsair to your client and ask in plain words. Your agent can publish text, article and image posts as you. Put LinkedIn on a link in Strict mode and every post waits for your approval.',
 		},
 	],
 };
