@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { createHmac, randomBytes } from 'node:crypto';
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
@@ -216,6 +218,13 @@ export async function send(
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	if (Array.isArray(fields.skuRequests)) {
+		fields.skuRequests.forEach(({ sku, qty }, index) => {
+			url.searchParams.set('skuRequests[' + index + '][sku]', sku);
+			url.searchParams.set('skuRequests[' + index + '][qty]', String(qty));
+		});
+		fields.skuRequests = undefined;
+	}
 	if (Array.isArray(fields.filterGroups)) {
 		fields.filterGroups.forEach((group, i) =>
 			group.forEach((filter: Record<string, string | number>, n: number) => {
@@ -252,6 +261,48 @@ export async function send(
 			continue;
 		}
 		url.searchParams.append(k, String(value));
+	}
+	if (id !== 'images.download') headers.set('Content-Type', 'application/json');
+	url.search = url.search.replaceAll('+', '%20');
+	if (id === 'products.create') {
+		const product = (body as { product: { sku: string } }).product;
+		const lookup = new URL(
+			url.origin + url.pathname + '/' + encodeURIComponent(product.sku),
+		);
+		if (!product.sku.trim() || ['.', '..'].includes(product.sku))
+			throw new Error('Enter a valid SKU.');
+		let existing: Response;
+		try {
+			existing = await fetch(lookup.toString(), {
+				method: 'GET',
+				headers: {
+					Accept: 'application/json',
+					'Content-Type': 'application/json',
+					Authorization: authorize(
+						lookup,
+						'GET',
+						key,
+						consumerKey,
+						consumerSecret,
+						tokenSecret,
+					),
+				},
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(60000),
+			});
+		} catch {
+			throw new Error('Cannot verify SKU availability. No product was saved.');
+		}
+		await existing.body?.cancel().catch(() => undefined);
+		if (existing.ok)
+			throw new Error('This SKU already exists. Use products.update instead.');
+		if (existing.status !== 404)
+			throw new Error(
+				'Cannot verify SKU availability (' +
+					existing.status +
+					'). No product was saved.',
+			);
 	}
 	if (id !== 'images.download')
 		headers.set(

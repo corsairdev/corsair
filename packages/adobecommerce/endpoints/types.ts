@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -6,16 +8,10 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 	return Object.entries(value).some(
 		([k, v]) =>
 			v !== undefined &&
-			![
-				'meta',
-				'metadata',
-				'variables',
-				'data',
-				'properties',
-				'customData',
-			].includes(k) &&
 			(names.test(k) ||
-				(k === 'attribute_code' && typeof v === 'string' && names.test(v)) ||
+				((k === 'attribute_code' || k === 'attributeCode') &&
+					typeof v === 'string' &&
+					names.test(v)) ||
 				hasSensitiveSetting(v, names)),
 	);
 }
@@ -78,15 +74,7 @@ export const adobecommerceEndpointInputSchemas = {
 		.strictObject({
 			body: z.strictObject({
 				product: z.strictObject({
-					id: z
-						.union([
-							z.number().int(),
-							z
-								.string()
-								.regex(/^[0-9]+$/)
-								.transform(Number),
-						])
-						.optional(),
+					id: z.never().optional(),
 					sku: z.string().min(1),
 					name: z.string().min(1).optional(),
 					attribute_set_id: z
@@ -148,7 +136,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use products.createWithVisibility for live settings.',
 		)
@@ -1119,15 +1107,7 @@ export const adobecommerceEndpointInputSchemas = {
 		.strictObject({
 			body: z.strictObject({
 				category: z.strictObject({
-					id: z
-						.union([
-							z.number().int(),
-							z
-								.string()
-								.regex(/^[0-9]+$/)
-								.transform(Number),
-						])
-						.optional(),
+					id: z.never().optional(),
 					parent_id: z
 						.union([
 							z.number().int(),
@@ -1156,7 +1136,7 @@ export const adobecommerceEndpointInputSchemas = {
 			(v) =>
 				!hasSensitiveSetting(
 					v,
-					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|parent_id|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+					/^(price|special_price|special_from_date|special_to_date|cost|tier_prices|stock_item|website_ids|category_links|category_ids|product_links|options|media_gallery_entries|discounts|bundle_product_options|position|children|extension_attributes|apply_to|visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
 				),
 			'Use categories.createWithVisibility for live settings.',
 		)
@@ -1403,15 +1383,7 @@ export const adobecommerceEndpointInputSchemas = {
 		.strictObject({
 			body: z.strictObject({
 				block: z.strictObject({
-					id: z
-						.union([
-							z.number().int(),
-							z
-								.string()
-								.regex(/^[0-9]+$/)
-								.transform(Number),
-						])
-						.optional(),
+					id: z.never().optional(),
 					identifier: z.string().min(1),
 					title: z.string().min(1).optional(),
 					content: z.string().optional(),
@@ -1506,15 +1478,7 @@ export const adobecommerceEndpointInputSchemas = {
 		.strictObject({
 			body: z.strictObject({
 				page: z.strictObject({
-					id: z
-						.union([
-							z.number().int(),
-							z
-								.string()
-								.regex(/^[0-9]+$/)
-								.transform(Number),
-						])
-						.optional(),
+					id: z.never().optional(),
 					identifier: z.string().min(1),
 					title: z.string().min(1).optional(),
 					page_layout: z.string().min(1).optional(),
@@ -3661,6 +3625,12 @@ export const adobecommerceEndpointInputSchemas = {
 		]),
 	}),
 	'inventory.checkRequestedQuantities': z.strictObject({
+		skuRequests: z
+			.array(
+				z.strictObject({ sku: z.string().min(1), qty: z.number().positive() }),
+			)
+			.min(1)
+			.optional(),
 		'skuRequests[0][sku]': z.string().min(1).optional(),
 		'skuRequests[0][qty]': z.number().optional(),
 		stockId: z.union([
@@ -6923,59 +6893,61 @@ export const adobecommerceEndpointInputSchemas = {
 		productSku: z.string().min(1),
 		itemId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
-			stockItem: z.strictObject({
-				item_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				product_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				stock_id: z
-					.union([
-						z.number().int(),
-						z
-							.string()
-							.regex(/^[0-9]+$/)
-							.transform(Number),
-					])
-					.optional(),
-				qty: z.number(),
-				is_in_stock: z.boolean(),
-				is_qty_decimal: z.boolean(),
-				show_default_notification_message: z.boolean(),
-				use_config_min_qty: z.boolean(),
-				min_qty: z.number(),
-				use_config_min_sale_qty: z.number().int(),
-				min_sale_qty: z.number(),
-				use_config_max_sale_qty: z.boolean(),
-				max_sale_qty: z.number(),
-				use_config_backorders: z.boolean(),
-				backorders: z.number().int(),
-				use_config_notify_stock_qty: z.boolean(),
-				notify_stock_qty: z.number(),
-				use_config_qty_increments: z.boolean(),
-				qty_increments: z.number(),
-				use_config_enable_qty_inc: z.boolean(),
-				enable_qty_increments: z.boolean(),
-				use_config_manage_stock: z.boolean(),
-				manage_stock: z.boolean(),
-				low_stock_date: z.string().min(1),
-				is_decimal_divided: z.boolean(),
-				stock_status_changed_auto: z.number().int(),
-				extension_attributes: z.record(z.string(), z.json()).optional(),
-			}),
+			stockItem: z
+				.strictObject({
+					item_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					product_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					stock_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					qty: z.number(),
+					is_in_stock: z.boolean(),
+					is_qty_decimal: z.boolean(),
+					show_default_notification_message: z.boolean(),
+					use_config_min_qty: z.boolean(),
+					min_qty: z.number(),
+					use_config_min_sale_qty: z.number().int(),
+					min_sale_qty: z.number(),
+					use_config_max_sale_qty: z.boolean(),
+					max_sale_qty: z.number(),
+					use_config_backorders: z.boolean(),
+					backorders: z.number().int(),
+					use_config_notify_stock_qty: z.boolean(),
+					notify_stock_qty: z.number(),
+					use_config_qty_increments: z.boolean(),
+					qty_increments: z.number(),
+					use_config_enable_qty_inc: z.boolean(),
+					enable_qty_increments: z.boolean(),
+					use_config_manage_stock: z.boolean(),
+					manage_stock: z.boolean(),
+					low_stock_date: z.string().nullable(),
+					is_decimal_divided: z.boolean(),
+					stock_status_changed_auto: z.number().int(),
+					extension_attributes: z.record(z.string(), z.json()).optional(),
+				})
+				.partial(),
 		}),
 	}),
 	'products.update': z

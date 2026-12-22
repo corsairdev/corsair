@@ -81,6 +81,7 @@ it.each(cases)(
 	async (c) => {
 		const files: Record<string, string> = { 'images.download': 'image/png' };
 		const mime = files[c.id];
+		if (c.id === 'products.create') mock.mockResolvedValueOnce(reply({}, 404));
 		mock.mockResolvedValueOnce(
 			mime
 				? new Response(new Uint8Array([1, 2, 3]), {
@@ -96,7 +97,7 @@ it.each(cases)(
 				contentType: mime,
 				byteLength: 3,
 			});
-		const [target, init] = mock.mock.calls[0]!;
+		const [target, init] = mock.mock.calls[c.id === 'products.create' ? 1 : 0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
 			(c.id === 'images.download'
@@ -109,6 +110,10 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
+		if (c.id !== 'images.download') {
+			expect(h.get('Accept')).toBe('application/json');
+			expect(h.get('Content-Type')).toBe('application/json');
+		}
 		if (c.id === 'images.download') expect(h.has('Authorization')).toBe(false);
 		else expect(h.get('Authorization')).toMatch(/^OAuth /);
 		if (c.id === 'images.upload') {
@@ -143,9 +148,10 @@ it.each(cases)(
 			expect([...url.searchParams].sort()).toEqual(query.sort());
 		}
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+		if (c.id === 'products.create') mock.mockResolvedValueOnce(reply({}, 404));
 		mock.mockResolvedValueOnce(new Response(mime ? null : 'invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
-		expect(mock).toHaveBeenCalledTimes(2);
+		expect(mock).toHaveBeenCalledTimes(c.id === 'products.create' ? 4 : 2);
 	},
 );
 
@@ -257,6 +263,7 @@ it.each(vendorCases)(
 	'checks the documented %s shape through transport',
 	async (id, value) => {
 		const c = cases.find((x) => x.id === id)!;
+		if (id === 'products.create') mock.mockResolvedValueOnce(reply({}, 404));
 		mock.mockResolvedValueOnce(reply(value, c.status));
 		expect(await call(id, c.args)).toBeDefined();
 	},
@@ -279,6 +286,7 @@ it('rejects missing response objects unless the API documents an empty success',
 });
 it('warns after a write loses its connection', async () => {
 	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	if (c.id === 'products.create') mock.mockResolvedValueOnce(reply({}, 404));
 	mock.mockRejectedValueOnce(new Error('connection reset'));
 	await expect(call(c.id, c.args)).rejects.toThrow(
 		'Check the outcome before retrying',
@@ -457,12 +465,13 @@ it.each([
 	['cmsPages.create', 'page', 'active', false],
 	['cmsBlocks.create', 'block', 'active', false],
 ] as const)('R9 creates hidden %s', async (id, item, field, value) => {
+	if (id === 'products.create') mock.mockResolvedValueOnce(reply({}, 404));
 	const c = cases.find((x) => x.id === id)!;
 	mock.mockResolvedValueOnce(reply(c.response, 200));
 	await call(id, c.args);
-	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))[item][field]).toBe(
-		value,
-	);
+	expect(
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body))[item][field],
+	).toBe(value);
 });
 it.each([
 	{ price: 3 },
@@ -475,6 +484,7 @@ it.each([
 	{ custom_attributes: [{ attribute_code: 'special_price', value: '5' }] },
 ])('R9 keeps price, stock and sets out of text edits %#', (field) => {
 	for (const id of ['products.create', 'products.update'] as const) {
+		if (id === 'products.create' && 'price' in field) continue;
 		expect(
 			endpointSchemas[id].input.safeParse({
 				...cases.find((c) => c.id === id)!.args,
@@ -533,4 +543,82 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+it.each([200, 403, 500])(
+	'stops a SKU save if the lookup returns %i',
+	async (status) => {
+		mock.mockResolvedValueOnce(reply({}, status));
+		await expect(
+			call('products.create', { body: { product: { sku: 'mug', price: 15 } } }),
+		).rejects.toThrow(status === 200 ? 'already exists' : 'Cannot verify');
+		expect(mock).toHaveBeenCalledTimes(1);
+		expect(mock.mock.calls[0]![1]?.method).toBe('GET');
+	},
+);
+it('signs date and time filters without form-style plus signs', async () => {
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await call('products.list', {
+		filterGroups: [
+			[
+				{
+					field: 'created_at',
+					conditionType: 'gteq',
+					value: '2026-12-21 00:00:00+00',
+				},
+			],
+		],
+	});
+	expect(String(mock.mock.calls[0]![0])).toContain(
+		'2026-12-21%2000%3A00%3A00%2B00',
+	);
+});
+it.each([
+	['products.create', 'product'],
+	['categories.create', 'category'],
+	['cmsBlocks.create', 'block'],
+	['cmsPages.create', 'page'],
+] as const)('refuses existing IDs on %s', (id, item) => {
+	const body = cases.find((x) => x.id === id)!.args.body as Record<
+		string,
+		object
+	>;
+	expect(
+		endpointSchemas[id].input.safeParse({
+			body: { [item]: { ...body[item], id: 1 } },
+		}).success,
+	).toBe(false);
+});
+it('guards camelCase pricing and accepts a nullable stock date', () => {
+	expect(
+		endpointSchemas['products.update'].input.safeParse({
+			sku: 'mug',
+			body: {
+				product: {
+					sku: 'mug',
+					custom_attributes: [{ attributeCode: 'special_price', value: 1 }],
+				},
+			},
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['products.updateStockItem'].input.safeParse({
+			productSku: 'mug',
+			itemId: 1,
+			body: { stockItem: { qty: 1, low_stock_date: null } },
+		}).success,
+	).toBe(true);
+});
+it('checks two inventory lines', async () => {
+	const c = cases.find((x) => x.id === 'inventory.checkRequestedQuantities')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {
+		stockId: 1,
+		skuRequests: [
+			{ sku: 'blue', qty: 2 },
+			{ sku: 'red', qty: 3 },
+		],
+	});
+	const params = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(params.get('skuRequests[1][sku]')).toBe('red');
+	expect(params.get('skuRequests[1][qty]')).toBe('3');
 });

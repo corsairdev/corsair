@@ -26,7 +26,7 @@ export const routes = {
 		path: '/V1/products',
 		riskLevel: 'write',
 		description:
-			'Create a hidden product. Use products.createWithVisibility to publish.',
+			'Check the SKU and create a disabled product only if the store returns 404. Requires catalog read access. Use products.update for an existing product.',
 		empty: false,
 	},
 	'addresses.delete': {
@@ -312,7 +312,8 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/carts/{cartId}/shipping-information',
 		riskLevel: 'write',
-		description: 'Carts/{cartId}/shipping-information.',
+		description:
+			'Set the shipping address, carrier and delivery method for a cart.',
 		empty: false,
 	},
 	'carts.listShippingMethods': {
@@ -443,7 +444,7 @@ export const routes = {
 		path: '/V1/categories/{id}',
 		riskLevel: 'write',
 		description:
-			'Create category service. Use categories.updateWithVisibility to change live settings.',
+			'Edit category text by ID. Use categories.updateWithVisibility to change its visibility.',
 		empty: false,
 	},
 	'cmsBlocks.create': {
@@ -1440,7 +1441,8 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/negotiable-carts/{cartId}/shipping-information',
 		riskLevel: 'write',
-		description: 'Negotiable-carts/{cartId}/shipping-information.',
+		description:
+			'Set the shipping address, carrier and delivery method for a cart.',
 		empty: false,
 	},
 	'negotiableCarts.getTotals': {
@@ -2597,7 +2599,7 @@ export const routes = {
 		path: '/V1/taxRules/search',
 		riskLevel: 'read',
 		description:
-			'Search TaxRules This call returns an array of objects, but detailed information about each object\u2019s attributes might not be included.',
+			'Search tax rules. The result contains items, search_criteria and total_count.',
 		empty: false,
 		collection: true,
 	},

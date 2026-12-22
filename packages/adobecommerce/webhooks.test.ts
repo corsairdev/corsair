@@ -25,6 +25,7 @@ it.each(Object.entries(events))(
 	async (event, action) => {
 		const rawBody = JSON.stringify({
 			type: event,
+			event_id: 7,
 			entity_id: 42,
 			data: 'sensitive',
 		});

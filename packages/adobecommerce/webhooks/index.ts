@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { createPublicKey, createVerify } from 'node:crypto';
 import type {
 	CorsairWebhook,
@@ -15,13 +16,15 @@ type Event = keyof typeof events;
 const eventSchema = z.object({
 	event_type: z.literal('notification'),
 	resourceId: z
-		.string()
-		.regex(/^[a-zA-Z0-9_-]{1,128}$/)
-		.optional(),
+		.union([z.string(), z.number()])
+		.transform(String)
+		.optional()
+		.catch(undefined),
 	eventId: z
-		.string()
-		.regex(/^[a-zA-Z0-9_-]{1,128}$/)
-		.optional(),
+		.union([z.string(), z.number()])
+		.transform(String)
+		.optional()
+		.catch(undefined),
 });
 function parse(body: unknown) {
 	try {

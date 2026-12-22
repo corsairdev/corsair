@@ -29,6 +29,11 @@ if (!enabled)
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
 			await account.keys.set_base_url(baseUrl);
+			if (consumerKey) await account.keys.set_consumer_key(consumerKey);
+			if (consumerSecret)
+				await account.keys.set_consumer_secret(consumerSecret);
+			if (tokenSecret) await account.keys.set_token_secret(tokenSecret);
+			if (storeCode) await account.keys.set_store_code(storeCode);
 
 			expect(
 				await account.api.products.list({ 'searchCriteria[pageSize]': 1 }),
