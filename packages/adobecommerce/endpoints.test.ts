@@ -69,13 +69,29 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const files: Record<string, string> = { 'images.download': 'image/png' };
+		const mime = files[c.id];
+		mock.mockResolvedValueOnce(
+			mime
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': mime },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+		if (mime)
+			expect(result).toMatchObject({
+				contentBase64: 'AQID',
+				contentType: mime,
+				byteLength: 3,
+			});
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			'https://shop.example.org/sub/rest/default' + c.path,
+			(c.id === 'images.download'
+				? 'https://shop.example.org/sub'
+				: 'https://shop.example.org/sub/rest/default') + c.path,
 		);
 		expect(init).toMatchObject({
 			method: c.method,
@@ -83,22 +99,42 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe('Bearer ' + key);
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+		expect(h.get('Authorization')).toBe(
+			c.id === 'images.download' ? null : 'Bearer ' + key,
 		);
-		const query = Object.entries(c.args)
-			.filter(
-				([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
-			)
-			.flatMap(([k, v]) =>
-				Array.isArray(v)
-					? v.map((x, i) => [k + '[' + i + ']', String(x)])
-					: [[k, String(v)]],
+		if (c.id === 'images.upload') {
+			expect(JSON.parse(String(init?.body))).toEqual({
+				entry: {
+					media_type: 'image',
+					label: 'Front',
+					position: 1,
+					disabled: false,
+					types: [],
+					content: {
+						base64_encoded_data: 'AQID',
+						type: 'image/png',
+						name: 'photo.png',
+					},
+				},
+			});
+			expect(url.search).toBe('');
+		} else {
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
 			);
-		expect([...url.searchParams].sort()).toEqual(query.sort());
+			const query = Object.entries(c.args)
+				.filter(
+					([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
+				)
+				.flatMap(([k, v]) =>
+					Array.isArray(v)
+						? v.map((x, i) => [k + '[' + i + ']', String(x)])
+						: [[k, String(v)]],
+				);
+			expect([...url.searchParams].sort()).toEqual(query.sort());
+		}
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(new Response(mime ? null : 'invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -183,6 +219,24 @@ it('allows multi-value product attributes', () => {
 		}).success,
 	).toBe(true);
 });
+const vendorCases: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'vendor-samples.json'), 'utf8'),
+);
+it.each(vendorCases)(
+	'checks the documented %s shape through transport',
+	async (id, value) => {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(reply(value, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('reports an oversized response explicitly', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
 	const content = {
@@ -257,4 +311,20 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('omits signed links and one-time codes in vendor text', async () => {
+	const c = cases.find((c) => c.id === 'products.list')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
+				detail: 'Your OTP is 642398',
+			},
+			200,
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
+		/privatevalue|642398/,
+	);
 });

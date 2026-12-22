@@ -110,6 +110,14 @@ export const endpoints = {
 		addWebsite: operation('products.addWebsite'),
 		replaceWebsites: operation('products.replaceWebsites'),
 		removeWebsite: operation('products.removeWebsite'),
+		createWithVisibility: operation('products.createWithVisibility'),
+		createAttributeWithVisibility: operation(
+			'products.createAttributeWithVisibility',
+		),
+		updateAttributeWithVisibility: operation(
+			'products.updateAttributeWithVisibility',
+		),
+		updateWithVisibility: operation('products.updateWithVisibility'),
 	},
 	addresses: { delete: operation('addresses.delete') },
 	attributeMetadata: {
@@ -184,6 +192,8 @@ export const endpoints = {
 		updateProduct: operation('categories.updateProduct'),
 		removeProduct: operation('categories.removeProduct'),
 		update: operation('categories.update'),
+		createWithVisibility: operation('categories.createWithVisibility'),
+		updateWithVisibility: operation('categories.updateWithVisibility'),
 	},
 	cmsBlocks: {
 		create: operation('cmsBlocks.create'),
@@ -191,6 +201,8 @@ export const endpoints = {
 		get: operation('cmsBlocks.get'),
 		delete: operation('cmsBlocks.delete'),
 		update: operation('cmsBlocks.update'),
+		createWithVisibility: operation('cmsBlocks.createWithVisibility'),
+		updateWithVisibility: operation('cmsBlocks.updateWithVisibility'),
 	},
 	cmsPages: {
 		create: operation('cmsPages.create'),
@@ -198,6 +210,8 @@ export const endpoints = {
 		update: operation('cmsPages.update'),
 		get: operation('cmsPages.get'),
 		delete: operation('cmsPages.delete'),
+		createWithVisibility: operation('cmsPages.createWithVisibility'),
+		updateWithVisibility: operation('cmsPages.updateWithVisibility'),
 	},
 	companies: {
 		list: operation('companies.list'),
@@ -504,5 +518,9 @@ export const endpoints = {
 	transactions: {
 		list: operation('transactions.list'),
 		get: operation('transactions.get'),
+	},
+	images: {
+		download: operation('images.download'),
+		upload: operation('images.upload'),
 	},
 };

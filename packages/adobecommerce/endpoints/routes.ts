@@ -25,7 +25,8 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/products',
 		riskLevel: 'write',
-		description: 'Create product.',
+		description:
+			'Create product. Use products.createWithVisibility to change live settings.',
 		empty: false,
 	},
 	'addresses.delete': {
@@ -352,7 +353,8 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/categories',
 		riskLevel: 'write',
-		description: 'Create category service.',
+		description:
+			'Create category service. Use categories.createWithVisibility to change live settings.',
 		empty: false,
 	},
 	'categories.getTree': {
@@ -446,14 +448,16 @@ export const routes = {
 		method: 'PUT',
 		path: '/V1/categories/{id}',
 		riskLevel: 'write',
-		description: 'Create category service.',
+		description:
+			'Create category service. Use categories.updateWithVisibility to change live settings.',
 		empty: false,
 	},
 	'cmsBlocks.create': {
 		method: 'POST',
 		path: '/V1/cmsBlock',
 		riskLevel: 'write',
-		description: 'Save block.',
+		description:
+			'Save block. Use cmsBlocks.createWithVisibility to change live settings.',
 		empty: false,
 	},
 	'cmsBlocks.search': {
@@ -482,14 +486,16 @@ export const routes = {
 		method: 'PUT',
 		path: '/V1/cmsBlock/{id}',
 		riskLevel: 'write',
-		description: 'Save block.',
+		description:
+			'Save block. Use cmsBlocks.updateWithVisibility to change live settings.',
 		empty: false,
 	},
 	'cmsPages.create': {
 		method: 'POST',
 		path: '/V1/cmsPage',
 		riskLevel: 'write',
-		description: 'Save page.',
+		description:
+			'Save page. Use cmsPages.createWithVisibility to change live settings.',
 		empty: false,
 	},
 	'cmsPages.search': {
@@ -504,7 +510,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/V1/cmsPage/{id}',
 		riskLevel: 'write',
-		description: 'Save page.',
+		description:
+			'Save page. Use cmsPages.updateWithVisibility to change live settings.',
 		empty: false,
 	},
 	'cmsPages.get': {
@@ -1149,7 +1156,7 @@ export const routes = {
 	'inventory.assignSources': {
 		method: 'POST',
 		path: '/V1/inventory/bulk-product-source-assign',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Run mass product to source assignment.',
 		empty: false,
 	},
@@ -1163,7 +1170,7 @@ export const routes = {
 	'inventory.unassignSources': {
 		method: 'POST',
 		path: '/V1/inventory/bulk-product-source-unassign',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Run mass product to source un-assignment.',
 		empty: false,
 	},
@@ -1812,7 +1819,8 @@ export const routes = {
 		method: 'POST',
 		path: '/V1/products/attributes',
 		riskLevel: 'write',
-		description: 'Save attribute data.',
+		description:
+			'Save attribute data. Use products.createAttributeWithVisibility to change live settings.',
 		empty: false,
 	},
 	'products.listAttributeTypes': {
@@ -1833,7 +1841,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/V1/products/attributes/{attributeCode}',
 		riskLevel: 'write',
-		description: 'Save attribute data.',
+		description:
+			'Save attribute data. Use products.updateAttributeWithVisibility to change live settings.',
 		empty: false,
 	},
 	'products.deleteAttribute': {
@@ -2029,7 +2038,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/V1/products/{sku}',
 		riskLevel: 'write',
-		description: 'Create product.',
+		description:
+			'Create product. Use products.updateWithVisibility to change live settings.',
 		empty: false,
 	},
 	'products.delete': {
@@ -2358,7 +2368,7 @@ export const routes = {
 	'sharedCatalog.assignProducts': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/assignProducts',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add products into the shared catalog.',
 		empty: false,
 	},
@@ -2381,14 +2391,14 @@ export const routes = {
 	'sharedCatalog.unassignCategories': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/unassignCategories',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Remove the specified categories from the shared catalog.',
 		empty: false,
 	},
 	'sharedCatalog.unassignProducts': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/unassignProducts',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Remove the specified products from the shared catalog.',
 		empty: false,
 	},
@@ -2687,6 +2697,96 @@ export const routes = {
 		path: '/V2/carts/{cartId}/coupons',
 		riskLevel: 'read',
 		description: 'Returns information for all coupons in a specified cart.',
+		empty: false,
+	},
+	'products.createWithVisibility': {
+		method: 'POST',
+		path: '/V1/products',
+		riskLevel: 'destructive',
+		description: 'Create product. Allows changes to status, visibility.',
+		empty: false,
+	},
+	'categories.createWithVisibility': {
+		method: 'POST',
+		path: '/V1/categories',
+		riskLevel: 'destructive',
+		description:
+			'Create category service. Allows changes to include_in_menu, is_active.',
+		empty: false,
+	},
+	'categories.updateWithVisibility': {
+		method: 'PUT',
+		path: '/V1/categories/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Create category service. Allows changes to include_in_menu, is_active.',
+		empty: false,
+	},
+	'cmsBlocks.createWithVisibility': {
+		method: 'POST',
+		path: '/V1/cmsBlock',
+		riskLevel: 'destructive',
+		description: 'Save block. Allows changes to active.',
+		empty: false,
+	},
+	'cmsBlocks.updateWithVisibility': {
+		method: 'PUT',
+		path: '/V1/cmsBlock/{id}',
+		riskLevel: 'destructive',
+		description: 'Save block. Allows changes to active.',
+		empty: false,
+	},
+	'cmsPages.createWithVisibility': {
+		method: 'POST',
+		path: '/V1/cmsPage',
+		riskLevel: 'destructive',
+		description: 'Save page. Allows changes to active.',
+		empty: false,
+	},
+	'cmsPages.updateWithVisibility': {
+		method: 'PUT',
+		path: '/V1/cmsPage/{id}',
+		riskLevel: 'destructive',
+		description: 'Save page. Allows changes to active.',
+		empty: false,
+	},
+	'products.createAttributeWithVisibility': {
+		method: 'POST',
+		path: '/V1/products/attributes',
+		riskLevel: 'destructive',
+		description:
+			'Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled.',
+		empty: false,
+	},
+	'products.updateAttributeWithVisibility': {
+		method: 'PUT',
+		path: '/V1/products/attributes/{attributeCode}',
+		riskLevel: 'destructive',
+		description:
+			'Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled.',
+		empty: false,
+	},
+	'products.updateWithVisibility': {
+		method: 'PUT',
+		path: '/V1/products/{sku}',
+		riskLevel: 'destructive',
+		description: 'Create product. Allows changes to status, visibility.',
+		empty: false,
+	},
+	'images.download': {
+		method: 'GET',
+		path: '/media/catalog/product/{folder}/{subfolder}/{filename}',
+		riskLevel: 'read',
+		description:
+			'Download a public catalog image by its storage path on this store. No bearer token is sent.',
+		empty: false,
+	},
+	'images.upload': {
+		method: 'POST',
+		path: '/V1/products/{sku}/media',
+		riskLevel: 'destructive',
+		description:
+			'Add an image to the product gallery. A visible image can appear immediately.',
 		empty: false,
 	},
 } as const;

@@ -1,5 +1,13 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(
+		([k, v]) =>
+			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+	);
+}
 export const adobecommerceEndpointInputSchemas = {
 	'products.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -20,59 +28,104 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'customerGroups.getDefault': z.strictObject({
-		storeId: z.number().int().optional(),
+		storeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
 	'directory.getCurrency': z.strictObject({}),
-	'products.create': z.strictObject({
-		body: z.strictObject({
-			product: z.strictObject({
-				id: z.number().int().optional(),
-				sku: z.string().min(1),
-				name: z.string().min(1).optional(),
-				attribute_set_id: z.number().int().optional(),
-				price: z.number().optional(),
-				status: z.number().int().optional(),
-				visibility: z.number().int().optional(),
-				type_id: z.string().min(1).optional(),
-				created_at: z.string().min(1).optional(),
-				updated_at: z.string().min(1).optional(),
-				weight: z.number().optional(),
-				extension_attributes: z
-					.strictObject({
-						website_ids: z.array(z.json()).optional(),
-						category_links: z.array(z.record(z.string(), z.json())).optional(),
-						stock_item: z.record(z.string(), z.json()).optional(),
-						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						bundle_product_options: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						downloadable_product_links: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						downloadable_product_samples: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						giftcard_amounts: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						configurable_product_options: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						configurable_product_links: z.array(z.json()).optional(),
-					})
-					.optional(),
-				product_links: z.array(z.record(z.string(), z.json())).optional(),
-				options: z.array(z.record(z.string(), z.json())).optional(),
-				media_gallery_entries: z
-					.array(z.record(z.string(), z.json()))
-					.optional(),
-				tier_prices: z.array(z.record(z.string(), z.json())).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'products.create': z
+		.strictObject({
+			body: z.strictObject({
+				product: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					sku: z.string().min(1),
+					name: z.string().min(1).optional(),
+					attribute_set_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					price: z.number().optional(),
+					status: z.number().int().optional(),
+					visibility: z.number().int().optional(),
+					type_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					created_at: z.string().min(1).optional(),
+					updated_at: z.string().min(1).optional(),
+					weight: z.number().optional(),
+					extension_attributes: z
+						.strictObject({
+							website_ids: z.array(z.json()).optional(),
+							category_links: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							stock_item: z.record(z.string(), z.json()).optional(),
+							discounts: z.array(z.record(z.string(), z.json())).optional(),
+							bundle_product_options: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							downloadable_product_links: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							downloadable_product_samples: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							giftcard_amounts: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							configurable_product_options: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							configurable_product_links: z.array(z.json()).optional(),
+						})
+						.optional(),
+					product_links: z.array(z.record(z.string(), z.json())).optional(),
+					options: z.array(z.record(z.string(), z.json())).optional(),
+					media_gallery_entries: z
+						.array(z.record(z.string(), z.json()))
+						.optional(),
+					tier_prices: z.array(z.record(z.string(), z.json())).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
+				saveOptions: z.boolean().optional(),
 			}),
-			saveOptions: z.boolean().optional(),
-		}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use products.createWithVisibility for live settings.',
+		),
+	'addresses.delete': z.strictObject({
+		addressId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
-	'addresses.delete': z.strictObject({ addressId: z.number().int() }),
 	'attributeMetadata.listCustomerFields': z.strictObject({}),
 	'attributeMetadata.getCustomerField': z.strictObject({
 		attributeCode: z.string().min(1),
@@ -96,7 +149,15 @@ export const adobecommerceEndpointInputSchemas = {
 	'bundleProducts.addOption': z.strictObject({
 		body: z.strictObject({
 			option: z.strictObject({
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				title: z.string().min(1).optional(),
 				required: z.boolean().optional(),
 				type: z.string().min(1).optional(),
@@ -109,10 +170,18 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'bundleProducts.listOptionTypes': z.strictObject({}),
 	'bundleProducts.updateOption': z.strictObject({
-		optionId: z.string().min(1),
+		optionId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			option: z.strictObject({
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				title: z.string().min(1).optional(),
 				required: z.boolean().optional(),
 				type: z.string().min(1).optional(),
@@ -125,16 +194,34 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'bundleProducts.listChildren': z.strictObject({
 		productSku: z.string().min(1),
-		optionId: z.number().int().optional(),
+		optionId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
 	'bundleProducts.updateLink': z.strictObject({
 		sku: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			linkedProduct: z.strictObject({
-				id: z.string().min(1).optional(),
+				id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				sku: z.string().min(1).optional(),
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				qty: z.number().optional(),
 				position: z.number().int().optional(),
 				is_default: z.boolean(),
@@ -147,12 +234,28 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'bundleProducts.addLink': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			linkedProduct: z.strictObject({
-				id: z.string().min(1).optional(),
+				id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				sku: z.string().min(1).optional(),
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				qty: z.number().optional(),
 				position: z.number().int().optional(),
 				is_default: z.boolean(),
@@ -166,15 +269,33 @@ export const adobecommerceEndpointInputSchemas = {
 	'bundleProducts.listOptions': z.strictObject({ sku: z.string().min(1) }),
 	'bundleProducts.getOption': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'bundleProducts.deleteOption': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'bundleProducts.removeChild': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		childSku: z.string().min(1),
 	}),
 	'carts.create': z.strictObject({}),
@@ -196,26 +317,99 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'carts.get': z.strictObject({ cartId: z.number().int() }),
+	'carts.get': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.update': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
-			customerId: z.number().int(),
-			storeId: z.number().int(),
+			customerId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+			storeId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 		}),
 	}),
-	'carts.applyBalance': z.strictObject({ cartId: z.number().int() }),
-	'carts.unapplyBalance': z.strictObject({ cartId: z.number().int() }),
-	'carts.getBillingAddress': z.strictObject({ cartId: z.number().int() }),
+	'carts.applyBalance': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'carts.unapplyBalance': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'carts.getBillingAddress': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.setBillingAddress': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -227,16 +421,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -245,21 +465,60 @@ export const adobecommerceEndpointInputSchemas = {
 			useForShipping: z.boolean().optional(),
 		}),
 	}),
-	'carts.getCoupon': z.strictObject({ cartId: z.number().int() }),
-	'carts.removeCoupon': z.strictObject({ cartId: z.number().int() }),
+	'carts.getCoupon': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'carts.removeCoupon': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.applyCoupon': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		couponCode: z.string().min(1),
 	}),
 	'carts.estimateShippingMethods': z.strictObject({
-		cartId: z.string().min(1),
+		cartId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -271,16 +530,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -289,24 +574,78 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'carts.estimateShippingMethodsByAddress': z.strictObject({
-		cartId: z.number().int(),
-		body: z.strictObject({ addressId: z.number().int() }),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			addressId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
-	'carts.getGiftMessage': z.strictObject({ cartId: z.number().int() }),
+	'carts.getGiftMessage': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.setGiftMessage': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			giftMessage: z.strictObject({
-				gift_message_id: z.number().int().optional(),
-				customer_id: z.number().int().optional(),
+				gift_message_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				sender: z.string().min(1),
 				recipient: z.string().min(1),
 				message: z.string().min(1),
 				extension_attributes: z
 					.strictObject({
-						entity_id: z.string().min(1).optional(),
+						entity_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						entity_type: z.string().min(1).optional(),
-						wrapping_id: z.number().int().optional(),
+						wrapping_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						wrapping_allow_gift_receipt: z.boolean().optional(),
 						wrapping_add_printed_card: z.boolean().optional(),
 					})
@@ -315,24 +654,74 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'carts.getItemGiftMessage': z.strictObject({
-		cartId: z.number().int(),
-		itemId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		itemId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'carts.setItemGiftMessage': z.strictObject({
-		cartId: z.number().int(),
-		itemId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		itemId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			giftMessage: z.strictObject({
-				gift_message_id: z.number().int().optional(),
-				customer_id: z.number().int().optional(),
+				gift_message_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				sender: z.string().min(1),
 				recipient: z.string().min(1),
 				message: z.string().min(1),
 				extension_attributes: z
 					.strictObject({
-						entity_id: z.string().min(1).optional(),
+						entity_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						entity_type: z.string().min(1).optional(),
-						wrapping_id: z.number().int().optional(),
+						wrapping_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						wrapping_allow_gift_receipt: z.boolean().optional(),
 						wrapping_add_printed_card: z.boolean().optional(),
 					})
@@ -340,19 +729,38 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.listItems': z.strictObject({ cartId: z.number().int() }),
+	'carts.listItems': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.updateItem': z.strictObject({
-		cartId: z.string().min(1),
-		itemId: z.string().min(1),
+		cartId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		itemId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			cartItem: z.strictObject({
-				item_id: z.number().int().optional(),
+				item_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				sku: z.string().min(1).optional(),
 				qty: z.number(),
 				name: z.string().min(1).optional(),
 				price: z.number().optional(),
 				product_type: z.string().min(1).optional(),
-				quote_id: z.string().min(1),
+				quote_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				product_option: z
 					.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
@@ -368,11 +776,29 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'carts.deleteItem': z.strictObject({
-		cartId: z.number().int(),
-		itemId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		itemId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'carts.placeOrder': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			paymentMethod: z
 				.strictObject({
@@ -387,15 +813,38 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'carts.setShippingInformation': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
 				shipping_address: z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					region: z.string().min(1),
-					region_id: z.number().int(),
+					region_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					region_code: z.string().min(1),
-					country_id: z.string().min(1),
+					country_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					street: z.array(z.json()),
 					company: z.string().min(1).optional(),
 					telephone: z.string().min(1),
@@ -407,22 +856,57 @@ export const adobecommerceEndpointInputSchemas = {
 					middlename: z.string().min(1).optional(),
 					prefix: z.string().min(1).optional(),
 					suffix: z.string().min(1).optional(),
-					vat_id: z.string().min(1).optional(),
-					customer_id: z.number().int().optional(),
+					vat_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					customer_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					email: z.string().min(1),
 					same_as_billing: z.number().int().optional(),
-					customer_address_id: z.number().int().optional(),
+					customer_address_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					save_in_address_book: z.number().int().optional(),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
 				}),
 				billing_address: z
 					.strictObject({
-						id: z.number().int().optional(),
+						id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						region: z.string().min(1),
-						region_id: z.number().int(),
+						region_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						region_code: z.string().min(1),
-						country_id: z.string().min(1),
+						country_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						street: z.array(z.json()),
 						company: z.string().min(1).optional(),
 						telephone: z.string().min(1),
@@ -434,11 +918,29 @@ export const adobecommerceEndpointInputSchemas = {
 						middlename: z.string().min(1).optional(),
 						prefix: z.string().min(1).optional(),
 						suffix: z.string().min(1).optional(),
-						vat_id: z.string().min(1).optional(),
-						customer_id: z.number().int().optional(),
+						vat_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						customer_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						email: z.string().min(1),
 						same_as_billing: z.number().int().optional(),
-						customer_address_id: z.number().int().optional(),
+						customer_address_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						save_in_address_book: z.number().int().optional(),
 						extension_attributes: z.record(z.string(), z.json()).optional(),
 						custom_attributes: z
@@ -453,18 +955,57 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.listShippingMethods': z.strictObject({ cartId: z.number().int() }),
-	'carts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'carts.listShippingMethods': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'carts.getTotals': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.calculateTotals': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
 				address: z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					region: z.string().min(1),
-					region_id: z.number().int(),
+					region_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					region_code: z.string().min(1),
-					country_id: z.string().min(1),
+					country_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					street: z.array(z.json()),
 					company: z.string().min(1).optional(),
 					telephone: z.string().min(1),
@@ -476,11 +1017,29 @@ export const adobecommerceEndpointInputSchemas = {
 					middlename: z.string().min(1).optional(),
 					prefix: z.string().min(1).optional(),
 					suffix: z.string().min(1).optional(),
-					vat_id: z.string().min(1).optional(),
-					customer_id: z.number().int().optional(),
+					vat_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					customer_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					email: z.string().min(1),
 					same_as_billing: z.number().int().optional(),
-					customer_address_id: z.number().int().optional(),
+					customer_address_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					save_in_address_book: z.number().int().optional(),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
@@ -493,16 +1052,27 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'carts.addItem': z.strictObject({
-		quoteId: z.string().min(1),
+		quoteId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			cartItem: z.strictObject({
-				item_id: z.number().int().optional(),
+				item_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				sku: z.string().min(1).optional(),
 				qty: z.number(),
 				name: z.string().min(1).optional(),
 				price: z.number().optional(),
 				product_type: z.string().min(1).optional(),
-				quote_id: z.string().min(1),
+				quote_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				product_option: z
 					.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
@@ -517,28 +1087,61 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'categories.create': z.strictObject({
-		body: z.strictObject({
-			category: z.strictObject({
-				id: z.number().int().optional(),
-				parent_id: z.number().int().optional(),
-				name: z.string().min(1).optional(),
-				is_active: z.boolean().optional(),
-				position: z.number().int().optional(),
-				level: z.number().int().optional(),
-				children: z.string().min(1).optional(),
-				created_at: z.string().min(1).optional(),
-				updated_at: z.string().min(1).optional(),
-				path: z.string().min(1).optional(),
-				available_sort_by: z.array(z.string().min(1)).optional(),
-				include_in_menu: z.boolean().optional(),
-				extension_attributes: z.record(z.string(), z.json()).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'categories.create': z
+		.strictObject({
+			body: z.strictObject({
+				category: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					parent_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					name: z.string().min(1).optional(),
+					is_active: z.boolean().optional(),
+					position: z.number().int().optional(),
+					level: z.number().int().optional(),
+					children: z.string().min(1).optional(),
+					created_at: z.string().min(1).optional(),
+					updated_at: z.string().min(1).optional(),
+					path: z.string().min(1).optional(),
+					available_sort_by: z.array(z.string().min(1)).optional(),
+					include_in_menu: z.boolean().optional(),
+					extension_attributes: z.record(z.string(), z.json()).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
 			}),
-		}),
-	}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use categories.createWithVisibility for live settings.',
+		),
 	'categories.getTree': z.strictObject({
-		rootCategoryId: z.number().int().optional(),
+		rootCategoryId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 		depth: z.number().int().optional(),
 	}),
 	'categories.listAttributes': z.strictObject({
@@ -583,79 +1186,189 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'categories.delete': z.strictObject({ categoryId: z.number().int() }),
+	'categories.delete': z.strictObject({
+		categoryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'categories.get': z.strictObject({
-		categoryId: z.number().int(),
-		storeId: z.number().int().optional(),
+		categoryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		storeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
 	'categories.move': z.strictObject({
-		categoryId: z.number().int(),
+		categoryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
-			parentId: z.number().int(),
-			afterId: z.number().int().optional(),
+			parentId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+			afterId: z
+				.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				])
+				.optional(),
 		}),
 	}),
-	'categories.listProducts': z.strictObject({ categoryId: z.number().int() }),
+	'categories.listProducts': z.strictObject({
+		categoryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'categories.addProduct': z.strictObject({
-		categoryId: z.string().min(1),
+		categoryId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			productLink: z.strictObject({
 				sku: z.string().min(1).optional(),
 				position: z.number().int().optional(),
-				category_id: z.string().min(1),
+				category_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
 	'categories.updateProduct': z.strictObject({
-		categoryId: z.string().min(1),
+		categoryId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			productLink: z.strictObject({
 				sku: z.string().min(1).optional(),
 				position: z.number().int().optional(),
-				category_id: z.string().min(1),
+				category_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
 	'categories.removeProduct': z.strictObject({
-		categoryId: z.number().int(),
+		categoryId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		sku: z.string().min(1),
 	}),
-	'categories.update': z.strictObject({
-		id: z.string().min(1),
-		body: z.strictObject({
-			category: z.strictObject({
-				id: z.number().int().optional(),
-				parent_id: z.number().int().optional(),
-				name: z.string().min(1).optional(),
-				is_active: z.boolean().optional(),
-				position: z.number().int().optional(),
-				level: z.number().int().optional(),
-				children: z.string().min(1).optional(),
-				created_at: z.string().min(1).optional(),
-				updated_at: z.string().min(1).optional(),
-				path: z.string().min(1).optional(),
-				available_sort_by: z.array(z.string().min(1)).optional(),
-				include_in_menu: z.boolean().optional(),
-				extension_attributes: z.record(z.string(), z.json()).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'categories.update': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int().transform(String)]),
+			body: z.strictObject({
+				category: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					parent_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					name: z.string().min(1).optional(),
+					is_active: z.boolean().optional(),
+					position: z.number().int().optional(),
+					level: z.number().int().optional(),
+					children: z.string().min(1).optional(),
+					created_at: z.string().min(1).optional(),
+					updated_at: z.string().min(1).optional(),
+					path: z.string().min(1).optional(),
+					available_sort_by: z.array(z.string().min(1)).optional(),
+					include_in_menu: z.boolean().optional(),
+					extension_attributes: z.record(z.string(), z.json()).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
 			}),
-		}),
-	}),
-	'cmsBlocks.create': z.strictObject({
-		body: z.strictObject({
-			block: z.strictObject({
-				id: z.number().int().optional(),
-				identifier: z.string().min(1),
-				title: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
-				creation_time: z.string().min(1).optional(),
-				update_time: z.string().min(1).optional(),
-				active: z.boolean().optional(),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use categories.updateWithVisibility for live settings.',
+		),
+	'cmsBlocks.create': z
+		.strictObject({
+			body: z.strictObject({
+				block: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					identifier: z.string().min(1),
+					title: z.string().min(1).optional(),
+					content: z.string().min(1).optional(),
+					creation_time: z.string().min(1).optional(),
+					update_time: z.string().min(1).optional(),
+					active: z.boolean().optional(),
+				}),
 			}),
-		}),
-	}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use cmsBlocks.createWithVisibility for live settings.',
+		),
 	'cmsBlocks.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -674,47 +1387,85 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'cmsBlocks.get': z.strictObject({ blockId: z.string().min(1) }),
-	'cmsBlocks.delete': z.strictObject({ blockId: z.string().min(1) }),
-	'cmsBlocks.update': z.strictObject({
-		id: z.string().min(1),
-		body: z.strictObject({
-			block: z.strictObject({
-				id: z.number().int().optional(),
-				identifier: z.string().min(1),
-				title: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
-				creation_time: z.string().min(1).optional(),
-				update_time: z.string().min(1).optional(),
-				active: z.boolean().optional(),
-			}),
-		}),
+	'cmsBlocks.get': z.strictObject({
+		blockId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'cmsPages.create': z.strictObject({
-		body: z.strictObject({
-			page: z.strictObject({
-				id: z.number().int().optional(),
-				identifier: z.string().min(1),
-				title: z.string().min(1).optional(),
-				page_layout: z.string().min(1).optional(),
-				meta_title: z.string().min(1).optional(),
-				meta_keywords: z.string().min(1).optional(),
-				meta_description: z.string().min(1).optional(),
-				content_heading: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
-				creation_time: z.string().min(1).optional(),
-				update_time: z.string().min(1).optional(),
-				sort_order: z.string().min(1).optional(),
-				layout_update_xml: z.string().min(1).optional(),
-				custom_theme: z.string().min(1).optional(),
-				custom_root_template: z.string().min(1).optional(),
-				custom_layout_update_xml: z.string().min(1).optional(),
-				custom_theme_from: z.string().min(1).optional(),
-				custom_theme_to: z.string().min(1).optional(),
-				active: z.boolean().optional(),
-			}),
-		}),
+	'cmsBlocks.delete': z.strictObject({
+		blockId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
+	'cmsBlocks.update': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int().transform(String)]),
+			body: z.strictObject({
+				block: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					identifier: z.string().min(1),
+					title: z.string().min(1).optional(),
+					content: z.string().min(1).optional(),
+					creation_time: z.string().min(1).optional(),
+					update_time: z.string().min(1).optional(),
+					active: z.boolean().optional(),
+				}),
+			}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use cmsBlocks.updateWithVisibility for live settings.',
+		),
+	'cmsPages.create': z
+		.strictObject({
+			body: z.strictObject({
+				page: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					identifier: z.string().min(1),
+					title: z.string().min(1).optional(),
+					page_layout: z.string().min(1).optional(),
+					meta_title: z.string().min(1).optional(),
+					meta_keywords: z.string().min(1).optional(),
+					meta_description: z.string().min(1).optional(),
+					content_heading: z.string().min(1).optional(),
+					content: z.string().min(1).optional(),
+					creation_time: z.string().min(1).optional(),
+					update_time: z.string().min(1).optional(),
+					sort_order: z.string().min(1).optional(),
+					layout_update_xml: z.string().min(1).optional(),
+					custom_theme: z.string().min(1).optional(),
+					custom_root_template: z.string().min(1).optional(),
+					custom_layout_update_xml: z.string().min(1).optional(),
+					custom_theme_from: z.string().min(1).optional(),
+					custom_theme_to: z.string().min(1).optional(),
+					active: z.boolean().optional(),
+				}),
+			}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use cmsPages.createWithVisibility for live settings.',
+		),
 	'cmsPages.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -733,34 +1484,67 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'cmsPages.update': z.strictObject({
-		id: z.string().min(1),
-		body: z.strictObject({
-			page: z.strictObject({
-				id: z.number().int().optional(),
-				identifier: z.string().min(1),
-				title: z.string().min(1).optional(),
-				page_layout: z.string().min(1).optional(),
-				meta_title: z.string().min(1).optional(),
-				meta_keywords: z.string().min(1).optional(),
-				meta_description: z.string().min(1).optional(),
-				content_heading: z.string().min(1).optional(),
-				content: z.string().min(1).optional(),
-				creation_time: z.string().min(1).optional(),
-				update_time: z.string().min(1).optional(),
-				sort_order: z.string().min(1).optional(),
-				layout_update_xml: z.string().min(1).optional(),
-				custom_theme: z.string().min(1).optional(),
-				custom_root_template: z.string().min(1).optional(),
-				custom_layout_update_xml: z.string().min(1).optional(),
-				custom_theme_from: z.string().min(1).optional(),
-				custom_theme_to: z.string().min(1).optional(),
-				active: z.boolean().optional(),
+	'cmsPages.update': z
+		.strictObject({
+			id: z.union([z.string().min(1), z.number().int().transform(String)]),
+			body: z.strictObject({
+				page: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					identifier: z.string().min(1),
+					title: z.string().min(1).optional(),
+					page_layout: z.string().min(1).optional(),
+					meta_title: z.string().min(1).optional(),
+					meta_keywords: z.string().min(1).optional(),
+					meta_description: z.string().min(1).optional(),
+					content_heading: z.string().min(1).optional(),
+					content: z.string().min(1).optional(),
+					creation_time: z.string().min(1).optional(),
+					update_time: z.string().min(1).optional(),
+					sort_order: z.string().min(1).optional(),
+					layout_update_xml: z.string().min(1).optional(),
+					custom_theme: z.string().min(1).optional(),
+					custom_root_template: z.string().min(1).optional(),
+					custom_layout_update_xml: z.string().min(1).optional(),
+					custom_theme_from: z.string().min(1).optional(),
+					custom_theme_to: z.string().min(1).optional(),
+					active: z.boolean().optional(),
+				}),
 			}),
-		}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use cmsPages.updateWithVisibility for live settings.',
+		),
+	'cmsPages.get': z.strictObject({
+		pageId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
-	'cmsPages.get': z.strictObject({ pageId: z.number().int() }),
-	'cmsPages.delete': z.strictObject({ pageId: z.number().int() }),
+	'cmsPages.delete': z.strictObject({
+		pageId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'companies.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -782,26 +1566,60 @@ export const adobecommerceEndpointInputSchemas = {
 	'companies.create': z.strictObject({
 		body: z.strictObject({
 			company: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				status: z.number().int().optional(),
 				company_name: z.string().min(1).optional(),
 				legal_name: z.string().min(1).optional(),
 				company_email: z.string().min(1).optional(),
-				vat_tax_id: z.string().min(1).optional(),
-				reseller_id: z.string().min(1).optional(),
+				vat_tax_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				reseller_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				comment: z.string().min(1).optional(),
 				street: z.array(z.string().min(1)),
 				city: z.string().min(1).optional(),
-				country_id: z.string().min(1).optional(),
+				country_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				region: z.string().min(1).optional(),
-				region_id: z.string().min(1).optional(),
+				region_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				postcode: z.string().min(1).optional(),
 				telephone: z.string().min(1).optional(),
-				customer_group_id: z.number().int(),
-				sales_representative_id: z.number().int(),
+				customer_group_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				sales_representative_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				reject_reason: z.string().min(1),
 				rejected_at: z.string().min(1),
-				super_user_id: z.number().int(),
+				super_user_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				extension_attributes: z
 					.strictObject({
 						quote_config: z.record(z.string(), z.json()).optional(),
@@ -819,13 +1637,35 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'companies.assignRoles': z.strictObject({
 		body: z.strictObject({
-			userId: z.number().int(),
+			userId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			roles: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					role_name: z.string().min(1).optional(),
 					permissions: z.array(z.record(z.string(), z.json())),
-					company_id: z.number().int().optional(),
+					company_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 				}),
 			),
@@ -870,55 +1710,161 @@ export const adobecommerceEndpointInputSchemas = {
 	'companies.createRole': z.strictObject({
 		body: z.strictObject({
 			role: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				role_name: z.string().min(1).optional(),
 				permissions: z.array(z.record(z.string(), z.json())),
-				company_id: z.number().int().optional(),
+				company_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
 	'companies.updateRole': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			role: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				role_name: z.string().min(1).optional(),
 				permissions: z.array(z.record(z.string(), z.json())),
-				company_id: z.number().int().optional(),
+				company_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
-	'companies.getRole': z.strictObject({ roleId: z.number().int() }),
-	'companies.deleteRole': z.strictObject({ roleId: z.number().int() }),
-	'companies.listRoleUsers': z.strictObject({ roleId: z.number().int() }),
-	'companies.get': z.strictObject({ companyId: z.number().int() }),
-	'companies.delete': z.strictObject({ companyId: z.number().int() }),
+	'companies.getRole': z.strictObject({
+		roleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'companies.deleteRole': z.strictObject({
+		roleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'companies.listRoleUsers': z.strictObject({
+		roleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'companies.get': z.strictObject({
+		companyId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'companies.delete': z.strictObject({
+		companyId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'companies.update': z.strictObject({
-		companyId: z.string().min(1),
+		companyId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			company: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				status: z.number().int().optional(),
 				company_name: z.string().min(1).optional(),
 				legal_name: z.string().min(1).optional(),
 				company_email: z.string().min(1).optional(),
-				vat_tax_id: z.string().min(1).optional(),
-				reseller_id: z.string().min(1).optional(),
+				vat_tax_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				reseller_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				comment: z.string().min(1).optional(),
 				street: z.array(z.string().min(1)),
 				city: z.string().min(1).optional(),
-				country_id: z.string().min(1).optional(),
+				country_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				region: z.string().min(1).optional(),
-				region_id: z.string().min(1).optional(),
+				region_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				postcode: z.string().min(1).optional(),
 				telephone: z.string().min(1).optional(),
-				customer_group_id: z.number().int(),
-				sales_representative_id: z.number().int(),
+				customer_group_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				sales_representative_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				reject_reason: z.string().min(1),
 				rejected_at: z.string().min(1),
-				super_user_id: z.number().int(),
+				super_user_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				extension_attributes: z
 					.strictObject({
 						quote_config: z.record(z.string(), z.json()).optional(),
@@ -953,7 +1899,13 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'companyCredits.getForCompany': z.strictObject({
-		companyId: z.number().int(),
+		companyId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'companyCredits.listHistory': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -974,18 +1926,36 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'companyCredits.updateHistory': z.strictObject({
-		historyId: z.number().int(),
+		historyId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			purchaseOrder: z.string().min(1).optional(),
 			comment: z.string().min(1).optional(),
 		}),
 	}),
 	'companyCredits.get': z.strictObject({
-		creditId: z.number().int(),
+		creditId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		reload: z.boolean().optional(),
 	}),
 	'companyCredits.decreaseBalance': z.strictObject({
-		creditId: z.number().int(),
+		creditId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			value: z.number(),
 			currency: z.string().min(1),
@@ -1003,7 +1973,13 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'companyCredits.increaseBalance': z.strictObject({
-		creditId: z.number().int(),
+		creditId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			value: z.number(),
 			currency: z.string().min(1),
@@ -1021,11 +1997,27 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'companyCredits.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			creditLimit: z.strictObject({
-				id: z.number().int().optional(),
-				company_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				company_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				credit_limit: z.number().optional(),
 				balance: z.number().optional(),
 				currency_code: z.string().min(1).optional(),
@@ -1039,14 +2031,32 @@ export const adobecommerceEndpointInputSchemas = {
 	'configurableProducts.generateVariation': z.strictObject({
 		body: z.strictObject({
 			product: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				sku: z.string().min(1),
 				name: z.string().min(1).optional(),
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				price: z.number().optional(),
 				status: z.number().int().optional(),
 				visibility: z.number().int().optional(),
-				type_id: z.string().min(1).optional(),
+				type_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				created_at: z.string().min(1).optional(),
 				updated_at: z.string().min(1).optional(),
 				weight: z.number().optional(),
@@ -1084,14 +2094,32 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 			options: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
-					attribute_id: z.string().min(1).optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					attribute_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					label: z.string().min(1).optional(),
 					position: z.number().int().optional(),
 					is_use_default: z.boolean().optional(),
 					values: z.array(z.record(z.string(), z.json())).optional(),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
-					product_id: z.number().int().optional(),
+					product_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 				}),
 			),
 		}),
@@ -1111,14 +2139,32 @@ export const adobecommerceEndpointInputSchemas = {
 		sku: z.string().min(1),
 		body: z.strictObject({
 			option: z.strictObject({
-				id: z.number().int().optional(),
-				attribute_id: z.string().min(1).optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				attribute_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				label: z.string().min(1).optional(),
 				position: z.number().int().optional(),
 				is_use_default: z.boolean().optional(),
 				values: z.array(z.record(z.string(), z.json())).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
-				product_id: z.number().int().optional(),
+				product_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 			}),
 		}),
 	}),
@@ -1127,33 +2173,77 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'configurableProducts.getOption': z.strictObject({
 		sku: z.string().min(1),
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'configurableProducts.updateOption': z.strictObject({
 		sku: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			option: z.strictObject({
-				id: z.number().int().optional(),
-				attribute_id: z.string().min(1).optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				attribute_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				label: z.string().min(1).optional(),
 				position: z.number().int().optional(),
 				is_use_default: z.boolean().optional(),
 				values: z.array(z.record(z.string(), z.json())).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
-				product_id: z.number().int().optional(),
+				product_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 			}),
 		}),
 	}),
 	'configurableProducts.deleteOption': z.strictObject({
 		sku: z.string().min(1),
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'coupons.create': z.strictObject({
 		body: z.strictObject({
 			coupon: z.strictObject({
-				coupon_id: z.number().int().optional(),
-				rule_id: z.number().int(),
+				coupon_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				rule_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				code: z.string().min(1).optional(),
 				usage_limit: z.number().int().optional(),
 				usage_per_customer: z.number().int().optional(),
@@ -1181,7 +2271,13 @@ export const adobecommerceEndpointInputSchemas = {
 	'coupons.generate': z.strictObject({
 		body: z.strictObject({
 			couponSpec: z.strictObject({
-				rule_id: z.number().int(),
+				rule_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				format: z.string().min(1),
 				quantity: z.number().int(),
 				length: z.number().int(),
@@ -1211,13 +2307,35 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'coupons.get': z.strictObject({ couponId: z.number().int() }),
+	'coupons.get': z.strictObject({
+		couponId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'coupons.update': z.strictObject({
-		couponId: z.string().min(1),
+		couponId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			coupon: z.strictObject({
-				coupon_id: z.number().int().optional(),
-				rule_id: z.number().int(),
+				coupon_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				rule_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				code: z.string().min(1).optional(),
 				usage_limit: z.number().int().optional(),
 				usage_per_customer: z.number().int().optional(),
@@ -1230,7 +2348,15 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'coupons.delete': z.strictObject({ couponId: z.number().int() }),
+	'coupons.delete': z.strictObject({
+		couponId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'creditMemos.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
@@ -1253,34 +2379,84 @@ export const adobecommerceEndpointInputSchemas = {
 				base_tax_amount: z.number().optional(),
 				base_to_global_rate: z.number().optional(),
 				base_to_order_rate: z.number().optional(),
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				created_at: z.string().min(1).optional(),
 				creditmemo_status: z.number().int().optional(),
 				discount_amount: z.number().optional(),
 				discount_description: z.string().min(1).optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				global_currency_code: z.string().min(1).optional(),
 				grand_total: z.number().optional(),
 				discount_tax_compensation_amount: z.number().optional(),
-				increment_id: z.string().min(1).optional(),
-				invoice_id: z.number().int().optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				invoice_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				order_currency_code: z.string().min(1).optional(),
-				order_id: z.number().int(),
-				shipping_address_id: z.number().int().optional(),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				shipping_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				shipping_amount: z.number().optional(),
 				shipping_discount_tax_compensation_amount: z.number().optional(),
 				shipping_incl_tax: z.number().optional(),
 				shipping_tax_amount: z.number().optional(),
 				state: z.number().int().optional(),
 				store_currency_code: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				store_to_base_rate: z.number().optional(),
 				store_to_order_rate: z.number().optional(),
 				subtotal: z.number().optional(),
 				subtotal_incl_tax: z.number().optional(),
 				tax_amount: z.number().optional(),
-				transaction_id: z.string().min(1).optional(),
+				transaction_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				updated_at: z.string().min(1).optional(),
 				items: z.array(z.record(z.string(), z.json())),
 				comments: z.array(z.record(z.string(), z.json())).optional(),
@@ -1329,34 +2505,84 @@ export const adobecommerceEndpointInputSchemas = {
 				base_tax_amount: z.number().optional(),
 				base_to_global_rate: z.number().optional(),
 				base_to_order_rate: z.number().optional(),
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				created_at: z.string().min(1).optional(),
 				creditmemo_status: z.number().int().optional(),
 				discount_amount: z.number().optional(),
 				discount_description: z.string().min(1).optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				global_currency_code: z.string().min(1).optional(),
 				grand_total: z.number().optional(),
 				discount_tax_compensation_amount: z.number().optional(),
-				increment_id: z.string().min(1).optional(),
-				invoice_id: z.number().int().optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				invoice_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				order_currency_code: z.string().min(1).optional(),
-				order_id: z.number().int(),
-				shipping_address_id: z.number().int().optional(),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				shipping_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				shipping_amount: z.number().optional(),
 				shipping_discount_tax_compensation_amount: z.number().optional(),
 				shipping_incl_tax: z.number().optional(),
 				shipping_tax_amount: z.number().optional(),
 				state: z.number().int().optional(),
 				store_currency_code: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				store_to_base_rate: z.number().optional(),
 				store_to_order_rate: z.number().optional(),
 				subtotal: z.number().optional(),
 				subtotal_incl_tax: z.number().optional(),
 				tax_amount: z.number().optional(),
-				transaction_id: z.string().min(1).optional(),
+				transaction_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				updated_at: z.string().min(1).optional(),
 				items: z.array(z.record(z.string(), z.json())),
 				comments: z.array(z.record(z.string(), z.json())).optional(),
@@ -1384,19 +2610,57 @@ export const adobecommerceEndpointInputSchemas = {
 			offlineRequested: z.boolean().optional(),
 		}),
 	}),
-	'creditMemos.update': z.strictObject({ id: z.number().int() }),
-	'creditMemos.get': z.strictObject({ id: z.number().int() }),
-	'creditMemos.listComments': z.strictObject({ id: z.number().int() }),
+	'creditMemos.update': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'creditMemos.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'creditMemos.listComments': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'creditMemos.addComment': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			entity: z.strictObject({
 				comment: z.string().min(1),
 				created_at: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				is_customer_notified: z.number().int(),
 				is_visible_on_front: z.number().int(),
-				parent_id: z.number().int(),
+				parent_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
@@ -1422,9 +2686,23 @@ export const adobecommerceEndpointInputSchemas = {
 	'customerGroups.create': z.strictObject({
 		body: z.strictObject({
 			group: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				code: z.string().min(1),
-				tax_class_id: z.number().int(),
+				tax_class_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				tax_class_name: z.string().min(1).optional(),
 				extension_attributes: z
 					.strictObject({ exclude_website_ids: z.array(z.json()).optional() })
@@ -1432,9 +2710,23 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customerGroups.setDefault': z.strictObject({ id: z.number().int() }),
+	'customerGroups.setDefault': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customerGroups.getStoreDefault': z.strictObject({
-		storeId: z.number().int(),
+		storeId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customerGroups.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -1454,14 +2746,36 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'customerGroups.get': z.strictObject({ id: z.number().int() }),
+	'customerGroups.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customerGroups.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			group: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				code: z.string().min(1),
-				tax_class_id: z.number().int(),
+				tax_class_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				tax_class_name: z.string().min(1).optional(),
 				extension_attributes: z
 					.strictObject({ exclude_website_ids: z.array(z.json()).optional() })
@@ -1469,13 +2783,45 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customerGroups.delete': z.strictObject({ id: z.number().int() }),
-	'customerGroups.listPermissions': z.strictObject({ id: z.number().int() }),
+	'customerGroups.delete': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'customerGroups.listPermissions': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.create': z.strictObject({
 		body: z.strictObject({
 			customer: z.strictObject({
-				id: z.number().int().optional(),
-				group_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				group_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				default_billing: z.string().min(1).optional(),
 				default_shipping: z.string().min(1).optional(),
 				confirmation: z.string().min(1).optional(),
@@ -1490,9 +2836,25 @@ export const adobecommerceEndpointInputSchemas = {
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
 				gender: z.number().int().optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				taxvat: z.string().min(1).optional(),
-				website_id: z.number().int().optional(),
+				website_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				addresses: z.array(z.record(z.string(), z.json())).optional(),
 				disable_auto_group_change: z.number().int().optional(),
 				extension_attributes: z
@@ -1517,7 +2879,15 @@ export const adobecommerceEndpointInputSchemas = {
 			confirmationKey: z.string().min(1),
 		}),
 	}),
-	'customers.getAddress': z.strictObject({ addressId: z.number().int() }),
+	'customers.getAddress': z.strictObject({
+		addressId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.listCompanies': z.strictObject({
 		'criteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -1539,7 +2909,13 @@ export const adobecommerceEndpointInputSchemas = {
 	'customers.confirm': z.strictObject({
 		body: z.strictObject({
 			email: z.string().min(1),
-			websiteId: z.number().int(),
+			websiteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			redirectUrl: z.string().min(1).optional(),
 		}),
 	}),
@@ -1564,8 +2940,24 @@ export const adobecommerceEndpointInputSchemas = {
 	'customers.validate': z.strictObject({
 		body: z.strictObject({
 			customer: z.strictObject({
-				id: z.number().int().optional(),
-				group_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				group_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				default_billing: z.string().min(1).optional(),
 				default_shipping: z.string().min(1).optional(),
 				confirmation: z.string().min(1).optional(),
@@ -1580,9 +2972,25 @@ export const adobecommerceEndpointInputSchemas = {
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
 				gender: z.number().int().optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				taxvat: z.string().min(1).optional(),
-				website_id: z.number().int().optional(),
+				website_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				addresses: z.array(z.record(z.string(), z.json())).optional(),
 				disable_auto_group_change: z.number().int().optional(),
 				extension_attributes: z
@@ -1599,13 +3007,40 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customers.get': z.strictObject({ customerId: z.number().int() }),
+	'customers.get': z.strictObject({
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.update': z.strictObject({
-		customerId: z.string().min(1),
+		customerId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			customer: z.strictObject({
-				id: z.number().int().optional(),
-				group_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				group_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				default_billing: z.string().min(1).optional(),
 				default_shipping: z.string().min(1).optional(),
 				confirmation: z.string().min(1).optional(),
@@ -1620,9 +3055,25 @@ export const adobecommerceEndpointInputSchemas = {
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
 				gender: z.number().int().optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				taxvat: z.string().min(1).optional(),
-				website_id: z.number().int().optional(),
+				website_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				addresses: z.array(z.record(z.string(), z.json())).optional(),
 				disable_auto_group_change: z.number().int().optional(),
 				extension_attributes: z
@@ -1640,44 +3091,138 @@ export const adobecommerceEndpointInputSchemas = {
 			passwordHash: z.string().min(1).optional(),
 		}),
 	}),
-	'customers.delete': z.strictObject({ customerId: z.number().int() }),
+	'customers.delete': z.strictObject({
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.getBalance': z.strictObject({
-		customerId: z.number().int(),
-		websiteId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		websiteId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customers.getBillingAddress': z.strictObject({
-		customerId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
-	'customers.createCart': z.strictObject({ customerId: z.number().int() }),
+	'customers.createCart': z.strictObject({
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.listAssignedCompanies': z.strictObject({
-		customerId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customers.getAssignedCompany': z.strictObject({
-		customerId: z.number().int(),
-		companyId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		companyId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customers.getConfirmationStatus': z.strictObject({
-		customerId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customers.getReadOnlyPermissions': z.strictObject({
-		customerId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'customers.getShippingAddress': z.strictObject({
-		customerId: z.number().int(),
+		customerId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'directory.listCountries': z.strictObject({}),
-	'directory.getCountry': z.strictObject({ countryId: z.string().min(1) }),
+	'directory.getCountry': z.strictObject({
+		countryId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'eav.createAttributeSet': z.strictObject({
 		body: z.strictObject({
 			entityTypeCode: z.string().min(1),
 			attributeSet: z.strictObject({
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				attribute_set_name: z.string().min(1),
 				sort_order: z.number().int(),
-				entity_type_id: z.number().int().optional(),
+				entity_type_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
-			skeletonId: z.number().int(),
+			skeletonId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 		}),
 	}),
 	'eav.listAttributeSets': z.strictObject({
@@ -1698,18 +3243,51 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'eav.getAttributeSet': z.strictObject({ attributeSetId: z.number().int() }),
+	'eav.getAttributeSet': z.strictObject({
+		attributeSetId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'eav.deleteAttributeSet': z.strictObject({
-		attributeSetId: z.number().int(),
+		attributeSetId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'eav.updateAttributeSet': z.strictObject({
-		attributeSetId: z.string().min(1),
+		attributeSetId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			attributeSet: z.strictObject({
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				attribute_set_name: z.string().min(1),
 				sort_order: z.number().int(),
-				entity_type_id: z.number().int().optional(),
+				entity_type_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
@@ -1717,18 +3295,42 @@ export const adobecommerceEndpointInputSchemas = {
 	'giftWrappings.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
-				wrapping_id: z.number().int(),
+				wrapping_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				design: z.string().min(1),
 				status: z.number().int(),
 				base_price: z.number(),
 				image_name: z.string().min(1).optional(),
 				image_base64_content: z.string().min(1).optional(),
 				base_currency_code: z.string().min(1).optional(),
-				website_ids: z.array(z.number().int()).optional(),
+				website_ids: z
+					.array(
+						z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
+					)
+					.optional(),
 				image_url: z.string().min(1).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
-			storeId: z.number().int().optional(),
+			storeId: z
+				.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				])
+				.optional(),
 		}),
 	}),
 	'giftWrappings.list': z.strictObject({
@@ -1750,37 +3352,106 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'giftWrappings.get': z.strictObject({
-		id: z.number().int(),
-		storeId: z.number().int().optional(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		storeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
-	'giftWrappings.delete': z.strictObject({ id: z.number().int() }),
+	'giftWrappings.delete': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'giftWrappings.update': z.strictObject({
-		wrappingId: z.string().min(1),
+		wrappingId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			data: z.strictObject({
-				wrapping_id: z.number().int(),
+				wrapping_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				design: z.string().min(1),
 				status: z.number().int(),
 				base_price: z.number(),
 				image_name: z.string().min(1).optional(),
 				image_base64_content: z.string().min(1).optional(),
 				base_currency_code: z.string().min(1).optional(),
-				website_ids: z.array(z.number().int()).optional(),
+				website_ids: z
+					.array(
+						z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
+					)
+					.optional(),
 				image_url: z.string().min(1).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
-			storeId: z.number().int().optional(),
+			storeId: z
+				.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				])
+				.optional(),
 		}),
 	}),
-	'hierarchy.get': z.strictObject({ id: z.number().int() }),
+	'hierarchy.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'inventory.checkRequestedQuantities': z.strictObject({
 		'skuRequests[0][sku]': z.string().min(1).optional(),
 		'skuRequests[0][qty]': z.number().optional(),
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'inventory.checkSalability': z.strictObject({
 		skus: z.array(z.string().min(1)),
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'inventory.assignSources': z.strictObject({
 		body: z.strictObject({
@@ -1849,10 +3520,22 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'inventory.getSalableQuantity': z.strictObject({
 		sku: z.string().min(1),
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'inventory.listSourcesByPriority': z.strictObject({
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'inventory.listPickupLocations': z.strictObject({
 		'searchRequest[area][radius]': z.number().int().optional(),
@@ -1941,12 +3624,24 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'inventory.checkRequestedQuantity': z.strictObject({
 		sku: z.string().min(1),
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		requestedQty: z.number(),
 	}),
 	'inventory.checkProduct': z.strictObject({
 		sku: z.string().min(1),
-		stockId: z.number().int(),
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'inventory.getLowStockThreshold': z.strictObject({
 		sourceCode: z.string().min(1),
@@ -1974,7 +3669,13 @@ export const adobecommerceEndpointInputSchemas = {
 	'inventory.selectSources': z.strictObject({
 		body: z.strictObject({
 			inventoryRequest: z.strictObject({
-				stock_id: z.number().int(),
+				stock_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				items: z.array(z.record(z.string(), z.json())),
 				extension_attributes: z
 					.strictObject({
@@ -2047,7 +3748,15 @@ export const adobecommerceEndpointInputSchemas = {
 	'inventory.createStock': z.strictObject({
 		body: z.strictObject({
 			stock: z.strictObject({
-				stock_id: z.number().int().optional(),
+				stock_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1).optional(),
 				extension_attributes: z
 					.strictObject({
@@ -2057,12 +3766,28 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'inventory.getStock': z.strictObject({ stockId: z.number().int() }),
+	'inventory.getStock': z.strictObject({
+		stockId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'inventory.updateStock': z.strictObject({
-		stockId: z.string().min(1),
+		stockId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			stock: z.strictObject({
-				stock_id: z.number().int().optional(),
+				stock_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1).optional(),
 				extension_attributes: z
 					.strictObject({
@@ -2073,13 +3798,25 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'invoices.refundInvoice': z.strictObject({
-		invoiceId: z.number().int(),
+		invoiceId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			items: z
 				.array(
 					z.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
-						order_item_id: z.number().int(),
+						order_item_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						qty: z.number(),
 					}),
 				)
@@ -2143,35 +3880,77 @@ export const adobecommerceEndpointInputSchemas = {
 				base_total_refunded: z.number().optional(),
 				base_to_global_rate: z.number().optional(),
 				base_to_order_rate: z.number().optional(),
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				can_void_flag: z.number().int().optional(),
 				created_at: z.string().min(1).optional(),
 				discount_amount: z.number().optional(),
 				discount_description: z.string().min(1).optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				global_currency_code: z.string().min(1).optional(),
 				grand_total: z.number().optional(),
 				discount_tax_compensation_amount: z.number().optional(),
-				increment_id: z.string().min(1).optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				is_used_for_refund: z.number().int().optional(),
 				order_currency_code: z.string().min(1).optional(),
-				order_id: z.number().int(),
-				shipping_address_id: z.number().int().optional(),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				shipping_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				shipping_amount: z.number().optional(),
 				shipping_discount_tax_compensation_amount: z.number().optional(),
 				shipping_incl_tax: z.number().optional(),
 				shipping_tax_amount: z.number().optional(),
 				state: z.number().int().optional(),
 				store_currency_code: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				store_to_base_rate: z.number().optional(),
 				store_to_order_rate: z.number().optional(),
 				subtotal: z.number().optional(),
 				subtotal_incl_tax: z.number().optional(),
 				tax_amount: z.number().optional(),
 				total_qty: z.number(),
-				transaction_id: z.string().min(1).optional(),
+				transaction_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				updated_at: z.string().min(1).optional(),
 				items: z.array(z.record(z.string(), z.json())),
 				comments: z.array(z.record(z.string(), z.json())).optional(),
@@ -2202,31 +3981,106 @@ export const adobecommerceEndpointInputSchemas = {
 		body: z.strictObject({
 			entity: z.strictObject({
 				is_customer_notified: z.number().int(),
-				parent_id: z.number().int(),
+				parent_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 				comment: z.string().min(1),
 				is_visible_on_front: z.number().int(),
 				created_at: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 			}),
 		}),
 	}),
-	'invoices.get': z.strictObject({ id: z.number().int() }),
-	'invoices.capture': z.strictObject({ id: z.number().int() }),
-	'invoices.listComments': z.strictObject({ id: z.number().int() }),
-	'invoices.void': z.strictObject({ id: z.number().int() }),
+	'invoices.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'invoices.capture': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'invoices.listComments': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'invoices.void': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'negotiableCarts.getBillingAddress': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'negotiableCarts.setBillingAddress': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -2238,16 +4092,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -2256,20 +4136,51 @@ export const adobecommerceEndpointInputSchemas = {
 			useForShipping: z.boolean().optional(),
 		}),
 	}),
-	'negotiableCarts.removeCoupon': z.strictObject({ cartId: z.number().int() }),
+	'negotiableCarts.removeCoupon': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'negotiableCarts.applyCoupon': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		couponCode: z.string().min(1),
 	}),
 	'negotiableCarts.estimateShippingMethods': z.strictObject({
-		cartId: z.string().min(1),
+		cartId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -2281,16 +4192,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -2299,19 +4236,56 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'negotiableCarts.estimateShippingMethodsByAddress': z.strictObject({
-		cartId: z.number().int(),
-		body: z.strictObject({ addressId: z.number().int() }),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			addressId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
 	'negotiableCarts.setShippingInformation': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
 				shipping_address: z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					region: z.string().min(1),
-					region_id: z.number().int(),
+					region_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					region_code: z.string().min(1),
-					country_id: z.string().min(1),
+					country_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					street: z.array(z.json()),
 					company: z.string().min(1).optional(),
 					telephone: z.string().min(1),
@@ -2323,22 +4297,57 @@ export const adobecommerceEndpointInputSchemas = {
 					middlename: z.string().min(1).optional(),
 					prefix: z.string().min(1).optional(),
 					suffix: z.string().min(1).optional(),
-					vat_id: z.string().min(1).optional(),
-					customer_id: z.number().int().optional(),
+					vat_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					customer_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					email: z.string().min(1),
 					same_as_billing: z.number().int().optional(),
-					customer_address_id: z.number().int().optional(),
+					customer_address_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					save_in_address_book: z.number().int().optional(),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
 				}),
 				billing_address: z
 					.strictObject({
-						id: z.number().int().optional(),
+						id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						region: z.string().min(1),
-						region_id: z.number().int(),
+						region_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						region_code: z.string().min(1),
-						country_id: z.string().min(1),
+						country_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						street: z.array(z.json()),
 						company: z.string().min(1).optional(),
 						telephone: z.string().min(1),
@@ -2350,11 +4359,29 @@ export const adobecommerceEndpointInputSchemas = {
 						middlename: z.string().min(1).optional(),
 						prefix: z.string().min(1).optional(),
 						suffix: z.string().min(1).optional(),
-						vat_id: z.string().min(1).optional(),
-						customer_id: z.number().int().optional(),
+						vat_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						customer_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						email: z.string().min(1),
 						same_as_billing: z.number().int().optional(),
-						customer_address_id: z.number().int().optional(),
+						customer_address_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						save_in_address_book: z.number().int().optional(),
 						extension_attributes: z.record(z.string(), z.json()).optional(),
 						custom_attributes: z
@@ -2369,25 +4396,71 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'negotiableCarts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'negotiableCarts.getTotals': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'negotiableQuote.getAttachment': z.strictObject({
-		attachmentIds: z.array(z.number().int()),
+		attachmentIds: z.array(
+			z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		),
 	}),
 	'negotiableQuote.decline': z.strictObject({
 		body: z.strictObject({
-			quoteId: z.number().int(),
+			quoteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			reason: z.string().min(1),
 		}),
 	}),
 	'negotiableQuote.createDraft': z.strictObject({
-		body: z.strictObject({ customerId: z.number().int() }),
+		body: z.strictObject({
+			customerId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
 	'negotiableQuote.refreshPrices': z.strictObject({
-		body: z.strictObject({ quoteIds: z.array(z.number().int()) }),
+		body: z.strictObject({
+			quoteIds: z.array(
+				z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+			),
+		}),
 	}),
 	'negotiableQuote.request': z.strictObject({
 		body: z.strictObject({
-			quoteId: z.number().int(),
+			quoteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			quoteName: z.string().min(1),
 			comment: z.string().min(1).optional(),
 			files: z
@@ -2404,7 +4477,13 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'negotiableQuote.submitToCustomer': z.strictObject({
 		body: z.strictObject({
-			quoteId: z.number().int(),
+			quoteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			comment: z.string().min(1).optional(),
 			files: z
 				.array(
@@ -2419,11 +4498,31 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'negotiableQuote.duplicate': z.strictObject({
-		negotiableQuoteId: z.number().int(),
+		negotiableQuoteId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
-	'negotiableQuote.listComments': z.strictObject({ quoteId: z.number().int() }),
+	'negotiableQuote.listComments': z.strictObject({
+		quoteId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'negotiableQuote.setShippingMethod': z.strictObject({
-		quoteId: z.number().int(),
+		quoteId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({ shippingMethod: z.string().min(1) }),
 	}),
 	'negotiableQuoteTemplate.list': z.strictObject({
@@ -2445,10 +4544,26 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'negotiableQuoteTemplate.createDraft': z.strictObject({
-		body: z.strictObject({ customerId: z.number().int() }),
+		body: z.strictObject({
+			customerId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
 	'negotiableQuoteTemplate.generateQuote': z.strictObject({
-		body: z.strictObject({ templateId: z.number().int() }),
+		body: z.strictObject({
+			templateId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
 	'negotiableQuoteTemplate.listReferenceLinks': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -2469,26 +4584,68 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'negotiableQuoteTemplate.getReferenceLink': z.strictObject({
-		linkId: z.number().int(),
+		linkId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'negotiableQuoteTemplate.request': z.strictObject({
-		body: z.strictObject({ quoteId: z.number().int() }),
+		body: z.strictObject({
+			quoteId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
 	'negotiableQuoteTemplate.get': z.strictObject({
-		templateId: z.number().int(),
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'orders.notifyReadyForPickup': z.strictObject({
-		body: z.strictObject({ orderIds: z.array(z.number().int()) }),
+		body: z.strictObject({
+			orderIds: z.array(
+				z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+			),
+		}),
 	}),
 	'orders.createInvoice': z.strictObject({
-		orderId: z.number().int(),
+		orderId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			capture: z.boolean().optional(),
 			items: z
 				.array(
 					z.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
-						order_item_id: z.number().int(),
+						order_item_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						qty: z.number(),
 					}),
 				)
@@ -2510,13 +4667,25 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'orders.refund': z.strictObject({
-		orderId: z.number().int(),
+		orderId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			items: z
 				.array(
 					z.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
-						order_item_id: z.number().int(),
+						order_item_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						qty: z.number(),
 					}),
 				)
@@ -2545,13 +4714,25 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'orders.ship': z.strictObject({
-		orderId: z.number().int(),
+		orderId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			items: z
 				.array(
 					z.strictObject({
 						extension_attributes: z.record(z.string(), z.json()).optional(),
-						order_item_id: z.number().int(),
+						order_item_id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
 						qty: z.number(),
 					}),
 				)
@@ -2614,7 +4795,9 @@ export const adobecommerceEndpointInputSchemas = {
 			entity: z.strictObject({
 				adjustment_negative: z.number().optional(),
 				adjustment_positive: z.number().optional(),
-				applied_rule_ids: z.string().min(1).optional(),
+				applied_rule_ids: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				base_adjustment_negative: z.number().optional(),
 				base_adjustment_positive: z.number().optional(),
 				base_currency_code: z.string().min(1).optional(),
@@ -2655,7 +4838,15 @@ export const adobecommerceEndpointInputSchemas = {
 				base_total_refunded: z.number().optional(),
 				base_to_global_rate: z.number().optional(),
 				base_to_order_rate: z.number().optional(),
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				can_ship_partially: z.number().int().optional(),
 				can_ship_partially_item: z.number().int().optional(),
 				coupon_code: z.string().min(1).optional(),
@@ -2664,8 +4855,24 @@ export const adobecommerceEndpointInputSchemas = {
 				customer_email: z.string().min(1),
 				customer_firstname: z.string().min(1).optional(),
 				customer_gender: z.number().int().optional(),
-				customer_group_id: z.number().int().optional(),
-				customer_id: z.number().int().optional(),
+				customer_group_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				customer_is_guest: z.number().int().optional(),
 				customer_lastname: z.string().min(1).optional(),
 				customer_middlename: z.string().min(1).optional(),
@@ -2681,9 +4888,21 @@ export const adobecommerceEndpointInputSchemas = {
 				discount_refunded: z.number().optional(),
 				edit_increment: z.number().int().optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
-				ext_customer_id: z.string().min(1).optional(),
-				ext_order_id: z.string().min(1).optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				ext_customer_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				ext_order_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				forced_shipment_with_invoice: z.number().int().optional(),
 				global_currency_code: z.string().min(1).optional(),
 				grand_total: z.number(),
@@ -2692,19 +4911,47 @@ export const adobecommerceEndpointInputSchemas = {
 				discount_tax_compensation_refunded: z.number().optional(),
 				hold_before_state: z.string().min(1).optional(),
 				hold_before_status: z.string().min(1).optional(),
-				increment_id: z.string().min(1).optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				is_virtual: z.number().int().optional(),
 				order_currency_code: z.string().min(1).optional(),
-				original_increment_id: z.string().min(1).optional(),
+				original_increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				payment_authorization_amount: z.number().optional(),
 				payment_auth_expiration: z.number().int().optional(),
 				protect_code: z.string().min(1).optional(),
-				quote_address_id: z.number().int().optional(),
-				quote_id: z.number().int().optional(),
-				relation_child_id: z.string().min(1).optional(),
-				relation_child_real_id: z.string().min(1).optional(),
-				relation_parent_id: z.string().min(1).optional(),
-				relation_parent_real_id: z.string().min(1).optional(),
+				quote_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				quote_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				relation_child_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_child_real_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_parent_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_parent_real_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				remote_ip: z.string().min(1).optional(),
 				shipping_amount: z.number().optional(),
 				shipping_canceled: z.number().optional(),
@@ -2719,7 +4966,15 @@ export const adobecommerceEndpointInputSchemas = {
 				state: z.string().min(1).optional(),
 				status: z.string().min(1).optional(),
 				store_currency_code: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				store_name: z.string().min(1).optional(),
 				store_to_base_rate: z.number().optional(),
 				store_to_order_rate: z.number().optional(),
@@ -2750,28 +5005,75 @@ export const adobecommerceEndpointInputSchemas = {
 						address_type: z.string().min(1),
 						city: z.string().min(1),
 						company: z.string().min(1).optional(),
-						country_id: z.string().min(1),
-						customer_address_id: z.number().int().optional(),
-						customer_id: z.number().int().optional(),
+						country_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+						customer_address_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
+						customer_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						email: z.string().min(1).optional(),
-						entity_id: z.number().int().optional(),
+						entity_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						fax: z.string().min(1).optional(),
 						firstname: z.string().min(1),
 						lastname: z.string().min(1),
 						middlename: z.string().min(1).optional(),
-						parent_id: z.number().int().optional(),
+						parent_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						postcode: z.string().min(1),
 						prefix: z.string().min(1).optional(),
 						region: z.string().min(1).optional(),
 						region_code: z.string().min(1).optional(),
-						region_id: z.number().int().optional(),
+						region_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						street: z.array(z.json()).optional(),
 						suffix: z.string().min(1).optional(),
 						telephone: z.string().min(1),
-						vat_id: z.string().min(1).optional(),
+						vat_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						vat_is_valid: z.number().int().optional(),
 						vat_request_date: z.string().min(1).optional(),
-						vat_request_id: z.string().min(1).optional(),
+						vat_request_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						vat_request_success: z.number().int().optional(),
 						extension_attributes: z.record(z.string(), z.json()).optional(),
 					})
@@ -2815,20 +5117,48 @@ export const adobecommerceEndpointInputSchemas = {
 						cc_ss_start_year: z.string().min(1).optional(),
 						cc_status: z.string().min(1).optional(),
 						cc_status_description: z.string().min(1).optional(),
-						cc_trans_id: z.string().min(1).optional(),
+						cc_trans_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						cc_type: z.string().min(1).optional(),
 						echeck_account_name: z.string().min(1).optional(),
 						echeck_account_type: z.string().min(1).optional(),
 						echeck_bank_name: z.string().min(1).optional(),
 						echeck_routing_number: z.string().min(1).optional(),
 						echeck_type: z.string().min(1).optional(),
-						entity_id: z.number().int().optional(),
-						last_trans_id: z.string().min(1).optional(),
+						entity_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
+						last_trans_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						method: z.string().min(1),
-						parent_id: z.number().int().optional(),
+						parent_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						po_number: z.string().min(1).optional(),
 						protection_eligibility: z.string().min(1).optional(),
-						quote_payment_id: z.number().int().optional(),
+						quote_payment_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						shipping_amount: z.number().optional(),
 						shipping_captured: z.number().optional(),
 						shipping_refunded: z.number().optional(),
@@ -2871,7 +5201,9 @@ export const adobecommerceEndpointInputSchemas = {
 						base_gift_cards_refunded: z.number().optional(),
 						gift_cards_refunded: z.number().optional(),
 						gift_message: z.record(z.string(), z.json()).optional(),
-						gw_id: z.string().min(1).optional(),
+						gw_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						gw_allow_gift_receipt: z.string().min(1).optional(),
 						gw_add_card: z.string().min(1).optional(),
 						gw_base_price: z.string().min(1).optional(),
@@ -2934,7 +5266,9 @@ export const adobecommerceEndpointInputSchemas = {
 			entity: z.strictObject({
 				adjustment_negative: z.number().optional(),
 				adjustment_positive: z.number().optional(),
-				applied_rule_ids: z.string().min(1).optional(),
+				applied_rule_ids: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				base_adjustment_negative: z.number().optional(),
 				base_adjustment_positive: z.number().optional(),
 				base_currency_code: z.string().min(1).optional(),
@@ -2975,7 +5309,15 @@ export const adobecommerceEndpointInputSchemas = {
 				base_total_refunded: z.number().optional(),
 				base_to_global_rate: z.number().optional(),
 				base_to_order_rate: z.number().optional(),
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				can_ship_partially: z.number().int().optional(),
 				can_ship_partially_item: z.number().int().optional(),
 				coupon_code: z.string().min(1).optional(),
@@ -2984,8 +5326,24 @@ export const adobecommerceEndpointInputSchemas = {
 				customer_email: z.string().min(1),
 				customer_firstname: z.string().min(1).optional(),
 				customer_gender: z.number().int().optional(),
-				customer_group_id: z.number().int().optional(),
-				customer_id: z.number().int().optional(),
+				customer_group_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				customer_is_guest: z.number().int().optional(),
 				customer_lastname: z.string().min(1).optional(),
 				customer_middlename: z.string().min(1).optional(),
@@ -3001,9 +5359,21 @@ export const adobecommerceEndpointInputSchemas = {
 				discount_refunded: z.number().optional(),
 				edit_increment: z.number().int().optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
-				ext_customer_id: z.string().min(1).optional(),
-				ext_order_id: z.string().min(1).optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				ext_customer_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				ext_order_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				forced_shipment_with_invoice: z.number().int().optional(),
 				global_currency_code: z.string().min(1).optional(),
 				grand_total: z.number(),
@@ -3012,19 +5382,47 @@ export const adobecommerceEndpointInputSchemas = {
 				discount_tax_compensation_refunded: z.number().optional(),
 				hold_before_state: z.string().min(1).optional(),
 				hold_before_status: z.string().min(1).optional(),
-				increment_id: z.string().min(1).optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				is_virtual: z.number().int().optional(),
 				order_currency_code: z.string().min(1).optional(),
-				original_increment_id: z.string().min(1).optional(),
+				original_increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				payment_authorization_amount: z.number().optional(),
 				payment_auth_expiration: z.number().int().optional(),
 				protect_code: z.string().min(1).optional(),
-				quote_address_id: z.number().int().optional(),
-				quote_id: z.number().int().optional(),
-				relation_child_id: z.string().min(1).optional(),
-				relation_child_real_id: z.string().min(1).optional(),
-				relation_parent_id: z.string().min(1).optional(),
-				relation_parent_real_id: z.string().min(1).optional(),
+				quote_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				quote_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				relation_child_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_child_real_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_parent_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				relation_parent_real_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				remote_ip: z.string().min(1).optional(),
 				shipping_amount: z.number().optional(),
 				shipping_canceled: z.number().optional(),
@@ -3039,7 +5437,15 @@ export const adobecommerceEndpointInputSchemas = {
 				state: z.string().min(1).optional(),
 				status: z.string().min(1).optional(),
 				store_currency_code: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				store_name: z.string().min(1).optional(),
 				store_to_base_rate: z.number().optional(),
 				store_to_order_rate: z.number().optional(),
@@ -3070,28 +5476,75 @@ export const adobecommerceEndpointInputSchemas = {
 						address_type: z.string().min(1),
 						city: z.string().min(1),
 						company: z.string().min(1).optional(),
-						country_id: z.string().min(1),
-						customer_address_id: z.number().int().optional(),
-						customer_id: z.number().int().optional(),
+						country_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+						customer_address_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
+						customer_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						email: z.string().min(1).optional(),
-						entity_id: z.number().int().optional(),
+						entity_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						fax: z.string().min(1).optional(),
 						firstname: z.string().min(1),
 						lastname: z.string().min(1),
 						middlename: z.string().min(1).optional(),
-						parent_id: z.number().int().optional(),
+						parent_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						postcode: z.string().min(1),
 						prefix: z.string().min(1).optional(),
 						region: z.string().min(1).optional(),
 						region_code: z.string().min(1).optional(),
-						region_id: z.number().int().optional(),
+						region_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						street: z.array(z.json()).optional(),
 						suffix: z.string().min(1).optional(),
 						telephone: z.string().min(1),
-						vat_id: z.string().min(1).optional(),
+						vat_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						vat_is_valid: z.number().int().optional(),
 						vat_request_date: z.string().min(1).optional(),
-						vat_request_id: z.string().min(1).optional(),
+						vat_request_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						vat_request_success: z.number().int().optional(),
 						extension_attributes: z.record(z.string(), z.json()).optional(),
 					})
@@ -3135,20 +5588,48 @@ export const adobecommerceEndpointInputSchemas = {
 						cc_ss_start_year: z.string().min(1).optional(),
 						cc_status: z.string().min(1).optional(),
 						cc_status_description: z.string().min(1).optional(),
-						cc_trans_id: z.string().min(1).optional(),
+						cc_trans_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						cc_type: z.string().min(1).optional(),
 						echeck_account_name: z.string().min(1).optional(),
 						echeck_account_type: z.string().min(1).optional(),
 						echeck_bank_name: z.string().min(1).optional(),
 						echeck_routing_number: z.string().min(1).optional(),
 						echeck_type: z.string().min(1).optional(),
-						entity_id: z.number().int().optional(),
-						last_trans_id: z.string().min(1).optional(),
+						entity_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
+						last_trans_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						method: z.string().min(1),
-						parent_id: z.number().int().optional(),
+						parent_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						po_number: z.string().min(1).optional(),
 						protection_eligibility: z.string().min(1).optional(),
-						quote_payment_id: z.number().int().optional(),
+						quote_payment_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						shipping_amount: z.number().optional(),
 						shipping_captured: z.number().optional(),
 						shipping_refunded: z.number().optional(),
@@ -3191,7 +5672,9 @@ export const adobecommerceEndpointInputSchemas = {
 						base_gift_cards_refunded: z.number().optional(),
 						gift_cards_refunded: z.number().optional(),
 						gift_message: z.record(z.string(), z.json()).optional(),
-						gw_id: z.string().min(1).optional(),
+						gw_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						gw_allow_gift_receipt: z.string().min(1).optional(),
 						gw_add_card: z.string().min(1).optional(),
 						gw_base_price: z.string().min(1).optional(),
@@ -3267,58 +5750,181 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'orders.getItem': z.strictObject({ id: z.number().int() }),
-	'orders.get': z.strictObject({ id: z.number().int() }),
-	'orders.cancel': z.strictObject({ id: z.number().int() }),
+	'orders.getItem': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'orders.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'orders.cancel': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'orders.addComment': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			statusHistory: z.strictObject({
 				comment: z.string().min(1),
 				created_at: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				entity_name: z.string().min(1).optional(),
 				is_customer_notified: z.number().int(),
 				is_visible_on_front: z.number().int(),
-				parent_id: z.number().int(),
+				parent_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				status: z.string().min(1).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
-	'orders.listComments': z.strictObject({ id: z.number().int() }),
-	'orders.hold': z.strictObject({ id: z.number().int() }),
-	'orders.listStatuses': z.strictObject({ id: z.number().int() }),
-	'orders.unhold': z.strictObject({ id: z.number().int() }),
+	'orders.listComments': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'orders.hold': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'orders.listStatuses': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'orders.unhold': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'orders.update': z.strictObject({
-		parent_id: z.string().min(1),
+		parent_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			entity: z.strictObject({
 				address_type: z.string().min(1),
 				city: z.string().min(1),
 				company: z.string().min(1).optional(),
-				country_id: z.string().min(1),
-				customer_address_id: z.number().int().optional(),
-				customer_id: z.number().int().optional(),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				fax: z.string().min(1).optional(),
 				firstname: z.string().min(1),
 				lastname: z.string().min(1),
 				middlename: z.string().min(1).optional(),
-				parent_id: z.number().int().optional(),
+				parent_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				postcode: z.string().min(1),
 				prefix: z.string().min(1).optional(),
 				region: z.string().min(1).optional(),
 				region_code: z.string().min(1).optional(),
-				region_id: z.number().int().optional(),
+				region_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				street: z.array(z.string().min(1)).optional(),
 				suffix: z.string().min(1).optional(),
 				telephone: z.string().min(1),
-				vat_id: z.string().min(1).optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				vat_is_valid: z.number().int().optional(),
 				vat_request_date: z.string().min(1).optional(),
-				vat_request_id: z.string().min(1).optional(),
+				vat_request_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				vat_request_success: z.number().int().optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
@@ -3341,25 +5947,65 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[sortOrders][0][direction]': z.string().min(1).optional(),
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
-		storeId: z.number().int(),
+		storeId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		currencyCode: z.string().min(1),
 	}),
 	'products.createAttributeSet': z.strictObject({
 		body: z.strictObject({
 			attributeSet: z.strictObject({
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				attribute_set_name: z.string().min(1),
 				sort_order: z.number().int(),
-				entity_type_id: z.number().int().optional(),
+				entity_type_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
-			skeletonId: z.number().int(),
+			skeletonId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 		}),
 	}),
 	'products.assignAttribute': z.strictObject({
 		body: z.strictObject({
-			attributeSetId: z.number().int(),
-			attributeGroupId: z.number().int(),
+			attributeSetId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+			attributeGroupId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			attributeCode: z.string().min(1),
 			sortOrder: z.number().int(),
 		}),
@@ -3367,9 +6013,19 @@ export const adobecommerceEndpointInputSchemas = {
 	'products.createAttributeGroup': z.strictObject({
 		body: z.strictObject({
 			group: z.strictObject({
-				attribute_group_id: z.string().min(1).optional(),
+				attribute_group_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				attribute_group_name: z.string().min(1).optional(),
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z
 					.strictObject({
 						attribute_group_code: z.string().min(1).optional(),
@@ -3398,7 +6054,13 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'products.deleteAttributeGroup': z.strictObject({
-		groupId: z.number().int(),
+		groupId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'products.listAttributeSets': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -3419,37 +6081,87 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'products.getAttributeSet': z.strictObject({
-		attributeSetId: z.number().int(),
+		attributeSetId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'products.deleteAttributeSet': z.strictObject({
-		attributeSetId: z.number().int(),
+		attributeSetId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'products.updateAttributeSet': z.strictObject({
-		attributeSetId: z.string().min(1),
+		attributeSetId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			attributeSet: z.strictObject({
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				attribute_set_name: z.string().min(1),
 				sort_order: z.number().int(),
-				entity_type_id: z.number().int().optional(),
+				entity_type_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
 	'products.listSetAttributes': z.strictObject({
-		attributeSetId: z.string().min(1),
+		attributeSetId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'products.removeAttributeFromSet': z.strictObject({
-		attributeSetId: z.string().min(1),
+		attributeSetId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		attributeCode: z.string().min(1),
 	}),
 	'products.updateAttributeGroup': z.strictObject({
-		attributeSetId: z.string().min(1),
+		attributeSetId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			group: z.strictObject({
-				attribute_group_id: z.string().min(1).optional(),
+				attribute_group_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				attribute_group_name: z.string().min(1).optional(),
-				attribute_set_id: z.number().int().optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				extension_attributes: z
 					.strictObject({
 						attribute_group_code: z.string().min(1).optional(),
@@ -3477,99 +6189,139 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'products.createAttribute': z.strictObject({
-		body: z.strictObject({
-			attribute: z.strictObject({
-				extension_attributes: z
-					.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
-					.optional(),
-				is_wysiwyg_enabled: z.boolean().optional(),
-				is_html_allowed_on_front: z.boolean().optional(),
-				used_for_sort_by: z.boolean().optional(),
-				is_filterable: z.boolean().optional(),
-				is_filterable_in_search: z.boolean().optional(),
-				is_used_in_grid: z.boolean().optional(),
-				is_visible_in_grid: z.boolean().optional(),
-				is_filterable_in_grid: z.boolean().optional(),
-				position: z.number().int().optional(),
-				apply_to: z.array(z.string().min(1)).optional(),
-				is_searchable: z.string().min(1).optional(),
-				is_visible_in_advanced_search: z.string().min(1).optional(),
-				is_comparable: z.string().min(1).optional(),
-				is_used_for_promo_rules: z.string().min(1).optional(),
-				is_visible_on_front: z.string().min(1).optional(),
-				used_in_product_listing: z.string().min(1).optional(),
-				is_visible: z.boolean().optional(),
-				scope: z.string().min(1).optional(),
-				attribute_id: z.number().int().optional(),
-				attribute_code: z.string().min(1),
-				frontend_input: z.string().min(1),
-				entity_type_id: z.string().min(1),
-				is_required: z.boolean(),
-				options: z.array(z.record(z.string(), z.json())).optional(),
-				is_user_defined: z.boolean().optional(),
-				default_frontend_label: z.string().min(1).optional(),
-				frontend_labels: z.array(z.record(z.string(), z.json())),
-				note: z.string().min(1).optional(),
-				backend_type: z.string().min(1).optional(),
-				backend_model: z.string().min(1).optional(),
-				source_model: z.string().min(1).optional(),
-				default_value: z.string().min(1).optional(),
-				is_unique: z.string().min(1).optional(),
-				frontend_class: z.string().min(1).optional(),
-				validation_rules: z.array(z.record(z.string(), z.json())).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'products.createAttribute': z
+		.strictObject({
+			body: z.strictObject({
+				attribute: z.strictObject({
+					extension_attributes: z
+						.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
+						.optional(),
+					is_wysiwyg_enabled: z.boolean().optional(),
+					is_html_allowed_on_front: z.boolean().optional(),
+					used_for_sort_by: z.boolean().optional(),
+					is_filterable: z.boolean().optional(),
+					is_filterable_in_search: z.boolean().optional(),
+					is_used_in_grid: z.boolean().optional(),
+					is_visible_in_grid: z.boolean().optional(),
+					is_filterable_in_grid: z.boolean().optional(),
+					position: z.number().int().optional(),
+					apply_to: z.array(z.string().min(1)).optional(),
+					is_searchable: z.string().min(1).optional(),
+					is_visible_in_advanced_search: z.string().min(1).optional(),
+					is_comparable: z.string().min(1).optional(),
+					is_used_for_promo_rules: z.string().min(1).optional(),
+					is_visible_on_front: z.string().min(1).optional(),
+					used_in_product_listing: z.string().min(1).optional(),
+					is_visible: z.boolean().optional(),
+					scope: z.string().min(1).optional(),
+					attribute_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					attribute_code: z.string().min(1),
+					frontend_input: z.string().min(1),
+					entity_type_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+					is_required: z.boolean(),
+					options: z.array(z.record(z.string(), z.json())).optional(),
+					is_user_defined: z.boolean().optional(),
+					default_frontend_label: z.string().min(1).optional(),
+					frontend_labels: z.array(z.record(z.string(), z.json())),
+					note: z.string().min(1).optional(),
+					backend_type: z.string().min(1).optional(),
+					backend_model: z.string().min(1).optional(),
+					source_model: z.string().min(1).optional(),
+					default_value: z.string().min(1).optional(),
+					is_unique: z.string().min(1).optional(),
+					frontend_class: z.string().min(1).optional(),
+					validation_rules: z.array(z.record(z.string(), z.json())).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
 			}),
-		}),
-	}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use products.createAttributeWithVisibility for live settings.',
+		),
 	'products.listAttributeTypes': z.strictObject({}),
 	'products.getAttribute': z.strictObject({ attributeCode: z.string().min(1) }),
-	'products.updateAttribute': z.strictObject({
-		attributeCode: z.string().min(1),
-		body: z.strictObject({
-			attribute: z.strictObject({
-				extension_attributes: z
-					.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
-					.optional(),
-				is_wysiwyg_enabled: z.boolean().optional(),
-				is_html_allowed_on_front: z.boolean().optional(),
-				used_for_sort_by: z.boolean().optional(),
-				is_filterable: z.boolean().optional(),
-				is_filterable_in_search: z.boolean().optional(),
-				is_used_in_grid: z.boolean().optional(),
-				is_visible_in_grid: z.boolean().optional(),
-				is_filterable_in_grid: z.boolean().optional(),
-				position: z.number().int().optional(),
-				apply_to: z.array(z.string().min(1)).optional(),
-				is_searchable: z.string().min(1).optional(),
-				is_visible_in_advanced_search: z.string().min(1).optional(),
-				is_comparable: z.string().min(1).optional(),
-				is_used_for_promo_rules: z.string().min(1).optional(),
-				is_visible_on_front: z.string().min(1).optional(),
-				used_in_product_listing: z.string().min(1).optional(),
-				is_visible: z.boolean().optional(),
-				scope: z.string().min(1).optional(),
-				attribute_id: z.number().int().optional(),
-				attribute_code: z.string().min(1),
-				frontend_input: z.string().min(1),
-				entity_type_id: z.string().min(1),
-				is_required: z.boolean(),
-				options: z.array(z.record(z.string(), z.json())).optional(),
-				is_user_defined: z.boolean().optional(),
-				default_frontend_label: z.string().min(1).optional(),
-				frontend_labels: z.array(z.record(z.string(), z.json())),
-				note: z.string().min(1).optional(),
-				backend_type: z.string().min(1).optional(),
-				backend_model: z.string().min(1).optional(),
-				source_model: z.string().min(1).optional(),
-				default_value: z.string().min(1).optional(),
-				is_unique: z.string().min(1).optional(),
-				frontend_class: z.string().min(1).optional(),
-				validation_rules: z.array(z.record(z.string(), z.json())).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'products.updateAttribute': z
+		.strictObject({
+			attributeCode: z.string().min(1),
+			body: z.strictObject({
+				attribute: z.strictObject({
+					extension_attributes: z
+						.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
+						.optional(),
+					is_wysiwyg_enabled: z.boolean().optional(),
+					is_html_allowed_on_front: z.boolean().optional(),
+					used_for_sort_by: z.boolean().optional(),
+					is_filterable: z.boolean().optional(),
+					is_filterable_in_search: z.boolean().optional(),
+					is_used_in_grid: z.boolean().optional(),
+					is_visible_in_grid: z.boolean().optional(),
+					is_filterable_in_grid: z.boolean().optional(),
+					position: z.number().int().optional(),
+					apply_to: z.array(z.string().min(1)).optional(),
+					is_searchable: z.string().min(1).optional(),
+					is_visible_in_advanced_search: z.string().min(1).optional(),
+					is_comparable: z.string().min(1).optional(),
+					is_used_for_promo_rules: z.string().min(1).optional(),
+					is_visible_on_front: z.string().min(1).optional(),
+					used_in_product_listing: z.string().min(1).optional(),
+					is_visible: z.boolean().optional(),
+					scope: z.string().min(1).optional(),
+					attribute_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					attribute_code: z.string().min(1),
+					frontend_input: z.string().min(1),
+					entity_type_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+					is_required: z.boolean(),
+					options: z.array(z.record(z.string(), z.json())).optional(),
+					is_user_defined: z.boolean().optional(),
+					default_frontend_label: z.string().min(1).optional(),
+					frontend_labels: z.array(z.record(z.string(), z.json())),
+					note: z.string().min(1).optional(),
+					backend_type: z.string().min(1).optional(),
+					backend_model: z.string().min(1).optional(),
+					source_model: z.string().min(1).optional(),
+					default_value: z.string().min(1).optional(),
+					is_unique: z.string().min(1).optional(),
+					frontend_class: z.string().min(1).optional(),
+					validation_rules: z.array(z.record(z.string(), z.json())).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
 			}),
-		}),
-	}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use products.updateAttributeWithVisibility for live settings.',
+		),
 	'products.deleteAttribute': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
@@ -3597,11 +6349,17 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'products.deleteAttributeOption': z.strictObject({
 		attributeCode: z.string().min(1),
-		optionId: z.string().min(1),
+		optionId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'products.updateAttributeOption': z.strictObject({
 		attributeCode: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			option: z.strictObject({
 				label: z.string().min(1),
@@ -3617,7 +6375,13 @@ export const adobecommerceEndpointInputSchemas = {
 			prices: z.array(
 				z.strictObject({
 					price: z.number(),
-					store_id: z.number().int(),
+					store_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 				}),
@@ -3632,7 +6396,13 @@ export const adobecommerceEndpointInputSchemas = {
 			prices: z.array(
 				z.strictObject({
 					cost: z.number(),
-					store_id: z.number().int(),
+					store_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 				}),
@@ -3651,7 +6421,15 @@ export const adobecommerceEndpointInputSchemas = {
 		body: z.strictObject({
 			option: z.strictObject({
 				product_sku: z.string().min(1),
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				title: z.string().min(1),
 				type: z.string().min(1),
 				sort_order: z.number().int(),
@@ -3670,11 +6448,19 @@ export const adobecommerceEndpointInputSchemas = {
 	}),
 	'products.listOptionTypes': z.strictObject({}),
 	'products.updateOption': z.strictObject({
-		optionId: z.string().min(1),
+		optionId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			option: z.strictObject({
 				product_sku: z.string().min(1),
-				option_id: z.number().int().optional(),
+				option_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				title: z.string().min(1),
 				type: z.string().min(1),
 				sort_order: z.number().int(),
@@ -3696,7 +6482,13 @@ export const adobecommerceEndpointInputSchemas = {
 			prices: z.array(
 				z.strictObject({
 					price: z.number(),
-					store_id: z.number().int(),
+					store_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					price_from: z.string().min(1),
 					price_to: z.string().min(1),
@@ -3710,7 +6502,13 @@ export const adobecommerceEndpointInputSchemas = {
 			prices: z.array(
 				z.strictObject({
 					price: z.number(),
-					store_id: z.number().int(),
+					store_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					price_from: z.string().min(1),
 					price_to: z.string().min(1),
@@ -3728,7 +6526,13 @@ export const adobecommerceEndpointInputSchemas = {
 				z.strictObject({
 					price: z.number(),
 					price_type: z.string().min(1),
-					website_id: z.number().int(),
+					website_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					customer_group: z.string().min(1),
 					quantity: z.number(),
@@ -3743,7 +6547,13 @@ export const adobecommerceEndpointInputSchemas = {
 				z.strictObject({
 					price: z.number(),
 					price_type: z.string().min(1),
-					website_id: z.number().int(),
+					website_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					customer_group: z.string().min(1),
 					quantity: z.number(),
@@ -3758,7 +6568,13 @@ export const adobecommerceEndpointInputSchemas = {
 				z.strictObject({
 					price: z.number(),
 					price_type: z.string().min(1),
-					website_id: z.number().int(),
+					website_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					sku: z.string().min(1),
 					customer_group: z.string().min(1),
 					quantity: z.number(),
@@ -3773,12 +6589,36 @@ export const adobecommerceEndpointInputSchemas = {
 	'products.listTypes': z.strictObject({}),
 	'products.updateStockItem': z.strictObject({
 		productSku: z.string().min(1),
-		itemId: z.string().min(1),
+		itemId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			stockItem: z.strictObject({
-				item_id: z.number().int().optional(),
-				product_id: z.number().int().optional(),
-				stock_id: z.number().int().optional(),
+				item_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				product_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				stock_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				qty: z.number(),
 				is_in_stock: z.boolean(),
 				is_qty_decimal: z.boolean(),
@@ -3806,75 +6646,121 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.update': z.strictObject({
-		sku: z.string().min(1),
-		body: z.strictObject({
-			product: z.strictObject({
-				id: z.number().int().optional(),
-				sku: z.string().min(1),
-				name: z.string().min(1).optional(),
-				attribute_set_id: z.number().int().optional(),
-				price: z.number().optional(),
-				status: z.number().int().optional(),
-				visibility: z.number().int().optional(),
-				type_id: z.string().min(1).optional(),
-				created_at: z.string().min(1).optional(),
-				updated_at: z.string().min(1).optional(),
-				weight: z.number().optional(),
-				extension_attributes: z
-					.strictObject({
-						website_ids: z.array(z.json()).optional(),
-						category_links: z.array(z.record(z.string(), z.json())).optional(),
-						stock_item: z.record(z.string(), z.json()).optional(),
-						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						bundle_product_options: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						downloadable_product_links: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						downloadable_product_samples: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						giftcard_amounts: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						configurable_product_options: z
-							.array(z.record(z.string(), z.json()))
-							.optional(),
-						configurable_product_links: z.array(z.json()).optional(),
-					})
-					.optional(),
-				product_links: z.array(z.record(z.string(), z.json())).optional(),
-				options: z.array(z.record(z.string(), z.json())).optional(),
-				media_gallery_entries: z
-					.array(z.record(z.string(), z.json()))
-					.optional(),
-				tier_prices: z.array(z.record(z.string(), z.json())).optional(),
-				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+	'products.update': z
+		.strictObject({
+			sku: z.string().min(1),
+			body: z.strictObject({
+				product: z.strictObject({
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					sku: z.string().min(1),
+					name: z.string().min(1).optional(),
+					attribute_set_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					price: z.number().optional(),
+					status: z.number().int().optional(),
+					visibility: z.number().int().optional(),
+					type_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					created_at: z.string().min(1).optional(),
+					updated_at: z.string().min(1).optional(),
+					weight: z.number().optional(),
+					extension_attributes: z
+						.strictObject({
+							website_ids: z.array(z.json()).optional(),
+							category_links: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							stock_item: z.record(z.string(), z.json()).optional(),
+							discounts: z.array(z.record(z.string(), z.json())).optional(),
+							bundle_product_options: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							downloadable_product_links: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							downloadable_product_samples: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							giftcard_amounts: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							configurable_product_options: z
+								.array(z.record(z.string(), z.json()))
+								.optional(),
+							configurable_product_links: z.array(z.json()).optional(),
+						})
+						.optional(),
+					product_links: z.array(z.record(z.string(), z.json())).optional(),
+					options: z.array(z.record(z.string(), z.json())).optional(),
+					media_gallery_entries: z
+						.array(z.record(z.string(), z.json()))
+						.optional(),
+					tier_prices: z.array(z.record(z.string(), z.json())).optional(),
+					custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+				}),
+				saveOptions: z.boolean().optional(),
 			}),
-			saveOptions: z.boolean().optional(),
-		}),
-	}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(visibility|status|is_active|active|is_visible|is_visible_on_front|is_visible_in_advanced_search|is_visible_in_grid|is_pagebuilder_enabled|is_wysiwyg_enabled|is_anchor|include_in_menu|store_id|store_ids)$/i,
+				),
+			'Use products.updateWithVisibility for live settings.',
+		),
 	'products.delete': z.strictObject({ sku: z.string().min(1) }),
 	'products.get': z.strictObject({
 		sku: z.string().min(1),
 		editMode: z.boolean().optional(),
-		storeId: z.number().int().optional(),
+		storeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 		forceReload: z.boolean().optional(),
 	}),
 	'products.listTierPrices': z.strictObject({
 		sku: z.string().min(1),
-		customerGroupId: z.string().min(1),
+		customerGroupId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'products.deleteTierPrice': z.strictObject({
 		sku: z.string().min(1),
-		customerGroupId: z.string().min(1),
+		customerGroupId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		qty: z.number(),
 	}),
 	'products.setTierPrice': z.strictObject({
 		sku: z.string().min(1),
-		customerGroupId: z.string().min(1),
+		customerGroupId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		price: z.number(),
 		qty: z.number(),
 	}),
@@ -3920,18 +6806,36 @@ export const adobecommerceEndpointInputSchemas = {
 	'products.listOptions': z.strictObject({ sku: z.string().min(1) }),
 	'products.getOption': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'products.deleteOption': z.strictObject({
 		sku: z.string().min(1),
-		optionId: z.number().int(),
+		optionId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'products.addWebsite': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			productWebsiteLink: z.strictObject({
 				sku: z.string().min(1),
-				website_id: z.number().int(),
+				website_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 			}),
 		}),
 	}),
@@ -3940,23 +6844,58 @@ export const adobecommerceEndpointInputSchemas = {
 		body: z.strictObject({
 			productWebsiteLink: z.strictObject({
 				sku: z.string().min(1),
-				website_id: z.number().int(),
+				website_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 			}),
 		}),
 	}),
 	'products.removeWebsite': z.strictObject({
 		sku: z.string().min(1),
-		websiteId: z.number().int(),
+		websiteId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'purchaseOrderCarts.setBillingAddress': z.strictObject({
-		cartId: z.number().int(),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -3968,16 +6907,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -3987,14 +6952,31 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'purchaseOrderCarts.estimateShippingMethods': z.strictObject({
-		cartId: z.string().min(1),
+		cartId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			address: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region: z.string().min(1),
-				region_id: z.number().int(),
+				region_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				region_code: z.string().min(1),
-				country_id: z.string().min(1),
+				country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
 				street: z.array(z.string().min(1)),
 				company: z.string().min(1).optional(),
 				telephone: z.string().min(1),
@@ -4006,16 +6988,42 @@ export const adobecommerceEndpointInputSchemas = {
 				middlename: z.string().min(1).optional(),
 				prefix: z.string().min(1).optional(),
 				suffix: z.string().min(1).optional(),
-				vat_id: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				vat_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email: z.string().min(1),
 				same_as_billing: z.number().int().optional(),
-				customer_address_id: z.number().int().optional(),
+				customer_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				save_in_address_book: z.number().int().optional(),
 				extension_attributes: z
 					.strictObject({
 						discounts: z.array(z.record(z.string(), z.json())).optional(),
-						gift_registry_id: z.number().int().optional(),
+						gift_registry_id: z
+							.union([
+								z.number().int(),
+								z
+									.string()
+									.regex(/^[0-9]+$/)
+									.transform(Number),
+							])
+							.optional(),
 						pickup_location_code: z.string().min(1).optional(),
 					})
 					.optional(),
@@ -4024,15 +7032,49 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'purchaseOrderCarts.estimateShippingMethodsByAddress': z.strictObject({
-		cartId: z.number().int(),
-		body: z.strictObject({ addressId: z.number().int() }),
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			addressId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
+		}),
 	}),
-	'purchaseOrderCarts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'purchaseOrderCarts.getTotals': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'requisitionLists.create': z.strictObject({
 		body: z.strictObject({
 			requisitionList: z.strictObject({
-				id: z.number().int(),
-				customer_id: z.number().int(),
+				id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				customer_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				name: z.string().min(1),
 				updated_at: z.string().min(1),
 				description: z.string().min(1),
@@ -4044,12 +7086,42 @@ export const adobecommerceEndpointInputSchemas = {
 	'returns.create': z.strictObject({
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
-				increment_id: z.string().min(1),
-				entity_id: z.number().int(),
-				order_id: z.number().int(),
-				order_increment_id: z.string().min(1),
-				store_id: z.number().int(),
-				customer_id: z.number().int(),
+				increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				store_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				customer_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				date_requested: z.string().min(1),
 				customer_custom_email: z.string().min(1),
 				items: z.array(z.record(z.string(), z.json())),
@@ -4079,17 +7151,55 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'returns.get': z.strictObject({ id: z.number().int() }),
+	'returns.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'returns.delete': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
-				increment_id: z.string().min(1),
-				entity_id: z.number().int(),
-				order_id: z.number().int(),
-				order_increment_id: z.string().min(1),
-				store_id: z.number().int(),
-				customer_id: z.number().int(),
+				increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				store_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				customer_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				date_requested: z.string().min(1),
 				customer_custom_email: z.string().min(1),
 				items: z.array(z.record(z.string(), z.json())),
@@ -4102,15 +7212,45 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'returns.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
-				increment_id: z.string().min(1),
-				entity_id: z.number().int(),
-				order_id: z.number().int(),
-				order_increment_id: z.string().min(1),
-				store_id: z.number().int(),
-				customer_id: z.number().int(),
+				increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				order_increment_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				store_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				customer_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				date_requested: z.string().min(1),
 				customer_custom_email: z.string().min(1),
 				items: z.array(z.record(z.string(), z.json())),
@@ -4123,13 +7263,25 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'returns.addComment': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			data: z.strictObject({
 				comment: z.string().min(1),
-				rma_entity_id: z.number().int(),
+				rma_entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				created_at: z.string().min(1),
-				entity_id: z.number().int(),
+				entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				customer_notified: z.boolean(),
 				visible_on_front: z.boolean(),
 				status: z.string().min(1),
@@ -4139,14 +7291,48 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.listComments': z.strictObject({ id: z.number().int() }),
-	'returns.listLabels': z.strictObject({ id: z.number().int() }),
+	'returns.listComments': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'returns.listLabels': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'returns.addTrackingNumber': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			track: z.strictObject({
-				entity_id: z.number().int(),
-				rma_entity_id: z.number().int(),
+				entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				rma_entity_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				track_number: z.string().min(1),
 				carrier_title: z.string().min(1),
 				carrier_code: z.string().min(1),
@@ -4154,10 +7340,30 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.listTrackingNumbers': z.strictObject({ id: z.number().int() }),
+	'returns.listTrackingNumbers': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'returns.deleteTrackingNumber': z.strictObject({
-		id: z.number().int(),
-		trackId: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		trackId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'returnsAttributeMetadata.list': z.strictObject({}),
 	'returnsAttributeMetadata.listCustomFields': z.strictObject({
@@ -4172,12 +7378,36 @@ export const adobecommerceEndpointInputSchemas = {
 	'salesRules.create': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
-				rule_id: z.number().int().optional(),
+				rule_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1).optional(),
 				store_labels: z.array(z.record(z.string(), z.json())).optional(),
 				description: z.string().min(1).optional(),
-				website_ids: z.array(z.number().int()),
-				customer_group_ids: z.array(z.number().int()),
+				website_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				customer_group_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
 				from_date: z.string().min(1).optional(),
 				to_date: z.string().min(1).optional(),
 				uses_per_customer: z.number().int(),
@@ -4206,7 +7436,17 @@ export const adobecommerceEndpointInputSchemas = {
 					.optional(),
 				stop_rules_processing: z.boolean(),
 				is_advanced: z.boolean(),
-				product_ids: z.array(z.number().int()).optional(),
+				product_ids: z
+					.array(
+						z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
+					)
+					.optional(),
 				sort_order: z.number().int(),
 				simple_action: z.string().min(1).optional(),
 				discount_amount: z.number(),
@@ -4243,17 +7483,49 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'salesRules.get': z.strictObject({ ruleId: z.number().int() }),
+	'salesRules.get': z.strictObject({
+		ruleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'salesRules.update': z.strictObject({
-		ruleId: z.string().min(1),
+		ruleId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			rule: z.strictObject({
-				rule_id: z.number().int().optional(),
+				rule_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1).optional(),
 				store_labels: z.array(z.record(z.string(), z.json())).optional(),
 				description: z.string().min(1).optional(),
-				website_ids: z.array(z.number().int()),
-				customer_group_ids: z.array(z.number().int()),
+				website_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				customer_group_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
 				from_date: z.string().min(1).optional(),
 				to_date: z.string().min(1).optional(),
 				uses_per_customer: z.number().int(),
@@ -4282,7 +7554,17 @@ export const adobecommerceEndpointInputSchemas = {
 					.optional(),
 				stop_rules_processing: z.boolean(),
 				is_advanced: z.boolean(),
-				product_ids: z.array(z.number().int()).optional(),
+				product_ids: z
+					.array(
+						z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						]),
+					)
+					.optional(),
 				sort_order: z.number().int(),
 				simple_action: z.string().min(1).optional(),
 				discount_amount: z.number(),
@@ -4301,7 +7583,15 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'salesRules.delete': z.strictObject({ ruleId: z.number().int() }),
+	'salesRules.delete': z.strictObject({
+		ruleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'search.query': z.strictObject({
 		'searchCriteria[requestName]': z.string().min(1).optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
@@ -4324,15 +7614,41 @@ export const adobecommerceEndpointInputSchemas = {
 	'sharedCatalog.create': z.strictObject({
 		body: z.strictObject({
 			sharedCatalog: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1),
 				description: z.string().min(1),
-				customer_group_id: z.number().int(),
+				customer_group_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				type: z.number().int(),
 				created_at: z.string().min(1),
 				created_by: z.number().int(),
-				store_id: z.number().int(),
-				tax_class_id: z.number().int(),
+				store_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				tax_class_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 			}),
 		}),
 	}),
@@ -4355,28 +7671,76 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'sharedCatalog.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			sharedCatalog: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1),
 				description: z.string().min(1),
-				customer_group_id: z.number().int(),
+				customer_group_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				type: z.number().int(),
 				created_at: z.string().min(1),
 				created_by: z.number().int(),
-				store_id: z.number().int(),
-				tax_class_id: z.number().int(),
+				store_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
+				tax_class_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 			}),
 		}),
 	}),
 	'sharedCatalog.assignCategories': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			categories: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
-					parent_id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					parent_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					name: z.string().min(1).optional(),
 					is_active: z.boolean().optional(),
 					position: z.number().int().optional(),
@@ -4394,18 +7758,42 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'sharedCatalog.assignProducts': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			products: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					sku: z.string().min(1),
 					name: z.string().min(1).optional(),
-					attribute_set_id: z.number().int().optional(),
+					attribute_set_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					price: z.number().optional(),
 					status: z.number().int().optional(),
 					visibility: z.number().int().optional(),
-					type_id: z.string().min(1).optional(),
+					type_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					created_at: z.string().min(1).optional(),
 					updated_at: z.string().min(1).optional(),
 					weight: z.number().optional(),
@@ -4421,15 +7809,53 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.listCategories': z.strictObject({ id: z.number().int() }),
-	'sharedCatalog.listProducts': z.strictObject({ id: z.number().int() }),
+	'sharedCatalog.listCategories': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'sharedCatalog.listProducts': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'sharedCatalog.unassignCategories': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			categories: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
-					parent_id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
+					parent_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					name: z.string().min(1).optional(),
 					is_active: z.boolean().optional(),
 					position: z.number().int().optional(),
@@ -4447,18 +7873,42 @@ export const adobecommerceEndpointInputSchemas = {
 		}),
 	}),
 	'sharedCatalog.unassignProducts': z.strictObject({
-		id: z.number().int(),
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			products: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					sku: z.string().min(1),
 					name: z.string().min(1).optional(),
-					attribute_set_id: z.number().int().optional(),
+					attribute_set_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					price: z.number().optional(),
 					status: z.number().int().optional(),
 					visibility: z.number().int().optional(),
-					type_id: z.string().min(1).optional(),
+					type_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					created_at: z.string().min(1).optional(),
 					updated_at: z.string().min(1).optional(),
 					weight: z.number().optional(),
@@ -4474,66 +7924,168 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.get': z.strictObject({ sharedCatalogId: z.number().int() }),
-	'sharedCatalog.delete': z.strictObject({ sharedCatalogId: z.number().int() }),
+	'sharedCatalog.get': z.strictObject({
+		sharedCatalogId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'sharedCatalog.delete': z.strictObject({
+		sharedCatalogId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'sharedCatalog.assignCompanies': z.strictObject({
-		sharedCatalogId: z.number().int(),
+		sharedCatalogId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			companies: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					status: z.number().int().optional(),
 					company_name: z.string().min(1).optional(),
 					legal_name: z.string().min(1).optional(),
 					company_email: z.string().min(1).optional(),
-					vat_tax_id: z.string().min(1).optional(),
-					reseller_id: z.string().min(1).optional(),
+					vat_tax_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					reseller_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					comment: z.string().min(1).optional(),
 					street: z.array(z.json()),
 					city: z.string().min(1).optional(),
-					country_id: z.string().min(1).optional(),
+					country_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					region: z.string().min(1).optional(),
-					region_id: z.string().min(1).optional(),
+					region_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					postcode: z.string().min(1).optional(),
 					telephone: z.string().min(1).optional(),
-					customer_group_id: z.number().int(),
-					sales_representative_id: z.number().int(),
+					customer_group_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+					sales_representative_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					reject_reason: z.string().min(1),
 					rejected_at: z.string().min(1),
-					super_user_id: z.number().int(),
+					super_user_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 				}),
 			),
 		}),
 	}),
 	'sharedCatalog.listCompanies': z.strictObject({
-		sharedCatalogId: z.number().int(),
+		sharedCatalogId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'sharedCatalog.unassignCompanies': z.strictObject({
-		sharedCatalogId: z.number().int(),
+		sharedCatalogId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			companies: z.array(
 				z.strictObject({
-					id: z.number().int().optional(),
+					id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^[0-9]+$/)
+								.transform(Number),
+						])
+						.optional(),
 					status: z.number().int().optional(),
 					company_name: z.string().min(1).optional(),
 					legal_name: z.string().min(1).optional(),
 					company_email: z.string().min(1).optional(),
-					vat_tax_id: z.string().min(1).optional(),
-					reseller_id: z.string().min(1).optional(),
+					vat_tax_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					reseller_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					comment: z.string().min(1).optional(),
 					street: z.array(z.json()),
 					city: z.string().min(1).optional(),
-					country_id: z.string().min(1).optional(),
+					country_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					region: z.string().min(1).optional(),
-					region_id: z.string().min(1).optional(),
+					region_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					postcode: z.string().min(1).optional(),
 					telephone: z.string().min(1).optional(),
-					customer_group_id: z.number().int(),
-					sales_representative_id: z.number().int(),
+					customer_group_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+					sales_representative_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					reject_reason: z.string().min(1),
 					rejected_at: z.string().min(1),
-					super_user_id: z.number().int(),
+					super_user_id: z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
 					extension_attributes: z.record(z.string(), z.json()).optional(),
 				}),
 			),
@@ -4542,18 +8094,66 @@ export const adobecommerceEndpointInputSchemas = {
 	'shipments.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
-				billing_address_id: z.number().int().optional(),
+				billing_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				created_at: z.string().min(1).optional(),
-				customer_id: z.number().int().optional(),
+				customer_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				email_sent: z.number().int().optional(),
-				entity_id: z.number().int().optional(),
-				increment_id: z.string().min(1).optional(),
-				order_id: z.number().int(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				increment_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				packages: z.array(z.record(z.string(), z.json())).optional(),
 				shipment_status: z.number().int().optional(),
-				shipping_address_id: z.number().int().optional(),
+				shipping_address_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				shipping_label: z.string().min(1).optional(),
-				store_id: z.number().int().optional(),
+				store_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				total_qty: z.number().optional(),
 				total_weight: z.number().optional(),
 				updated_at: z.string().min(1).optional(),
@@ -4569,10 +8169,30 @@ export const adobecommerceEndpointInputSchemas = {
 	'shipments.addTracking': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
-				order_id: z.number().int(),
+				order_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				created_at: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
-				parent_id: z.number().int(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				parent_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				updated_at: z.string().min(1).optional(),
 				weight: z.number(),
 				qty: z.number(),
@@ -4584,24 +8204,70 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'shipments.deleteTracking': z.strictObject({ id: z.number().int() }),
-	'shipments.get': z.strictObject({ id: z.number().int() }),
-	'shipments.listComments': z.strictObject({ id: z.number().int() }),
+	'shipments.deleteTracking': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'shipments.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'shipments.listComments': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'shipments.addComment': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			entity: z.strictObject({
 				is_customer_notified: z.number().int(),
-				parent_id: z.number().int(),
+				parent_id: z.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				]),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 				comment: z.string().min(1),
 				is_visible_on_front: z.number().int(),
 				created_at: z.string().min(1).optional(),
-				entity_id: z.number().int().optional(),
+				entity_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 			}),
 		}),
 	}),
-	'shipments.getLabel': z.strictObject({ id: z.number().int() }),
+	'shipments.getLabel': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'shipments.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -4621,18 +8287,40 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'stockItems.listLowStock': z.strictObject({
-		scopeId: z.number().int(),
+		scopeId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		qty: z.number(),
 		currentPage: z.number().int().optional(),
 		pageSize: z.number().int().optional(),
 	}),
 	'stockItems.get': z.strictObject({
 		productSku: z.string().min(1),
-		scopeId: z.number().int().optional(),
+		scopeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
 	'stockStatuses.get': z.strictObject({
 		productSku: z.string().min(1),
-		scopeId: z.number().int().optional(),
+		scopeId: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 	}),
 	'store.listConfigs': z.strictObject({
 		storeCodes: z.array(z.string().min(1)).optional(),
@@ -4643,7 +8331,15 @@ export const adobecommerceEndpointInputSchemas = {
 	'taxClasses.create': z.strictObject({
 		body: z.strictObject({
 			taxClass: z.strictObject({
-				class_id: z.number().int().optional(),
+				class_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				class_name: z.string().min(1),
 				class_type: z.string().min(1),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
@@ -4669,24 +8365,67 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
 	'taxClasses.update': z.strictObject({
-		classId: z.string().min(1),
+		classId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			taxClass: z.strictObject({
-				class_id: z.number().int().optional(),
+				class_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				class_name: z.string().min(1),
 				class_type: z.string().min(1),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
 		}),
 	}),
-	'taxClasses.get': z.strictObject({ taxClassId: z.number().int() }),
-	'taxClasses.delete': z.strictObject({ taxClassId: z.number().int() }),
+	'taxClasses.get': z.strictObject({
+		taxClassId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'taxClasses.delete': z.strictObject({
+		taxClassId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'taxRates.create': z.strictObject({
 		body: z.strictObject({
 			taxRate: z.strictObject({
-				id: z.number().int().optional(),
-				tax_country_id: z.string().min(1),
-				tax_region_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				tax_country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				tax_region_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region_name: z.string().min(1).optional(),
 				tax_postcode: z.string().min(1).optional(),
 				zip_is_range: z.number().int().optional(),
@@ -4702,9 +8441,28 @@ export const adobecommerceEndpointInputSchemas = {
 	'taxRates.update': z.strictObject({
 		body: z.strictObject({
 			taxRate: z.strictObject({
-				id: z.number().int().optional(),
-				tax_country_id: z.string().min(1),
-				tax_region_id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				tax_country_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				tax_region_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				region_name: z.string().min(1).optional(),
 				tax_postcode: z.string().min(1).optional(),
 				zip_is_range: z.number().int().optional(),
@@ -4735,18 +8493,66 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'taxRates.get': z.strictObject({ rateId: z.number().int() }),
-	'taxRates.delete': z.strictObject({ rateId: z.number().int() }),
+	'taxRates.get': z.strictObject({
+		rateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'taxRates.delete': z.strictObject({
+		rateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'taxRules.create': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				code: z.string().min(1),
 				priority: z.number().int(),
 				position: z.number().int(),
-				customer_tax_class_ids: z.array(z.number().int()),
-				product_tax_class_ids: z.array(z.number().int()),
-				tax_rate_ids: z.array(z.number().int()),
+				customer_tax_class_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				product_tax_class_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				tax_rate_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
 				calculate_subtotal: z.boolean().optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
@@ -4755,13 +8561,45 @@ export const adobecommerceEndpointInputSchemas = {
 	'taxRules.update': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				code: z.string().min(1),
 				priority: z.number().int(),
 				position: z.number().int(),
-				customer_tax_class_ids: z.array(z.number().int()),
-				product_tax_class_ids: z.array(z.number().int()),
-				tax_rate_ids: z.array(z.number().int()),
+				customer_tax_class_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				product_tax_class_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
+				tax_rate_ids: z.array(
+					z.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					]),
+				),
 				calculate_subtotal: z.boolean().optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
 			}),
@@ -4785,8 +8623,24 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'taxRules.delete': z.strictObject({ ruleId: z.number().int() }),
-	'taxRules.get': z.strictObject({ ruleId: z.number().int() }),
+	'taxRules.delete': z.strictObject({
+		ruleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'taxRules.get': z.strictObject({
+		ruleId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'team.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -4805,12 +8659,28 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'team.get': z.strictObject({ teamId: z.number().int() }),
+	'team.get': z.strictObject({
+		teamId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'team.update': z.strictObject({
-		teamId: z.string().min(1),
+		teamId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			team: z.strictObject({
-				id: z.number().int().optional(),
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				name: z.string().min(1).optional(),
 				description: z.string().min(1).optional(),
 				extension_attributes: z.record(z.string(), z.json()).optional(),
@@ -4836,8 +8706,467 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'transactions.get': z.strictObject({ id: z.number().int() }),
-	'carts.listCoupons': z.strictObject({ cartId: z.number().int() }),
+	'transactions.get': z.strictObject({
+		id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'carts.listCoupons': z.strictObject({
+		cartId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'products.createWithVisibility': z.strictObject({
+		body: z.strictObject({
+			product: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				sku: z.string().min(1),
+				name: z.string().min(1).optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				price: z.number().optional(),
+				status: z.number().int().optional(),
+				visibility: z.number().int().optional(),
+				type_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				created_at: z.string().min(1).optional(),
+				updated_at: z.string().min(1).optional(),
+				weight: z.number().optional(),
+				extension_attributes: z
+					.strictObject({
+						website_ids: z.array(z.json()).optional(),
+						category_links: z.array(z.record(z.string(), z.json())).optional(),
+						stock_item: z.record(z.string(), z.json()).optional(),
+						discounts: z.array(z.record(z.string(), z.json())).optional(),
+						bundle_product_options: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						downloadable_product_links: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						downloadable_product_samples: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						giftcard_amounts: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						configurable_product_options: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						configurable_product_links: z.array(z.json()).optional(),
+					})
+					.optional(),
+				product_links: z.array(z.record(z.string(), z.json())).optional(),
+				options: z.array(z.record(z.string(), z.json())).optional(),
+				media_gallery_entries: z
+					.array(z.record(z.string(), z.json()))
+					.optional(),
+				tier_prices: z.array(z.record(z.string(), z.json())).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+			saveOptions: z.boolean().optional(),
+		}),
+	}),
+	'categories.createWithVisibility': z.strictObject({
+		body: z.strictObject({
+			category: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				parent_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				name: z.string().min(1).optional(),
+				is_active: z.boolean().optional(),
+				position: z.number().int().optional(),
+				level: z.number().int().optional(),
+				children: z.string().min(1).optional(),
+				created_at: z.string().min(1).optional(),
+				updated_at: z.string().min(1).optional(),
+				path: z.string().min(1).optional(),
+				available_sort_by: z.array(z.string().min(1)).optional(),
+				include_in_menu: z.boolean().optional(),
+				extension_attributes: z.record(z.string(), z.json()).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+		}),
+	}),
+	'categories.updateWithVisibility': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			category: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				parent_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				name: z.string().min(1).optional(),
+				is_active: z.boolean().optional(),
+				position: z.number().int().optional(),
+				level: z.number().int().optional(),
+				children: z.string().min(1).optional(),
+				created_at: z.string().min(1).optional(),
+				updated_at: z.string().min(1).optional(),
+				path: z.string().min(1).optional(),
+				available_sort_by: z.array(z.string().min(1)).optional(),
+				include_in_menu: z.boolean().optional(),
+				extension_attributes: z.record(z.string(), z.json()).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+		}),
+	}),
+	'cmsBlocks.createWithVisibility': z.strictObject({
+		body: z.strictObject({
+			block: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				identifier: z.string().min(1),
+				title: z.string().min(1).optional(),
+				content: z.string().min(1).optional(),
+				creation_time: z.string().min(1).optional(),
+				update_time: z.string().min(1).optional(),
+				active: z.boolean().optional(),
+			}),
+		}),
+	}),
+	'cmsBlocks.updateWithVisibility': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			block: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				identifier: z.string().min(1),
+				title: z.string().min(1).optional(),
+				content: z.string().min(1).optional(),
+				creation_time: z.string().min(1).optional(),
+				update_time: z.string().min(1).optional(),
+				active: z.boolean().optional(),
+			}),
+		}),
+	}),
+	'cmsPages.createWithVisibility': z.strictObject({
+		body: z.strictObject({
+			page: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				identifier: z.string().min(1),
+				title: z.string().min(1).optional(),
+				page_layout: z.string().min(1).optional(),
+				meta_title: z.string().min(1).optional(),
+				meta_keywords: z.string().min(1).optional(),
+				meta_description: z.string().min(1).optional(),
+				content_heading: z.string().min(1).optional(),
+				content: z.string().min(1).optional(),
+				creation_time: z.string().min(1).optional(),
+				update_time: z.string().min(1).optional(),
+				sort_order: z.string().min(1).optional(),
+				layout_update_xml: z.string().min(1).optional(),
+				custom_theme: z.string().min(1).optional(),
+				custom_root_template: z.string().min(1).optional(),
+				custom_layout_update_xml: z.string().min(1).optional(),
+				custom_theme_from: z.string().min(1).optional(),
+				custom_theme_to: z.string().min(1).optional(),
+				active: z.boolean().optional(),
+			}),
+		}),
+	}),
+	'cmsPages.updateWithVisibility': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			page: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				identifier: z.string().min(1),
+				title: z.string().min(1).optional(),
+				page_layout: z.string().min(1).optional(),
+				meta_title: z.string().min(1).optional(),
+				meta_keywords: z.string().min(1).optional(),
+				meta_description: z.string().min(1).optional(),
+				content_heading: z.string().min(1).optional(),
+				content: z.string().min(1).optional(),
+				creation_time: z.string().min(1).optional(),
+				update_time: z.string().min(1).optional(),
+				sort_order: z.string().min(1).optional(),
+				layout_update_xml: z.string().min(1).optional(),
+				custom_theme: z.string().min(1).optional(),
+				custom_root_template: z.string().min(1).optional(),
+				custom_layout_update_xml: z.string().min(1).optional(),
+				custom_theme_from: z.string().min(1).optional(),
+				custom_theme_to: z.string().min(1).optional(),
+				active: z.boolean().optional(),
+			}),
+		}),
+	}),
+	'products.createAttributeWithVisibility': z.strictObject({
+		body: z.strictObject({
+			attribute: z.strictObject({
+				extension_attributes: z
+					.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
+					.optional(),
+				is_wysiwyg_enabled: z.boolean().optional(),
+				is_html_allowed_on_front: z.boolean().optional(),
+				used_for_sort_by: z.boolean().optional(),
+				is_filterable: z.boolean().optional(),
+				is_filterable_in_search: z.boolean().optional(),
+				is_used_in_grid: z.boolean().optional(),
+				is_visible_in_grid: z.boolean().optional(),
+				is_filterable_in_grid: z.boolean().optional(),
+				position: z.number().int().optional(),
+				apply_to: z.array(z.string().min(1)).optional(),
+				is_searchable: z.string().min(1).optional(),
+				is_visible_in_advanced_search: z.string().min(1).optional(),
+				is_comparable: z.string().min(1).optional(),
+				is_used_for_promo_rules: z.string().min(1).optional(),
+				is_visible_on_front: z.string().min(1).optional(),
+				used_in_product_listing: z.string().min(1).optional(),
+				is_visible: z.boolean().optional(),
+				scope: z.string().min(1).optional(),
+				attribute_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				attribute_code: z.string().min(1),
+				frontend_input: z.string().min(1),
+				entity_type_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				is_required: z.boolean(),
+				options: z.array(z.record(z.string(), z.json())).optional(),
+				is_user_defined: z.boolean().optional(),
+				default_frontend_label: z.string().min(1).optional(),
+				frontend_labels: z.array(z.record(z.string(), z.json())),
+				note: z.string().min(1).optional(),
+				backend_type: z.string().min(1).optional(),
+				backend_model: z.string().min(1).optional(),
+				source_model: z.string().min(1).optional(),
+				default_value: z.string().min(1).optional(),
+				is_unique: z.string().min(1).optional(),
+				frontend_class: z.string().min(1).optional(),
+				validation_rules: z.array(z.record(z.string(), z.json())).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+		}),
+	}),
+	'products.updateAttributeWithVisibility': z.strictObject({
+		attributeCode: z.string().min(1),
+		body: z.strictObject({
+			attribute: z.strictObject({
+				extension_attributes: z
+					.strictObject({ is_pagebuilder_enabled: z.boolean().optional() })
+					.optional(),
+				is_wysiwyg_enabled: z.boolean().optional(),
+				is_html_allowed_on_front: z.boolean().optional(),
+				used_for_sort_by: z.boolean().optional(),
+				is_filterable: z.boolean().optional(),
+				is_filterable_in_search: z.boolean().optional(),
+				is_used_in_grid: z.boolean().optional(),
+				is_visible_in_grid: z.boolean().optional(),
+				is_filterable_in_grid: z.boolean().optional(),
+				position: z.number().int().optional(),
+				apply_to: z.array(z.string().min(1)).optional(),
+				is_searchable: z.string().min(1).optional(),
+				is_visible_in_advanced_search: z.string().min(1).optional(),
+				is_comparable: z.string().min(1).optional(),
+				is_used_for_promo_rules: z.string().min(1).optional(),
+				is_visible_on_front: z.string().min(1).optional(),
+				used_in_product_listing: z.string().min(1).optional(),
+				is_visible: z.boolean().optional(),
+				scope: z.string().min(1).optional(),
+				attribute_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				attribute_code: z.string().min(1),
+				frontend_input: z.string().min(1),
+				entity_type_id: z.union([
+					z.string().min(1),
+					z.number().int().transform(String),
+				]),
+				is_required: z.boolean(),
+				options: z.array(z.record(z.string(), z.json())).optional(),
+				is_user_defined: z.boolean().optional(),
+				default_frontend_label: z.string().min(1).optional(),
+				frontend_labels: z.array(z.record(z.string(), z.json())),
+				note: z.string().min(1).optional(),
+				backend_type: z.string().min(1).optional(),
+				backend_model: z.string().min(1).optional(),
+				source_model: z.string().min(1).optional(),
+				default_value: z.string().min(1).optional(),
+				is_unique: z.string().min(1).optional(),
+				frontend_class: z.string().min(1).optional(),
+				validation_rules: z.array(z.record(z.string(), z.json())).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+		}),
+	}),
+	'products.updateWithVisibility': z.strictObject({
+		sku: z.string().min(1),
+		body: z.strictObject({
+			product: z.strictObject({
+				id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				sku: z.string().min(1),
+				name: z.string().min(1).optional(),
+				attribute_set_id: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
+				price: z.number().optional(),
+				status: z.number().int().optional(),
+				visibility: z.number().int().optional(),
+				type_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				created_at: z.string().min(1).optional(),
+				updated_at: z.string().min(1).optional(),
+				weight: z.number().optional(),
+				extension_attributes: z
+					.strictObject({
+						website_ids: z.array(z.json()).optional(),
+						category_links: z.array(z.record(z.string(), z.json())).optional(),
+						stock_item: z.record(z.string(), z.json()).optional(),
+						discounts: z.array(z.record(z.string(), z.json())).optional(),
+						bundle_product_options: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						downloadable_product_links: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						downloadable_product_samples: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						giftcard_amounts: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						configurable_product_options: z
+							.array(z.record(z.string(), z.json()))
+							.optional(),
+						configurable_product_links: z.array(z.json()).optional(),
+					})
+					.optional(),
+				product_links: z.array(z.record(z.string(), z.json())).optional(),
+				options: z.array(z.record(z.string(), z.json())).optional(),
+				media_gallery_entries: z
+					.array(z.record(z.string(), z.json()))
+					.optional(),
+				tier_prices: z.array(z.record(z.string(), z.json())).optional(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).optional(),
+			}),
+			saveOptions: z.boolean().optional(),
+		}),
+	}),
+	'images.download': z.strictObject({
+		folder: z.string().min(1),
+		subfolder: z.string().min(1),
+		filename: z.string().min(1),
+	}),
+	'images.upload': z.strictObject({
+		sku: z.string().min(1),
+		body: FileInputSchema,
+		label: z.string().min(1).optional(),
+		position: z.number().int().nonnegative().optional(),
+		disabled: z.boolean().optional(),
+	}),
 };
 export const adobecommerceEndpointOutputSchemas = {
 	'products.list': z.looseObject({
@@ -4849,18 +9178,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'customerGroups.getDefault': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
+		code: z.string().nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 		tax_class_name: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -4871,23 +9202,23 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'directory.getCurrency': z.looseObject({
-		base_currency_code: z.string(),
-		base_currency_symbol: z.string(),
-		default_display_currency_code: z.string(),
-		default_display_currency_symbol: z.string(),
-		available_currency_codes: z.array(z.string()),
-		exchange_rates: z.array(z.looseObject({})),
+		base_currency_code: z.string().nullish(),
+		base_currency_symbol: z.string().nullish(),
+		default_display_currency_code: z.string().nullish(),
+		default_display_currency_symbol: z.string().nullish(),
+		available_currency_codes: z.array(z.string()).nullish(),
+		exchange_rates: z.array(z.looseObject({})).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'products.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string(),
+		sku: z.string().nullish(),
 		name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.string().nullish(),
+		type_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		weight: z.union([z.string(), z.number()]).nullish(),
@@ -4968,32 +9299,34 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'attributeMetadata.getCustomerField': z.looseObject({
-		frontend_input: z.string(),
-		input_filter: z.string(),
-		store_label: z.string(),
-		validation_rules: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				value: z.string().nullish(),
-			}),
-		),
-		multiline_count: z.union([z.string(), z.number()]),
-		visible: z.boolean(),
-		required: z.boolean(),
-		data_model: z.string(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })),
-		frontend_class: z.string(),
-		user_defined: z.boolean(),
-		sort_order: z.union([z.string(), z.number()]),
-		frontend_label: z.string(),
-		note: z.string(),
-		system: z.boolean(),
-		backend_type: z.string(),
+		frontend_input: z.string().nullish(),
+		input_filter: z.string().nullish(),
+		store_label: z.string().nullish(),
+		validation_rules: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					value: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		multiline_count: z.union([z.string(), z.number()]).nullish(),
+		visible: z.boolean().nullish(),
+		required: z.boolean().nullish(),
+		data_model: z.string().nullish(),
+		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+		frontend_class: z.string().nullish(),
+		user_defined: z.boolean().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		frontend_label: z.string().nullish(),
+		note: z.string().nullish(),
+		system: z.boolean().nullish(),
+		backend_type: z.string().nullish(),
 		is_used_in_grid: z.boolean().nullish(),
 		is_visible_in_grid: z.boolean().nullish(),
 		is_filterable_in_grid: z.boolean().nullish(),
 		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string(),
+		attribute_code: z.string().nullish(),
 	}),
 	'attributeMetadata.listCustomCustomerFields': z.array(
 		z.looseObject({
@@ -5071,32 +9404,34 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'attributeMetadata.getAddressField': z.looseObject({
-		frontend_input: z.string(),
-		input_filter: z.string(),
-		store_label: z.string(),
-		validation_rules: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				value: z.string().nullish(),
-			}),
-		),
-		multiline_count: z.union([z.string(), z.number()]),
-		visible: z.boolean(),
-		required: z.boolean(),
-		data_model: z.string(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })),
-		frontend_class: z.string(),
-		user_defined: z.boolean(),
-		sort_order: z.union([z.string(), z.number()]),
-		frontend_label: z.string(),
-		note: z.string(),
-		system: z.boolean(),
-		backend_type: z.string(),
+		frontend_input: z.string().nullish(),
+		input_filter: z.string().nullish(),
+		store_label: z.string().nullish(),
+		validation_rules: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					value: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		multiline_count: z.union([z.string(), z.number()]).nullish(),
+		visible: z.boolean().nullish(),
+		required: z.boolean().nullish(),
+		data_model: z.string().nullish(),
+		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+		frontend_class: z.string().nullish(),
+		user_defined: z.boolean().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		frontend_label: z.string().nullish(),
+		note: z.string().nullish(),
+		system: z.boolean().nullish(),
+		backend_type: z.string().nullish(),
 		is_used_in_grid: z.boolean().nullish(),
 		is_visible_in_grid: z.boolean().nullish(),
 		is_filterable_in_grid: z.boolean().nullish(),
 		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string(),
+		attribute_code: z.string().nullish(),
 	}),
 	'attributeMetadata.listCustomAddressFields': z.array(
 		z.looseObject({
@@ -5159,7 +9494,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	'bundleProducts.updateOption': z.union([z.string(), z.number()]),
 	'bundleProducts.listChildren': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
 			option_id: z.union([z.string(), z.number()]).nullish(),
 			qty: z.union([z.string(), z.number()]).nullish(),
@@ -5193,7 +9528,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		position: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
 		product_links: z
-			.array(z.looseObject({ id: z.string().nullish() }))
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
 			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -5207,13 +9542,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'carts.get': z.looseObject({
 		id: z.union([z.string(), z.number()]),
@@ -5225,38 +9562,40 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
 		items_count: z.union([z.string(), z.number()]).nullish(),
 		items_qty: z.union([z.string(), z.number()]).nullish(),
-		customer: z.looseObject({
-			id: z.union([z.string(), z.number()]).nullish(),
-			group_id: z.union([z.string(), z.number()]).nullish(),
-			default_billing: z.string().nullish(),
-			default_shipping: z.string().nullish(),
-			confirmation: z.string().nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
-			created_in: z.string().nullish(),
-			dob: z.string().nullish(),
-			email: z.string().nullish(),
-			firstname: z.string().nullish(),
-			lastname: z.string().nullish(),
-			middlename: z.string().nullish(),
-			prefix: z.string().nullish(),
-			suffix: z.string().nullish(),
-			gender: z.union([z.string(), z.number()]).nullish(),
-			store_id: z.union([z.string(), z.number()]).nullish(),
-			taxvat: z.string().nullish(),
-			website_id: z.union([z.string(), z.number()]).nullish(),
-			addresses: z.array(z.record(z.string(), z.json())).nullish(),
-			disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
+		customer: z
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				group_id: z.union([z.string(), z.number()]).nullish(),
+				default_billing: z.string().nullish(),
+				default_shipping: z.string().nullish(),
+				confirmation: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				created_in: z.string().nullish(),
+				dob: z.string().nullish(),
+				email: z.string().nullish(),
+				firstname: z.string().nullish(),
+				lastname: z.string().nullish(),
+				middlename: z.string().nullish(),
+				prefix: z.string().nullish(),
+				suffix: z.string().nullish(),
+				gender: z.union([z.string(), z.number()]).nullish(),
+				store_id: z.union([z.string(), z.number()]).nullish(),
+				taxvat: z.string().nullish(),
+				website_id: z.union([z.string(), z.number()]).nullish(),
+				addresses: z.array(z.record(z.string(), z.json())).nullish(),
+				disable_auto_group_change: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
 		billing_address: z
 			.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
 				region: z.string().nullish(),
 				region_id: z.union([z.string(), z.number()]).nullish(),
 				region_code: z.string().nullish(),
-				country_id: z.string().nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
 				street: z.array(z.string()).nullish(),
 				company: z.string().nullish(),
 				telephone: z.string().nullish(),
@@ -5268,7 +9607,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				middlename: z.string().nullish(),
 				prefix: z.string().nullish(),
 				suffix: z.string().nullish(),
-				vat_id: z.string().nullish(),
+				vat_id: z.union([z.string(), z.number()]).nullish(),
 				customer_id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
 				same_as_billing: z.union([z.string(), z.number()]).nullish(),
@@ -5278,7 +9617,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
 			})
 			.nullish(),
-		reserved_order_id: z.string().nullish(),
+		reserved_order_id: z.union([z.string(), z.number()]).nullish(),
 		orig_order_id: z.union([z.string(), z.number()]).nullish(),
 		currency: z
 			.looseObject({
@@ -5297,7 +9636,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		customer_note: z.string().nullish(),
 		customer_note_notify: z.boolean().nullish(),
 		customer_tax_class_id: z.union([z.string(), z.number()]).nullish(),
-		store_id: z.union([z.string(), z.number()]),
+		store_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
 			.looseObject({
 				shipping_assignments: z.array(z.record(z.string(), z.json())).nullish(),
@@ -5314,24 +9653,24 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.unapplyBalance': z.boolean(),
 	'carts.getBillingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string(),
-		region_id: z.union([z.string(), z.number()]),
-		region_code: z.string(),
-		country_id: z.string(),
-		street: z.array(z.string()),
+		region: z.string().nullish(),
+		region_id: z.union([z.string(), z.number()]).nullish(),
+		region_code: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
+		street: z.array(z.string()).nullish(),
 		company: z.string().nullish(),
-		telephone: z.string(),
+		telephone: z.string().nullish(),
 		fax: z.string().nullish(),
-		postcode: z.string(),
-		city: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		postcode: z.string().nullish(),
+		city: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
-		vat_id: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email: z.string(),
+		email: z.string().nullish(),
 		same_as_billing: z.union([z.string(), z.number()]).nullish(),
 		customer_address_id: z.union([z.string(), z.number()]).nullish(),
 		save_in_address_book: z.union([z.string(), z.number()]).nullish(),
@@ -5388,12 +9727,12 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.getGiftMessage': z.looseObject({
 		gift_message_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
-		sender: z.string(),
-		recipient: z.string(),
-		message: z.string(),
+		sender: z.string().nullish(),
+		recipient: z.string().nullish(),
+		message: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
-				entity_id: z.string().nullish(),
+				entity_id: z.union([z.string(), z.number()]).nullish(),
 				entity_type: z.string().nullish(),
 				wrapping_id: z.union([z.string(), z.number()]).nullish(),
 				wrapping_allow_gift_receipt: z.boolean().nullish(),
@@ -5405,12 +9744,12 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.getItemGiftMessage': z.looseObject({
 		gift_message_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
-		sender: z.string(),
-		recipient: z.string(),
-		message: z.string(),
+		sender: z.string().nullish(),
+		recipient: z.string().nullish(),
+		message: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
-				entity_id: z.string().nullish(),
+				entity_id: z.union([z.string(), z.number()]).nullish(),
 				entity_type: z.string().nullish(),
 				wrapping_id: z.union([z.string(), z.number()]).nullish(),
 				wrapping_allow_gift_receipt: z.boolean().nullish(),
@@ -5427,7 +9766,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			price: z.union([z.string(), z.number()]).nullish(),
 			product_type: z.string().nullish(),
-			quote_id: z.string().nullish(),
+			quote_id: z.union([z.string(), z.number()]).nullish(),
 			product_option: z.looseObject({}).nullish(),
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
@@ -5435,11 +9774,11 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.updateItem': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
-		qty: z.union([z.string(), z.number()]),
+		qty: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		product_type: z.string().nullish(),
-		quote_id: z.string(),
+		quote_id: z.union([z.string(), z.number()]).nullish(),
 		product_option: z
 			.looseObject({ extension_attributes: z.looseObject({}).nullish() })
 			.nullish(),
@@ -5453,39 +9792,45 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.deleteItem': z.boolean(),
 	'carts.placeOrder': z.union([z.string(), z.number()]),
 	'carts.setShippingInformation': z.looseObject({
-		payment_methods: z.array(z.looseObject({ title: z.string().nullish() })),
-		totals: z.looseObject({
-			grand_total: z.union([z.string(), z.number()]).nullish(),
-			base_grand_total: z.union([z.string(), z.number()]).nullish(),
-			subtotal: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal: z.union([z.string(), z.number()]).nullish(),
-			discount_amount: z.union([z.string(), z.number()]).nullish(),
-			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-			shipping_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_discount_amount: z
-				.union([z.string(), z.number()])
-				.nullish(),
-			tax_amount: z.union([z.string(), z.number()]).nullish(),
-			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_currency_code: z.string().nullish(),
-			quote_currency_code: z.string().nullish(),
-			coupon_code: z.string().nullish(),
-			items_qty: z.union([z.string(), z.number()]).nullish(),
-			items: z.array(z.record(z.string(), z.json())).nullish(),
-			total_segments: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
+		payment_methods: z
+			.array(z.looseObject({ title: z.string().nullish() }))
+			.nullish(),
+		totals: z
+			.looseObject({
+				grand_total: z.union([z.string(), z.number()]).nullish(),
+				base_grand_total: z.union([z.string(), z.number()]).nullish(),
+				subtotal: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal: z.union([z.string(), z.number()]).nullish(),
+				discount_amount: z.union([z.string(), z.number()]).nullish(),
+				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+				subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal_with_discount: z
+					.union([z.string(), z.number()])
+					.nullish(),
+				shipping_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+				shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_discount_amount: z
+					.union([z.string(), z.number()])
+					.nullish(),
+				tax_amount: z.union([z.string(), z.number()]).nullish(),
+				base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+				shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_currency_code: z.string().nullish(),
+				quote_currency_code: z.string().nullish(),
+				coupon_code: z.string().nullish(),
+				items_qty: z.union([z.string(), z.number()]).nullish(),
+				items: z.array(z.record(z.string(), z.json())).nullish(),
+				total_segments: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'carts.listShippingMethods': z.array(
@@ -5518,7 +9863,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]),
+		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
@@ -5530,12 +9875,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		items_qty: z.union([z.string(), z.number()]).nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z.array(
-			z.looseObject({
-				title: z.string().nullish(),
-				value: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
+		total_segments: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					value: z.union([z.string(), z.number()]).nullish(),
+				}),
+			)
+			.nullish(),
 		extension_attributes: z
 			.looseObject({
 				coupon_label: z.string().nullish(),
@@ -5571,7 +9918,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]),
+		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
@@ -5583,12 +9930,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		items_qty: z.union([z.string(), z.number()]).nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z.array(
-			z.looseObject({
-				title: z.string().nullish(),
-				value: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
+		total_segments: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					value: z.union([z.string(), z.number()]).nullish(),
+				}),
+			)
+			.nullish(),
 		extension_attributes: z
 			.looseObject({
 				coupon_label: z.string().nullish(),
@@ -5612,11 +9961,11 @@ export const adobecommerceEndpointOutputSchemas = {
 	'carts.addItem': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
-		qty: z.union([z.string(), z.number()]),
+		qty: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		product_type: z.string().nullish(),
-		quote_id: z.string(),
+		quote_id: z.union([z.string(), z.number()]).nullish(),
 		product_option: z
 			.looseObject({ extension_attributes: z.looseObject({}).nullish() })
 			.nullish(),
@@ -5652,28 +10001,32 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'categories.getTree': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]),
-		name: z.string(),
-		is_active: z.boolean(),
-		position: z.union([z.string(), z.number()]),
-		level: z.union([z.string(), z.number()]),
-		product_count: z.union([z.string(), z.number()]),
-		children_data: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-			}),
-		),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_active: z.boolean().nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		level: z.union([z.string(), z.number()]).nullish(),
+		product_count: z.union([z.string(), z.number()]).nullish(),
+		children_data: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'categories.listAttributes': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'categories.getAttribute': z.looseObject({
 		is_wysiwyg_enabled: z.boolean().nullish(),
@@ -5696,14 +10049,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		scope: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string(),
-		frontend_input: z.string(),
-		entity_type_id: z.string(),
-		is_required: z.boolean(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
 		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		is_user_defined: z.boolean().nullish(),
 		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 		backend_type: z.string().nullish(),
 		backend_model: z.string().nullish(),
@@ -5740,13 +10093,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'categories.delete': z.boolean(),
 	'categories.get': z.looseObject({
@@ -5777,7 +10132,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		z.looseObject({
 			sku: z.string().nullish(),
 			position: z.union([z.string(), z.number()]).nullish(),
-			category_id: z.string().nullish(),
+			category_id: z.union([z.string(), z.number()]).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
@@ -5809,7 +10164,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'cmsBlocks.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		content: z.string().nullish(),
 		creation_time: z.string().nullish(),
@@ -5823,17 +10178,19 @@ export const adobecommerceEndpointOutputSchemas = {
 				title: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'cmsBlocks.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		content: z.string().nullish(),
 		creation_time: z.string().nullish(),
@@ -5843,7 +10200,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	'cmsBlocks.delete': z.boolean(),
 	'cmsBlocks.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		content: z.string().nullish(),
 		creation_time: z.string().nullish(),
@@ -5852,7 +10209,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'cmsPages.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		page_layout: z.string().nullish(),
 		meta_title: z.string().nullish(),
@@ -5878,17 +10235,19 @@ export const adobecommerceEndpointOutputSchemas = {
 				title: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'cmsPages.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		page_layout: z.string().nullish(),
 		meta_title: z.string().nullish(),
@@ -5909,7 +10268,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'cmsPages.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		identifier: z.string(),
+		identifier: z.string().nullish(),
 		title: z.string().nullish(),
 		page_layout: z.string().nullish(),
 		meta_title: z.string().nullish(),
@@ -5936,13 +10295,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				status: z.union([z.string(), z.number()]).nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'companies.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -5950,21 +10311,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_name: z.string().nullish(),
 		legal_name: z.string().nullish(),
 		company_email: z.string().nullish(),
-		vat_tax_id: z.string().nullish(),
-		reseller_id: z.string().nullish(),
+		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+		reseller_id: z.union([z.string(), z.number()]).nullish(),
 		comment: z.string().nullish(),
-		street: z.array(z.string()),
+		street: z.array(z.string()).nullish(),
 		city: z.string().nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string().nullish(),
-		region_id: z.string().nullish(),
+		region_id: z.union([z.string(), z.number()]).nullish(),
 		postcode: z.string().nullish(),
 		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]),
-		sales_representative_id: z.union([z.string(), z.number()]),
-		reject_reason: z.string(),
-		rejected_at: z.string(),
-		super_user_id: z.union([z.string(), z.number()]),
+		customer_group_id: z.union([z.string(), z.number()]).nullish(),
+		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+		reject_reason: z.string().nullish(),
+		rejected_at: z.string().nullish(),
+		super_user_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
 			.looseObject({
 				quote_config: z.looseObject({}).nullish(),
@@ -5983,50 +10344,54 @@ export const adobecommerceEndpointOutputSchemas = {
 	'companies.assignRoles': z.boolean(),
 	'companies.listRelations': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'companies.listRoles': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'companies.createRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
-		permissions: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
+		permissions: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'companies.updateRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
-		permissions: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
+		permissions: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'companies.getRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
-		permissions: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
+		permissions: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -6064,21 +10429,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_name: z.string().nullish(),
 		legal_name: z.string().nullish(),
 		company_email: z.string().nullish(),
-		vat_tax_id: z.string().nullish(),
-		reseller_id: z.string().nullish(),
+		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+		reseller_id: z.union([z.string(), z.number()]).nullish(),
 		comment: z.string().nullish(),
-		street: z.array(z.string()),
+		street: z.array(z.string()).nullish(),
 		city: z.string().nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string().nullish(),
-		region_id: z.string().nullish(),
+		region_id: z.union([z.string(), z.number()]).nullish(),
 		postcode: z.string().nullish(),
 		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]),
-		sales_representative_id: z.union([z.string(), z.number()]),
-		reject_reason: z.string(),
-		rejected_at: z.string(),
-		super_user_id: z.union([z.string(), z.number()]),
+		customer_group_id: z.union([z.string(), z.number()]).nullish(),
+		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+		reject_reason: z.string().nullish(),
+		rejected_at: z.string().nullish(),
+		super_user_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
 			.looseObject({
 				quote_config: z.looseObject({}).nullish(),
@@ -6101,21 +10466,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_name: z.string().nullish(),
 		legal_name: z.string().nullish(),
 		company_email: z.string().nullish(),
-		vat_tax_id: z.string().nullish(),
-		reseller_id: z.string().nullish(),
+		vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+		reseller_id: z.union([z.string(), z.number()]).nullish(),
 		comment: z.string().nullish(),
-		street: z.array(z.string()),
+		street: z.array(z.string()).nullish(),
 		city: z.string().nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string().nullish(),
-		region_id: z.string().nullish(),
+		region_id: z.union([z.string(), z.number()]).nullish(),
 		postcode: z.string().nullish(),
 		telephone: z.string().nullish(),
-		customer_group_id: z.union([z.string(), z.number()]),
-		sales_representative_id: z.union([z.string(), z.number()]),
-		reject_reason: z.string(),
-		rejected_at: z.string(),
-		super_user_id: z.union([z.string(), z.number()]),
+		customer_group_id: z.union([z.string(), z.number()]).nullish(),
+		sales_representative_id: z.union([z.string(), z.number()]).nullish(),
+		reject_reason: z.string().nullish(),
+		rejected_at: z.string().nullish(),
+		super_user_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
 			.looseObject({
 				quote_config: z.looseObject({}).nullish(),
@@ -6135,13 +10500,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'companyCredits.getForCompany': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -6149,7 +10516,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
 		balance: z.union([z.string(), z.number()]).nullish(),
 		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean(),
+		exceed_limit: z.boolean().nullish(),
 		available_limit: z.union([z.string(), z.number()]).nullish(),
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6161,13 +10528,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				type: z.union([z.string(), z.number()]).nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'companyCredits.updateHistory': z.boolean(),
 	'companyCredits.get': z.looseObject({
@@ -6176,7 +10545,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
 		balance: z.union([z.string(), z.number()]).nullish(),
 		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean(),
+		exceed_limit: z.boolean().nullish(),
 		available_limit: z.union([z.string(), z.number()]).nullish(),
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6189,7 +10558,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
 		balance: z.union([z.string(), z.number()]).nullish(),
 		currency_code: z.string().nullish(),
-		exceed_limit: z.boolean(),
+		exceed_limit: z.boolean().nullish(),
 		available_limit: z.union([z.string(), z.number()]).nullish(),
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6203,7 +10572,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price: z.union([z.string(), z.number()]).nullish(),
 			status: z.union([z.string(), z.number()]).nullish(),
 			visibility: z.union([z.string(), z.number()]).nullish(),
-			type_id: z.string().nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			weight: z.union([z.string(), z.number()]).nullish(),
@@ -6225,7 +10594,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price: z.union([z.string(), z.number()]).nullish(),
 			status: z.union([z.string(), z.number()]).nullish(),
 			visibility: z.union([z.string(), z.number()]).nullish(),
-			type_id: z.string().nullish(),
+			type_id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			weight: z.union([z.string(), z.number()]).nullish(),
@@ -6242,7 +10611,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	'configurableProducts.listOptions': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
-			attribute_id: z.string().nullish(),
+			attribute_id: z.union([z.string(), z.number()]).nullish(),
 			label: z.string().nullish(),
 			position: z.union([z.string(), z.number()]).nullish(),
 			is_use_default: z.boolean().nullish(),
@@ -6253,7 +10622,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	),
 	'configurableProducts.getOption': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		attribute_id: z.string().nullish(),
+		attribute_id: z.union([z.string(), z.number()]).nullish(),
 		label: z.string().nullish(),
 		position: z.union([z.string(), z.number()]).nullish(),
 		is_use_default: z.boolean().nullish(),
@@ -6265,24 +10634,24 @@ export const adobecommerceEndpointOutputSchemas = {
 	'configurableProducts.deleteOption': z.boolean(),
 	'coupons.create': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]),
+		rule_id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string().nullish(),
 		usage_limit: z.union([z.string(), z.number()]).nullish(),
 		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]),
+		times_used: z.union([z.string(), z.number()]).nullish(),
 		expiration_date: z.string().nullish(),
-		is_primary: z.boolean(),
+		is_primary: z.boolean().nullish(),
 		created_at: z.string().nullish(),
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'coupons.deleteByCodes': z.looseObject({
-		failed_items: z.array(z.string()),
-		missing_items: z.array(z.string()),
+		failed_items: z.array(z.string()).nullish(),
+		missing_items: z.array(z.string()).nullish(),
 	}),
 	'coupons.deleteByIds': z.looseObject({
-		failed_items: z.array(z.string()),
-		missing_items: z.array(z.string()),
+		failed_items: z.array(z.string()).nullish(),
+		missing_items: z.array(z.string()).nullish(),
 	}),
 	'coupons.generate': z.array(z.string()),
 	'coupons.search': z.looseObject({
@@ -6292,36 +10661,38 @@ export const adobecommerceEndpointOutputSchemas = {
 				type: z.union([z.string(), z.number()]).nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'coupons.get': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]),
+		rule_id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string().nullish(),
 		usage_limit: z.union([z.string(), z.number()]).nullish(),
 		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]),
+		times_used: z.union([z.string(), z.number()]).nullish(),
 		expiration_date: z.string().nullish(),
-		is_primary: z.boolean(),
+		is_primary: z.boolean().nullish(),
 		created_at: z.string().nullish(),
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'coupons.update': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
-		rule_id: z.union([z.string(), z.number()]),
+		rule_id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string().nullish(),
 		usage_limit: z.union([z.string(), z.number()]).nullish(),
 		usage_per_customer: z.union([z.string(), z.number()]).nullish(),
-		times_used: z.union([z.string(), z.number()]),
+		times_used: z.union([z.string(), z.number()]).nullish(),
 		expiration_date: z.string().nullish(),
-		is_primary: z.boolean(),
+		is_primary: z.boolean().nullish(),
 		created_at: z.string().nullish(),
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6363,10 +10734,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		invoice_id: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_discount_tax_compensation_amount: z
@@ -6382,7 +10753,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		subtotal: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.string().nullish(),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		comments: z
@@ -6447,10 +10818,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		invoice_id: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_discount_tax_compensation_amount: z
@@ -6466,7 +10837,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		subtotal: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.string().nullish(),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		comments: z
@@ -6532,10 +10903,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		invoice_id: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_discount_tax_compensation_amount: z
@@ -6551,7 +10922,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		subtotal: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		transaction_id: z.string().nullish(),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		comments: z
@@ -6582,37 +10953,41 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'creditMemos.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'creditMemos.addComment': z.looseObject({
-		comment: z.string(),
+		comment: z.string().nullish(),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		is_customer_notified: z.union([z.string(), z.number()]),
-		is_visible_on_front: z.union([z.string(), z.number()]),
-		parent_id: z.union([z.string(), z.number()]),
+		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'creditMemos.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'customerGroups.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
+		code: z.string().nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 		tax_class_name: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -6625,8 +11000,8 @@ export const adobecommerceEndpointOutputSchemas = {
 	'customerGroups.setDefault': z.union([z.string(), z.number()]),
 	'customerGroups.getStoreDefault': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
+		code: z.string().nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 		tax_class_name: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -6640,18 +11015,20 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'customerGroups.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
+		code: z.string().nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 		tax_class_name: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -6663,8 +11040,8 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'customerGroups.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
+		code: z.string().nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 		tax_class_name: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -6686,9 +11063,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		created_in: z.string().nullish(),
 		dob: z.string().nullish(),
-		email: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		email: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
@@ -6731,9 +11108,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		created_in: z.string().nullish(),
 		dob: z.string().nullish(),
-		email: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		email: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
@@ -6778,7 +11155,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		street: z.array(z.string()).nullish(),
 		company: z.string().nullish(),
 		telephone: z.string().nullish(),
@@ -6790,7 +11167,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
-		vat_id: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		default_shipping: z.boolean().nullish(),
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6807,13 +11184,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'customers.confirm': z.boolean(),
 	'customers.search': z.looseObject({
@@ -6823,17 +11202,19 @@ export const adobecommerceEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'customers.validate': z.looseObject({
-		valid: z.boolean(),
-		messages: z.array(z.string()),
+		valid: z.boolean().nullish(),
+		messages: z.array(z.string()).nullish(),
 	}),
 	'customers.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -6845,9 +11226,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		created_in: z.string().nullish(),
 		dob: z.string().nullish(),
-		email: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		email: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
@@ -6890,9 +11271,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		created_in: z.string().nullish(),
 		dob: z.string().nullish(),
-		email: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		email: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
@@ -6928,9 +11309,9 @@ export const adobecommerceEndpointOutputSchemas = {
 	'customers.delete': z.boolean(),
 	'customers.getBalance': z.looseObject({
 		balance_id: z.union([z.string(), z.number()]).nullish(),
-		customer_id: z.union([z.string(), z.number()]),
-		website_id: z.union([z.string(), z.number()]),
-		amount: z.union([z.string(), z.number()]),
+		customer_id: z.union([z.string(), z.number()]).nullish(),
+		website_id: z.union([z.string(), z.number()]).nullish(),
+		amount: z.union([z.string(), z.number()]).nullish(),
 		base_currency_code: z.string().nullish(),
 	}),
 	'customers.getBillingAddress': z.looseObject({
@@ -6945,7 +11326,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		street: z.array(z.string()).nullish(),
 		company: z.string().nullish(),
 		telephone: z.string().nullish(),
@@ -6957,7 +11338,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
-		vat_id: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		default_shipping: z.boolean().nullish(),
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -6978,14 +11359,14 @@ export const adobecommerceEndpointOutputSchemas = {
 			company_name: z.string().nullish(),
 			legal_name: z.string().nullish(),
 			company_email: z.string().nullish(),
-			vat_tax_id: z.string().nullish(),
-			reseller_id: z.string().nullish(),
+			vat_tax_id: z.union([z.string(), z.number()]).nullish(),
+			reseller_id: z.union([z.string(), z.number()]).nullish(),
 			comment: z.string().nullish(),
 			street: z.array(z.string()).nullish(),
 			city: z.string().nullish(),
-			country_id: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
 			region: z.string().nullish(),
-			region_id: z.string().nullish(),
+			region_id: z.union([z.string(), z.number()]).nullish(),
 			postcode: z.string().nullish(),
 			telephone: z.string().nullish(),
 			customer_group_id: z.union([z.string(), z.number()]).nullish(),
@@ -7019,7 +11400,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		region_id: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		street: z.array(z.string()).nullish(),
 		company: z.string().nullish(),
 		telephone: z.string().nullish(),
@@ -7031,7 +11412,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
-		vat_id: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		default_shipping: z.boolean().nullish(),
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -7046,7 +11427,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'directory.listCountries': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			two_letter_abbreviation: z.string().nullish(),
 			three_letter_abbreviation: z.string().nullish(),
 			full_name_locale: z.string().nullish(),
@@ -7056,55 +11437,60 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'directory.getCountry': z.looseObject({
-		id: z.string(),
-		two_letter_abbreviation: z.string(),
-		three_letter_abbreviation: z.string(),
-		full_name_locale: z.string(),
-		full_name_english: z.string(),
+		id: z.union([z.string(), z.number()]),
+		two_letter_abbreviation: z.string().nullish(),
+		three_letter_abbreviation: z.string().nullish(),
+		full_name_locale: z.string().nullish(),
+		full_name_english: z.string().nullish(),
 		available_regions: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'eav.createAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'eav.listAttributeSets': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'eav.getAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'eav.deleteAttributeSet': z.boolean(),
 	'eav.updateAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'giftWrappings.create': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]),
-		design: z.string(),
+		wrapping_id: z.union([z.string(), z.number()]).nullish(),
+		design: z.string().nullish(),
 		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]),
+		base_price: z.union([z.string(), z.number()]).nullish(),
 		image_name: z.string().nullish(),
 		image_base64_content: z.string().nullish(),
 		base_currency_code: z.string().nullish(),
@@ -7116,19 +11502,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'giftWrappings.get': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]),
-		design: z.string(),
+		wrapping_id: z.union([z.string(), z.number()]).nullish(),
+		design: z.string().nullish(),
 		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]),
+		base_price: z.union([z.string(), z.number()]).nullish(),
 		image_name: z.string().nullish(),
 		image_base64_content: z.string().nullish(),
 		base_currency_code: z.string().nullish(),
@@ -7138,10 +11526,10 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'giftWrappings.delete': z.boolean(),
 	'giftWrappings.update': z.looseObject({
-		wrapping_id: z.union([z.string(), z.number()]),
-		design: z.string(),
+		wrapping_id: z.union([z.string(), z.number()]).nullish(),
+		design: z.string().nullish(),
 		status: z.union([z.string(), z.number()]),
-		base_price: z.union([z.string(), z.number()]),
+		base_price: z.union([z.string(), z.number()]).nullish(),
 		image_name: z.string().nullish(),
 		image_base64_content: z.string().nullish(),
 		base_currency_code: z.string().nullish(),
@@ -7187,19 +11575,21 @@ export const adobecommerceEndpointOutputSchemas = {
 	),
 	'inventory.exportSalableQuantity': z.looseObject({
 		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.getDistance': z.union([z.string(), z.number()]),
 	'inventory.getDistanceProvider': z.string(),
 	'inventory.geocodeAddress': z.looseObject({
-		lat: z.union([z.string(), z.number()]),
-		lng: z.union([z.string(), z.number()]),
+		lat: z.union([z.string(), z.number()]).nullish(),
+		lng: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.geocodeAddresses': z.array(
 		z.looseObject({
@@ -7218,7 +11608,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			description: z.string().nullish(),
 			latitude: z.union([z.string(), z.number()]).nullish(),
 			longitude: z.union([z.string(), z.number()]).nullish(),
-			country_id: z.string().nullish(),
+			country_id: z.union([z.string(), z.number()]).nullish(),
 			region_id: z.union([z.string(), z.number()]).nullish(),
 			region: z.string().nullish(),
 			city: z.string().nullish(),
@@ -7233,39 +11623,43 @@ export const adobecommerceEndpointOutputSchemas = {
 	),
 	'inventory.listPickupLocations': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_request: z.looseObject({
-			area: z.looseObject({}).nullish(),
-			filters: z
-				.looseObject({ name: z.record(z.string(), z.json()).nullish() })
-				.nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-			scope_type: z.string().nullish(),
-			scope_code: z.string().nullish(),
-			sort: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_request: z
+			.looseObject({
+				area: z.looseObject({}).nullish(),
+				filters: z
+					.looseObject({ name: z.record(z.string(), z.json()).nullish() })
+					.nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+				scope_type: z.string().nullish(),
+				scope_code: z.string().nullish(),
+				sort: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.searchPickupLocations': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_request: z.looseObject({
-			area: z.looseObject({}).nullish(),
-			filters: z
-				.looseObject({ name: z.record(z.string(), z.json()).nullish() })
-				.nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-			scope_type: z.string().nullish(),
-			scope_code: z.string().nullish(),
-			sort: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_request: z
+			.looseObject({
+				area: z.looseObject({}).nullish(),
+				filters: z
+					.looseObject({ name: z.record(z.string(), z.json()).nullish() })
+					.nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+				scope_type: z.string().nullish(),
+				scope_code: z.string().nullish(),
+				sort: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.checkRequestedQuantity': z.looseObject({
-		salable: z.boolean(),
-		errors: z.array(z.looseObject({ message: z.string().nullish() })),
+		salable: z.boolean().nullish(),
+		errors: z.array(z.looseObject({ message: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'inventory.checkProduct': z.boolean(),
@@ -7279,13 +11673,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.listSelectionAlgorithms': z.array(
 		z.looseObject({
@@ -7296,19 +11692,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'inventory.selectSources': z.looseObject({
-		source_selection_items: z.array(z.looseObject({})),
-		shippable: z.boolean(),
+		source_selection_items: z.array(z.looseObject({})).nullish(),
+		shippable: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'inventory.listSources': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.getSource': z.looseObject({
 		source_code: z.string().nullish(),
@@ -7319,7 +11717,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		latitude: z.union([z.string(), z.number()]).nullish(),
 		longitude: z.union([z.string(), z.number()]).nullish(),
-		country_id: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		region_id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string().nullish(),
 		city: z.string().nullish(),
@@ -7348,23 +11746,27 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'inventory.listSourceLinks': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.listStocks': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'inventory.createStock': z.union([z.string(), z.number()]),
 	'inventory.getStock': z.looseObject({
@@ -7380,13 +11782,15 @@ export const adobecommerceEndpointOutputSchemas = {
 	'invoices.refundInvoice': z.union([z.string(), z.number()]),
 	'invoices.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'invoices.create': z.looseObject({
 		base_currency_code: z.string().nullish(),
@@ -7419,10 +11823,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_discount_tax_compensation_amount: z
@@ -7438,8 +11842,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		subtotal: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]),
-		transaction_id: z.string().nullish(),
+		total_qty: z.union([z.string(), z.number()]).nullish(),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		comments: z
@@ -7469,11 +11873,11 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'invoices.addComment': z.looseObject({
-		is_customer_notified: z.union([z.string(), z.number()]),
-		parent_id: z.union([z.string(), z.number()]),
+		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		comment: z.string(),
-		is_visible_on_front: z.union([z.string(), z.number()]),
+		comment: z.string().nullish(),
+		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
 	}),
@@ -7508,10 +11912,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		is_used_for_refund: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_discount_tax_compensation_amount: z
@@ -7527,8 +11931,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		subtotal: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
-		total_qty: z.union([z.string(), z.number()]),
-		transaction_id: z.string().nullish(),
+		total_qty: z.union([z.string(), z.number()]).nullish(),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		comments: z
@@ -7560,35 +11964,37 @@ export const adobecommerceEndpointOutputSchemas = {
 	'invoices.capture': z.string(),
 	'invoices.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'invoices.void': z.boolean(),
 	'negotiableCarts.getBillingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		region: z.string(),
-		region_id: z.union([z.string(), z.number()]),
-		region_code: z.string(),
-		country_id: z.string(),
-		street: z.array(z.string()),
+		region: z.string().nullish(),
+		region_id: z.union([z.string(), z.number()]).nullish(),
+		region_code: z.string().nullish(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
+		street: z.array(z.string()).nullish(),
 		company: z.string().nullish(),
-		telephone: z.string(),
+		telephone: z.string().nullish(),
 		fax: z.string().nullish(),
-		postcode: z.string(),
-		city: z.string(),
-		firstname: z.string(),
-		lastname: z.string(),
+		postcode: z.string().nullish(),
+		city: z.string().nullish(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		prefix: z.string().nullish(),
 		suffix: z.string().nullish(),
-		vat_id: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
-		email: z.string(),
+		email: z.string().nullish(),
 		same_as_billing: z.union([z.string(), z.number()]).nullish(),
 		customer_address_id: z.union([z.string(), z.number()]).nullish(),
 		save_in_address_book: z.union([z.string(), z.number()]).nullish(),
@@ -7642,39 +12048,45 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'negotiableCarts.setShippingInformation': z.looseObject({
-		payment_methods: z.array(z.looseObject({ title: z.string().nullish() })),
-		totals: z.looseObject({
-			grand_total: z.union([z.string(), z.number()]).nullish(),
-			base_grand_total: z.union([z.string(), z.number()]).nullish(),
-			subtotal: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal: z.union([z.string(), z.number()]).nullish(),
-			discount_amount: z.union([z.string(), z.number()]).nullish(),
-			base_discount_amount: z.union([z.string(), z.number()]).nullish(),
-			subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
-			shipping_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
-			shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_discount_amount: z
-				.union([z.string(), z.number()])
-				.nullish(),
-			tax_amount: z.union([z.string(), z.number()]).nullish(),
-			base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
-			shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
-			subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
-			base_currency_code: z.string().nullish(),
-			quote_currency_code: z.string().nullish(),
-			coupon_code: z.string().nullish(),
-			items_qty: z.union([z.string(), z.number()]).nullish(),
-			items: z.array(z.record(z.string(), z.json())).nullish(),
-			total_segments: z.array(z.record(z.string(), z.json())).nullish(),
-			extension_attributes: z.looseObject({}).nullish(),
-		}),
+		payment_methods: z
+			.array(z.looseObject({ title: z.string().nullish() }))
+			.nullish(),
+		totals: z
+			.looseObject({
+				grand_total: z.union([z.string(), z.number()]).nullish(),
+				base_grand_total: z.union([z.string(), z.number()]).nullish(),
+				subtotal: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal: z.union([z.string(), z.number()]).nullish(),
+				discount_amount: z.union([z.string(), z.number()]).nullish(),
+				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
+				subtotal_with_discount: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal_with_discount: z
+					.union([z.string(), z.number()])
+					.nullish(),
+				shipping_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_amount: z.union([z.string(), z.number()]).nullish(),
+				shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_discount_amount: z
+					.union([z.string(), z.number()])
+					.nullish(),
+				tax_amount: z.union([z.string(), z.number()]).nullish(),
+				base_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
+				shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
+				subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_shipping_incl_tax: z.union([z.string(), z.number()]).nullish(),
+				base_currency_code: z.string().nullish(),
+				quote_currency_code: z.string().nullish(),
+				coupon_code: z.string().nullish(),
+				items_qty: z.union([z.string(), z.number()]).nullish(),
+				items: z.array(z.record(z.string(), z.json())).nullish(),
+				total_segments: z.array(z.record(z.string(), z.json())).nullish(),
+				extension_attributes: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'negotiableCarts.getTotals': z.looseObject({
@@ -7692,7 +12104,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]),
+		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
@@ -7704,12 +12116,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		items_qty: z.union([z.string(), z.number()]).nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z.array(
-			z.looseObject({
-				title: z.string().nullish(),
-				value: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
+		total_segments: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					value: z.union([z.string(), z.number()]).nullish(),
+				}),
+			)
+			.nullish(),
 		extension_attributes: z
 			.looseObject({
 				coupon_label: z.string().nullish(),
@@ -7732,7 +12146,6 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'negotiableQuote.getAttachment': z.array(
 		z.looseObject({
-			base64_encoded_data: z.string().nullish(),
 			type: z.string().nullish(),
 			name: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -7761,91 +12174,95 @@ export const adobecommerceEndpointOutputSchemas = {
 	'negotiableQuote.setShippingMethod': z.boolean(),
 	'negotiableQuoteTemplate.list': z.looseObject({
 		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'negotiableQuoteTemplate.createDraft': z.looseObject({
-		template_id: z.union([z.string(), z.number()]),
-		parent_quote_id: z.union([z.string(), z.number()]),
-		template_name: z.string(),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+		template_name: z.string().nullish(),
 		status: z.string(),
-		expiration_date: z.string(),
-		creator_id: z.union([z.string(), z.number()]),
-		creator_type: z.union([z.string(), z.number()]),
-		min_orders: z.union([z.string(), z.number()]),
-		max_orders: z.union([z.string(), z.number()]),
-		is_min_max_qty_used: z.boolean(),
-		activated_at: z.string(),
-		last_shared_at: z.string(),
-		inactivated_at: z.string(),
-		created_at: z.string(),
-		updated_at: z.string(),
-		extension_attributes: z.record(z.string(), z.json()),
+		expiration_date: z.string().nullish(),
+		creator_id: z.union([z.string(), z.number()]).nullish(),
+		creator_type: z.union([z.string(), z.number()]).nullish(),
+		min_orders: z.union([z.string(), z.number()]).nullish(),
+		max_orders: z.union([z.string(), z.number()]).nullish(),
+		is_min_max_qty_used: z.boolean().nullish(),
+		activated_at: z.string().nullish(),
+		last_shared_at: z.string().nullish(),
+		inactivated_at: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'negotiableQuoteTemplate.generateQuote': z.union([z.string(), z.number()]),
 	'negotiableQuoteTemplate.listReferenceLinks': z.looseObject({
 		items: z.array(z.record(z.string(), z.json())),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'negotiableQuoteTemplate.getReferenceLink': z.looseObject({
-		link_id: z.union([z.string(), z.number()]),
-		template_id: z.union([z.string(), z.number()]),
-		document_name: z.string(),
-		document_identifier: z.string(),
-		reference_document_url: z.string(),
-		created_at: z.string(),
-		extension_attributes: z.record(z.string(), z.json()),
+		link_id: z.union([z.string(), z.number()]).nullish(),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		document_name: z.string().nullish(),
+		document_identifier: z.string().nullish(),
+		reference_document_url: z.string().nullish(),
+		created_at: z.string().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'negotiableQuoteTemplate.request': z.looseObject({
-		template_id: z.union([z.string(), z.number()]),
-		parent_quote_id: z.union([z.string(), z.number()]),
-		template_name: z.string(),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+		template_name: z.string().nullish(),
 		status: z.string(),
-		expiration_date: z.string(),
-		creator_id: z.union([z.string(), z.number()]),
-		creator_type: z.union([z.string(), z.number()]),
-		min_orders: z.union([z.string(), z.number()]),
-		max_orders: z.union([z.string(), z.number()]),
-		is_min_max_qty_used: z.boolean(),
-		activated_at: z.string(),
-		last_shared_at: z.string(),
-		inactivated_at: z.string(),
-		created_at: z.string(),
-		updated_at: z.string(),
-		extension_attributes: z.record(z.string(), z.json()),
+		expiration_date: z.string().nullish(),
+		creator_id: z.union([z.string(), z.number()]).nullish(),
+		creator_type: z.union([z.string(), z.number()]).nullish(),
+		min_orders: z.union([z.string(), z.number()]).nullish(),
+		max_orders: z.union([z.string(), z.number()]).nullish(),
+		is_min_max_qty_used: z.boolean().nullish(),
+		activated_at: z.string().nullish(),
+		last_shared_at: z.string().nullish(),
+		inactivated_at: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'negotiableQuoteTemplate.get': z.looseObject({
-		template_id: z.union([z.string(), z.number()]),
-		parent_quote_id: z.union([z.string(), z.number()]),
-		template_name: z.string(),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		parent_quote_id: z.union([z.string(), z.number()]).nullish(),
+		template_name: z.string().nullish(),
 		status: z.string(),
-		expiration_date: z.string(),
-		creator_id: z.union([z.string(), z.number()]),
-		creator_type: z.union([z.string(), z.number()]),
-		min_orders: z.union([z.string(), z.number()]),
-		max_orders: z.union([z.string(), z.number()]),
-		is_min_max_qty_used: z.boolean(),
-		activated_at: z.string(),
-		last_shared_at: z.string(),
-		inactivated_at: z.string(),
-		created_at: z.string(),
-		updated_at: z.string(),
-		extension_attributes: z.record(z.string(), z.json()),
+		expiration_date: z.string().nullish(),
+		creator_id: z.union([z.string(), z.number()]).nullish(),
+		creator_type: z.union([z.string(), z.number()]).nullish(),
+		min_orders: z.union([z.string(), z.number()]).nullish(),
+		max_orders: z.union([z.string(), z.number()]).nullish(),
+		is_min_max_qty_used: z.boolean().nullish(),
+		activated_at: z.string().nullish(),
+		last_shared_at: z.string().nullish(),
+		inactivated_at: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'orders.notifyReadyForPickup': z.looseObject({
-		successful: z.boolean(),
-		errors: z.array(z.string()),
+		successful: z.boolean().nullish(),
+		errors: z.array(z.string()).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'orders.createInvoice': z.union([z.string(), z.number()]),
@@ -7858,18 +12275,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				status: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'orders.create': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.string().nullish(),
+		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		base_currency_code: z.string().nullish(),
@@ -7877,7 +12296,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
 		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
 		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]),
+		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -7924,7 +12343,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		created_at: z.string().nullish(),
 		customer_dob: z.string().nullish(),
-		customer_email: z.string(),
+		customer_email: z.string().nullish(),
 		customer_firstname: z.string().nullish(),
 		customer_gender: z.union([z.string(), z.number()]).nullish(),
 		customer_group_id: z.union([z.string(), z.number()]).nullish(),
@@ -7945,11 +12364,11 @@ export const adobecommerceEndpointOutputSchemas = {
 		edit_increment: z.union([z.string(), z.number()]).nullish(),
 		email_sent: z.union([z.string(), z.number()]).nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.string().nullish(),
-		ext_order_id: z.string().nullish(),
+		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+		ext_order_id: z.union([z.string(), z.number()]).nullish(),
 		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
 		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]),
+		grand_total: z.union([z.string(), z.number()]).nullish(),
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -7961,19 +12380,18 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 		hold_before_state: z.string().nullish(),
 		hold_before_status: z.string().nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		is_virtual: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		original_increment_id: z.string().nullish(),
+		original_increment_id: z.union([z.string(), z.number()]).nullish(),
 		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
 		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		protect_code: z.string().nullish(),
 		quote_address_id: z.union([z.string(), z.number()]).nullish(),
 		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.string().nullish(),
-		relation_child_real_id: z.string().nullish(),
-		relation_parent_id: z.string().nullish(),
-		relation_parent_real_id: z.string().nullish(),
+		relation_child_id: z.union([z.string(), z.number()]).nullish(),
+		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
 		remote_ip: z.string().nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
@@ -8026,7 +12444,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				address_type: z.string().nullish(),
 				city: z.string().nullish(),
 				company: z.string().nullish(),
-				country_id: z.string().nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
 				customer_address_id: z.union([z.string(), z.number()]).nullish(),
 				customer_id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
@@ -8044,10 +12462,10 @@ export const adobecommerceEndpointOutputSchemas = {
 				street: z.array(z.string()).nullish(),
 				suffix: z.string().nullish(),
 				telephone: z.string().nullish(),
-				vat_id: z.string().nullish(),
+				vat_id: z.union([z.string(), z.number()]).nullish(),
 				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
 				vat_request_date: z.string().nullish(),
-				vat_request_id: z.string().nullish(),
+				vat_request_id: z.union([z.string(), z.number()]).nullish(),
 				vat_request_success: z.union([z.string(), z.number()]).nullish(),
 				extension_attributes: z.record(z.string(), z.json()).nullish(),
 			})
@@ -8093,7 +12511,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				cc_ss_start_year: z.string().nullish(),
 				cc_status: z.string().nullish(),
 				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.string().nullish(),
+				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
 				cc_type: z.string().nullish(),
 				echeck_account_name: z.string().nullish(),
 				echeck_account_type: z.string().nullish(),
@@ -8101,7 +12519,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				echeck_routing_number: z.string().nullish(),
 				echeck_type: z.string().nullish(),
 				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.string().nullish(),
+				last_trans_id: z.union([z.string(), z.number()]).nullish(),
 				method: z.string().nullish(),
 				parent_id: z.union([z.string(), z.number()]).nullish(),
 				po_number: z.string().nullish(),
@@ -8164,7 +12582,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				gift_message: z
 					.looseObject({ message: z.string().nullish() })
 					.nullish(),
-				gw_id: z.string().nullish(),
+				gw_id: z.union([z.string(), z.number()]).nullish(),
 				gw_allow_gift_receipt: z.string().nullish(),
 				gw_add_card: z.string().nullish(),
 				gw_base_price: z.string().nullish(),
@@ -8225,7 +12643,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	'orders.place': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.string().nullish(),
+		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		base_currency_code: z.string().nullish(),
@@ -8233,7 +12651,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
 		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
 		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]),
+		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -8280,7 +12698,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		created_at: z.string().nullish(),
 		customer_dob: z.string().nullish(),
-		customer_email: z.string(),
+		customer_email: z.string().nullish(),
 		customer_firstname: z.string().nullish(),
 		customer_gender: z.union([z.string(), z.number()]).nullish(),
 		customer_group_id: z.union([z.string(), z.number()]).nullish(),
@@ -8301,11 +12719,11 @@ export const adobecommerceEndpointOutputSchemas = {
 		edit_increment: z.union([z.string(), z.number()]).nullish(),
 		email_sent: z.union([z.string(), z.number()]).nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.string().nullish(),
-		ext_order_id: z.string().nullish(),
+		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+		ext_order_id: z.union([z.string(), z.number()]).nullish(),
 		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
 		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]),
+		grand_total: z.union([z.string(), z.number()]).nullish(),
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -8317,19 +12735,18 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 		hold_before_state: z.string().nullish(),
 		hold_before_status: z.string().nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		is_virtual: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		original_increment_id: z.string().nullish(),
+		original_increment_id: z.union([z.string(), z.number()]).nullish(),
 		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
 		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		protect_code: z.string().nullish(),
 		quote_address_id: z.union([z.string(), z.number()]).nullish(),
 		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.string().nullish(),
-		relation_child_real_id: z.string().nullish(),
-		relation_parent_id: z.string().nullish(),
-		relation_parent_real_id: z.string().nullish(),
+		relation_child_id: z.union([z.string(), z.number()]).nullish(),
+		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
 		remote_ip: z.string().nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
@@ -8382,7 +12799,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				address_type: z.string().nullish(),
 				city: z.string().nullish(),
 				company: z.string().nullish(),
-				country_id: z.string().nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
 				customer_address_id: z.union([z.string(), z.number()]).nullish(),
 				customer_id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
@@ -8400,10 +12817,10 @@ export const adobecommerceEndpointOutputSchemas = {
 				street: z.array(z.string()).nullish(),
 				suffix: z.string().nullish(),
 				telephone: z.string().nullish(),
-				vat_id: z.string().nullish(),
+				vat_id: z.union([z.string(), z.number()]).nullish(),
 				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
 				vat_request_date: z.string().nullish(),
-				vat_request_id: z.string().nullish(),
+				vat_request_id: z.union([z.string(), z.number()]).nullish(),
 				vat_request_success: z.union([z.string(), z.number()]).nullish(),
 				extension_attributes: z.record(z.string(), z.json()).nullish(),
 			})
@@ -8449,7 +12866,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				cc_ss_start_year: z.string().nullish(),
 				cc_status: z.string().nullish(),
 				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.string().nullish(),
+				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
 				cc_type: z.string().nullish(),
 				echeck_account_name: z.string().nullish(),
 				echeck_account_type: z.string().nullish(),
@@ -8457,7 +12874,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				echeck_routing_number: z.string().nullish(),
 				echeck_type: z.string().nullish(),
 				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.string().nullish(),
+				last_trans_id: z.union([z.string(), z.number()]).nullish(),
 				method: z.string().nullish(),
 				parent_id: z.union([z.string(), z.number()]).nullish(),
 				po_number: z.string().nullish(),
@@ -8520,7 +12937,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				gift_message: z
 					.looseObject({ message: z.string().nullish() })
 					.nullish(),
-				gw_id: z.string().nullish(),
+				gw_id: z.union([z.string(), z.number()]).nullish(),
 				gw_allow_gift_receipt: z.string().nullish(),
 				gw_add_card: z.string().nullish(),
 				gw_base_price: z.string().nullish(),
@@ -8585,18 +13002,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'orders.getItem': z.looseObject({
 		additional_data: z.string().nullish(),
 		amount_refunded: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.string().nullish(),
+		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
 		base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
 		base_cost: z.union([z.string(), z.number()]).nullish(),
 		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
@@ -8632,7 +13051,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		discount_percent: z.union([z.string(), z.number()]).nullish(),
 		discount_refunded: z.union([z.string(), z.number()]).nullish(),
 		event_id: z.union([z.string(), z.number()]).nullish(),
-		ext_order_item_id: z.string().nullish(),
+		ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
 		free_shipping: z.union([z.string(), z.number()]).nullish(),
 		gw_base_price: z.union([z.string(), z.number()]).nullish(),
 		gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
@@ -8685,7 +13104,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		row_total: z.union([z.string(), z.number()]).nullish(),
 		row_total_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		row_weight: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string(),
+		sku: z.string().nullish(),
 		store_id: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
 		tax_before_discount: z.union([z.string(), z.number()]).nullish(),
@@ -8704,7 +13123,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			.looseObject({
 				additional_data: z.string().nullish(),
 				amount_refunded: z.union([z.string(), z.number()]).nullish(),
-				applied_rule_ids: z.string().nullish(),
+				applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
 				base_amount_refunded: z.union([z.string(), z.number()]).nullish(),
 				base_cost: z.union([z.string(), z.number()]).nullish(),
 				base_discount_amount: z.union([z.string(), z.number()]).nullish(),
@@ -8746,7 +13165,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				discount_percent: z.union([z.string(), z.number()]).nullish(),
 				discount_refunded: z.union([z.string(), z.number()]).nullish(),
 				event_id: z.union([z.string(), z.number()]).nullish(),
-				ext_order_item_id: z.string().nullish(),
+				ext_order_item_id: z.union([z.string(), z.number()]).nullish(),
 				free_shipping: z.union([z.string(), z.number()]).nullish(),
 				gw_base_price: z.union([z.string(), z.number()]).nullish(),
 				gw_base_price_invoiced: z.union([z.string(), z.number()]).nullish(),
@@ -8839,7 +13258,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				gift_message: z
 					.looseObject({ message: z.string().nullish() })
 					.nullish(),
-				gw_id: z.string().nullish(),
+				gw_id: z.union([z.string(), z.number()]).nullish(),
 				gw_base_price: z.string().nullish(),
 				gw_price: z.string().nullish(),
 				gw_base_tax_amount: z.string().nullish(),
@@ -8858,7 +13277,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	'orders.get': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
-		applied_rule_ids: z.string().nullish(),
+		applied_rule_ids: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		base_adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		base_currency_code: z.string().nullish(),
@@ -8866,7 +13285,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_discount_canceled: z.union([z.string(), z.number()]).nullish(),
 		base_discount_invoiced: z.union([z.string(), z.number()]).nullish(),
 		base_discount_refunded: z.union([z.string(), z.number()]).nullish(),
-		base_grand_total: z.union([z.string(), z.number()]),
+		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -8913,7 +13332,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		created_at: z.string().nullish(),
 		customer_dob: z.string().nullish(),
-		customer_email: z.string(),
+		customer_email: z.string().nullish(),
 		customer_firstname: z.string().nullish(),
 		customer_gender: z.union([z.string(), z.number()]).nullish(),
 		customer_group_id: z.union([z.string(), z.number()]).nullish(),
@@ -8934,11 +13353,11 @@ export const adobecommerceEndpointOutputSchemas = {
 		edit_increment: z.union([z.string(), z.number()]).nullish(),
 		email_sent: z.union([z.string(), z.number()]).nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		ext_customer_id: z.string().nullish(),
-		ext_order_id: z.string().nullish(),
+		ext_customer_id: z.union([z.string(), z.number()]).nullish(),
+		ext_order_id: z.union([z.string(), z.number()]).nullish(),
 		forced_shipment_with_invoice: z.union([z.string(), z.number()]).nullish(),
 		global_currency_code: z.string().nullish(),
-		grand_total: z.union([z.string(), z.number()]),
+		grand_total: z.union([z.string(), z.number()]).nullish(),
 		discount_tax_compensation_amount: z
 			.union([z.string(), z.number()])
 			.nullish(),
@@ -8950,19 +13369,18 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 		hold_before_state: z.string().nullish(),
 		hold_before_status: z.string().nullish(),
-		increment_id: z.string().nullish(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
 		is_virtual: z.union([z.string(), z.number()]).nullish(),
 		order_currency_code: z.string().nullish(),
-		original_increment_id: z.string().nullish(),
+		original_increment_id: z.union([z.string(), z.number()]).nullish(),
 		payment_authorization_amount: z.union([z.string(), z.number()]).nullish(),
 		payment_auth_expiration: z.union([z.string(), z.number()]).nullish(),
-		protect_code: z.string().nullish(),
 		quote_address_id: z.union([z.string(), z.number()]).nullish(),
 		quote_id: z.union([z.string(), z.number()]).nullish(),
-		relation_child_id: z.string().nullish(),
-		relation_child_real_id: z.string().nullish(),
-		relation_parent_id: z.string().nullish(),
-		relation_parent_real_id: z.string().nullish(),
+		relation_child_id: z.union([z.string(), z.number()]).nullish(),
+		relation_child_real_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_id: z.union([z.string(), z.number()]).nullish(),
+		relation_parent_real_id: z.union([z.string(), z.number()]).nullish(),
 		remote_ip: z.string().nullish(),
 		shipping_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_canceled: z.union([z.string(), z.number()]).nullish(),
@@ -9015,7 +13433,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				address_type: z.string().nullish(),
 				city: z.string().nullish(),
 				company: z.string().nullish(),
-				country_id: z.string().nullish(),
+				country_id: z.union([z.string(), z.number()]).nullish(),
 				customer_address_id: z.union([z.string(), z.number()]).nullish(),
 				customer_id: z.union([z.string(), z.number()]).nullish(),
 				email: z.string().nullish(),
@@ -9033,10 +13451,10 @@ export const adobecommerceEndpointOutputSchemas = {
 				street: z.array(z.string()).nullish(),
 				suffix: z.string().nullish(),
 				telephone: z.string().nullish(),
-				vat_id: z.string().nullish(),
+				vat_id: z.union([z.string(), z.number()]).nullish(),
 				vat_is_valid: z.union([z.string(), z.number()]).nullish(),
 				vat_request_date: z.string().nullish(),
-				vat_request_id: z.string().nullish(),
+				vat_request_id: z.union([z.string(), z.number()]).nullish(),
 				vat_request_success: z.union([z.string(), z.number()]).nullish(),
 				extension_attributes: z.record(z.string(), z.json()).nullish(),
 			})
@@ -9082,7 +13500,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				cc_ss_start_year: z.string().nullish(),
 				cc_status: z.string().nullish(),
 				cc_status_description: z.string().nullish(),
-				cc_trans_id: z.string().nullish(),
+				cc_trans_id: z.union([z.string(), z.number()]).nullish(),
 				cc_type: z.string().nullish(),
 				echeck_account_name: z.string().nullish(),
 				echeck_account_type: z.string().nullish(),
@@ -9090,7 +13508,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				echeck_routing_number: z.string().nullish(),
 				echeck_type: z.string().nullish(),
 				entity_id: z.union([z.string(), z.number()]).nullish(),
-				last_trans_id: z.string().nullish(),
+				last_trans_id: z.union([z.string(), z.number()]).nullish(),
 				method: z.string().nullish(),
 				parent_id: z.union([z.string(), z.number()]).nullish(),
 				po_number: z.string().nullish(),
@@ -9153,7 +13571,7 @@ export const adobecommerceEndpointOutputSchemas = {
 				gift_message: z
 					.looseObject({ message: z.string().nullish() })
 					.nullish(),
-				gw_id: z.string().nullish(),
+				gw_id: z.union([z.string(), z.number()]).nullish(),
 				gw_allow_gift_receipt: z.string().nullish(),
 				gw_add_card: z.string().nullish(),
 				gw_base_price: z.string().nullish(),
@@ -9220,43 +13638,45 @@ export const adobecommerceEndpointOutputSchemas = {
 				status: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'orders.hold': z.boolean(),
 	'orders.listStatuses': z.string(),
 	'orders.unhold': z.boolean(),
 	'orders.update': z.looseObject({
-		address_type: z.string(),
-		city: z.string(),
+		address_type: z.string().nullish(),
+		city: z.string().nullish(),
 		company: z.string().nullish(),
-		country_id: z.string(),
+		country_id: z.union([z.string(), z.number()]).nullish(),
 		customer_address_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		email: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
 		fax: z.string().nullish(),
-		firstname: z.string(),
-		lastname: z.string(),
+		firstname: z.string().nullish(),
+		lastname: z.string().nullish(),
 		middlename: z.string().nullish(),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
-		postcode: z.string(),
+		postcode: z.string().nullish(),
 		prefix: z.string().nullish(),
 		region: z.string().nullish(),
 		region_code: z.string().nullish(),
 		region_id: z.union([z.string(), z.number()]).nullish(),
 		street: z.array(z.string()).nullish(),
 		suffix: z.string().nullish(),
-		telephone: z.string(),
-		vat_id: z.string().nullish(),
+		telephone: z.string().nullish(),
+		vat_id: z.union([z.string(), z.number()]).nullish(),
 		vat_is_valid: z.union([z.string(), z.number()]).nullish(),
 		vat_request_date: z.string().nullish(),
-		vat_request_id: z.string().nullish(),
+		vat_request_id: z.union([z.string(), z.number()]).nullish(),
 		vat_request_success: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -9271,14 +13691,14 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'products.createAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'products.assignAttribute': z.union([z.string(), z.number()]),
 	'products.createAttributeGroup': z.looseObject({
-		attribute_group_id: z.string().nullish(),
+		attribute_group_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_group_name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
@@ -9290,37 +13710,41 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'products.listAttributeGroups': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'products.deleteAttributeGroup': z.boolean(),
 	'products.listAttributeSets': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'products.getAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'products.deleteAttributeSet': z.boolean(),
 	'products.updateAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_set_name: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
+		attribute_set_name: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -9348,7 +13772,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_id: z.union([z.string(), z.number()]).nullish(),
 			attribute_code: z.string().nullish(),
 			frontend_input: z.string().nullish(),
-			entity_type_id: z.string().nullish(),
+			entity_type_id: z.union([z.string(), z.number()]).nullish(),
 			is_required: z.boolean().nullish(),
 			options: z.array(z.record(z.string(), z.json())).nullish(),
 			is_user_defined: z.boolean().nullish(),
@@ -9367,7 +13791,7 @@ export const adobecommerceEndpointOutputSchemas = {
 	),
 	'products.removeAttributeFromSet': z.boolean(),
 	'products.updateAttributeGroup': z.looseObject({
-		attribute_group_id: z.string().nullish(),
+		attribute_group_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_group_name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z
@@ -9379,13 +13803,15 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'products.listAttributes': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'products.createAttribute': z.looseObject({
 		extension_attributes: z
@@ -9410,14 +13836,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_visible: z.boolean().nullish(),
 		scope: z.string().nullish(),
 		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string(),
-		frontend_input: z.string(),
-		entity_type_id: z.string(),
-		is_required: z.boolean(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
 		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		is_user_defined: z.boolean().nullish(),
 		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 		backend_type: z.string().nullish(),
 		backend_model: z.string().nullish(),
@@ -9467,14 +13893,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_visible: z.boolean().nullish(),
 		scope: z.string().nullish(),
 		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string(),
-		frontend_input: z.string(),
-		entity_type_id: z.string(),
-		is_required: z.boolean(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
 		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		is_user_defined: z.boolean().nullish(),
 		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 		backend_type: z.string().nullish(),
 		backend_model: z.string().nullish(),
@@ -9517,14 +13943,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_visible: z.boolean().nullish(),
 		scope: z.string().nullish(),
 		attribute_id: z.union([z.string(), z.number()]).nullish(),
-		attribute_code: z.string(),
-		frontend_input: z.string(),
-		entity_type_id: z.string(),
-		is_required: z.boolean(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
 		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		is_user_defined: z.boolean().nullish(),
 		default_frontend_label: z.string().nullish(),
-		frontend_labels: z.array(z.looseObject({})),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 		backend_type: z.string().nullish(),
 		backend_model: z.string().nullish(),
@@ -9605,12 +14031,12 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'products.createOption': z.looseObject({
-		product_sku: z.string(),
+		product_sku: z.string().nullish(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string(),
-		type: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
-		is_require: z.boolean(),
+		title: z.string().nullish(),
+		type: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		is_require: z.boolean().nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		price_type: z.string().nullish(),
 		sku: z.string().nullish(),
@@ -9630,12 +14056,12 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'products.updateOption': z.looseObject({
-		product_sku: z.string(),
+		product_sku: z.string().nullish(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string(),
-		type: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
-		is_require: z.boolean(),
+		title: z.string().nullish(),
+		type: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		is_require: z.boolean().nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		price_type: z.string().nullish(),
 		sku: z.string().nullish(),
@@ -9712,13 +14138,13 @@ export const adobecommerceEndpointOutputSchemas = {
 	'products.updateStockItem': z.union([z.string(), z.number()]),
 	'products.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string(),
+		sku: z.string().nullish(),
 		name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.string().nullish(),
+		type_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		weight: z.union([z.string(), z.number()]).nullish(),
@@ -9775,13 +14201,13 @@ export const adobecommerceEndpointOutputSchemas = {
 	'products.delete': z.boolean(),
 	'products.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		sku: z.string(),
+		sku: z.string().nullish(),
 		name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		visibility: z.union([z.string(), z.number()]).nullish(),
-		type_id: z.string().nullish(),
+		type_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		weight: z.union([z.string(), z.number()]).nullish(),
@@ -9878,12 +14304,12 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'products.getOption': z.looseObject({
-		product_sku: z.string(),
+		product_sku: z.string().nullish(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
-		title: z.string(),
-		type: z.string(),
-		sort_order: z.union([z.string(), z.number()]),
-		is_require: z.boolean(),
+		title: z.string().nullish(),
+		type: z.string().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		is_require: z.boolean().nullish(),
 		price: z.union([z.string(), z.number()]).nullish(),
 		price_type: z.string().nullish(),
 		sku: z.string().nullish(),
@@ -9944,7 +14370,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		base_shipping_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_tax_amount: z.union([z.string(), z.number()]).nullish(),
-		weee_tax_applied_amount: z.union([z.string(), z.number()]),
+		weee_tax_applied_amount: z.union([z.string(), z.number()]).nullish(),
 		shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		base_shipping_tax_amount: z.union([z.string(), z.number()]).nullish(),
 		subtotal_incl_tax: z.union([z.string(), z.number()]).nullish(),
@@ -9956,12 +14382,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		coupon_code: z.string().nullish(),
 		items_qty: z.union([z.string(), z.number()]).nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
-		total_segments: z.array(
-			z.looseObject({
-				title: z.string().nullish(),
-				value: z.union([z.string(), z.number()]).nullish(),
-			}),
-		),
+		total_segments: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					value: z.union([z.string(), z.number()]).nullish(),
+				}),
+			)
+			.nullish(),
 		extension_attributes: z
 			.looseObject({
 				coupon_label: z.string().nullish(),
@@ -9984,33 +14412,35 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'requisitionLists.create': z.looseObject({
 		id: z.union([z.string(), z.number()]),
-		customer_id: z.union([z.string(), z.number()]),
-		name: z.string(),
-		updated_at: z.string(),
-		description: z.string(),
+		customer_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		description: z.string().nullish(),
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'returns.create': z.looseObject({
-		increment_id: z.string(),
-		entity_id: z.union([z.string(), z.number()]),
-		order_id: z.union([z.string(), z.number()]),
-		order_increment_id: z.string(),
-		store_id: z.union([z.string(), z.number()]),
-		customer_id: z.union([z.string(), z.number()]),
-		date_requested: z.string(),
-		customer_custom_email: z.string(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
+		entity_id: z.union([z.string(), z.number()]).nullish(),
+		order_id: z.union([z.string(), z.number()]).nullish(),
+		order_increment_id: z.union([z.string(), z.number()]).nullish(),
+		store_id: z.union([z.string(), z.number()]).nullish(),
+		customer_id: z.union([z.string(), z.number()]).nullish(),
+		date_requested: z.string().nullish(),
+		customer_custom_email: z.string().nullish(),
 		items: z.array(z.looseObject({ status: z.string().nullish() })),
 		status: z.string(),
-		comments: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		tracks: z.array(z.looseObject({})),
+		comments: z
+			.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		tracks: z.array(z.looseObject({})).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
 			.array(
@@ -10023,32 +14453,36 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'returns.list': z.looseObject({
 		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'returns.get': z.looseObject({
-		increment_id: z.string(),
-		entity_id: z.union([z.string(), z.number()]),
-		order_id: z.union([z.string(), z.number()]),
-		order_increment_id: z.string(),
-		store_id: z.union([z.string(), z.number()]),
-		customer_id: z.union([z.string(), z.number()]),
-		date_requested: z.string(),
-		customer_custom_email: z.string(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
+		entity_id: z.union([z.string(), z.number()]).nullish(),
+		order_id: z.union([z.string(), z.number()]).nullish(),
+		order_increment_id: z.union([z.string(), z.number()]).nullish(),
+		store_id: z.union([z.string(), z.number()]).nullish(),
+		customer_id: z.union([z.string(), z.number()]).nullish(),
+		date_requested: z.string().nullish(),
+		customer_custom_email: z.string().nullish(),
 		items: z.array(z.looseObject({ status: z.string().nullish() })),
 		status: z.string(),
-		comments: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		tracks: z.array(z.looseObject({})),
+		comments: z
+			.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		tracks: z.array(z.looseObject({})).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
 			.array(
@@ -10061,23 +14495,25 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'returns.delete': z.boolean(),
 	'returns.update': z.looseObject({
-		increment_id: z.string(),
-		entity_id: z.union([z.string(), z.number()]),
-		order_id: z.union([z.string(), z.number()]),
-		order_increment_id: z.string(),
-		store_id: z.union([z.string(), z.number()]),
-		customer_id: z.union([z.string(), z.number()]),
-		date_requested: z.string(),
-		customer_custom_email: z.string(),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
+		entity_id: z.union([z.string(), z.number()]).nullish(),
+		order_id: z.union([z.string(), z.number()]).nullish(),
+		order_increment_id: z.union([z.string(), z.number()]).nullish(),
+		store_id: z.union([z.string(), z.number()]).nullish(),
+		customer_id: z.union([z.string(), z.number()]).nullish(),
+		date_requested: z.string().nullish(),
+		customer_custom_email: z.string().nullish(),
 		items: z.array(z.looseObject({ status: z.string().nullish() })),
 		status: z.string(),
-		comments: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		tracks: z.array(z.looseObject({})),
+		comments: z
+			.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		tracks: z.array(z.looseObject({})).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
 			.array(
@@ -10096,25 +14532,29 @@ export const adobecommerceEndpointOutputSchemas = {
 				status: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'returns.listLabels': z.string(),
 	'returns.addTrackingNumber': z.boolean(),
 	'returns.listTrackingNumbers': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'returns.deleteTrackingNumber': z.boolean(),
 	'returnsAttributeMetadata.list': z.array(
@@ -10171,44 +14611,46 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 	),
 	'returnsAttributeMetadata.get': z.looseObject({
-		frontend_input: z.string(),
-		input_filter: z.string(),
-		store_label: z.string(),
-		validation_rules: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				value: z.string().nullish(),
-			}),
-		),
-		multiline_count: z.union([z.string(), z.number()]),
-		visible: z.boolean(),
-		required: z.boolean(),
-		data_model: z.string(),
-		options: z.array(z.looseObject({ value: z.string().nullish() })),
-		frontend_class: z.string(),
-		user_defined: z.boolean(),
-		sort_order: z.union([z.string(), z.number()]),
-		frontend_label: z.string(),
-		note: z.string(),
-		system: z.boolean(),
-		backend_type: z.string(),
+		frontend_input: z.string().nullish(),
+		input_filter: z.string().nullish(),
+		store_label: z.string().nullish(),
+		validation_rules: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					value: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		multiline_count: z.union([z.string(), z.number()]).nullish(),
+		visible: z.boolean().nullish(),
+		required: z.boolean().nullish(),
+		data_model: z.string().nullish(),
+		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+		frontend_class: z.string().nullish(),
+		user_defined: z.boolean().nullish(),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
+		frontend_label: z.string().nullish(),
+		note: z.string().nullish(),
+		system: z.boolean().nullish(),
+		backend_type: z.string().nullish(),
 		is_used_in_grid: z.boolean().nullish(),
 		is_visible_in_grid: z.boolean().nullish(),
 		is_filterable_in_grid: z.boolean().nullish(),
 		is_searchable_in_grid: z.boolean().nullish(),
-		attribute_code: z.string(),
+		attribute_code: z.string().nullish(),
 	}),
 	'salesRules.create': z.looseObject({
 		rule_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
 		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])),
+		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		from_date: z.string().nullish(),
 		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]),
-		is_active: z.boolean(),
+		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+		is_active: z.boolean().nullish(),
 		condition: z
 			.looseObject({
 				condition_type: z.string().nullish(),
@@ -10231,20 +14673,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				extension_attributes: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		stop_rules_processing: z.boolean(),
-		is_advanced: z.boolean(),
+		stop_rules_processing: z.boolean().nullish(),
+		is_advanced: z.boolean().nullish(),
 		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]),
+		discount_amount: z.union([z.string(), z.number()]).nullish(),
 		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]),
-		apply_to_shipping: z.boolean(),
-		times_used: z.union([z.string(), z.number()]),
-		is_rss: z.boolean(),
-		coupon_type: z.string(),
-		use_auto_generation: z.boolean(),
-		uses_per_coupon: z.union([z.string(), z.number()]),
+		discount_step: z.union([z.string(), z.number()]).nullish(),
+		apply_to_shipping: z.boolean().nullish(),
+		times_used: z.union([z.string(), z.number()]).nullish(),
+		is_rss: z.boolean().nullish(),
+		coupon_type: z.string().nullish(),
+		use_auto_generation: z.boolean().nullish(),
+		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
 		simple_free_shipping: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -10254,25 +14696,27 @@ export const adobecommerceEndpointOutputSchemas = {
 	}),
 	'salesRules.search': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'salesRules.get': z.looseObject({
 		rule_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
 		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])),
+		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		from_date: z.string().nullish(),
 		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]),
-		is_active: z.boolean(),
+		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+		is_active: z.boolean().nullish(),
 		condition: z
 			.looseObject({
 				condition_type: z.string().nullish(),
@@ -10295,20 +14739,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				extension_attributes: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		stop_rules_processing: z.boolean(),
-		is_advanced: z.boolean(),
+		stop_rules_processing: z.boolean().nullish(),
+		is_advanced: z.boolean().nullish(),
 		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]),
+		discount_amount: z.union([z.string(), z.number()]).nullish(),
 		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]),
-		apply_to_shipping: z.boolean(),
-		times_used: z.union([z.string(), z.number()]),
-		is_rss: z.boolean(),
-		coupon_type: z.string(),
-		use_auto_generation: z.boolean(),
-		uses_per_coupon: z.union([z.string(), z.number()]),
+		discount_step: z.union([z.string(), z.number()]).nullish(),
+		apply_to_shipping: z.boolean().nullish(),
+		times_used: z.union([z.string(), z.number()]).nullish(),
+		is_rss: z.boolean().nullish(),
+		coupon_type: z.string().nullish(),
+		use_auto_generation: z.boolean().nullish(),
+		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
 		simple_free_shipping: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -10321,12 +14765,12 @@ export const adobecommerceEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
 		description: z.string().nullish(),
-		website_ids: z.array(z.union([z.string(), z.number()])),
-		customer_group_ids: z.array(z.union([z.string(), z.number()])),
+		website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		customer_group_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		from_date: z.string().nullish(),
 		to_date: z.string().nullish(),
-		uses_per_customer: z.union([z.string(), z.number()]),
-		is_active: z.boolean(),
+		uses_per_customer: z.union([z.string(), z.number()]).nullish(),
+		is_active: z.boolean().nullish(),
 		condition: z
 			.looseObject({
 				condition_type: z.string().nullish(),
@@ -10349,20 +14793,20 @@ export const adobecommerceEndpointOutputSchemas = {
 				extension_attributes: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		stop_rules_processing: z.boolean(),
-		is_advanced: z.boolean(),
+		stop_rules_processing: z.boolean().nullish(),
+		is_advanced: z.boolean().nullish(),
 		product_ids: z.array(z.union([z.string(), z.number()])).nullish(),
-		sort_order: z.union([z.string(), z.number()]),
+		sort_order: z.union([z.string(), z.number()]).nullish(),
 		simple_action: z.string().nullish(),
-		discount_amount: z.union([z.string(), z.number()]),
+		discount_amount: z.union([z.string(), z.number()]).nullish(),
 		discount_qty: z.union([z.string(), z.number()]).nullish(),
-		discount_step: z.union([z.string(), z.number()]),
-		apply_to_shipping: z.boolean(),
-		times_used: z.union([z.string(), z.number()]),
-		is_rss: z.boolean(),
-		coupon_type: z.string(),
-		use_auto_generation: z.boolean(),
-		uses_per_coupon: z.union([z.string(), z.number()]),
+		discount_step: z.union([z.string(), z.number()]).nullish(),
+		apply_to_shipping: z.boolean().nullish(),
+		times_used: z.union([z.string(), z.number()]).nullish(),
+		is_rss: z.boolean().nullish(),
+		coupon_type: z.string().nullish(),
+		use_auto_generation: z.boolean().nullish(),
+		uses_per_coupon: z.union([z.string(), z.number()]).nullish(),
 		simple_free_shipping: z.string().nullish(),
 		extension_attributes: z
 			.looseObject({
@@ -10375,18 +14819,22 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		aggregations: z.looseObject({
-			buckets: z.array(z.record(z.string(), z.json())).nullish(),
-			bucket_names: z.array(z.string()).nullish(),
-		}),
-		search_criteria: z.looseObject({
-			request_name: z.string().nullish(),
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		aggregations: z
+			.looseObject({
+				buckets: z.array(z.record(z.string(), z.json())).nullish(),
+				bucket_names: z.array(z.string()).nullish(),
+			})
+			.nullish(),
+		search_criteria: z
+			.looseObject({
+				request_name: z.string().nullish(),
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'sharedCatalog.create': z.union([z.string(), z.number()]),
 	'sharedCatalog.list': z.looseObject({
@@ -10398,13 +14846,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'sharedCatalog.update': z.union([z.string(), z.number()]),
 	'sharedCatalog.assignCategories': z.boolean(),
@@ -10415,14 +14865,14 @@ export const adobecommerceEndpointOutputSchemas = {
 	'sharedCatalog.unassignProducts': z.boolean(),
 	'sharedCatalog.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		name: z.string(),
-		description: z.string(),
-		customer_group_id: z.union([z.string(), z.number()]),
-		type: z.union([z.string(), z.number()]),
-		created_at: z.string(),
-		created_by: z.union([z.string(), z.number()]),
-		store_id: z.union([z.string(), z.number()]),
-		tax_class_id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		description: z.string().nullish(),
+		customer_group_id: z.union([z.string(), z.number()]).nullish(),
+		type: z.union([z.string(), z.number()]).nullish(),
+		created_at: z.string().nullish(),
+		created_by: z.union([z.string(), z.number()]).nullish(),
+		store_id: z.union([z.string(), z.number()]).nullish(),
+		tax_class_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'sharedCatalog.delete': z.boolean(),
 	'sharedCatalog.assignCompanies': z.boolean(),
@@ -10434,8 +14884,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		email_sent: z.union([z.string(), z.number()]).nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		increment_id: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		packages: z.array(z.looseObject({})).nullish(),
 		shipment_status: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
@@ -10445,30 +14895,34 @@ export const adobecommerceEndpointOutputSchemas = {
 		total_weight: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		tracks: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				title: z.string().nullish(),
-			}),
-		),
-		comments: z.array(z.looseObject({ created_at: z.string().nullish() })),
+		tracks: z
+			.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					title: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		comments: z
+			.array(z.looseObject({ created_at: z.string().nullish() }))
+			.nullish(),
 		extension_attributes: z
 			.looseObject({ source_code: z.string().nullish() })
 			.nullish(),
 	}),
 	'shipments.addTracking': z.looseObject({
-		order_id: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		parent_id: z.union([z.string(), z.number()]),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
-		weight: z.union([z.string(), z.number()]),
-		qty: z.union([z.string(), z.number()]),
-		description: z.string(),
+		weight: z.union([z.string(), z.number()]).nullish(),
+		qty: z.union([z.string(), z.number()]).nullish(),
+		description: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		track_number: z.string(),
-		title: z.string(),
-		carrier_code: z.string(),
+		track_number: z.string().nullish(),
+		title: z.string().nullish(),
+		carrier_code: z.string().nullish(),
 	}),
 	'shipments.deleteTracking': z.boolean(),
 	'shipments.get': z.looseObject({
@@ -10477,8 +14931,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		email_sent: z.union([z.string(), z.number()]).nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
-		increment_id: z.string().nullish(),
-		order_id: z.union([z.string(), z.number()]),
+		increment_id: z.union([z.string(), z.number()]).nullish(),
+		order_id: z.union([z.string(), z.number()]).nullish(),
 		packages: z.array(z.looseObject({})).nullish(),
 		shipment_status: z.union([z.string(), z.number()]).nullish(),
 		shipping_address_id: z.union([z.string(), z.number()]).nullish(),
@@ -10488,121 +14942,133 @@ export const adobecommerceEndpointOutputSchemas = {
 		total_weight: z.union([z.string(), z.number()]).nullish(),
 		updated_at: z.string().nullish(),
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
-		tracks: z.array(
-			z.looseObject({
-				created_at: z.string().nullish(),
-				title: z.string().nullish(),
-			}),
-		),
-		comments: z.array(z.looseObject({ created_at: z.string().nullish() })),
+		tracks: z
+			.array(
+				z.looseObject({
+					created_at: z.string().nullish(),
+					title: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		comments: z
+			.array(z.looseObject({ created_at: z.string().nullish() }))
+			.nullish(),
 		extension_attributes: z
 			.looseObject({ source_code: z.string().nullish() })
 			.nullish(),
 	}),
 	'shipments.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'shipments.addComment': z.looseObject({
-		is_customer_notified: z.union([z.string(), z.number()]),
-		parent_id: z.union([z.string(), z.number()]),
+		is_customer_notified: z.union([z.string(), z.number()]).nullish(),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
-		comment: z.string(),
-		is_visible_on_front: z.union([z.string(), z.number()]),
+		comment: z.string().nullish(),
+		is_visible_on_front: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'shipments.getLabel': z.string(),
 	'shipments.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'stockItems.listLowStock': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			mapper_interface_name: z.string().nullish(),
-			criteria_list: z.array(z.record(z.string(), z.json())).nullish(),
-			filters: z.array(z.string()).nullish(),
-			orders: z.array(z.string()).nullish(),
-			limit: z.array(z.string()).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				mapper_interface_name: z.string().nullish(),
+				criteria_list: z.array(z.record(z.string(), z.json())).nullish(),
+				filters: z.array(z.string()).nullish(),
+				orders: z.array(z.string()).nullish(),
+				limit: z.array(z.string()).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'stockItems.get': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		product_id: z.union([z.string(), z.number()]).nullish(),
 		stock_id: z.union([z.string(), z.number()]).nullish(),
-		qty: z.union([z.string(), z.number()]),
-		is_in_stock: z.boolean(),
-		is_qty_decimal: z.boolean(),
-		show_default_notification_message: z.boolean(),
-		use_config_min_qty: z.boolean(),
-		min_qty: z.union([z.string(), z.number()]),
-		use_config_min_sale_qty: z.union([z.string(), z.number()]),
-		min_sale_qty: z.union([z.string(), z.number()]),
-		use_config_max_sale_qty: z.boolean(),
-		max_sale_qty: z.union([z.string(), z.number()]),
-		use_config_backorders: z.boolean(),
-		backorders: z.union([z.string(), z.number()]),
-		use_config_notify_stock_qty: z.boolean(),
-		notify_stock_qty: z.union([z.string(), z.number()]),
-		use_config_qty_increments: z.boolean(),
-		qty_increments: z.union([z.string(), z.number()]),
-		use_config_enable_qty_inc: z.boolean(),
-		enable_qty_increments: z.boolean(),
-		use_config_manage_stock: z.boolean(),
-		manage_stock: z.boolean(),
-		low_stock_date: z.string(),
-		is_decimal_divided: z.boolean(),
-		stock_status_changed_auto: z.union([z.string(), z.number()]),
+		qty: z.union([z.string(), z.number()]).nullish(),
+		is_in_stock: z.boolean().nullish(),
+		is_qty_decimal: z.boolean().nullish(),
+		show_default_notification_message: z.boolean().nullish(),
+		use_config_min_qty: z.boolean().nullish(),
+		min_qty: z.union([z.string(), z.number()]).nullish(),
+		use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+		min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+		use_config_max_sale_qty: z.boolean().nullish(),
+		max_sale_qty: z.union([z.string(), z.number()]).nullish(),
+		use_config_backorders: z.boolean().nullish(),
+		backorders: z.union([z.string(), z.number()]).nullish(),
+		use_config_notify_stock_qty: z.boolean().nullish(),
+		notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
+		use_config_qty_increments: z.boolean().nullish(),
+		qty_increments: z.union([z.string(), z.number()]).nullish(),
+		use_config_enable_qty_inc: z.boolean().nullish(),
+		enable_qty_increments: z.boolean().nullish(),
+		use_config_manage_stock: z.boolean().nullish(),
+		manage_stock: z.boolean().nullish(),
+		low_stock_date: z.string().nullish(),
+		is_decimal_divided: z.boolean().nullish(),
+		stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'stockStatuses.get': z.looseObject({
-		product_id: z.union([z.string(), z.number()]),
-		stock_id: z.union([z.string(), z.number()]),
-		qty: z.union([z.string(), z.number()]),
-		stock_status: z.union([z.string(), z.number()]),
-		stock_item: z.looseObject({
-			item_id: z.union([z.string(), z.number()]).nullish(),
-			product_id: z.union([z.string(), z.number()]).nullish(),
-			stock_id: z.union([z.string(), z.number()]).nullish(),
-			qty: z.union([z.string(), z.number()]).nullish(),
-			is_in_stock: z.boolean().nullish(),
-			is_qty_decimal: z.boolean().nullish(),
-			show_default_notification_message: z.boolean().nullish(),
-			use_config_min_qty: z.boolean().nullish(),
-			min_qty: z.union([z.string(), z.number()]).nullish(),
-			use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-			min_sale_qty: z.union([z.string(), z.number()]).nullish(),
-			use_config_max_sale_qty: z.boolean().nullish(),
-			max_sale_qty: z.union([z.string(), z.number()]).nullish(),
-			use_config_backorders: z.boolean().nullish(),
-			backorders: z.union([z.string(), z.number()]).nullish(),
-			use_config_notify_stock_qty: z.boolean().nullish(),
-			notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
-			use_config_qty_increments: z.boolean().nullish(),
-			qty_increments: z.union([z.string(), z.number()]).nullish(),
-			use_config_enable_qty_inc: z.boolean().nullish(),
-			enable_qty_increments: z.boolean().nullish(),
-			use_config_manage_stock: z.boolean().nullish(),
-			manage_stock: z.boolean().nullish(),
-			low_stock_date: z.string().nullish(),
-			is_decimal_divided: z.boolean().nullish(),
-			stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
+		product_id: z.union([z.string(), z.number()]).nullish(),
+		stock_id: z.union([z.string(), z.number()]).nullish(),
+		qty: z.union([z.string(), z.number()]).nullish(),
+		stock_status: z.union([z.string(), z.number()]).nullish(),
+		stock_item: z
+			.looseObject({
+				item_id: z.union([z.string(), z.number()]).nullish(),
+				product_id: z.union([z.string(), z.number()]).nullish(),
+				stock_id: z.union([z.string(), z.number()]).nullish(),
+				qty: z.union([z.string(), z.number()]).nullish(),
+				is_in_stock: z.boolean().nullish(),
+				is_qty_decimal: z.boolean().nullish(),
+				show_default_notification_message: z.boolean().nullish(),
+				use_config_min_qty: z.boolean().nullish(),
+				min_qty: z.union([z.string(), z.number()]).nullish(),
+				use_config_min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+				min_sale_qty: z.union([z.string(), z.number()]).nullish(),
+				use_config_max_sale_qty: z.boolean().nullish(),
+				max_sale_qty: z.union([z.string(), z.number()]).nullish(),
+				use_config_backorders: z.boolean().nullish(),
+				backorders: z.union([z.string(), z.number()]).nullish(),
+				use_config_notify_stock_qty: z.boolean().nullish(),
+				notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
+				use_config_qty_increments: z.boolean().nullish(),
+				qty_increments: z.union([z.string(), z.number()]).nullish(),
+				use_config_enable_qty_inc: z.boolean().nullish(),
+				enable_qty_increments: z.boolean().nullish(),
+				use_config_manage_stock: z.boolean().nullish(),
+				manage_stock: z.boolean().nullish(),
+				low_stock_date: z.string().nullish(),
+				is_decimal_divided: z.boolean().nullish(),
+				stock_status_changed_auto: z.union([z.string(), z.number()]).nullish(),
+				extension_attributes: z.record(z.string(), z.json()).nullish(),
+			})
+			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'store.listConfigs': z.array(
@@ -10660,47 +15126,49 @@ export const adobecommerceEndpointOutputSchemas = {
 	'taxClasses.create': z.string(),
 	'taxClasses.search': z.looseObject({
 		items: z.array(z.looseObject({})),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'taxClasses.update': z.string(),
 	'taxClasses.get': z.looseObject({
 		class_id: z.union([z.string(), z.number()]).nullish(),
-		class_name: z.string(),
-		class_type: z.string(),
+		class_name: z.string().nullish(),
+		class_type: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'taxClasses.delete': z.boolean(),
 	'taxRates.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.string(),
+		tax_country_id: z.union([z.string(), z.number()]).nullish(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
 		region_name: z.string().nullish(),
 		tax_postcode: z.string().nullish(),
 		zip_is_range: z.union([z.string(), z.number()]).nullish(),
 		zip_from: z.union([z.string(), z.number()]).nullish(),
 		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]),
-		code: z.string(),
+		rate: z.union([z.string(), z.number()]).nullish(),
+		code: z.string().nullish(),
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'taxRates.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.string(),
+		tax_country_id: z.union([z.string(), z.number()]).nullish(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
 		region_name: z.string().nullish(),
 		tax_postcode: z.string().nullish(),
 		zip_is_range: z.union([z.string(), z.number()]).nullish(),
 		zip_from: z.union([z.string(), z.number()]).nullish(),
 		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]),
-		code: z.string(),
+		rate: z.union([z.string(), z.number()]).nullish(),
+		code: z.string().nullish(),
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -10708,48 +15176,54 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'taxRates.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		tax_country_id: z.string(),
+		tax_country_id: z.union([z.string(), z.number()]).nullish(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
 		region_name: z.string().nullish(),
 		tax_postcode: z.string().nullish(),
 		zip_is_range: z.union([z.string(), z.number()]).nullish(),
 		zip_from: z.union([z.string(), z.number()]).nullish(),
 		zip_to: z.union([z.string(), z.number()]).nullish(),
-		rate: z.union([z.string(), z.number()]),
-		code: z.string(),
+		rate: z.union([z.string(), z.number()]).nullish(),
+		code: z.string().nullish(),
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'taxRates.delete': z.boolean(),
 	'taxRules.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		position: z.union([z.string(), z.number()]),
-		customer_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])),
+		code: z.string().nullish(),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		customer_tax_class_ids: z
+			.array(z.union([z.string(), z.number()]))
+			.nullish(),
+		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'taxRules.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		position: z.union([z.string(), z.number()]),
-		customer_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])),
+		code: z.string().nullish(),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		customer_tax_class_ids: z
+			.array(z.union([z.string(), z.number()]))
+			.nullish(),
+		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -10757,23 +15231,27 @@ export const adobecommerceEndpointOutputSchemas = {
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'taxRules.delete': z.boolean(),
 	'taxRules.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		position: z.union([z.string(), z.number()]),
-		customer_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		product_tax_class_ids: z.array(z.union([z.string(), z.number()])),
-		tax_rate_ids: z.array(z.union([z.string(), z.number()])),
+		code: z.string().nullish(),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		customer_tax_class_ids: z
+			.array(z.union([z.string(), z.number()]))
+			.nullish(),
+		product_tax_class_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+		tax_rate_ids: z.array(z.union([z.string(), z.number()])).nullish(),
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
@@ -10784,13 +15262,15 @@ export const adobecommerceEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			}),
 		),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'team.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -10809,29 +15289,363 @@ export const adobecommerceEndpointOutputSchemas = {
 	'team.update': z.boolean(),
 	'transactions.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
-		search_criteria: z.looseObject({
-			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-			page_size: z.union([z.string(), z.number()]).nullish(),
-			current_page: z.union([z.string(), z.number()]).nullish(),
-		}),
-		total_count: z.union([z.string(), z.number()]),
+		search_criteria: z
+			.looseObject({
+				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+				page_size: z.union([z.string(), z.number()]).nullish(),
+				current_page: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
+		total_count: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'transactions.get': z.looseObject({
-		transaction_id: z.union([z.string(), z.number()]),
+		transaction_id: z.union([z.string(), z.number()]).nullish(),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
-		order_id: z.union([z.string(), z.number()]),
-		payment_id: z.union([z.string(), z.number()]),
-		txn_id: z.string(),
-		parent_txn_id: z.string(),
-		txn_type: z.string(),
-		is_closed: z.union([z.string(), z.number()]),
+		order_id: z.union([z.string(), z.number()]).nullish(),
+		payment_id: z.union([z.string(), z.number()]).nullish(),
+		txn_id: z.union([z.string(), z.number()]).nullish(),
+		parent_txn_id: z.union([z.string(), z.number()]).nullish(),
+		txn_type: z.string().nullish(),
+		is_closed: z.union([z.string(), z.number()]).nullish(),
 		additional_information: z.array(z.string()).nullish(),
-		created_at: z.string(),
-		child_transactions: z.array(
-			z.looseObject({ created_at: z.string().nullish() }),
-		),
+		created_at: z.string().nullish(),
+		child_transactions: z
+			.array(z.looseObject({ created_at: z.string().nullish() }))
+			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
 	'carts.listCoupons': z.array(z.string()),
+	'products.createWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		sku: z.string().nullish(),
+		name: z.string().nullish(),
+		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+		price: z.union([z.string(), z.number()]).nullish(),
+		status: z.union([z.string(), z.number()]).nullish(),
+		visibility: z.union([z.string(), z.number()]).nullish(),
+		type_id: z.union([z.string(), z.number()]).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		weight: z.union([z.string(), z.number()]).nullish(),
+		extension_attributes: z
+			.looseObject({
+				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+				category_links: z.array(z.record(z.string(), z.json())).nullish(),
+				stock_item: z.looseObject({}).nullish(),
+				discounts: z.array(z.record(z.string(), z.json())).nullish(),
+				bundle_product_options: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				downloadable_product_links: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				downloadable_product_samples: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+				configurable_product_options: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				configurable_product_links: z
+					.array(z.union([z.string(), z.number()]))
+					.nullish(),
+			})
+			.nullish(),
+		product_links: z.array(z.looseObject({})).nullish(),
+		options: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					type: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		media_gallery_entries: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		tier_prices: z
+			.array(
+				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+			)
+			.nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'categories.createWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_active: z.boolean().nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		level: z.union([z.string(), z.number()]).nullish(),
+		children: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		path: z.string().nullish(),
+		available_sort_by: z.array(z.string()).nullish(),
+		include_in_menu: z.boolean().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'categories.updateWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		parent_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_active: z.boolean().nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		level: z.union([z.string(), z.number()]).nullish(),
+		children: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		path: z.string().nullish(),
+		available_sort_by: z.array(z.string()).nullish(),
+		include_in_menu: z.boolean().nullish(),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'cmsBlocks.createWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		identifier: z.string().nullish(),
+		title: z.string().nullish(),
+		content: z.string().nullish(),
+		creation_time: z.string().nullish(),
+		update_time: z.string().nullish(),
+		active: z.boolean().nullish(),
+	}),
+	'cmsBlocks.updateWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		identifier: z.string().nullish(),
+		title: z.string().nullish(),
+		content: z.string().nullish(),
+		creation_time: z.string().nullish(),
+		update_time: z.string().nullish(),
+		active: z.boolean().nullish(),
+	}),
+	'cmsPages.createWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		identifier: z.string().nullish(),
+		title: z.string().nullish(),
+		page_layout: z.string().nullish(),
+		meta_title: z.string().nullish(),
+		meta_keywords: z.string().nullish(),
+		meta_description: z.string().nullish(),
+		content_heading: z.string().nullish(),
+		content: z.string().nullish(),
+		creation_time: z.string().nullish(),
+		update_time: z.string().nullish(),
+		sort_order: z.string().nullish(),
+		layout_update_xml: z.string().nullish(),
+		custom_theme: z.string().nullish(),
+		custom_root_template: z.string().nullish(),
+		custom_layout_update_xml: z.string().nullish(),
+		custom_theme_from: z.string().nullish(),
+		custom_theme_to: z.string().nullish(),
+		active: z.boolean().nullish(),
+	}),
+	'cmsPages.updateWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		identifier: z.string().nullish(),
+		title: z.string().nullish(),
+		page_layout: z.string().nullish(),
+		meta_title: z.string().nullish(),
+		meta_keywords: z.string().nullish(),
+		meta_description: z.string().nullish(),
+		content_heading: z.string().nullish(),
+		content: z.string().nullish(),
+		creation_time: z.string().nullish(),
+		update_time: z.string().nullish(),
+		sort_order: z.string().nullish(),
+		layout_update_xml: z.string().nullish(),
+		custom_theme: z.string().nullish(),
+		custom_root_template: z.string().nullish(),
+		custom_layout_update_xml: z.string().nullish(),
+		custom_theme_from: z.string().nullish(),
+		custom_theme_to: z.string().nullish(),
+		active: z.boolean().nullish(),
+	}),
+	'products.createAttributeWithVisibility': z.looseObject({
+		extension_attributes: z
+			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+			.nullish(),
+		is_wysiwyg_enabled: z.boolean().nullish(),
+		is_html_allowed_on_front: z.boolean().nullish(),
+		used_for_sort_by: z.boolean().nullish(),
+		is_filterable: z.boolean().nullish(),
+		is_filterable_in_search: z.boolean().nullish(),
+		is_used_in_grid: z.boolean().nullish(),
+		is_visible_in_grid: z.boolean().nullish(),
+		is_filterable_in_grid: z.boolean().nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		apply_to: z.array(z.string()).nullish(),
+		is_searchable: z.string().nullish(),
+		is_visible_in_advanced_search: z.string().nullish(),
+		is_comparable: z.string().nullish(),
+		is_used_for_promo_rules: z.string().nullish(),
+		is_visible_on_front: z.string().nullish(),
+		used_in_product_listing: z.string().nullish(),
+		is_visible: z.boolean().nullish(),
+		scope: z.string().nullish(),
+		attribute_id: z.union([z.string(), z.number()]).nullish(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
+		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+		is_user_defined: z.boolean().nullish(),
+		default_frontend_label: z.string().nullish(),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
+		note: z.string().nullish(),
+		backend_type: z.string().nullish(),
+		backend_model: z.string().nullish(),
+		source_model: z.string().nullish(),
+		default_value: z.string().nullish(),
+		is_unique: z.string().nullish(),
+		frontend_class: z.string().nullish(),
+		validation_rules: z
+			.array(z.looseObject({ value: z.string().nullish() }))
+			.nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'products.updateAttributeWithVisibility': z.looseObject({
+		extension_attributes: z
+			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
+			.nullish(),
+		is_wysiwyg_enabled: z.boolean().nullish(),
+		is_html_allowed_on_front: z.boolean().nullish(),
+		used_for_sort_by: z.boolean().nullish(),
+		is_filterable: z.boolean().nullish(),
+		is_filterable_in_search: z.boolean().nullish(),
+		is_used_in_grid: z.boolean().nullish(),
+		is_visible_in_grid: z.boolean().nullish(),
+		is_filterable_in_grid: z.boolean().nullish(),
+		position: z.union([z.string(), z.number()]).nullish(),
+		apply_to: z.array(z.string()).nullish(),
+		is_searchable: z.string().nullish(),
+		is_visible_in_advanced_search: z.string().nullish(),
+		is_comparable: z.string().nullish(),
+		is_used_for_promo_rules: z.string().nullish(),
+		is_visible_on_front: z.string().nullish(),
+		used_in_product_listing: z.string().nullish(),
+		is_visible: z.boolean().nullish(),
+		scope: z.string().nullish(),
+		attribute_id: z.union([z.string(), z.number()]).nullish(),
+		attribute_code: z.string().nullish(),
+		frontend_input: z.string().nullish(),
+		entity_type_id: z.union([z.string(), z.number()]).nullish(),
+		is_required: z.boolean().nullish(),
+		options: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
+		is_user_defined: z.boolean().nullish(),
+		default_frontend_label: z.string().nullish(),
+		frontend_labels: z.array(z.looseObject({})).nullish(),
+		note: z.string().nullish(),
+		backend_type: z.string().nullish(),
+		backend_model: z.string().nullish(),
+		source_model: z.string().nullish(),
+		default_value: z.string().nullish(),
+		is_unique: z.string().nullish(),
+		frontend_class: z.string().nullish(),
+		validation_rules: z
+			.array(z.looseObject({ value: z.string().nullish() }))
+			.nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'products.updateWithVisibility': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		sku: z.string().nullish(),
+		name: z.string().nullish(),
+		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
+		price: z.union([z.string(), z.number()]).nullish(),
+		status: z.union([z.string(), z.number()]).nullish(),
+		visibility: z.union([z.string(), z.number()]).nullish(),
+		type_id: z.union([z.string(), z.number()]).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		weight: z.union([z.string(), z.number()]).nullish(),
+		extension_attributes: z
+			.looseObject({
+				website_ids: z.array(z.union([z.string(), z.number()])).nullish(),
+				category_links: z.array(z.record(z.string(), z.json())).nullish(),
+				stock_item: z.looseObject({}).nullish(),
+				discounts: z.array(z.record(z.string(), z.json())).nullish(),
+				bundle_product_options: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				downloadable_product_links: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				downloadable_product_samples: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				giftcard_amounts: z.array(z.record(z.string(), z.json())).nullish(),
+				configurable_product_options: z
+					.array(z.record(z.string(), z.json()))
+					.nullish(),
+				configurable_product_links: z
+					.array(z.union([z.string(), z.number()]))
+					.nullish(),
+			})
+			.nullish(),
+		product_links: z.array(z.looseObject({})).nullish(),
+		options: z
+			.array(
+				z.looseObject({
+					title: z.string().nullish(),
+					type: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		media_gallery_entries: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		tier_prices: z
+			.array(
+				z.looseObject({ value: z.union([z.string(), z.number()]).nullish() }),
+			)
+			.nullish(),
+		custom_attributes: z
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'images.download': FileOutputSchema,
+	'images.upload': z.union([z.number(), z.string()]),
 };
