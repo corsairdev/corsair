@@ -15,8 +15,8 @@ pnpm add @corsair-dev/bugcrowd
 | `accessInvitations.create` | `bugcrowd.api.accessInvitations.create` | `destructive` | Create access invite. |
 | `accessInvitations.delete` | `bugcrowd.api.accessInvitations.delete` | `destructive` | Delete an invitation. |
 | `accessInvitations.list` | `bugcrowd.api.accessInvitations.list` | `read` | Index invitations. |
-| `authenticationLogs.list` | `bugcrowd.api.authenticationLogs.list` | `read` | Index auth logs. |
-| `authorizationLogs.list` | `bugcrowd.api.authorizationLogs.list` | `read` | Index auth logs. |
+| `authenticationLogs.list` | `bugcrowd.api.authenticationLogs.list` | `read` | List authentication attempts and sign-in activity. |
+| `authorizationLogs.list` | `bugcrowd.api.authorizationLogs.list` | `read` | List authorization decisions about access to Bugcrowd resources. |
 | `claimTickets.create` | `bugcrowd.api.claimTickets.create` | `destructive` | Create a single-use link for a reporter to claim a submission. |
 | `comments.create` | `bugcrowd.api.comments.create` | `destructive` | Create a comment. |
 | `disclosureRequests.list` | `bugcrowd.api.disclosureRequests.list` | `read` | Index requests. |

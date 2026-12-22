@@ -27,6 +27,7 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 	const value = values[0]?.[1];
 	return values.length === 1 && typeof value === 'string' ? value : undefined;
 }
+// Values from the wire are untrusted until the response or event schema validates them.
 function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 	try {
 		if (!raw || (typeof raw !== 'object' && typeof raw !== 'string')) return;
@@ -103,7 +104,16 @@ const received: CorsairWebhook<
 export const webhooks = { events: { received } };
 export const webhookSchemas = {
 	'events.received': {
-		payload: eventSchema,
+		payload: z.looseObject({
+			data: z.looseObject({
+				id: opaque,
+				type: z.literal('event'),
+				attributes: z.looseObject({ key: z.string() }),
+				relationships: z.looseObject({
+					resource: z.looseObject({ data: z.looseObject({ id: opaque }) }),
+				}),
+			}),
+		}),
 		response: eventSchema,
 		description: 'Signed Bugcrowd delivery. Customer content is omitted.',
 	},

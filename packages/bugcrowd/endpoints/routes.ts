@@ -135,7 +135,8 @@ export const routes = {
 	'authorizationLogs.list': {
 		method: 'GET',
 		path: '/authorization_logs',
-		description: 'Index auth logs.',
+		description:
+			'List authorization decisions about access to Bugcrowd resources.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -177,7 +178,7 @@ export const routes = {
 	'authenticationLogs.list': {
 		method: 'GET',
 		path: '/authentication_logs',
-		description: 'Index auth logs.',
+		description: 'List authentication attempts and sign-in activity.',
 		riskLevel: 'read',
 		empty: false,
 	},

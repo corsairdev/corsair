@@ -57,6 +57,7 @@ const ownedMaps = new Set([
 	'customFields',
 	'attributes',
 ]);
+// Values from the wire are untrusted until the response or event schema validates them.
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
@@ -152,11 +153,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'Bugcrowd connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
