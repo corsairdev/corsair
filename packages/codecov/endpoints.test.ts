@@ -61,7 +61,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -109,10 +109,23 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			['textFile', 'binary'].includes(c.reply)
+				? null
+				: ['logs', 'text'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	if (['binary', 'textFile'].includes(c.reply))
+		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
+	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -197,6 +210,7 @@ it('rejects a malformed key without echoing it', async () => {
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -225,4 +239,16 @@ it('reads nested paths and retains commit state', async () => {
 	expect(await call(commit.id, commit.args)).toMatchObject({
 		state: 'pending',
 	});
+});
+
+it('reports oversized files without reading the stream', async () => {
+	const c = cases.find((v) =>
+		['logs', 'binary', 'textFile'].includes(v.reply),
+	)!;
+	mock.mockResolvedValueOnce(
+		new Response('file', {
+			headers: { 'Content-Length': String(300 * 1024 * 1024) },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
 });

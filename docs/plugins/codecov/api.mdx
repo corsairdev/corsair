@@ -14,7 +14,7 @@ description: "API reference for the Codecov plugin in Corsair: every `codecov.ap
 
 `branches.get`
 
-Branch detail.
+Returns a single branch by name.
 
 **Risk:** `read`
 
@@ -88,7 +88,7 @@ await corsair.codecov.api.branches.get({
 
 `branches.list`
 
-Branch list.
+Returns a paginated list of branches for the specified repository.
 
 **Risk:** `read`
 
@@ -147,7 +147,7 @@ await corsair.codecov.api.branches.list({
 
 `commits.get`
 
-Commit detail.
+Returns a single commit by commitid (SHA).
 
 **Risk:** `read`
 
@@ -251,7 +251,7 @@ await corsair.codecov.api.commits.get({
 
 `commits.list`
 
-Commit list.
+Returns a paginated list of commits for the specified repository.
 
 **Risk:** `read`
 
@@ -329,7 +329,7 @@ await corsair.codecov.api.commits.list({
 
 `commits.uploadsList`
 
-Commit uploads.
+Returns a paginated list of uploads for a single commit by commitid (SHA).
 
 **Risk:** `read`
 
@@ -438,7 +438,7 @@ await corsair.codecov.api.compare.componentsGet({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `component_id` | `string \| null` | No | — |
+| `component_id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `base_report_totals` | `object \| null` | No | — |
 | `head_report_totals` | `object \| null` | No | — |
@@ -517,7 +517,7 @@ await corsair.codecov.api.compare.componentsGet({
 
 `compare.fileGet`
 
-File comparison.
+Returns a comparison for a specific file path.
 
 **Risk:** `read`
 
@@ -613,7 +613,7 @@ await corsair.codecov.api.compare.fileGet({
 
 `compare.flagsGet`
 
-Flag comparison.
+Returns flag comparisons.
 
 **Risk:** `read`
 
@@ -699,7 +699,7 @@ await corsair.codecov.api.compare.flagsGet({
 
 `compare.get`
 
-Comparison.
+Returns a comparison for either a pair of commits or a pull.
 
 **Risk:** `read`
 
@@ -815,7 +815,7 @@ await corsair.codecov.api.compare.get({
 
 `compare.impactedFilesGet`
 
-Impacted files comparison.
+Returns a comparison for either a pair of commits or a pull.
 
 **Risk:** `read`
 
@@ -932,7 +932,7 @@ await corsair.codecov.api.compare.impactedFilesGet({
 
 `compare.segmentsGet`
 
-Segmented file comparison.
+Returns a comparison for a specific file path only showing the segments.
 
 **Risk:** `read`
 
@@ -976,7 +976,7 @@ await corsair.codecov.api.compare.segmentsGet({
 
 `components.list`
 
-Component list.
+Returns a list of components for the specified repository.
 
 **Risk:** `read`
 
@@ -1003,7 +1003,7 @@ await corsair.codecov.api.components.list({ owner_username: 'acme', repo_name: '
 
 ```text
 {
-  component_id?: string | null,
+  component_id?: string | number | null,
   name?: string | null,
   coverage?: number | string | null
 }[]
@@ -1020,7 +1020,7 @@ await corsair.codecov.api.components.list({ owner_username: 'acme', repo_name: '
 
 `coverage.list`
 
-Coverage trend.
+Returns a paginated list of timeseries measurements aggregated by the specified.
 
 **Risk:** `read`
 
@@ -1080,11 +1080,59 @@ await corsair.codecov.api.coverage.list({
 
 ## File
 
+### downloadReport
+
+`file.downloadReport`
+
+Download the JSON coverage report for a repository file as a Corsair file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.file.downloadReport({
+	owner_username: 'acme',
+	path: 'sample',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
 ### reportGet
 
 `file.reportGet`
 
-File coverage report.
+Similar to the coverage report endpoint but only returns coverage info for a single.
 
 **Risk:** `read`
 
@@ -1152,7 +1200,7 @@ await corsair.codecov.api.file.reportGet({
 
 `flags.coverageList`
 
-Coverage trend.
+Returns a paginated list of timeseries measurements aggregated by the specified.
 
 **Risk:** `read`
 
@@ -1216,7 +1264,7 @@ await corsair.codecov.api.flags.coverageList({
 
 `flags.list`
 
-Flag list.
+Returns a paginated list of flags for the specified repository.
 
 **Risk:** `read`
 
@@ -1273,7 +1321,7 @@ await corsair.codecov.api.flags.list({
 
 `owners.get`
 
-Owner detail.
+Returns a single owner by name.
 
 **Risk:** `read`
 
@@ -1305,7 +1353,7 @@ await corsair.codecov.api.owners.get({ owner_username: 'acme', service: 'github'
 
 `owners.list`
 
-Service owners.
+Returns all owners to which the currently authenticated user has access.
 
 **Risk:** `read`
 
@@ -1354,7 +1402,7 @@ await corsair.codecov.api.owners.list({ page: 1, page_size: 1, service: 'github'
 
 `pulls.get`
 
-Pull detail.
+Returns a single pull by ID.
 
 **Risk:** `read`
 
@@ -1450,7 +1498,7 @@ await corsair.codecov.api.pulls.get({
 
 `pulls.list`
 
-Pull list.
+Returns a paginated list of pulls for the specified repository.
 
 **Risk:** `read`
 
@@ -1544,7 +1592,7 @@ await corsair.codecov.api.pulls.list({
 
 `report.get`
 
-Commit coverage report.
+Similar to the coverage totals endpoint but also returns line-by-line.
 
 **Risk:** `read`
 
@@ -1557,7 +1605,7 @@ await corsair.codecov.api.report.get({ owner_username: 'acme', repo_name: 'billi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `branch` | `string` | No | — |
-| `component_id` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
 | `flag` | `string` | No | — |
 | `owner_username` | `string` | Yes | — |
 | `path` | `string` | No | — |
@@ -1630,7 +1678,7 @@ await corsair.codecov.api.report.get({ owner_username: 'acme', repo_name: 'billi
 
 `report.treeGet`
 
-Coverage report tree.
+Returns a hierarchical view of the report that matches the file structure of the covered files.
 
 **Risk:** `read`
 
@@ -1643,7 +1691,7 @@ await corsair.codecov.api.report.treeGet({ owner_username: 'acme', repo_name: 'b
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `branch` | `string` | No | — |
-| `component_id` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
 | `depth` | `string` | No | — |
 | `flag` | `string` | No | — |
 | `owner_username` | `string` | Yes | — |
@@ -1676,7 +1724,7 @@ await corsair.codecov.api.report.treeGet({ owner_username: 'acme', repo_name: 'b
 
 `repositories.get`
 
-Repository detail.
+Returns a single repository by name.
 
 **Risk:** `read`
 
@@ -1748,7 +1796,7 @@ await corsair.codecov.api.repositories.get({ owner_username: 'acme', repo_name: 
 
 `repositories.list`
 
-Repository list.
+Returns a paginated list of repositories for the specified provider service and owner username.
 
 **Risk:** `read`
 
@@ -1829,7 +1877,7 @@ await corsair.codecov.api.repositories.list({
 
 `test.analyticsList`
 
-Test analytics list.
+Returns a list of test analytics for the specified repository.
 
 **Risk:** `read`
 
@@ -1874,7 +1922,7 @@ await corsair.codecov.api.test.analyticsList({
 
 ```text
 {
-  test_id?: string | null,
+  test_id?: string | number | null,
   name?: string | null,
   classname?: string | null,
   testsuite?: string | null,
@@ -1921,10 +1969,10 @@ await corsair.codecov.api.test.resultsGet({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `branch` | `string` | No | — |
-| `commit_id` | `string` | No | — |
+| `commit_id` | `string \| number` | No | — |
 | `duration_max` | `number` | No | — |
 | `duration_min` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `outcome` | `string` | No | — |
 | `owner_username` | `string` | Yes | — |
 | `repo_name` | `string` | Yes | — |
@@ -1936,7 +1984,7 @@ await corsair.codecov.api.test.resultsGet({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `test_id` | `string \| null` | No | — |
+| `test_id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `classname` | `string \| null` | No | — |
 | `testsuite` | `string \| null` | No | — |
@@ -1980,7 +2028,7 @@ await corsair.codecov.api.test.resultsList({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `branch` | `string` | No | — |
-| `commit_id` | `string` | No | — |
+| `commit_id` | `string \| number` | No | — |
 | `duration_max` | `number` | No | — |
 | `duration_min` | `number` | No | — |
 | `outcome` | `string` | No | — |
@@ -2006,7 +2054,7 @@ await corsair.codecov.api.test.resultsList({
 
 ```text
 {
-  test_id?: string | null,
+  test_id?: string | number | null,
   name?: string | null,
   classname?: string | null,
   testsuite?: string | null,
@@ -2037,7 +2085,7 @@ await corsair.codecov.api.test.resultsList({
 
 `totals.get`
 
-Commit coverage totals.
+Returns the coverage totals for a given commit and the.
 
 **Risk:** `read`
 
@@ -2050,7 +2098,7 @@ await corsair.codecov.api.totals.get({ owner_username: 'acme', repo_name: 'billi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `branch` | `string` | No | — |
-| `component_id` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
 | `flag` | `string` | No | — |
 | `owner_username` | `string` | Yes | — |
 | `path` | `string` | No | — |
@@ -2125,7 +2173,7 @@ await corsair.codecov.api.totals.get({ owner_username: 'acme', repo_name: 'billi
 
 `users.get`
 
-User detail.
+Returns a user for the specified owner_username or ownerid.
 
 **Risk:** `read`
 
@@ -2162,7 +2210,7 @@ await corsair.codecov.api.users.get({ owner_username: 'acme', service: 'github',
 
 `users.list`
 
-User list.
+Returns a paginated list of users for the specified owner (org).
 
 **Risk:** `read`
 
@@ -2222,7 +2270,7 @@ await corsair.codecov.api.users.list({
 
 `users.setActivation`
 
-Update a user.
+Updates a user for the specified owner_username or ownerid.
 
 **Risk:** `destructive`
 

@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
@@ -278,7 +279,7 @@ const modelReportTotals1 = z.looseObject({
 	complexity_ratio: numeric.nullish(),
 });
 const modelComponentComparison = z.looseObject({
-	component_id: z.string().nullish(),
+	component_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	base_report_totals: modelReportTotals1.nullish(),
 	head_report_totals: modelReportTotals1.nullish(),
@@ -312,7 +313,7 @@ const modelImpactedFileSegments = z.looseObject({
 	segments: z.string().nullish(),
 });
 const modelComponent = z.looseObject({
-	component_id: z.string().nullish(),
+	component_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	coverage: numeric.nullish(),
 });
@@ -500,7 +501,7 @@ const modelTree = z.looseObject({
 	misses: numeric.nullish(),
 });
 const modelTestrun1 = z.looseObject({
-	test_id: z.string().nullish(),
+	test_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	classname: z.string().nullish(),
 	testsuite: z.string().nullish(),
@@ -524,7 +525,7 @@ const modelPaginatedTestrunList = z.looseObject({
 	results: z.array(modelTestrun1).nullish(),
 });
 const modelTestrun = z.looseObject({
-	test_id: z.string().nullish(),
+	test_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	classname: z.string().nullish(),
 	testsuite: z.string().nullish(),
@@ -907,7 +908,7 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'report.get': z.strictObject({
 		branch: z.string().min(1).optional(),
-		component_id: z.string().min(1).optional(),
+		component_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		flag: z.string().min(1).optional(),
 		owner_username: z.string().min(1),
 		path: z.string().min(1).optional(),
@@ -924,7 +925,7 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'report.treeGet': z.strictObject({
 		branch: z.string().min(1).optional(),
-		component_id: z.string().min(1).optional(),
+		component_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		depth: z.string().min(1).optional(),
 		flag: z.string().min(1).optional(),
 		owner_username: z.string().min(1),
@@ -954,7 +955,7 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'test.resultsList': z.strictObject({
 		branch: z.string().min(1).optional(),
-		commit_id: z.string().min(1).optional(),
+		commit_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		duration_max: z.number().int().optional(),
 		duration_min: z.number().int().optional(),
 		outcome: z.string().min(1).optional(),
@@ -966,10 +967,10 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'test.resultsGet': z.strictObject({
 		branch: z.string().min(1).optional(),
-		commit_id: z.string().min(1).optional(),
+		commit_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		duration_max: z.number().int().optional(),
 		duration_min: z.number().int().optional(),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int()]),
 		outcome: z.string().min(1).optional(),
 		owner_username: z.string().min(1),
 		repo_name: z.string().min(1),
@@ -977,7 +978,7 @@ export const codecovEndpointInputSchemas = {
 	}),
 	'totals.get': z.strictObject({
 		branch: z.string().min(1).optional(),
-		component_id: z.string().min(1).optional(),
+		component_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		flag: z.string().min(1).optional(),
 		owner_username: z.string().min(1),
 		path: z.string().min(1).optional(),
@@ -1026,6 +1027,21 @@ export const codecovEndpointInputSchemas = {
 		user_username_or_ownerid: z.string().min(1),
 		body: requestPatchedUserUpdateActivation,
 	}),
+	'file.downloadReport': z.strictObject({
+		branch: z.string().min(1).optional(),
+		owner_username: z.string().min(1),
+		path: z.string().min(1),
+		repo_name: z.string().min(1),
+		service: z.enum([
+			'bitbucket',
+			'bitbucket_server',
+			'github',
+			'github_enterprise',
+			'gitlab',
+			'gitlab_enterprise',
+		]),
+		sha: z.string().min(1).optional(),
+	}),
 };
 export const codecovEndpointOutputSchemas = {
 	'owners.list': modelPaginatedOwnerList,
@@ -1059,4 +1075,5 @@ export const codecovEndpointOutputSchemas = {
 	'users.list': modelPaginatedUserList,
 	'users.get': modelUser,
 	'users.setActivation': responseUser,
+	'file.downloadReport': FileOutputSchema,
 };

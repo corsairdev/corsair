@@ -71,7 +71,10 @@ export const endpoints = {
 	},
 	components: { list: operation('components.list') },
 	coverage: { list: operation('coverage.list') },
-	file: { reportGet: operation('file.reportGet') },
+	file: {
+		reportGet: operation('file.reportGet'),
+		downloadReport: operation('file.downloadReport'),
+	},
 	flags: {
 		list: operation('flags.list'),
 		coverageList: operation('flags.coverageList'),
