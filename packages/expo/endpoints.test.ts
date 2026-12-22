@@ -203,3 +203,14 @@ it('never exposes the remote session credential', async () => {
 	mock.mockResolvedValueOnce(Response.json(value));
 	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });
+it('rejects partial GraphQL data without leaking provider errors', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { meActor: { id: 'partial', __typename: 'User' } },
+			errors: [{ message: key }],
+		}),
+	);
+	const error = await api.account.current({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+});

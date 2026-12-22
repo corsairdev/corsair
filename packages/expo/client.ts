@@ -169,7 +169,10 @@ export async function send(
 			return { base64: Buffer.from(data).toString('base64') };
 		}
 
-		return sanitize(JSON.parse(await read(response)));
+		const decoded = JSON.parse(await read(response));
+		if (graph && Array.isArray(decoded?.errors) && decoded.errors.length)
+			return;
+		return sanitize(decoded);
 	} catch {
 		return undefined;
 	}
