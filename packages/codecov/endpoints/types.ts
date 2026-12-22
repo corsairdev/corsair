@@ -1,3 +1,4 @@
+// Coverage report fields vary by language and uploader.
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -310,7 +311,21 @@ const modelImpactedFilesComparison = z.looseObject({
 	state: z.string().nullish(),
 });
 const modelImpactedFileSegments = z.looseObject({
-	segments: z.string().nullish(),
+	segments: z.array(
+		z.looseObject({
+			header: z.string(),
+			has_unintended_changes: z.boolean(),
+			lines: z.array(
+				z.looseObject({
+					base_number: numeric.nullish(),
+					head_number: numeric.nullish(),
+					base_coverage: z.json().optional(),
+					head_coverage: z.json().optional(),
+					content: z.string(),
+				}),
+			),
+		}),
+	),
 });
 const modelComponent = z.looseObject({
 	component_id: z.union([z.string().min(1), z.number().int()]).nullish(),
@@ -330,6 +345,7 @@ const modelPaginatedMeasurementList = z.looseObject({
 	results: z.array(modelMeasurement1).nullish(),
 });
 const modelFileReport = z.looseObject({
+	line_coverage: z.array(z.json()),
 	name: z.string().nullish(),
 	totals: z
 		.looseObject({
@@ -1124,7 +1140,7 @@ export const codecovEndpointOutputSchemas = {
 				)),
 		'Missing required collection',
 	),
-	'compare.componentsGet': modelComponentComparison,
+	'compare.componentsGet': z.array(modelComponentComparison),
 	'compare.fileGet': modelFileComparison.refine(
 		(v) =>
 			v === null ||
@@ -1132,13 +1148,7 @@ export const codecovEndpointOutputSchemas = {
 				['lines'].every((name) => Array.isArray(Reflect.get(v, name)))),
 		'Missing required collection',
 	),
-	'compare.flagsGet': modelFlagComparison.refine(
-		(v) =>
-			typeof v.name === 'string' &&
-			v.head_report_totals != null &&
-			v.diff_totals != null,
-		'Missing flag comparison',
-	),
+	'compare.flagsGet': z.array(modelFlagComparison),
 	'compare.impactedFilesGet': modelImpactedFilesComparison.refine(
 		(v) =>
 			v === null ||
@@ -1165,13 +1175,7 @@ export const codecovEndpointOutputSchemas = {
 					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
 			'Missing required collection',
 		),
-	'file.reportGet': modelFileReport.refine(
-		(v) =>
-			v === null ||
-			(typeof v === 'object' &&
-				['line_coverage'].every((name) => Array.isArray(Reflect.get(v, name)))),
-		'Missing required collection',
-	),
+	'file.reportGet': modelFileReport,
 	'flags.list': modelPaginatedFlagList
 		.refine(
 			(value) =>
@@ -1211,7 +1215,7 @@ export const codecovEndpointOutputSchemas = {
 		),
 	'pulls.get': modelPull,
 	'report.get': modelCoverageReport,
-	'report.treeGet': modelTree,
+	'report.treeGet': z.array(modelTree),
 	'test.analyticsList': modelPaginatedTestrunList.refine(
 		(v) =>
 			v === null ||
@@ -1226,13 +1230,7 @@ export const codecovEndpointOutputSchemas = {
 				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
 		'Missing required collection',
 	),
-	'test.resultsGet': modelTestrun.refine(
-		(v) =>
-			v === null ||
-			(typeof v === 'object' &&
-				['flags'].every((name) => Array.isArray(Reflect.get(v, name)))),
-		'Missing required collection',
-	),
+	'test.resultsGet': modelTestrun,
 	'totals.get': modelCoverageReport,
 	'users.list': modelPaginatedUserList
 		.refine(

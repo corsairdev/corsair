@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { codecov } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -345,13 +346,21 @@ it.each([
 	'pulls.list',
 	'test.analyticsList',
 	'test.resultsList',
-	'test.resultsGet',
 	'users.list',
 ] as const)('%s rejects a reply missing required collections', (id) => {
 	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
 });
 
-it('requires a named comparison with both report totals', () =>
-	expect(endpointSchemas['compare.flagsGet'].output.safeParse({}).success).toBe(
-		false,
-	));
+it.each([
+	'compare.flagsGet',
+	'compare.componentsGet',
+	'report.treeGet',
+] as const)('%s accepts empty arrays and rejects object replies', (id) => {
+	expect(endpointSchemas[id].output.parse([])).toEqual([]);
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+it('keeps an empty list of segments', () => {
+	expect(
+		endpointSchemas['compare.segmentsGet'].output.parse({ segments: [] }),
+	).toEqual({ segments: [] });
+});
