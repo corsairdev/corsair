@@ -9,6 +9,54 @@ function errorCode(text: string) {
 	return code ? ' ' + code : '';
 }
 
+const entities: Record<string, string> = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	apos: "'",
+};
+// Undoes XML references and form encoding, however they are written. A secret then
+// has one spelling to look for. Nothing here can throw and hide the real error.
+function plainText(text: string) {
+	return text
+		.replace(
+			/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi,
+			(_, hex?: string, decimal?: string, name?: string) => {
+				if (name) return entities[name.toLowerCase()] ?? '';
+				const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+				return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+			},
+		)
+		.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) =>
+			Buffer.from(bytes.replaceAll('%', ''), 'hex').toString('utf8'),
+		);
+}
+// Namecheap's own words, so the caller knows what to change. It can repeat what it
+// was sent, so the key and a transfer code are removed before the text is cut.
+function errorDetail(text: string, secrets: readonly string[]) {
+	const said = /<Error\b[^>]*\bNumber=["']\d{1,16}["'][^>]*>([^<]*)/i.exec(
+		text,
+	)?.[1];
+	if (!said) return '';
+	let detail = plainText(said);
+	// Form encoding writes a space as a plus sign.
+	for (const secret of secrets.flatMap((s) => [s, s.replaceAll(' ', '+')])) {
+		const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		if (escaped)
+			detail = detail.replace(
+				new RegExp('(?:base64:)?' + escaped, 'gi'),
+				'[redacted]',
+			);
+	}
+	return detail
+		.replace(/[\s\u0000-\u001f\u007f]+/g, ' ')
+		.trim()
+		.slice(0, 200)
+		.replace(/[.\s]+$/, '');
+}
+const RETRY_WARNING = 'Check the outcome before retrying.';
+
 // RequestIP is the address Namecheap saw. ClientIP is the one sent as a parameter.
 const addressRefusals = new Map([
 	['1011150', 'request'],
@@ -41,6 +89,25 @@ function addressRefusal(text: string) {
 		};
 	}
 	return undefined;
+}
+
+// `suffix` ends the error's message. A host may show only the body, so what the
+// caller has to know is there too.
+function refusal(text: string, secrets: readonly string[], uncertain: boolean) {
+	const detail = errorDetail(text, secrets);
+	const message = [
+		detail && detail + (uncertain ? '.' : ''),
+		uncertain && RETRY_WARNING,
+	]
+		.filter(Boolean)
+		.join(' ');
+	return {
+		body: message ? { message } : undefined,
+		suffix:
+			errorCode(text) +
+			(detail ? ': ' + detail : '') +
+			(uncertain ? '. ' + RETRY_WARNING : ''),
+	};
 }
 
 function retryAfter(response: Response) {
@@ -390,6 +457,17 @@ export async function send(
 				typeof item === 'object' ? JSON.stringify(item) : String(item),
 			);
 	}
+	// Namecheap takes a transfer code as it is or in base64, and could answer in either.
+	const given = typeof args.EPPCode === 'string' ? args.EPPCode : '';
+	const code = given.startsWith('base64:')
+		? Buffer.from(given.slice(7), 'base64').toString('utf8')
+		: given;
+	const secrets = [
+		key,
+		given.replace(/^base64:/, ''),
+		code,
+		Buffer.from(code).toString('base64'),
+	];
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -409,7 +487,12 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		const code = errorCode(await read(response).catch(() => ''));
+		const text = await read(response).catch(() => '');
+		const reason = refusal(
+			text,
+			secrets,
+			response.status >= 500 && route.riskLevel !== 'read',
+		);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -417,17 +500,9 @@ export async function send(
 				ok: false,
 				statusText: 'Request failed',
 				url: id,
-				body: undefined,
+				body: reason.body,
 			},
-			'Namecheap ' +
-				id +
-				' failed (' +
-				response.status +
-				')' +
-				code +
-				(response.status < 500 || route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+			'Namecheap ' + id + ' failed (' + response.status + ')' + reason.suffix,
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -455,14 +530,17 @@ export async function send(
 				/<Error\b[^>]*Number=["'](?:10111|10101|10171|10174)\d+/i.test(text)
 					? 401
 					: 400;
+			const reason = refusal(text, secrets, uncertain);
 			throw new ApiError(
 				{ method, url: id },
-				{ status, ok: false, statusText: 'Rejected', url: id, body: undefined },
-				'Namecheap rejected ' +
-					id +
-					' (HTTP 200)' +
-					errorCode(text) +
-					(uncertain ? '. Check the outcome before retrying.' : ''),
+				{
+					status,
+					ok: false,
+					statusText: 'Rejected',
+					url: id,
+					body: reason.body,
+				},
+				'Namecheap rejected ' + id + ' (HTTP 200)' + reason.suffix,
 			);
 		}
 		const parsed = parseXML(text, command, result);
@@ -476,7 +554,9 @@ export async function send(
 						/^false$/i.test(value),
 				),
 			)
-		)
+		) {
+			// An answer that says no without a reason. A purchase may still have gone through.
+			const reason = refusal('', secrets, paid);
 			throw new ApiError(
 				{ method, url: id },
 				{
@@ -484,13 +564,11 @@ export async function send(
 					ok: false,
 					statusText: 'Rejected',
 					url: id,
-					body: undefined,
+					body: reason.body,
 				},
-				'Namecheap rejected ' +
-					id +
-					' (HTTP 200)' +
-					(paid ? '. Check the outcome before retrying.' : ''),
+				'Namecheap rejected ' + id + ' (HTTP 200)' + reason.suffix,
 			);
+		}
 		return parsed;
 	} catch (error) {
 		if (error instanceof ApiError || error instanceof RangeError) throw error;

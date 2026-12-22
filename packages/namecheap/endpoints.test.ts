@@ -707,3 +707,135 @@ it('names the address error when Namecheap lists another error first', async () 
 	expect(String(failure)).toContain('1011150');
 	expect(String(failure)).not.toContain('2010324');
 });
+// Words the sandbox answered with on 2026-12-22.
+it("passes on Namecheap's own reason with its number", async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="2011168">Invalid nameservers.\n Namecheap BasicDNS can not be used as &quot;Custom DNS&quot;.</Error></Errors></ApiResponse>',
+		),
+	);
+	const c = cases.find((x) => x.id === 'dns.setCustom')!;
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	const reason =
+		'Invalid nameservers. Namecheap BasicDNS can not be used as "Custom DNS"';
+	expect(failure).toMatchObject({ status: 400, body: { message: reason } });
+	expect(String(failure)).toContain('2011168: ' + reason);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('replaces the key and every form of the transfer code in the reason', async () => {
+	const code = 'aB3$xYz-9(q';
+	const encoded = Buffer.from(code).toString('base64');
+	const c = cases.find((x) => x.id === 'transfer.create')!;
+	const reason = async (text: string) => {
+		mock.mockResolvedValueOnce(
+			new Response(
+				`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">${text}</Error></Errors></ApiResponse>`,
+			),
+		);
+		return call(c.id, { ...c.args, EPPCode: code }).catch(
+			(error: unknown) => error,
+		);
+	};
+	// One at a time, so no form can hide behind another or behind the length limit.
+	const each = (text: string, write: (char: string) => string) =>
+		[...text].map(write).join('');
+	for (const secret of [
+		key,
+		key.toUpperCase(),
+		code,
+		encoded,
+		'base64:' + encoded,
+		// The same values as XML character references and as form data.
+		each(key, (char) => `&#${char.charCodeAt(0)};`),
+		each(code, (char) => `&#x${char.charCodeAt(0).toString(16)};`),
+		each(key, (char) => `&#${String(char.charCodeAt(0)).padStart(12, '0')};`),
+		each(
+			code,
+			(char) => `&#x${char.charCodeAt(0).toString(16).padStart(12, '0')};`,
+		),
+		each(code, (char) => `%${char.charCodeAt(0).toString(16)}`),
+		encodeURIComponent(code),
+		new URLSearchParams([['', code]]).toString().slice(1),
+	]) {
+		const failure = await reason(`Refused ${secret} here`);
+		expect(failure).toMatchObject({
+			body: { message: 'Refused [redacted] here' },
+		});
+		expect(String(failure)).toContain('Refused [redacted] here');
+	}
+	// Given in base64, the plain code is just as secret.
+	mock.mockResolvedValueOnce(
+		new Response(
+			`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">Refused ${code} here</Error></Errors></ApiResponse>`,
+		),
+	);
+	expect(
+		await call(c.id, { ...c.args, EPPCode: 'base64:' + encoded }).catch(
+			(error: unknown) => error,
+		),
+	).toMatchObject({ body: { message: 'Refused [redacted] here' } });
+	// A reference to no character is dropped, not an error of its own.
+	expect(await reason('Bad &#9999999; name')).toMatchObject({
+		body: { message: 'Bad name' },
+	});
+	// Redacted before it is cut, so the limit can't leave the start of a key.
+	const long = await reason('x'.repeat(190) + ' ' + key);
+	expect(JSON.stringify(long) + String(long)).not.toContain(key.slice(0, 6));
+});
+it('reports the refusal even when the transfer code is not valid text', async () => {
+	const c = cases.find((x) => x.id === 'transfer.create')!;
+	for (const [status, text] of [
+		[
+			502,
+			'<Errors><Error Number="5050900">Unhandled exception</Error></Errors>',
+		],
+		[
+			200,
+			'<ApiResponse Status="ERROR"><Errors><Error Number="5050900">Unhandled exception</Error></Errors></ApiResponse>',
+		],
+	] as const) {
+		mock.mockResolvedValueOnce(new Response(text, { status }));
+		const failure = await call(c.id, {
+			...c.args,
+			EPPCode: 'code \ud800 half a character',
+		}).catch((error: unknown) => error);
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({
+			body: {
+				message: 'Unhandled exception. Check the outcome before retrying.',
+			},
+		});
+	}
+});
+it('keeps the retry warning where a host that shows only the body can see it', async () => {
+	const c = cases.find((x) => x.id === 'domains.create')!;
+	for (const [body, message] of [
+		[
+			'<Error Number="3031510">Error From Enom.</Error>',
+			'Error From Enom. Check the outcome before retrying.',
+		],
+		['<Error Number="3031510"/>', 'Check the outcome before retrying.'],
+	]) {
+		mock.mockResolvedValueOnce(
+			new Response(
+				`<ApiResponse Status="ERROR"><Errors>${body}</Errors></ApiResponse>`,
+			),
+		);
+		const failure = await call(c.id, c.args).catch((error: unknown) => error);
+		expect(failure).toMatchObject({ body: { message } });
+		expect(String(failure)).toContain(message);
+	}
+	// The same for an answer that is OK but says the purchase was not made.
+	mock.mockResolvedValueOnce(
+		new Response(
+			String(c.response)
+				.replace('Registered="true"', 'Registered="false"')
+				.replace(/ (?:OrderID|ChargedAmount|TransactionID)="[^"]*"/g, ''),
+		),
+	);
+	const refused = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(refused).toMatchObject({
+		status: 400,
+		body: { message: 'Check the outcome before retrying.' },
+	});
+});
