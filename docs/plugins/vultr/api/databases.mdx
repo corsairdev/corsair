@@ -212,8 +212,8 @@ await corsair.vultr.api.databases.create({
 
 ```text
 {
-  password?: string,
-  access_key?: string,
+  password?: string | null,
+  access_key?: string | null,
   id?: string | number | null,
   parent_id?: string | number | null,
   date_created?: string | null,
@@ -651,8 +651,8 @@ await corsair.vultr.api.databases.createUser({
 
 ```text
 {
-  password?: string,
-  access_key?: string,
+  password?: string | null,
+  access_key?: string | null,
   username?: string | null,
   encryption?: string | null,
   access_control?: {
@@ -879,7 +879,7 @@ await corsair.vultr.api.databases.detachMigration({ 'database-id': '01234567-89a
 
 `databases.fork`
 
-Provision a separate billable database from an existing one.
+Create a separately billed database subscription from an existing database backup.
 
 **Risk:** `destructive`
 
@@ -2510,7 +2510,7 @@ await corsair.vultr.api.databases.restartConnectorTask({ 'database-id': '0123456
 
 `databases.restoreFromBackup`
 
-Restore database data from backup. Check the target and time first to avoid losing newer changes.
+Provision a new billable managed database from a backup. The restore response hides its password. Use databases.updateUser to set a new one.
 
 **Risk:** `destructive`
 
@@ -2642,7 +2642,7 @@ await corsair.vultr.api.databases.resumeConnector({ 'database-id': '01234567-89a
 
 `databases.setUserAcl`
 
-Set Database User Access Control. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
+Change a database user's access controls. Valkey and Kafka only. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
 
 **Risk:** `destructive`
 
@@ -2984,7 +2984,7 @@ await corsair.vultr.api.databases.update({
 
 `databases.updateAdvancedOptions`
 
-Update Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.
+Change advanced settings for MySQL, PostgreSQL or Kafka only. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3171,7 +3171,7 @@ await corsair.vultr.api.databases.updateAdvancedOptions({
 
 `databases.updateAdvancedOptionsKafkaConnect`
 
-Update Kafka Connect Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.
+Change Kafka Connect settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3242,7 +3242,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsKafkaConnect({
 
 `databases.updateAdvancedOptionsKafkaRest`
 
-Update Kafka REST Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.
+Change Kafka REST settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3307,7 +3307,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsKafkaRest({
 
 `databases.updateAdvancedOptionsPgbouncer`
 
-Update PostgreSQL PGBouncer Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.
+Change PgBouncer settings for PostgreSQL only. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3374,7 +3374,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsPgbouncer({
 
 `databases.updateAdvancedOptionsSchemaRegistry`
 
-Update Schema Registry Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.
+Change Schema Registry settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3432,7 +3432,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsSchemaRegistry({
 
 `databases.updateConnectionPool`
 
-Update Connection Pool. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.
+Edit a connection pool. PostgreSQL only. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3497,7 +3497,7 @@ await corsair.vultr.api.databases.updateConnectionPool({
 
 `databases.updateConnector`
 
-Update Database Connector. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.
+Change a connector's settings. Kafka only. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3562,7 +3562,7 @@ await corsair.vultr.api.databases.updateConnector({
 
 `databases.updateQuota`
 
-Update Database Quota. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.
+Change a managed database quota. Kafka only. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3628,7 +3628,7 @@ await corsair.vultr.api.databases.updateQuota({
 
 `databases.updateTopic`
 
-Update Database Topic. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.
+Edit a managed database topic. Kafka only. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3693,7 +3693,7 @@ await corsair.vultr.api.databases.updateTopic({
 
 `databases.updateUser`
 
-Update Database User. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
+Change the user password and invalidate the old one. An empty password requests a generated password, which is returned only in this response. Save it now. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3737,6 +3737,7 @@ await corsair.vultr.api.databases.updateUser({
 
 ```text
 {
+  password?: string | null,
   username?: string | null,
   encryption?: string | null,
   access_control?: {

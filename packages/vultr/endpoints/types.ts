@@ -24,6 +24,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// Response refinements cover several vendor payload shapes, so narrow the value here.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -3085,7 +3086,7 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'users.create': z.looseObject({
 		user: z.looseObject({
-			api_key: z.string().optional(),
+			api_key: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			first_name: z.string().nullish(),
@@ -3744,8 +3745,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'objectStorage.create': z.looseObject({
 		object_storage: z.looseObject({
-			s3_access_key: z.string().optional(),
-			s3_secret_key: z.string().optional(),
+			s3_access_key: z.string().nullish(),
+			s3_secret_key: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			date_created: z.string().nullish(),
 			cluster_id: z.union([z.string(), z.number()]).nullish(),
@@ -4140,6 +4141,7 @@ export const vultrEndpointOutputSchemas = {
 	'bareMetals.create': z.union([
 		z.looseObject({
 			baremetal: z.looseObject({
+				default_password: z.string().nullish(),
 				id: z.union([z.string(), z.number()]).nullish(),
 				os: z.string().nullish(),
 				ram: z.string().nullish(),
@@ -4171,6 +4173,7 @@ export const vultrEndpointOutputSchemas = {
 		}),
 		z.looseObject({
 			bare_metal: z.looseObject({
+				default_password: z.string().nullish(),
 				id: z.union([z.string(), z.number()]).nullish(),
 				os: z.string().nullish(),
 				ram: z.string().nullish(),
@@ -4310,7 +4313,7 @@ export const vultrEndpointOutputSchemas = {
 	'bareMetals.reboot': z.null(),
 	'bareMetals.reinstall': z.looseObject({
 		bare_metal: z.looseObject({
-			default_password: z.string().optional(),
+			default_password: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: z.string().nullish(),
@@ -4372,7 +4375,7 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'instances.create': z.looseObject({
 		instance: z.looseObject({
-			default_password: z.string().optional(),
+			default_password: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: numeric.nullish(),
@@ -4495,7 +4498,7 @@ export const vultrEndpointOutputSchemas = {
 	'instances.reboot': z.null(),
 	'instances.reinstall': z.looseObject({
 		instance: z.looseObject({
-			default_password: z.string().optional(),
+			default_password: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: numeric.nullish(),
@@ -5122,8 +5125,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'databases.create': z.looseObject({
 		database: z.looseObject({
-			password: z.string().optional(),
-			access_key: z.string().optional(),
+			password: z.string().nullish(),
+			access_key: z.string().nullish(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			parent_id: z.union([z.string(), z.number()]).nullish(),
 			date_created: z.string().nullish(),
@@ -5297,8 +5300,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'databases.createUser': z.looseObject({
 		user: z.looseObject({
-			password: z.string().optional(),
-			access_key: z.string().optional(),
+			password: z.string().nullish(),
+			access_key: z.string().nullish(),
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
 			access_control: z.looseObject({}).nullish(),
@@ -5317,6 +5320,7 @@ export const vultrEndpointOutputSchemas = {
 	}),
 	'databases.updateUser': z.looseObject({
 		user: z.looseObject({
+			password: z.string().nullish(),
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
 			access_control: z.looseObject({}).nullish(),

@@ -490,7 +490,7 @@ export const routes = {
 		method: 'POST',
 		path: '/snapshots/create-from-url',
 		description:
-			'Import a snapshot from a URL. Stored snapshots incur charges. HTTP 202 means accepted, not finished. Check snapshots.get for the resulting state.',
+			'Import a RAW image from a URL as a snapshot. Stored snapshots incur charges. HTTP 202 means accepted, not finished. Check snapshots.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1159,7 +1159,7 @@ export const routes = {
 	'loadBalancers.createGlobalRegion': {
 		method: 'POST',
 		path: '/load-balancers/{load-balancer-id}/global-regions',
-		description: 'Create a billable child load balancer for another region.',
+		description: 'Add a billable child region to a global load balancer.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1991,7 +1991,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/users/{username}',
 		description:
-			'Update Database User. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.',
+			'Change the user password and invalidate the old one. An empty password requests a generated password, which is returned only in this response. Save it now. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2006,7 +2006,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/users/{username}/access-control',
 		description:
-			'Set Database User Access Control. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.',
+			"Change a database user's access controls. Valkey and Kafka only. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2070,7 +2070,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/topics/{topic-name}',
 		description:
-			'Update Database Topic. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.',
+			'Edit a managed database topic. Kafka only. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2110,7 +2110,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/quotas/{client-id}/{username}',
 		description:
-			'Update Database Quota. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.',
+			'Change a managed database quota. Kafka only. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2166,7 +2166,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/connectors/{connector-name}',
 		description:
-			'Update Database Connector. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.',
+			"Change a connector's settings. Kafka only. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2295,14 +2295,15 @@ export const routes = {
 		method: 'POST',
 		path: '/databases/{database-id}/restore',
 		description:
-			'Restore database data from backup. Check the target and time first to avoid losing newer changes.',
+			'Provision a new billable managed database from a backup. The restore response hides its password. Use databases.updateUser to set a new one.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'databases.fork': {
 		method: 'POST',
 		path: '/databases/{database-id}/fork',
-		description: 'Provision a separate billable database from an existing one.',
+		description:
+			'Create a separately billed database subscription from an existing database backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2334,7 +2335,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/connection-pools/{pool-name}',
 		description:
-			'Update Connection Pool. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.',
+			'Edit a connection pool. PostgreSQL only. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2358,7 +2359,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options',
 		description:
-			'Update Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.',
+			'Change advanced settings for MySQL, PostgreSQL or Kafka only. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2374,7 +2375,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/pgbouncer',
 		description:
-			'Update PostgreSQL PGBouncer Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.',
+			'Change PgBouncer settings for PostgreSQL only. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2390,7 +2391,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/kafka-rest',
 		description:
-			'Update Kafka REST Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.',
+			'Change Kafka REST settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2406,7 +2407,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/schema-registry',
 		description:
-			'Update Schema Registry Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.',
+			'Change Schema Registry settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2422,7 +2423,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/kafka-connect',
 		description:
-			'Update Kafka Connect Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.',
+			'Change Kafka Connect settings. Requires Kafka on a Business plan or higher. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2632,7 +2633,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/policies/{id}/restore',
 		description:
-			'Restore Policy. HTTP 202 means accepted, not finished. Check policies.get for the resulting state.',
+			'Restore a soft-deleted policy. HTTP 202 means accepted, not finished. Check policies.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2850,7 +2851,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/groups/{group_id}/members/{id}',
 		description:
-			'Restore Group Member. HTTP 202 means accepted, not finished. Check groups.listMembers for the resulting state.',
+			'Restore a soft-deleted group membership and its access. HTTP 202 means accepted, not finished. Check groups.listMembers for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

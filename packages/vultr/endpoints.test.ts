@@ -824,3 +824,100 @@ it.each([
 		}
 	},
 );
+
+it.each([
+	'bareMetals.list',
+	'bareMetals.get',
+	'bareMetals.create',
+	'bareMetals.update',
+	'bareMetals.reinstall',
+] as const)(
+	'hides the console address in the complete %s response',
+	async (id) => {
+		const ex = cases.find((x) => x.id === id)!;
+		const response = structuredClone(ex.response) as {
+			bare_metals?: Record<string, unknown>[];
+			bare_metal?: Record<string, unknown>;
+		};
+		const record =
+			id === 'bareMetals.list'
+				? response.bare_metals![0]!
+				: response.bare_metal!;
+		const kvm = 'https://console.vultr.com/subs/vps/novnc/api.php?data=' + key;
+		Object.assign(record, {
+			kvm,
+			default_password: 'one-time',
+			metadata: { kvm: 'customer value' },
+		});
+		mock.mockResolvedValueOnce(Response.json(response, { status: ex.status }));
+		const result = (await call(id, ex.args)) as typeof response;
+		const saved =
+			id === 'bareMetals.list' ? result.bare_metals![0]! : result.bare_metal!;
+		expect(saved).not.toHaveProperty('kvm');
+		expect(saved.id).toBe(record.id);
+		expect(saved.metadata).toEqual({ kvm: 'customer value' });
+		expect(saved.default_password).toBe(
+			id === 'bareMetals.create' || id === 'bareMetals.reinstall'
+				? 'one-time'
+				: undefined,
+		);
+	},
+);
+it('protects the alternate baremetal create envelope and accepts a null password', async () => {
+	const ex = cases.find((x) => x.id === 'bareMetals.create')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ baremetal: { id: 'created', kvm: key, default_password: null } },
+			{ status: 202 },
+		),
+	);
+	expect(await call(ex.id, ex.args)).toEqual({
+		baremetal: { id: 'created', default_password: null },
+	});
+});
+it.each(['', 'provided'])(
+	'returns a database reset credential only for an empty input (%s)',
+	async (password) => {
+		const ex = cases.find((x) => x.id === 'databases.updateUser')!;
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{ user: { username: 'reader', password: key, access_key: key } },
+				{ status: 202 },
+			),
+		);
+		const result = await call(ex.id, { ...ex.args, body: { password } });
+		expect(result).toEqual({
+			user: {
+				username: 'reader',
+				...(password === '' ? { password: key } : {}),
+			},
+		});
+		expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+			password,
+		});
+	},
+);
+it.each([
+	'instances.create',
+	'instances.reinstall',
+	'bareMetals.reinstall',
+	'databases.create',
+	'databases.createUser',
+	'users.create',
+	'objectStorage.create',
+] as const)('accepts nullable one-time fields in %s', (id) => {
+	const ex = cases.find((x) => x.id === id)!;
+	const response = structuredClone(ex.response) as Record<
+		string,
+		Record<string, unknown>
+	>;
+	Object.assign(Object.values(response)[0]!, {
+		default_password: null,
+		password: null,
+		access_key: null,
+		api_key: null,
+		s3_access_key: null,
+		s3_secret_key: null,
+	});
+	expect(endpointSchemas[id].output.safeParse(response).success).toBe(true);
+});

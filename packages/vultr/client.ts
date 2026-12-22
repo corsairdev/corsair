@@ -65,9 +65,11 @@ async function read(response: Response) {
 const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 	{
 		'account.getBgp': ['password', 'pasword'],
-		'bareMetals.get': ['bare_metal.default_password'],
-		'bareMetals.list': ['bare_metals.default_password'],
-		'bareMetals.update': ['bare_metal.default_password'],
+		'bareMetals.create': ['bare_metal.kvm', 'baremetal.kvm'],
+		'bareMetals.reinstall': ['bare_metal.kvm'],
+		'bareMetals.get': ['bare_metal.default_password', 'bare_metal.kvm'],
+		'bareMetals.list': ['bare_metals.default_password', 'bare_metals.kvm'],
+		'bareMetals.update': ['bare_metal.default_password', 'bare_metal.kvm'],
 		'databases.addReadReplica': [
 			'database.access_key',
 			'database.connection_password',
@@ -131,7 +133,7 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'database.password',
 			'database.schema_registry_uri',
 		],
-		'databases.updateUser': ['user.access_key', 'user.password'],
+		'databases.updateUser': ['user.access_key'],
 		'instances.create': ['instance.kvm'],
 		'instances.get': ['instance.default_password', 'instance.kvm'],
 		'instances.list': ['instances.default_password', 'instances.kvm'],
@@ -364,11 +366,18 @@ export async function send(
 		)
 			Reflect.deleteProperty(safe.user, 'api_key');
 		if (
-			id === 'databases.createUser' &&
-			body &&
-			typeof body === 'object' &&
-			'password' in body &&
-			typeof body.password === 'string' &&
+			((id === 'databases.createUser' &&
+				body &&
+				typeof body === 'object' &&
+				'password' in body &&
+				typeof body.password === 'string') ||
+				(id === 'databases.updateUser' &&
+					!(
+						body &&
+						typeof body === 'object' &&
+						'password' in body &&
+						body.password === ''
+					))) &&
 			safe &&
 			typeof safe === 'object' &&
 			'user' in safe &&
