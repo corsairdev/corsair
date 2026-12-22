@@ -55,42 +55,61 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|tsig_key|user_data|root_password|server_key|ssh_private_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				['labels', 'tags', 'metadata', 'properties', 'attributes'].includes(
-					k,
-				) &&
-				x &&
-				typeof x === 'object' &&
-				!Array.isArray(x)
-					? Object.fromEntries(
-							Object.entries(x).filter(
-								([name, label]) =>
-									typeof label === 'string' &&
-									!['__proto__', 'constructor', 'prototype'].includes(name),
-							),
-						)
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'servers.get': [
+			'root_password',
+			'server.root_password',
+			'servers.root_password',
+		],
+		'servers.list': [
+			'root_password',
+			'server.root_password',
+			'servers.root_password',
+		],
+		'zones.create': [
+			'zone.primary_nameservers.tsig_key',
+			'zones.primary_nameservers.tsig_key',
+		],
+		'zones.get': [
+			'zone.primary_nameservers.tsig_key',
+			'zones.primary_nameservers.tsig_key',
+		],
+		'zones.list': [
+			'zone.primary_nameservers.tsig_key',
+			'zones.primary_nameservers.tsig_key',
+		],
+		'zones.update': [
+			'zone.primary_nameservers.tsig_key',
+			'zones.primary_nameservers.tsig_key',
+		],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -177,30 +196,7 @@ export async function send(
 		}
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
-		const safe = scrub(decoded);
-		if (id === 'servers.create') {
-			const restore = (original: unknown, clean: unknown) => {
-				if (
-					original &&
-					clean &&
-					typeof original === 'object' &&
-					typeof clean === 'object' &&
-					'root_password' in original &&
-					typeof original.root_password === 'string'
-				)
-					Object.assign(clean, { root_password: original.root_password });
-			};
-			restore(decoded, safe);
-			if (
-				decoded &&
-				safe &&
-				typeof decoded === 'object' &&
-				typeof safe === 'object'
-			)
-				for (const name of ['instance', 'bare_metal', 'baremetal'])
-					restore(Reflect.get(decoded, name), Reflect.get(safe, name));
-		}
-		return safe;
+		return omitCredentials(id, decoded);
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;

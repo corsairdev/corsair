@@ -151,32 +151,24 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 it.each(examples)('accepts the published $id response', (c) => {
 	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'servers.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			api_key: key,
-			nested: {
-				kube_config: key,
-				kubeconfig: key,
-				connectionString: key,
-				connection_uri: key,
-				private_key: key,
-				tsig_key: key,
-			},
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
-	expect(received).toContain('"token":"label"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 
 it('drops secondary DNS credentials but keeps zone metadata and user labels', async () => {
@@ -365,8 +357,13 @@ it.each([
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'floatingIps.get')!;
 	const save = cases.find((x) => x.id === 'floatingIps.update')!;
 	mock
@@ -490,5 +487,97 @@ it.each([
 		expect(
 			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
 		).toBe(true);
+	},
+);
+
+it('round-trips customer label names through a server update', async () => {
+	const labels = {
+		secret: 'one',
+		token: 'two',
+		authorization: 'three',
+		webhook_url: 'four',
+	};
+	mock
+		.mockResolvedValueOnce(Response.json({ server: { id: 1, labels } }))
+		.mockResolvedValueOnce(Response.json({ server: { id: 1, labels } }));
+	const server = await api.servers.get({ id: 1 });
+	await call('servers.update', {
+		id: 1,
+		body: { labels: server.server.labels },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({ labels });
+});
+
+it.each([
+	[
+		'certificates.get',
+		'certificates.update',
+		'certificate',
+		'labels',
+		'labels',
+	],
+	['firewalls.get', 'firewalls.update', 'firewall', 'labels', 'labels'],
+	['floatingIps.get', 'floatingIps.update', 'floating_ip', 'labels', 'labels'],
+	['images.get', 'images.update', 'image', 'labels', 'labels'],
+	[
+		'loadBalancers.get',
+		'loadBalancers.update',
+		'load_balancer',
+		'labels',
+		'labels',
+	],
+	['networks.get', 'networks.update', 'network', 'labels', 'labels'],
+	[
+		'placementGroups.get',
+		'placementGroups.update',
+		'placement_group',
+		'labels',
+		'labels',
+	],
+	['primaryIps.get', 'primaryIps.update', 'primary_ip', 'labels', 'labels'],
+	['servers.get', 'servers.update', 'server', 'labels', 'labels'],
+	['sshKeys.get', 'sshKeys.update', 'ssh_key', 'labels', 'labels'],
+	['volumes.get', 'volumes.update', 'volume', 'labels', 'labels'],
+	['zones.get', 'zones.update', 'zone', 'labels', 'labels'],
+	['zones.getRrset', 'zones.updateRrset', 'rrset', 'labels', 'labels'],
+] as const)(
+	'round-trips customer keys from %s through %s',
+	async (read, edit, resource, field, argument) => {
+		const load = cases.find((x) => x.id === read)!;
+		const save = cases.find((x) => x.id === edit)!;
+		const customer = {
+			secret: 'one',
+			token: 'two',
+			authorization: 'three',
+			webhook_url: 'four',
+		};
+		const payload: unknown =
+			String(field) === 'tags'
+				? Object.keys(customer)
+				: String(field) === 'custom_labels'
+					? JSON.stringify(customer)
+					: customer;
+		const data = structuredClone(load.response) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const target = resource ? data[resource]! : data;
+		Object.assign(target, { [field]: payload });
+		mock
+			.mockResolvedValueOnce(Response.json(data))
+			.mockResolvedValueOnce(reply(save.response, save.status));
+		const result = (await call(read, load.args)) as Record<
+			string,
+			Record<string, unknown>
+		>;
+		const value = (resource ? result[resource]! : result)[field];
+		expect(value).toEqual(payload);
+		await call(edit, {
+			...save.args,
+			body: { ...(save.args.body as object), [argument]: value },
+		});
+		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument]).toEqual(
+			payload,
+		);
 	},
 );
