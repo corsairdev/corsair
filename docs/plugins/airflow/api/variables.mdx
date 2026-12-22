@@ -1,0 +1,274 @@
+---
+title: "Apache Airflow API: Variables"
+sidebarTitle: "Variables"
+description: "Apache Airflow API reference for Variables: 6 `airflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`variables.bulk`
+
+Bulk create, update, and delete variables.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.variables.bulk({
+	body: {
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actions: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, JsonValue> \| null` | No | — |
+| `update` | `Record<string, JsonValue> \| null` | No | — |
+| `delete` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`variables.create`
+
+Create a variable.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.variables.create({
+	body: {
+		key: 'sample',
+		value: {},
+		description: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: JsonValue,
+  description?: string | null,
+  team_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  is_encrypted?: boolean | null,
+  team_name?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Delete a variable entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.variables.delete({ variable_key: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`variables.get`
+
+Read variable metadata. Stored values are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.variables.get({ variable_key: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_encrypted` | `boolean \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`variables.list`
+
+List variable keys and descriptions without their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.variables.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string[]` | No | — |
+| `variable_key_pattern` | `string` | No | — |
+| `variable_key_prefix_pattern` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `Record<string, JsonValue>[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Update a variable by key. Reads omit sensitive fields. Supply replacements explicitly or use update_mask to edit only selected fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.variables.update({
+	variable_key: 'sample',
+	body: {
+		key: 'sample',
+		value: {},
+		description: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_key` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  value: JsonValue,
+  description?: string | null,
+  team_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `is_encrypted` | `boolean \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+

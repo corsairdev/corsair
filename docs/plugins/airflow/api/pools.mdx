@@ -1,0 +1,305 @@
+---
+title: "Apache Airflow API: Pools"
+sidebarTitle: "Pools"
+description: "Apache Airflow API reference for Pools: 6 `airflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`pools.bulk`
+
+Bulk create, update, and delete pools.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.pools.bulk({
+	body: {
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  actions: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, JsonValue> \| null` | No | — |
+| `update` | `Record<string, JsonValue> \| null` | No | — |
+| `delete` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`pools.create`
+
+Create a Pool.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.pools.create({
+	body: { name: 'sample', slots: 1, description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slots: number,
+  description?: string | null,
+  include_deferred?: boolean,
+  team_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  slots?: number | string | null,
+  description?: string | null,
+  include_deferred?: boolean | null,
+  occupied_slots?: number | string | null,
+  running_slots?: number | string | null,
+  queued_slots?: number | string | null,
+  scheduled_slots?: number | string | null,
+  open_slots?: number | string | null,
+  deferred_slots?: number | string | null,
+  team_name?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`pools.delete`
+
+Delete a pool entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.pools.delete({ pool_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pools.get`
+
+Get a pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.pools.get({ pool_name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `slots` | `number \| string \| null` | No | — |
+| `include_deferred` | `boolean \| null` | No | — |
+| `occupied_slots` | `number \| string \| null` | No | — |
+| `running_slots` | `number \| string \| null` | No | — |
+| `queued_slots` | `number \| string \| null` | No | — |
+| `scheduled_slots` | `number \| string \| null` | No | — |
+| `open_slots` | `number \| string \| null` | No | — |
+| `deferred_slots` | `number \| string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`pools.list`
+
+Get all pools entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.pools.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+| `pool_name_pattern` | `string` | No | — |
+| `pool_name_prefix_pattern` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pools` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pools full type">
+
+```text
+{
+  name?: string | null,
+  slots?: number | string | null,
+  include_deferred?: boolean | null,
+  occupied_slots?: number | string | null,
+  running_slots?: number | string | null,
+  queued_slots?: number | string | null,
+  scheduled_slots?: number | string | null,
+  open_slots?: number | string | null,
+  deferred_slots?: number | string | null,
+  team_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pools.update`
+
+Update a Pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.pools.update({
+	pool_name: 'sample',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pool_name` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pool?: string | null,
+  slots?: number | null,
+  description?: string | null,
+  include_deferred?: boolean | null,
+  team_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `slots` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `include_deferred` | `boolean \| null` | No | — |
+| `occupied_slots` | `number \| string \| null` | No | — |
+| `running_slots` | `number \| string \| null` | No | — |
+| `queued_slots` | `number \| string \| null` | No | — |
+| `scheduled_slots` | `number \| string \| null` | No | — |
+| `open_slots` | `number \| string \| null` | No | — |
+| `deferred_slots` | `number \| string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
