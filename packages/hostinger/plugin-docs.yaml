@@ -1,0 +1,831 @@
+displayName: Hostinger
+domain: hostinger.com
+description: "Manage Hostinger hosting, VPS, domains, billing, stores and Reach contacts, segments, tags and campaigns. Mailboxes and email aliases are not supported."
+category: developer
+readmeAuthLine: "Generate an API token in hPanel under Account → API."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Hostinger API token", "placeholder": "Generate an API token in hPanel under Account → API"}}
+  check: {"op": "vps.list", "args": {}}
+overviewNote: |
+  Site uploads accept files up to 32 MiB and product images up to 15 MB. Exports and generated images return Corsair files.
+
+  Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review charges before approval. Find cards with billing.listPaymentMethods. A 202 payment response is pending. Complete setup after payment without ordering again. Provide a password or SSH key for a VPS. Use reach.listProfiles for the profile UUID. Check reach.listDomainVerifications for ownership and reach.getSenderDomain for active status. Create an HTML template with reach.createTemplate and inspect the saved content with reach.getTemplate. Check recipients with campaigns.get before sending. Mailboxes and email aliases are not supported. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
+
+  See the [Hostinger API reference](https://github.com/hostinger/api/blob/main/openapi.json).
+examples:
+  read:
+    path: vps.list
+    title: "Get virtual machines."
+    args: {}
+apiExamples:
+  managedApps.getCatalogItem:
+    args: {"virtualMachineId": 1, "catalogApplicationId": 1}
+  reach.getSenderDomain:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.listDomainVerifications:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.getTemplate:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "templateUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.createTemplate:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"template_content": "<html><body><h1>Email Template</h1><p>Hello, traveler!</p></body></html>", "title": "Summer Sale Draft"}}
+  vps.setRootPassword:
+    args: {"virtualMachineId": 1, "body": {"password": "ExampleOnly-871"}}
+  billing.listPaymentMethods:
+    args: {}
+  campaigns.send:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  campaigns.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subject": "News", "template_uuid": "01234567-89ab-4cde-8123-456789abcdef", "segment_uuids": ["01234567-89ab-4cde-8123-456789abcdef"], "all_contacts": false}}
+  campaigns.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"sender_name": "Marketing Team", "sender_email": "marketing@example.com"}}
+  campaigns.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  campaigns.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  tags.remove:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.assign:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"value": "Newsletter"}}
+  tags.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"names": ["Newsletter"]}}
+  tags.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.listAttributes:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.count:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.listContacts:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  segments.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Newsletter", "conditions": [{"attribute": "email", "operator": "contains", "value": "example.org"}], "logic": "AND"}}
+  segments.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "VIP Customers", "conditions": [{"attribute": "email", "operator": "equals", "value": "example@example.com"}], "logic": "AND"}}
+  segments.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  contacts.listFields:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Alex"}}
+  contacts.createBulk:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"contacts": [{"email": "john.doe@example.com"}]}}
+  contacts.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"email": "john.doe@example.com"}}
+  contacts.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  reach.listTemplates:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.listProfiles:
+    args: {}
+  ecommerce.replaceVariantPrices:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "example", "prices": [{"amount": 500, "currency": "USD"}]}]}}
+  ecommerce.setChannelUrl:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"url": "https://example.org"}}
+  ecommerce.setProductStatus:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"status": "published"}}
+  billing.listCatalogItems:
+    args: {}
+  billing.createPurchaseOrder:
+    args: {"body": {"items": [{"item_id": "01234567-89ab-4cde-8123-456789abcdef"}]}}
+  billing.claimPromotion:
+    args: {"promotionCode": "example"}
+  billing.listPromotions:
+    args: {}
+  billing.listSubscriptions:
+    args: {}
+  billing.disableAutoRenewal:
+    args: {"subscriptionId": "01234567-89ab-4cde-8123-456789abcdef"}
+  billing.enableAutoRenewal:
+    args: {"subscriptionId": "01234567-89ab-4cde-8123-456789abcdef"}
+  billing.renewSubscription:
+    args: {"subscriptionId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  billing.estimateUpgrade:
+    args: {"subscriptionId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"item_price_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  billing.upgradeSubscription:
+    args: {"subscriptionId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"item_price_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  dns.checkPropagation:
+    args: {"domain": "example.com", "type": "A"}
+  dns.getSnapshot:
+    args: {"domain": "example.com", "snapshotId": 1}
+  dns.listSnapshots:
+    args: {"domain": "example.com"}
+  dns.restoreSnapshot:
+    args: {"domain": "example.com", "snapshotId": 1}
+  dns.listRecords:
+    args: {"domain": "example.com"}
+  dns.deleteRecords:
+    args: {"domain": "example.com", "body": {"filters": [{"name": "example", "type": "A"}]}}
+  dns.addRecord:
+    args: {"domain": "example.com", "body": {"name": "example", "type": "A", "content": "192.0.2.1"}}
+  dns.updateRecord:
+    args: {"domain": "example.com", "body": {"name": "example", "type": "A", "content": "192.0.2.1", "new_content": "192.0.2.2"}}
+  dns.resetRecords:
+    args: {"domain": "example.com", "body": {}}
+  dns.validateRecords:
+    args: {"domain": "example.com", "body": {"zone": [{"name": "example", "records": [{"content": "192.0.2.1"}], "type": "A"}]}}
+  domains.suggestNamesFromDescription:
+    args: {"body": {"description": "example", "limit": 1}}
+  domains.suggestNamesFromDomain:
+    args: {"body": {"domain": "example.com", "limit": 1}}
+  domains.checkAvailability:
+    args: {"body": {"domain": "example.com", "tlds": ["com"]}}
+  domains.deleteFolder:
+    args: {"folderId": 1}
+  domains.updateFolder:
+    args: {"folderId": 1, "body": {}}
+  domains.addToFolder:
+    args: {"folderId": 1, "body": {"domains": ["example.com"]}}
+  domains.removeFromFolder:
+    args: {"folderId": 1, "body": {"domains": ["example.com"]}}
+  domains.listFolders:
+    args: {}
+  domains.createFolder:
+    args: {"body": {"name": "example"}}
+  domains.getForwarding:
+    args: {"domain": "example.com"}
+  domains.updateForwarding:
+    args: {"domain": "example.com", "body": {"redirect_type": "301", "redirect_url": "https://example.org"}}
+  domains.deleteForwarding:
+    args: {"domain": "example.com"}
+  domains.createForwarding:
+    args: {"body": {"domain": "example.com", "redirect_type": "301", "redirect_url": "https://example.org"}}
+  domains.getPendingVerification:
+    args: {"domain": "example.com"}
+  domains.cancelVerification:
+    args: {"domain": "example.com"}
+  domains.getIncomingMove:
+    args: {"domain": "example.com"}
+  domains.acceptMove:
+    args: {"domain": "example.com", "body": {"domain_contacts": {"owner_id": 1, "admin_id": 1, "billing_id": 1, "tech_id": 1}}}
+  domains.rejectMove:
+    args: {"domain": "example.com"}
+  domains.listIncomingMoves:
+    args: {}
+  domains.getOutgoingMove:
+    args: {"domain": "example.com"}
+  domains.startMove:
+    args: {"domain": "example.com", "body": {"new_customer_email": "new-owner@example.org"}}
+  domains.cancelMove:
+    args: {"domain": "example.com"}
+  domains.listOutgoingMoves:
+    args: {}
+  domains.claimFreeDomain:
+    args: {"body": {"domain": "example.com"}}
+  domains.enableLock:
+    args: {"domain": "example.com"}
+  domains.disableLock:
+    args: {"domain": "example.com"}
+  domains.get:
+    args: {"domain": "example.com"}
+  domains.list:
+    args: {}
+  domains.purchase:
+    args: {"body": {"domain": "example.com", "item_id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  domains.enablePrivacy:
+    args: {"domain": "example.com"}
+  domains.disablePrivacy:
+    args: {"domain": "example.com"}
+  domains.getRenewalInfo:
+    args: {"domain": "example.com"}
+  domains.completeSetup:
+    args: {"domain": "example.com", "body": {}}
+  domains.updateNameservers:
+    args: {"domain": "example.com", "body": {"ns1": "example", "ns2": "example"}}
+  domains.claimFreeTransfer:
+    args: {"body": {"domain": "example.com"}}
+  domains.getTransfer:
+    args: {"domain": "example.com"}
+  domains.listTransfers:
+    args: {}
+  domains.startTransfer:
+    args: {"body": {"domain": "example.com"}}
+  domains.changeWhoisProfile:
+    args: {"body": {"new_whois_id": 1, "domain": "example.com", "change_for": ["owner"]}}
+  domains.setDefaultWhoisProfile:
+    args: {"whoisId": 1}
+  domains.clearDefaultWhoisProfile:
+    args: {"whoisId": 1}
+  domains.getWhoisProfile:
+    args: {"whoisId": 1}
+  domains.deleteWhoisProfile:
+    args: {"whoisId": 1}
+  domains.listWhoisProfiles:
+    args: {}
+  domains.createWhoisProfile:
+    args: {"body": {"tld": "com", "country": "US", "entity_type": "individual", "whois_details": {}}}
+  domains.getWhoisProfileUsage:
+    args: {"whoisId": 1}
+  ecommerce.listDiscounts:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  ecommerce.createDiscount:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"code": "example", "type": "percentage", "value": 1}}
+  ecommerce.emailInvoiceArchive:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"from": "example", "to": "example"}}
+  ecommerce.getStorefrontInstructions:
+    args: {}
+  ecommerce.cancelOrder:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.fulfillOrder:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.listOrderInvoices:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.listOrders:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  ecommerce.markOrderRefunded:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.resendOrderEmail:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.getOrder:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateOrderTracking:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tracking": [{"tracking_number": "example"}]}}
+  ecommerce.removePaymentMethod:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "store_payment_provider_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updatePaymentMethod:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "store_payment_provider_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.listPaymentProviders:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.getPrintfulConnection:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.disconnectPrintful:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.listPrintfulSuggestions:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.syncPrintfulProducts:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.changeProductType:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"product_ids": ["01234567-89ab-4cde-8123-456789abcdef"], "type": "physical"}}
+  ecommerce.uploadProductImage:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "file": {"base64": "SGk=", "filename": "file.txt", "contentType": "text/plain"}}
+  ecommerce.deleteProduct:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateProduct:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Notebook"}}
+  ecommerce.createDigitalProduct:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "price": 1}}
+  ecommerce.exportProducts:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.listProducts:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  ecommerce.createPhysicalProduct:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "price": 1}}
+  ecommerce.previewProductTypeChange:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"product_ids": ["01234567-89ab-4cde-8123-456789abcdef"], "type": "physical"}}
+  ecommerce.sortProducts:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.attachProductImage:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.listSalesChannels:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.createSalesChannel:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "custom"}}
+  ecommerce.updateSalesChannel:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Shop"}}
+  ecommerce.listShippingProviders:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.deleteShippingRate:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "zone_id": "01234567-89ab-4cde-8123-456789abcdef", "rate_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateShippingRate:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "zone_id": "01234567-89ab-4cde-8123-456789abcdef", "rate_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.createShippingRate:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "zone_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"amount": 1}}
+  ecommerce.setShipping:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"price": 1}}
+  ecommerce.deleteShippingZone:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "zone_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateShippingZone:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "zone_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.listShippingZones:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  ecommerce.createShippingZone:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "countries": [{"country_code": "example"}], "price": 1}}
+  ecommerce.deleteStore:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.renameStore:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example"}}
+  ecommerce.updateStoreSettings:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"language": "en"}}
+  ecommerce.setOrderNotificationEmail:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"company_email": "orders@example.org"}}
+  ecommerce.listStores:
+    args: {"page": 1}
+  ecommerce.createStore:
+    args: {"body": {}}
+  ecommerce.getStoreMetadata:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.getSocialProfiles:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateSocialProfiles:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.setTaxModel:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tax_model": "included_in_product_price"}}
+  ecommerce.listTaxRegionCountries:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.deleteTaxRegion:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateTaxRegion:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"countries": [{"country_code": "example", "provinces": ["example"]}]}}
+  ecommerce.listTaxRegions:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.createTaxRegion:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "countries": [{"country_code": "example", "provinces": ["example"]}]}}
+  ecommerce.setTaxRate:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"code": "example", "rate": 1}}
+  ecommerce.updateVariants:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "example", "sku": "SKU-01"}]}}
+  ecommerce.deleteVariant:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "variant_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.listVariants:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  ecommerce.createVariant:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"options": [{"name": "example", "value": "example"}]}}
+  ecommerce.getWebhook:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.deleteWebhook:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.updateWebhook:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ecommerce.listWebhooks:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.createWebhook:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"url": "https://example.org", "events": ["order.placed"]}}
+  ecommerce.listWebhookSamples:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "type": "order.placed", "limit": 1}
+  ecommerce.sendWebhookTest:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "endpoint_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  gpu.getInstance:
+    args: {"instanceId": 1}
+  gpu.deleteInstance:
+    args: {"instanceId": 1}
+  gpu.deleteExposedService:
+    args: {"instanceId": 1, "exposedServiceId": 1}
+  gpu.listExposedServices:
+    args: {"instanceId": 1}
+  gpu.exposeService:
+    args: {"instanceId": 1, "body": {"name": "example", "internal_port": 1, "protocol": "tcp", "type": "http"}}
+  gpu.listInstances:
+    args: {}
+  gpu.createInstance:
+    args: {"body": {"pool_instance_id": 1, "os_template_id": 1, "name": "example"}}
+  gpu.getMetrics:
+    args: {"instanceId": 1}
+  gpu.listInstanceTypes:
+    args: {"poolId": 1}
+  gpu.listOsTemplates:
+    args: {"poolId": 1, "poolInstanceId": 1}
+  gpu.listPools:
+    args: {}
+  horizons.cloneWebsite:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef"}
+  horizons.listWebsites:
+    args: {}
+  horizons.createWebsite:
+    args: {"body": {"message": [{"type": "text", "text": "example"}]}}
+  horizons.editWebsite:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"message": [{"type": "text", "text": "example"}]}}
+  horizons.listBackups:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef"}
+  horizons.publishWebsite:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  horizons.getWebsite:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef"}
+  horizons.getBuildTask:
+    args: {"websiteId": "01234567-89ab-4cde-8123-456789abcdef", "taskId": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.createBackup:
+    args: {"username": "example"}
+  hosting.listBackupRequests:
+    args: {"username": "example"}
+  hosting.listRestores:
+    args: {"username": "example"}
+  hosting.listBackupSnapshots:
+    args: {"username": "example"}
+  hosting.restoreDatabase:
+    args: {"username": "example", "body": {"archive_id": "01234567-89ab-4cde-8123-456789abcdef", "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef", "database_name": "example"}}
+  hosting.restoreFiles:
+    args: {"username": "example", "body": {"archive_id": "01234567-89ab-4cde-8123-456789abcdef", "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef", "paths": ["example"]}}
+  hosting.clearCache:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getCacheStatus:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.toggleCachelessMode:
+    args: {"username": "example", "domain": "example.com", "body": {"enabled": false}}
+  hosting.toggleCache:
+    args: {"username": "example", "domain": "example.com", "body": {"enabled": false}}
+  hosting.disableCdn:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.enableCdn:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.purgeCdnCache:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getCdnStatus:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.generateWebsiteImages:
+    args: {"username": "example", "domain": "example.com", "body": {"prompt": "example", "image_type": "hero"}}
+  hosting.getWebsiteImages:
+    args: {"username": "example", "domain": "example.com", "generation_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.listCronJobs:
+    args: {"username": "example"}
+  hosting.createCronJob:
+    args: {"username": "example", "body": {"time": "example", "command": "example"}}
+  hosting.deleteCronJob:
+    args: {"username": "example", "uid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.getCronJobOutput:
+    args: {"username": "example", "uid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.listDatabases:
+    args: {"username": "example", "page": 1, "per_page": 1}
+  hosting.createDatabase:
+    args: {"username": "example", "body": {"name": "example", "user": "example", "password": "example", "website_domain": "example.com"}}
+  hosting.deleteDatabase:
+    args: {"username": "example", "name": "example"}
+  hosting.createRemoteConnection:
+    args: {"username": "example", "name": "example", "body": {"ip": "example"}}
+  hosting.deleteRemoteConnection:
+    args: {"username": "example", "name": "example", "ip": "example"}
+  hosting.listRemoteConnections:
+    args: {"username": "example"}
+  hosting.repairDatabase:
+    args: {"username": "example", "name": "example"}
+  hosting.setUpDatabase:
+    args: {"username": "example", "domain": "example.com", "body": {}}
+  hosting.listDataCenters:
+    args: {"order_id": 1}
+  hosting.generateFreeSubdomain:
+    args: {}
+  hosting.listParkedDomains:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.parkDomain:
+    args: {"username": "example", "domain": "example.com", "body": {"parked_domain": "example.com"}}
+  hosting.removeParkedDomain:
+    args: {"username": "example", "domain": "example.com", "parkedDomain": "example.com"}
+  hosting.listSubdomains:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.createSubdomain:
+    args: {"username": "example", "domain": "example.com", "body": {"subdomain": "example.com"}}
+  hosting.verifyDomainOwnership:
+    args: {"body": {"domain": "example.com"}}
+  hosting.uploadFile:
+    args: {"body": {"username": "example", "domain": "example.com"}, "file": {"base64": "SGk=", "filename": "file.txt", "contentType": "text/plain"}, "path": "pages/file.txt"}
+  hosting.listFiles:
+    args: {"username": "example", "domain": "example.com", "offset": 1}
+  hosting.getFileContent:
+    args: {"username": "example", "domain": "example.com", "path": "example"}
+  hosting.listGitDeployments:
+    args: {"username": "example", "domain": "example.com", "page": 1, "per_page": 1}
+  hosting.getGitDeploymentSettings:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.updateGitDeploymentSettings:
+    args: {"username": "example", "domain": "example.com", "body": {"installation_uuid": "01234567-89ab-4cde-8123-456789abcdef", "owner": "example", "repository": "example", "branch": "example"}}
+  hosting.deleteGitDeploymentSettings:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getGitDeploymentLogs:
+    args: {"username": "example", "domain": "example.com", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.listGitInstallations:
+    args: {}
+  hosting.listInstallationRepositories:
+    args: {"uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.deployGitRepository:
+    args: {"username": "example", "domain": "example.com", "body": {"repository_url": "example", "branch": "example"}}
+  hosting.listGitRepositories:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getGitPublicKey:
+    args: {"username": "example"}
+  hosting.generateGitKey:
+    args: {"username": "example"}
+  hosting.getJob:
+    args: {"job_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.listNodeBuilds:
+    args: {"username": "example", "domain": "example.com", "page": 1, "per_page": 1}
+  hosting.startNodeBuild:
+    args: {"username": "example", "domain": "example.com", "body": {"node_version": 18, "source_type": "archive", "source_options": {}}}
+  hosting.getNodeBuildSettings:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.replaceNodeBuildSettings:
+    args: {"username": "example", "domain": "example.com", "body": {"node_version": 18}}
+  hosting.getArchiveBuildSettings:
+    args: {"username": "example", "domain": "example.com", "archive_path": "example"}
+  hosting.getRepositoryBuildSettings:
+    args: {"username": "example", "domain": "example.com", "owner": "example", "repository": "example", "branch": "example", "installation_uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.analyzeBuildFailure:
+    args: {"username": "example", "domain": "example.com", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.getNodeBuild:
+    args: {"username": "example", "domain": "example.com", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.getNodeBuildLogs:
+    args: {"username": "example", "domain": "example.com", "uuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.getNodeRuntimeLogs:
+    args: {"username": "example", "domain": "example.com", "limit": 1}
+  hosting.clearRuntimeLogs:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.restartNodeApp:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.listNodeVulnerabilities:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.patchNodeVulnerabilities:
+    args: {"username": "example", "domain": "example.com", "body": {"vulnerability_ids": ["01234567-89ab-4cde-8123-456789abcdef"]}}
+  hosting.listWebsiteSetups:
+    args: {}
+  hosting.startWebsiteSetup:
+    args: {"order_id": 1, "body": {}}
+  hosting.listOrders:
+    args: {"page": 1, "per_page": 1}
+  hosting.resetPhpExtensions:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getPhpDetails:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.updatePhpExtensions:
+    args: {"username": "example", "domain": "example.com", "body": {}}
+  hosting.updatePhpOptions:
+    args: {"username": "example", "domain": "example.com", "body": {"options": {}}}
+  hosting.getPocketBase:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.createPocketBase:
+    args: {"username": "example", "domain": "example.com", "body": {}}
+  hosting.deletePocketBase:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.listPocketBaseBackends:
+    args: {"username": "example"}
+  hosting.setPocketBaseSuperuser:
+    args: {"username": "example", "domain": "example.com", "body": {}}
+  hosting.listRedirects:
+    args: {"username": "example", "domain": "example.com", "page": 1, "per_page": 1}
+  hosting.createRedirect:
+    args: {"username": "example", "domain": "example.com", "body": {"from": "example", "to": "example"}}
+  hosting.deleteRedirect:
+    args: {"username": "example", "domain": "example.com", "from": "example"}
+  hosting.listNotices:
+    args: {"page": 1, "per_page": 1}
+  hosting.disableSsh:
+    args: {"username": "example"}
+  hosting.enableSsh:
+    args: {"username": "example"}
+  hosting.listSshKeys:
+    args: {"username": "example"}
+  hosting.addSshKey:
+    args: {"username": "example", "body": {"name": "example", "public_key": "example"}}
+  hosting.deleteSshKey:
+    args: {"username": "example", "name": "example"}
+  hosting.getSshStatus:
+    args: {"username": "example"}
+  hosting.installSsl:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.getSslStatus:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.toggleHttpsRedirect:
+    args: {"username": "example", "domain": "example.com", "body": {"is_enabled": false}}
+  hosting.uninstallSsl:
+    args: {"username": "example", "domain": "example.com"}
+  hosting.listWebsites:
+    args: {"page": 1, "per_page": 1}
+  hosting.deleteWebsite:
+    args: {"domain": "example.com"}
+  hosting.getErrorLogs:
+    args: {"username": "example", "domain": "example.com", "limit": 1}
+  hosting.deleteSubdomain:
+    args: {"username": "example", "domain": "example.com", "subdomain": "example.com"}
+  hosting.updatePhpVersion:
+    args: {"username": "example", "domain": "example.com", "body": {"version": "example"}}
+  hosting.deployStaticArchive:
+    args: {"username": "example", "domain": "example.com", "body": {"archive_path": "example"}}
+  managedApps.getAction:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "actionId": 1}
+  managedApps.listActions:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
+  managedApps.delete:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.deploy:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "catalogApplicationId": 1, "body": {}}
+  managedApps.list:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.getLogs:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.restart:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.start:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.stop:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.update:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
+  managedApps.listBackups:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.restoreBackup:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "backupId": 1}
+  managedApps.listCatalogItems:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.listDataCenters:
+    args: {}
+  managedApps.removeFirewall:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1}
+  managedApps.deactivateFirewall:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1}
+  managedApps.activateFirewall:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1}
+  managedApps.listFirewalls:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.createFirewall:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example"}}
+  managedApps.editFirewallRule:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1, "ruleId": 1, "body": {"protocol": "TCP", "source": "any"}}
+  managedApps.removeFirewallRule:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1, "ruleId": 1}
+  managedApps.addFirewallRule:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1, "body": {"protocol": "TCP", "source": "any"}}
+  managedApps.syncFirewalls:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.getSnapshot:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.takeSnapshot:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.deleteSnapshot:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.restoreSnapshot:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.getVirtualMachine:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  managedApps.listVirtualMachines:
+    args: {}
+  managedApps.recreateWithApp:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"catalog_application_id": 1}}
+  managedApps.moveToDataCenter:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data_center_id": 1}}
+  managedApps.setUpVirtualMachine:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data_center_id": 1}}
+  managedApps.powerOn:
+    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
+  vps.listDataCenters:
+    args: {}
+  vps.activateFirewall:
+    args: {"firewallId": 1, "virtualMachineId": 1}
+  vps.deactivateFirewall:
+    args: {"firewallId": 1, "virtualMachineId": 1}
+  vps.getFirewall:
+    args: {"firewallId": 1}
+  vps.deleteFirewall:
+    args: {"firewallId": 1}
+  vps.listFirewalls:
+    args: {"page": 1}
+  vps.createFirewall:
+    args: {"body": {"name": "example"}}
+  vps.updateFirewallRule:
+    args: {"firewallId": 1, "ruleId": 1, "body": {"protocol": "TCP", "port": "443", "source": "any", "source_detail": "0.0.0.0/0"}}
+  vps.deleteFirewallRule:
+    args: {"firewallId": 1, "ruleId": 1}
+  vps.replaceFirewallRules:
+    args: {"firewallId": 1, "body": {"rules": [{"protocol": "TCP", "port": "443", "source": "any", "source_detail": "0.0.0.0/0"}]}}
+  vps.createFirewallRule:
+    args: {"firewallId": 1, "body": {"protocol": "TCP", "port": "443", "source": "any", "source_detail": "0.0.0.0/0"}}
+  vps.syncFirewall:
+    args: {"firewallId": 1}
+  vps.getTemplate:
+    args: {"templateId": 1}
+  vps.listTemplates:
+    args: {}
+  vps.getAction:
+    args: {"virtualMachineId": 1, "actionId": 1}
+  vps.listActions:
+    args: {"virtualMachineId": 1, "page": 1}
+  vps.getOngoingAction:
+    args: {"virtualMachineId": 1}
+  vps.deleteBackup:
+    args: {"virtualMachineId": 1, "backupId": 1}
+  vps.listBackups:
+    args: {"virtualMachineId": 1, "page": 1}
+  vps.restoreBackup:
+    args: {"virtualMachineId": 1, "backupId": 1}
+  vps.removeCpuLimit:
+    args: {"virtualMachineId": 1}
+  vps.listCpuSnapshots:
+    args: {"virtualMachineId": 1}
+  vps.setHostname:
+    args: {"virtualMachineId": 1, "body": {"hostname": "example.com"}}
+  vps.resetHostname:
+    args: {"virtualMachineId": 1}
+  vps.get:
+    args: {"virtualMachineId": 1}
+  vps.list:
+    args: {}
+  vps.purchase:
+    args: {"body": {"item_id": "01234567-89ab-4cde-8123-456789abcdef", "setup": {"template_id": 1, "data_center_id": 1}}}
+  vps.getScanMetrics:
+    args: {"virtualMachineId": 1}
+  vps.installMonarx:
+    args: {"virtualMachineId": 1}
+  vps.uninstallMonarx:
+    args: {"virtualMachineId": 1}
+  vps.setNameservers:
+    args: {"virtualMachineId": 1, "body": {"ns1": "example"}}
+  vps.createPtrRecord:
+    args: {"virtualMachineId": 1, "ipAddressId": 1, "body": {"domain": "example.com"}}
+  vps.deletePtrRecord:
+    args: {"virtualMachineId": 1, "ipAddressId": 1}
+  vps.recreate:
+    args: {"virtualMachineId": 1, "body": {"template_id": 1}}
+  vps.restart:
+    args: {"virtualMachineId": 1}
+  vps.setUp:
+    args: {"virtualMachineId": 1, "body": {"template_id": 1, "data_center_id": 1}}
+  vps.getSnapshot:
+    args: {"virtualMachineId": 1}
+  vps.createSnapshot:
+    args: {"virtualMachineId": 1}
+  vps.deleteSnapshot:
+    args: {"virtualMachineId": 1}
+  vps.restoreSnapshot:
+    args: {"virtualMachineId": 1}
+  vps.start:
+    args: {"virtualMachineId": 1}
+  vps.stop:
+    args: {"virtualMachineId": 1}
+  vps.getMetrics:
+    args: {"virtualMachineId": 1, "period": "daily"}
+  wordpress.generateImages:
+    args: {"username": "example", "software": "example", "body": {"prompt": "example", "image_type": "hero"}}
+  wordpress.getGenerationResult:
+    args: {"username": "example", "software": "example", "generation_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  wordpress.getAiStatus:
+    args: {"username": "example", "software": "example"}
+  wordpress.setAiStatus:
+    args: {"username": "example", "software": "example", "body": {"option": "llmstxt", "enable": false}}
+  wordpress.validateInstallations:
+    args: {"username": "example", "body": {"software_ids": ["01234567-89ab-4cde-8123-456789abcdef"]}}
+  wordpress.detectInstallations:
+    args: {"username": "example"}
+  wordpress.importWebsite:
+    args: {"username": "example", "domain": "example.com", "body": {"archive_path": "example", "sql_path": "example"}}
+  wordpress.install:
+    args: {"username": "example", "body": {"domain": "example.com", "site_title": "example", "credentials": {"email": "admin@example.org", "login": "example", "password": "example"}}}
+  wordpress.listInstallations:
+    args: {}
+  wordpress.listCoreUpdates:
+    args: {"username": "example", "software": "example"}
+  wordpress.resetSiteUrl:
+    args: {"username": "example", "software": "example"}
+  wordpress.getSiteUrl:
+    args: {"username": "example", "software": "example"}
+  wordpress.getCoreVersion:
+    args: {"username": "example", "software": "example"}
+  wordpress.updateCore:
+    args: {"username": "example", "software": "example", "body": {}}
+  wordpress.purgeLiteSpeedCache:
+    args: {"username": "example", "software": "example"}
+  wordpress.getLiteSpeedStatus:
+    args: {"username": "example", "software": "example"}
+  wordpress.getMaintenanceStatus:
+    args: {"username": "example", "software": "example"}
+  wordpress.toggleMaintenance:
+    args: {"username": "example", "software": "example", "body": {"enabled": false}}
+  wordpress.getMemcachedStatus:
+    args: {"username": "example", "software": "example"}
+  wordpress.deactivatePlugin:
+    args: {"username": "example", "software": "example", "body": {"plugin": "example"}}
+  wordpress.listAvailablePlugins:
+    args: {"username": "example", "software": "example"}
+  wordpress.listInstalledPlugins:
+    args: {"username": "example", "software": "example"}
+  wordpress.searchPlugins:
+    args: {"search": "example"}
+  wordpress.listSuggestedPlugins:
+    args: {}
+  wordpress.checkWooCommerce:
+    args: {}
+  wordpress.updatePlugins:
+    args: {"username": "example", "software": "example", "body": {"plugins": ["example"]}}
+  wordpress.activateTheme:
+    args: {"username": "example", "software": "example", "body": {"theme": "example"}}
+  wordpress.installTheme:
+    args: {"username": "example", "software": "example", "body": {"theme": "example"}}
+  wordpress.listInstalledThemes:
+    args: {"username": "example", "software": "example"}
+  wordpress.listThemes:
+    args: {}
+  wordpress.updateThemes:
+    args: {"username": "example", "software": "example", "body": {"themes": ["example"]}}
+  wordpress.deleteInstallation:
+    args: {"username": "example", "software": "example", "body": {}}
+  wordpress.toggleMemcached:
+    args: {"username": "example", "software": "example", "body": {"enabled": false}}
+  wordpress.activatePlugin:
+    args: {"username": "example", "software": "example", "body": {"plugin": "example"}}
+  wordpress.deployPlugin:
+    args: {"username": "example", "domain": "example.com", "body": {"slug": "example", "plugin_path": "example"}}
+  wordpress.installPlugins:
+    args: {"username": "example", "software": "example", "body": {"plugins": ["example"]}}
+  wordpress.uninstallPlugins:
+    args: {"username": "example", "software": "example", "body": {"plugins": ["example"]}}
+  wordpress.updateHostingerPlugin:
+    args: {"username": "example", "software": "example", "body": {"slug": "hostinger"}}
+  wordpress.deployTheme:
+    args: {"username": "example", "domain": "example.com", "body": {"slug": "example", "theme_path": "example"}}
+  wordpress.uninstallThemes:
+    args: {"username": "example", "software": "example", "body": {"themes": ["example"]}}

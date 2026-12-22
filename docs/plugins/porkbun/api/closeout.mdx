@@ -1,0 +1,200 @@
+---
+title: "Porkbun API: Closeout"
+sidebarTitle: "Closeout"
+description: "Porkbun API reference for Closeout: 3 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buy
+
+`closeout.buy`
+
+Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.closeout.buy({
+	domain: 'example.com',
+	body: { cost: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cost: number,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string | number,
+  cardPaymentId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status: SUCCESS,
+  domain?: string | null,
+  orderId?: string | number | null,
+  closeoutId?: string | number | null,
+  closeoutPrice?: number | string | null,
+  renewalPrice?: number | string | null,
+  totalPrice?: number | string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`closeout.get`
+
+A single closeout plus `totalPrice` — the closeout price plus the registration year that comes with it.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.closeout.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `available` | `boolean \| null` | No | — |
+| `closeout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="closeout full type">
+
+```text
+{
+  closeoutId?: string | number | null,
+  domain?: string | null,
+  tld?: string | null,
+  price?: number | string | null,
+  providerRenewalPrice?: number | string | null,
+  renewalPrice?: number | string | null,
+  totalPrice?: number | string | null,
+  localDomain?: boolean | null,
+  age?: number | string | null,
+  registrationDate?: string | null,
+  endTime?: string | null,
+  nameLength?: number | string | null,
+  isIdn?: boolean | null,
+  estibotAppraisal?: number | string | null,
+  monthlyVisitors?: number | string | null,
+  inboundLinks?: number | string | null,
+  expiredRevenue?: number | string | null,
+  otherTldCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`closeout.search`
+
+Search the closeout inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.closeout.search({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `tld` | `string` | No | — |
+| `nameLength` | `number` | No | — |
+| `ageMin` | `number` | No | — |
+| `ageMax` | `number` | No | — |
+| `priceMin` | `number` | No | — |
+| `priceMax` | `number` | No | — |
+| `sortName` | `string` | No | — |
+| `sortDirection` | `string` | No | — |
+| `start` | `number \| string` | No | — |
+| `limit` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `totalAvailable` | `number \| string \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `closeouts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="closeouts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

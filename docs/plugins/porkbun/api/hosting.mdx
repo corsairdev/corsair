@@ -1,0 +1,1739 @@
+---
+title: "Porkbun API: Hosting"
+sidebarTitle: "Hosting"
+description: "Porkbun API reference for Hosting: 30 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildManifest
+
+`hosting.buildManifest`
+
+Build the Agent Presence Manifest without changing or publishing site files. This read operation does not accept markArtifacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.buildManifest({
+	domain: 'example.com',
+	body: {
+		artifacts: [{ path: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  artifacts: {
+    path: string,
+    name?: string,
+    type?: string,
+    format?: string,
+    schema?: string,
+    source?: string,
+    updated?: string,
+    id?: string | number,
+    description?: string,
+    ttl?: number | string
+  }[],
+  entity?: Record<string, JsonValue>,
+  policy?: Record<string, JsonValue>,
+  endpoints?: Record<string, JsonValue>[],
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `ansName` | `string \| null` | No | — |
+| `manifestId` | `string \| number \| null` | No | — |
+| `manifest` | `Record<string, JsonValue> \| null` | No | — |
+| `manifestPath` | `string \| null` | No | — |
+| `signingInput` | `string \| null` | No | — |
+| `signWith` | `object \| null` | No | — |
+| `howToSign` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `markedArtifacts` | `string[] \| null` | No | — |
+| `unmarkedArtifacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signWith full type">
+
+```text
+{
+  alg?: string | null,
+  keyType?: string | null,
+  fingerprint?: string | null,
+  validTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unmarkedArtifacts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`hosting.create`
+
+Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.create({
+	domain: 'example.com',
+	body: { sku: 'PIXIESECURESTATICM2', acknowledgedCost: 1, agreeToTerms: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sku: string,
+  acknowledgedCost: number,
+  agreeToTerms: yes,
+  agreeToNameserverChange?: boolean,
+  confirmDnsChanges?: boolean,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string | number,
+  cardPaymentId?: string | number,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: PAYMENT_REQUIRED,
+  charged: false,
+  method: card | usdc,
+  payUrl?: string | null,
+  x402Url?: string | null,
+  cardPaymentId?: string | number,
+  usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
+  paymentRequired?: string,
+  expiresAt?: string | null
+} | {
+  status: SUCCESS,
+  orderId?: string | number | null,
+  hosting?: {
+    domain?: string | null,
+    product?: string | null,
+    plan?: string | null,
+    server?: string | null,
+    status?: string | null,
+    trial?: boolean | null,
+    trialEndsAt?: string | null,
+    autoRenew?: boolean | null,
+    sku?: string | null
+  } | null,
+  charged?: number | string | null,
+  cost?: {
+    amount?: number | string | null,
+    formatted?: string | null,
+    interval?: string | null
+  } | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBackup
+
+`hosting.createBackup`
+
+Take an on-demand backup.
+
+**Risk:** `write`
+
+```ts
+await corsair.porkbun.api.hosting.createBackup({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  staging?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## createDirectory
+
+`hosting.createDirectory`
+
+Create a directory (static hosting only).
+
+**Risk:** `write`
+
+```ts
+await corsair.porkbun.api.hosting.createDirectory({
+	domain: 'example.com',
+	body: { path: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `created` | `string \| null` | No | — |
+
+
+
+---
+
+## createStaging
+
+`hosting.createStaging`
+
+Create a staging site.
+
+**Risk:** `write`
+
+```ts
+await corsair.porkbun.api.hosting.createStaging({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fsId?: string | number,
+  dbId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `staging` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="staging full type">
+
+```text
+{
+  status?: string | null,
+  operation?: string | null,
+  operationState?: string | null,
+  builtFromBackup?: {
+  } | null,
+  passwordProtection?: {
+  } | null,
+  outbound?: {
+  } | null,
+  environment?: string | null,
+  ssl?: {
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`hosting.delete`
+
+Cancel a hosting plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.delete({
+	domain: 'example.com',
+	body: { confirm: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  confirm: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteBackup
+
+`hosting.deleteBackup`
+
+Delete an on-demand backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.deleteBackup({
+	domain: 'example.com',
+	body: { id: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  staging?: boolean,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteFile
+
+`hosting.deleteFile`
+
+Delete a site file (static hosting only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.deleteFile({
+	domain: 'example.com',
+	body: { path: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path: string,
+  recursive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `deleted` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteStaging
+
+`hosting.deleteStaging`
+
+Delete the staging site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.deleteStaging({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWordPressCredentials
+
+`hosting.deleteWordPressCredentials`
+
+Revoke WordPress application passwords (WordPress only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.deleteWordPressCredentials({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  uuid?: string | number,
+  all?: boolean,
+  wpUser?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `revoked` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deploy
+
+`hosting.deploy`
+
+Publish static website files. Check deployed and skipped for per-file results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.deploy({
+	domain: 'example.com',
+	body: {
+		files: [{ path: 'index.html', text: '<h1>Hello</h1>' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  files: (
+    {
+      path: string,
+      text: string
+    } | {
+      path: string,
+      file: string | {
+        url: string,
+        filename?: string,
+        contentType?: string
+      } | {
+        base64: string,
+        filename?: string,
+        contentType?: string
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `deployed` | `string[] \| null` | No | — |
+| `skipped` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skipped full type">
+
+```text
+{
+  path: string,
+  reason: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`hosting.get`
+
+Get the hosting on a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `hosting` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hosting full type">
+
+```text
+{
+  domain?: string | null,
+  product?: string | null,
+  status?: string | null,
+  plan?: string | null,
+  server?: string | null,
+  isTrial?: boolean | null,
+  autoRenew?: boolean | null,
+  expireDate?: string | null,
+  pendingRetire?: boolean | null,
+  cost?: Record<string, JsonValue> | null,
+  wordpress?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`hosting.getFile`
+
+Read files from Secure Static Hosting. Each returned item contains a file or a failure for that path.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.getFile({
+	domain: 'example.com',
+	body: {
+		paths: ['index.html', 'style.css'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path?: string,
+  paths?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(
+  {
+    path: string,
+    file: {
+      contentBase64?: string,
+      text?: string,
+      contentType: string,
+      byteLength: number,
+      filename?: string,
+      contentOmitted?: not_requested | over_limit,
+      fileId?: string,
+      sourceUrl?: string,
+      sourceUrlExpiresAt?: string
+    }
+  } | {
+    path: string,
+    error: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStaging
+
+`hosting.getStaging`
+
+Get the staging site.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.getStaging({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `staging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="staging full type">
+
+```text
+{
+  status?: string | null,
+  operation?: string | null,
+  operationState?: string | null,
+  builtFromBackup?: {
+  } | null,
+  passwordProtection?: {
+  } | null,
+  outbound?: {
+  } | null,
+  environment?: string | null,
+  ssl?: {
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackups
+
+`hosting.listBackups`
+
+List backups.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.listBackups({ domain: 'example.com', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `staging` | `boolean` | No | — |
+| `limit` | `number \| string` | No | — |
+| `type` | `files \| database` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `backups` | `object[] \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `retention` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`hosting.listFiles`
+
+List site files (static hosting only).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.listFiles({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `path` | `string \| null` | No | — |
+| `files` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listPlans
+
+`hosting.listPlans`
+
+List the hosting plans you can buy.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.hosting.listPlans({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `plans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishManifest
+
+`hosting.publishManifest`
+
+Publish the signed agent manifest to the site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.publishManifest({
+	domain: 'example.com',
+	body: { signature: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  signature: string,
+  manifestId?: string | number,
+  artifacts?: {
+    path: string,
+    name?: string,
+    type?: string,
+    format?: string
+  }[],
+  dryRun?: boolean,
+  entity?: Record<string, JsonValue>,
+  policy?: Record<string, JsonValue>,
+  endpoints?: Record<string, JsonValue>[],
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `ansName` | `string \| null` | No | — |
+| `manifestUrl` | `string \| null` | No | — |
+| `verifyUrl` | `string \| null` | No | — |
+| `collections` | `Record<string, JsonValue>[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `manifestSha256` | `string \| null` | No | — |
+
+
+
+---
+
+## publishStaging
+
+`hosting.publishStaging`
+
+Publish staging to the live site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.publishStaging({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reissueSsl
+
+`hosting.reissueSsl`
+
+Restart SSL issuance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.reissueSsl({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## resetStaging
+
+`hosting.resetStaging`
+
+Rebuild the staging site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.resetStaging({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fsId?: string | number,
+  dbId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreBackup
+
+`hosting.restoreBackup`
+
+Restore from a backup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.restoreBackup({
+	domain: 'example.com',
+	body: { fsId: '01234567-89ab-4cde-8123-456789abcdef', dbId: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  staging?: boolean,
+  fsId: string | number,
+  dbId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPhpVersion
+
+`hosting.setPhpVersion`
+
+Set the PHP version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setPhpVersion({
+	domain: 'example.com',
+	body: { version: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setSearchVisibility
+
+`hosting.setSearchVisibility`
+
+Show or hide the site from search engines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setSearchVisibility({
+	domain: 'example.com',
+	body: { visible: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  visible: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## setStagingEnvironment
+
+`hosting.setStagingEnvironment`
+
+Set the staging environment type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setStagingEnvironment({
+	domain: 'example.com',
+	body: { type: 'staging' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: staging | production
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStagingGate
+
+`hosting.setStagingGate`
+
+Change staging access. Set your own password since the response hides it. Turning the gate off exposes the staging site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setStagingGate({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `passwordProtection` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="passwordProtection full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStagingGuard
+
+`hosting.setStagingGuard`
+
+Block or allow outbound email and API calls from staging.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setStagingGuard({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  blockEmail?: boolean,
+  blockApiRequests?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `operation` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  type?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setWordPressVersion
+
+`hosting.setWordPressVersion`
+
+Set the WordPress version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.setWordPressVersion({
+	domain: 'example.com',
+	body: { version: 'latest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  version: latest | previous
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateAutoRenew
+
+`hosting.updateAutoRenew`
+
+Turn hosting auto-renew on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.updateAutoRenew({
+	domain: 'example.com',
+	body: { autoRenew: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autoRenew: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `product` | `string \| null` | No | — |
+| `autoRenew` | `boolean \| null` | No | — |
+| `isTrial` | `boolean \| null` | No | — |
+| `expireDate` | `string \| null` | No | — |
+| `cost` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  amount?: number | string | null,
+  formatted?: string | null,
+  interval?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadWordPressMedia
+
+`hosting.uploadWordPressMedia`
+
+Upload a media file to WordPress and optionally attach it to a post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.hosting.uploadWordPressMedia({
+	domain: 'example.com',
+	body: {
+		file: { base64: 'SGk=', filename: 'note.txt' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  filename?: string,
+  title?: string,
+  altText?: string,
+  caption?: string,
+  postId?: number | string,
+  asAdministrator?: boolean,
+  acknowledgeFullAccess?: boolean,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `media` | `object \| null` | No | — |
+| `actsAs` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  mimeType?: string | null,
+  title?: string | null,
+  altText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
