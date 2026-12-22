@@ -106,6 +106,9 @@ export const endpoints = {
 			'calendar.getCalendarAccessInformation',
 		),
 		getAllowedEventTypes: operation('calendar.getAllowedEventTypes'),
+		updateEventStartDayWithVisibility: operation(
+			'calendar.updateEventStartDayWithVisibility',
+		),
 	},
 	cohort: {
 		addCohortMembers: operation('cohort.addCohortMembers'),
@@ -149,6 +152,18 @@ export const endpoints = {
 		toggleActivityRecommendation: operation(
 			'course.toggleActivityRecommendation',
 		),
+		createCategoriesWithVisibility: operation(
+			'course.createCategoriesWithVisibility',
+		),
+		createCoursesWithVisibility: operation(
+			'course.createCoursesWithVisibility',
+		),
+		updateCategoriesWithVisibility: operation(
+			'course.updateCategoriesWithVisibility',
+		),
+		updateCoursesWithVisibility: operation(
+			'course.updateCoursesWithVisibility',
+		),
 	},
 	enrol: {
 		getEnrolledUsersWithCapability: operation(
@@ -163,6 +178,7 @@ export const endpoints = {
 	files: {
 		getFiles: operation('files.getFiles'),
 		upload: operation('files.upload'),
+		download: operation('files.download'),
 	},
 	group: {
 		assignGrouping: operation('group.assignGrouping'),
@@ -353,5 +369,76 @@ export const endpoints = {
 			'competency.updateCourseCompetencySettings',
 		),
 		deleteEvidence: operation('competency.deleteEvidence'),
+		setParentCompetencyWithVisibility: operation(
+			'competency.setParentCompetencyWithVisibility',
+		),
+		addCompetencyToCourseWithVisibility: operation(
+			'competency.addCompetencyToCourseWithVisibility',
+		),
+		addCompetencyToTemplateWithVisibility: operation(
+			'competency.addCompetencyToTemplateWithVisibility',
+		),
+		removeCompetencyFromCourseWithVisibility: operation(
+			'competency.removeCompetencyFromCourseWithVisibility',
+		),
+		setCourseCompetencyRuleoutcomeWithVisibility: operation(
+			'competency.setCourseCompetencyRuleoutcomeWithVisibility',
+		),
+		removeCompetencyFromTemplateWithVisibility: operation(
+			'competency.removeCompetencyFromTemplateWithVisibility',
+		),
+		reorderCourseCompetencyWithVisibility: operation(
+			'competency.reorderCourseCompetencyWithVisibility',
+		),
+		reorderTemplateCompetencyWithVisibility: operation(
+			'competency.reorderTemplateCompetencyWithVisibility',
+		),
+		createTemplateWithVisibility: operation(
+			'competency.createTemplateWithVisibility',
+		),
+		duplicateTemplateWithVisibility: operation(
+			'competency.duplicateTemplateWithVisibility',
+		),
+		updateTemplateWithVisibility: operation(
+			'competency.updateTemplateWithVisibility',
+		),
+		createPlanWithVisibility: operation('competency.createPlanWithVisibility'),
+		updatePlanWithVisibility: operation('competency.updatePlanWithVisibility'),
+		completePlanWithVisibility: operation(
+			'competency.completePlanWithVisibility',
+		),
+		reopenPlanWithVisibility: operation('competency.reopenPlanWithVisibility'),
+		addCompetencyToPlanWithVisibility: operation(
+			'competency.addCompetencyToPlanWithVisibility',
+		),
+		removeCompetencyFromPlanWithVisibility: operation(
+			'competency.removeCompetencyFromPlanWithVisibility',
+		),
+		reorderPlanCompetencyWithVisibility: operation(
+			'competency.reorderPlanCompetencyWithVisibility',
+		),
+		addRelatedCompetencyWithVisibility: operation(
+			'competency.addRelatedCompetencyWithVisibility',
+		),
+		removeRelatedCompetencyWithVisibility: operation(
+			'competency.removeRelatedCompetencyWithVisibility',
+		),
+		createUserEvidenceCompetencyWithVisibility: operation(
+			'competency.createUserEvidenceCompetencyWithVisibility',
+		),
+		updateCourseCompetencySettingsWithVisibility: operation(
+			'competency.updateCourseCompetencySettingsWithVisibility',
+		),
+		createFrameworkWithVisibility: operation(
+			'competency.createFrameworkWithVisibility',
+		),
+		duplicateFrameworkWithVisibility: operation(
+			'competency.duplicateFrameworkWithVisibility',
+		),
+		updateFrameworkWithVisibility: operation(
+			'competency.updateFrameworkWithVisibility',
+		),
+		createWithVisibility: operation('competency.createWithVisibility'),
+		updateWithVisibility: operation('competency.updateWithVisibility'),
 	},
 };

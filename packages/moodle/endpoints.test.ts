@@ -69,9 +69,25 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const files: Record<string, string> = {
+			'files.download': 'application/pdf',
+		};
+		const mime = files[c.id];
+		mock.mockResolvedValueOnce(
+			mime
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': mime },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+		if (mime)
+			expect(result).toMatchObject({
+				contentBase64: 'AQID',
+				contentType: mime,
+				byteLength: 3,
+			});
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
@@ -83,14 +99,19 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
-		expect(h.get('Content-Type')).toBe('application/x-www-form-urlencoded');
-		expect(h.has('Authorization')).toBe(false);
-		expect(url.search).toBe('');
-		expect(Object.fromEntries(new URLSearchParams(String(init?.body)))).toEqual(
-			{ ...expected[c.id], wstoken: key },
-		);
+		if (c.id === 'files.download') {
+			expect(url.searchParams.get('token')).toBe(key);
+			expect(init?.body).toBeUndefined();
+		} else {
+			expect(h.get('Content-Type')).toBe('application/x-www-form-urlencoded');
+			expect(h.has('Authorization')).toBe(false);
+			expect(url.search).toBe('');
+			expect(
+				Object.fromEntries(new URLSearchParams(String(init?.body))),
+			).toEqual({ ...expected[c.id], wstoken: key });
+		}
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(new Response(mime ? null : 'invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -186,6 +207,24 @@ it('rejects missing Moodle arguments and incorrect scalar response types', () =>
 		}).success,
 	).toBe(false);
 });
+const vendorCases: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'vendor-samples.json'), 'utf8'),
+);
+it.each(vendorCases)(
+	'checks the documented %s shape through transport',
+	async (id, value) => {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(reply(value, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('reports an oversized response explicitly', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'site.info')!;
 	const content = {
@@ -208,6 +247,12 @@ it('keeps vendor content and customer map keys while removing credential fields'
 	const result = await call(c.id, c.args);
 	expect(result).toMatchObject(content);
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'files.download')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, component: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
 });
 it.each(['/shop', '/shop/course/view.php?tab=1#section'])(
 	'preserves the context of a pasted browser address',
@@ -251,4 +296,20 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('omits signed links and one-time codes in vendor text', async () => {
+	const c = cases.find((c) => c.id === 'site.info')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
+				detail: 'Your OTP is 642398',
+			},
+			200,
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
+		/privatevalue|642398/,
+	);
 });

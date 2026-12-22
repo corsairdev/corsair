@@ -12,7 +12,7 @@ connect:
     op: site.info
     args: {}
 overviewNote: |
-  On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
+  On Moodle 4.5 or later, enable web services and the REST protocol. Create an external service that includes core_webservice_get_site_info and the functions you want to call. Give its user the required capabilities. Set key to the service token and baseUrl to the site root, including any installation folder. Use HTTPS except on loopback. Course searches start at page 0. Inspect warnings on successful calls. Check your site’s web service documentation before writing. Moodle service administrators select the available functions. Use arrays of records for multiple values. The client encodes nested fields as bracketed form parameters. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Core external functions do not define signed outbound events. Third-party webhook modules and unsigned callbacks stay out. See the [API reference](https://moodledev.io/docs/4.5/apis/subsystems/external).
 examples:
   read:
     path: site.info
@@ -166,7 +166,7 @@ apiExamples:
   files.getFiles:
     args: {"contextid": 3, "component": "user", "filearea": "draft", "itemid": 3, "filepath": "/", "filename": "welcome.txt", "contextlevel": "user"}
   files.upload:
-    args: {"contextid": 3, "component": "user", "filearea": "draft", "itemid": 0, "filepath": "/", "filename": "welcome.txt", "filecontent": "SGVsbG8=", "contextlevel": "user", "instanceid": 3}
+    args: {"contextid": 3, "component": "user", "filearea": "draft", "itemid": 0, "filepath": "/", "filename": "welcome.txt", "filecontent": {"base64": "SGVsbG8=", "filename": "welcome.txt", "contentType": "text/plain"}, "contextlevel": "user", "instanceid": 3}
   site.getComponentStrings:
     args: {"component": "sample"}
   site.getFragment:
@@ -451,3 +451,69 @@ apiExamples:
     args: {"courseid": 3, "settings": "sample"}
   competency.deleteEvidence:
     args: {"id": 3}
+  calendar.updateEventStartDayWithVisibility:
+    args: {"eventid": 3, "daytimestamp": 3}
+  course.createCategoriesWithVisibility:
+    args: {"categories": [{"name": "Science"}]}
+  course.createCoursesWithVisibility:
+    args: {"courses": [{"fullname": "Statistics", "shortname": "Stats", "categoryid": 1}]}
+  course.updateCategoriesWithVisibility:
+    args: {"categories": [{"id": 2, "name": "Science"}]}
+  course.updateCoursesWithVisibility:
+    args: {"courses": [{"id": 2}]}
+  competency.setParentCompetencyWithVisibility:
+    args: {"competencyid": 3, "parentid": 3}
+  competency.addCompetencyToCourseWithVisibility:
+    args: {"courseid": 3, "competencyid": 3}
+  competency.addCompetencyToTemplateWithVisibility:
+    args: {"templateid": 3, "competencyid": 3}
+  competency.removeCompetencyFromCourseWithVisibility:
+    args: {"courseid": 3, "competencyid": 3}
+  competency.setCourseCompetencyRuleoutcomeWithVisibility:
+    args: {"coursecompetencyid": 3, "ruleoutcome": "sample"}
+  competency.removeCompetencyFromTemplateWithVisibility:
+    args: {"templateid": 3, "competencyid": 3}
+  competency.reorderCourseCompetencyWithVisibility:
+    args: {"courseid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.reorderTemplateCompetencyWithVisibility:
+    args: {"templateid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.createTemplateWithVisibility:
+    args: {"template": {"id": 2}}
+  competency.duplicateTemplateWithVisibility:
+    args: {"id": 3}
+  competency.updateTemplateWithVisibility:
+    args: {"template": {"id": 2}}
+  competency.createPlanWithVisibility:
+    args: {"plan": {"id": 2}}
+  competency.updatePlanWithVisibility:
+    args: {"plan": {"id": 2}}
+  competency.completePlanWithVisibility:
+    args: {"planid": 3}
+  competency.reopenPlanWithVisibility:
+    args: {"planid": 3}
+  competency.addCompetencyToPlanWithVisibility:
+    args: {"planid": 3, "competencyid": 3}
+  competency.removeCompetencyFromPlanWithVisibility:
+    args: {"planid": 3, "competencyid": 3}
+  competency.reorderPlanCompetencyWithVisibility:
+    args: {"planid": 3, "competencyidfrom": 3, "competencyidto": "sample"}
+  competency.addRelatedCompetencyWithVisibility:
+    args: {"competencyid": 3, "relatedcompetencyid": 3}
+  competency.removeRelatedCompetencyWithVisibility:
+    args: {"competencyid": 3, "relatedcompetencyid": 3}
+  competency.createUserEvidenceCompetencyWithVisibility:
+    args: {"userevidenceid": 3, "competencyid": 3}
+  competency.updateCourseCompetencySettingsWithVisibility:
+    args: {"courseid": 3, "settings": "sample"}
+  competency.createFrameworkWithVisibility:
+    args: {"competencyframework": {"id": 2}}
+  competency.duplicateFrameworkWithVisibility:
+    args: {"id": 3}
+  competency.updateFrameworkWithVisibility:
+    args: {"competencyframework": {"id": 2}}
+  competency.createWithVisibility:
+    args: {"competency": {"id": 2}}
+  competency.updateWithVisibility:
+    args: {"competency": {"id": 2}}
+  files.download:
+    args: {"contextId": 5, "component": "mod_resource", "fileArea": "content", "itemId": 1, "filename": "syllabus.pdf"}
