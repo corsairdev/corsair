@@ -481,8 +481,8 @@ export const routes = {
 	'promptVersions.updateTags': {
 		method: 'PATCH',
 		path: '/v1/prompt-2025/id/{promptId}/tags',
-		description: 'Change the tags attached to a versioned prompt.',
-		riskLevel: 'write',
+		description: 'Replace the tags on this prompt with the supplied set.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'promptVersions.deletePrompt': {

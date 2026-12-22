@@ -105,7 +105,7 @@ pnpm add @corsair-dev/helicone
 | `promptVersions.rename` | `helicone.api.promptVersions.rename` | `write` | Change the display name of a versioned prompt. |
 | `promptVersions.setVersionEnvironment` | `helicone.api.promptVersions.setVersionEnvironment` | `destructive` | Deploy this version to the selected environment, replacing the version served there. |
 | `promptVersions.updatePrompt` | `helicone.api.promptVersions.updatePrompt` | `write` | Save a prompt version without making it live. Use setVersionEnvironment to deploy it. |
-| `promptVersions.updateTags` | `helicone.api.promptVersions.updateTags` | `write` | Change the tags attached to a versioned prompt. |
+| `promptVersions.updateTags` | `helicone.api.promptVersions.updateTags` | `destructive` | Replace the tags on this prompt with the supplied set. |
 | `property.getHistory` | `helicone.api.property.getHistory` | `read` | Track custom property values over time. |
 | `property.getTopCosts` | `helicone.api.property.getTopCosts` | `read` | Rank property values by request cost. |
 | `property.getTopRequests` | `helicone.api.property.getTopRequests` | `read` | Rank property values by request volume. |

@@ -94,7 +94,11 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe('Bearer ' + key);
+		expect(h.get('authorization')).toBe(
+			['/v1/models', '/v1/models/multimodal'].includes(c.path)
+				? null
+				: 'Bearer ' + key,
+		);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
@@ -359,6 +363,91 @@ it('supports bare US dashboard hosts and missing optional prompt inputs and tags
 	).toBeNull();
 });
 
+it('keeps customer-authored links and verification text intact when reusing a recorded prompt', async () => {
+	const message =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const body = { messages: [{ role: 'user', content: message }] };
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: {
+				request_id: 'one',
+				request_body: body,
+				response_body: { text: message },
+			},
+			error: null,
+		}),
+	);
+	const record = await api.requests.get({
+		requestId: 'one',
+		includeBody: true,
+	});
+	expect(record.data.request_body).toEqual(body);
+	expect(record.data.response_body).toEqual({ text: message });
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { id: 'prompt', prompt_version_id: 'version' },
+			error: null,
+		}),
+	);
+	await api.prompt.create({
+		body: {
+			userDefinedId: 'demo',
+			metadata: {},
+			prompt: record.data.request_body,
+		},
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).prompt).toEqual(
+		body,
+	);
+});
+it('masks and refuses placeholder passwords only on webhook destinations', async () => {
+	const destination = 'https://user:***@example.org/hook';
+	const c = cases.find((v) => v.id === 'webhooks.create')!;
+	await expect(
+		call(c.id, { body: { config: {}, destination } }),
+	).rejects.toThrow('destination');
+	expect(mock).not.toHaveBeenCalled();
+	const entry = {
+		id: 'h',
+		version: '1',
+		config: '{}',
+		created_at: '2026-01-01',
+		destination: 'https://user:private@example.org/hook',
+	};
+	mock.mockResolvedValueOnce(Response.json({ data: [entry], error: null }));
+	expect(await api.webhooks.list({})).toMatchObject({
+		data: [{ destination }],
+	});
+});
+it('requires approval to replace a prompt’s complete tag set', () => {
+	expect(endpointMeta['promptVersions.updateTags'].riskLevel).toBe(
+		'destructive',
+	);
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'evaluator.search',
+		'requests.query',
+		'requests.queryAnalytics',
+		'webhooks.list',
+		'users.list',
+		'sessions.list',
+		'property.list',
+		'property.listHidden',
+		'property.searchProperties',
+		'promptVersions.list',
+		'prompt.list',
+		'models.list',
+		'datasets.queryRows',
+		'datasets.query',
+		'evals.query',
+		'evals.queryScoreDistributions',
+		'customer.list',
+		'credits.listTokenUsagePayments',
+		'credits.listInvoices',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'evaluator.get')!;
 	const wire = {
@@ -410,6 +499,31 @@ it('refuses non-printable keys without echoing the value', async () => {
 		.count({ body: { filter: 'all' } })
 		.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'requests.count')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'requests.count')!;
+	const error = await call(c.id, {
+		...c.args,
+		['body']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('body');
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });

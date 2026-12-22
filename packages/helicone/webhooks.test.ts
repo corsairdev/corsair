@@ -62,3 +62,14 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 		},
 	});
 });
+it('retains usable secondary IDs even when another identifier is malformed', async () => {
+	const result = await webhooks.events.received.handler({} as never, {
+		hubVerified: true,
+		headers: { 'svix-id': 'delivery' },
+		payload: { request_id: 'a', session_id: 'room', user_id: 8, prompt_id: {} },
+	});
+	expect(result).toMatchObject({
+		success: true,
+		data: { sessionId: 'room', userId: '8' },
+	});
+});

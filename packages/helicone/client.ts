@@ -114,7 +114,8 @@ export async function send(
 	const headers = new Headers({ Accept: 'application/json' });
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('helicone', 'api_key');
-	headers.set('Authorization', 'Bearer ' + key);
+	if (id !== 'models.list' && id !== 'models.getMultimodalModels')
+		headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -138,16 +139,17 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch {
+	} catch (error) {
 		throw new Error(
 			'Helicone connection failed.' +
-				(route.riskLevel === 'read'
+				(route.riskLevel === 'read' ||
+				!(error instanceof Error && error.name === 'TimeoutError')
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await failureCode(response, key, headers);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -159,10 +161,10 @@ export async function send(
 			},
 			'Helicone ' +
 				id +
-				' failed (' +
+				(code ? ' failed with ' + code + ' (' : ' failed (') +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				(route.riskLevel === 'read' || response.status < 500
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },
@@ -174,10 +176,118 @@ export async function send(
 			return data.length === 0 ? null : undefined;
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const value: unknown = JSON.parse(text);
+		if (
+			value &&
+			typeof value === 'object' &&
+			'error' in value &&
+			value.error != null
+		) {
+			const reason = providerCode(value, key, headers);
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: reason === 'invalid_api_key' ? 401 : 400,
+					statusText: 'Helicone rejected the request',
+					ok: false,
+					url: id,
+					body: undefined,
+				},
+				'Helicone rejected ' + id + (reason ? ' (' + reason + ')' : ''),
+			);
+		}
+		if (
+			(id === 'webhooks.create' || id === 'webhooks.list') &&
+			value &&
+			typeof value === 'object' &&
+			'data' in value
+		) {
+			for (const item of Array.isArray(value.data)
+				? value.data
+				: [value.data]) {
+				if (item && typeof item.destination === 'string') {
+					const url = URL.parse(item.destination);
+					if (url?.password) {
+						url.password = '***';
+						item.destination = url.href;
+					}
+				}
+			}
+		}
+		return scrub(value);
 	} catch (error) {
-		if (error instanceof Error && error.message === 'Response too large')
+		if (
+			error instanceof ApiError ||
+			(error instanceof Error && error.message === 'Response too large')
+		)
 			throw error;
 		return undefined;
+	}
+}
+
+// Only short machine codes are safe to expose. The server may echo credentials in free text.
+function providerCode(
+	value: unknown,
+	key: string,
+	headers: Headers,
+): string | undefined {
+	if (!value || typeof value !== 'object') return;
+	const record = value as Record<string, unknown>;
+	const detail =
+		record.error ??
+		(Array.isArray(record.errors) ? record.errors[0] : undefined);
+	const error =
+		detail && typeof detail === 'object'
+			? (detail as Record<string, unknown>)
+			: record;
+	const code =
+		error.code ??
+		error.errorcode ??
+		error.errorCode ??
+		error.type ??
+		record.code;
+	if (typeof code !== 'string' && typeof code !== 'number') return;
+	const token = String(code);
+	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || key === token) return;
+	if (
+		Object.values(Object.fromEntries(headers.entries())).some(
+			(v) => v === token || v === 'Bearer ' + token,
+		)
+	)
+		return;
+	if (key.startsWith('{')) {
+		try {
+			if (Object.values(JSON.parse(key)).includes(token)) return;
+		} catch {
+			return;
+		}
+	}
+	return token;
+}
+async function failureCode(response: Response, key: string, headers: Headers) {
+	if (!response.body) return;
+	const reader = response.body.getReader();
+	try {
+		let size = 0;
+		const parts: Uint8Array[] = [];
+		while (true) {
+			const chunk = await reader.read();
+			if (chunk.done) break;
+			size += chunk.value.byteLength;
+			if (size > 16384) {
+				await reader.cancel();
+				return;
+			}
+			parts.push(chunk.value);
+		}
+		return providerCode(
+			JSON.parse(Buffer.concat(parts).toString('utf8')),
+			key,
+			headers,
+		);
+	} catch {
+		return;
+	} finally {
+		reader.releaseLock();
 	}
 }
