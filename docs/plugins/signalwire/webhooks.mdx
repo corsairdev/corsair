@@ -5,7 +5,7 @@ description: "SignalWire incoming webhooks in Corsair: the event paths to subscr
 robots: "noindex"
 ---
 
-The SignalWire plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/signalwire/overview) for setup context and the exact URL shape).
+Use the Hub endpoint for SignalWire callbacks. The signature covers the complete public URL.
 
 <Info>
 **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
@@ -16,32 +16,9 @@ The SignalWire plugin handles incoming webhooks. Point your provider’s subscri
 - `events`
   - `notification` (`events.notification`)
 
-## HTTP handler setup
+## Hub setup
 
-```ts app/api/webhook/route.ts
-import { processWebhook } from "corsair";
-import { corsair } from "@/server/corsair";
-
-export async function POST(request: Request) {
-    const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
-    // the query says whose account, secret and hooks handle the delivery.
-    const query = Object.fromEntries(new URL(request.url).searchParams);
-    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
-    const body = await request.text();
-    const result = await processWebhook(corsair, headers, body, query);
-    if (!result.plugin) {
-        return Response.json({ success: false }, { status: 404 });
-    }
-    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
-    const status =
-        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
-    return Response.json(result.response ?? { success: true }, {
-        status,
-        headers: result.responseHeaders,
-    });
-}
-```
+Use the public HTTPS endpoint assigned by Hub. SignalWire signs the exact public URL followed by the raw JSON body. Store the project signing key as `webhook_signature`. Only forward deliveries after the Hub contract verifies the signature. Direct SDK dispatch lacks the public URL required for verification.
 
 ## Events
 

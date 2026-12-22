@@ -61,17 +61,17 @@ await corsair.signalwire.api.messaging.createMessage({
 
 Create a message template.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.signalwire.api.messaging.createWhatsappTemplate({
 	body: {
 		whatsapp_business_id: '123456789',
-		name: 'sample',
-		language: 'sample',
+		name: 'order_shipped',
+		language: 'en_US',
 		category: 'utility',
 		parameter_format: 'named',
-		components: [{ type: 'sample' }],
+		components: [{ type: 'BODY', text: 'Your order has shipped.' }],
 	},
 });
 ```
@@ -93,7 +93,9 @@ await corsair.signalwire.api.messaging.createWhatsappTemplate({
   category: utility | marketing | authentication,
   parameter_format: named | positional,
   components: {
-    type: string
+    type: string,
+    text?: string,
+    buttons?: Record<string, JsonValue>[]
   }[]
 }
 ```
@@ -293,7 +295,14 @@ List WhatsApp Business Accounts.
 await corsair.signalwire.api.messaging.listWhatsappBusinesses({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
 
 
 **Output**
@@ -329,7 +338,14 @@ List WhatsApp numbers.
 await corsair.signalwire.api.messaging.listWhatsappNumbers({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
 
 
 **Output**
@@ -370,6 +386,9 @@ await corsair.signalwire.api.messaging.listWhatsappTemplates({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `page_token` | `string` | No | — |
+| `page_number` | `number` | No | — |
+| `page_size` | `number` | No | — |
 | `whatsapp_business_id` | `string` | No | — |
 | `status` | `approved \| archived \| deleted \| disabled \| flagged \| in_appeal \| limit_exceeded \| locked \| paused \| pending \| reinstated \| pending_deletion \| rejected` | No | — |
 
@@ -502,7 +521,7 @@ Redact a message.
 ```ts
 await corsair.signalwire.api.messaging.updateMessage({
 	message_id: '123456789',
-	body: { body: 'sample' },
+	body: { body: '' },
 });
 ```
 
@@ -518,7 +537,7 @@ await corsair.signalwire.api.messaging.updateMessage({
 
 ```text
 {
-  body: string
+  body: ""
 }
 ```
 </Accordion>
@@ -556,12 +575,14 @@ await corsair.signalwire.api.messaging.updateMessage({
 
 Update a message template.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.signalwire.api.messaging.updateWhatsappTemplate({
 	id: '123456789',
-	body: {},
+	body: {
+		components: [{ type: 'BODY', text: 'Your order has shipped.' }],
+	},
 });
 ```
 
@@ -579,7 +600,9 @@ await corsair.signalwire.api.messaging.updateWhatsappTemplate({
 {
   category?: utility | marketing | authentication,
   components?: {
-    type: string
+    type: string,
+    text?: string,
+    buttons?: Record<string, JsonValue>[]
   }[]
 }
 ```

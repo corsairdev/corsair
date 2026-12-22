@@ -6,7 +6,7 @@ description: "Send SignalWire messages, manage phone numbers, Fabric resources, 
 
 Use **SignalWire** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Open API Credentials for the intended project. Supply the projectId and token as key. For space, paste the Space dashboard URL or the subdomain. Grant Numbers read access for the connection check. Set page_size and page_number on paginated resources when available. Number purchases, releases and routing changes require approval. Use Hub for signed JSON callbacks. Store the project signing key as webhook_signature. The SHA-256 signature binds the public URL and raw body. A proxy must preserve that URL. Deduplicate retries. After verification, handlers see a notification without message content. See the [API reference](https://signalwire.com/docs/apis/rest/phone-numbers/list-phone-numbers).
+Open API Credentials for the intended project. Supply the projectId and token as key. For space, paste the Space dashboard URL or the subdomain. Grant Numbers read access for the connection check. Set page_size and page_number on paginated resources when available. Number purchases, releases and routing changes require approval. For paginated lists, use the page_number and page_token from links.next. Never forward the API token to a returned link. Use Hub for signed JSON callbacks. Store the project signing key as webhook_signature. The SHA-256 signature binds the public URL and raw body. A proxy must preserve that URL. Deduplicate retries. After verification, handlers see a notification without message content. See the [API reference](https://signalwire.com/docs/apis/rest/phone-numbers/list-phone-numbers).
 
 **What you get:**
 
@@ -105,15 +105,15 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.signalwire.api.phoneNumbers.listPhoneNumbers({ page_size: 1 });
+await tenant.signalwire.api.phoneNumbers.list({ page_size: 1 });
 ```
 
 
-**`addresses.createAddress`**
+**`addresses.create`**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.signalwire.api.addresses.createAddress({
+await tenant.signalwire.api.addresses.create({
 	body: {
 		label: 'sample',
 		country: 'sample',
