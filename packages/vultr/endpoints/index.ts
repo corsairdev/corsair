@@ -60,13 +60,11 @@ export const endpoints = {
 		updatePullZone: operation('cdns.updatePullZone'),
 		deletePullZone: operation('cdns.deletePullZone'),
 		purgePullZone: operation('cdns.purgePullZone'),
-		getPullZoneMetadata: operation('cdns.getPullZoneMetadata'),
 		listPushZones: operation('cdns.listPushZones'),
 		createPushZone: operation('cdns.createPushZone'),
 		getPushZone: operation('cdns.getPushZone'),
 		updatePushZone: operation('cdns.updatePushZone'),
 		deletePushZone: operation('cdns.deletePushZone'),
-		getPushZoneMetadata: operation('cdns.getPushZoneMetadata'),
 	},
 	vpcs: {
 		get: operation('vpcs.get'),
@@ -314,6 +312,7 @@ export const endpoints = {
 		listVpcs: operation('bareMetals.listVpcs'),
 	},
 	instances: {
+		setBackupSchedule: operation('instances.setBackupSchedule'),
 		list: operation('instances.list'),
 		create: operation('instances.create'),
 		get: operation('instances.get'),
@@ -349,6 +348,7 @@ export const endpoints = {
 		getJob: operation('instances.getJob'),
 	},
 	kubernetes: {
+		startUpgrade: operation('kubernetes.startUpgrade'),
 		createCluster: operation('kubernetes.createCluster'),
 		listClusters: operation('kubernetes.listClusters'),
 		getCluster: operation('kubernetes.getCluster'),

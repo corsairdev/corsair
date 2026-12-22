@@ -67,7 +67,7 @@ export const vultrEndpointInputSchemas = {
 	}),
 	'cdns.deletePullZone': z.strictObject({ 'pullzone-id': pathId }),
 	'cdns.purgePullZone': z.strictObject({ 'pullzone-id': pathId }),
-	'cdns.getPullZoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
+
 	'cdns.listPushZones': z.strictObject({}),
 	'cdns.createPushZone': z.strictObject({
 		body: z.strictObject({
@@ -99,7 +99,7 @@ export const vultrEndpointInputSchemas = {
 			.optional(),
 	}),
 	'cdns.deletePushZone': z.strictObject({ 'pushzone-id': pathId }),
-	'cdns.getPushZoneMetadata': z.strictObject({ 'cdn-uuid': pathId }),
+
 	'vpcs.get': z.strictObject({ 'vpc-id': pathId }),
 	'vpcs.delete': z.strictObject({ 'vpc-id': pathId }),
 	'vpcs.update': z.strictObject({
@@ -2458,6 +2458,25 @@ export const vultrEndpointInputSchemas = {
 		per_page: z.number().optional(),
 		cursor: z.string().optional(),
 	}),
+	'instances.setBackupSchedule': z.strictObject({
+		'instance-id': pathId,
+		body: z.strictObject({
+			type: z.enum([
+				'daily',
+				'weekly',
+				'monthly',
+				'daily_alt_even',
+				'daily_alt_odd',
+			]),
+			hour: z.number().int().min(0).max(23).optional(),
+			dow: z.number().int().min(1).max(7).optional(),
+			dom: z.number().int().min(1).max(28).optional(),
+		}),
+	}),
+	'kubernetes.startUpgrade': z.strictObject({
+		'vke-id': pathId,
+		body: z.strictObject({ upgrade_version: z.string().min(1) }),
+	}),
 };
 export const vultrEndpointOutputSchemas = {
 	'cdns.listPullZones': z
@@ -2550,7 +2569,7 @@ export const vultrEndpointOutputSchemas = {
 	}),
 	'cdns.deletePullZone': z.null(),
 	'cdns.purgePullZone': z.array(z.json()),
-	'cdns.getPullZoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
+
 	'cdns.listPushZones': z
 		.looseObject({
 			push_zones: z.array(
@@ -2631,7 +2650,7 @@ export const vultrEndpointOutputSchemas = {
 		}),
 	}),
 	'cdns.deletePushZone': z.null(),
-	'cdns.getPushZoneMetadata': z.looseObject({ ips: z.array(z.string()) }),
+
 	'vpcs.get': z.looseObject({
 		vpc: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -3066,6 +3085,7 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'users.create': z.looseObject({
 		user: z.looseObject({
+			api_key: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			first_name: z.string().nullish(),
@@ -3724,6 +3744,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'objectStorage.create': z.looseObject({
 		object_storage: z.looseObject({
+			s3_access_key: z.string().optional(),
+			s3_secret_key: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			date_created: z.string().nullish(),
 			cluster_id: z.union([z.string(), z.number()]).nullish(),
@@ -3954,7 +3976,7 @@ export const vultrEndpointOutputSchemas = {
 			global_regions: z.array(z.json()).nullish(),
 			global_children_ids: z.array(z.string()).nullish(),
 			global_cname: z.string().nullish(),
-			ssl_cert_b64: z.string().nullish(),
+
 			pending_charges: numeric.nullish(),
 			is_vke: z.boolean().nullish(),
 			cname: z.string().nullish(),
@@ -3984,7 +4006,7 @@ export const vultrEndpointOutputSchemas = {
 			global_regions: z.array(z.json()).nullish(),
 			global_children_ids: z.array(z.string()).nullish(),
 			global_cname: z.string().nullish(),
-			ssl_cert_b64: z.string().nullish(),
+
 			pending_charges: numeric.nullish(),
 			is_vke: z.boolean().nullish(),
 			cname: z.string().nullish(),
@@ -4288,6 +4310,7 @@ export const vultrEndpointOutputSchemas = {
 	'bareMetals.reboot': z.null(),
 	'bareMetals.reinstall': z.looseObject({
 		bare_metal: z.looseObject({
+			default_password: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: z.string().nullish(),
@@ -4349,6 +4372,7 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'instances.create': z.looseObject({
 		instance: z.looseObject({
+			default_password: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: numeric.nullish(),
@@ -4471,6 +4495,7 @@ export const vultrEndpointOutputSchemas = {
 	'instances.reboot': z.null(),
 	'instances.reinstall': z.looseObject({
 		instance: z.looseObject({
+			default_password: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			os: z.string().nullish(),
 			ram: numeric.nullish(),
@@ -5097,6 +5122,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'databases.create': z.looseObject({
 		database: z.looseObject({
+			password: z.string().optional(),
+			access_key: z.string().optional(),
 			id: z.union([z.string(), z.number()]).nullish(),
 			parent_id: z.union([z.string(), z.number()]).nullish(),
 			date_created: z.string().nullish(),
@@ -5270,6 +5297,8 @@ export const vultrEndpointOutputSchemas = {
 		),
 	'databases.createUser': z.looseObject({
 		user: z.looseObject({
+			password: z.string().optional(),
+			access_key: z.string().optional(),
 			username: z.string().nullish(),
 			encryption: z.string().nullish(),
 			access_control: z.looseObject({}).nullish(),
@@ -6497,4 +6526,6 @@ export const vultrEndpointOutputSchemas = {
 			(value) => Array.isArray(value) || hasCollection(value, 'groups'),
 			'Expected groups collection',
 		),
+	'instances.setBackupSchedule': z.null(),
+	'kubernetes.startUpgrade': z.null(),
 };

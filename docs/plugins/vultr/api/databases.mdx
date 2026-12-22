@@ -39,7 +39,7 @@ await corsair.vultr.api.databases.acknowledgeAlert({ 'database-id': '01234567-89
 
 `databases.addReadReplica`
 
-Create a read-only replica node for the Managed Database.
+Add a billable database replica.
 
 **Risk:** `destructive`
 
@@ -143,7 +143,7 @@ await corsair.vultr.api.databases.addReadReplica({
 
 `databases.create`
 
-Create a new Managed Database in a `region` with the desired `plan`.
+Create a paid managed database. Save generated credentials now or set a password with databases.updateUser.
 
 **Risk:** `destructive`
 
@@ -212,6 +212,8 @@ await corsair.vultr.api.databases.create({
 
 ```text
 {
+  password?: string,
+  access_key?: string,
   id?: string | number | null,
   parent_id?: string | number | null,
   date_created?: string | null,
@@ -480,7 +482,7 @@ await corsair.vultr.api.databases.createQuota({
 
 Create a new logical database within the Managed Database (MySQL and PostgreSQL only).
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vultr.api.databases.createSchema({
@@ -536,7 +538,7 @@ await corsair.vultr.api.databases.createSchema({
 
 Create a new topic within the Managed Database (Kafka engine types only).
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vultr.api.databases.createTopic({
@@ -604,7 +606,7 @@ await corsair.vultr.api.databases.createTopic({
 
 `databases.createUser`
 
-Create a new database user within the Managed Database.
+Create a database user. Save its generated password now if returned, or use databases.updateUser to set a new one.
 
 **Risk:** `destructive`
 
@@ -649,6 +651,8 @@ await corsair.vultr.api.databases.createUser({
 
 ```text
 {
+  password?: string,
+  access_key?: string,
   username?: string | null,
   encryption?: string | null,
   access_control?: {
@@ -668,7 +672,7 @@ await corsair.vultr.api.databases.createUser({
 
 `databases.delete`
 
-Delete a Managed Database.
+Permanently delete the managed database and its data.
 
 **Risk:** `destructive`
 
@@ -875,7 +879,7 @@ await corsair.vultr.api.databases.detachMigration({ 'database-id': '01234567-89a
 
 `databases.fork`
 
-Fork a Managed Database to a new subscription from a backup.
+Provision a separate billable database from an existing one.
 
 **Risk:** `destructive`
 
@@ -2506,7 +2510,7 @@ await corsair.vultr.api.databases.restartConnectorTask({ 'database-id': '0123456
 
 `databases.restoreFromBackup`
 
-Create a new Managed Database from a backup.
+Restore database data from backup. Check the target and time first to avoid losing newer changes.
 
 **Risk:** `destructive`
 
@@ -2638,7 +2642,7 @@ await corsair.vultr.api.databases.resumeConnector({ 'database-id': '01234567-89a
 
 `databases.setUserAcl`
 
-Configure access control settings for a Managed Database user (Valkey and Kafka engine types only).
+Set Database User Access Control. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
 
 **Risk:** `destructive`
 
@@ -2855,14 +2859,14 @@ await corsair.vultr.api.databases.startVersionUpgrade({
 
 `databases.update`
 
-Update information for a Managed Database.
+Change the database settings. Resizing affects charges. Include every trusted IP you want to keep when editing access. HTTP 202 means accepted, not finished. Check databases.get for the resulting state.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.vultr.api.databases.update({
 	'database-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { label: 'production-db' },
 });
 ```
 
@@ -2980,7 +2984,7 @@ await corsair.vultr.api.databases.update({
 
 `databases.updateAdvancedOptions`
 
-Updates an advanced configuration option for the Managed Database (MySQL, PostgreSQL, and Kafka engine types only).
+Update Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3167,7 +3171,7 @@ await corsair.vultr.api.databases.updateAdvancedOptions({
 
 `databases.updateAdvancedOptionsKafkaConnect`
 
-Updates a Kafka Connect advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).
+Update Kafka Connect Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3238,7 +3242,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsKafkaConnect({
 
 `databases.updateAdvancedOptionsKafkaRest`
 
-Updates a Kafka REST advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).
+Update Kafka REST Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3303,7 +3307,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsKafkaRest({
 
 `databases.updateAdvancedOptionsPgbouncer`
 
-Updates a PostgreSQL PGBouncer advanced configuration option for the Managed Database.
+Update PostgreSQL PGBouncer Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3370,7 +3374,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsPgbouncer({
 
 `databases.updateAdvancedOptionsSchemaRegistry`
 
-Updates a Schema Registry advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).
+Update Schema Registry Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3428,7 +3432,7 @@ await corsair.vultr.api.databases.updateAdvancedOptionsSchemaRegistry({
 
 `databases.updateConnectionPool`
 
-Update connection-pool information within a Managed Database (PostgreSQL engine types only).
+Update Connection Pool. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3493,7 +3497,7 @@ await corsair.vultr.api.databases.updateConnectionPool({
 
 `databases.updateConnector`
 
-Update connector information within a Managed Database (Kafka engine types only).
+Update Database Connector. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3558,7 +3562,7 @@ await corsair.vultr.api.databases.updateConnector({
 
 `databases.updateQuota`
 
-Update quota information within a Managed Database (Kafka engine types only).
+Update Database Quota. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3624,7 +3628,7 @@ await corsair.vultr.api.databases.updateQuota({
 
 `databases.updateTopic`
 
-Update topic information within a Managed Database (Kafka engine types only).
+Update Database Topic. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.
 
 **Risk:** `destructive`
 
@@ -3689,7 +3693,7 @@ await corsair.vultr.api.databases.updateTopic({
 
 `databases.updateUser`
 
-Update database user information within a Managed Database.
+Update Database User. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.
 
 **Risk:** `destructive`
 

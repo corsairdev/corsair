@@ -13,7 +13,7 @@ Part of the [Vultr API reference](/plugins/vultr/api), which lists every operati
 
 `loadBalancers.create`
 
-Create a new Load Balancer in a particular `region`.
+Provision a paid load balancer. The TLS private key is omitted from responses. HTTP 202 means accepted, not finished. Check loadBalancers.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -129,7 +129,6 @@ await corsair.vultr.api.loadBalancers.create({
   global_regions?: JsonValue[] | null,
   global_children_ids?: string[] | null,
   global_cname?: string | null,
-  ssl_cert_b64?: string | null,
   pending_charges?: number | string | null,
   is_vke?: boolean | null,
   cname?: string | null
@@ -240,7 +239,7 @@ await corsair.vultr.api.loadBalancers.createForwardingRules({
 
 `loadBalancers.createGlobalRegion`
 
-Add one child region to a Global Load Balancer.
+Create a billable child load balancer for another region.
 
 **Risk:** `destructive`
 
@@ -598,7 +597,6 @@ await corsair.vultr.api.loadBalancers.get({ 'load-balancer-id': '01234567-89ab-4
   global_regions?: JsonValue[] | null,
   global_children_ids?: string[] | null,
   global_cname?: string | null,
-  ssl_cert_b64?: string | null,
   pending_charges?: number | string | null,
   is_vke?: boolean | null,
   cname?: string | null
@@ -962,7 +960,7 @@ await corsair.vultr.api.loadBalancers.listGlobalRegions({ 'load-balancer-id': '0
 
 `loadBalancers.update`
 
-Update information for a Load Balancer.
+Replace each supplied forwarding_rules, instances or global_regions list in full. Omitted entries are removed. Sending an empty global_regions list destroys child load balancers. Read loadBalancers.get first.
 
 **Risk:** `destructive`
 

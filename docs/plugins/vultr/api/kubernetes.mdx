@@ -1,7 +1,7 @@
 ---
 title: "Vultr API: Kubernetes"
 sidebarTitle: "Kubernetes"
-description: "Vultr API reference for Kubernetes: 32 `vultr.api.*` operations with input and output types."
+description: "Vultr API reference for Kubernetes: 33 `vultr.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Vultr API reference](/plugins/vultr/api), which lists every operati
 
 `kubernetes.createCluster`
 
-Create Kubernetes Cluster.
+Provision a cluster with billable worker nodes. Check kubernetes.getCluster for readiness.
 
 **Risk:** `destructive`
 
@@ -104,7 +104,7 @@ await corsair.vultr.api.kubernetes.createCluster({
 
 `kubernetes.createNodePool`
 
-Create NodePool for a Existing Kubernetes Cluster.
+Add a pool of billable worker nodes to a running cluster.
 
 **Risk:** `destructive`
 
@@ -365,7 +365,7 @@ await corsair.vultr.api.kubernetes.deleteCluster({ 'vke-id': '01234567-89ab-4cde
 
 `kubernetes.deleteClusterAndResources`
 
-Delete Kubernetes Cluster and all related resources.
+Destroy the cluster and associated resources including persistent storage.
 
 **Risk:** `destructive`
 
@@ -1263,7 +1263,7 @@ await corsair.vultr.api.kubernetes.listVersions({});
 
 `kubernetes.recycleNodePoolInstance`
 
-Recycle a specific NodePool Instance.
+Replace the worker node. Drain workloads first to avoid disruption.
 
 **Risk:** `destructive`
 
@@ -1278,6 +1278,46 @@ await corsair.vultr.api.kubernetes.recycleNodePoolInstance({ 'vke-id': '01234567
 | `vke-id` | `string \| number` | Yes | — |
 | `nodepool-id` | `string \| number` | Yes | — |
 | `node-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## startUpgrade
+
+`kubernetes.startUpgrade`
+
+Start a cluster upgrade to a version from kubernetes.listUpgrades. This may interrupt workloads. HTTP 202 accepts the job. Check kubernetes.getCluster until it completes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.kubernetes.startUpgrade({
+	'vke-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { upgrade_version: 'v1.22.8+3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vke-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  upgrade_version: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1337,7 +1377,7 @@ await corsair.vultr.api.kubernetes.updateCluster({
 
 `kubernetes.updateNodePool`
 
-Update a Nodepool on a Kubernetes Cluster.
+Change pool size or settings. Additional nodes increase charges and removing nodes can interrupt workloads. HTTP 202 means accepted, not finished. Check kubernetes.getNodePool for the resulting state.
 
 **Risk:** `destructive`
 

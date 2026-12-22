@@ -67,7 +67,6 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'account.getBgp': ['password', 'pasword'],
 		'bareMetals.get': ['bare_metal.default_password'],
 		'bareMetals.list': ['bare_metals.default_password'],
-		'bareMetals.reinstall': ['bare_metal.default_password'],
 		'bareMetals.update': ['bare_metal.default_password'],
 		'databases.addReadReplica': [
 			'database.access_key',
@@ -79,15 +78,12 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'database.schema_registry_uri',
 		],
 		'databases.create': [
-			'database.access_key',
 			'database.connection_password',
 			'database.connection_string',
 			'database.connection_uri',
 			'database.kafka_rest_uri',
-			'database.password',
 			'database.schema_registry_uri',
 		],
-		'databases.createUser': ['user.access_key', 'user.password'],
 		'databases.fork': [
 			'database.access_key',
 			'database.connection_password',
@@ -139,7 +135,7 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'instances.create': ['instance.kvm'],
 		'instances.get': ['instance.default_password', 'instance.kvm'],
 		'instances.list': ['instances.default_password', 'instances.kvm'],
-		'instances.reinstall': ['instance.default_password', 'instance.kvm'],
+		'instances.reinstall': ['instance.kvm'],
 		'instances.update': ['instance.default_password', 'instance.kvm'],
 		'kubernetes.createCluster': [
 			'vke_cluster.kube_config',
@@ -162,10 +158,6 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'kubernetes.listNodePools': ['node_pools.user_data'],
 		'kubernetes.listNodes': ['worker_nodes.kvm'],
 		'kubernetes.updateNodePool': ['node_pool.user_data'],
-		'objectStorage.create': [
-			'object_storage.s3_access_key',
-			'object_storage.s3_secret_key',
-		],
 		'objectStorage.get': [
 			'object_storage.s3_access_key',
 			'object_storage.s3_secret_key',
@@ -174,11 +166,19 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 			'object_storages.s3_access_key',
 			'object_storages.s3_secret_key',
 		],
-		'users.create': ['user.api_key', 'user.password'],
+		'users.create': ['user.password'],
 		'users.get': ['user.api_key', 'user.password'],
 		'users.getApiKey': ['api_key.api_key'],
-		'users.list': ['users.user.api_key', 'users.user.password'],
+		'users.list': [
+			'users.user.api_key',
+			'users.user.password',
+			'users.api_key',
+			'users.password',
+		],
 		'users.listApiKeys': ['api_keys.api_key'],
+		'loadBalancers.list': ['load_balancers.ssl_cert_b64'],
+		'loadBalancers.get': ['load_balancer.ssl_cert_b64'],
+		'loadBalancers.create': ['load_balancer.ssl_cert_b64'],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
@@ -348,6 +348,34 @@ export async function send(
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
 		const safe = omitCredentials(id, decoded);
+		if (
+			id === 'users.create' &&
+			!(
+				body &&
+				typeof body === 'object' &&
+				'service_user' in body &&
+				body.service_user === true
+			) &&
+			safe &&
+			typeof safe === 'object' &&
+			'user' in safe &&
+			safe.user &&
+			typeof safe.user === 'object'
+		)
+			Reflect.deleteProperty(safe.user, 'api_key');
+		if (
+			id === 'databases.createUser' &&
+			body &&
+			typeof body === 'object' &&
+			'password' in body &&
+			typeof body.password === 'string' &&
+			safe &&
+			typeof safe === 'object' &&
+			'user' in safe &&
+			safe.user &&
+			typeof safe.user === 'object'
+		)
+			Reflect.deleteProperty(safe.user, 'password');
 		if (
 			id === 'tickets.getReplyAttachment' &&
 			safe &&

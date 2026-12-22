@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Personal access token", "placeholder": "Enable API access under Account → API and copy your personal access token"}}
   check: {"op": "account.get", "args": {}}
 overviewNote: |
-  Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor on list calls. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Only provisioning returns a generated password. Reads omit passwords, user data and console links.
+  Enable API access under Account → API and copy your personal access token. Allow the IP address that will send requests. Connect reads account details. Use per_page and cursor on list calls. Check the region and plan before provisioning. Reinstalling an instance can erase its disk. Use sshkey_id for bare metal access. Save generated instance and reinstall passwords, service user API keys, database credentials and S3 keys when created. Reads omit them. Use databases.updateUser to reset a database password and the Vultr console for S3 credentials.
 
   See the [Vultr API reference](https://github.com/vultr/vultr-mcp/blob/main/openapi.json).
 examples:
@@ -17,6 +17,10 @@ examples:
     title: "Get Account Info."
     args: {}
 apiExamples:
+  kubernetes.startUpgrade:
+    args: {"vke-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"upgrade_version": "v1.22.8+3"}}
+  instances.setBackupSchedule:
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "daily", "hour": 10, "dow": 1, "dom": 1}}
   cdns.listPullZones:
     args: {}
   cdns.createPullZone:
@@ -29,8 +33,6 @@ apiExamples:
     args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
   cdns.purgePullZone:
     args: {"pullzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
-  cdns.getPullZoneMetadata:
-    args: {"cdn-uuid": "01234567-89ab-4cde-8123-456789abcdef"}
   cdns.listPushZones:
     args: {}
   cdns.createPushZone:
@@ -41,8 +43,6 @@ apiExamples:
     args: {"pushzone-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
   cdns.deletePushZone:
     args: {"pushzone-id": "01234567-89ab-4cde-8123-456789abcdef"}
-  cdns.getPushZoneMetadata:
-    args: {"cdn-uuid": "01234567-89ab-4cde-8123-456789abcdef"}
   vpcs.get:
     args: {"vpc-id": "01234567-89ab-4cde-8123-456789abcdef"}
   vpcs.delete:
@@ -360,7 +360,7 @@ apiExamples:
   bareMetals.get:
     args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
   bareMetals.update:
-    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "worker"}}
   bareMetals.delete:
     args: {"baremetal-id": "01234567-89ab-4cde-8123-456789abcdef"}
   bareMetals.getIpv4:
@@ -400,7 +400,7 @@ apiExamples:
   instances.get:
     args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
   instances.update:
-    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "web-1"}}
   instances.delete:
     args: {"instance-id": "01234567-89ab-4cde-8123-456789abcdef"}
   instances.haltMany:
@@ -562,7 +562,7 @@ apiExamples:
   databases.get:
     args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
   databases.update:
-    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"label": "production-db"}}
   databases.delete:
     args: {"database-id": "01234567-89ab-4cde-8123-456789abcdef"}
   databases.getUsage:

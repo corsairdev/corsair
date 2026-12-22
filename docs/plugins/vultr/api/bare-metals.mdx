@@ -53,7 +53,7 @@ await corsair.vultr.api.bareMetals.attachVpc({
 
 `bareMetals.create`
 
-Create a new Bare Metal instance in a `region` with the desired `plan`.
+Provision a billable bare metal server. Pass sshkey_id for access because reads hide the temporary password. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -182,7 +182,7 @@ await corsair.vultr.api.bareMetals.create({
 
 `bareMetals.delete`
 
-Delete a Bare Metal instance.
+Destroy the bare metal server and permanently erase its data.
 
 **Risk:** `destructive`
 
@@ -810,7 +810,7 @@ await corsair.vultr.api.bareMetals.rebootMany({
 
 `bareMetals.reinstall`
 
-Reinstall the Bare Metal instance using an optional `hostname`.
+Erase the bare metal server disk and reinstall its OS. Save any generated password now. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -852,6 +852,7 @@ await corsair.vultr.api.bareMetals.reinstall({
 
 ```text
 {
+  default_password?: string,
   id?: string | number | null,
   os?: string | null,
   ram?: string | null,
@@ -1077,14 +1078,14 @@ await corsair.vultr.api.bareMetals.startMany({
 
 `bareMetals.update`
 
-Update a Bare Metal instance.
+Update the bare metal server. Changing its OS or image can reinstall the server and erase the disk. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.vultr.api.bareMetals.update({
 	'baremetal-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { label: 'worker' },
 });
 ```
 

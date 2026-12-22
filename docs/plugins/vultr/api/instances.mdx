@@ -1,7 +1,7 @@
 ---
 title: "Vultr API: Instances"
 sidebarTitle: "Instances"
-description: "Vultr API reference for Instances: 33 `vultr.api.*` operations with input and output types."
+description: "Vultr API reference for Instances: 34 `vultr.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Vultr API reference](/plugins/vultr/api), which lists every operati
 
 `instances.attachIso`
 
-Attach an ISO to an Instance.
+Attach ISO to Instance. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -110,7 +110,7 @@ await corsair.vultr.api.instances.attachVpc({
 
 `instances.create`
 
-Create a new VPS Instance in a `region` with the desired `plan`.
+Provision a billable instance. Save the generated default password if returned. HTTP 202 means provisioning has started. Poll instances.get for the state and address.
 
 **Risk:** `destructive`
 
@@ -179,6 +179,7 @@ await corsair.vultr.api.instances.create({
 
 ```text
 {
+  default_password?: string,
   id?: string | number | null,
   os?: string | null,
   ram?: number | string | null,
@@ -224,7 +225,7 @@ await corsair.vultr.api.instances.create({
 
 `instances.createIpv4`
 
-Create an IPv4 address for an Instance.
+Allocate a billable additional IPv4 address. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -346,7 +347,7 @@ await corsair.vultr.api.instances.createReverseIpv6({
 
 `instances.delete`
 
-Delete an Instance.
+Permanently destroy the instance and its disk.
 
 **Risk:** `destructive`
 
@@ -423,7 +424,7 @@ await corsair.vultr.api.instances.deleteReverseIpv6({ 'instance-id': '01234567-8
 
 `instances.detachIso`
 
-Detach the ISO from an Instance.
+Detach ISO from instance. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -905,7 +906,7 @@ await corsair.vultr.api.instances.getNeighbors({ 'instance-id': '01234567-89ab-4
 
 `instances.halt`
 
-Halt an Instance.
+Power off the instance without stopping billing. Unsaved data may be lost.
 
 **Risk:** `destructive`
 
@@ -930,7 +931,7 @@ await corsair.vultr.api.instances.halt({ 'instance-id': '01234567-89ab-4cde-8123
 
 `instances.haltMany`
 
-Halt Instances.
+Power off multiple instances. Unsaved data may be lost and billing continues.
 
 **Risk:** `destructive`
 
@@ -1235,7 +1236,7 @@ await corsair.vultr.api.instances.rebootMany({
 
 `instances.reinstall`
 
-Reinstall an Instance using an optional `hostname`.
+Reinstall the operating system and erase the instance disk. Save any new default password immediately. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -1278,6 +1279,7 @@ await corsair.vultr.api.instances.reinstall({
 
 ```text
 {
+  default_password?: string,
   id?: string | number | null,
   os?: string | null,
   ram?: number | string | null,
@@ -1363,7 +1365,7 @@ await corsair.vultr.api.instances.resetReverseIpv4({
 
 `instances.restore`
 
-Restore an Instance from either `backup_id` or `snapshot_id`.
+Overwrite the current instance disk from a snapshot or backup. This destroys existing disk data. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
@@ -1414,6 +1416,54 @@ await corsair.vultr.api.instances.restore({
 </Accordion>
 </AccordionGroup>
 
+
+
+---
+
+## setBackupSchedule
+
+`instances.setBackupSchedule`
+
+Set the schedule for paid automatic backups in UTC. Enable backups through instances.update and read instances.getBackupSchedule to confirm.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.instances.setBackupSchedule({
+	'instance-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		type: 'daily',
+		hour: 10,
+		dow: 1,
+		dom: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: daily | weekly | monthly | daily_alt_even | daily_alt_odd,
+  hour?: number,
+  dow?: number,
+  dom?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---
@@ -1485,14 +1535,14 @@ await corsair.vultr.api.instances.startMany({
 
 `instances.update`
 
-Update information for an Instance.
+Changing os_id, app_id, image_id or script_id reinstalls the instance and erases data. A plan upgrade or DDoS protection increases charges. Changing enable_memorybacking reboots it. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.vultr.api.instances.update({
 	'instance-id': '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { label: 'web-1' },
 });
 ```
 

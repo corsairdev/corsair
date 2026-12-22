@@ -10,7 +10,7 @@ export const routes = {
 	'cdns.createPullZone': {
 		method: 'POST',
 		path: '/cdns/pull-zones',
-		description: 'Create a new CDN Pull Zone.',
+		description: 'Start a paid pull CDN subscription for an origin.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -39,17 +39,11 @@ export const routes = {
 		method: 'GET',
 		path: '/cdns/pull-zones/{pullzone-id}/purge',
 		description:
-			'Clears cached content on server proxies so that visitors can get the latest page versions.',
+			'Clear cached content across the pull zone. Only one purge is allowed every six hours. HTTP 202 means accepted, not finished. Check cdns.getPullZone for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cdns.getPullZoneMetadata': {
-		method: 'GET',
-		path: '/cdns/pull-zones/{cdn-uuid}/metadata',
-		description: 'Get the global CDN IP list for a CDN Pull Zone subscription.',
-		riskLevel: 'read',
-		empty: false,
-	},
+
 	'cdns.listPushZones': {
 		method: 'GET',
 		path: '/cdns/push-zones',
@@ -60,7 +54,7 @@ export const routes = {
 	'cdns.createPushZone': {
 		method: 'POST',
 		path: '/cdns/push-zones',
-		description: 'Create a new CDN Push Zone.',
+		description: 'Start a paid push CDN subscription.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -85,13 +79,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'cdns.getPushZoneMetadata': {
-		method: 'GET',
-		path: '/cdns/push-zones/{cdn-uuid}/metadata',
-		description: 'Get the global CDN IP list for a CDN Push Zone subscription.',
-		riskLevel: 'read',
-		empty: false,
-	},
+
 	'vpcs.get': {
 		method: 'GET',
 		path: '/vpcs/{vpc-id}',
@@ -144,7 +132,7 @@ export const routes = {
 	'vpcs.createNatGateway': {
 		method: 'POST',
 		path: '/vpcs/{vpc-id}/nat-gateway',
-		description: 'Create a new NAT Gateway associated with this VPC Network.',
+		description: 'Create a billable NAT gateway in this VPC.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -158,7 +146,8 @@ export const routes = {
 	'vpcs.updateNatGateway': {
 		method: 'PUT',
 		path: '/vpcs/{vpc-id}/nat-gateway/{nat-gateway-id}',
-		description: 'Update information for a NAT Gateway.',
+		description:
+			'Update NAT Gateway. HTTP 202 means accepted, not finished. Check vpcs.getNatGateway for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -193,7 +182,8 @@ export const routes = {
 	'vpcs.updateNatGatewayFirewallRule': {
 		method: 'PUT',
 		path: '/vpcs/{vpc-id}/nat-gateway/{nat-gateway-id}/global/firewall-rules/{firewall-rule-id}',
-		description: 'Update information for a NAT Gateway Firewall Rule.',
+		description:
+			'Update NAT Gateway Firewall Rule. HTTP 202 means accepted, not finished. Check vpcs.getNatGatewayFirewallRule for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -229,7 +219,8 @@ export const routes = {
 	'vpcs.updateNatGatewayPortForwardingRule': {
 		method: 'PUT',
 		path: '/vpcs/{vpc-id}/nat-gateway/{nat-gateway-id}/global/port-forwarding-rules/{port-forwarding-rule-id}',
-		description: 'Update information for a NAT Gateway Port Forwarding Rule.',
+		description:
+			'Update NAT Gateway Port Forwarding Rule. HTTP 202 means accepted, not finished. Check vpcs.getNatGatewayPortForwardingRule for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -420,7 +411,8 @@ export const routes = {
 	'users.create': {
 		method: 'POST',
 		path: '/users',
-		description: 'Create a new User.',
+		description:
+			'Create an account user with the requested permissions. Save user.api_key immediately for a service user. It is available only at creation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -490,14 +482,15 @@ export const routes = {
 	'snapshots.create': {
 		method: 'POST',
 		path: '/snapshots',
-		description: 'Create a new Snapshot for `instance_id`.',
+		description: 'Capture an instance disk snapshot and incur storage charges.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'snapshots.importFromUrl': {
 		method: 'POST',
 		path: '/snapshots/create-from-url',
-		description: 'Create a new Snapshot from a RAW image located at `url`.',
+		description:
+			'Import a snapshot from a URL. Stored snapshots incur charges. HTTP 202 means accepted, not finished. Check snapshots.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -532,7 +525,8 @@ export const routes = {
 	'reservedIps.create': {
 		method: 'POST',
 		path: '/reserved-ips',
-		description: 'Create a new Reserved IP.',
+		description:
+			'Reserve a billable IP address. Charges continue until it is deleted.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -682,7 +676,7 @@ export const routes = {
 		method: 'POST',
 		path: '/blocks',
 		description:
-			'Create new Block Storage in a `region` with a size of `size_gb`.',
+			'Create billable block storage. HTTP 202 means accepted, not finished. Check blocks.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -696,14 +690,15 @@ export const routes = {
 	'blocks.update': {
 		method: 'PATCH',
 		path: '/blocks/{block-id}',
-		description: 'Update information for Block Storage.',
+		description:
+			'Edit block storage. Increasing size raises charges and cannot be undone.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
 	'blocks.delete': {
 		method: 'DELETE',
 		path: '/blocks/{block-id}',
-		description: 'Delete Block Storage.',
+		description: 'Delete the block storage volume and all data permanently.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -731,7 +726,7 @@ export const routes = {
 	'blocks.createSnapshot': {
 		method: 'POST',
 		path: '/blocks/snapshots',
-		description: 'Create new Block Snapshot of a Block Storage subscription.',
+		description: 'Create a billable copy of the block storage volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -767,7 +762,7 @@ export const routes = {
 		method: 'POST',
 		path: '/firewalls',
 		description: 'Create a new Firewall Group.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'firewalls.getGroup': {
@@ -830,7 +825,7 @@ export const routes = {
 		method: 'POST',
 		path: '/iso',
 		description: 'Create a new ISO in your account from `url`.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'iso.get': {
@@ -871,7 +866,8 @@ export const routes = {
 	'objectStorage.create': {
 		method: 'POST',
 		path: '/object-storage',
-		description: 'Create new Object Storage.',
+		description:
+			'Provision paid object storage. Save the generated S3 keys now or get them in the Vultr console. HTTP 202 means accepted, not finished. Check objectStorage.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -885,7 +881,8 @@ export const routes = {
 	'objectStorage.delete': {
 		method: 'DELETE',
 		path: '/object-storage/{object-storage-id}',
-		description: 'Delete an Object Storage.',
+		description:
+			'Permanently delete this object storage subscription and its stored data.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1054,7 +1051,8 @@ export const routes = {
 	'loadBalancers.create': {
 		method: 'POST',
 		path: '/load-balancers',
-		description: 'Create a new Load Balancer in a particular `region`.',
+		description:
+			'Provision a paid load balancer. The TLS private key is omitted from responses. HTTP 202 means accepted, not finished. Check loadBalancers.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1068,7 +1066,8 @@ export const routes = {
 	'loadBalancers.update': {
 		method: 'PATCH',
 		path: '/load-balancers/{load-balancer-id}',
-		description: 'Update information for a Load Balancer.',
+		description:
+			'Replace each supplied forwarding_rules, instances or global_regions list in full. Omitted entries are removed. Sending an empty global_regions list destroys child load balancers. Read loadBalancers.get first.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1160,7 +1159,7 @@ export const routes = {
 	'loadBalancers.createGlobalRegion': {
 		method: 'POST',
 		path: '/load-balancers/{load-balancer-id}/global-regions',
-		description: 'Add one child region to a Global Load Balancer.',
+		description: 'Create a billable child load balancer for another region.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1196,7 +1195,7 @@ export const routes = {
 		method: 'POST',
 		path: '/bare-metals',
 		description:
-			'Create a new Bare Metal instance in a `region` with the desired `plan`.',
+			'Provision a billable bare metal server. Pass sshkey_id for access because reads hide the temporary password. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1210,14 +1209,16 @@ export const routes = {
 	'bareMetals.update': {
 		method: 'PATCH',
 		path: '/bare-metals/{baremetal-id}',
-		description: 'Update a Bare Metal instance.',
+		description:
+			'Update the bare metal server. Changing its OS or image can reinstall the server and erase the disk. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'bareMetals.delete': {
 		method: 'DELETE',
 		path: '/bare-metals/{baremetal-id}',
-		description: 'Delete a Bare Metal instance.',
+		description:
+			'Destroy the bare metal server and permanently erase its data.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1288,7 +1289,7 @@ export const routes = {
 		method: 'POST',
 		path: '/bare-metals/{baremetal-id}/reinstall',
 		description:
-			'Reinstall the Bare Metal instance using an optional `hostname`.',
+			'Erase the bare metal server disk and reinstall its OS. Save any generated password now. HTTP 202 means accepted, not finished. Check bareMetals.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1339,7 +1340,7 @@ export const routes = {
 		method: 'POST',
 		path: '/instances',
 		description:
-			'Create a new VPS Instance in a `region` with the desired `plan`.',
+			'Provision a billable instance. Save the generated default password if returned. HTTP 202 means provisioning has started. Poll instances.get for the state and address.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1353,21 +1354,23 @@ export const routes = {
 	'instances.update': {
 		method: 'PATCH',
 		path: '/instances/{instance-id}',
-		description: 'Update information for an Instance.',
+		description:
+			'Changing os_id, app_id, image_id or script_id reinstalls the instance and erases data. A plan upgrade or DDoS protection increases charges. Changing enable_memorybacking reboots it. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'instances.delete': {
 		method: 'DELETE',
 		path: '/instances/{instance-id}',
-		description: 'Delete an Instance.',
+		description: 'Permanently destroy the instance and its disk.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
 	'instances.haltMany': {
 		method: 'POST',
 		path: '/instances/halt',
-		description: 'Halt Instances.',
+		description:
+			'Power off multiple instances. Unsaved data may be lost and billing continues.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1402,7 +1405,8 @@ export const routes = {
 	'instances.reinstall': {
 		method: 'POST',
 		path: '/instances/{instance-id}/reinstall',
-		description: 'Reinstall an Instance using an optional `hostname`.',
+		description:
+			'Reinstall the operating system and erase the instance disk. Save any new default password immediately. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1439,14 +1443,16 @@ export const routes = {
 	'instances.attachIso': {
 		method: 'POST',
 		path: '/instances/{instance-id}/iso/attach',
-		description: 'Attach an ISO to an Instance.',
+		description:
+			'Attach ISO to Instance. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'instances.detachIso': {
 		method: 'POST',
 		path: '/instances/{instance-id}/iso/detach',
-		description: 'Detach the ISO from an Instance.',
+		description:
+			'Detach ISO from instance. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1475,7 +1481,7 @@ export const routes = {
 		method: 'POST',
 		path: '/instances/{instance-id}/restore',
 		description:
-			'Restore an Instance from either `backup_id` or `snapshot_id`.',
+			'Overwrite the current instance disk from a snapshot or backup. This destroys existing disk data. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1489,7 +1495,8 @@ export const routes = {
 	'instances.createIpv4': {
 		method: 'POST',
 		path: '/instances/{instance-id}/ipv4',
-		description: 'Create an IPv4 address for an Instance.',
+		description:
+			'Allocate a billable additional IPv4 address. HTTP 202 means accepted, not finished. Check instances.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1531,7 +1538,8 @@ export const routes = {
 	'instances.halt': {
 		method: 'POST',
 		path: '/instances/{instance-id}/halt',
-		description: 'Halt an Instance.',
+		description:
+			'Power off the instance without stopping billing. Unsaved data may be lost.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1629,7 +1637,8 @@ export const routes = {
 	'kubernetes.createCluster': {
 		method: 'POST',
 		path: '/kubernetes/clusters',
-		description: 'Create Kubernetes Cluster.',
+		description:
+			'Provision a cluster with billable worker nodes. Check kubernetes.getCluster for readiness.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1664,7 +1673,8 @@ export const routes = {
 	'kubernetes.deleteClusterAndResources': {
 		method: 'DELETE',
 		path: '/kubernetes/clusters/{vke-id}/delete-with-linked-resources',
-		description: 'Delete Kubernetes Cluster and all related resources.',
+		description:
+			'Destroy the cluster and associated resources including persistent storage.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1743,7 +1753,7 @@ export const routes = {
 	'kubernetes.createNodePool': {
 		method: 'POST',
 		path: '/kubernetes/clusters/{vke-id}/node-pools',
-		description: 'Create NodePool for a Existing Kubernetes Cluster.',
+		description: 'Add a pool of billable worker nodes to a running cluster.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1764,7 +1774,8 @@ export const routes = {
 	'kubernetes.updateNodePool': {
 		method: 'PATCH',
 		path: '/kubernetes/clusters/{vke-id}/node-pools/{nodepool-id}',
-		description: 'Update a Nodepool on a Kubernetes Cluster.',
+		description:
+			'Change pool size or settings. Additional nodes increase charges and removing nodes can interrupt workloads. HTTP 202 means accepted, not finished. Check kubernetes.getNodePool for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1848,7 +1859,8 @@ export const routes = {
 	'kubernetes.recycleNodePoolInstance': {
 		method: 'POST',
 		path: '/kubernetes/clusters/{vke-id}/node-pools/{nodepool-id}/nodes/{node-id}/recycle',
-		description: 'Recycle a specific NodePool Instance.',
+		description:
+			'Replace the worker node. Drain workloads first to avoid disruption.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1919,7 +1931,7 @@ export const routes = {
 		method: 'POST',
 		path: '/databases',
 		description:
-			'Create a new Managed Database in a `region` with the desired `plan`.',
+			'Create a paid managed database. Save generated credentials now or set a password with databases.updateUser.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1933,14 +1945,15 @@ export const routes = {
 	'databases.update': {
 		method: 'PUT',
 		path: '/databases/{database-id}',
-		description: 'Update information for a Managed Database.',
+		description:
+			'Change the database settings. Resizing affects charges. Include every trusted IP you want to keep when editing access. HTTP 202 means accepted, not finished. Check databases.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'databases.delete': {
 		method: 'DELETE',
 		path: '/databases/{database-id}',
-		description: 'Delete a Managed Database.',
+		description: 'Permanently delete the managed database and its data.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -1962,7 +1975,8 @@ export const routes = {
 	'databases.createUser': {
 		method: 'POST',
 		path: '/databases/{database-id}/users',
-		description: 'Create a new database user within the Managed Database.',
+		description:
+			'Create a database user. Save its generated password now if returned, or use databases.updateUser to set a new one.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1976,7 +1990,8 @@ export const routes = {
 	'databases.updateUser': {
 		method: 'PUT',
 		path: '/databases/{database-id}/users/{username}',
-		description: 'Update database user information within a Managed Database.',
+		description:
+			'Update Database User. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1991,7 +2006,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/users/{username}/access-control',
 		description:
-			'Configure access control settings for a Managed Database user (Valkey and Kafka engine types only).',
+			'Set Database User Access Control. HTTP 202 means accepted, not finished. Check databases.getUser for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2008,7 +2023,7 @@ export const routes = {
 		path: '/databases/{database-id}/dbs',
 		description:
 			'Create a new logical database within the Managed Database (MySQL and PostgreSQL only).',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'databases.getSchema': {
@@ -2040,7 +2055,7 @@ export const routes = {
 		path: '/databases/{database-id}/topics',
 		description:
 			'Create a new topic within the Managed Database (Kafka engine types only).',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'databases.getTopic': {
@@ -2055,7 +2070,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/topics/{topic-name}',
 		description:
-			'Update topic information within a Managed Database (Kafka engine types only).',
+			'Update Database Topic. HTTP 202 means accepted, not finished. Check databases.getTopic for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2095,7 +2110,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/quotas/{client-id}/{username}',
 		description:
-			'Update quota information within a Managed Database (Kafka engine types only).',
+			'Update Database Quota. HTTP 202 means accepted, not finished. Check databases.getQuota for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2151,7 +2166,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/connectors/{connector-name}',
 		description:
-			'Update connector information within a Managed Database (Kafka engine types only).',
+			'Update Database Connector. HTTP 202 means accepted, not finished. Check databases.getConnector for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2257,7 +2272,7 @@ export const routes = {
 	'databases.addReadReplica': {
 		method: 'POST',
 		path: '/databases/{database-id}/read-replica',
-		description: 'Create a read-only replica node for the Managed Database.',
+		description: 'Add a billable database replica.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2279,14 +2294,15 @@ export const routes = {
 	'databases.restoreFromBackup': {
 		method: 'POST',
 		path: '/databases/{database-id}/restore',
-		description: 'Create a new Managed Database from a backup.',
+		description:
+			'Restore database data from backup. Check the target and time first to avoid losing newer changes.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'databases.fork': {
 		method: 'POST',
 		path: '/databases/{database-id}/fork',
-		description: 'Fork a Managed Database to a new subscription from a backup.',
+		description: 'Provision a separate billable database from an existing one.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2318,7 +2334,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/connection-pools/{pool-name}',
 		description:
-			'Update connection-pool information within a Managed Database (PostgreSQL engine types only).',
+			'Update Connection Pool. HTTP 202 means accepted, not finished. Check databases.getConnectionPool for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2342,7 +2358,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options',
 		description:
-			'Updates an advanced configuration option for the Managed Database (MySQL, PostgreSQL, and Kafka engine types only).',
+			'Update Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptions for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2358,7 +2374,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/pgbouncer',
 		description:
-			'Updates a PostgreSQL PGBouncer advanced configuration option for the Managed Database.',
+			'Update PostgreSQL PGBouncer Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsPgbouncer for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2374,7 +2390,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/kafka-rest',
 		description:
-			'Updates a Kafka REST advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).',
+			'Update Kafka REST Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaRest for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2390,7 +2406,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/schema-registry',
 		description:
-			'Updates a Schema Registry advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).',
+			'Update Schema Registry Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsSchemaRegistry for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2406,7 +2422,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/databases/{database-id}/advanced-options/kafka-connect',
 		description:
-			'Updates a Kafka Connect advanced configuration option for the Managed Database (Kafka engine types only on business plans or higher).',
+			'Update Kafka Connect Advanced Options. HTTP 202 means accepted, not finished. Check databases.listAdvancedOptionsKafkaConnect for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2464,14 +2480,15 @@ export const routes = {
 	'tickets.close': {
 		method: 'POST',
 		path: '/tickets/{reference}/close',
-		description: 'Close an open ticket.',
+		description: 'Close the support ticket with Vultr.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
 	'tickets.resolve': {
 		method: 'POST',
 		path: '/tickets/{reference}/resolve',
-		description: 'Mark an open ticket as resolved.',
+		description:
+			'Mark the ticket resolved for support. Vultr may close it automatically later.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -2492,7 +2509,7 @@ export const routes = {
 	'tickets.rateReply': {
 		method: 'POST',
 		path: '/tickets/{reference}/replies/{ticket-reply-index}/review',
-		description: 'Rate a ticket reply from Vultr.',
+		description: 'Send a reply rating to Vultr support.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -2520,8 +2537,7 @@ export const routes = {
 	'vfs.create': {
 		method: 'POST',
 		path: '/vfs',
-		description:
-			'Create a new VFS subscription with the specified configuration.',
+		description: 'Provision a billable file system.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2535,7 +2551,8 @@ export const routes = {
 	'vfs.update': {
 		method: 'PUT',
 		path: '/vfs/{vfs_id}',
-		description: "Update a VFS subscription's label or storage size.",
+		description:
+			'Resize or relabel the file system. Increasing capacity can raise charges.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2599,7 +2616,8 @@ export const routes = {
 	'policies.update': {
 		method: 'PUT',
 		path: '/policies/{id}',
-		description: 'Update a Policy.',
+		description:
+			'Update Policy. HTTP 202 means accepted, not finished. Check policies.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2613,7 +2631,8 @@ export const routes = {
 	'policies.restore': {
 		method: 'PATCH',
 		path: '/policies/{id}/restore',
-		description: 'Restore a soft-deleted Policy.',
+		description:
+			'Restore Policy. HTTP 202 means accepted, not finished. Check policies.get for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2830,7 +2849,8 @@ export const routes = {
 	'groups.restoreMember': {
 		method: 'PUT',
 		path: '/groups/{group_id}/members/{id}',
-		description: 'Restore a soft-deleted Group Member.',
+		description:
+			'Restore Group Member. HTTP 202 means accepted, not finished. Check groups.listMembers for the resulting state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2875,5 +2895,21 @@ export const routes = {
 		description: 'List the Groups the specified user belongs to.',
 		riskLevel: 'read',
 		empty: false,
+	},
+	'instances.setBackupSchedule': {
+		method: 'POST',
+		path: '/instances/{instance-id}/backup-schedule',
+		description:
+			'Set the schedule for paid automatic backups in UTC. Enable backups through instances.update and read instances.getBackupSchedule to confirm.',
+		riskLevel: 'destructive',
+		empty: 200,
+	},
+	'kubernetes.startUpgrade': {
+		method: 'POST',
+		path: '/kubernetes/clusters/{vke-id}/upgrades',
+		description:
+			'Start a cluster upgrade to a version from kubernetes.listUpgrades. This may interrupt workloads. HTTP 202 accepts the job. Check kubernetes.getCluster until it completes.',
+		riskLevel: 'destructive',
+		empty: 202,
 	},
 } as const;

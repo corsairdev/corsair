@@ -750,3 +750,77 @@ it.each(requestExamples)(
 		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 	},
 );
+
+it.each([
+	'loadBalancers.list',
+	'loadBalancers.get',
+	'loadBalancers.create',
+] as const)('hides the encoded private key in %s', async (id) => {
+	const ex = cases.find((x) => x.id === id)!;
+	const item = { id: 'example', has_ssl: true, ssl_cert_b64: key };
+	const payload =
+		id === 'loadBalancers.list'
+			? { load_balancers: [item] }
+			: { load_balancer: item };
+	mock.mockResolvedValueOnce(Response.json(payload, { status: ex.status }));
+	const out = JSON.stringify(await call(id, ex.args));
+	expect(out).not.toContain(key);
+	expect(out).toContain('has_ssl');
+});
+it('shows a generated API key only when creating a service user', async () => {
+	const item = { id: 'service', api_key: key };
+	const create = cases.find((x) => x.id === 'users.create')!;
+	mock.mockResolvedValueOnce(Response.json({ user: item }, { status: 201 }));
+	expect(
+		await call(create.id, {
+			body: { ...(create.args.body as object), service_user: true },
+		}),
+	).toMatchObject({ user: item });
+	for (const id of ['users.get', 'users.list', 'users.create'] as const) {
+		const ex = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json(
+				id === 'users.list'
+					? { users: [item, { user: item }] }
+					: { user: item },
+			),
+		);
+		const args =
+			id === 'users.create'
+				? { body: { ...(ex.args.body as object), service_user: false } }
+				: ex.args;
+		expect(JSON.stringify(await call(id, args))).not.toContain(key);
+	}
+});
+it.each([
+	['instances.reinstall', 'instances.get', 'instance', 'default_password'],
+	['bareMetals.reinstall', 'bareMetals.get', 'bare_metal', 'default_password'],
+	['databases.create', 'databases.get', 'database', 'password'],
+	['databases.createUser', 'databases.getUser', 'user', 'password'],
+	[
+		'objectStorage.create',
+		'objectStorage.get',
+		'object_storage',
+		's3_secret_key',
+	],
+] as const)(
+	'returns a generated credential on %s only',
+	async (create, read, field, credential) => {
+		for (const id of [create, read]) {
+			const ex = cases.find((x) => x.id === id)!;
+			const copy = structuredClone(ex.response) as Record<
+				string,
+				Record<string, unknown>
+			>;
+			copy[field]![credential] = key;
+			mock.mockResolvedValueOnce(Response.json(copy, { status: ex.status }));
+			const value = await call(
+				id,
+				id === 'databases.createUser'
+					? { ...ex.args, body: { username: 'reader' } }
+					: ex.args,
+			);
+			expect(JSON.stringify(value).includes(key)).toBe(id === create);
+		}
+	},
+);
