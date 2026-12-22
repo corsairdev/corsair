@@ -516,7 +516,9 @@ it('preserves a Duo application error code but omits verbose details', async () 
 	expect(String(error)).toContain('40002');
 	expect(String(error)).not.toContain(key);
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://duo.com/docs/adminapi
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'users.list',
 		'users.listGroups',
@@ -549,8 +551,62 @@ it('accepts empty accounts with no result collection or count', () => {
 		'trustMonitor.listEvents',
 		'admins.listExternalPasswordStatus',
 		'webauthnCredentials.list',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['admins.invite', 'info.getSummary'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'admins.invite',
+		);
+	}
+});
+// https://duo.com/docs/adminapi
+it.each([
+	'integrations.create',
+	'integrations.update',
+	'branding.saveDraft',
+] as const)('sends comma-separated identifiers on %s', async (id) => {
+	const c = cases.find((v) => v.id === id)!;
+	const field = id === 'branding.saveDraft' ? 'user_ids' : 'groups_allowed';
+	for (const value of [
+		['alpha', 'beta'],
+		'alpha,beta',
+		...(field === 'groups_allowed' ? [''] : []),
+	]) {
+		mock.mockResolvedValueOnce(Response.json(c.response));
+		await call(id, {
+			...c.args,
+			body: { ...(c.args.body as object), [field]: value },
+		});
+		expect(JSON.parse(String(mock.mock.calls.at(-1)?.[1]?.body))[field]).toBe(
+			Array.isArray(value) ? value.join(',') : value,
+		);
+	}
+});
+it('refuses secret rotation and accepts text Trust Monitor offsets', () => {
+	expect(
+		endpointSchemas['integrations.update'].input.safeParse({
+			integration_key: 'key',
+			body: { reset_secret_key: true },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['trustMonitor.listEvents'].input.safeParse({
+			mintime: 1,
+			maxtime: 2,
+			offset: '31229',
+		}).success,
+	).toBe(true);
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'users.list')!;

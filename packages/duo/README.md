@@ -42,7 +42,7 @@ pnpm add @corsair-dev/duo
 | `admins.setExternalPassword` | `duo.api.admins.setExternalPassword` | `destructive` | Set an externally managed administrator password or change how the password is managed. |
 | `admins.syncAdmin` | `duo.api.admins.syncAdmin` | `destructive` | Sync admin for admins. |
 | `admins.update` | `duo.api.admins.update` | `destructive` | Update admin. |
-| `agentClasses.get` | `duo.api.agentClasses.get` | `read` | Get agent classe. |
+| `agentClasses.get` | `duo.api.agentClasses.get` | `read` | Get an agent class by key. |
 | `agentClasses.list` | `duo.api.agentClasses.list` | `read` | List agent classes. |
 | `agentClasses.listAgentClientInstances` | `duo.api.agentClasses.listAgentClientInstances` | `read` | List agent client instances for agent classes. |
 | `agentClasses.listAgentInstances` | `duo.api.agentClasses.listAgentInstances` | `read` | List agent instances for agent classes. |
@@ -92,7 +92,7 @@ pnpm add @corsair-dev/duo
 | `logs.getAuthorization` | `duo.api.logs.getAuthorization` | `read` | Get authorization for logs. |
 | `logs.getOfflineEnrollment` | `duo.api.logs.getOfflineEnrollment` | `read` | Get offline enrollment for logs. |
 | `logs.getTelephony` | `duo.api.logs.getTelephony` | `read` | Get telephony for logs. |
-| `nonHumanIdentities.get` | `duo.api.nonHumanIdentities.get` | `read` | Get non human identitie. |
+| `nonHumanIdentities.get` | `duo.api.nonHumanIdentities.get` | `read` | Get a non-human identity by key. |
 | `nonHumanIdentities.list` | `duo.api.nonHumanIdentities.list` | `read` | List non human identities. |
 | `passport.getConfig` | `duo.api.passport.getConfig` | `read` | Get config for passport. |
 | `passport.updateConfig` | `duo.api.passport.updateConfig` | `destructive` | Update config for passport. |
@@ -104,14 +104,14 @@ pnpm add @corsair-dev/duo
 | `phones.sendSmsInstallation` | `duo.api.phones.sendSmsInstallation` | `destructive` | Send sms installation for phones. |
 | `phones.setQuarantineStatus` | `duo.api.phones.setQuarantineStatus` | `destructive` | Set quarantine status for phones. |
 | `phones.update` | `duo.api.phones.update` | `destructive` | Update phone. |
-| `policies.calculate` | `duo.api.policies.calculate` | `read` | Calculate for policies. |
+| `policies.calculate` | `duo.api.policies.calculate` | `read` | Calculate the effective policy for a user and integration. |
 | `policies.copy` | `duo.api.policies.copy` | `destructive` | Copy for policies. |
 | `policies.create` | `duo.api.policies.create` | `destructive` | Create a policy. App assignments can replace the current policy across all applications. |
-| `policies.get` | `duo.api.policies.get` | `read` | Get policie. |
+| `policies.get` | `duo.api.policies.get` | `read` | Get an authentication policy by its key. |
 | `policies.getGlobal` | `duo.api.policies.getGlobal` | `read` | Retrieve the global authentication policy. |
 | `policies.getSummary` | `duo.api.policies.getSummary` | `read` | Get summary for policies. |
 | `policies.list` | `duo.api.policies.list` | `read` | List policies. |
-| `policies.remove` | `duo.api.policies.remove` | `destructive` | Remove policie. |
+| `policies.remove` | `duo.api.policies.remove` | `destructive` | Delete an authentication policy. |
 | `policies.update` | `duo.api.policies.update` | `destructive` | Change a live policy, remove policy sections or replace application and group assignments. |
 | `policies.updateMany` | `duo.api.policies.updateMany` | `destructive` | Apply the selected changes to every listed policy or to all policies. |
 | `registeredDevices.block` | `duo.api.registeredDevices.block` | `destructive` | Block for registered devices. |
@@ -133,7 +133,7 @@ pnpm add @corsair-dev/duo
 | `users.assignPhone` | `duo.api.users.assignPhone` | `destructive` | Assign phone for users. |
 | `users.assignToken` | `duo.api.users.assignToken` | `destructive` | Assign token for users. |
 | `users.create` | `duo.api.users.create` | `destructive` | Create user. |
-| `users.enroll` | `duo.api.users.enroll` | `destructive` | Enroll for users. |
+| `users.enroll` | `duo.api.users.enroll` | `destructive` | Enroll a user in Duo and send the enrollment notification. |
 | `users.get` | `duo.api.users.get` | `read` | Get user. |
 | `users.joinGroup` | `duo.api.users.joinGroup` | `destructive` | Join group for users. |
 | `users.list` | `duo.api.users.list` | `read` | List users. |

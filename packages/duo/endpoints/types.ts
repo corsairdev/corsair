@@ -28,6 +28,7 @@ const metadata = z
 		total_objects: numeric.nullish(),
 	})
 	.nullish();
+// The provider leaves nested values open, so the schema preserves fields with no documented type.
 const success = z.looseObject({
 	stat: z.literal('OK'),
 	response: z.union([
@@ -484,7 +485,15 @@ export const duoEndpointInputSchemas = {
 				.optional(),
 			enroll_policy: z.string().optional(),
 			greeting: z.string().optional(),
-			groups_allowed: z.array(pathId).min(1).optional(),
+			groups_allowed: z
+				.union([
+					z.string(),
+					z
+						.array(pathId)
+						.min(1)
+						.transform((ids) => ids.join(',')),
+				])
+				.optional(),
 			ip_whitelist: z.string().optional(),
 			ip_whitelist_enroll_policy: z.string().optional(),
 			networks_for_api_access: z.string().optional(),
@@ -548,6 +557,7 @@ export const duoEndpointInputSchemas = {
 	'integrations.update': z.strictObject({
 		integration_key: pathId,
 		body: z.looseObject({
+			reset_secret_key: z.never().optional(),
 			adminapi_admins: z
 				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
@@ -584,7 +594,15 @@ export const duoEndpointInputSchemas = {
 			trusted_device_days: z.string().optional(),
 			enroll_policy: z.string().optional(),
 			greeting: z.string().optional(),
-			groups_allowed: z.array(pathId).min(1).optional(),
+			groups_allowed: z
+				.union([
+					z.string(),
+					z
+						.array(pathId)
+						.min(1)
+						.transform((ids) => ids.join(',')),
+				])
+				.optional(),
 			ip_whitelist: z.string().optional(),
 			ip_whitelist_enroll_policy: z.string().optional(),
 			name: z.string().optional(),
@@ -939,7 +957,9 @@ export const duoEndpointInputSchemas = {
 	}),
 	'trustMonitor.listEvents': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
-		offset: z.number().int().nonnegative().optional(),
+		offset: z
+			.union([z.string().regex(/^\d+$/), z.number().int().nonnegative()])
+			.optional(),
 		mintime: z.number().int().nonnegative(),
 		maxtime: z.number().int().nonnegative(),
 		formatter: z.string().min(1).optional(),
@@ -1034,7 +1054,15 @@ export const duoEndpointInputSchemas = {
 			page_background_color: z.string().optional(),
 			powered_by_duo: z.string().optional(),
 			sso_custom_username_label: z.string().optional(),
-			user_ids: z.array(pathId).min(1).optional(),
+			user_ids: z
+				.union([
+					z.string().min(1),
+					z
+						.array(pathId)
+						.min(1)
+						.transform((ids) => ids.join(',')),
+				])
+				.optional(),
 		}),
 	}),
 	'branding.updateUsers': z.strictObject({
@@ -1095,106 +1123,76 @@ export const duoEndpointInputSchemas = {
 	'webauthnCredentials.remove': z.strictObject({ webauthnkey: pathId }),
 };
 export const duoEndpointOutputSchemas = {
-	'users.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ user_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'users.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ user_id: z.string() })),
+		metadata,
+	}),
 	'users.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ user_id: z.string() }),
 		metadata,
 	}),
-	'users.listGroups': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ group_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
-	'users.listPhones': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ phone_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
-	'groups.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ group_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'users.listGroups': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ group_id: z.string() })),
+		metadata,
+	}),
+	'users.listPhones': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ phone_id: z.string() })),
+		metadata,
+	}),
+	'groups.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ group_id: z.string() })),
+		metadata,
+	}),
 	'groups.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ group_id: z.string() }),
 		metadata,
 	}),
-	'groups.listUsers': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ user_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
-	'phones.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ phone_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'groups.listUsers': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ user_id: z.string() })),
+		metadata,
+	}),
+	'phones.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ phone_id: z.string() })),
+		metadata,
+	}),
 	'phones.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ phone_id: z.string() }),
 		metadata,
 	}),
-	'endpoints.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ epkey: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'endpoints.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ epkey: z.string() })),
+		metadata,
+	}),
 	'endpoints.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ epkey: z.string() }),
 		metadata,
 	}),
-	'registeredDevices.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ compkey: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
-	'registeredDevices.listBlocked': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ compkey: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
-	'admins.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ admin_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'registeredDevices.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ compkey: z.string() })),
+		metadata,
+	}),
+	'registeredDevices.listBlocked': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ compkey: z.string() })),
+		metadata,
+	}),
+	'admins.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ admin_id: z.string() })),
+		metadata,
+	}),
 	'admins.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: record.extend({ admin_id: z.string() }),
@@ -1205,14 +1203,11 @@ export const duoEndpointOutputSchemas = {
 		response: record.extend({ push_enabled: z.boolean() }),
 		metadata,
 	}),
-	'administrativeUnits.list': z.union([
-		z.looseObject({
-			stat: z.literal('OK'),
-			response: z.array(record.extend({ admin_unit_id: z.string() })),
-			metadata,
-		}),
-		z.strictObject({}),
-	]),
+	'administrativeUnits.list': z.looseObject({
+		stat: z.literal('OK'),
+		response: z.array(record.extend({ admin_unit_id: z.string() })),
+		metadata,
+	}),
 	'administrativeUnits.get': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ admin_unit_id: z.string() })),
@@ -1252,12 +1247,12 @@ export const duoEndpointOutputSchemas = {
 	'users.removeGroups': success,
 	'users.assignPhone': success,
 	'users.removePhones': success,
-	'users.listTokens': z.union([success, z.strictObject({})]),
+	'users.listTokens': success,
 	'users.assignToken': success,
 	'users.removeTokens': success,
-	'users.listWebAuthnCredentials': z.union([success, z.strictObject({})]),
-	'users.listDesktopAuthenticators': z.union([success, z.strictObject({})]),
-	'users.listDirectorySyncs': z.union([success, z.strictObject({})]),
+	'users.listWebAuthnCredentials': success,
+	'users.listDesktopAuthenticators': success,
+	'users.listDirectorySyncs': success,
 	'users.syncUser': success,
 	'groups.create': success,
 	'groups.update': success,
@@ -1270,28 +1265,25 @@ export const duoEndpointOutputSchemas = {
 	'phones.remove': success,
 	'phones.sendSmsActivation': success,
 	'phones.sendSmsInstallation': success,
-	'tokens.list': z.union([success, z.strictObject({})]),
+	'tokens.list': success,
 	'tokens.create': success,
 	'tokens.get': success,
 	'tokens.remove': success,
-	'desktopAuthenticators.list': z.union([success, z.strictObject({})]),
+	'desktopAuthenticators.list': success,
 	'desktopAuthenticators.get': success,
 	'desktopAuthenticators.remove': success,
-	'desktopAuthenticators.listSharedDeviceAuth': z.union([
-		success,
-		z.strictObject({}),
-	]),
+	'desktopAuthenticators.listSharedDeviceAuth': success,
 	'desktopAuthenticators.getSharedDeviceAuth': success,
 	'desktopAuthenticators.createSharedDeviceAuth': success,
 	'desktopAuthenticators.updateSharedDeviceAuth': success,
 	'desktopAuthenticators.removeSharedDeviceAuth': success,
-	'integrations.list': z.union([success, z.strictObject({})]),
+	'integrations.list': success,
 	'integrations.create': success,
 	'integrations.get': success,
 	'integrations.update': success,
 	'integrations.remove': success,
 	'policies.getSummary': success,
-	'policies.list': z.union([success, z.strictObject({})]),
+	'policies.list': success,
 	'policies.get': success,
 	'policies.getGlobal': success,
 	'policies.calculate': success,
@@ -1300,22 +1292,19 @@ export const duoEndpointOutputSchemas = {
 	'policies.updateMany': success,
 	'policies.update': success,
 	'policies.remove': success,
-	'agentClasses.list': z.union([success, z.strictObject({})]),
+	'agentClasses.list': success,
 	'agentClasses.get': success,
-	'agentInstances.list': z.union([success, z.strictObject({})]),
-	'agentClasses.listAgentInstances': z.union([success, z.strictObject({})]),
-	'agentClientInstances.list': z.union([success, z.strictObject({})]),
-	'agentClasses.listAgentClientInstances': z.union([
-		success,
-		z.strictObject({}),
-	]),
+	'agentInstances.list': success,
+	'agentClasses.listAgentInstances': success,
+	'agentClientInstances.list': success,
+	'agentClasses.listAgentClientInstances': success,
 	'agentClientInstances.get': success,
 	'registeredDevices.remove': success,
 	'registeredDevices.get': success,
 	'registeredDevices.block': success,
 	'registeredDevices.unblockMany': success,
 	'registeredDevices.unblock': success,
-	'nonHumanIdentities.list': z.union([success, z.strictObject({})]),
+	'nonHumanIdentities.list': success,
 	'nonHumanIdentities.get': success,
 	'passport.getConfig': success,
 	'passport.updateConfig': success,
@@ -1326,11 +1315,11 @@ export const duoEndpointOutputSchemas = {
 	'admins.clearInactivity': success,
 	'admins.sendActivationEmail': success,
 	'admins.invite': success,
-	'admins.listActivations': z.union([success, z.strictObject({})]),
+	'admins.listActivations': success,
 	'admins.revokeInvitation': success,
 	'admins.syncAdmin': success,
 	'admins.setAllowedAuthMethods': success,
-	'adminRoles.list': z.union([success, z.strictObject({})]),
+	'adminRoles.list': success,
 	'adminRoles.get': success,
 	'administrativeUnits.create': success,
 	'administrativeUnits.update': success,
@@ -1347,7 +1336,7 @@ export const duoEndpointOutputSchemas = {
 	'logs.getAdministrator': success,
 	'logs.getTelephony': success,
 	'logs.getOfflineEnrollment': success,
-	'trustMonitor.listEvents': z.union([success, z.strictObject({})]),
+	'trustMonitor.listEvents': success,
 	'settings.get': success,
 	'settings.update': success,
 	'branding.get': success,
@@ -1362,10 +1351,10 @@ export const duoEndpointOutputSchemas = {
 	'info.getAuthenticationAttempts': success,
 	'info.getUserAuthenticationAttempts': success,
 	'admins.setExternalPassword': success,
-	'admins.listExternalPasswordStatus': z.union([success, z.strictObject({})]),
+	'admins.listExternalPasswordStatus': success,
 	'admins.getExternalPasswordStatus': success,
 	'registeredDevices.blockOne': success,
-	'webauthnCredentials.list': z.union([success, z.strictObject({})]),
+	'webauthnCredentials.list': success,
 	'webauthnCredentials.get': success,
 	'webauthnCredentials.remove': success,
 };

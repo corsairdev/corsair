@@ -192,7 +192,7 @@ export const routes = {
 	'users.enroll': {
 		method: 'POST',
 		path: '/admin/v1/users/enroll',
-		description: 'Enroll for users.',
+		description: 'Enroll a user in Duo and send the enrollment notification.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -487,7 +487,7 @@ export const routes = {
 	'policies.get': {
 		method: 'GET',
 		path: '/admin/v2/policies/{policy_key}',
-		description: 'Get policie.',
+		description: 'Get an authentication policy by its key.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -501,7 +501,7 @@ export const routes = {
 	'policies.calculate': {
 		method: 'GET',
 		path: '/admin/v2/policies/calculate',
-		description: 'Calculate for policies.',
+		description: 'Calculate the effective policy for a user and integration.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -539,7 +539,7 @@ export const routes = {
 	'policies.remove': {
 		method: 'DELETE',
 		path: '/admin/v2/policies/{policy_key}',
-		description: 'Remove policie.',
+		description: 'Delete an authentication policy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -553,7 +553,7 @@ export const routes = {
 	'agentClasses.get': {
 		method: 'GET',
 		path: '/admin/v2/agent-classes/{agent_class_key}',
-		description: 'Get agent classe.',
+		description: 'Get an agent class by key.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -637,7 +637,7 @@ export const routes = {
 	'nonHumanIdentities.get': {
 		method: 'GET',
 		path: '/admin/v1/non_human_identities/{nhi_key}',
-		description: 'Get non human identitie.',
+		description: 'Get a non-human identity by key.',
 		riskLevel: 'read',
 		empty: false,
 	},
