@@ -16,6 +16,16 @@ const push = z.strictObject({
 	to: text.regex(/^(Expo|Exponent)PushToken\[[^\]\s]+\]$/),
 	title: z.string().optional(),
 	body: z.string().optional(),
+	subtitle: z.string().optional(),
+	categoryId: text.optional(),
+	expiration: z.int().nonnegative().optional(),
+	collapseId: text.optional(),
+	_contentAvailable: z.boolean().optional(),
+	mutableContent: z.boolean().optional(),
+	interruptionLevel: z
+		.enum(['active', 'critical', 'passive', 'time-sensitive'])
+		.optional(),
+	richContent: z.strictObject({ image: z.url() }).optional(),
 	sound: z.literal('default').nullish(),
 	badge: z.number().int().nonnegative().optional(),
 	channelId: text.optional(),
@@ -27,9 +37,9 @@ const push = z.strictObject({
 const platform = z.enum(['android', 'ios']);
 const session = z.looseObject({
 	id: text,
-	appId: text,
-	status: text,
-	platform,
+	appId: text.nullish(),
+	status: text.nullish(),
+	platform: platform.nullish(),
 	jobRunId: text.nullish(),
 	name: text.nullish(),
 	type: text.nullish(),
@@ -51,7 +61,7 @@ const session = z.looseObject({
 });
 const workflow = z.looseObject({
 	id: text,
-	url: text,
+	url: text.nullish(),
 	status: text.nullish(),
 	gitCommitHash: text.nullish(),
 	requestedGitRef: text.nullish(),
@@ -159,7 +169,10 @@ export const expoEndpointOutputSchemas = {
 			z.union([failure, z.looseObject({ status: z.literal('ok') })]),
 		),
 	}),
-	'workflows.dispatch': z.looseObject({ data: workflow }),
+	'workflows.dispatch': z.union([
+		z.looseObject({ data: z.looseObject({ id: text, url: text.nullish() }) }),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'workflows.get': z.looseObject({ data: workflow }),
 	'simulators.create': z.looseObject({ data: session }),
 	'simulators.get': z.looseObject({ data: session }),

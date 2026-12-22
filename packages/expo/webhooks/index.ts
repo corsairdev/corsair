@@ -14,6 +14,10 @@ export const events = {
 type Event = keyof typeof events;
 const normalized = z.object({
 	kind: z.enum(['build', 'submit']),
+	appId: z.string().optional().catch(undefined),
+	parentBuildId: z.string().optional().catch(undefined),
+	parentSubmissionId: z.string().optional().catch(undefined),
+	turtleBuildId: z.string().optional().catch(undefined),
 	id: z.string().min(1),
 	platform: z.enum(['android', 'ios']),
 	status: z.enum(['errored', 'finished', 'canceled']),
