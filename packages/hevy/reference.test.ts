@@ -259,7 +259,7 @@ it('rejects invalid key characters before initializing HTTP headers', async () =
 			},
 		),
 	).rejects.toThrow(
-		'Hevy API key contains characters invalid in an HTTP header',
+		'Hevy credential contains characters invalid in an HTTP header',
 	);
 	expect(wire).not.toHaveBeenCalled();
 });

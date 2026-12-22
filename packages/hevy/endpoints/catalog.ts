@@ -132,13 +132,11 @@ export const hevyEndpointMeta = {
 	},
 	'pinnedNotes.create': {
 		riskLevel: 'write',
-		description:
-			'Pin a note to an exercise template for the account authenticated by the personal API key.',
+		description: 'Pin a note to an exercise template on the connected account.',
 	},
 	'pinnedNotes.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete a pinned note for the account authenticated by the personal API key.',
+		description: 'Delete a pinned note on the connected account.',
 	},
 	'pinnedNotes.list': {
 		riskLevel: 'read',
@@ -156,8 +154,7 @@ export const hevyEndpointMeta = {
 	},
 	'routineFolders.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single routine folder by id for the account authenticated by the personal API key.',
+		description: 'Get a single routine folder by id on the connected account.',
 	},
 	'routineFolders.list': {
 		riskLevel: 'read',
@@ -166,28 +163,23 @@ export const hevyEndpointMeta = {
 	},
 	'routines.create': {
 		riskLevel: 'write',
-		description:
-			'Create a new routine for the account authenticated by the personal API key.',
+		description: 'Create a new routine on the connected account.',
 	},
 	'routines.get': {
 		riskLevel: 'read',
-		description:
-			'Get a routine by its Id for the account authenticated by the personal API key.',
+		description: 'Get a routine by its Id on the connected account.',
 	},
 	'routines.list': {
 		riskLevel: 'read',
-		description:
-			'Get a paginated list of routines for the account authenticated by the personal API key.',
+		description: 'Get a paginated list of routines on the connected account.',
 	},
 	'routines.update': {
 		riskLevel: 'write',
-		description:
-			'Update an existing routine for the account authenticated by the personal API key.',
+		description: 'Update an existing routine on the connected account.',
 	},
 	'user.get': {
 		riskLevel: 'read',
-		description:
-			'Get user info for the account authenticated by the personal API key.',
+		description: 'Get user info on the connected account.',
 	},
 	'workouts.count': {
 		riskLevel: 'read',
@@ -195,8 +187,7 @@ export const hevyEndpointMeta = {
 	},
 	'workouts.create': {
 		riskLevel: 'destructive',
-		description:
-			'Create a new workout for the account authenticated by the personal API key.',
+		description: 'Create a new workout on the connected account.',
 	},
 	'workouts.get': {
 		riskLevel: 'read',
@@ -204,8 +195,7 @@ export const hevyEndpointMeta = {
 	},
 	'workouts.list': {
 		riskLevel: 'read',
-		description:
-			'Get a paginated list of workouts for the account authenticated by the personal API key.',
+		description: 'Get a paginated list of workouts on the connected account.',
 	},
 	'workouts.listEvents': {
 		riskLevel: 'read',
@@ -214,8 +204,7 @@ export const hevyEndpointMeta = {
 	},
 	'workouts.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update an existing workout for the account authenticated by the personal API key.',
+		description: 'Update an existing workout on the connected account.',
 	},
 	'workouts.uploadImage': {
 		riskLevel: 'destructive',

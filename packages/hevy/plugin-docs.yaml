@@ -10,7 +10,21 @@ connect:
   check:
     op: user.get
 overviewNote: |
-  Use a personal Hevy Pro API key to access your own account. List workouts or use the workout events list to bring a workout history up to date. For the self-hosted workout webhook, add a tenantId query parameter to the callback URL and configure its Authorization header. Save that value as webhook_secret on the matching connection. The handler returns HTTP 200 for a saved workout.
+  Three ways to connect:
+
+  - **`api_key`** (the default): a personal key from the [API key page](https://developers.hevy.com/api-key), for your own account. Hevy gives keys to Hevy Pro subscribers only.
+  - **`managed`**: people sign in with their Hevy account through Corsair Hub, which holds the Hevy app and renews the tokens. They don't need Hevy Pro. It needs a Hub project with Hevy enabled.
+  - **`oauth_2`**: the same sign-in with your own [Hevy OAuth app](https://developers.hevy.com/apps). You need Hevy Pro to create one. You choose its scopes when you create it, so the sign-in link names none. Include `read-profile`, which `user.get` needs. A new app takes 10 accounts until Hevy approves it.
+
+  An access token lasts one hour. Each refresh token works once, and the SDK stores the new one.
+
+  Hevy allows 1,000 requests per 5 minutes from one IP address, across all accounts. Writes also have limits per account, such as 40 new routines per 5 minutes. A 429 names no wait time, so it is not retried. List workouts, or use `workouts.listEvents` to bring a workout history up to date.
+
+  Webhooks: `workouts.created` fires when a workout is saved.
+
+  - With `managed`, Hub checks Hevy's signature and delivers the event to the account that saved the workout. There is nothing to set up.
+  - With `oauth_2`, set the webhook URL on your Hevy app. All your users share that one URL, so leave `tenantId` out of it. The plugin checks `Hevy-Signature` with the stored client secret and finds the account by the Hevy user id stored at sign-in.
+  - With `api_key`, add a `tenantId` query parameter to the callback URL and set its Authorization header in Hevy. Save that value as `webhook_secret` on the matching connection.
 examples:
   read:
     path: workouts.list
