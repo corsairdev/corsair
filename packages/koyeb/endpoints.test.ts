@@ -159,7 +159,13 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -317,4 +323,96 @@ it('leaves notification state unchanged when listing messages', async () => {
 	for (const k of ['mark_seen', 'mark_read'])
 		await expect(call('notifications.list', { [k]: 'true' })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('distinguishes a successful mutation with an unreadable receipt', async () => {
+	mock.mockResolvedValueOnce(new Response('not-json', { status: 201 }));
+	await expect(call('apps.create', { body: { name: 'demo' } })).rejects.toThrow(
+		'HTTP 201. Check the outcome before retrying.',
+	);
+});
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [
+		'apps.delete',
+		'apps.pause',
+		'apps.resume',
+		'coupons.redeem',
+		'deployments.cancel',
+		'domains.delete',
+		'organizationInvitations.delete',
+		'organizations.deleteBudget',
+		'projects.delete',
+		'servicePools.delete',
+		'services.delete',
+		'services.deleteScaling',
+		'services.pause',
+		'services.resume',
+		'services.updateScaling',
+	];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	['account.listActivities', 'activities'],
+	['account.listUserOrganizations', 'organizations'],
+	['organizationInvitations.list', 'invitations'],
+	['organizationMembers.list', 'members'],
+	['projects.list', 'projects'],
+	['activities.list', 'activities'],
+	['notifications.list', 'notifications'],
+	['catalog.listDatacenters', 'datacenters'],
+	['catalog.listInstances', 'instances'],
+	['catalog.listRegions', 'regions'],
+	['appEvents.list', 'events'],
+	['apps.list', 'apps'],
+	['deploymentEvents.list', 'events'],
+	['deployments.list', 'deployments'],
+	['domains.list', 'domains'],
+	['instanceSnapshotEvents.list', 'events'],
+	['instanceSnapshots.list', 'instance_snapshots'],
+	['instanceEvents.list', 'events'],
+	['instances.list', 'instances'],
+	['volumeEvents.list', 'events'],
+	['volumes.list', 'volumes'],
+	['regionalDeploymentEvents.list', 'events'],
+	['regionalDeployments.list', 'regional_deployments'],
+	['servicePools.list', 'service_pools'],
+	['serviceEvents.list', 'events'],
+	['services.list', 'services'],
+	['snapshots.list', 'snapshots'],
+] as const)(
+	'requires the collection in %s but accepts an empty array',
+	(id, field) => {
+		const c = cases.find((x) => x.id === id)!;
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ meta: {} }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...(c.response as object), [field]: [] }).success,
+		).toBe(true);
+	},
+);
+
+it('accepts a numeric offset from the previous page', async () => {
+	const item = cases.find((x) => x.id === 'apps.list')!;
+	mock.mockResolvedValueOnce(Response.json(item.response));
+	await call(item.id, { limit: 2, offset: 2 });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.get('offset'),
+	).toBe('2');
 });

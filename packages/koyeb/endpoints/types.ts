@@ -15,15 +15,31 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A missing collection indicates an unexpected response. An empty collection is valid.
+function hasCollection(value: unknown, key: string) {
+	return Boolean(
+		value &&
+			typeof value === 'object' &&
+			Array.isArray(Reflect.get(value, key)),
+	);
+}
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const koyebEndpointInputSchemas = {
 	'account.listActivities': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 	}),
 	'account.getCurrentOrganization': z.strictObject({}),
 	'account.listUserOrganizations': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 		search: z.string().optional(),
 		statuses: z
@@ -132,8 +148,8 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'coupons.check': z.strictObject({ code: pathId }),
 	'organizationInvitations.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		statuses: z
 			.array(z.enum(['INVALID', 'PENDING', 'ACCEPTED', 'REFUSED', 'EXPIRED']))
 			.optional(),
@@ -153,8 +169,8 @@ export const koyebEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()),
 	}),
 	'organizationMembers.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		organization_id: z.union([z.string(), z.number().int()]).optional(),
 		user_id: z.union([z.string(), z.number().int()]).optional(),
 		organization_statuses: z
@@ -175,8 +191,8 @@ export const koyebEndpointInputSchemas = {
 		id: pathId,
 	}),
 	'projects.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		name: z.string().optional(),
 	}),
 	'projects.create': z.strictObject({
@@ -201,27 +217,27 @@ export const koyebEndpointInputSchemas = {
 	}),
 	'users.delete': z.strictObject({ id: pathId }),
 	'activities.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		types: z.array(z.string()).optional(),
 	}),
 	'notifications.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 
 		unread: z.string().optional(),
 		unseen: z.string().optional(),
 	}),
 	'catalog.listDatacenters': z.strictObject({}),
 	'catalog.listInstances': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'catalog.getInstance': z.strictObject({ id: pathId }),
 	'catalog.listRegions': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'catalog.getRegion': z.strictObject({ id: pathId }),
@@ -234,13 +250,13 @@ export const koyebEndpointInputSchemas = {
 	'appEvents.list': z.strictObject({
 		app_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'apps.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		name: z.string().optional(),
 		ids: z.array(z.string()).optional(),
 	}),
@@ -263,15 +279,15 @@ export const koyebEndpointInputSchemas = {
 	'deploymentEvents.list': z.strictObject({
 		deployment_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'deployments.list': z.strictObject({
 		app_id: z.union([z.string(), z.number().int()]).optional(),
 		service_id: z.union([z.string(), z.number().int()]).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		statuses: z
 			.array(
 				z.enum([
@@ -299,8 +315,8 @@ export const koyebEndpointInputSchemas = {
 	'deployments.get': z.strictObject({ id: pathId }),
 	'deployments.cancel': z.strictObject({ id: pathId }),
 	'domains.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		types: z.array(z.enum(['AUTOASSIGNED', 'CUSTOM'])).optional(),
 		statuses: z
 			.array(z.enum(['PENDING', 'ACTIVE', 'ERROR', 'DELETING', 'DELETED']))
@@ -334,13 +350,13 @@ export const koyebEndpointInputSchemas = {
 	'instanceSnapshotEvents.list': z.strictObject({
 		instance_snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'instanceSnapshots.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		name: z.string().optional(),
 		statuses: z
 			.array(
@@ -381,8 +397,8 @@ export const koyebEndpointInputSchemas = {
 	'instanceEvents.list': z.strictObject({
 		instance_ids: z.array(z.string()).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'instances.list': z.strictObject({
@@ -406,8 +422,8 @@ export const koyebEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 		starting_time: z.string().optional(),
 		ending_time: z.string().optional(),
@@ -417,13 +433,13 @@ export const koyebEndpointInputSchemas = {
 	'volumeEvents.list': z.strictObject({
 		persistent_volume_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'volumes.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		service_id: z.union([z.string(), z.number().int()]).optional(),
 		region: z.string().optional(),
 		name: z.string().optional(),
@@ -459,21 +475,21 @@ export const koyebEndpointInputSchemas = {
 	'regionalDeploymentEvents.list': z.strictObject({
 		regional_deployment_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'regionalDeployments.list': z.strictObject({
 		deployment_id: z.union([z.string(), z.number().int()]).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		ids: z.array(z.string()).optional(),
 	}),
 	'regionalDeployments.get': z.strictObject({ id: pathId }),
 	'servicePools.list': z.strictObject({
 		name: z.string().optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		status: z.string().optional(),
 	}),
 	'servicePools.create': z.strictObject({
@@ -571,7 +587,9 @@ export const koyebEndpointInputSchemas = {
 							z.strictObject({
 								grace_period: z.number().int().optional(),
 								interval: z.number().int().optional(),
-								restart_limit: z.number().int().optional(),
+								restart_limit: z
+									.union([z.number().int(), z.string().regex(/^\d+$/)])
+									.optional(),
 								timeout: z.number().int().optional(),
 								tcp: z
 									.strictObject({ port: z.number().int().optional() })
@@ -843,7 +861,9 @@ export const koyebEndpointInputSchemas = {
 							z.strictObject({
 								grace_period: z.number().int().optional(),
 								interval: z.number().int().optional(),
-								restart_limit: z.number().int().optional(),
+								restart_limit: z
+									.union([z.number().int(), z.string().regex(/^\d+$/)])
+									.optional(),
 								timeout: z.number().int().optional(),
 								tcp: z
 									.strictObject({ port: z.number().int().optional() })
@@ -1022,14 +1042,14 @@ export const koyebEndpointInputSchemas = {
 	'serviceEvents.list': z.strictObject({
 		service_id: z.union([z.string(), z.number().int()]).optional(),
 		types: z.array(z.string()).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'services.list': z.strictObject({
 		app_id: z.union([z.string(), z.number().int()]).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		name: z.string().optional(),
 		types: z
 			.array(
@@ -1155,7 +1175,9 @@ export const koyebEndpointInputSchemas = {
 							z.strictObject({
 								grace_period: z.number().int().optional(),
 								interval: z.number().int().optional(),
-								restart_limit: z.number().int().optional(),
+								restart_limit: z
+									.union([z.number().int(), z.string().regex(/^\d+$/)])
+									.optional(),
 								timeout: z.number().int().optional(),
 								tcp: z
 									.strictObject({ port: z.number().int().optional() })
@@ -1436,7 +1458,9 @@ export const koyebEndpointInputSchemas = {
 							z.strictObject({
 								grace_period: z.number().int().optional(),
 								interval: z.number().int().optional(),
-								restart_limit: z.number().int().optional(),
+								restart_limit: z
+									.union([z.number().int(), z.string().regex(/^\d+$/)])
+									.optional(),
 								timeout: z.number().int().optional(),
 								tcp: z
 									.strictObject({ port: z.number().int().optional() })
@@ -1791,8 +1815,8 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 		'sort.direction': z.enum(['ASC', 'DESC']).optional(),
 		group_by: z.enum(['NO_GROUP', 'APP']).optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		facets: z
 			.array(
 				z.enum([
@@ -1808,8 +1832,8 @@ export const koyebEndpointInputSchemas = {
 			.optional(),
 	}),
 	'snapshots.list': z.strictObject({
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		organization_id: z.union([z.string(), z.number().int()]).optional(),
 		statuses: z
 			.array(
@@ -1846,8 +1870,8 @@ export const koyebEndpointInputSchemas = {
 	'usages.getOrganizationDetails': z.strictObject({
 		starting_time: z.string().optional(),
 		ending_time: z.string().optional(),
-		limit: z.string().optional(),
-		offset: z.string().optional(),
+		limit: z.union([z.number().int(), z.string()]).optional(),
+		offset: z.union([z.number().int(), z.string()]).optional(),
 		order: z.string().optional(),
 	}),
 	'organizations.updateAdministration': z.strictObject({
@@ -1959,514 +1983,562 @@ export const koyebEndpointInputSchemas = {
 	}),
 };
 export const koyebEndpointOutputSchemas = {
-	'account.listActivities': z.looseObject({
-		activities: z
-			.array(
-				z.looseObject({
+	'account.listActivities': z
+		.looseObject({
+			activities: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'activities'),
+			'Expected activities collection',
+		),
+	'account.getCurrentOrganization': z
+		.looseObject({
+			organization: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'account.getCurrentOrganization': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'account.listUserOrganizations': z.looseObject({
-		organizations: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
 					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
 					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'account.getCurrentUser': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.union([z.string(), z.number()]).nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'account.getSettings': z.looseObject({
-		settings: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				failed_deployment_email_notification: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'account.updateSettings': z.looseObject({
-		settings: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				failed_deployment_email_notification: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'billing.checkUnpaidInvoices': z.looseObject({
-		has_unpaid_invoices: z.boolean().nullish(),
-	}),
-	'billing.getNextInvoice': z.looseObject({
-		stripe_invoice: z.record(z.string(), z.json()).nullish(),
-		lines: z.array(z.looseObject({})).nullish(),
-		discounts: z
-			.array(
-				z.looseObject({
-					type: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'account.listUserOrganizations': z
+		.looseObject({
+			organizations: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						state: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'organizations'),
+			'Expected organizations collection',
+		),
+	'account.getCurrentUser': z
+		.looseObject({
+			user: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					avatar_url: z.string().nullish(),
+					two_factor_authentication: z.boolean().nullish(),
+					last_login: z.string().nullish(),
+					last_login_ip: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					newsletter_subscribed: z.boolean().nullish(),
+					github_id: z.union([z.string(), z.number()]).nullish(),
+					github_user: z.string().nullish(),
+					flags: z.array(z.string()).nullish(),
 					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'organizations.create': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.get': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.delete': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.update': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.deactivate': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.setDefaultProject': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.rename': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.changePlan': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.reactivate': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.getBudget': z.looseObject({
-		budget: z
-			.looseObject({
-				amount: z.string().nullish(),
-				thresholds: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
+					email_validated: z.boolean().nullish(),
+					trialed: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'account.getSettings': z
+		.looseObject({
+			settings: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					failed_deployment_email_notification: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'account.updateSettings': z
+		.looseObject({
+			settings: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					failed_deployment_email_notification: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'billing.checkUnpaidInvoices': z
+		.looseObject({
+			has_unpaid_invoices: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'billing.getNextInvoice': z
+		.looseObject({
+			stripe_invoice: z.record(z.string(), z.json()).nullish(),
+			lines: z.array(z.looseObject({})).nullish(),
+			discounts: z
+				.array(
+					z.looseObject({
+						type: z.string().nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.create': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.get': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.delete': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.update': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.deactivate': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.setDefaultProject': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.rename': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.changePlan': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.reactivate': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.getBudget': z
+		.looseObject({
+			budget: z
+				.looseObject({
+					amount: z.string().nullish(),
+					thresholds: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'organizations.deleteBudget': z.record(z.string(), z.json()),
-	'organizations.createBudget': z.looseObject({
-		budget: z
-			.looseObject({
-				amount: z.string().nullish(),
-				thresholds: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.updateBudget': z.looseObject({
-		budget: z
-			.looseObject({
-				amount: z.string().nullish(),
-				thresholds: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'account.updateProfile': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.union([z.string(), z.number()]).nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
+	'organizations.createBudget': z
+		.looseObject({
+			budget: z
+				.looseObject({
+					amount: z.string().nullish(),
+					thresholds: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.updateBudget': z
+		.looseObject({
+			budget: z
+				.looseObject({
+					amount: z.string().nullish(),
+					thresholds: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'account.updateProfile': z
+		.looseObject({
+			user: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					avatar_url: z.string().nullish(),
+					two_factor_authentication: z.boolean().nullish(),
+					last_login: z.string().nullish(),
+					last_login_ip: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					newsletter_subscribed: z.boolean().nullish(),
+					github_id: z.union([z.string(), z.number()]).nullish(),
+					github_user: z.string().nullish(),
+					flags: z.array(z.string()).nullish(),
+					name: z.string().nullish(),
+					email_validated: z.boolean().nullish(),
+					trialed: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'coupons.redeem': z.record(z.string(), z.json()),
 	'coupons.check': z.looseObject({
 		name: z.string(),
@@ -2474,1546 +2546,1789 @@ export const koyebEndpointOutputSchemas = {
 		amount_off: z.string().nullish(),
 		currency: z.string().nullish(),
 	}),
-	'organizationInvitations.list': z.looseObject({
-		invitations: z
-			.array(
-				z.looseObject({
+	'organizationInvitations.list': z
+		.looseObject({
+			invitations: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'invitations'),
+			'Expected invitations collection',
+		),
+	'organizationInvitations.create': z
+		.looseObject({
+			invitation: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					role: z.string().nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'organizationInvitations.create': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				organization: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.union([z.string(), z.number()]).nullish(),
-				invitee: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-				inviter_id: z.union([z.string(), z.number()]).nullish(),
-				inviter: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'organizationInvitations.get': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				organization: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.union([z.string(), z.number()]).nullish(),
-				invitee: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-				inviter_id: z.union([z.string(), z.number()]).nullish(),
-				inviter: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-	}),
+					expires_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					organization: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					invitee_id: z.union([z.string(), z.number()]).nullish(),
+					invitee: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+					inviter_id: z.union([z.string(), z.number()]).nullish(),
+					inviter: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizationInvitations.get': z
+		.looseObject({
+			invitation: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					role: z.string().nullish(),
+					status: z.string().nullish(),
+					expires_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					organization: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					invitee_id: z.union([z.string(), z.number()]).nullish(),
+					invitee: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+					inviter_id: z.union([z.string(), z.number()]).nullish(),
+					inviter: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'organizationInvitations.delete': z.record(z.string(), z.json()),
-	'organizationInvitations.resend': z.looseObject({
-		invitation: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				expires_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				organization: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						status: z.string().nullish(),
-					})
-					.nullish(),
-				invitee_id: z.union([z.string(), z.number()]).nullish(),
-				invitee: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-				inviter_id: z.union([z.string(), z.number()]).nullish(),
-				inviter: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'organizationMembers.list': z.looseObject({
-		members: z
-			.array(
-				z.looseObject({
+	'organizationInvitations.resend': z
+		.looseObject({
+			invitation: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					role: z.string().nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'organizationMembers.remove': z.looseObject({
-		member: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				joined_at: z.string().nullish(),
-				role: z.string().nullish(),
-				status: z.string().nullish(),
-				user: z
-					.looseObject({
+					expires_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					organization: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+					invitee_id: z.union([z.string(), z.number()]).nullish(),
+					invitee: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+					inviter_id: z.union([z.string(), z.number()]).nullish(),
+					inviter: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizationMembers.list': z
+		.looseObject({
+			members: z
+				.array(
+					z.looseObject({
 						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-					})
-					.nullish(),
-				organization: z
-					.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
 						status: z.string().nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'projects.list': z.looseObject({
-		projects: z
-			.array(
-				z.looseObject({
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'members'),
+			'Expected members collection',
+		),
+	'organizationMembers.remove': z
+		.looseObject({
+			member: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					joined_at: z.string().nullish(),
+					role: z.string().nullish(),
+					status: z.string().nullish(),
+					user: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+						})
+						.nullish(),
+					organization: z
+						.looseObject({
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							status: z.string().nullish(),
+						})
+						.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'projects.list': z
+		.looseObject({
+			projects: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'projects'),
+			'Expected projects collection',
+		),
+	'projects.create': z
+		.looseObject({
+			project: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
+					description: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					updated_at: z.string().nullish(),
 					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-	}),
-	'projects.create': z.looseObject({
-		project: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				service_count: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'projects.get': z.looseObject({
-		project: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				service_count: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+					service_count: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'projects.get': z
+		.looseObject({
+			project: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					description: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					updated_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					service_count: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'projects.delete': z.record(z.string(), z.json()),
-	'projects.update': z.looseObject({
-		project: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				description: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				service_count: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.getQuotas': z.looseObject({
-		quotas: z
-			.looseObject({
-				apps: z.string().nullish(),
-				services: z.string().nullish(),
-				domains: z.string().nullish(),
-				service_provisioning_concurrency: z.string().nullish(),
-				memory_mb: z.string().nullish(),
-				instance_types: z.array(z.string()).nullish(),
-				regions: z.array(z.string()).nullish(),
-				max_organization_members: z.string().nullish(),
-				max_instances_by_type: z.record(z.string(), z.json()).nullish(),
-				persistent_volumes_by_region: z.record(z.string(), z.json()).nullish(),
-				custom_domains: z.string().nullish(),
-				domains_load_balancer: z.looseObject({}).nullish(),
-				metrics_retention: numeric.nullish(),
-				logs_retention: numeric.nullish(),
-				access_reserved_subdomains: z.array(z.string()).nullish(),
-				proxy_ports: numeric.nullish(),
-				scale_to_zero: z.looseObject({}).nullish(),
-				archives: z.string().nullish(),
-				archive_max_size_mb: z.string().nullish(),
-				lifecycle: z.looseObject({}).nullish(),
-				max_projects: z.string().nullish(),
-				instance_snapshots: z.looseObject({}).nullish(),
-				persistent_volumes_disabled: z.boolean().nullish(),
-				max_instances_per_service: numeric.nullish(),
-			})
-			.nullish(),
-	}),
-	'subscriptions.get': z.looseObject({
-		subscription: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				version: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				stripe_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				has_pending_update: z.boolean().nullish(),
-				stripe_pending_invoice_id: z.union([z.string(), z.number()]).nullish(),
-				terminate_at: z.string().nullish(),
-				canceled_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				current_period_start: z.string().nullish(),
-				current_period_end: z.string().nullish(),
-				currency: z.string().nullish(),
-				amount_payable: z.string().nullish(),
-				amount_paid: z.string().nullish(),
-				amount_remaining: z.string().nullish(),
-				payment_failure: z.looseObject({}).nullish(),
-				trialing: z.boolean().nullish(),
-				trial_ends_at: z.string().nullish(),
-				trial_max_spend: z.string().nullish(),
-				current_spend: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'organizations.getSummary': z.looseObject({
-		summary: z
-			.looseObject({
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				instances: z.looseObject({}).nullish(),
-				apps: z.looseObject({}).nullish(),
-				services: z.record(z.string(), z.json()).nullish(),
-				domains: z.looseObject({}).nullish(),
-				secrets: z.looseObject({}).nullish(),
-				neon_postgres: z.looseObject({}).nullish(),
-				members: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'users.delete': z.looseObject({
-		user: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				avatar_url: z.string().nullish(),
-				two_factor_authentication: z.boolean().nullish(),
-				last_login: z.string().nullish(),
-				last_login_ip: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				created_at: z.string().nullish(),
-				newsletter_subscribed: z.boolean().nullish(),
-				github_id: z.union([z.string(), z.number()]).nullish(),
-				github_user: z.string().nullish(),
-				flags: z.array(z.string()).nullish(),
-				name: z.string().nullish(),
-				email_validated: z.boolean().nullish(),
-				trialed: z.boolean().nullish(),
-			})
-			.nullish(),
-	}),
-	'activities.list': z.looseObject({
-		activities: z
-			.array(
-				z.looseObject({
+	'projects.update': z
+		.looseObject({
+			project: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					description: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					updated_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					service_count: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.getQuotas': z
+		.looseObject({
+			quotas: z
+				.looseObject({
+					apps: z.string().nullish(),
+					services: z.string().nullish(),
+					domains: z.string().nullish(),
+					service_provisioning_concurrency: z.string().nullish(),
+					memory_mb: z.string().nullish(),
+					instance_types: z.array(z.string()).nullish(),
+					regions: z.array(z.string()).nullish(),
+					max_organization_members: z.string().nullish(),
+					max_instances_by_type: z.record(z.string(), z.json()).nullish(),
+					persistent_volumes_by_region: z
+						.record(z.string(), z.json())
+						.nullish(),
+					custom_domains: z.string().nullish(),
+					domains_load_balancer: z.looseObject({}).nullish(),
+					metrics_retention: numeric.nullish(),
+					logs_retention: numeric.nullish(),
+					access_reserved_subdomains: z.array(z.string()).nullish(),
+					proxy_ports: numeric.nullish(),
+					scale_to_zero: z.looseObject({}).nullish(),
+					archives: z.string().nullish(),
+					archive_max_size_mb: z.string().nullish(),
+					lifecycle: z.looseObject({}).nullish(),
+					max_projects: z.string().nullish(),
+					instance_snapshots: z.looseObject({}).nullish(),
+					persistent_volumes_disabled: z.boolean().nullish(),
+					max_instances_per_service: numeric.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'subscriptions.get': z
+		.looseObject({
+			subscription: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'notifications.list': z.looseObject({
-		notifications: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		is_read: z.boolean().nullish(),
-		is_seen: z.boolean().nullish(),
-		unread: numeric.nullish(),
-		unseen: numeric.nullish(),
-	}),
-	'catalog.listDatacenters': z.looseObject({
-		datacenters: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-	}),
-	'catalog.listInstances': z.looseObject({
-		instances: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
+					updated_at: z.string().nullish(),
+					version: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					stripe_subscription_id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					has_pending_update: z.boolean().nullish(),
+					stripe_pending_invoice_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					terminate_at: z.string().nullish(),
+					canceled_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					current_period_start: z.string().nullish(),
+					current_period_end: z.string().nullish(),
+					currency: z.string().nullish(),
+					amount_payable: z.string().nullish(),
+					amount_paid: z.string().nullish(),
+					amount_remaining: z.string().nullish(),
+					payment_failure: z.looseObject({}).nullish(),
+					trialing: z.boolean().nullish(),
+					trial_ends_at: z.string().nullish(),
+					trial_max_spend: z.string().nullish(),
+					current_spend: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.getSummary': z
+		.looseObject({
+			summary: z
+				.looseObject({
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					instances: z.looseObject({}).nullish(),
+					apps: z.looseObject({}).nullish(),
+					services: z.record(z.string(), z.json()).nullish(),
+					domains: z.looseObject({}).nullish(),
+					secrets: z.looseObject({}).nullish(),
+					neon_postgres: z.looseObject({}).nullish(),
+					members: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'users.delete': z
+		.looseObject({
+			user: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					avatar_url: z.string().nullish(),
+					two_factor_authentication: z.boolean().nullish(),
+					last_login: z.string().nullish(),
+					last_login_ip: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					created_at: z.string().nullish(),
+					newsletter_subscribed: z.boolean().nullish(),
+					github_id: z.union([z.string(), z.number()]).nullish(),
+					github_user: z.string().nullish(),
+					flags: z.array(z.string()).nullish(),
+					name: z.string().nullish(),
+					email_validated: z.boolean().nullish(),
+					trialed: z.boolean().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'activities.list': z
+		.looseObject({
+			activities: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'activities'),
+			'Expected activities collection',
+		),
+	'notifications.list': z
+		.looseObject({
+			notifications: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			is_read: z.boolean().nullish(),
+			is_seen: z.boolean().nullish(),
+			unread: numeric.nullish(),
+			unseen: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'notifications'),
+			'Expected notifications collection',
+		),
+	'catalog.listDatacenters': z
+		.looseObject({
+			datacenters: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'datacenters'),
+			'Expected datacenters collection',
+		),
+	'catalog.listInstances': z
+		.looseObject({
+			instances: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'instances'),
+			'Expected instances collection',
+		),
+	'catalog.getInstance': z
+		.looseObject({
+			instance: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					description: z.string().nullish(),
+					vcpu: numeric.nullish(),
+					memory: z.string().nullish(),
+					disk: z.string().nullish(),
+					price_per_second: z.string().nullish(),
+					price_hourly: z.string().nullish(),
+					price_monthly: z.string().nullish(),
+					regions: z.array(z.string()).nullish(),
+					status: z.string().nullish(),
+					require_plan: z.array(z.string()).nullish(),
+					vcpu_shares: numeric.nullish(),
+					display_name: z.string().nullish(),
+					aliases: z.array(z.string()).nullish(),
 					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'catalog.getInstance': z.looseObject({
-		instance: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				description: z.string().nullish(),
-				vcpu: numeric.nullish(),
-				memory: z.string().nullish(),
-				disk: z.string().nullish(),
-				price_per_second: z.string().nullish(),
-				price_hourly: z.string().nullish(),
-				price_monthly: z.string().nullish(),
-				regions: z.array(z.string()).nullish(),
-				status: z.string().nullish(),
-				require_plan: z.array(z.string()).nullish(),
-				vcpu_shares: numeric.nullish(),
-				display_name: z.string().nullish(),
-				aliases: z.array(z.string()).nullish(),
-				type: z.string().nullish(),
-				gpu: z.looseObject({ name: z.string().nullish() }).nullish(),
-				service_types: z.array(z.string()).nullish(),
-				volumes_enabled: z.boolean().nullish(),
-				light_sleep_enabled: z.boolean().nullish(),
-				container_runtimes: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'catalog.listRegions': z.looseObject({
-		regions: z
-			.array(
-				z.looseObject({
+					gpu: z.looseObject({ name: z.string().nullish() }).nullish(),
+					service_types: z.array(z.string()).nullish(),
+					volumes_enabled: z.boolean().nullish(),
+					light_sleep_enabled: z.boolean().nullish(),
+					container_runtimes: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'catalog.listRegions': z
+		.looseObject({
+			regions: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'regions'),
+			'Expected regions collection',
+		),
+	'catalog.getRegion': z
+		.looseObject({
+			region: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
+					coordinates: z.array(z.string()).nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'catalog.getRegion': z.looseObject({
-		region: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				coordinates: z.array(z.string()).nullish(),
-				status: z.string().nullish(),
-				instances: z.array(z.string()).nullish(),
-				datacenters: z.array(z.string()).nullish(),
-				volumes_enabled: z.boolean().nullish(),
-				scope: z.string().nullish(),
-				container_runtimes: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'catalog.listUsage': z.looseObject({
-		usage: z
-			.looseObject({ instances: z.record(z.string(), z.json()).nullish() })
-			.nullish(),
-	}),
-	'quotas.getWorkspaceLimits': z.looseObject({
-		quotas: z
-			.looseObject({
-				apps: z.string().nullish(),
-				services: z.string().nullish(),
-				domains: z.string().nullish(),
-				service_provisioning_concurrency: z.string().nullish(),
-				memory_mb: z.string().nullish(),
-				instance_types: z.array(z.string()).nullish(),
-				regions: z.array(z.string()).nullish(),
-				max_organization_members: z.string().nullish(),
-				max_instances_by_type: z.record(z.string(), z.json()).nullish(),
-				persistent_volumes_by_region: z.record(z.string(), z.json()).nullish(),
-				custom_domains: z.string().nullish(),
-				domains_load_balancer: z.looseObject({}).nullish(),
-				metrics_retention: numeric.nullish(),
-				logs_retention: numeric.nullish(),
-				access_reserved_subdomains: z.array(z.string()).nullish(),
-				proxy_ports: numeric.nullish(),
-				scale_to_zero: z.looseObject({}).nullish(),
-				archives: z.string().nullish(),
-				archive_max_size_mb: z.string().nullish(),
-				lifecycle: z.looseObject({}).nullish(),
-				max_projects: z.string().nullish(),
-				instance_snapshots: z.looseObject({}).nullish(),
-				persistent_volumes_disabled: z.boolean().nullish(),
-				max_instances_per_service: numeric.nullish(),
-			})
-			.nullish(),
-	}),
-	'search.query': z.looseObject({
-		organizations: z
-			.array(
-				z.looseObject({
+					instances: z.array(z.string()).nullish(),
+					datacenters: z.array(z.string()).nullish(),
+					volumes_enabled: z.boolean().nullish(),
+					scope: z.string().nullish(),
+					container_runtimes: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'catalog.listUsage': z
+		.looseObject({
+			usage: z
+				.looseObject({ instances: z.record(z.string(), z.json()).nullish() })
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'quotas.getWorkspaceLimits': z
+		.looseObject({
+			quotas: z
+				.looseObject({
+					apps: z.string().nullish(),
+					services: z.string().nullish(),
+					domains: z.string().nullish(),
+					service_provisioning_concurrency: z.string().nullish(),
+					memory_mb: z.string().nullish(),
+					instance_types: z.array(z.string()).nullish(),
+					regions: z.array(z.string()).nullish(),
+					max_organization_members: z.string().nullish(),
+					max_instances_by_type: z.record(z.string(), z.json()).nullish(),
+					persistent_volumes_by_region: z
+						.record(z.string(), z.json())
+						.nullish(),
+					custom_domains: z.string().nullish(),
+					domains_load_balancer: z.looseObject({}).nullish(),
+					metrics_retention: numeric.nullish(),
+					logs_retention: numeric.nullish(),
+					access_reserved_subdomains: z.array(z.string()).nullish(),
+					proxy_ports: numeric.nullish(),
+					scale_to_zero: z.looseObject({}).nullish(),
+					archives: z.string().nullish(),
+					archive_max_size_mb: z.string().nullish(),
+					lifecycle: z.looseObject({}).nullish(),
+					max_projects: z.string().nullish(),
+					instance_snapshots: z.looseObject({}).nullish(),
+					persistent_volumes_disabled: z.boolean().nullish(),
+					max_instances_per_service: numeric.nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'search.query': z
+		.looseObject({
+			organizations: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			users: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			apps: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			services: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			global_deployments: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			regional_deployments: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						region: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			instances: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'appEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'apps.list': z
+		.looseObject({
+			apps: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'apps'),
+			'Expected apps collection',
+		),
+	'apps.create': z
+		.looseObject({
+			app: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		users: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		apps: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		services: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		global_deployments: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		regional_deployments: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					region: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		instances: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-	}),
-	'appEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'apps.list': z.looseObject({
-		apps: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'apps.create': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'apps.get': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					domains: z.array(z.json()).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'apps.get': z
+		.looseObject({
+			app: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					domains: z.array(z.json()).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'apps.delete': z.record(z.string(), z.json()),
-	'apps.update': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
+	'apps.update': z
+		.looseObject({
+			app: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					domains: z.array(z.json()).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'apps.pause': z.record(z.string(), z.json()),
 	'apps.resume': z.record(z.string(), z.json()),
-	'deployments.getScaling': z.looseObject({
-		replicas: z
-			.array(z.looseObject({ region: z.string().nullish() }))
-			.nullish(),
-	}),
-	'deploymentEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'deployments.list': z.looseObject({
-		deployments: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'deployments.get': z.looseObject({
-		deployment: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				allocated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				child_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				metadata: z.looseObject({}).nullish(),
-				definition: z
-					.looseObject({
-						name: z.string().nullish(),
+	'deployments.getScaling': z
+		.looseObject({
+			replicas: z
+				.array(z.looseObject({ region: z.string().nullish() }))
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'deploymentEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						type: z.string().nullish(),
-					})
-					.nullish(),
-				messages: z.array(z.string()).nullish(),
-				provisioning_info: z.looseObject({}).nullish(),
-				database_info: z.looseObject({}).nullish(),
-				skip_build: z.boolean().nullish(),
-				role: z.string().nullish(),
-				version: z.string().nullish(),
-				deployment_group: z.string().nullish(),
-				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_by: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'deployments.list': z
+		.looseObject({
+			deployments: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'deployments'),
+			'Expected deployments collection',
+		),
+	'deployments.get': z
+		.looseObject({
+			deployment: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					allocated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					child_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					metadata: z.looseObject({}).nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					messages: z.array(z.string()).nullish(),
+					provisioning_info: z.looseObject({}).nullish(),
+					database_info: z.looseObject({}).nullish(),
+					skip_build: z.boolean().nullish(),
+					role: z.string().nullish(),
+					version: z.string().nullish(),
+					deployment_group: z.string().nullish(),
+					instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_by: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'deployments.cancel': z.record(z.string(), z.json()),
-	'domains.list': z.looseObject({
-		domains: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
-	'domains.create': z.looseObject({
-		domain: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_group: z.string().nullish(),
-				verified_at: z.string().nullish(),
-				intended_cname: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				cloudflare: z.record(z.string(), z.json()).nullish(),
-				koyeb: z.looseObject({}).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'domains.get': z.looseObject({
-		domain: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_group: z.string().nullish(),
-				verified_at: z.string().nullish(),
-				intended_cname: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				cloudflare: z.record(z.string(), z.json()).nullish(),
-				koyeb: z.looseObject({}).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'domains.delete': z.record(z.string(), z.json()),
-	'domains.update': z.looseObject({
-		domain: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_group: z.string().nullish(),
-				verified_at: z.string().nullish(),
-				intended_cname: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				cloudflare: z.record(z.string(), z.json()).nullish(),
-				koyeb: z.looseObject({}).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'instanceSnapshotEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'instanceSnapshots.list': z.looseObject({
-		instance_snapshots: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'instanceSnapshots.create': z.looseObject({
-		instance_snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				available_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_id: z.union([z.string(), z.number()]).nullish(),
-				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				instance_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				version: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'instanceSnapshots.get': z.looseObject({
-		instance_snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				available_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_id: z.union([z.string(), z.number()]).nullish(),
-				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				instance_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				version: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'instanceSnapshots.delete': z.looseObject({
-		instance_snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				available_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				deployment_id: z.union([z.string(), z.number()]).nullish(),
-				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				instance_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-				version: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-			})
-			.nullish(),
-	}),
-	'instanceEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'instances.list': z.looseObject({
-		instances: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-					type: z.string().nullish(),
-					region: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		order: z.string().nullish(),
-	}),
-	'instances.get': z.looseObject({
-		instance: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				allocation_id: z.union([z.string(), z.number()]).nullish(),
-				type: z.string().nullish(),
-				replica_index: numeric.nullish(),
-				region: z.string().nullish(),
-				datacenter: z.string().nullish(),
-				hypervisor: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				xyz_deployment_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'volumeEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'volumes.list': z.looseObject({
-		volumes: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					created_at: z.string().nullish(),
-					region: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'volumes.create': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				read_only: z.boolean().nullish(),
-				max_size: numeric.nullish(),
-				cur_size: numeric.nullish(),
-				status: z.string().nullish(),
-				backing_store: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'volumes.get': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				read_only: z.boolean().nullish(),
-				max_size: numeric.nullish(),
-				cur_size: numeric.nullish(),
-				status: z.string().nullish(),
-				backing_store: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'volumes.delete': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				read_only: z.boolean().nullish(),
-				max_size: numeric.nullish(),
-				cur_size: numeric.nullish(),
-				status: z.string().nullish(),
-				backing_store: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'volumes.update': z.looseObject({
-		volume: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				read_only: z.boolean().nullish(),
-				max_size: numeric.nullish(),
-				cur_size: numeric.nullish(),
-				status: z.string().nullish(),
-				backing_store: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'quotas.getUsage': z.looseObject({
-		usage: z
-			.looseObject({
-				apps_used: numeric.nullish(),
-				apps_limit: numeric.nullish(),
-				services_used: numeric.nullish(),
-				services_limit: numeric.nullish(),
-				memory_mb_used: numeric.nullish(),
-				memory_mb_limit: numeric.nullish(),
-				custom_domains_used: numeric.nullish(),
-				custom_domains_limit: numeric.nullish(),
-				koyeb_lb_domains_used: numeric.nullish(),
-				koyeb_lb_domains_limit: numeric.nullish(),
-				proxy_ports_used: numeric.nullish(),
-				proxy_ports_limit: numeric.nullish(),
-				instances_by_type: z.array(z.json()).nullish(),
-				persistent_volumes_by_region: z.array(z.json()).nullish(),
-				instance_snapshots_by_type: z.array(z.json()).nullish(),
-			})
-			.nullish(),
-	}),
-	'regionalDeploymentEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'regionalDeployments.list': z.looseObject({
-		regional_deployments: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-					region: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'regionalDeployments.get': z.looseObject({
-		regional_deployment: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				scheduled_at: z.string().nullish(),
-				allocated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				child_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				definition: z
-					.looseObject({
+	'domains.list': z
+		.looseObject({
+			domains: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'domains'),
+			'Expected domains collection',
+		),
+	'domains.create': z
+		.looseObject({
+			domain: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_group: z.string().nullish(),
+					verified_at: z.string().nullish(),
+					intended_cname: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					cloudflare: z.record(z.string(), z.json()).nullish(),
+					koyeb: z.looseObject({}).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.get': z
+		.looseObject({
+			domain: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_group: z.string().nullish(),
+					verified_at: z.string().nullish(),
+					intended_cname: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					cloudflare: z.record(z.string(), z.json()).nullish(),
+					koyeb: z.looseObject({}).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'domains.delete': z.record(z.string(), z.json()),
+	'domains.update': z
+		.looseObject({
+			domain: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_group: z.string().nullish(),
+					verified_at: z.string().nullish(),
+					intended_cname: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					cloudflare: z.record(z.string(), z.json()).nullish(),
+					koyeb: z.looseObject({}).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'instanceSnapshotEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'instanceSnapshots.list': z
+		.looseObject({
+			instance_snapshots: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'instance_snapshots'),
+			'Expected instance_snapshots collection',
+		),
+	'instanceSnapshots.create': z
+		.looseObject({
+			instance_snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					available_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_id: z.union([z.string(), z.number()]).nullish(),
+					regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					instance_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					version: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'instanceSnapshots.get': z
+		.looseObject({
+			instance_snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					available_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_id: z.union([z.string(), z.number()]).nullish(),
+					regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					instance_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					version: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'instanceSnapshots.delete': z
+		.looseObject({
+			instance_snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					available_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					deployment_id: z.union([z.string(), z.number()]).nullish(),
+					regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					instance_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+					version: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'instanceEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'instances.list': z
+		.looseObject({
+			instances: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
 						type: z.string().nullish(),
 						region: z.string().nullish(),
-					})
-					.nullish(),
-				datacenters: z.array(z.string()).nullish(),
-				metadata: z.looseObject({}).nullish(),
-				provisioning_info: z.looseObject({}).nullish(),
-				role: z.string().nullish(),
-				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				version: z.string().nullish(),
-				deployment_group: z.string().nullish(),
-				deployment_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'servicePools.list': z.looseObject({
-		service_pools: z
-			.array(
-				z.looseObject({
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			order: z.string().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'instances'),
+			'Expected instances collection',
+		),
+	'instances.get': z
+		.looseObject({
+			instance: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
-					name: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					regional_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					allocation_id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+					replica_index: numeric.nullish(),
+					region: z.string().nullish(),
+					datacenter: z.string().nullish(),
+					hypervisor: z.string().nullish(),
 					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'servicePools.create': z.looseObject({
-		service_pool: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				workspace_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				ready_count: numeric.nullish(),
-				definition: z
-					.looseObject({
-						name: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					xyz_deployment_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'volumeEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						type: z.string().nullish(),
-					})
-					.nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				generation: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'servicePools.get': z.looseObject({
-		service_pool: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				workspace_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				ready_count: numeric.nullish(),
-				definition: z
-					.looseObject({
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'volumes.list': z
+		.looseObject({
+			volumes: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						region: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'volumes'),
+			'Expected volumes collection',
+		),
+	'volumes.create': z
+		.looseObject({
+			volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					read_only: z.boolean().nullish(),
+					max_size: numeric.nullish(),
+					cur_size: numeric.nullish(),
+					status: z.string().nullish(),
+					backing_store: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'volumes.get': z
+		.looseObject({
+			volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					read_only: z.boolean().nullish(),
+					max_size: numeric.nullish(),
+					cur_size: numeric.nullish(),
+					status: z.string().nullish(),
+					backing_store: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'volumes.delete': z
+		.looseObject({
+			volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					read_only: z.boolean().nullish(),
+					max_size: numeric.nullish(),
+					cur_size: numeric.nullish(),
+					status: z.string().nullish(),
+					backing_store: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'volumes.update': z
+		.looseObject({
+			volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					read_only: z.boolean().nullish(),
+					max_size: numeric.nullish(),
+					cur_size: numeric.nullish(),
+					status: z.string().nullish(),
+					backing_store: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'quotas.getUsage': z
+		.looseObject({
+			usage: z
+				.looseObject({
+					apps_used: numeric.nullish(),
+					apps_limit: numeric.nullish(),
+					services_used: numeric.nullish(),
+					services_limit: numeric.nullish(),
+					memory_mb_used: numeric.nullish(),
+					memory_mb_limit: numeric.nullish(),
+					custom_domains_used: numeric.nullish(),
+					custom_domains_limit: numeric.nullish(),
+					koyeb_lb_domains_used: numeric.nullish(),
+					koyeb_lb_domains_limit: numeric.nullish(),
+					proxy_ports_used: numeric.nullish(),
+					proxy_ports_limit: numeric.nullish(),
+					instances_by_type: z.array(z.json()).nullish(),
+					persistent_volumes_by_region: z.array(z.json()).nullish(),
+					instance_snapshots_by_type: z.array(z.json()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'regionalDeploymentEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						type: z.string().nullish(),
-					})
-					.nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				generation: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'regionalDeployments.list': z
+		.looseObject({
+			regional_deployments: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+						region: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) =>
+				Array.isArray(value) || hasCollection(value, 'regional_deployments'),
+			'Expected regional_deployments collection',
+		),
+	'regionalDeployments.get': z
+		.looseObject({
+			regional_deployment: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					scheduled_at: z.string().nullish(),
+					allocated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					child_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+							region: z.string().nullish(),
+						})
+						.nullish(),
+					datacenters: z.array(z.string()).nullish(),
+					metadata: z.looseObject({}).nullish(),
+					provisioning_info: z.looseObject({}).nullish(),
+					role: z.string().nullish(),
+					instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					version: z.string().nullish(),
+					deployment_group: z.string().nullish(),
+					deployment_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'servicePools.list': z
+		.looseObject({
+			service_pools: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'service_pools'),
+			'Expected service_pools collection',
+		),
+	'servicePools.create': z
+		.looseObject({
+			service_pool: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					workspace_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					ready_count: numeric.nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					generation: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'servicePools.get': z
+		.looseObject({
+			service_pool: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					workspace_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					ready_count: numeric.nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					generation: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'servicePools.delete': z.record(z.string(), z.json()),
-	'servicePools.update': z.looseObject({
-		service_pool: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				workspace_id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				ready_count: numeric.nullish(),
-				definition: z
-					.looseObject({
+	'servicePools.update': z
+		.looseObject({
+			service_pool: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					workspace_id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					ready_count: numeric.nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					generation: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'serviceEvents.list': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			order: z.string().nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'events'),
+			'Expected events collection',
+		),
+	'services.list': z
+		.looseObject({
+			services: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						type: z.string().nullish(),
-					})
-					.nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				generation: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'serviceEvents.list': z.looseObject({
-		events: z
-			.array(
-				z.looseObject({
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+						state: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'services'),
+			'Expected services collection',
+		),
+	'services.create': z
+		.looseObject({
+			service: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		order: z.string().nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'services.list': z.looseObject({
-		services: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
-					created_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
-					state: z.json().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'services.create': z.looseObject({
-		service: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				last_provisioned_deployment_id: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				state: z.looseObject({}).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'services.get': z.looseObject({
-		service: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				last_provisioned_deployment_id: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				state: z.looseObject({}).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					last_provisioned_deployment_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					state: z.looseObject({}).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+					service_account_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'services.get': z
+		.looseObject({
+			service: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					last_provisioned_deployment_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					state: z.looseObject({}).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+					service_account_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.delete': z.record(z.string(), z.json()),
-	'services.update': z.looseObject({
-		service: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				name: z.string().nullish(),
-				type: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				active_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
-				last_provisioned_deployment_id: z
-					.union([z.string(), z.number()])
-					.nullish(),
-				state: z.looseObject({}).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-				service_account_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
+	'services.update': z
+		.looseObject({
+			service: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					name: z.string().nullish(),
+					type: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					active_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					latest_deployment_id: z.union([z.string(), z.number()]).nullish(),
+					last_provisioned_deployment_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					state: z.looseObject({}).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+					service_account_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.pause': z.record(z.string(), z.json()),
-	'services.redeploy': z.looseObject({
-		deployment: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				allocated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				project_id: z.union([z.string(), z.number()]).nullish(),
-				app_id: z.union([z.string(), z.number()]).nullish(),
-				service_id: z.union([z.string(), z.number()]).nullish(),
-				parent_id: z.union([z.string(), z.number()]).nullish(),
-				child_id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-				metadata: z.looseObject({}).nullish(),
-				definition: z
-					.looseObject({
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				messages: z.array(z.string()).nullish(),
-				provisioning_info: z.looseObject({}).nullish(),
-				database_info: z.looseObject({}).nullish(),
-				skip_build: z.boolean().nullish(),
-				role: z.string().nullish(),
-				version: z.string().nullish(),
-				deployment_group: z.string().nullish(),
-				instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
-				created_by: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'services.redeploy': z
+		.looseObject({
+			deployment: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					allocated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					project_id: z.union([z.string(), z.number()]).nullish(),
+					app_id: z.union([z.string(), z.number()]).nullish(),
+					service_id: z.union([z.string(), z.number()]).nullish(),
+					parent_id: z.union([z.string(), z.number()]).nullish(),
+					child_id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+					metadata: z.looseObject({}).nullish(),
+					definition: z
+						.looseObject({
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					messages: z.array(z.string()).nullish(),
+					provisioning_info: z.looseObject({}).nullish(),
+					database_info: z.looseObject({}).nullish(),
+					skip_build: z.boolean().nullish(),
+					role: z.string().nullish(),
+					version: z.string().nullish(),
+					deployment_group: z.string().nullish(),
+					instance_snapshot_id: z.union([z.string(), z.number()]).nullish(),
+					created_by: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.resume': z.record(z.string(), z.json()),
-	'services.getScaling': z.looseObject({
-		scalings: z.array(z.looseObject({})).nullish(),
-	}),
+	'services.getScaling': z
+		.looseObject({
+			scalings: z.array(z.looseObject({})).nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'services.deleteScaling': z.record(z.string(), z.json()),
 	'services.updateScaling': z.record(z.string(), z.json()),
-	'views.queryServices': z.looseObject({
-		services: z
-			.array(
-				z.looseObject({
+	'views.queryServices': z
+		.looseObject({
+			services: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						type: z.string().nullish(),
+						status: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			groups: z.array(z.looseObject({})).nullish(),
+			facets: z.array(z.looseObject({})).nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'snapshots.list': z
+		.looseObject({
+			snapshots: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						created_at: z.string().nullish(),
+						region: z.string().nullish(),
+						status: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			has_next: z.boolean().nullish(),
+		})
+		.refine(
+			(value) => Array.isArray(value) || hasCollection(value, 'snapshots'),
+			'Expected snapshots collection',
+		),
+	'snapshots.create': z
+		.looseObject({
+			snapshot: z
+				.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
-					type: z.string().nullish(),
-					status: z.string().nullish(),
+					size: numeric.nullish(),
 					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		groups: z.array(z.looseObject({})).nullish(),
-		facets: z.array(z.looseObject({})).nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'snapshots.list': z.looseObject({
-		snapshots: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					parent_volume_id: z.union([z.string(), z.number()]).nullish(),
 					region: z.string().nullish(),
 					status: z.string().nullish(),
 					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		has_next: z.boolean().nullish(),
-	}),
-	'snapshots.create': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'snapshots.get': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'snapshots.delete': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'snapshots.rename': z.looseObject({
-		snapshot: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				size: numeric.nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				deleted_at: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				parent_volume_id: z.union([z.string(), z.number()]).nullish(),
-				region: z.string().nullish(),
-				status: z.string().nullish(),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'usages.getOrganization': z.looseObject({
-		usage: z
-			.looseObject({
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				periods: z.record(z.string(), z.json()).nullish(),
-			})
-			.nullish(),
-	}),
-	'usages.getOrganizationDetails': z.looseObject({
-		usage_details: z
-			.array(z.looseObject({ region: z.string().nullish() }))
-			.nullish(),
-		database_details: z.array(z.looseObject({})).nullish(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-		order: z.string().nullish(),
-	}),
-	'organizations.updateAdministration': z.looseObject({
-		organization: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				external_id: z.union([z.string(), z.number()]).nullish(),
-				provisioning: z.boolean().nullish(),
-				address1: z.string().nullish(),
-				address2: z.string().nullish(),
-				city: z.string().nullish(),
-				postal_code: z.string().nullish(),
-				state: z.string().nullish(),
-				country: z.string().nullish(),
-				company: z.boolean().nullish(),
-				vat_number: z.string().nullish(),
-				billing_name: z.string().nullish(),
-				billing_email: z.string().nullish(),
-				name: z.string().nullish(),
-				plan: z.string().nullish(),
-				plan_updated_at: z.string().nullish(),
-				has_payment_method: z.boolean().nullish(),
-				subscription_id: z.union([z.string(), z.number()]).nullish(),
-				current_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
-				signup_qualification: z.record(z.string(), z.json()).nullish(),
-				status: z.string().nullish(),
-				status_message: z.string().nullish(),
-				deactivation_reason: z.string().nullish(),
-				verified: z.boolean().nullish(),
-				qualifies_for_hobby23: z.boolean().nullish(),
-				reprocess_after: z.string().nullish(),
-				trialing: z.boolean().nullish(),
-				trial_starts_at: z.string().nullish(),
-				trial_ends_at: z.string().nullish(),
-				email_domain_allowlist: z.array(z.string()).nullish(),
-				default_project_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'apps.createWithLifecycle': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
-	'apps.updateLifecycle': z.looseObject({
-		app: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				name: z.string().nullish(),
-				organization_id: z.union([z.string(), z.number()]).nullish(),
-				created_at: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				started_at: z.string().nullish(),
-				succeeded_at: z.string().nullish(),
-				paused_at: z.string().nullish(),
-				resumed_at: z.string().nullish(),
-				terminated_at: z.string().nullish(),
-				status: z.string().nullish(),
-				messages: z.array(z.string()).nullish(),
-				version: z.string().nullish(),
-				domains: z.array(z.json()).nullish(),
-				life_cycle: z.looseObject({}).nullish(),
-			})
-			.nullish(),
-	}),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'snapshots.get': z
+		.looseObject({
+			snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					parent_volume_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'snapshots.delete': z
+		.looseObject({
+			snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					parent_volume_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'snapshots.rename': z
+		.looseObject({
+			snapshot: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					size: numeric.nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					deleted_at: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					parent_volume_id: z.union([z.string(), z.number()]).nullish(),
+					region: z.string().nullish(),
+					status: z.string().nullish(),
+					type: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'usages.getOrganization': z
+		.looseObject({
+			usage: z
+				.looseObject({
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					periods: z.record(z.string(), z.json()).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'usages.getOrganizationDetails': z
+		.looseObject({
+			usage_details: z
+				.array(z.looseObject({ region: z.string().nullish() }))
+				.nullish(),
+			database_details: z.array(z.looseObject({})).nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+			order: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'organizations.updateAdministration': z
+		.looseObject({
+			organization: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					external_id: z.union([z.string(), z.number()]).nullish(),
+					provisioning: z.boolean().nullish(),
+					address1: z.string().nullish(),
+					address2: z.string().nullish(),
+					city: z.string().nullish(),
+					postal_code: z.string().nullish(),
+					state: z.string().nullish(),
+					country: z.string().nullish(),
+					company: z.boolean().nullish(),
+					vat_number: z.string().nullish(),
+					billing_name: z.string().nullish(),
+					billing_email: z.string().nullish(),
+					name: z.string().nullish(),
+					plan: z.string().nullish(),
+					plan_updated_at: z.string().nullish(),
+					has_payment_method: z.boolean().nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					current_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					latest_subscription_id: z.union([z.string(), z.number()]).nullish(),
+					signup_qualification: z.record(z.string(), z.json()).nullish(),
+					status: z.string().nullish(),
+					status_message: z.string().nullish(),
+					deactivation_reason: z.string().nullish(),
+					verified: z.boolean().nullish(),
+					qualifies_for_hobby23: z.boolean().nullish(),
+					reprocess_after: z.string().nullish(),
+					trialing: z.boolean().nullish(),
+					trial_starts_at: z.string().nullish(),
+					trial_ends_at: z.string().nullish(),
+					email_domain_allowlist: z.array(z.string()).nullish(),
+					default_project_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'apps.createWithLifecycle': z
+		.looseObject({
+			app: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					domains: z.array(z.json()).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
+	'apps.updateLifecycle': z
+		.looseObject({
+			app: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					organization_id: z.union([z.string(), z.number()]).nullish(),
+					created_at: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					started_at: z.string().nullish(),
+					succeeded_at: z.string().nullish(),
+					paused_at: z.string().nullish(),
+					resumed_at: z.string().nullish(),
+					terminated_at: z.string().nullish(),
+					status: z.string().nullish(),
+					messages: z.array(z.string()).nullish(),
+					version: z.string().nullish(),
+					domains: z.array(z.json()).nullish(),
+					life_cycle: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 };
