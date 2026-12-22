@@ -503,6 +503,55 @@ it.each(['integrations.create', 'integrations.update'] as const)(
 	},
 );
 
+it('preserves a Duo application error code but omits verbose details', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'FAIL',
+			code: 40002,
+			message: 'not available ' + key,
+		}),
+	);
+	const error = await api.users.list({}).catch((err: unknown) => err);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(String(error)).toContain('40002');
+	expect(String(error)).not.toContain(key);
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'users.list',
+		'users.listGroups',
+		'users.listPhones',
+		'groups.list',
+		'groups.listUsers',
+		'phones.list',
+		'endpoints.list',
+		'registeredDevices.list',
+		'registeredDevices.listBlocked',
+		'admins.list',
+		'administrativeUnits.list',
+		'users.listTokens',
+		'users.listWebAuthnCredentials',
+		'users.listDesktopAuthenticators',
+		'users.listDirectorySyncs',
+		'tokens.list',
+		'desktopAuthenticators.list',
+		'desktopAuthenticators.listSharedDeviceAuth',
+		'integrations.list',
+		'policies.list',
+		'agentClasses.list',
+		'agentInstances.list',
+		'agentClasses.listAgentInstances',
+		'agentClientInstances.list',
+		'agentClasses.listAgentClientInstances',
+		'nonHumanIdentities.list',
+		'admins.listActivations',
+		'adminRoles.list',
+		'trustMonitor.listEvents',
+		'admins.listExternalPasswordStatus',
+		'webauthnCredentials.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'users.list')!;
 	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
@@ -555,4 +604,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'info.getSummary')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'users.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		['user_id']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('user_id');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
