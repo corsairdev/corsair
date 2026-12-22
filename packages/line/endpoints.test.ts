@@ -275,22 +275,7 @@ it('keeps a request ID even on an empty accepted narrowcast', async () => {
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'accepted' });
 });
-it('omits signed links and one-time codes in vendor text', async () => {
-	const c = cases.find((c) => c.id === 'bot.getInfo')!;
-	mock.mockResolvedValueOnce(
-		reply(
-			{
-				...(c.response as object),
-				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
-				detail: 'Your OTP is 642398',
-			},
-			200,
-		),
-	);
-	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
-		/privatevalue|642398/,
-	);
-});
+
 it('keeps non-UTF-8 attachment bytes intact', async () => {
 	const bytes = new Uint8Array([0, 255, 254, 195, 40]);
 	mock.mockResolvedValueOnce(
@@ -302,21 +287,13 @@ it('keeps non-UTF-8 attachment bytes intact', async () => {
 		contentBase64: Buffer.from(bytes).toString('base64'),
 	});
 });
-it('preserves ordinary public links and the rest of a redacted sentence', async () => {
-	const c = cases[0]!;
-	const publicUrl = 'https://example.org/shop?key=title';
+
+it('preserves customer text verbatim, including reset templates and codes', async () => {
+	const c = cases.find((v) => v.id === 'bot.getInfo')!;
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
 	mock.mockResolvedValueOnce(
-		reply(
-			{
-				...(c.response as object),
-				publicUrl,
-				note: 'Your OTP is 123456, meet at 7',
-			},
-			200,
-		),
+		reply({ ...(c.response as object), detail: text }, 200),
 	);
-	expect(await call(c.id, c.args)).toMatchObject({
-		publicUrl,
-		note: 'Your OTP is [private code omitted], meet at 7',
-	});
+	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
 });

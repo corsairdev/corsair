@@ -56,20 +56,6 @@ const privateField =
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
-	if (typeof value === 'string') {
-		return value
-			.replace(/https?:\/\/[^\s<>"']+/gi, (url) =>
-				/[?&](?:token|signature|access_token|X-Amz-Signature|X-Goog-Signature|sig|api_key|activation_code|join_token|jwt)=|\/(?:invite|activate|join|reset-password)\//i.test(
-					url,
-				)
-					? '[private link omitted]'
-					: url,
-			)
-			.replace(
-				/((?:one[- ]time (?:password|code)|verification code|activation code|login code|your otp)\D{0,18})\d{4,10}\b/gi,
-				'$1[private code omitted]',
-			);
-	}
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
