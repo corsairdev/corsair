@@ -11,7 +11,7 @@ connect:
     op: bot.getInfo
     args: {}
 overviewNote: |
-  Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls bot.getInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Download files up to 128 MiB. Upload a PNG or JPEG file up to 1 MiB. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports the batch size, event types and opaque webhook, source and message IDs. Deduplicate retries before acting. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
+  Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls bot.getInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Download files up to 128 MiB. Upload a PNG or JPEG file up to 1 MiB. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Pass a UUID as retryKey for push, multicast, broadcast or narrowcast. Use audiences.list to find recipients for a narrowcast. Insights report delivery, audience demographics and engagement. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports event IDs, sender, source and message IDs, incoming message content, replyToken and markAsReadToken. Deduplicate retries before acting. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
 examples:
   read:
     path: bot.getInfo
@@ -128,8 +128,6 @@ apiExamples:
     args: {"body": {"operations": [{"type": "link", "from": "richmenu-0123456789abcdef0123456789abcdef", "to": "richmenu-abcdef0123456789abcdef0123456789"}]}}
   menus.getRichMenuBatchProgress:
     args: {"requestId": "123456789"}
-  messages.markMessagesAsRead:
-    args: {"body": {"chat": {"userId": "123456789"}}}
   bot.getMembershipSubscription:
     args: {"userId": "123456789"}
   bot.getMembershipList:
@@ -158,3 +156,41 @@ apiExamples:
     args: {"richMenuId": "richmenu-123", "body": {"base64": "AQID", "contentType": "image/png"}}
   files.transcoding:
     args: {"messageId": "12345"}
+  audiences.create:
+    args: {"body": {}}
+  audiences.addUsers:
+    args: {"body": {}}
+  audiences.createFromClicks:
+    args: {"body": {}}
+  audiences.createFromImpressions:
+    args: {"body": {}}
+  audiences.updateDescription:
+    args: {"audienceGroupId": 1, "body": {}}
+  audiences.delete:
+    args: {"audienceGroupId": 1}
+  audiences.get:
+    args: {"audienceGroupId": 1}
+  audiences.list:
+    args: {"page": 1, "size": 1}
+  audiences.getShared:
+    args: {"audienceGroupId": 1}
+  audiences.listShared:
+    args: {"page": 1, "size": 1}
+  insights.getFriendsDemographics:
+    args: {}
+  insights.getNumberOfMessageDeliveries:
+    args: {"date": "20261201"}
+  insights.getNumberOfFollowers:
+    args: {}
+  insights.getMessageEvent:
+    args: {"requestId": "123456789"}
+  insights.getStatisticsPerUnit:
+    args: {"customAggregationUnit": "sample", "from": "sample", "to": "sample"}
+  insights.getRichMenuInsightSummary:
+    args: {"richMenuId": "123456789", "from": "sample", "to": "sample"}
+  insights.getRichMenuInsightDaily:
+    args: {"richMenuId": "123456789", "from": "sample", "to": "sample"}
+  audiences.createByFile:
+    args: {"body": {"description": "People", "file": {"base64": "VTAwMQo=", "contentType": "text/plain", "filename": "ids.txt"}}}
+  audiences.addByFile:
+    args: {"body": {"audienceGroupId": 1234, "file": {"base64": "VTAwMQo=", "contentType": "text/plain", "filename": "ids.txt"}}}

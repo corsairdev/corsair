@@ -94,14 +94,35 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
+	if (typeof fields.retryKey === 'string') {
+		headers.set('X-Line-Retry-Key', fields.retryKey);
+		fields.retryKey = undefined;
+	}
 
 	const url = new URL(
-		(id.startsWith('files.')
+		(id.startsWith('files.') || id.endsWith('ByFile')
 			? 'https://api-data.line.me'
 			: 'https://api.line.me') + target,
 	);
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
+	let form: FormData | undefined;
+	if (id.endsWith('ByFile')) {
+		form = new FormData();
+		for (const [k, v] of Object.entries(body as object)) {
+			if (k === 'file') {
+				const upload = await resolveFileInput(FileInputSchema.parse(v), {
+					maxBytes: 64 * 1024 * 1024,
+				});
+				form.append(
+					'file',
+					new File([new Uint8Array(upload.bytes)], upload.filename, {
+						type: 'text/plain',
+					}),
+				);
+			} else if (v !== undefined) form.append(k, String(v));
+		}
+	}
 	const upload =
 		id === 'files.uploadRichMenu'
 			? await resolveFileInput(FileInputSchema.parse(body), {
@@ -111,10 +132,14 @@ export async function send(
 	if (upload && !['image/png', 'image/jpeg'].includes(upload.contentType))
 		throw new Error('Provide a PNG or JPEG file');
 	fields.body = undefined;
-	if (body !== undefined)
+	if (body !== undefined && !form)
 		headers.set('Content-Type', upload?.contentType ?? 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
+		if (k === 'status' && Array.isArray(value)) {
+			url.searchParams.set(k, value.join(','));
+			continue;
+		}
 		for (const item of Array.isArray(value) ? value : [value])
 			url.searchParams.append(
 				k,
@@ -132,7 +157,7 @@ export async function send(
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: upload ? Buffer.from(upload.bytes) : JSON.stringify(body),
+			body: form ?? (upload ? Buffer.from(upload.bytes) : JSON.stringify(body)),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -146,7 +171,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -161,9 +186,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -172,6 +198,7 @@ export async function send(
 			const bytes = await readBytes(response);
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
+				filename: downloadName(id, args),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -205,5 +232,54 @@ export async function send(
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
 	}
 }

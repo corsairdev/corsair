@@ -18,15 +18,17 @@ const plugin = line({
 const contract = plugin.webhookContract!;
 const client = createCorsair({ plugins: [plugin] });
 it.each(Object.entries(events))(
-	'verifies %s and dispatches %s without customer content',
+	'verifies %s and dispatches %s with the incoming message',
 	async (event, action) => {
 		const rawBody = JSON.stringify({
 			destination: 'bot',
 			events: [
 				{
 					type: 'message',
+					replyToken: 'reply-1',
+					markAsReadToken: 'mark-1',
 					webhookEventId: 'event_1',
-					message: { id: 'msg_1', text: 'sensitive' },
+					message: { id: 'msg_1', text: 'Help with an order', type: 'text' },
 					source: { userId: 'user_1' },
 				},
 				{ type: 'follow' },
@@ -59,6 +61,12 @@ it.each(Object.entries(events))(
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({
 			items: [{ eventId: 'event_1', messageId: 'msg_1' }, { type: 'follow' }],
+		});
+		expect(delivered.items[0]).toMatchObject({
+			senderId: 'user_1',
+			replyToken: 'reply-1',
+			markAsReadToken: 'mark-1',
+			message: { text: 'Help with an order' },
 		});
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},

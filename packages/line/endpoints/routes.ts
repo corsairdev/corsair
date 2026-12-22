@@ -25,14 +25,15 @@ export const routes = {
 		path: '/v2/bot/message/multicast',
 		riskLevel: 'destructive',
 		description:
-			"An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats.",
+			"An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. Reuse retryKey after a timeout to avoid duplicate delivery.",
 		empty: false,
 	},
 	'messages.narrowcast': {
 		method: 'POST',
 		path: '/v2/bot/message/narrowcast',
 		riskLevel: 'destructive',
-		description: 'Send narrowcast message.',
+		description:
+			'Send narrowcast message. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'messages.getNarrowcastProgress': {
@@ -46,7 +47,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/bot/message/broadcast',
 		riskLevel: 'destructive',
-		description: 'Sends a message to multiple users at any time.',
+		description:
+			'Sends a message to multiple users at any time. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'messages.getMessageQuota': {
@@ -293,7 +295,7 @@ export const routes = {
 	'menus.updateRichMenuAlias': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/alias/{richMenuAliasId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update rich menu alias.',
 		empty: true,
 	},
@@ -362,13 +364,6 @@ export const routes = {
 			'Get the status of Replace or unlink a linked rich menus in batches.',
 		empty: false,
 	},
-	'messages.markMessagesAsRead': {
-		method: 'POST',
-		path: '/v2/bot/message/markAsRead',
-		riskLevel: 'write',
-		description: 'Mark messages from users as read.',
-		empty: true,
-	},
 	'bot.getMembershipSubscription': {
 		method: 'GET',
 		path: '/v2/bot/membership/subscription/{userId}',
@@ -400,7 +395,7 @@ export const routes = {
 	'bot.createCoupon': {
 		method: 'POST',
 		path: '/v2/bot/coupon',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a new coupon. Define coupon details such as type, title, and validity period.',
 		empty: false,
@@ -489,7 +484,7 @@ export const routes = {
 		path: '/v2/bot/message/push',
 		riskLevel: 'destructive',
 		description:
-			'Sends a message to a user, group chat, or multi-person chat at any time.',
+			'Sends a message to a user, group chat, or multi-person chat at any time. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'menus.applyBatch': {
@@ -499,5 +494,142 @@ export const routes = {
 		description:
 			'You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.',
 		empty: false,
+	},
+	'audiences.create': {
+		method: 'POST',
+		path: '/v2/bot/audienceGroup/upload',
+		riskLevel: 'write',
+		description: 'Create audience for uploading user IDs (by JSON).',
+		empty: false,
+	},
+	'audiences.addUsers': {
+		method: 'PUT',
+		path: '/v2/bot/audienceGroup/upload',
+		riskLevel: 'write',
+		description:
+			'Add user IDs or Identifiers for Advertisers (IFAs) to an audience for uploading user IDs (by JSON).',
+		empty: true,
+	},
+	'audiences.createFromClicks': {
+		method: 'POST',
+		path: '/v2/bot/audienceGroup/click',
+		riskLevel: 'destructive',
+		description: 'Create audience for click-based retargeting.',
+		empty: false,
+	},
+	'audiences.createFromImpressions': {
+		method: 'POST',
+		path: '/v2/bot/audienceGroup/imp',
+		riskLevel: 'destructive',
+		description: 'Create audience for impression-based retargeting.',
+		empty: false,
+	},
+	'audiences.updateDescription': {
+		method: 'PUT',
+		path: '/v2/bot/audienceGroup/{audienceGroupId}/updateDescription',
+		riskLevel: 'write',
+		description: 'Renames an existing audience.',
+		empty: true,
+	},
+	'audiences.delete': {
+		method: 'DELETE',
+		path: '/v2/bot/audienceGroup/{audienceGroupId}',
+		riskLevel: 'destructive',
+		description: 'Delete audience.',
+		empty: true,
+	},
+	'audiences.get': {
+		method: 'GET',
+		path: '/v2/bot/audienceGroup/{audienceGroupId}',
+		riskLevel: 'read',
+		description: 'Gets audience data.',
+		empty: false,
+	},
+	'audiences.list': {
+		method: 'GET',
+		path: '/v2/bot/audienceGroup/list',
+		riskLevel: 'read',
+		description: 'Gets data for more than one audience.',
+		empty: false,
+	},
+	'audiences.getShared': {
+		method: 'GET',
+		path: '/v2/bot/audienceGroup/shared/{audienceGroupId}',
+		riskLevel: 'read',
+		description: 'Gets audience data.',
+		empty: false,
+	},
+	'audiences.listShared': {
+		method: 'GET',
+		path: '/v2/bot/audienceGroup/shared/list',
+		riskLevel: 'read',
+		description:
+			'Gets data for more than one audience, including those shared by the Business Manager.',
+		empty: false,
+	},
+	'insights.getFriendsDemographics': {
+		method: 'GET',
+		path: '/v2/bot/insight/demographic',
+		riskLevel: 'read',
+		description:
+			"Retrieves the demographic attributes for a LINE Official Account's.",
+		empty: false,
+	},
+	'insights.getNumberOfMessageDeliveries': {
+		method: 'GET',
+		path: '/v2/bot/insight/message/delivery',
+		riskLevel: 'read',
+		description: 'Get number of message deliveries.',
+		empty: false,
+	},
+	'insights.getNumberOfFollowers': {
+		method: 'GET',
+		path: '/v2/bot/insight/followers',
+		riskLevel: 'read',
+		description: 'Get number of followers.',
+		empty: false,
+	},
+	'insights.getMessageEvent': {
+		method: 'GET',
+		path: '/v2/bot/insight/message/event',
+		riskLevel: 'read',
+		description: 'Get user interaction statistics.',
+		empty: false,
+	},
+	'insights.getStatisticsPerUnit': {
+		method: 'GET',
+		path: '/v2/bot/insight/message/event/aggregation',
+		riskLevel: 'read',
+		description:
+			'You can check the per-unit statistics of how users interact with.',
+		empty: false,
+	},
+	'insights.getRichMenuInsightSummary': {
+		method: 'GET',
+		path: '/v2/bot/insight/richmenu/{richMenuId}/summary',
+		riskLevel: 'read',
+		description: 'Get rich menu insight summary.',
+		empty: false,
+	},
+	'insights.getRichMenuInsightDaily': {
+		method: 'GET',
+		path: '/v2/bot/insight/richmenu/{richMenuId}/daily',
+		riskLevel: 'read',
+		description: 'Get rich menu insight daily.',
+		empty: false,
+	},
+	'audiences.createByFile': {
+		method: 'POST',
+		path: '/v2/bot/audienceGroup/upload/byFile',
+		riskLevel: 'destructive',
+		description: 'Upload one user ID per line to a LINE audience.',
+		empty: false,
+	},
+	'audiences.addByFile': {
+		method: 'PUT',
+		path: '/v2/bot/audienceGroup/upload/byFile',
+		riskLevel: 'destructive',
+		description: 'Upload one user ID per line to a LINE audience.',
+		empty: true,
 	},
 } as const;

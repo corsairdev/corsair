@@ -85,7 +85,7 @@ it.each(cases)(
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
-			(c.id.startsWith('files.')
+			(c.id.startsWith('files.') || c.id.endsWith('ByFile')
 				? 'https://api-data.line.me'
 				: 'https://api.line.me') + c.path,
 		);
@@ -96,7 +96,13 @@ it.each(cases)(
 		});
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
-		if (c.id === 'files.uploadRichMenu') {
+		if (c.id.endsWith('ByFile')) {
+			const form = init?.body as FormData;
+			expect(await (form.get('file') as File).text()).toBe('U001\n');
+			expect(
+				form.get(c.method === 'PUT' ? 'audienceGroupId' : 'description'),
+			).toBe(c.method === 'PUT' ? '1234' : 'People');
+		} else if (c.id === 'files.uploadRichMenu') {
 			expect(init?.body).toEqual(Buffer.from([1, 2, 3]));
 			expect(h.get('Content-Type')).toBe('image/png');
 		} else
@@ -214,6 +220,55 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([
+		'audiences.addByFile',
+		'audiences.addUsers',
+		'audiences.delete',
+		'audiences.updateDescription',
+		'bot.closeCoupon',
+		'bot.leaveGroup',
+		'bot.leaveRoom',
+		'bot.markMessagesAsReadByToken',
+		'bot.setWebhookEndpoint',
+		'bot.showLoadingAnimation',
+		'files.uploadRichMenu',
+		'menus.applyBatch',
+		'menus.cancelDefaultRichMenu',
+		'menus.createRichMenuAlias',
+		'menus.deleteRichMenu',
+		'menus.deleteRichMenuAlias',
+		'menus.linkRichMenuIdToUser',
+		'menus.linkRichMenuIdToUsers',
+		'menus.setDefaultRichMenu',
+		'menus.unlinkRichMenuIdFromUser',
+		'menus.unlinkRichMenuIdFromUsers',
+		'menus.updateRichMenuAlias',
+		'menus.validateRichMenuBatchRequest',
+		'menus.validateRichMenuObject',
+		'messages.broadcast',
+		'messages.multicast',
+		'messages.narrowcast',
+		'messages.validateBroadcast',
+		'messages.validateMulticast',
+		'messages.validateNarrowcast',
+		'messages.validatePush',
+		'messages.validateReply',
+	]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'bot.getInfo')!;
 	const content = {
@@ -275,7 +330,6 @@ it('keeps a request ID even on an empty accepted narrowcast', async () => {
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'accepted' });
 });
-
 it('keeps non-UTF-8 attachment bytes intact', async () => {
 	const bytes = new Uint8Array([0, 255, 254, 195, 40]);
 	mock.mockResolvedValueOnce(
@@ -287,7 +341,15 @@ it('keeps non-UTF-8 attachment bytes intact', async () => {
 		contentBase64: Buffer.from(bytes).toString('base64'),
 	});
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'bot.getInfo')!;
 	const text =
@@ -296,4 +358,52 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+it.each([
+	'messages.push',
+	'messages.broadcast',
+	'messages.multicast',
+	'messages.narrowcast',
+])('passes the retry key for %s only as a header', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	const retryKey = 'f4024057-8497-4c22-8c13-2dc96a604e7e';
+	await call(c.id, { ...c.args, retryKey });
+	const [url, init] = mock.mock.calls[0]!;
+	expect(new Headers(init?.headers).get('X-Line-Retry-Key')).toBe(retryKey);
+	expect(String(url) + String(init?.body)).not.toContain(retryKey);
+});
+
+it.each(['bot.createCoupon', 'menus.updateRichMenuAlias'] as const)(
+	'R7 protects %s',
+	(k) => expect(endpointMeta[k].riskLevel).toBe('destructive'),
+);
+it('R7 serializes coupon filters as one list', async () => {
+	const c = cases.find((c) => c.id === 'bot.listCoupon')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, { status: ['DRAFT', 'RUNNING'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('status'),
+	).toEqual(['DRAFT,RUNNING']);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

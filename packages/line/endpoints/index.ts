@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid LINE ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid LINE ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -105,7 +114,6 @@ export const endpoints = {
 		getAggregationUnitNameList: operation(
 			'messages.getAggregationUnitNameList',
 		),
-		markMessagesAsRead: operation('messages.markMessagesAsRead'),
 	},
 	menus: {
 		createRichMenu: operation('menus.createRichMenu'),
@@ -138,5 +146,30 @@ export const endpoints = {
 		richMenuImage: operation('files.richMenuImage'),
 		uploadRichMenu: operation('files.uploadRichMenu'),
 		transcoding: operation('files.transcoding'),
+	},
+	audiences: {
+		create: operation('audiences.create'),
+		addUsers: operation('audiences.addUsers'),
+		createFromClicks: operation('audiences.createFromClicks'),
+		createFromImpressions: operation('audiences.createFromImpressions'),
+		updateDescription: operation('audiences.updateDescription'),
+		delete: operation('audiences.delete'),
+		get: operation('audiences.get'),
+		list: operation('audiences.list'),
+		getShared: operation('audiences.getShared'),
+		listShared: operation('audiences.listShared'),
+		createByFile: operation('audiences.createByFile'),
+		addByFile: operation('audiences.addByFile'),
+	},
+	insights: {
+		getFriendsDemographics: operation('insights.getFriendsDemographics'),
+		getNumberOfMessageDeliveries: operation(
+			'insights.getNumberOfMessageDeliveries',
+		),
+		getNumberOfFollowers: operation('insights.getNumberOfFollowers'),
+		getMessageEvent: operation('insights.getMessageEvent'),
+		getStatisticsPerUnit: operation('insights.getStatisticsPerUnit'),
+		getRichMenuInsightSummary: operation('insights.getRichMenuInsightSummary'),
+		getRichMenuInsightDaily: operation('insights.getRichMenuInsightDaily'),
 	},
 };

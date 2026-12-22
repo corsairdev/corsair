@@ -23,6 +23,16 @@ const eventSchema = z.object({
 			sourceId: ref,
 			eventId: ref,
 			messageId: ref,
+			senderId: ref,
+			replyToken: z.string().optional(),
+			markAsReadToken: z.string().optional(),
+			message: z
+				.looseObject({
+					type: z.string().optional(),
+					id: ref,
+					text: z.string().optional(),
+				})
+				.optional(),
 		}),
 	),
 });
@@ -34,6 +44,8 @@ function parse(body: unknown) {
 				z.looseObject({
 					type: z.string(),
 					webhookEventId: ref,
+					replyToken: z.string().optional(),
+					markAsReadToken: z.string().optional(),
 					source: z
 						.looseObject({ userId: ref, roomId: ref, groupId: ref })
 						.optional(),
@@ -49,6 +61,10 @@ function parse(body: unknown) {
 				type: x.type,
 				sourceId: x.source?.groupId ?? x.source?.roomId ?? x.source?.userId,
 				messageId: x.message?.id,
+				senderId: x.source?.userId,
+				replyToken: x.replyToken,
+				markAsReadToken: x.markAsReadToken,
+				message: x.type === 'message' ? x.message : undefined,
 			})),
 		});
 	} catch {
