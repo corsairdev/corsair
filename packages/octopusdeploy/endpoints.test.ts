@@ -285,3 +285,18 @@ it('appends each project ID separately', async () => {
 		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('ids'),
 	).toEqual(['Projects-1', 'Projects-2']);
 });
+
+it('keeps explicitly public variable values but drops marked and inferred secrets', async () => {
+	const c = cases[0]!;
+	const Variables = [
+		{ Name: 'TokenLifetime', IsSensitive: false, Value: '60' },
+		{ Name: 'Test', IsSensitive: true, Value: key },
+		{ Name: 'Password', Value: key },
+	];
+	mock.mockResolvedValueOnce(Response.json({ Id: 'Users-1', Variables }));
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		Variables: [{ Value: '60' }, { Name: 'Test' }, { Name: 'Password' }],
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});

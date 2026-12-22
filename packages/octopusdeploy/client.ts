@@ -224,7 +224,8 @@ function sanitize(value: unknown, depth = 0): unknown {
 					return true;
 				if (
 					k === 'Value' &&
-					(sensitive || Reflect.get(value, 'IsSensitive') === true)
+					(Reflect.get(value, 'IsSensitive') === true ||
+						(Reflect.get(value, 'IsSensitive') !== false && sensitive))
 				)
 					return false;
 				return !/^(?:Password|ApiKey|Secret|AccessToken|PrivateKey|Passphrase|CertificateData|SecretKey|SharedSecret|AccessKey|ClientSecret|AuthenticationKey|SubscriptionPassword|SigningKey|SensitiveValue)$/i.test(
