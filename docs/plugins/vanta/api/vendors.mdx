@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Vanta API reference](/plugins/vanta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createVendor
+## create
 
-`vendors.createVendor`
+`vendors.create`
 
 Create a vendor
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.vanta.api.vendors.createVendor({
+await corsair.vanta.api.vendors.create({
 	body: { name: 'example' },
 });
 ```
@@ -201,16 +201,16 @@ await corsair.vanta.api.vendors.createVendor({
 
 ---
 
-## createVendorFinding
+## createFinding
 
-`vendors.createVendorFinding`
+`vendors.createFinding`
 
 Add a vendor finding
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.vanta.api.vendors.createVendorFinding({
+await corsair.vanta.api.vendors.createFinding({
 	vendorId: 'example',
 	body: { content: 'example', riskStatus: 'ACCEPT' },
 });
@@ -271,16 +271,16 @@ await corsair.vanta.api.vendors.createVendorFinding({
 
 ---
 
-## deleteById
+## delete
 
-`vendors.deleteById`
+`vendors.delete`
 
 Delete vendor by ID
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vanta.api.vendors.deleteById({ vendorId: 'example' });
+await corsair.vanta.api.vendors.delete({ vendorId: 'example' });
 ```
 
 **Input**
@@ -296,16 +296,16 @@ await corsair.vanta.api.vendors.deleteById({ vendorId: 'example' });
 
 ---
 
-## deleteFindingById
+## deleteFinding
 
-`vendors.deleteFindingById`
+`vendors.deleteFinding`
 
 Delete finding by ID
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vanta.api.vendors.deleteFindingById({ vendorId: 'example', findingId: 'example' });
+await corsair.vanta.api.vendors.deleteFinding({ vendorId: 'example', findingId: 'example' });
 ```
 
 **Input**
@@ -322,16 +322,16 @@ await corsair.vanta.api.vendors.deleteFindingById({ vendorId: 'example', finding
 
 ---
 
-## deleteSecurityReviewDocumentById
+## deleteSecurityReviewDocument
 
-`vendors.deleteSecurityReviewDocumentById`
+`vendors.deleteSecurityReviewDocument`
 
 Delete a security review document by ID
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vanta.api.vendors.deleteSecurityReviewDocumentById({ vendorId: 'example', securityReviewId: 'example', documentId: 'example' });
+await corsair.vanta.api.vendors.deleteSecurityReviewDocument({ vendorId: 'example', securityReviewId: 'example', documentId: 'example' });
 ```
 
 **Input**
@@ -492,16 +492,16 @@ await corsair.vanta.api.vendors.get({ vendorId: 'example' });
 
 ---
 
-## getAssessmentById
+## getAssessment
 
-`vendors.getAssessmentById`
+`vendors.getAssessment`
 
 Get assessment by ID
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.getAssessmentById({ vendorId: 'example', assessmentId: 'example' });
+await corsair.vanta.api.vendors.getAssessment({ vendorId: 'example', assessmentId: 'example' });
 ```
 
 **Input**
@@ -571,16 +571,16 @@ await corsair.vanta.api.vendors.getAssessmentById({ vendorId: 'example', assessm
 
 ---
 
-## getAssessmentsByVendorId
+## getExternalFinding
 
-`vendors.getAssessmentsByVendorId`
+`vendors.getExternalFinding`
 
-List assessments by vendor ID
+Get vendor external finding
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.getAssessmentsByVendorId({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.getExternalFinding({ vendorId: 'example', findingId: 'example' });
 ```
 
 **Input**
@@ -588,10 +588,7 @@ await corsair.vanta.api.vendors.getAssessmentsByVendorId({ vendorId: 'example', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vendorId` | `string` | Yes | — |
-| `pageSize` | `number` | No | — |
-| `pageCursor` | `string` | No | — |
-| `typeIdMatchesAny` | `string[]` | No | — |
-| `statusMatchesAny` | `(NOT_STARTED \| IN_PROGRESS \| COMPLETED)[]` | No | — |
+| `findingId` | `string` | Yes | — |
 
 
 
@@ -599,48 +596,33 @@ await corsair.vanta.api.vendors.getAssessmentsByVendorId({ vendorId: 'example', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object` | Yes | — |
+| `id` | `string` | Yes | — |
+| `vendorId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `severity` | `string` | Yes | — |
+| `severityReason` | `string \| null` | Yes | — |
+| `status` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `source` | `string \| null` | Yes | — |
+| `firstSeenDate` | `string` | Yes | — |
+| `lastSeenDate` | `string` | Yes | — |
+| `appearances` | `number \| string` | Yes | — |
+| `remediationGuidance` | `string \| null` | Yes | — |
+| `riskContext` | `string \| null` | Yes | — |
+| `cveMetadata` | `object \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="cveMetadata full type">
 
 ```text
 {
-  data: {
-    id: string,
-    vendorId: string,
-    status: string,
-    audience: string,
-    completedByUserId: string | null,
-    startDate: string | null,
-    dueDate: string | null,
-    overrideDueDate: string | null,
-    completionDate: string | null,
-    createdDate: string,
-    decision: {
-      comments: string | null,
-      lastUpdatedAt: string,
-      status: string
-    } | null,
-    assessmentType: {
-      id: string,
-      name: string,
-      description: string | null
-    },
-    owner: {
-      id: string,
-      type: string,
-      displayName: string | null,
-      email: string | null
-    } | null
-  }[],
-  pageInfo: {
-    endCursor?: string | null,
-    hasNextPage: boolean,
-    hasPreviousPage: boolean,
-    startCursor?: string | null
-  }
-}
+  cvssScore: number | string | null,
+  epssScore: string | null,
+  publishedDate: string | null,
+  nvdUrl: string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -649,81 +631,16 @@ await corsair.vanta.api.vendors.getAssessmentsByVendorId({ vendorId: 'example', 
 
 ---
 
-## getSecurityReviewDocuments
+## getSecurityReview
 
-`vendors.getSecurityReviewDocuments`
-
-List security review documents
-
-**Risk:** `read`
-
-```ts
-await corsair.vanta.api.vendors.getSecurityReviewDocuments({ vendorId: 'example', securityReviewId: 'example', pageSize: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `vendorId` | `string` | Yes | — |
-| `securityReviewId` | `string` | Yes | — |
-| `pageSize` | `number` | No | — |
-| `pageCursor` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `results` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  data: {
-    id: string,
-    fileName: string | null,
-    title: string,
-    description: string | null,
-    mimeType: string,
-    uploadedBy: {
-      type: string,
-      id: string
-    } | null,
-    creationDate: string,
-    updatedDate: string,
-    deletionDate: string | null,
-    type: string,
-    url: string
-  }[],
-  pageInfo: {
-    endCursor?: string | null,
-    hasNextPage: boolean,
-    hasPreviousPage: boolean,
-    startCursor?: string | null
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getSecurityReviewsById
-
-`vendors.getSecurityReviewsById`
+`vendors.getSecurityReview`
 
 Get security review by ID
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.getSecurityReviewsById({ vendorId: 'example', securityReviewId: 'example' });
+await corsair.vanta.api.vendors.getSecurityReview({ vendorId: 'example', securityReviewId: 'example' });
 ```
 
 **Input**
@@ -791,16 +708,16 @@ await corsair.vanta.api.vendors.getSecurityReviewsById({ vendorId: 'example', se
 
 ---
 
-## getSecurityReviewsByVendorId
+## getSecurityReviewDocuments
 
-`vendors.getSecurityReviewsByVendorId`
+`vendors.getSecurityReviewDocuments`
 
-List security reviews by vendor ID
+List security review documents
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.getSecurityReviewsByVendorId({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.getSecurityReviewDocuments({ vendorId: 'example', securityReviewId: 'example', pageSize: 1 });
 ```
 
 **Input**
@@ -808,6 +725,7 @@ await corsair.vanta.api.vendors.getSecurityReviewsByVendorId({ vendorId: 'exampl
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vendorId` | `string` | Yes | — |
+| `securityReviewId` | `string` | Yes | — |
 | `pageSize` | `number` | No | — |
 | `pageCursor` | `string` | No | — |
 
@@ -826,29 +744,19 @@ await corsair.vanta.api.vendors.getSecurityReviewsByVendorId({ vendorId: 'exampl
 {
   data: {
     id: string,
-    vendorId: string,
-    decisionNotes: string | null,
-    comments: string | null,
-    completedByUserId: string | null,
-    startDate: string | null,
-    dueDate: string | null,
-    overrideDueDate: string | null,
-    completionDate: string | null,
-    decision: {
-      lastUpdatedAt: string,
-      status: string
-    } | null,
-    assessmentType: {
-      id: string,
-      name: string,
-      description: string | null
-    },
-    owner: {
-      id: string,
+    fileName: string | null,
+    title: string,
+    description: string | null,
+    mimeType: string,
+    uploadedBy: {
       type: string,
-      displayName: string | null,
-      email: string | null
-    } | null
+      id: string
+    } | null,
+    creationDate: string,
+    updatedDate: string,
+    deletionDate: string | null,
+    type: string,
+    url: string
   }[],
   pageInfo: {
     endCursor?: string | null,
@@ -857,66 +765,6 @@ await corsair.vanta.api.vendors.getSecurityReviewsByVendorId({ vendorId: 'exampl
     startCursor?: string | null
   }
 }
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getVendorExternalFinding
-
-`vendors.getVendorExternalFinding`
-
-Get vendor external finding
-
-**Risk:** `read`
-
-```ts
-await corsair.vanta.api.vendors.getVendorExternalFinding({ vendorId: 'example', findingId: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `vendorId` | `string` | Yes | — |
-| `findingId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `vendorId` | `string` | Yes | — |
-| `title` | `string` | Yes | — |
-| `description` | `string` | Yes | — |
-| `severity` | `string` | Yes | — |
-| `severityReason` | `string \| null` | Yes | — |
-| `status` | `string` | Yes | — |
-| `category` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `source` | `string \| null` | Yes | — |
-| `firstSeenDate` | `string` | Yes | — |
-| `lastSeenDate` | `string` | Yes | — |
-| `appearances` | `number \| string` | Yes | — |
-| `remediationGuidance` | `string \| null` | Yes | — |
-| `riskContext` | `string \| null` | Yes | — |
-| `cveMetadata` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="cveMetadata full type">
-
-```text
-{
-  cvssScore: number | string | null,
-  epssScore: string | null,
-  publishedDate: string | null,
-  nvdUrl: string | null
-} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1181,16 +1029,94 @@ await corsair.vanta.api.vendors.listAssessmentQuestions({ vendorId: 'example', a
 
 ---
 
-## listVendorDocuments
+## listAssessments
 
-`vendors.listVendorDocuments`
+`vendors.listAssessments`
+
+List assessments by vendor ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendors.listAssessments({ vendorId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `typeIdMatchesAny` | `string[]` | No | — |
+| `statusMatchesAny` | `(NOT_STARTED \| IN_PROGRESS \| COMPLETED)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    vendorId: string,
+    status: string,
+    audience: string,
+    completedByUserId: string | null,
+    startDate: string | null,
+    dueDate: string | null,
+    overrideDueDate: string | null,
+    completionDate: string | null,
+    createdDate: string,
+    decision: {
+      comments: string | null,
+      lastUpdatedAt: string,
+      status: string
+    } | null,
+    assessmentType: {
+      id: string,
+      name: string,
+      description: string | null
+    },
+    owner: {
+      id: string,
+      type: string,
+      displayName: string | null,
+      email: string | null
+    } | null
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`vendors.listDocuments`
 
 List vendor documents
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.listVendorDocuments({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.listDocuments({ vendorId: 'example', pageSize: 1 });
 ```
 
 **Input**
@@ -1245,16 +1171,16 @@ await corsair.vanta.api.vendors.listVendorDocuments({ vendorId: 'example', pageS
 
 ---
 
-## listVendorExternalFindings
+## listExternalFindings
 
-`vendors.listVendorExternalFindings`
+`vendors.listExternalFindings`
 
 List vendor external findings
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.listVendorExternalFindings({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.listExternalFindings({ vendorId: 'example', pageSize: 1 });
 ```
 
 **Input**
@@ -1324,16 +1250,16 @@ await corsair.vanta.api.vendors.listVendorExternalFindings({ vendorId: 'example'
 
 ---
 
-## listVendorFindings
+## listFindings
 
-`vendors.listVendorFindings`
+`vendors.listFindings`
 
 List vendor findings
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.listVendorFindings({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.listFindings({ vendorId: 'example', pageSize: 1 });
 ```
 
 **Input**
@@ -1386,16 +1312,16 @@ await corsair.vanta.api.vendors.listVendorFindings({ vendorId: 'example', pageSi
 
 ---
 
-## listVendorFourthParties
+## listFourthParties
 
-`vendors.listVendorFourthParties`
+`vendors.listFourthParties`
 
 List vendor fourth parties
 
 **Risk:** `read`
 
 ```ts
-await corsair.vanta.api.vendors.listVendorFourthParties({ vendorId: 'example', pageSize: 1 });
+await corsair.vanta.api.vendors.listFourthParties({ vendorId: 'example', pageSize: 1 });
 ```
 
 **Input**
@@ -1431,6 +1357,80 @@ await corsair.vanta.api.vendors.listVendorFourthParties({ vendorId: 'example', p
       url: string
     }[],
     dependentVendorCount: number | string
+  }[],
+  pageInfo: {
+    endCursor?: string | null,
+    hasNextPage: boolean,
+    hasPreviousPage: boolean,
+    startCursor?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSecurityReviews
+
+`vendors.listSecurityReviews`
+
+List security reviews by vendor ID
+
+**Risk:** `read`
+
+```ts
+await corsair.vanta.api.vendors.listSecurityReviews({ vendorId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  data: {
+    id: string,
+    vendorId: string,
+    decisionNotes: string | null,
+    comments: string | null,
+    completedByUserId: string | null,
+    startDate: string | null,
+    dueDate: string | null,
+    overrideDueDate: string | null,
+    completionDate: string | null,
+    decision: {
+      lastUpdatedAt: string,
+      status: string
+    } | null,
+    assessmentType: {
+      id: string,
+      name: string,
+      description: string | null
+    },
+    owner: {
+      id: string,
+      type: string,
+      displayName: string | null,
+      email: string | null
+    } | null
   }[],
   pageInfo: {
     endCursor?: string | null,
@@ -1505,16 +1505,16 @@ await corsair.vanta.api.vendors.setEngagement({ parentVendorId: 'example', engag
 
 ---
 
-## setStatusForVendor
+## setStatus
 
-`vendors.setStatusForVendor`
+`vendors.setStatus`
 
 Set vendor status
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.vanta.api.vendors.setStatusForVendor({
+await corsair.vanta.api.vendors.setStatus({
 	vendorId: 'example',
 	body: { status: 'example' },
 });
@@ -1663,16 +1663,16 @@ await corsair.vanta.api.vendors.setStatusForVendor({
 
 ---
 
-## startAssessmentForVendor
+## startAssessment
 
-`vendors.startAssessmentForVendor`
+`vendors.startAssessment`
 
 Start assessment
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.vanta.api.vendors.startAssessmentForVendor({
+await corsair.vanta.api.vendors.startAssessment({
 	vendorId: 'example',
 	body: { assessmentTypeId: 'example' },
 });
@@ -1756,16 +1756,16 @@ await corsair.vanta.api.vendors.startAssessmentForVendor({
 
 ---
 
-## updateVendor
+## update
 
-`vendors.updateVendor`
+`vendors.update`
 
 Update vendor by ID
 
 **Risk:** `write`
 
 ```ts
-await corsair.vanta.api.vendors.updateVendor({
+await corsair.vanta.api.vendors.update({
 	vendorId: 'example',
 	body: {},
 });
@@ -1951,16 +1951,16 @@ await corsair.vanta.api.vendors.updateVendor({
 
 ---
 
-## updateVendorFinding
+## updateFinding
 
-`vendors.updateVendorFinding`
+`vendors.updateFinding`
 
 Update vendor finding
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.vanta.api.vendors.updateVendorFinding({
+await corsair.vanta.api.vendors.updateFinding({
 	vendorId: 'example',
 	findingId: 'example',
 	body: {},
@@ -2106,7 +2106,7 @@ await corsair.vanta.api.vendors.uploadDocumentForAssessment({
 
 Add document to security review
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vanta.api.vendors.uploadDocumentForSecurityReview({
@@ -2185,7 +2185,7 @@ await corsair.vanta.api.vendors.uploadDocumentForSecurityReview({
 
 Add document to a vendor
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.vanta.api.vendors.uploadDocumentToVendor({

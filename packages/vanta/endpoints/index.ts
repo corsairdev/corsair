@@ -54,31 +54,29 @@ export const endpoints = {
 	contracts: {
 		list: operation('contracts.list'),
 		get: operation('contracts.get'),
-		uploadContract: operation('contracts.uploadContract'),
-		deleteContract: operation('contracts.deleteContract'),
+		upload: operation('contracts.upload'),
+		delete: operation('contracts.delete'),
 	},
 	controls: {
 		list: operation('controls.list'),
 		listDeactivatedControls: operation('controls.listDeactivatedControls'),
 		get: operation('controls.get'),
-		listDocumentsForControl: operation('controls.listDocumentsForControl'),
-		listTestsForControl: operation('controls.listTestsForControl'),
+		listDocuments: operation('controls.listDocuments'),
+		listTests: operation('controls.listTests'),
 		createCustomControl: operation('controls.createCustomControl'),
-		addControlFromLibrary: operation('controls.addControlFromLibrary'),
-		updateControlMetadata: operation('controls.updateControlMetadata'),
-		deleteControl: operation('controls.deleteControl'),
+		addFromLibrary: operation('controls.addFromLibrary'),
+		updateMetadata: operation('controls.updateMetadata'),
+		delete: operation('controls.delete'),
 		addDocumentToControl: operation('controls.addDocumentToControl'),
 		addTestToControl: operation('controls.addTestToControl'),
-		deleteDocumentForcontrol: operation('controls.deleteDocumentForcontrol'),
-		setOwnerForControl: operation('controls.setOwnerForControl'),
-		deleteTestForControl: operation('controls.deleteTestForControl'),
+		deleteDocument: operation('controls.deleteDocument'),
+		setOwner: operation('controls.setOwner'),
+		deleteTest: operation('controls.deleteTest'),
 	},
 	customAssets: { list: operation('customAssets.list') },
 	customerTrust: {
-		listCustomerTrustAccounts: operation(
-			'customerTrust.listCustomerTrustAccounts',
-		),
-		getCustomerTrustAccount: operation('customerTrust.getCustomerTrustAccount'),
+		listAccounts: operation('customerTrust.listAccounts'),
+		getAccount: operation('customerTrust.getAccount'),
 		listQuestionnaires: operation('customerTrust.listQuestionnaires'),
 		listAssignableUsers: operation('customerTrust.listAssignableUsers'),
 		getQuestionnaire: operation('customerTrust.getQuestionnaire'),
@@ -90,15 +88,9 @@ export const endpoints = {
 		),
 		listTagCategories: operation('customerTrust.listTagCategories'),
 		getTagsForCategory: operation('customerTrust.getTagsForCategory'),
-		createCustomerTrustAccount: operation(
-			'customerTrust.createCustomerTrustAccount',
-		),
-		deleteCustomerTrustAccount: operation(
-			'customerTrust.deleteCustomerTrustAccount',
-		),
-		updateCustomerTrustAccount: operation(
-			'customerTrust.updateCustomerTrustAccount',
-		),
+		createAccount: operation('customerTrust.createAccount'),
+		deleteAccount: operation('customerTrust.deleteAccount'),
+		updateAccount: operation('customerTrust.updateAccount'),
 		createDeletionRequest: operation('customerTrust.createDeletionRequest'),
 		createQuestionnaireExport: operation(
 			'customerTrust.createQuestionnaireExport',
@@ -127,62 +119,52 @@ export const endpoints = {
 	},
 	discoveredVendors: {
 		list: operation('discoveredVendors.list'),
-		listDiscoveredVendorAccounts: operation(
-			'discoveredVendors.listDiscoveredVendorAccounts',
-		),
-		addDiscoveredVendorToManaged: operation(
-			'discoveredVendors.addDiscoveredVendorToManaged',
-		),
+		listAccounts: operation('discoveredVendors.listAccounts'),
+		addToManaged: operation('discoveredVendors.addToManaged'),
 	},
 	documents: {
 		list: operation('documents.list'),
 		get: operation('documents.get'),
-		listControlsForDocument: operation('documents.listControlsForDocument'),
-		getDocumentDraftEvaluation: operation(
-			'documents.getDocumentDraftEvaluation',
-		),
-		listLinksForDocument: operation('documents.listLinksForDocument'),
-		listFilesForDocument: operation('documents.listFilesForDocument'),
-		createDocument: operation('documents.createDocument'),
-		deleteDocument: operation('documents.deleteDocument'),
+		listControls: operation('documents.listControls'),
+		getDraftEvaluation: operation('documents.getDraftEvaluation'),
+		listLinks: operation('documents.listLinks'),
+		listFiles: operation('documents.listFiles'),
+		create: operation('documents.create'),
+		delete: operation('documents.delete'),
 		evaluateDocument: operation('documents.evaluateDocument'),
-		createLinkForDocument: operation('documents.createLinkForDocument'),
-		deleteLinkForDocument: operation('documents.deleteLinkForDocument'),
-		setOwnerForDocument: operation('documents.setOwnerForDocument'),
-		submitDocumentCollection: operation('documents.submitDocumentCollection'),
-		uploadFileForDocument: operation('documents.uploadFileForDocument'),
-		deleteFileForDocument: operation('documents.deleteFileForDocument'),
-		getUploadedfileMedia: operation('documents.getUploadedfileMedia'),
+		createLink: operation('documents.createLink'),
+		deleteLink: operation('documents.deleteLink'),
+		setOwner: operation('documents.setOwner'),
+		submitCollection: operation('documents.submitCollection'),
+		uploadFile: operation('documents.uploadFile'),
+		deleteFile: operation('documents.deleteFile'),
+		getUploadedFileMedia: operation('documents.getUploadedFileMedia'),
 	},
 	fourthParties: {
 		list: operation('fourthParties.list'),
-		listFourthPartyVendors: operation('fourthParties.listFourthPartyVendors'),
+		listVendors: operation('fourthParties.listVendors'),
 	},
 	frameworks: {
 		list: operation('frameworks.list'),
 		get: operation('frameworks.get'),
-		listControlsForFramework: operation('frameworks.listControlsForFramework'),
-		createFrameworkControlsExport: operation(
-			'frameworks.createFrameworkControlsExport',
-		),
-		getFrameworkControlsExport: operation(
-			'frameworks.getFrameworkControlsExport',
-		),
+		listControls: operation('frameworks.listControls'),
+		createControlsExport: operation('frameworks.createControlsExport'),
+		getControlsExport: operation('frameworks.getControlsExport'),
 		deleteCustomFramework: operation('frameworks.deleteCustomFramework'),
 		reactivateFramework: operation('frameworks.reactivateFramework'),
 		snoozeFramework: operation('frameworks.snoozeFramework'),
-		setFrameworkVariant: operation('frameworks.setFrameworkVariant'),
+		setVariant: operation('frameworks.setVariant'),
 	},
 	groups: {
 		list: operation('groups.list'),
 		listImportableIdpGroups: operation('groups.listImportableIdpGroups'),
 		get: operation('groups.get'),
-		getGroupMembers: operation('groups.getGroupMembers'),
-		getGroupTaskRequirementSet: operation('groups.getGroupTaskRequirementSet'),
-		createGroup: operation('groups.createGroup'),
+		getMembers: operation('groups.getMembers'),
+		getTaskRequirementSet: operation('groups.getTaskRequirementSet'),
+		create: operation('groups.create'),
 		importIdpGroups: operation('groups.importIdpGroups'),
-		updateGroup: operation('groups.updateGroup'),
-		deleteGroup: operation('groups.deleteGroup'),
+		update: operation('groups.update'),
+		delete: operation('groups.delete'),
 		addPeopleToGroup: operation('groups.addPeopleToGroup'),
 		addPersonToGroup: operation('groups.addPersonToGroup'),
 		removePersonFromGroup: operation('groups.removePersonFromGroup'),
@@ -209,18 +191,16 @@ export const endpoints = {
 		createAnswerLibraryEntry: operation(
 			'knowledgeBase.createAnswerLibraryEntry',
 		),
-		updateAnswerLibraryEntryRoute: operation(
-			'knowledgeBase.updateAnswerLibraryEntryRoute',
+		updateAnswerLibraryEntry: operation(
+			'knowledgeBase.updateAnswerLibraryEntry',
 		),
-		deleteAnswerLibraryEntryRoute: operation(
-			'knowledgeBase.deleteAnswerLibraryEntryRoute',
+		deleteAnswerLibraryEntry: operation(
+			'knowledgeBase.deleteAnswerLibraryEntry',
 		),
-		verifyAnswerLibraryEntryRoute: operation(
-			'knowledgeBase.verifyAnswerLibraryEntryRoute',
+		verifyAnswerLibraryEntry: operation(
+			'knowledgeBase.verifyAnswerLibraryEntry',
 		),
-		listKnowledgeBaseResources: operation(
-			'knowledgeBase.listKnowledgeBaseResources',
-		),
+		listResources: operation('knowledgeBase.listResources'),
 		createDocumentResource: operation('knowledgeBase.createDocumentResource'),
 		updateDocumentResource: operation('knowledgeBase.updateDocumentResource'),
 		replaceDocumentResourceFile: operation(
@@ -228,15 +208,9 @@ export const endpoints = {
 		),
 		createWebpageResource: operation('knowledgeBase.createWebpageResource'),
 		updateWebpageResource: operation('knowledgeBase.updateWebpageResource'),
-		getKnowledgeBaseResource: operation(
-			'knowledgeBase.getKnowledgeBaseResource',
-		),
-		deleteKnowledgeBaseResource: operation(
-			'knowledgeBase.deleteKnowledgeBaseResource',
-		),
-		verifyKnowledgeBaseResource: operation(
-			'knowledgeBase.verifyKnowledgeBaseResource',
-		),
+		getResource: operation('knowledgeBase.getResource'),
+		deleteResource: operation('knowledgeBase.deleteResource'),
+		verifyResource: operation('knowledgeBase.verifyResource'),
 	},
 	monitoredComputers: {
 		list: operation('monitoredComputers.list'),
@@ -277,9 +251,7 @@ export const endpoints = {
 	riskScenarios: {
 		list: operation('riskScenarios.list'),
 		get: operation('riskScenarios.get'),
-		listRiskScenarioControls: operation(
-			'riskScenarios.listRiskScenarioControls',
-		),
+		listControls: operation('riskScenarios.listControls'),
 		listAccountMappings: operation('riskScenarios.listAccountMappings'),
 		listCustomAssetMappings: operation('riskScenarios.listCustomAssetMappings'),
 		listEnterpriseRiskMappings: operation(
@@ -287,21 +259,15 @@ export const endpoints = {
 		),
 		listIntegrationMappings: operation('riskScenarios.listIntegrationMappings'),
 		listIssueMappings: operation('riskScenarios.listIssueMappings'),
-		createRiskScenario: operation('riskScenarios.createRiskScenario'),
-		updateRiskScenario: operation('riskScenarios.updateRiskScenario'),
-		archiveRiskScenario: operation('riskScenarios.archiveRiskScenario'),
+		create: operation('riskScenarios.create'),
+		update: operation('riskScenarios.update'),
+		archive: operation('riskScenarios.archive'),
 		cancelRiskScenarioApprovalRequest: operation(
 			'riskScenarios.cancelRiskScenarioApprovalRequest',
 		),
-		createRiskScenarioControl: operation(
-			'riskScenarios.createRiskScenarioControl',
-		),
-		updateRiskScenarioControl: operation(
-			'riskScenarios.updateRiskScenarioControl',
-		),
-		deleteRiskScenarioControl: operation(
-			'riskScenarios.deleteRiskScenarioControl',
-		),
+		createControl: operation('riskScenarios.createControl'),
+		updateControl: operation('riskScenarios.updateControl'),
+		deleteControl: operation('riskScenarios.deleteControl'),
 		addAccountMappings: operation('riskScenarios.addAccountMappings'),
 		removeAccountMappings: operation('riskScenarios.removeAccountMappings'),
 		addCustomAssetMappings: operation('riskScenarios.addCustomAssetMappings'),
@@ -331,11 +297,11 @@ export const endpoints = {
 		),
 		submitRiskForApproval: operation('riskScenarios.submitRiskForApproval'),
 	},
-	riskSettings: { getRiskSettings: operation('riskSettings.getRiskSettings') },
+	riskSettings: { list: operation('riskSettings.list') },
 	riskTasks: {
 		list: operation('riskTasks.list'),
 		get: operation('riskTasks.get'),
-		updateRiskTask: operation('riskTasks.updateRiskTask'),
+		update: operation('riskTasks.update'),
 		completeRiskTask: operation('riskTasks.completeRiskTask'),
 		reopenRiskTask: operation('riskTasks.reopenRiskTask'),
 	},
@@ -346,95 +312,57 @@ export const endpoints = {
 			'taskRequirementSets.listCustomRequirements',
 		),
 		get: operation('taskRequirementSets.get'),
-		createTaskRequirementSet: operation(
-			'taskRequirementSets.createTaskRequirementSet',
-		),
+		create: operation('taskRequirementSets.create'),
 		createCustomRequirement: operation(
 			'taskRequirementSets.createCustomRequirement',
 		),
 		updateCustomRequirement: operation(
 			'taskRequirementSets.updateCustomRequirement',
 		),
-		updateTaskRequirementSetDetails: operation(
-			'taskRequirementSets.updateTaskRequirementSetDetails',
-		),
-		updateTaskRequirementSetRequirements: operation(
-			'taskRequirementSets.updateTaskRequirementSetRequirements',
-		),
+		updateDetails: operation('taskRequirementSets.updateDetails'),
+		updateRequirements: operation('taskRequirementSets.updateRequirements'),
 	},
 	tests: {
 		list: operation('tests.list'),
 		get: operation('tests.get'),
-		getTestEntities: operation('tests.getTestEntities'),
+		getEntities: operation('tests.getEntities'),
 		deactivateTestEntity: operation('tests.deactivateTestEntity'),
 		reactivateTestEntity: operation('tests.reactivateTestEntity'),
 	},
 	trustCenters: {
 		get: operation('trustCenters.get'),
-		listTrustCenterAccessRequests: operation(
-			'trustCenters.listTrustCenterAccessRequests',
-		),
-		getTrustCenterAccessRequest: operation(
-			'trustCenters.getTrustCenterAccessRequest',
-		),
-		listTrustCenterActivityEvents: operation(
-			'trustCenters.listTrustCenterActivityEvents',
-		),
+		listAccessRequests: operation('trustCenters.listAccessRequests'),
+		getAccessRequest: operation('trustCenters.getAccessRequest'),
+		listActivityEvents: operation('trustCenters.listActivityEvents'),
 		listComplianceFrameworks: operation(
 			'trustCenters.listComplianceFrameworks',
 		),
-		getTrustCenterControlCategories: operation(
-			'trustCenters.getTrustCenterControlCategories',
+		getControlCategories: operation('trustCenters.getControlCategories'),
+		getControlCategory: operation('trustCenters.getControlCategory'),
+		listControls: operation('trustCenters.listControls'),
+		getControl: operation('trustCenters.getControl'),
+		listDataCollected: operation('trustCenters.listDataCollected'),
+		listFaqCategories: operation('trustCenters.listFaqCategories'),
+		listFaqs: operation('trustCenters.listFaqs'),
+		getFaq: operation('trustCenters.getFaq'),
+		listHistoricalAccessRequests: operation(
+			'trustCenters.listHistoricalAccessRequests',
 		),
-		getTrustCenterControlCategory: operation(
-			'trustCenters.getTrustCenterControlCategory',
-		),
-		listTrustCenterControls: operation('trustCenters.listTrustCenterControls'),
-		getTrustCenterControl: operation('trustCenters.getTrustCenterControl'),
-		listTrustCenterDataCollected: operation(
-			'trustCenters.listTrustCenterDataCollected',
-		),
-		listTrustCenterFaqCategories: operation(
-			'trustCenters.listTrustCenterFaqCategories',
-		),
-		listTrustCenterFaqs: operation('trustCenters.listTrustCenterFaqs'),
-		getTrustCenterFaq: operation('trustCenters.getTrustCenterFaq'),
-		listTrustCenterHistoricalAccessRequests: operation(
-			'trustCenters.listTrustCenterHistoricalAccessRequests',
-		),
-		listTrustCenterResourceCategories: operation(
-			'trustCenters.listTrustCenterResourceCategories',
-		),
-		listTrustCenterSubprocessors: operation(
-			'trustCenters.listTrustCenterSubprocessors',
-		),
-		getTrustCenterSubprocessor: operation(
-			'trustCenters.getTrustCenterSubprocessor',
-		),
-		listTrustCenterSubscriberGroups: operation(
-			'trustCenters.listTrustCenterSubscriberGroups',
-		),
-		getTrustCenterSubscriberGroup: operation(
-			'trustCenters.getTrustCenterSubscriberGroup',
-		),
-		listTrustCenterSubscribers: operation(
-			'trustCenters.listTrustCenterSubscribers',
-		),
-		getTrustCenterSubscriber: operation(
-			'trustCenters.getTrustCenterSubscriber',
-		),
-		listTrustCenterUpdates: operation('trustCenters.listTrustCenterUpdates'),
-		getTrustCenterUpdate: operation('trustCenters.getTrustCenterUpdate'),
-		listTrustCenterVideos: operation('trustCenters.listTrustCenterVideos'),
-		listTrustCenterViewers: operation('trustCenters.listTrustCenterViewers'),
-		getTrustCenterViewer: operation('trustCenters.getTrustCenterViewer'),
-		updateTrustCenter: operation('trustCenters.updateTrustCenter'),
-		approveTrustCenterAccessRequest: operation(
-			'trustCenters.approveTrustCenterAccessRequest',
-		),
-		denyTrustCenterAccessRequest: operation(
-			'trustCenters.denyTrustCenterAccessRequest',
-		),
+		listResourceCategories: operation('trustCenters.listResourceCategories'),
+		listSubprocessors: operation('trustCenters.listSubprocessors'),
+		getSubprocessor: operation('trustCenters.getSubprocessor'),
+		listSubscriberGroups: operation('trustCenters.listSubscriberGroups'),
+		getSubscriberGroup: operation('trustCenters.getSubscriberGroup'),
+		listSubscribers: operation('trustCenters.listSubscribers'),
+		getSubscriber: operation('trustCenters.getSubscriber'),
+		listUpdates: operation('trustCenters.listUpdates'),
+		getUpdate: operation('trustCenters.getUpdate'),
+		listVideos: operation('trustCenters.listVideos'),
+		listViewers: operation('trustCenters.listViewers'),
+		getViewer: operation('trustCenters.getViewer'),
+		update: operation('trustCenters.update'),
+		approveAccessRequest: operation('trustCenters.approveAccessRequest'),
+		denyAccessRequest: operation('trustCenters.denyAccessRequest'),
 		listChatbotConversations: operation(
 			'trustCenters.listChatbotConversations',
 		),
@@ -453,120 +381,68 @@ export const endpoints = {
 		uploadComplianceFrameworkBadge: operation(
 			'trustCenters.uploadComplianceFrameworkBadge',
 		),
-		addTrustCenterControlCategory: operation(
-			'trustCenters.addTrustCenterControlCategory',
+		addControlCategory: operation('trustCenters.addControlCategory'),
+		upsertControlCategoriesOrder: operation(
+			'trustCenters.upsertControlCategoriesOrder',
 		),
-		upsertTrustCenterControlCategoriesOrder: operation(
-			'trustCenters.upsertTrustCenterControlCategoriesOrder',
+		updateControlCategory: operation('trustCenters.updateControlCategory'),
+		deleteControlCategory: operation('trustCenters.deleteControlCategory'),
+		updateControlsInCategory: operation(
+			'trustCenters.updateControlsInCategory',
 		),
-		updateTrustCenterControlCategory: operation(
-			'trustCenters.updateTrustCenterControlCategory',
+		upsertControlsInCategoryOrder: operation(
+			'trustCenters.upsertControlsInCategoryOrder',
 		),
-		deleteTrustCenterControlCategory: operation(
-			'trustCenters.deleteTrustCenterControlCategory',
-		),
-		updateTrustCenterControlsInCategory: operation(
-			'trustCenters.updateTrustCenterControlsInCategory',
-		),
-		upsertTrustCenterControlsInCategoryOrder: operation(
-			'trustCenters.upsertTrustCenterControlsInCategoryOrder',
-		),
-		addControlToTrustCenter: operation('trustCenters.addControlToTrustCenter'),
+		addControlTo: operation('trustCenters.addControlTo'),
 		bulkAddTagsToControls: operation('trustCenters.bulkAddTagsToControls'),
 		bulkRemoveTagsFromControls: operation(
 			'trustCenters.bulkRemoveTagsFromControls',
 		),
-		deleteTrustCenterControl: operation(
-			'trustCenters.deleteTrustCenterControl',
+		deleteControl: operation('trustCenters.deleteControl'),
+		upsertDataCollected: operation('trustCenters.upsertDataCollected'),
+		addFaqCategory: operation('trustCenters.addFaqCategory'),
+		updateFaqCategory: operation('trustCenters.updateFaqCategory'),
+		deleteFaqCategory: operation('trustCenters.deleteFaqCategory'),
+		createFaq: operation('trustCenters.createFaq'),
+		updateFaq: operation('trustCenters.updateFaq'),
+		deleteFaq: operation('trustCenters.deleteFaq'),
+		uploadFavicon: operation('trustCenters.uploadFavicon'),
+		addResourceCategory: operation('trustCenters.addResourceCategory'),
+		upsertResourceCategoriesOrder: operation(
+			'trustCenters.upsertResourceCategoriesOrder',
 		),
-		upsertTrustCenterDataCollected: operation(
-			'trustCenters.upsertTrustCenterDataCollected',
+		updateResourceCategory: operation('trustCenters.updateResourceCategory'),
+		deleteResourceCategory: operation('trustCenters.deleteResourceCategory'),
+		listResources: operation('trustCenters.listResources'),
+		createResource: operation('trustCenters.createResource'),
+		getResource: operation('trustCenters.getResource'),
+		updateResource: operation('trustCenters.updateResource'),
+		deleteResource: operation('trustCenters.deleteResource'),
+		getResourceMedia: operation('trustCenters.getResourceMedia'),
+		createSubprocessor: operation('trustCenters.createSubprocessor'),
+		updateSubprocessor: operation('trustCenters.updateSubprocessor'),
+		deleteSubprocessor: operation('trustCenters.deleteSubprocessor'),
+		createSubscriberGroup: operation('trustCenters.createSubscriberGroup'),
+		updateSubscriberGroup: operation('trustCenters.updateSubscriberGroup'),
+		deleteSubscriberGroup: operation('trustCenters.deleteSubscriberGroup'),
+		createSubscriber: operation('trustCenters.createSubscriber'),
+		deleteSubscriber: operation('trustCenters.deleteSubscriber'),
+		upsertGroupsForSubscriber: operation(
+			'trustCenters.upsertGroupsForSubscriber',
 		),
-		addTrustCenterFaqCategory: operation(
-			'trustCenters.addTrustCenterFaqCategory',
-		),
-		updateTrustCenterFaqCategory: operation(
-			'trustCenters.updateTrustCenterFaqCategory',
-		),
-		deleteTrustCenterFaqCategory: operation(
-			'trustCenters.deleteTrustCenterFaqCategory',
-		),
-		createTrustCenterFaq: operation('trustCenters.createTrustCenterFaq'),
-		updateTrustCenterFaq: operation('trustCenters.updateTrustCenterFaq'),
-		deleteTrustCenterFaq: operation('trustCenters.deleteTrustCenterFaq'),
-		uploadTrustCenterFavicon: operation(
-			'trustCenters.uploadTrustCenterFavicon',
-		),
-		addTrustCenterResourceCategory: operation(
-			'trustCenters.addTrustCenterResourceCategory',
-		),
-		upsertTrustCenterResourceCategoriesOrder: operation(
-			'trustCenters.upsertTrustCenterResourceCategoriesOrder',
-		),
-		updateTrustCenterResourceCategory: operation(
-			'trustCenters.updateTrustCenterResourceCategory',
-		),
-		deleteTrustCenterResourceCategory: operation(
-			'trustCenters.deleteTrustCenterResourceCategory',
-		),
-		listTrustCenterResources: operation(
-			'trustCenters.listTrustCenterResources',
-		),
-		createTrustCenterResource: operation(
-			'trustCenters.createTrustCenterResource',
-		),
-		getTrustCenterResource: operation('trustCenters.getTrustCenterResource'),
-		updateTrustCenterResource: operation(
-			'trustCenters.updateTrustCenterResource',
-		),
-		deleteTrustCenterResource: operation(
-			'trustCenters.deleteTrustCenterResource',
-		),
-		getTrustCenterResourceMedia: operation(
-			'trustCenters.getTrustCenterResourceMedia',
-		),
-		createTrustCenterSubprocessor: operation(
-			'trustCenters.createTrustCenterSubprocessor',
-		),
-		updateTrustCenterSubprocessor: operation(
-			'trustCenters.updateTrustCenterSubprocessor',
-		),
-		deleteTrustCenterSubprocessor: operation(
-			'trustCenters.deleteTrustCenterSubprocessor',
-		),
-		createTrustCenterSubscriberGroup: operation(
-			'trustCenters.createTrustCenterSubscriberGroup',
-		),
-		updateTrustCenterSubscriberGroup: operation(
-			'trustCenters.updateTrustCenterSubscriberGroup',
-		),
-		deleteTrustCenterSubscriberGroup: operation(
-			'trustCenters.deleteTrustCenterSubscriberGroup',
-		),
-		createTrustCenterSubscriber: operation(
-			'trustCenters.createTrustCenterSubscriber',
-		),
-		deleteTrustCenterSubscriber: operation(
-			'trustCenters.deleteTrustCenterSubscriber',
-		),
-		upsertGroupsForTrustCenterSubscriber: operation(
-			'trustCenters.upsertGroupsForTrustCenterSubscriber',
-		),
-		createTrustCenterUpdate: operation('trustCenters.createTrustCenterUpdate'),
-		updateTrustCenterUpdate: operation('trustCenters.updateTrustCenterUpdate'),
-		deleteTrustCenterUpdate: operation('trustCenters.deleteTrustCenterUpdate'),
+		createUpdate: operation('trustCenters.createUpdate'),
+		updateUpdate: operation('trustCenters.updateUpdate'),
+		deleteUpdate: operation('trustCenters.deleteUpdate'),
 		sendNotificationsToAllSubscribers: operation(
 			'trustCenters.sendNotificationsToAllSubscribers',
 		),
-		sendTrustCenterUpdateNotifications: operation(
-			'trustCenters.sendTrustCenterUpdateNotifications',
-		),
-		upsertTrustCenterVideos: operation('trustCenters.upsertTrustCenterVideos'),
-		addTrustCenterViewer: operation('trustCenters.addTrustCenterViewer'),
-		removeTrustCenterViewer: operation('trustCenters.removeTrustCenterViewer'),
-		updateTrustCenterViewer: operation('trustCenters.updateTrustCenterViewer'),
-		sendTrustCenterViewerInviteReminder: operation(
-			'trustCenters.sendTrustCenterViewerInviteReminder',
+		sendUpdateNotifications: operation('trustCenters.sendUpdateNotifications'),
+		upsertVideos: operation('trustCenters.upsertVideos'),
+		addViewer: operation('trustCenters.addViewer'),
+		removeViewer: operation('trustCenters.removeViewer'),
+		updateViewer: operation('trustCenters.updateViewer'),
+		sendViewerInviteReminder: operation(
+			'trustCenters.sendViewerInviteReminder',
 		),
 	},
 	users: {
@@ -575,31 +451,25 @@ export const endpoints = {
 		deactivateUsers: operation('users.deactivateUsers'),
 	},
 	vendorAlertSettings: {
-		getVendorAlertSettings: operation(
-			'vendorAlertSettings.getVendorAlertSettings',
-		),
-		updateVendorAlertSettings: operation(
-			'vendorAlertSettings.updateVendorAlertSettings',
-		),
+		list: operation('vendorAlertSettings.list'),
+		update: operation('vendorAlertSettings.update'),
 	},
 	vendorAlerts: {
 		list: operation('vendorAlerts.list'),
 		get: operation('vendorAlerts.get'),
-		updateVendorAlerts: operation('vendorAlerts.updateVendorAlerts'),
+		update: operation('vendorAlerts.update'),
 	},
 	vendorAssessmentTypes: {
 		list: operation('vendorAssessmentTypes.list'),
 		get: operation('vendorAssessmentTypes.get'),
-		getVendorAssessmentTypeRules: operation(
-			'vendorAssessmentTypes.getVendorAssessmentTypeRules',
-		),
+		getRules: operation('vendorAssessmentTypes.getRules'),
 	},
 	vendorCategories: {
 		list: operation('vendorCategories.list'),
 		get: operation('vendorCategories.get'),
-		createVendorCategory: operation('vendorCategories.createVendorCategory'),
-		updateVendorCategory: operation('vendorCategories.updateVendorCategory'),
-		deleteVendorCategory: operation('vendorCategories.deleteVendorCategory'),
+		create: operation('vendorCategories.create'),
+		update: operation('vendorCategories.update'),
+		delete: operation('vendorCategories.delete'),
 	},
 	vendorCustomFields: { list: operation('vendorCustomFields.list') },
 	vendorDocumentTypes: { list: operation('vendorDocumentTypes.list') },
@@ -608,69 +478,63 @@ export const endpoints = {
 	vendorSecurityIncidentAlerts: {
 		list: operation('vendorSecurityIncidentAlerts.list'),
 		get: operation('vendorSecurityIncidentAlerts.get'),
-		updateVendorSecurityIncidentAlerts: operation(
-			'vendorSecurityIncidentAlerts.updateVendorSecurityIncidentAlerts',
-		),
+		update: operation('vendorSecurityIncidentAlerts.update'),
 	},
 	vendors: {
 		list: operation('vendors.list'),
 		get: operation('vendors.get'),
-		getAssessmentsByVendorId: operation('vendors.getAssessmentsByVendorId'),
-		getAssessmentById: operation('vendors.getAssessmentById'),
+		listAssessments: operation('vendors.listAssessments'),
+		getAssessment: operation('vendors.getAssessment'),
 		listAssessmentQuestions: operation('vendors.listAssessmentQuestions'),
-		listVendorDocuments: operation('vendors.listVendorDocuments'),
-		listVendorFourthParties: operation('vendors.listVendorFourthParties'),
-		getSecurityReviewsByVendorId: operation(
-			'vendors.getSecurityReviewsByVendorId',
-		),
-		getSecurityReviewsById: operation('vendors.getSecurityReviewsById'),
+		listDocuments: operation('vendors.listDocuments'),
+		listFourthParties: operation('vendors.listFourthParties'),
+		listSecurityReviews: operation('vendors.listSecurityReviews'),
+		getSecurityReview: operation('vendors.getSecurityReview'),
 		getSecurityReviewDocuments: operation('vendors.getSecurityReviewDocuments'),
-		createVendor: operation('vendors.createVendor'),
+		create: operation('vendors.create'),
 		setEngagement: operation('vendors.setEngagement'),
 		removeEngagement: operation('vendors.removeEngagement'),
-		deleteById: operation('vendors.deleteById'),
-		updateVendor: operation('vendors.updateVendor'),
-		startAssessmentForVendor: operation('vendors.startAssessmentForVendor'),
+		delete: operation('vendors.delete'),
+		update: operation('vendors.update'),
+		startAssessment: operation('vendors.startAssessment'),
 		uploadDocumentForAssessment: operation(
 			'vendors.uploadDocumentForAssessment',
 		),
 		inviteToAssessment: operation('vendors.inviteToAssessment'),
 		uploadDocumentToVendor: operation('vendors.uploadDocumentToVendor'),
-		listVendorExternalFindings: operation('vendors.listVendorExternalFindings'),
-		getVendorExternalFinding: operation('vendors.getVendorExternalFinding'),
-		listVendorFindings: operation('vendors.listVendorFindings'),
-		createVendorFinding: operation('vendors.createVendorFinding'),
-		updateVendorFinding: operation('vendors.updateVendorFinding'),
-		deleteFindingById: operation('vendors.deleteFindingById'),
+		listExternalFindings: operation('vendors.listExternalFindings'),
+		getExternalFinding: operation('vendors.getExternalFinding'),
+		listFindings: operation('vendors.listFindings'),
+		createFinding: operation('vendors.createFinding'),
+		updateFinding: operation('vendors.updateFinding'),
+		deleteFinding: operation('vendors.deleteFinding'),
 		uploadDocumentForSecurityReview: operation(
 			'vendors.uploadDocumentForSecurityReview',
 		),
-		deleteSecurityReviewDocumentById: operation(
-			'vendors.deleteSecurityReviewDocumentById',
+		deleteSecurityReviewDocument: operation(
+			'vendors.deleteSecurityReviewDocument',
 		),
-		setStatusForVendor: operation('vendors.setStatusForVendor'),
+		setStatus: operation('vendors.setStatus'),
 	},
-	eventLogs: { listEventLogs: operation('eventLogs.listEventLogs') },
+	eventLogs: { list: operation('eventLogs.list') },
 	vulnerabilities: {
-		listVulnerabilities: operation('vulnerabilities.listVulnerabilities'),
+		list: operation('vulnerabilities.list'),
 		deactivateVulnerabilities: operation(
 			'vulnerabilities.deactivateVulnerabilities',
 		),
 		reactivateVulnerabilities: operation(
 			'vulnerabilities.reactivateVulnerabilities',
 		),
-		getVulnerability: operation('vulnerabilities.getVulnerability'),
+		get: operation('vulnerabilities.get'),
 	},
 	vulnerabilityRemediations: {
-		listVulnerabilityRemediations: operation(
-			'vulnerabilityRemediations.listVulnerabilityRemediations',
-		),
+		list: operation('vulnerabilityRemediations.list'),
 		acknowledgeSlaMissVulnerabilityRemediations: operation(
 			'vulnerabilityRemediations.acknowledgeSlaMissVulnerabilityRemediations',
 		),
 	},
 	vulnerableAssets: {
-		listVulnerableAssets: operation('vulnerableAssets.listVulnerableAssets'),
-		getVulnerableAsset: operation('vulnerableAssets.getVulnerableAsset'),
+		list: operation('vulnerableAssets.list'),
+		get: operation('vulnerableAssets.get'),
 	},
 };

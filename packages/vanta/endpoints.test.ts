@@ -21,23 +21,23 @@ type Case = {
 };
 
 const multipart = new Set<string>([
-	'contracts.uploadContract',
+	'contracts.upload',
 	'customerTrust.createFileQuestionnaire',
-	'documents.uploadFileForDocument',
+	'documents.uploadFile',
 	'knowledgeBase.createDocumentResource',
 	'knowledgeBase.replaceDocumentResourceFile',
 	'people.importReportingManagers',
 	'trustCenters.uploadComplianceFrameworkBadge',
-	'trustCenters.uploadTrustCenterFavicon',
-	'trustCenters.createTrustCenterResource',
+	'trustCenters.uploadFavicon',
+	'trustCenters.createResource',
 	'vendors.uploadDocumentForAssessment',
 	'vendors.uploadDocumentToVendor',
 	'vendors.uploadDocumentForSecurityReview',
-	'vendors.setStatusForVendor',
+	'vendors.setStatus',
 ]);
 const binaryDownloads = new Set<string>([
-	'documents.getUploadedfileMedia',
-	'trustCenters.getTrustCenterResourceMedia',
+	'documents.getUploadedFileMedia',
+	'trustCenters.getResourceMedia',
 ]);
 const binaryUploads = new Set<string>([]);
 const cases: Case[] = JSON.parse(
@@ -389,7 +389,7 @@ it('shares a pending grant, evicts a rejected token and renews the grant once', 
 it.each([200, 201, 202, 204])(
 	'accepts empty HTTP %i for a documented no-content operation',
 	async (status) => {
-		const c = cases.find((x) => x.id === 'contracts.deleteContract')!;
+		const c = cases.find((x) => x.id === 'contracts.delete')!;
 		mock.mockResolvedValueOnce(new Response(null, { status }));
 		expect(await call(c.id, c.args)).toBeNull();
 		expect(mock).toHaveBeenCalledTimes(1);

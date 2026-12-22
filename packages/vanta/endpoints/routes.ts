@@ -48,14 +48,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controls.listDocumentsForControl': {
+	'controls.listDocuments': {
 		method: 'GET',
 		path: '/controls/{controlId}/documents',
 		description: "List a control's documents",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controls.listTestsForControl': {
+	'controls.listTests': {
 		method: 'GET',
 		path: '/controls/{controlId}/tests',
 		description: "List a control's tests",
@@ -69,14 +69,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customerTrust.listCustomerTrustAccounts': {
+	'customerTrust.listAccounts': {
 		method: 'GET',
 		path: '/customer-trust/accounts',
 		description: 'List customer trust accounts',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customerTrust.getCustomerTrustAccount': {
+	'customerTrust.getAccount': {
 		method: 'GET',
 		path: '/customer-trust/accounts/{accountId}',
 		description: 'Get customer trust account',
@@ -139,7 +139,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'discoveredVendors.listDiscoveredVendorAccounts': {
+	'discoveredVendors.listAccounts': {
 		method: 'GET',
 		path: '/discovered-vendors/{discoveredVendorId}/accounts',
 		description: 'List of discovered vendor accounts',
@@ -160,28 +160,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'documents.listControlsForDocument': {
+	'documents.listControls': {
 		method: 'GET',
 		path: '/documents/{documentId}/controls',
 		description: "List document's controls",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'documents.getDocumentDraftEvaluation': {
+	'documents.getDraftEvaluation': {
 		method: 'GET',
 		path: '/documents/{documentId}/evaluation',
 		description: 'Get document evaluation',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'documents.listLinksForDocument': {
+	'documents.listLinks': {
 		method: 'GET',
 		path: '/documents/{documentId}/links',
 		description: "List document's links",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'documents.listFilesForDocument': {
+	'documents.listFiles': {
 		method: 'GET',
 		path: '/documents/{documentId}/uploads',
 		description: "List document's uploads",
@@ -195,7 +195,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'fourthParties.listFourthPartyVendors': {
+	'fourthParties.listVendors': {
 		method: 'GET',
 		path: '/fourth-parties/{fourthPartyId}/vendors',
 		description: 'List fourth party vendors',
@@ -216,7 +216,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'frameworks.listControlsForFramework': {
+	'frameworks.listControls': {
 		method: 'GET',
 		path: '/frameworks/{frameworkId}/controls',
 		description: "List a framework's controls",
@@ -244,14 +244,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'groups.getGroupMembers': {
+	'groups.getMembers': {
 		method: 'GET',
 		path: '/groups/{groupId}/people',
 		description: 'List people in a group',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'groups.getGroupTaskRequirementSet': {
+	'groups.getTaskRequirementSet': {
 		method: 'GET',
 		path: '/groups/{groupId}/task-requirement-set',
 		description: 'Get group task requirement set',
@@ -419,7 +419,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskScenarios.listRiskScenarioControls': {
+	'riskScenarios.listControls': {
 		method: 'GET',
 		path: '/risk-scenarios/{riskScenarioId}/controls',
 		description: 'List risk scenario controls',
@@ -461,7 +461,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskSettings.getRiskSettings': {
+	'riskSettings.list': {
 		method: 'GET',
 		path: '/risk-settings',
 		description: 'Get risk settings',
@@ -524,7 +524,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'tests.getTestEntities': {
+	'tests.getEntities': {
 		method: 'GET',
 		path: '/tests/{testId}/entities',
 		description: 'Get test entities by test ID',
@@ -538,21 +538,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterAccessRequests': {
+	'trustCenters.listAccessRequests': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/access-requests',
 		description: 'List Trust Center access requests',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterAccessRequest': {
+	'trustCenters.getAccessRequest': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/access-requests/{accessRequestId}',
 		description: 'Get Trust Center access request',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterActivityEvents': {
+	'trustCenters.listActivityEvents': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/activity',
 		description: 'List Trust Center viewer activity events',
@@ -566,147 +566,147 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterControlCategories': {
+	'trustCenters.getControlCategories': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/control-categories',
 		description: 'List Trust Center control categories',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterControlCategory': {
+	'trustCenters.getControlCategory': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/control-categories/{categoryId}',
 		description: 'Get Trust Center control category',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterControls': {
+	'trustCenters.listControls': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/controls',
 		description: 'List Trust Center controls',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterControl': {
+	'trustCenters.getControl': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/controls/{controlId}',
 		description: 'Get Trust Center control',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterDataCollected': {
+	'trustCenters.listDataCollected': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/data-collected',
 		description: 'List Trust Center data collected',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterFaqCategories': {
+	'trustCenters.listFaqCategories': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/faq-categories',
 		description: 'List Trust Center FAQ categories',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterFaqs': {
+	'trustCenters.listFaqs': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/faqs',
 		description: 'List Trust Center FAQs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterFaq': {
+	'trustCenters.getFaq': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/faqs/{faqId}',
 		description: 'Get Trust Center FAQ',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterHistoricalAccessRequests': {
+	'trustCenters.listHistoricalAccessRequests': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/historical-access-requests',
 		description: 'List historical Trust Center access requests',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterResourceCategories': {
+	'trustCenters.listResourceCategories': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/resource-categories',
 		description: 'List Trust Center resource categories',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterSubprocessors': {
+	'trustCenters.listSubprocessors': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subprocessors',
 		description: 'List Trust Center subprocessors',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterSubprocessor': {
+	'trustCenters.getSubprocessor': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subprocessors/{subprocessorId}',
 		description: 'Get Trust Center subprocessor',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterSubscriberGroups': {
+	'trustCenters.listSubscriberGroups': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subscriber-groups',
 		description: 'List Trust Center subscriber groups',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterSubscriberGroup': {
+	'trustCenters.getSubscriberGroup': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subscriber-groups/{subscriberGroupId}',
 		description: 'Get Trust Center subscriber group',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterSubscribers': {
+	'trustCenters.listSubscribers': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subscribers',
 		description: 'List Trust Center subscribers',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterSubscriber': {
+	'trustCenters.getSubscriber': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/subscribers/{subscriberId}',
 		description: 'Get Trust Center subscriber',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterUpdates': {
+	'trustCenters.listUpdates': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/updates',
 		description: 'List Trust Center updates',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterUpdate': {
+	'trustCenters.getUpdate': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/updates/{updateId}',
 		description: 'Get Trust Center update',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterVideos': {
+	'trustCenters.listVideos': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/videos',
 		description: 'List Trust Center videos',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.listTrustCenterViewers': {
+	'trustCenters.listViewers': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/viewers',
 		description: 'List Trust Center viewers',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterViewer': {
+	'trustCenters.getViewer': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/viewers/{viewerId}',
 		description: 'Get Trust Center viewer',
@@ -727,7 +727,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorAlertSettings.getVendorAlertSettings': {
+	'vendorAlertSettings.list': {
 		method: 'GET',
 		path: '/vendor-alert-settings',
 		description: 'Get vendor alert settings',
@@ -762,7 +762,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorAssessmentTypes.getVendorAssessmentTypeRules': {
+	'vendorAssessmentTypes.getRules': {
 		method: 'GET',
 		path: '/vendor-assessment-types/{assessmentTypeId}/rules',
 		description: 'Get assessment type rules',
@@ -839,14 +839,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getAssessmentsByVendorId': {
+	'vendors.listAssessments': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/assessments',
 		description: 'List assessments by vendor ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getAssessmentById': {
+	'vendors.getAssessment': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/assessments/{assessmentId}',
 		description: 'Get assessment by ID',
@@ -860,28 +860,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.listVendorDocuments': {
+	'vendors.listDocuments': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/documents',
 		description: 'List vendor documents',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.listVendorFourthParties': {
+	'vendors.listFourthParties': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/fourth-parties',
 		description: 'List vendor fourth parties',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getSecurityReviewsByVendorId': {
+	'vendors.listSecurityReviews': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews',
 		description: 'List security reviews by vendor ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getSecurityReviewsById': {
+	'vendors.getSecurityReview': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}',
 		description: 'Get security review by ID',
@@ -895,14 +895,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'contracts.uploadContract': {
+	'contracts.upload': {
 		method: 'POST',
 		path: '/contracts',
 		description: 'Upload contract',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'contracts.deleteContract': {
+	'contracts.delete': {
 		method: 'DELETE',
 		path: '/contracts/{contractId}',
 		description: 'Delete contract',
@@ -913,24 +913,24 @@ export const routes = {
 		method: 'POST',
 		path: '/controls',
 		description: 'Create custom control',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.addControlFromLibrary': {
+	'controls.addFromLibrary': {
 		method: 'POST',
 		path: '/controls/add-from-library',
 		description: 'Add control from Vanta library',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.updateControlMetadata': {
+	'controls.updateMetadata': {
 		method: 'PATCH',
 		path: '/controls/{controlId}',
 		description: "Update a control's metadata",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.deleteControl': {
+	'controls.delete': {
 		method: 'DELETE',
 		path: '/controls/{controlId}',
 		description: 'Deactivates a control',
@@ -941,52 +941,52 @@ export const routes = {
 		method: 'POST',
 		path: '/controls/{controlId}/add-document-to-control',
 		description: 'Add control to document mapping',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'controls.addTestToControl': {
 		method: 'POST',
 		path: '/controls/{controlId}/add-test-to-control',
 		description: 'Add control to test mapping',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.deleteDocumentForcontrol': {
+	'controls.deleteDocument': {
 		method: 'DELETE',
 		path: '/controls/{controlId}/documents/{documentId}',
 		description: 'Remove control from document mapping',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'controls.setOwnerForControl': {
+	'controls.setOwner': {
 		method: 'POST',
 		path: '/controls/{controlId}/set-owner',
 		description: 'Set owner of a control',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.deleteTestForControl': {
+	'controls.deleteTest': {
 		method: 'DELETE',
 		path: '/controls/{controlId}/tests/{testId}',
 		description: 'Remove control from test mapping',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'customerTrust.createCustomerTrustAccount': {
+	'customerTrust.createAccount': {
 		method: 'POST',
 		path: '/customer-trust/accounts',
 		description: 'Create customer trust account',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customerTrust.deleteCustomerTrustAccount': {
+	'customerTrust.deleteAccount': {
 		method: 'DELETE',
 		path: '/customer-trust/accounts/{accountId}',
 		description: 'Delete customer trust account',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'customerTrust.updateCustomerTrustAccount': {
+	'customerTrust.updateAccount': {
 		method: 'PATCH',
 		path: '/customer-trust/accounts/{accountId}',
 		description: 'Update customer trust account',
@@ -1018,7 +1018,7 @@ export const routes = {
 		method: 'POST',
 		path: '/customer-trust/questionnaires/file',
 		description: 'Create file questionnaire',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customerTrust.createWebsiteQuestionnaire': {
@@ -1039,7 +1039,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/customer-trust/questionnaires/{questionnaireId}',
 		description: 'Update questionnaire',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customerTrust.approveQuestionnaire': {
@@ -1060,21 +1060,21 @@ export const routes = {
 		method: 'PATCH',
 		path: '/customer-trust/questionnaires/{questionnaireId}/responses/{responseId}',
 		description: 'Update questionnaire response content',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customerTrust.updateQuestionnaireResponseOwner': {
 		method: 'PATCH',
 		path: '/customer-trust/questionnaires/{questionnaireId}/responses/{responseId}/owner',
 		description: 'Update questionnaire response owner',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customerTrust.addTagCategoryProductContext': {
 		method: 'POST',
 		path: '/customer-trust/tag-categories/{tagCategoryId}/product-contexts',
 		description: 'Enable tag category for product context',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'customerTrust.removeTagCategoryProductContext': {
@@ -1084,21 +1084,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'discoveredVendors.addDiscoveredVendorToManaged': {
+	'discoveredVendors.addToManaged': {
 		method: 'POST',
 		path: '/discovered-vendors/{discoveredVendorId}/add-to-managed',
 		description: 'Adds a discovered vendor to managed vendor by ID',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'documents.createDocument': {
+	'documents.create': {
 		method: 'POST',
 		path: '/documents',
 		description: 'Create a custom document',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'documents.deleteDocument': {
+	'documents.delete': {
 		method: 'DELETE',
 		path: '/documents/{documentId}',
 		description: 'Delete document by ID',
@@ -1112,70 +1112,70 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'documents.createLinkForDocument': {
+	'documents.createLink': {
 		method: 'POST',
 		path: '/documents/{documentId}/links',
 		description: 'Create document link',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'documents.deleteLinkForDocument': {
+	'documents.deleteLink': {
 		method: 'DELETE',
 		path: '/documents/{documentId}/links/{linkId}',
 		description: 'Remove document link',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'documents.setOwnerForDocument': {
+	'documents.setOwner': {
 		method: 'POST',
 		path: '/documents/{documentId}/set-owner',
 		description: 'Set document owner',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'documents.submitDocumentCollection': {
+	'documents.submitCollection': {
 		method: 'POST',
 		path: '/documents/{documentId}/submit',
 		description: 'Submit document collection',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'documents.uploadFileForDocument': {
+	'documents.uploadFile': {
 		method: 'POST',
 		path: '/documents/{documentId}/uploads',
 		description: 'Upload file for document',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'documents.deleteFileForDocument': {
+	'documents.deleteFile': {
 		method: 'DELETE',
 		path: '/documents/{documentId}/uploads/{uploadedFileId}',
 		description: 'Delete file for a document',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'documents.getUploadedfileMedia': {
+	'documents.getUploadedFileMedia': {
 		method: 'GET',
 		path: '/documents/{documentId}/uploads/{uploadedFileId}/media',
 		description: 'Download file for document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'eventLogs.listEventLogs': {
+	'eventLogs.list': {
 		method: 'GET',
 		path: '/event-logs',
 		description: 'List event logs',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'frameworks.createFrameworkControlsExport': {
+	'frameworks.createControlsExport': {
 		method: 'POST',
 		path: '/frameworks/exports',
 		description: 'Create framework controls export',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'frameworks.getFrameworkControlsExport': {
+	'frameworks.getControlsExport': {
 		method: 'GET',
 		path: '/frameworks/exports/{exportId}',
 		description: 'Get framework controls export status',
@@ -1200,17 +1200,17 @@ export const routes = {
 		method: 'POST',
 		path: '/frameworks/{frameworkId}/snooze',
 		description: 'Snooze a framework',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'frameworks.setFrameworkVariant': {
+	'frameworks.setVariant': {
 		method: 'PUT',
 		path: '/frameworks/{frameworkId}/variants',
 		description: 'Set framework control sets',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'groups.createGroup': {
+	'groups.create': {
 		method: 'POST',
 		path: '/groups',
 		description: 'Create group',
@@ -1224,14 +1224,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'groups.updateGroup': {
+	'groups.update': {
 		method: 'PATCH',
 		path: '/groups/{groupId}',
 		description: 'Update group',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'groups.deleteGroup': {
+	'groups.delete': {
 		method: 'DELETE',
 		path: '/groups/{groupId}',
 		description: 'Delete group',
@@ -1298,31 +1298,31 @@ export const routes = {
 		method: 'POST',
 		path: '/knowledge-base/answer-library',
 		description: 'Create Answer Library entry',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'knowledgeBase.updateAnswerLibraryEntryRoute': {
+	'knowledgeBase.updateAnswerLibraryEntry': {
 		method: 'PATCH',
 		path: '/knowledge-base/answer-library/{id}',
 		description: 'Update Answer Library entry',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'knowledgeBase.deleteAnswerLibraryEntryRoute': {
+	'knowledgeBase.deleteAnswerLibraryEntry': {
 		method: 'DELETE',
 		path: '/knowledge-base/answer-library/{id}',
 		description: 'Delete Answer Library entry',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'knowledgeBase.verifyAnswerLibraryEntryRoute': {
+	'knowledgeBase.verifyAnswerLibraryEntry': {
 		method: 'POST',
 		path: '/knowledge-base/answer-library/{id}/verify',
 		description: 'Verify Answer Library entry',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'knowledgeBase.listKnowledgeBaseResources': {
+	'knowledgeBase.listResources': {
 		method: 'GET',
 		path: '/knowledge-base/resources',
 		description: 'List Knowledge Base resources',
@@ -1333,14 +1333,14 @@ export const routes = {
 		method: 'POST',
 		path: '/knowledge-base/resources/documents',
 		description: 'Create document resource',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'knowledgeBase.updateDocumentResource': {
 		method: 'PATCH',
 		path: '/knowledge-base/resources/documents/{id}',
 		description: 'Update document resource',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'knowledgeBase.replaceDocumentResourceFile': {
@@ -1364,25 +1364,25 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'knowledgeBase.getKnowledgeBaseResource': {
+	'knowledgeBase.getResource': {
 		method: 'GET',
 		path: '/knowledge-base/resources/{id}',
 		description: 'Get Knowledge Base resource',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'knowledgeBase.deleteKnowledgeBaseResource': {
+	'knowledgeBase.deleteResource': {
 		method: 'DELETE',
 		path: '/knowledge-base/resources/{id}',
 		description: 'Delete Knowledge Base resource',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'knowledgeBase.verifyKnowledgeBaseResource': {
+	'knowledgeBase.verifyResource': {
 		method: 'POST',
 		path: '/knowledge-base/resources/{id}/verify',
 		description: 'Verify Knowledge Base resource',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'organization.updateCompanyProfile': {
@@ -1445,28 +1445,28 @@ export const routes = {
 		method: 'PATCH',
 		path: '/personnel-notification-settings',
 		description: 'Update personnel notification settings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskScenarios.createRiskScenario': {
+	'riskScenarios.create': {
 		method: 'POST',
 		path: '/risk-scenarios',
 		description: 'Create risk scenario',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskScenarios.updateRiskScenario': {
+	'riskScenarios.update': {
 		method: 'PATCH',
 		path: '/risk-scenarios/{riskScenarioId}',
 		description: 'Update risk scenario',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'riskScenarios.archiveRiskScenario': {
+	'riskScenarios.archive': {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/archive',
 		description: 'Archive risk scenario',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.cancelRiskScenarioApprovalRequest': {
@@ -1476,21 +1476,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'riskScenarios.createRiskScenarioControl': {
+	'riskScenarios.createControl': {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/controls',
 		description: 'Add a control to a risk scenario',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskScenarios.updateRiskScenarioControl': {
+	'riskScenarios.updateControl': {
 		method: 'PATCH',
 		path: '/risk-scenarios/{riskScenarioId}/controls/{controlId}',
 		description: "Change a risk scenario control's controlType",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskScenarios.deleteRiskScenarioControl': {
+	'riskScenarios.deleteControl': {
 		method: 'DELETE',
 		path: '/risk-scenarios/{riskScenarioId}/controls/{controlId}',
 		description: 'Remove a control from a risk scenario',
@@ -1501,7 +1501,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/accounts',
 		description: 'Bulk add account mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeAccountMappings': {
@@ -1515,7 +1515,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/custom-assets',
 		description: 'Bulk add custom asset mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeCustomAssetMappings': {
@@ -1529,7 +1529,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/enterprise-risk',
 		description: 'Bulk add enterprise risk mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeEnterpriseRiskMappings': {
@@ -1543,7 +1543,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/integrations',
 		description: 'Bulk add integration mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeIntegrationMappings': {
@@ -1557,7 +1557,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/issues',
 		description: 'Bulk add issue mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeIssueMappings': {
@@ -1578,7 +1578,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-scenarios/{riskScenarioId}/mappings/vendor-findings',
 		description: 'Bulk add vendor finding mappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'riskScenarios.removeVendorFindingMappings': {
@@ -1595,7 +1595,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'riskTasks.updateRiskTask': {
+	'riskTasks.update': {
 		method: 'PATCH',
 		path: '/risk-tasks/{riskTaskId}',
 		description: 'Update a risk task',
@@ -1606,45 +1606,45 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-tasks/{riskTaskId}/complete',
 		description: 'Complete a risk task',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'riskTasks.reopenRiskTask': {
 		method: 'POST',
 		path: '/risk-tasks/{riskTaskId}/reopen',
 		description: 'Reopen a risk task',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'taskRequirementSets.createTaskRequirementSet': {
+	'taskRequirementSets.create': {
 		method: 'POST',
 		path: '/task-requirement-sets',
 		description: 'Create task requirement set',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'taskRequirementSets.createCustomRequirement': {
 		method: 'POST',
 		path: '/task-requirement-sets/custom-requirements',
 		description: 'Create custom requirement',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'taskRequirementSets.updateCustomRequirement': {
 		method: 'PATCH',
 		path: '/task-requirement-sets/custom-requirements/{customRequirementId}',
 		description: 'Update custom requirement',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'taskRequirementSets.updateTaskRequirementSetDetails': {
+	'taskRequirementSets.updateDetails': {
 		method: 'PATCH',
 		path: '/task-requirement-sets/{requirementSetId}/details',
 		description: 'Update task requirement set details',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'taskRequirementSets.updateTaskRequirementSetRequirements': {
+	'taskRequirementSets.updateRequirements': {
 		method: 'PATCH',
 		path: '/task-requirement-sets/{requirementSetId}/requirements',
 		description: 'Update task requirement set requirements',
@@ -1665,21 +1665,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenter': {
+	'trustCenters.update': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}',
 		description: 'Update Trust Center',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.approveTrustCenterAccessRequest': {
+	'trustCenters.approveAccessRequest': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/access-requests/{accessRequestId}/approve',
 		description: 'Approve Trust Center access request',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.denyTrustCenterAccessRequest': {
+	'trustCenters.denyAccessRequest': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/access-requests/{accessRequestId}/deny',
 		description: 'Deny Trust Center access request',
@@ -1728,49 +1728,49 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.addTrustCenterControlCategory': {
+	'trustCenters.addControlCategory': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/control-categories',
 		description: 'Add Trust Center control category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.upsertTrustCenterControlCategoriesOrder': {
+	'trustCenters.upsertControlCategoriesOrder': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/control-categories/order',
 		description: 'Reorder Trust Center control categories',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterControlCategory': {
+	'trustCenters.updateControlCategory': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/control-categories/{categoryId}',
 		description: 'Update Trust Center control category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterControlCategory': {
+	'trustCenters.deleteControlCategory': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/control-categories/{categoryId}',
 		description: 'Delete Trust Center control category',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.updateTrustCenterControlsInCategory': {
+	'trustCenters.updateControlsInCategory': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/control-categories/{categoryId}/controls',
 		description: 'Bulk edit controls in a category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.upsertTrustCenterControlsInCategoryOrder': {
+	'trustCenters.upsertControlsInCategoryOrder': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/control-categories/{categoryId}/controls/order',
 		description: 'Reorder controls in a Trust Center control category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.addControlToTrustCenter': {
+	'trustCenters.addControlTo': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/controls',
 		description: 'Add Trust Center control',
@@ -1791,217 +1791,217 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterControl': {
+	'trustCenters.deleteControl': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/controls/{controlId}',
 		description: 'Delete Trust Center control',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.upsertTrustCenterDataCollected': {
+	'trustCenters.upsertDataCollected': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/data-collected',
 		description: 'Set Trust Center data collected',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.addTrustCenterFaqCategory': {
+	'trustCenters.addFaqCategory': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/faq-categories',
 		description: 'Add Trust Center FAQ category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterFaqCategory': {
+	'trustCenters.updateFaqCategory': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/faq-categories/{categoryId}',
 		description: 'Update Trust Center FAQ category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterFaqCategory': {
+	'trustCenters.deleteFaqCategory': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/faq-categories/{categoryId}',
 		description: 'Delete Trust Center FAQ category',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.createTrustCenterFaq': {
+	'trustCenters.createFaq': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/faqs',
 		description: 'Create Trust Center FAQ',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterFaq': {
+	'trustCenters.updateFaq': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/faqs/{faqId}',
 		description: 'Update Trust Center FAQ',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterFaq': {
+	'trustCenters.deleteFaq': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/faqs/{faqId}',
 		description: 'Delete Trust Center FAQ',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.uploadTrustCenterFavicon': {
+	'trustCenters.uploadFavicon': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/favicon',
 		description: 'Upload Trust Center favicon',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.addTrustCenterResourceCategory': {
+	'trustCenters.addResourceCategory': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/resource-categories',
 		description: 'Add Trust Center resource category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.upsertTrustCenterResourceCategoriesOrder': {
+	'trustCenters.upsertResourceCategoriesOrder': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/resource-categories/order',
 		description: 'Reorder Trust Center resource categories',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterResourceCategory': {
+	'trustCenters.updateResourceCategory': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/resource-categories/{categoryId}',
 		description: 'Update Trust Center resource category',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterResourceCategory': {
+	'trustCenters.deleteResourceCategory': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/resource-categories/{categoryId}',
 		description: 'Delete Trust Center resource category',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.listTrustCenterResources': {
+	'trustCenters.listResources': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/resources',
 		description: 'List Trust Center resources',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.createTrustCenterResource': {
+	'trustCenters.createResource': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/resources',
 		description: 'Create Trust Center document',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.getTrustCenterResource': {
+	'trustCenters.getResource': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/resources/{resourceId}',
 		description: 'Get Trust Center document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterResource': {
+	'trustCenters.updateResource': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/resources/{resourceId}',
 		description: 'Update Trust Center document',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterResource': {
+	'trustCenters.deleteResource': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/resources/{resourceId}',
 		description: 'Delete Trust Center document',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.getTrustCenterResourceMedia': {
+	'trustCenters.getResourceMedia': {
 		method: 'GET',
 		path: '/trust-centers/{slugId}/resources/{resourceId}/media',
 		description: 'Get uploaded media for Trust Center document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'trustCenters.createTrustCenterSubprocessor': {
+	'trustCenters.createSubprocessor': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/subprocessors',
 		description: 'Create Trust Center subprocessor',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterSubprocessor': {
+	'trustCenters.updateSubprocessor': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/subprocessors/{subprocessorId}',
 		description: 'Update Trust Center subprocessor',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterSubprocessor': {
+	'trustCenters.deleteSubprocessor': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/subprocessors/{subprocessorId}',
 		description: 'Delete Trust Center subprocessor',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.createTrustCenterSubscriberGroup': {
+	'trustCenters.createSubscriberGroup': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/subscriber-groups',
 		description: 'Create Trust Center subscriber group',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterSubscriberGroup': {
+	'trustCenters.updateSubscriberGroup': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/subscriber-groups/{subscriberGroupId}',
 		description: 'Edit Trust Center subscriber group',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterSubscriberGroup': {
+	'trustCenters.deleteSubscriberGroup': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/subscriber-groups/{subscriberGroupId}',
 		description: 'Delete Trust Center subscriber group',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.createTrustCenterSubscriber': {
+	'trustCenters.createSubscriber': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/subscribers',
 		description: 'Create Trust Center subscriber',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterSubscriber': {
+	'trustCenters.deleteSubscriber': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/subscribers/{subscriberId}',
 		description: 'Delete Trust Center subscriber',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.upsertGroupsForTrustCenterSubscriber': {
+	'trustCenters.upsertGroupsForSubscriber': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/subscribers/{subscriberId}/groups',
 		description: 'Set groups for a Trust Center subscriber',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.createTrustCenterUpdate': {
+	'trustCenters.createUpdate': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/updates',
 		description: 'Create Trust Center update',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.updateTrustCenterUpdate': {
+	'trustCenters.updateUpdate': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/updates/{updateId}',
 		description: 'Update Trust Center update',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.deleteTrustCenterUpdate': {
+	'trustCenters.deleteUpdate': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/updates/{updateId}',
 		description: 'Delete Trust Center update',
@@ -2015,7 +2015,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.sendTrustCenterUpdateNotifications': {
+	'trustCenters.sendUpdateNotifications': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/updates/{updateId}/notify-specific-subscribers',
 		description:
@@ -2023,35 +2023,35 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.upsertTrustCenterVideos': {
+	'trustCenters.upsertVideos': {
 		method: 'PUT',
 		path: '/trust-centers/{slugId}/videos',
 		description: 'Set Trust Center videos',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.addTrustCenterViewer': {
+	'trustCenters.addViewer': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/viewers',
 		description: 'Add Trust Center viewer',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.removeTrustCenterViewer': {
+	'trustCenters.removeViewer': {
 		method: 'DELETE',
 		path: '/trust-centers/{slugId}/viewers/{viewerId}',
 		description: 'Remove Trust Center viewer',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'trustCenters.updateTrustCenterViewer': {
+	'trustCenters.updateViewer': {
 		method: 'PATCH',
 		path: '/trust-centers/{slugId}/viewers/{viewerId}',
 		description: 'Update Trust Center viewer',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'trustCenters.sendTrustCenterViewerInviteReminder': {
+	'trustCenters.sendViewerInviteReminder': {
 		method: 'POST',
 		path: '/trust-centers/{slugId}/viewers/{viewerId}/send-invite-reminder',
 		description: 'Send Trust Center viewer invite reminder',
@@ -2065,53 +2065,53 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vendorAlertSettings.updateVendorAlertSettings': {
+	'vendorAlertSettings.update': {
 		method: 'PATCH',
 		path: '/vendor-alert-settings',
 		description: 'Update vendor alert settings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorAlerts.updateVendorAlerts': {
+	'vendorAlerts.update': {
 		method: 'PATCH',
 		path: '/vendor-alerts',
 		description: 'Update vendor alerts',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorCategories.createVendorCategory': {
+	'vendorCategories.create': {
 		method: 'POST',
 		path: '/vendor-categories',
 		description: 'Create vendor category',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorCategories.updateVendorCategory': {
+	'vendorCategories.update': {
 		method: 'PATCH',
 		path: '/vendor-categories/{categoryId}',
 		description: 'Update vendor category',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorCategories.deleteVendorCategory': {
+	'vendorCategories.delete': {
 		method: 'DELETE',
 		path: '/vendor-categories/{categoryId}',
 		description: 'Delete vendor category',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'vendorSecurityIncidentAlerts.updateVendorSecurityIncidentAlerts': {
+	'vendorSecurityIncidentAlerts.update': {
 		method: 'PATCH',
 		path: '/vendor-security-incident-alerts',
 		description: 'Update vendor security incident alerts',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.createVendor': {
+	'vendors.create': {
 		method: 'POST',
 		path: '/vendors',
 		description: 'Create a vendor',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'vendors.setEngagement': {
@@ -2128,21 +2128,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vendors.deleteById': {
+	'vendors.delete': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}',
 		description: 'Delete vendor by ID',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'vendors.updateVendor': {
+	'vendors.update': {
 		method: 'PATCH',
 		path: '/vendors/{vendorId}',
 		description: 'Update vendor by ID',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.startAssessmentForVendor': {
+	'vendors.startAssessment': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/assessments',
 		description: 'Start assessment',
@@ -2167,45 +2167,45 @@ export const routes = {
 		method: 'POST',
 		path: '/vendors/{vendorId}/documents',
 		description: 'Add document to a vendor',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.listVendorExternalFindings': {
+	'vendors.listExternalFindings': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/external-findings',
 		description: 'List vendor external findings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getVendorExternalFinding': {
+	'vendors.getExternalFinding': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/external-findings/{findingId}',
 		description: 'Get vendor external finding',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.listVendorFindings': {
+	'vendors.listFindings': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/findings',
 		description: 'List vendor findings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.createVendorFinding': {
+	'vendors.createFinding': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/findings',
 		description: 'Add a vendor finding',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.updateVendorFinding': {
+	'vendors.updateFinding': {
 		method: 'PATCH',
 		path: '/vendors/{vendorId}/findings/{findingId}',
 		description: 'Update vendor finding',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.deleteFindingById': {
+	'vendors.deleteFinding': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}/findings/{findingId}',
 		description: 'Delete finding by ID',
@@ -2216,24 +2216,24 @@ export const routes = {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/documents',
 		description: 'Add document to security review',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.deleteSecurityReviewDocumentById': {
+	'vendors.deleteSecurityReviewDocument': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/documents/{documentId}',
 		description: 'Delete a security review document by ID',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'vendors.setStatusForVendor': {
+	'vendors.setStatus': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/set-status',
 		description: 'Set vendor status',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vulnerabilities.listVulnerabilities': {
+	'vulnerabilities.list': {
 		method: 'GET',
 		path: '/vulnerabilities',
 		description: 'Get vulnerabilities',
@@ -2254,14 +2254,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vulnerabilities.getVulnerability': {
+	'vulnerabilities.get': {
 		method: 'GET',
 		path: '/vulnerabilities/{vulnerabilityId}',
 		description: 'Get vulnerability by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vulnerabilityRemediations.listVulnerabilityRemediations': {
+	'vulnerabilityRemediations.list': {
 		method: 'GET',
 		path: '/vulnerability-remediations',
 		description: 'List vulnerability remediations',
@@ -2272,17 +2272,17 @@ export const routes = {
 		method: 'POST',
 		path: '/vulnerability-remediations/acknowledge-sla-miss',
 		description: 'Acknowledge SLA miss',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vulnerableAssets.listVulnerableAssets': {
+	'vulnerableAssets.list': {
 		method: 'GET',
 		path: '/vulnerable-assets',
 		description: 'List assets associated with vulnerabilities',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vulnerableAssets.getVulnerableAsset': {
+	'vulnerableAssets.get': {
 		method: 'GET',
 		path: '/vulnerable-assets/{vulnerableAssetId}',
 		description: 'Get vulnerable asset by ID',

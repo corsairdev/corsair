@@ -70,23 +70,23 @@ async function acquire(origin: string, body: Record<string, string>) {
 }
 
 const multipart = new Set<string>([
-	'contracts.uploadContract',
+	'contracts.upload',
 	'customerTrust.createFileQuestionnaire',
-	'documents.uploadFileForDocument',
+	'documents.uploadFile',
 	'knowledgeBase.createDocumentResource',
 	'knowledgeBase.replaceDocumentResourceFile',
 	'people.importReportingManagers',
 	'trustCenters.uploadComplianceFrameworkBadge',
-	'trustCenters.uploadTrustCenterFavicon',
-	'trustCenters.createTrustCenterResource',
+	'trustCenters.uploadFavicon',
+	'trustCenters.createResource',
 	'vendors.uploadDocumentForAssessment',
 	'vendors.uploadDocumentToVendor',
 	'vendors.uploadDocumentForSecurityReview',
-	'vendors.setStatusForVendor',
+	'vendors.setStatus',
 ]);
 const binaryDownloads = new Set<string>([
-	'documents.getUploadedfileMedia',
-	'trustCenters.getTrustCenterResourceMedia',
+	'documents.getUploadedFileMedia',
+	'trustCenters.getResourceMedia',
 ]);
 const binaryUploads = new Set<string>([]);
 function encodePayload(id: string, body: unknown, headers: Headers) {
@@ -176,6 +176,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);

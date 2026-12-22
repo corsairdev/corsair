@@ -53,12 +53,12 @@ export const vantaEndpointInputSchemas = {
 		pageCursor: z.string().min(1).optional(),
 	}),
 	'controls.get': z.strictObject({ controlId: pathId }),
-	'controls.listDocumentsForControl': z.strictObject({
+	'controls.listDocuments': z.strictObject({
 		controlId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'controls.listTestsForControl': z.strictObject({
+	'controls.listTests': z.strictObject({
 		controlId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -67,16 +67,14 @@ export const vantaEndpointInputSchemas = {
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'customerTrust.listCustomerTrustAccounts': z.strictObject({
+	'customerTrust.listAccounts': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		searchString: z.string().min(1).optional(),
 		isAutoApprovalEnabled: z.boolean().optional(),
 		customFieldsFilter: z.string().min(1).optional(),
 	}),
-	'customerTrust.getCustomerTrustAccount': z.strictObject({
-		accountId: pathId,
-	}),
+	'customerTrust.getAccount': z.strictObject({ accountId: pathId }),
 	'customerTrust.listQuestionnaires': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -150,7 +148,7 @@ export const vantaEndpointInputSchemas = {
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'discoveredVendors.listDiscoveredVendorAccounts': z.strictObject({
+	'discoveredVendors.listAccounts': z.strictObject({
 		discoveredVendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -164,20 +162,18 @@ export const vantaEndpointInputSchemas = {
 			.optional(),
 	}),
 	'documents.get': z.strictObject({ documentId: pathId }),
-	'documents.listControlsForDocument': z.strictObject({
+	'documents.listControls': z.strictObject({
 		documentId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'documents.getDocumentDraftEvaluation': z.strictObject({
-		documentId: pathId,
-	}),
-	'documents.listLinksForDocument': z.strictObject({
+	'documents.getDraftEvaluation': z.strictObject({ documentId: pathId }),
+	'documents.listLinks': z.strictObject({
 		documentId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'documents.listFilesForDocument': z.strictObject({
+	'documents.listFiles': z.strictObject({
 		documentId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -193,7 +189,7 @@ export const vantaEndpointInputSchemas = {
 		pageCursor: z.string().min(1).optional(),
 		pageSize: z.number().int().min(1).max(100).optional(),
 	}),
-	'fourthParties.listFourthPartyVendors': z.strictObject({
+	'fourthParties.listVendors': z.strictObject({
 		fourthPartyId: pathId,
 		residualRiskLevelMatchesAny: z
 			.array(z.enum(['CRITICAL', 'HIGH', 'LOW', 'MEDIUM', 'UNSCORED']))
@@ -218,7 +214,7 @@ export const vantaEndpointInputSchemas = {
 		requirementsScope: z.enum(['MY_PROGRAM', 'CATALOG']).optional(),
 		variants: z.array(z.string().min(1)).optional(),
 	}),
-	'frameworks.listControlsForFramework': z.strictObject({
+	'frameworks.listControls': z.strictObject({
 		frameworkId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -234,8 +230,8 @@ export const vantaEndpointInputSchemas = {
 		integrationId: z.array(z.string().min(1)).optional(),
 	}),
 	'groups.get': z.strictObject({ groupId: pathId }),
-	'groups.getGroupMembers': z.strictObject({ groupId: pathId }),
-	'groups.getGroupTaskRequirementSet': z.strictObject({ groupId: pathId }),
+	'groups.getMembers': z.strictObject({ groupId: pathId }),
+	'groups.getTaskRequirementSet': z.strictObject({ groupId: pathId }),
 	'integrations.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -460,7 +456,7 @@ export const vantaEndpointInputSchemas = {
 		orderBy: z.enum(['description', 'createdAt']).optional(),
 	}),
 	'riskScenarios.get': z.strictObject({ riskScenarioId: pathId }),
-	'riskScenarios.listRiskScenarioControls': z.strictObject({
+	'riskScenarios.listControls': z.strictObject({
 		riskScenarioId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -488,7 +484,7 @@ export const vantaEndpointInputSchemas = {
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'riskSettings.getRiskSettings': z.strictObject({}),
+	'riskSettings.list': z.strictObject({}),
 	'riskTasks.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -552,23 +548,23 @@ export const vantaEndpointInputSchemas = {
 		isInRollout: z.boolean().optional(),
 	}),
 	'tests.get': z.strictObject({ testId: pathId }),
-	'tests.getTestEntities': z.strictObject({
+	'tests.getEntities': z.strictObject({
 		testId: pathId,
 		entityStatus: z.enum(['FAILING', 'DEACTIVATED']).optional(),
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
 	'trustCenters.get': z.strictObject({ slugId: pathId }),
-	'trustCenters.listTrustCenterAccessRequests': z.strictObject({
+	'trustCenters.listAccessRequests': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'trustCenters.getTrustCenterAccessRequest': z.strictObject({
+	'trustCenters.getAccessRequest': z.strictObject({
 		slugId: pathId,
 		accessRequestId: pathId,
 	}),
-	'trustCenters.listTrustCenterActivityEvents': z.strictObject({
+	'trustCenters.listActivityEvents': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -586,85 +582,72 @@ export const vantaEndpointInputSchemas = {
 		beforeDate: z.string().min(1).optional(),
 	}),
 	'trustCenters.listComplianceFrameworks': z.strictObject({ slugId: pathId }),
-	'trustCenters.getTrustCenterControlCategories': z.strictObject({
-		slugId: pathId,
-	}),
-	'trustCenters.getTrustCenterControlCategory': z.strictObject({
+	'trustCenters.getControlCategories': z.strictObject({ slugId: pathId }),
+	'trustCenters.getControlCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 	}),
-	'trustCenters.listTrustCenterControls': z.strictObject({
+	'trustCenters.listControls': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'trustCenters.getTrustCenterControl': z.strictObject({
+	'trustCenters.getControl': z.strictObject({
 		slugId: pathId,
 		controlId: pathId,
 	}),
-	'trustCenters.listTrustCenterDataCollected': z.strictObject({
-		slugId: pathId,
-	}),
-	'trustCenters.listTrustCenterFaqCategories': z.strictObject({
-		slugId: pathId,
-	}),
-	'trustCenters.listTrustCenterFaqs': z.strictObject({ slugId: pathId }),
-	'trustCenters.getTrustCenterFaq': z.strictObject({
-		slugId: pathId,
-		faqId: pathId,
-	}),
-	'trustCenters.listTrustCenterHistoricalAccessRequests': z.strictObject({
+	'trustCenters.listDataCollected': z.strictObject({ slugId: pathId }),
+	'trustCenters.listFaqCategories': z.strictObject({ slugId: pathId }),
+	'trustCenters.listFaqs': z.strictObject({ slugId: pathId }),
+	'trustCenters.getFaq': z.strictObject({ slugId: pathId, faqId: pathId }),
+	'trustCenters.listHistoricalAccessRequests': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'trustCenters.listTrustCenterResourceCategories': z.strictObject({
-		slugId: pathId,
-	}),
-	'trustCenters.listTrustCenterSubprocessors': z.strictObject({
-		slugId: pathId,
-	}),
-	'trustCenters.getTrustCenterSubprocessor': z.strictObject({
+	'trustCenters.listResourceCategories': z.strictObject({ slugId: pathId }),
+	'trustCenters.listSubprocessors': z.strictObject({ slugId: pathId }),
+	'trustCenters.getSubprocessor': z.strictObject({
 		slugId: pathId,
 		subprocessorId: pathId,
 	}),
-	'trustCenters.listTrustCenterSubscriberGroups': z.strictObject({
+	'trustCenters.listSubscriberGroups': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'trustCenters.getTrustCenterSubscriberGroup': z.strictObject({
+	'trustCenters.getSubscriberGroup': z.strictObject({
 		slugId: pathId,
 		subscriberGroupId: pathId,
 	}),
-	'trustCenters.listTrustCenterSubscribers': z.strictObject({
+	'trustCenters.listSubscribers': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		customerTrustAccountId: z.string().min(1).optional(),
 	}),
-	'trustCenters.getTrustCenterSubscriber': z.strictObject({
+	'trustCenters.getSubscriber': z.strictObject({
 		slugId: pathId,
 		subscriberId: pathId,
 	}),
-	'trustCenters.listTrustCenterUpdates': z.strictObject({
+	'trustCenters.listUpdates': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		matchesTags: z.string().min(1).optional(),
 	}),
-	'trustCenters.getTrustCenterUpdate': z.strictObject({
+	'trustCenters.getUpdate': z.strictObject({
 		slugId: pathId,
 		updateId: pathId,
 	}),
-	'trustCenters.listTrustCenterVideos': z.strictObject({ slugId: pathId }),
-	'trustCenters.listTrustCenterViewers': z.strictObject({
+	'trustCenters.listVideos': z.strictObject({ slugId: pathId }),
+	'trustCenters.listViewers': z.strictObject({
 		slugId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		includeRemoved: z.boolean().optional(),
 	}),
-	'trustCenters.getTrustCenterViewer': z.strictObject({
+	'trustCenters.getViewer': z.strictObject({
 		slugId: pathId,
 		viewerId: pathId,
 	}),
@@ -673,7 +656,7 @@ export const vantaEndpointInputSchemas = {
 		pageCursor: z.string().min(1).optional(),
 	}),
 	'users.get': z.strictObject({ userId: pathId }),
-	'vendorAlertSettings.getVendorAlertSettings': z.strictObject({}),
+	'vendorAlertSettings.list': z.strictObject({}),
 	'vendorAlerts.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -709,7 +692,7 @@ export const vantaEndpointInputSchemas = {
 		status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
 	}),
 	'vendorAssessmentTypes.get': z.strictObject({ assessmentTypeId: pathId }),
-	'vendorAssessmentTypes.getVendorAssessmentTypeRules': z.strictObject({
+	'vendorAssessmentTypes.getRules': z.strictObject({
 		assessmentTypeId: pathId,
 	}),
 	'vendorCategories.list': z.strictObject({
@@ -775,7 +758,7 @@ export const vantaEndpointInputSchemas = {
 			.optional(),
 	}),
 	'vendors.get': z.strictObject({ vendorId: pathId }),
-	'vendors.getAssessmentsByVendorId': z.strictObject({
+	'vendors.listAssessments': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -784,7 +767,7 @@ export const vantaEndpointInputSchemas = {
 			.array(z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']))
 			.optional(),
 	}),
-	'vendors.getAssessmentById': z.strictObject({
+	'vendors.getAssessment': z.strictObject({
 		vendorId: pathId,
 		assessmentId: pathId,
 	}),
@@ -797,22 +780,22 @@ export const vantaEndpointInputSchemas = {
 		searchQuery: z.string().min(1).optional(),
 		questionId: z.string().min(1).optional(),
 	}),
-	'vendors.listVendorDocuments': z.strictObject({
+	'vendors.listDocuments': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'vendors.listVendorFourthParties': z.strictObject({
+	'vendors.listFourthParties': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'vendors.getSecurityReviewsByVendorId': z.strictObject({
+	'vendors.listSecurityReviews': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'vendors.getSecurityReviewsById': z.strictObject({
+	'vendors.getSecurityReview': z.strictObject({
 		vendorId: pathId,
 		securityReviewId: pathId,
 	}),
@@ -822,7 +805,7 @@ export const vantaEndpointInputSchemas = {
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 	}),
-	'contracts.uploadContract': z.strictObject({
+	'contracts.upload': z.strictObject({
 		body: z.strictObject({
 			file: binaryFile,
 			executedDate: z.string().min(1).optional(),
@@ -830,7 +813,7 @@ export const vantaEndpointInputSchemas = {
 			externalId: z.string().min(1).optional(),
 		}),
 	}),
-	'contracts.deleteContract': z.strictObject({ contractId: pathId }),
+	'contracts.delete': z.strictObject({ contractId: pathId }),
 	'controls.createCustomControl': z.strictObject({
 		body: z.strictObject({
 			externalId: z.string().min(1),
@@ -937,10 +920,10 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'controls.addControlFromLibrary': z.strictObject({
+	'controls.addFromLibrary': z.strictObject({
 		body: z.strictObject({ controlId: z.string().min(1) }),
 	}),
-	'controls.updateControlMetadata': z.strictObject({
+	'controls.updateMetadata': z.strictObject({
 		controlId: pathId,
 		body: z.strictObject({
 			implementationDetails: z.string().min(1).optional(),
@@ -1000,7 +983,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'controls.deleteControl': z.strictObject({ controlId: pathId }),
+	'controls.delete': z.strictObject({ controlId: pathId }),
 	'controls.addDocumentToControl': z.strictObject({
 		controlId: pathId,
 		body: z.strictObject({ documentId: z.string().min(1) }),
@@ -1009,19 +992,16 @@ export const vantaEndpointInputSchemas = {
 		controlId: pathId,
 		body: z.strictObject({ testId: z.string().min(1) }),
 	}),
-	'controls.deleteDocumentForcontrol': z.strictObject({
+	'controls.deleteDocument': z.strictObject({
 		controlId: pathId,
 		documentId: pathId,
 	}),
-	'controls.setOwnerForControl': z.strictObject({
+	'controls.setOwner': z.strictObject({
 		controlId: pathId,
 		body: z.strictObject({ userId: z.string().min(1).nullable() }),
 	}),
-	'controls.deleteTestForControl': z.strictObject({
-		controlId: pathId,
-		testId: pathId,
-	}),
-	'customerTrust.createCustomerTrustAccount': z.strictObject({
+	'controls.deleteTest': z.strictObject({ controlId: pathId, testId: pathId }),
+	'customerTrust.createAccount': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			emailDomain: z.string().min(1),
@@ -1071,10 +1051,8 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'customerTrust.deleteCustomerTrustAccount': z.strictObject({
-		accountId: pathId,
-	}),
-	'customerTrust.updateCustomerTrustAccount': z.strictObject({
+	'customerTrust.deleteAccount': z.strictObject({ accountId: pathId }),
+	'customerTrust.updateAccount': z.strictObject({
 		accountId: pathId,
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
@@ -1247,10 +1225,10 @@ export const vantaEndpointInputSchemas = {
 			'CONTROL_SHARING',
 		]),
 	}),
-	'discoveredVendors.addDiscoveredVendorToManaged': z.strictObject({
+	'discoveredVendors.addToManaged': z.strictObject({
 		discoveredVendorId: pathId,
 	}),
-	'documents.createDocument': z.strictObject({
+	'documents.create': z.strictObject({
 		body: z.strictObject({
 			title: z.string().min(1),
 			description: z.string().min(1),
@@ -1260,9 +1238,9 @@ export const vantaEndpointInputSchemas = {
 			isSensitive: z.boolean(),
 		}),
 	}),
-	'documents.deleteDocument': z.strictObject({ documentId: pathId }),
+	'documents.delete': z.strictObject({ documentId: pathId }),
 	'documents.evaluateDocument': z.strictObject({ documentId: pathId }),
-	'documents.createLinkForDocument': z.strictObject({
+	'documents.createLink': z.strictObject({
 		documentId: pathId,
 		body: z.strictObject({
 			url: z.string().min(1),
@@ -1271,16 +1249,16 @@ export const vantaEndpointInputSchemas = {
 			effectiveDate: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'documents.deleteLinkForDocument': z.strictObject({
+	'documents.deleteLink': z.strictObject({
 		documentId: pathId,
 		linkId: pathId,
 	}),
-	'documents.setOwnerForDocument': z.strictObject({
+	'documents.setOwner': z.strictObject({
 		documentId: pathId,
 		body: z.strictObject({ userId: z.string().min(1).nullable() }),
 	}),
-	'documents.submitDocumentCollection': z.strictObject({ documentId: pathId }),
-	'documents.uploadFileForDocument': z.strictObject({
+	'documents.submitCollection': z.strictObject({ documentId: pathId }),
+	'documents.uploadFile': z.strictObject({
 		documentId: pathId,
 		body: z.strictObject({
 			file: binaryFile,
@@ -1288,37 +1266,37 @@ export const vantaEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'documents.deleteFileForDocument': z.strictObject({
+	'documents.deleteFile': z.strictObject({
 		documentId: pathId,
 		uploadedFileId: pathId,
 	}),
-	'documents.getUploadedfileMedia': z.strictObject({
+	'documents.getUploadedFileMedia': z.strictObject({
 		documentId: pathId,
 		uploadedFileId: pathId,
 	}),
-	'eventLogs.listEventLogs': z.strictObject({
+	'eventLogs.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		startDate: z.string().min(1).optional(),
 	}),
-	'frameworks.createFrameworkControlsExport': z.strictObject({
+	'frameworks.createControlsExport': z.strictObject({
 		body: z.strictObject({
 			frameworkId: z.string().min(1),
 			includeEvidenceStatus: z.boolean().optional(),
 		}),
 	}),
-	'frameworks.getFrameworkControlsExport': z.strictObject({ exportId: pathId }),
+	'frameworks.getControlsExport': z.strictObject({ exportId: pathId }),
 	'frameworks.deleteCustomFramework': z.strictObject({ frameworkId: pathId }),
 	'frameworks.reactivateFramework': z.strictObject({ frameworkId: pathId }),
 	'frameworks.snoozeFramework': z.strictObject({
 		frameworkId: pathId,
 		body: z.strictObject({ snoozedUntilDate: z.string().min(1) }),
 	}),
-	'frameworks.setFrameworkVariant': z.strictObject({
+	'frameworks.setVariant': z.strictObject({
 		frameworkId: pathId,
 		body: z.strictObject({ variantIds: z.array(z.string().min(1)) }),
 	}),
-	'groups.createGroup': z.strictObject({
+	'groups.create': z.strictObject({
 		body: z.strictObject({
 			pointOfContactEmail: z.string().min(1).optional().nullable(),
 			description: z.string().min(1).optional().nullable(),
@@ -1328,7 +1306,7 @@ export const vantaEndpointInputSchemas = {
 	'groups.importIdpGroups': z.strictObject({
 		body: z.strictObject({ idpGroupIds: z.array(z.string().min(1)).min(1) }),
 	}),
-	'groups.updateGroup': z.strictObject({
+	'groups.update': z.strictObject({
 		groupId: pathId,
 		body: z.strictObject({
 			pointOfContactEmail: z.string().min(1).optional().nullable(),
@@ -1336,7 +1314,7 @@ export const vantaEndpointInputSchemas = {
 			name: z.string().min(1).optional(),
 		}),
 	}),
-	'groups.deleteGroup': z.strictObject({ groupId: pathId }),
+	'groups.delete': z.strictObject({ groupId: pathId }),
 	'groups.addPeopleToGroup': z.strictObject({
 		groupId: pathId,
 		body: z.strictObject({
@@ -1416,7 +1394,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'knowledgeBase.updateAnswerLibraryEntryRoute': z.strictObject({
+	'knowledgeBase.updateAnswerLibraryEntry': z.strictObject({
 		id: pathId,
 		body: z.strictObject({
 			question: z.string().min(1).optional(),
@@ -1436,14 +1414,14 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'knowledgeBase.deleteAnswerLibraryEntryRoute': z.strictObject({ id: pathId }),
-	'knowledgeBase.verifyAnswerLibraryEntryRoute': z.strictObject({
+	'knowledgeBase.deleteAnswerLibraryEntry': z.strictObject({ id: pathId }),
+	'knowledgeBase.verifyAnswerLibraryEntry': z.strictObject({
 		id: pathId,
 		body: z
 			.strictObject({ expirationDate: z.string().min(1).optional() })
 			.optional(),
 	}),
-	'knowledgeBase.listKnowledgeBaseResources': z.strictObject({
+	'knowledgeBase.listResources': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		q: z.string().min(1).optional(),
@@ -1549,9 +1527,9 @@ export const vantaEndpointInputSchemas = {
 			categoryId: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'knowledgeBase.getKnowledgeBaseResource': z.strictObject({ id: pathId }),
-	'knowledgeBase.deleteKnowledgeBaseResource': z.strictObject({ id: pathId }),
-	'knowledgeBase.verifyKnowledgeBaseResource': z.strictObject({
+	'knowledgeBase.getResource': z.strictObject({ id: pathId }),
+	'knowledgeBase.deleteResource': z.strictObject({ id: pathId }),
+	'knowledgeBase.verifyResource': z.strictObject({
 		id: pathId,
 		body: z
 			.strictObject({ expirationDate: z.string().min(1).optional() })
@@ -1660,7 +1638,7 @@ export const vantaEndpointInputSchemas = {
 			channels: z.array(z.enum(['EMAIL', 'SLACK'])).optional(),
 		}),
 	}),
-	'riskScenarios.createRiskScenario': z.strictObject({
+	'riskScenarios.create': z.strictObject({
 		body: z.strictObject({
 			description: z.string().min(1),
 			detailedDescription: z.string().min(1).optional(),
@@ -1693,7 +1671,7 @@ export const vantaEndpointInputSchemas = {
 			identificationDate: z.string().min(1).optional(),
 		}),
 	}),
-	'riskScenarios.updateRiskScenario': z.strictObject({
+	'riskScenarios.update': z.strictObject({
 		riskScenarioId: pathId,
 		body: z.strictObject({
 			description: z.string().min(1).optional(),
@@ -1727,27 +1705,25 @@ export const vantaEndpointInputSchemas = {
 			identificationDate: z.string().min(1).optional(),
 		}),
 	}),
-	'riskScenarios.archiveRiskScenario': z.strictObject({
-		riskScenarioId: pathId,
-	}),
+	'riskScenarios.archive': z.strictObject({ riskScenarioId: pathId }),
 	'riskScenarios.cancelRiskScenarioApprovalRequest': z.strictObject({
 		riskScenarioId: pathId,
 	}),
-	'riskScenarios.createRiskScenarioControl': z.strictObject({
+	'riskScenarios.createControl': z.strictObject({
 		riskScenarioId: pathId,
 		body: z.strictObject({
 			controlId: z.string().min(1),
 			controlType: z.enum(['EXISTING', 'TREATMENT_PLAN']).optional(),
 		}),
 	}),
-	'riskScenarios.updateRiskScenarioControl': z.strictObject({
+	'riskScenarios.updateControl': z.strictObject({
 		riskScenarioId: pathId,
 		controlId: pathId,
 		body: z.strictObject({
 			controlType: z.enum(['EXISTING', 'TREATMENT_PLAN']),
 		}),
 	}),
-	'riskScenarios.deleteRiskScenarioControl': z.strictObject({
+	'riskScenarios.deleteControl': z.strictObject({
 		riskScenarioId: pathId,
 		controlId: pathId,
 	}),
@@ -1840,7 +1816,7 @@ export const vantaEndpointInputSchemas = {
 		riskScenarioId: pathId,
 		body: z.strictObject({ comment: z.string().min(1).optional() }),
 	}),
-	'riskTasks.updateRiskTask': z.strictObject({
+	'riskTasks.update': z.strictObject({
 		riskTaskId: pathId,
 		body: z.strictObject({ dueDate: z.string().min(1) }),
 	}),
@@ -1851,7 +1827,7 @@ export const vantaEndpointInputSchemas = {
 			.optional(),
 	}),
 	'riskTasks.reopenRiskTask': z.strictObject({ riskTaskId: pathId }),
-	'taskRequirementSets.createTaskRequirementSet': z.strictObject({
+	'taskRequirementSets.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
@@ -2019,14 +1995,14 @@ export const vantaEndpointInputSchemas = {
 			}),
 		]),
 	}),
-	'taskRequirementSets.updateTaskRequirementSetDetails': z.strictObject({
+	'taskRequirementSets.updateDetails': z.strictObject({
 		requirementSetId: pathId,
 		body: z.strictObject({
 			description: z.string().min(1).optional(),
 			name: z.string().min(1).optional(),
 		}),
 	}),
-	'taskRequirementSets.updateTaskRequirementSetRequirements': z.strictObject({
+	'taskRequirementSets.updateRequirements': z.strictObject({
 		requirementSetId: pathId,
 		body: z.strictObject({
 			onboarding: z
@@ -2168,7 +2144,7 @@ export const vantaEndpointInputSchemas = {
 		testId: pathId,
 		entityId: pathId,
 	}),
-	'trustCenters.updateTrustCenter': z.strictObject({
+	'trustCenters.update': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			title: z.string().min(1).optional().nullable(),
@@ -2201,7 +2177,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'trustCenters.approveTrustCenterAccessRequest': z.strictObject({
+	'trustCenters.approveAccessRequest': z.strictObject({
 		slugId: pathId,
 		accessRequestId: pathId,
 		body: z.strictObject({
@@ -2211,7 +2187,7 @@ export const vantaEndpointInputSchemas = {
 			accessLevel: z.enum(['FULL_ACCESS', 'PARTIAL_ACCESS']).optional(),
 		}),
 	}),
-	'trustCenters.denyTrustCenterAccessRequest': z.strictObject({
+	'trustCenters.denyAccessRequest': z.strictObject({
 		slugId: pathId,
 		accessRequestId: pathId,
 		body: z
@@ -2393,15 +2369,15 @@ export const vantaEndpointInputSchemas = {
 		frameworkId: pathId,
 		body: z.strictObject({ file: binaryFile }),
 	}),
-	'trustCenters.addTrustCenterControlCategory': z.strictObject({
+	'trustCenters.addControlCategory': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.upsertTrustCenterControlCategoriesOrder': z.strictObject({
+	'trustCenters.upsertControlCategoriesOrder': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ orderedCategoryIds: z.array(z.string().min(1)) }),
 	}),
-	'trustCenters.updateTrustCenterControlCategory': z.strictObject({
+	'trustCenters.updateControlCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 		body: z.strictObject({
@@ -2418,11 +2394,11 @@ export const vantaEndpointInputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterControlCategory': z.strictObject({
+	'trustCenters.deleteControlCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 	}),
-	'trustCenters.updateTrustCenterControlsInCategory': z.strictObject({
+	'trustCenters.updateControlsInCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 		body: z.strictObject({
@@ -2430,12 +2406,12 @@ export const vantaEndpointInputSchemas = {
 			controlsToRemove: z.array(z.string().min(1)),
 		}),
 	}),
-	'trustCenters.upsertTrustCenterControlsInCategoryOrder': z.strictObject({
+	'trustCenters.upsertControlsInCategoryOrder': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 		body: z.strictObject({ orderedControlIds: z.array(z.string().min(1)) }),
 	}),
-	'trustCenters.addControlToTrustCenter': z.strictObject({
+	'trustCenters.addControlTo': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			controlId: z.string().min(1),
@@ -2458,11 +2434,11 @@ export const vantaEndpointInputSchemas = {
 			tags: z.array(z.string().min(1)),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterControl': z.strictObject({
+	'trustCenters.deleteControl': z.strictObject({
 		slugId: pathId,
 		controlId: pathId,
 	}),
-	'trustCenters.upsertTrustCenterDataCollected': z.strictObject({
+	'trustCenters.upsertDataCollected': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			dataCollected: z.array(
@@ -2474,20 +2450,20 @@ export const vantaEndpointInputSchemas = {
 			dataCollectedHeading: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'trustCenters.addTrustCenterFaqCategory': z.strictObject({
+	'trustCenters.addFaqCategory': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.updateTrustCenterFaqCategory': z.strictObject({
+	'trustCenters.updateFaqCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.deleteTrustCenterFaqCategory': z.strictObject({
+	'trustCenters.deleteFaqCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 	}),
-	'trustCenters.createTrustCenterFaq': z.strictObject({
+	'trustCenters.createFaq': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			question: z.string().min(1),
@@ -2495,7 +2471,7 @@ export const vantaEndpointInputSchemas = {
 			categoryId: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'trustCenters.updateTrustCenterFaq': z.strictObject({
+	'trustCenters.updateFaq': z.strictObject({
 		slugId: pathId,
 		faqId: pathId,
 		body: z.strictObject({
@@ -2504,33 +2480,30 @@ export const vantaEndpointInputSchemas = {
 			categoryId: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterFaq': z.strictObject({
-		slugId: pathId,
-		faqId: pathId,
-	}),
-	'trustCenters.uploadTrustCenterFavicon': z.strictObject({
+	'trustCenters.deleteFaq': z.strictObject({ slugId: pathId, faqId: pathId }),
+	'trustCenters.uploadFavicon': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ favicon: binaryFile }),
 	}),
-	'trustCenters.addTrustCenterResourceCategory': z.strictObject({
+	'trustCenters.addResourceCategory': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.upsertTrustCenterResourceCategoriesOrder': z.strictObject({
+	'trustCenters.upsertResourceCategoriesOrder': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({ categoryIds: z.array(z.string().min(1)) }),
 	}),
-	'trustCenters.updateTrustCenterResourceCategory': z.strictObject({
+	'trustCenters.updateResourceCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.deleteTrustCenterResourceCategory': z.strictObject({
+	'trustCenters.deleteResourceCategory': z.strictObject({
 		slugId: pathId,
 		categoryId: pathId,
 	}),
-	'trustCenters.listTrustCenterResources': z.strictObject({ slugId: pathId }),
-	'trustCenters.createTrustCenterResource': z.strictObject({
+	'trustCenters.listResources': z.strictObject({ slugId: pathId }),
+	'trustCenters.createResource': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			file: binaryFile,
@@ -2539,11 +2512,11 @@ export const vantaEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'trustCenters.getTrustCenterResource': z.strictObject({
+	'trustCenters.getResource': z.strictObject({
 		slugId: pathId,
 		resourceId: pathId,
 	}),
-	'trustCenters.updateTrustCenterResource': z.strictObject({
+	'trustCenters.updateResource': z.strictObject({
 		slugId: pathId,
 		resourceId: pathId,
 		body: z.strictObject({
@@ -2552,15 +2525,15 @@ export const vantaEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterResource': z.strictObject({
+	'trustCenters.deleteResource': z.strictObject({
 		slugId: pathId,
 		resourceId: pathId,
 	}),
-	'trustCenters.getTrustCenterResourceMedia': z.strictObject({
+	'trustCenters.getResourceMedia': z.strictObject({
 		slugId: pathId,
 		resourceId: pathId,
 	}),
-	'trustCenters.createTrustCenterSubprocessor': z.strictObject({
+	'trustCenters.createSubprocessor': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -2570,7 +2543,7 @@ export const vantaEndpointInputSchemas = {
 			purpose: z.string().min(1).optional(),
 		}),
 	}),
-	'trustCenters.updateTrustCenterSubprocessor': z.strictObject({
+	'trustCenters.updateSubprocessor': z.strictObject({
 		slugId: pathId,
 		subprocessorId: pathId,
 		body: z.strictObject({
@@ -2579,27 +2552,27 @@ export const vantaEndpointInputSchemas = {
 			purpose: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterSubprocessor': z.strictObject({
+	'trustCenters.deleteSubprocessor': z.strictObject({
 		slugId: pathId,
 		subprocessorId: pathId,
 	}),
-	'trustCenters.createTrustCenterSubscriberGroup': z.strictObject({
+	'trustCenters.createSubscriberGroup': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			name: z.string().min(1),
 			subscriberIds: z.array(z.string().min(1)),
 		}),
 	}),
-	'trustCenters.updateTrustCenterSubscriberGroup': z.strictObject({
+	'trustCenters.updateSubscriberGroup': z.strictObject({
 		slugId: pathId,
 		subscriberGroupId: pathId,
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'trustCenters.deleteTrustCenterSubscriberGroup': z.strictObject({
+	'trustCenters.deleteSubscriberGroup': z.strictObject({
 		slugId: pathId,
 		subscriberGroupId: pathId,
 	}),
-	'trustCenters.createTrustCenterSubscriber': z.strictObject({
+	'trustCenters.createSubscriber': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			email: z.string().min(1),
@@ -2607,16 +2580,16 @@ export const vantaEndpointInputSchemas = {
 			shouldSkipEmailVerification: z.boolean().optional(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterSubscriber': z.strictObject({
+	'trustCenters.deleteSubscriber': z.strictObject({
 		slugId: pathId,
 		subscriberId: pathId,
 	}),
-	'trustCenters.upsertGroupsForTrustCenterSubscriber': z.strictObject({
+	'trustCenters.upsertGroupsForSubscriber': z.strictObject({
 		slugId: pathId,
 		subscriberId: pathId,
 		body: z.strictObject({ groupIds: z.array(z.string().min(1)) }),
 	}),
-	'trustCenters.createTrustCenterUpdate': z.strictObject({
+	'trustCenters.createUpdate': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			title: z.string().min(1),
@@ -2643,7 +2616,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'trustCenters.updateTrustCenterUpdate': z.strictObject({
+	'trustCenters.updateUpdate': z.strictObject({
 		slugId: pathId,
 		updateId: pathId,
 		body: z.strictObject({
@@ -2668,7 +2641,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'trustCenters.deleteTrustCenterUpdate': z.strictObject({
+	'trustCenters.deleteUpdate': z.strictObject({
 		slugId: pathId,
 		updateId: pathId,
 	}),
@@ -2676,7 +2649,7 @@ export const vantaEndpointInputSchemas = {
 		slugId: pathId,
 		updateId: pathId,
 	}),
-	'trustCenters.sendTrustCenterUpdateNotifications': z.strictObject({
+	'trustCenters.sendUpdateNotifications': z.strictObject({
 		slugId: pathId,
 		updateId: pathId,
 		body: z.strictObject({
@@ -2704,7 +2677,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'trustCenters.upsertTrustCenterVideos': z.strictObject({
+	'trustCenters.upsertVideos': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			videos: z.array(
@@ -2717,7 +2690,7 @@ export const vantaEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'trustCenters.addTrustCenterViewer': z.strictObject({
+	'trustCenters.addViewer': z.strictObject({
 		slugId: pathId,
 		body: z.strictObject({
 			email: z.string().min(1),
@@ -2730,11 +2703,11 @@ export const vantaEndpointInputSchemas = {
 			customerTrustAccountId: z.string().min(1).optional(),
 		}),
 	}),
-	'trustCenters.removeTrustCenterViewer': z.strictObject({
+	'trustCenters.removeViewer': z.strictObject({
 		slugId: pathId,
 		viewerId: pathId,
 	}),
-	'trustCenters.updateTrustCenterViewer': z.strictObject({
+	'trustCenters.updateViewer': z.strictObject({
 		slugId: pathId,
 		viewerId: pathId,
 		body: z.strictObject({
@@ -2745,7 +2718,7 @@ export const vantaEndpointInputSchemas = {
 			customerTrustAccountId: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'trustCenters.sendTrustCenterViewerInviteReminder': z.strictObject({
+	'trustCenters.sendViewerInviteReminder': z.strictObject({
 		slugId: pathId,
 		viewerId: pathId,
 	}),
@@ -2754,7 +2727,7 @@ export const vantaEndpointInputSchemas = {
 			updates: z.array(z.strictObject({ id: z.string().min(1) })).min(1),
 		}),
 	}),
-	'vendorAlertSettings.updateVendorAlertSettings': z.strictObject({
+	'vendorAlertSettings.update': z.strictObject({
 		body: z.strictObject({
 			changes: z.array(
 				z.strictObject({
@@ -2788,39 +2761,38 @@ export const vantaEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'vendorAlerts.updateVendorAlerts': z.strictObject({
+	'vendorAlerts.update': z.strictObject({
 		body: z.strictObject({
 			alertIds: z.array(z.string().min(1)).min(1),
 			status: z.enum(['OPEN', 'ESCALATED', 'RESOLVED', 'NOT_RELEVANT']),
 		}),
 	}),
-	'vendorCategories.createVendorCategory': z.strictObject({
+	'vendorCategories.create': z.strictObject({
 		body: z.strictObject({
 			label: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'vendorCategories.updateVendorCategory': z.strictObject({
+	'vendorCategories.update': z.strictObject({
 		categoryId: pathId,
 		body: z.strictObject({
 			label: z.string().min(1).optional(),
 			description: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'vendorCategories.deleteVendorCategory': z.strictObject({
+	'vendorCategories.delete': z.strictObject({
 		categoryId: pathId,
 		body: z.strictObject({
 			replacementCategoryId: z.string().min(1).nullable(),
 		}),
 	}),
-	'vendorSecurityIncidentAlerts.updateVendorSecurityIncidentAlerts':
-		z.strictObject({
-			body: z.strictObject({
-				alertIds: z.array(z.string().min(1)).min(1),
-				resolutionState: z.enum(['OPEN', 'RESOLVED']),
-			}),
+	'vendorSecurityIncidentAlerts.update': z.strictObject({
+		body: z.strictObject({
+			alertIds: z.array(z.string().min(1)).min(1),
+			resolutionState: z.enum(['OPEN', 'RESOLVED']),
 		}),
-	'vendors.createVendor': z.strictObject({
+	}),
+	'vendors.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			websiteUrl: z.string().min(1).optional(),
@@ -3179,8 +3151,8 @@ export const vantaEndpointInputSchemas = {
 		parentVendorId: pathId,
 		engagementVendorId: pathId,
 	}),
-	'vendors.deleteById': z.strictObject({ vendorId: pathId }),
-	'vendors.updateVendor': z.strictObject({
+	'vendors.delete': z.strictObject({ vendorId: pathId }),
+	'vendors.update': z.strictObject({
 		vendorId: pathId,
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
@@ -3537,7 +3509,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'vendors.startAssessmentForVendor': z.strictObject({
+	'vendors.startAssessment': z.strictObject({
 		vendorId: pathId,
 		body: z.strictObject({ assessmentTypeId: z.string().min(1) }),
 	}),
@@ -3575,7 +3547,7 @@ export const vantaEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'vendors.listVendorExternalFindings': z.strictObject({
+	'vendors.listExternalFindings': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -3610,18 +3582,18 @@ export const vantaEndpointInputSchemas = {
 		sort: z.enum(['firstSeenDate', 'severity', 'title']).optional(),
 		direction: z.enum(['asc', 'desc']).optional(),
 	}),
-	'vendors.getVendorExternalFinding': z.strictObject({
+	'vendors.getExternalFinding': z.strictObject({
 		vendorId: pathId,
 		findingId: pathId,
 	}),
-	'vendors.listVendorFindings': z.strictObject({
+	'vendors.listFindings': z.strictObject({
 		vendorId: pathId,
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		securityReviewId: z.string().min(1).optional(),
 		documentId: z.string().min(1).optional(),
 	}),
-	'vendors.createVendorFinding': z.strictObject({
+	'vendors.createFinding': z.strictObject({
 		vendorId: pathId,
 		body: z.strictObject({
 			content: z.string().min(1),
@@ -3636,7 +3608,7 @@ export const vantaEndpointInputSchemas = {
 			documentId: z.string().min(1).optional(),
 		}),
 	}),
-	'vendors.updateVendorFinding': z.strictObject({
+	'vendors.updateFinding': z.strictObject({
 		vendorId: pathId,
 		findingId: pathId,
 		body: z.strictObject({
@@ -3650,7 +3622,7 @@ export const vantaEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'vendors.deleteFindingById': z.strictObject({
+	'vendors.deleteFinding': z.strictObject({
 		vendorId: pathId,
 		findingId: pathId,
 	}),
@@ -3664,16 +3636,16 @@ export const vantaEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'vendors.deleteSecurityReviewDocumentById': z.strictObject({
+	'vendors.deleteSecurityReviewDocument': z.strictObject({
 		vendorId: pathId,
 		securityReviewId: pathId,
 		documentId: pathId,
 	}),
-	'vendors.setStatusForVendor': z.strictObject({
+	'vendors.setStatus': z.strictObject({
 		vendorId: pathId,
 		body: z.strictObject({ status: z.string().min(1) }),
 	}),
-	'vulnerabilities.listVulnerabilities': z.strictObject({
+	'vulnerabilities.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		isDeactivated: z.boolean().optional(),
@@ -3707,10 +3679,8 @@ export const vantaEndpointInputSchemas = {
 			updates: z.array(z.strictObject({ id: z.string().min(1) })).min(1),
 		}),
 	}),
-	'vulnerabilities.getVulnerability': z.strictObject({
-		vulnerabilityId: pathId,
-	}),
-	'vulnerabilityRemediations.listVulnerabilityRemediations': z.strictObject({
+	'vulnerabilities.get': z.strictObject({ vulnerabilityId: pathId }),
+	'vulnerabilityRemediations.list': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
 		integrationId: z.string().min(1).optional(),
@@ -3732,7 +3702,7 @@ export const vantaEndpointInputSchemas = {
 					.min(1),
 			}),
 		}),
-	'vulnerableAssets.listVulnerableAssets': z.strictObject({
+	'vulnerableAssets.list': z.strictObject({
 		q: z.string().min(1).optional(),
 		pageSize: z.number().int().min(1).max(100).optional(),
 		pageCursor: z.string().min(1).optional(),
@@ -3752,9 +3722,7 @@ export const vantaEndpointInputSchemas = {
 			.optional(),
 		assetExternalAccountId: z.string().min(1).optional(),
 	}),
-	'vulnerableAssets.getVulnerableAsset': z.strictObject({
-		vulnerableAssetId: pathId,
-	}),
+	'vulnerableAssets.get': z.strictObject({ vulnerableAssetId: pathId }),
 };
 export const vantaEndpointOutputSchemas = {
 	'businessUnits.list': z.looseObject({
@@ -3910,7 +3878,7 @@ export const vantaEndpointOutputSchemas = {
 		status: z.string(),
 		note: z.string().nullable(),
 	}),
-	'controls.listDocumentsForControl': z.looseObject({
+	'controls.listDocuments': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -3933,7 +3901,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'controls.listTestsForControl': z.looseObject({
+	'controls.listTests': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -3992,7 +3960,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'customerTrust.listCustomerTrustAccounts': z.looseObject({
+	'customerTrust.listAccounts': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4043,7 +4011,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'customerTrust.getCustomerTrustAccount': z.looseObject({
+	'customerTrust.getAccount': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		emailDomain: z.string(),
@@ -4419,7 +4387,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'discoveredVendors.listDiscoveredVendorAccounts': z.looseObject({
+	'discoveredVendors.listAccounts': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.union([
@@ -4496,7 +4464,7 @@ export const vantaEndpointOutputSchemas = {
 		reminderWindow: z.string().nullable(),
 		subscribers: z.array(z.string()),
 	}),
-	'documents.listControlsForDocument': z.looseObject({
+	'documents.listControls': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4512,10 +4480,8 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'documents.getDocumentDraftEvaluation': z.looseObject({
-		summary: z.string(),
-	}),
-	'documents.listLinksForDocument': z.looseObject({
+	'documents.getDraftEvaluation': z.looseObject({ summary: z.string() }),
+	'documents.listLinks': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4535,7 +4501,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'documents.listFilesForDocument': z.looseObject({
+	'documents.listFiles': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4586,7 +4552,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'fourthParties.listFourthPartyVendors': z.looseObject({
+	'fourthParties.listVendors': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4695,7 +4661,7 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'frameworks.listControlsForFramework': z.looseObject({
+	'frameworks.listControls': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -4782,7 +4748,7 @@ export const vantaEndpointOutputSchemas = {
 			.looseObject({ email: z.string(), displayName: z.string() })
 			.nullable(),
 	}),
-	'groups.getGroupMembers': z.array(
+	'groups.getMembers': z.array(
 		z.looseObject({
 			id: z.string(),
 			userId: z.string().nullable(),
@@ -4915,7 +4881,7 @@ export const vantaEndpointOutputSchemas = {
 			programScopeIds: z.array(z.string()).optional().nullable(),
 		}),
 	),
-	'groups.getGroupTaskRequirementSet': z.looseObject({
+	'groups.getTaskRequirementSet': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -5924,7 +5890,7 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskScenarios.listRiskScenarioControls': z.looseObject({
+	'riskScenarios.listControls': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({ controlId: z.string(), controlType: z.string() }),
@@ -5994,7 +5960,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'riskSettings.getRiskSettings': z.looseObject({
+	'riskSettings.list': z.looseObject({
 		scoreProfile: z
 			.looseObject({
 				profileType: z.string(),
@@ -6294,7 +6260,7 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'tests.getTestEntities': z.looseObject({
+	'tests.getEntities': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6338,7 +6304,7 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'trustCenters.listTrustCenterAccessRequests': z.looseObject({
+	'trustCenters.listAccessRequests': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6361,7 +6327,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterAccessRequest': z.looseObject({
+	'trustCenters.getAccessRequest': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		name: z.string(),
@@ -6372,7 +6338,7 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'trustCenters.listTrustCenterActivityEvents': z.looseObject({
+	'trustCenters.listActivityEvents': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6414,7 +6380,7 @@ export const vantaEndpointOutputSchemas = {
 		),
 		isSectionVisible: z.boolean(),
 	}),
-	'trustCenters.getTrustCenterControlCategories': z.looseObject({
+	'trustCenters.getControlCategories': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -6424,13 +6390,13 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.getTrustCenterControlCategory': z.looseObject({
+	'trustCenters.getControlCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.listTrustCenterControls': z.looseObject({
+	'trustCenters.listControls': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6457,7 +6423,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterControl': z.looseObject({
+	'trustCenters.getControl': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string(),
@@ -6472,15 +6438,15 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'trustCenters.listTrustCenterDataCollected': z.looseObject({
+	'trustCenters.listDataCollected': z.looseObject({
 		results: z.array(
 			z.looseObject({ dataCollected: z.string(), status: z.string() }),
 		),
 	}),
-	'trustCenters.listTrustCenterFaqCategories': z.looseObject({
+	'trustCenters.listFaqCategories': z.looseObject({
 		results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.listTrustCenterFaqs': z.looseObject({
+	'trustCenters.listFaqs': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -6492,13 +6458,13 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.getTrustCenterFaq': z.looseObject({
+	'trustCenters.getFaq': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
 		category: z.looseObject({ id: z.string(), name: z.string() }).nullable(),
 	}),
-	'trustCenters.listTrustCenterHistoricalAccessRequests': z.looseObject({
+	'trustCenters.listHistoricalAccessRequests': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6523,10 +6489,10 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.listTrustCenterResourceCategories': z.looseObject({
+	'trustCenters.listResourceCategories': z.looseObject({
 		results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.listTrustCenterSubprocessors': z.looseObject({
+	'trustCenters.listSubprocessors': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -6540,7 +6506,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.getTrustCenterSubprocessor': z.looseObject({
+	'trustCenters.getSubprocessor': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -6550,7 +6516,7 @@ export const vantaEndpointOutputSchemas = {
 		categoryId: z.string().nullable(),
 		categoryName: z.string().nullable(),
 	}),
-	'trustCenters.listTrustCenterSubscriberGroups': z.looseObject({
+	'trustCenters.listSubscriberGroups': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6568,13 +6534,13 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterSubscriberGroup': z.looseObject({
+	'trustCenters.getSubscriberGroup': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		subscriberIds: z.array(z.string()),
 		creationDate: z.string(),
 	}),
-	'trustCenters.listTrustCenterSubscribers': z.looseObject({
+	'trustCenters.listSubscribers': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6594,7 +6560,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterSubscriber': z.looseObject({
+	'trustCenters.getSubscriber': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		isEmailVerified: z.boolean(),
@@ -6602,7 +6568,7 @@ export const vantaEndpointOutputSchemas = {
 		customerTrustAccountId: z.string().nullable(),
 		groups: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.listTrustCenterUpdates': z.looseObject({
+	'trustCenters.listUpdates': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6626,7 +6592,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterUpdate': z.looseObject({
+	'trustCenters.getUpdate': z.looseObject({
 		id: z.string(),
 		title: z.string(),
 		description: z.string(),
@@ -6637,12 +6603,12 @@ export const vantaEndpointOutputSchemas = {
 		notifiedEmails: z.array(z.string()).optional().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'trustCenters.listTrustCenterVideos': z.looseObject({
+	'trustCenters.listVideos': z.looseObject({
 		results: z.array(
 			z.looseObject({ id: z.string(), url: z.string(), title: z.string() }),
 		),
 	}),
-	'trustCenters.listTrustCenterViewers': z.looseObject({
+	'trustCenters.listViewers': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -6704,7 +6670,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'trustCenters.getTrustCenterViewer': z.looseObject({
+	'trustCenters.getViewer': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		name: z.string().nullable(),
@@ -6778,7 +6744,7 @@ export const vantaEndpointOutputSchemas = {
 		displayName: z.string(),
 		isActive: z.boolean(),
 	}),
-	'vendorAlertSettings.getVendorAlertSettings': z.looseObject({
+	'vendorAlertSettings.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				category: z.string(),
@@ -6852,7 +6818,7 @@ export const vantaEndpointOutputSchemas = {
 		status: z.string(),
 		audience: z.string(),
 	}),
-	'vendorAssessmentTypes.getVendorAssessmentTypeRules': z.looseObject({
+	'vendorAssessmentTypes.getRules': z.looseObject({
 		assessmentTypeId: z.string(),
 		rules: z.array(
 			z.looseObject({
@@ -7166,7 +7132,7 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vendors.getAssessmentsByVendorId': z.looseObject({
+	'vendors.listAssessments': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -7210,7 +7176,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.getAssessmentById': z.looseObject({
+	'vendors.getAssessment': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		status: z.string(),
@@ -7301,7 +7267,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.listVendorDocuments': z.looseObject({
+	'vendors.listDocuments': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -7328,7 +7294,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.listVendorFourthParties': z.looseObject({
+	'vendors.listFourthParties': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -7352,7 +7318,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.getSecurityReviewsByVendorId': z.looseObject({
+	'vendors.listSecurityReviews': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -7391,7 +7357,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.getSecurityReviewsById': z.looseObject({
+	'vendors.getSecurityReview': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		decisionNotes: z.string().nullable(),
@@ -7445,7 +7411,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'contracts.uploadContract': z.looseObject({
+	'contracts.upload': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
 		name: z.string(),
@@ -7453,7 +7419,7 @@ export const vantaEndpointOutputSchemas = {
 		executedDate: z.string().nullable(),
 		creationDate: z.string(),
 	}),
-	'contracts.deleteContract': z.null(),
+	'contracts.delete': z.null(),
 	'controls.createCustomControl': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
@@ -7479,7 +7445,7 @@ export const vantaEndpointOutputSchemas = {
 		modificationDate: z.string().nullable(),
 		implementationDetails: z.string().optional().nullable(),
 	}),
-	'controls.addControlFromLibrary': z.looseObject({
+	'controls.addFromLibrary': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
 		name: z.string(),
@@ -7504,7 +7470,7 @@ export const vantaEndpointOutputSchemas = {
 		modificationDate: z.string().nullable(),
 		implementationDetails: z.string().optional().nullable(),
 	}),
-	'controls.updateControlMetadata': z.looseObject({
+	'controls.updateMetadata': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
 		name: z.string(),
@@ -7535,7 +7501,7 @@ export const vantaEndpointOutputSchemas = {
 		status: z.string(),
 		note: z.string().nullable(),
 	}),
-	'controls.deleteControl': z.null(),
+	'controls.delete': z.null(),
 	'controls.addDocumentToControl': z.looseObject({
 		document: z.looseObject({
 			id: z.string(),
@@ -7631,8 +7597,8 @@ export const vantaEndpointOutputSchemas = {
 			implementationDetails: z.string().optional().nullable(),
 		}),
 	}),
-	'controls.deleteDocumentForcontrol': z.null(),
-	'controls.setOwnerForControl': z.looseObject({
+	'controls.deleteDocument': z.null(),
+	'controls.setOwner': z.looseObject({
 		id: z.string(),
 		externalId: z.string().nullable(),
 		name: z.string(),
@@ -7657,8 +7623,8 @@ export const vantaEndpointOutputSchemas = {
 		modificationDate: z.string().nullable(),
 		implementationDetails: z.string().optional().nullable(),
 	}),
-	'controls.deleteTestForControl': z.null(),
-	'customerTrust.createCustomerTrustAccount': z.looseObject({
+	'controls.deleteTest': z.null(),
+	'customerTrust.createAccount': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		emailDomain: z.string(),
@@ -7694,8 +7660,8 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'customerTrust.deleteCustomerTrustAccount': z.null(),
-	'customerTrust.updateCustomerTrustAccount': z.looseObject({
+	'customerTrust.deleteAccount': z.null(),
+	'customerTrust.updateAccount': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		emailDomain: z.string(),
@@ -8347,7 +8313,7 @@ export const vantaEndpointOutputSchemas = {
 	}),
 	'customerTrust.addTagCategoryProductContext': z.null(),
 	'customerTrust.removeTagCategoryProductContext': z.null(),
-	'discoveredVendors.addDiscoveredVendorToManaged': z.looseObject({
+	'discoveredVendors.addToManaged': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		websiteUrl: z.string().nullable(),
@@ -8410,7 +8376,7 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'documents.createDocument': z.looseObject({
+	'documents.create': z.looseObject({
 		id: z.string(),
 		ownerId: z.string().nullable(),
 		category: z.string(),
@@ -8421,9 +8387,9 @@ export const vantaEndpointOutputSchemas = {
 		uploadStatusDate: z.string().nullable(),
 		url: z.string().nullable(),
 	}),
-	'documents.deleteDocument': z.null(),
+	'documents.delete': z.null(),
 	'documents.evaluateDocument': z.null(),
-	'documents.createLinkForDocument': z.looseObject({
+	'documents.createLink': z.looseObject({
 		id: z.string(),
 		creationDate: z.string(),
 		effectiveDate: z.string().nullable(),
@@ -8431,8 +8397,8 @@ export const vantaEndpointOutputSchemas = {
 		url: z.string(),
 		description: z.string(),
 	}),
-	'documents.deleteLinkForDocument': z.null(),
-	'documents.setOwnerForDocument': z.looseObject({
+	'documents.deleteLink': z.null(),
+	'documents.setOwner': z.looseObject({
 		id: z.string(),
 		ownerId: z.string().nullable(),
 		category: z.string(),
@@ -8443,8 +8409,8 @@ export const vantaEndpointOutputSchemas = {
 		uploadStatusDate: z.string().nullable(),
 		url: z.string().nullable(),
 	}),
-	'documents.submitDocumentCollection': z.null(),
-	'documents.uploadFileForDocument': z.looseObject({
+	'documents.submitCollection': z.null(),
+	'documents.uploadFile': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
 		title: z.string(),
@@ -8457,9 +8423,9 @@ export const vantaEndpointOutputSchemas = {
 		effectiveDate: z.string().nullable(),
 		url: z.string(),
 	}),
-	'documents.deleteFileForDocument': z.null(),
-	'documents.getUploadedfileMedia': download,
-	'eventLogs.listEventLogs': z.looseObject({
+	'documents.deleteFile': z.null(),
+	'documents.getUploadedFileMedia': download,
+	'eventLogs.list': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -8478,11 +8444,11 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'frameworks.createFrameworkControlsExport': z.looseObject({
+	'frameworks.createControlsExport': z.looseObject({
 		exportId: z.string(),
 		status: z.string(),
 	}),
-	'frameworks.getFrameworkControlsExport': z.union([
+	'frameworks.getControlsExport': z.union([
 		z.looseObject({ exportId: z.string(), status: z.string() }),
 		z.looseObject({
 			exportId: z.string(),
@@ -8503,11 +8469,11 @@ export const vantaEndpointOutputSchemas = {
 		snoozedUntilDate: z.string().nullable(),
 		hasChanged: z.boolean(),
 	}),
-	'frameworks.setFrameworkVariant': z.looseObject({
+	'frameworks.setVariant': z.looseObject({
 		frameworkId: z.string(),
 		variantIds: z.array(z.string()),
 	}),
-	'groups.createGroup': z.looseObject({
+	'groups.create': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		creationDate: z.string().nullable(),
@@ -8535,7 +8501,7 @@ export const vantaEndpointOutputSchemas = {
 			]),
 		),
 	}),
-	'groups.updateGroup': z.looseObject({
+	'groups.update': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		creationDate: z.string().nullable(),
@@ -8546,7 +8512,7 @@ export const vantaEndpointOutputSchemas = {
 			.looseObject({ email: z.string(), displayName: z.string() })
 			.nullable(),
 	}),
-	'groups.deleteGroup': z.null(),
+	'groups.delete': z.null(),
 	'groups.addPeopleToGroup': z.looseObject({
 		results: z.array(
 			z.union([
@@ -9278,7 +9244,7 @@ export const vantaEndpointOutputSchemas = {
 		lastVerified: z.string().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'knowledgeBase.updateAnswerLibraryEntryRoute': z.looseObject({
+	'knowledgeBase.updateAnswerLibraryEntry': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
@@ -9296,8 +9262,8 @@ export const vantaEndpointOutputSchemas = {
 		lastVerified: z.string().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'knowledgeBase.deleteAnswerLibraryEntryRoute': z.null(),
-	'knowledgeBase.verifyAnswerLibraryEntryRoute': z.looseObject({
+	'knowledgeBase.deleteAnswerLibraryEntry': z.null(),
+	'knowledgeBase.verifyAnswerLibraryEntry': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
@@ -9315,7 +9281,7 @@ export const vantaEndpointOutputSchemas = {
 		lastVerified: z.string().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'knowledgeBase.listKnowledgeBaseResources': z.looseObject({
+	'knowledgeBase.listResources': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.union([
@@ -9501,7 +9467,7 @@ export const vantaEndpointOutputSchemas = {
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 		categoryId: z.string().nullable(),
 	}),
-	'knowledgeBase.getKnowledgeBaseResource': z.union([
+	'knowledgeBase.getResource': z.union([
 		z.looseObject({
 			id: z.string(),
 			type: z.string(),
@@ -9555,8 +9521,8 @@ export const vantaEndpointOutputSchemas = {
 			categoryId: z.string().nullable(),
 		}),
 	]),
-	'knowledgeBase.deleteKnowledgeBaseResource': z.null(),
-	'knowledgeBase.verifyKnowledgeBaseResource': z.union([
+	'knowledgeBase.deleteResource': z.null(),
+	'knowledgeBase.verifyResource': z.union([
 		z.looseObject({
 			id: z.string(),
 			type: z.string(),
@@ -10101,7 +10067,7 @@ export const vantaEndpointOutputSchemas = {
 		}),
 		z.looseObject({ enabled: z.boolean() }),
 	]),
-	'riskScenarios.createRiskScenario': z.looseObject({
+	'riskScenarios.create': z.looseObject({
 		id: z.string(),
 		riskId: z.string(),
 		description: z.string(),
@@ -10149,7 +10115,7 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskScenarios.updateRiskScenario': z.looseObject({
+	'riskScenarios.update': z.looseObject({
 		id: z.string(),
 		riskId: z.string(),
 		description: z.string(),
@@ -10197,7 +10163,7 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskScenarios.archiveRiskScenario': z.null(),
+	'riskScenarios.archive': z.null(),
 	'riskScenarios.cancelRiskScenarioApprovalRequest': z.looseObject({
 		id: z.string(),
 		riskId: z.string(),
@@ -10246,15 +10212,15 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskScenarios.createRiskScenarioControl': z.looseObject({
+	'riskScenarios.createControl': z.looseObject({
 		controlId: z.string(),
 		controlType: z.string(),
 	}),
-	'riskScenarios.updateRiskScenarioControl': z.looseObject({
+	'riskScenarios.updateControl': z.looseObject({
 		controlId: z.string(),
 		controlType: z.string(),
 	}),
-	'riskScenarios.deleteRiskScenarioControl': z.null(),
+	'riskScenarios.deleteControl': z.null(),
 	'riskScenarios.addAccountMappings': z.null(),
 	'riskScenarios.removeAccountMappings': z.null(),
 	'riskScenarios.addCustomAssetMappings': z.null(),
@@ -10326,7 +10292,7 @@ export const vantaEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'riskTasks.updateRiskTask': z.looseObject({
+	'riskTasks.update': z.looseObject({
 		id: z.string(),
 		title: z.string(),
 		description: z.string().nullable(),
@@ -10374,7 +10340,7 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		modificationDate: z.string(),
 	}),
-	'taskRequirementSets.createTaskRequirementSet': z.looseObject({
+	'taskRequirementSets.create': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -10475,7 +10441,7 @@ export const vantaEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'taskRequirementSets.updateTaskRequirementSetDetails': z.looseObject({
+	'taskRequirementSets.updateDetails': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -10554,7 +10520,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'taskRequirementSets.updateTaskRequirementSetRequirements': z.looseObject({
+	'taskRequirementSets.updateRequirements': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -10635,7 +10601,7 @@ export const vantaEndpointOutputSchemas = {
 	}),
 	'tests.deactivateTestEntity': z.null(),
 	'tests.reactivateTestEntity': z.null(),
-	'trustCenters.updateTrustCenter': z.looseObject({
+	'trustCenters.update': z.looseObject({
 		id: z.string(),
 		title: z.string().nullable(),
 		companyDescription: z.string().nullable(),
@@ -10658,8 +10624,8 @@ export const vantaEndpointOutputSchemas = {
 		creationDate: z.string(),
 		updatedDate: z.string(),
 	}),
-	'trustCenters.approveTrustCenterAccessRequest': z.null(),
-	'trustCenters.denyTrustCenterAccessRequest': z.null(),
+	'trustCenters.approveAccessRequest': z.null(),
+	'trustCenters.denyAccessRequest': z.null(),
 	'trustCenters.listChatbotConversations': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
@@ -10707,13 +10673,13 @@ export const vantaEndpointOutputSchemas = {
 	'trustCenters.uploadComplianceFrameworkBadge': z.looseObject({
 		isSuccessful: z.boolean(),
 	}),
-	'trustCenters.addTrustCenterControlCategory': z.looseObject({
+	'trustCenters.addControlCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.upsertTrustCenterControlCategoriesOrder': z.looseObject({
+	'trustCenters.upsertControlCategoriesOrder': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -10723,26 +10689,26 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.updateTrustCenterControlCategory': z.looseObject({
+	'trustCenters.updateControlCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.deleteTrustCenterControlCategory': z.null(),
-	'trustCenters.updateTrustCenterControlsInCategory': z.looseObject({
+	'trustCenters.deleteControlCategory': z.null(),
+	'trustCenters.updateControlsInCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.upsertTrustCenterControlsInCategoryOrder': z.looseObject({
+	'trustCenters.upsertControlsInCategoryOrder': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		visibility: z.string(),
 		statusVisibilityOverride: z.string().nullable(),
 	}),
-	'trustCenters.addControlToTrustCenter': z.looseObject({
+	'trustCenters.addControlTo': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string(),
@@ -10795,50 +10761,48 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.deleteTrustCenterControl': z.null(),
-	'trustCenters.upsertTrustCenterDataCollected': z.looseObject({
+	'trustCenters.deleteControl': z.null(),
+	'trustCenters.upsertDataCollected': z.looseObject({
 		results: z.array(
 			z.looseObject({ dataCollected: z.string(), status: z.string() }),
 		),
 	}),
-	'trustCenters.addTrustCenterFaqCategory': z.looseObject({
+	'trustCenters.addFaqCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 	}),
-	'trustCenters.updateTrustCenterFaqCategory': z.looseObject({
+	'trustCenters.updateFaqCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 	}),
-	'trustCenters.deleteTrustCenterFaqCategory': z.null(),
-	'trustCenters.createTrustCenterFaq': z.looseObject({
+	'trustCenters.deleteFaqCategory': z.null(),
+	'trustCenters.createFaq': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
 		category: z.looseObject({ id: z.string(), name: z.string() }).nullable(),
 	}),
-	'trustCenters.updateTrustCenterFaq': z.looseObject({
+	'trustCenters.updateFaq': z.looseObject({
 		id: z.string(),
 		question: z.string(),
 		answer: z.string(),
 		category: z.looseObject({ id: z.string(), name: z.string() }).nullable(),
 	}),
-	'trustCenters.deleteTrustCenterFaq': z.null(),
-	'trustCenters.uploadTrustCenterFavicon': z.looseObject({
-		isSuccessful: z.boolean(),
-	}),
-	'trustCenters.addTrustCenterResourceCategory': z.looseObject({
+	'trustCenters.deleteFaq': z.null(),
+	'trustCenters.uploadFavicon': z.looseObject({ isSuccessful: z.boolean() }),
+	'trustCenters.addResourceCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 	}),
-	'trustCenters.upsertTrustCenterResourceCategoriesOrder': z.looseObject({
+	'trustCenters.upsertResourceCategoriesOrder': z.looseObject({
 		results: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.updateTrustCenterResourceCategory': z.looseObject({
+	'trustCenters.updateResourceCategory': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 	}),
-	'trustCenters.deleteTrustCenterResourceCategory': z.null(),
-	'trustCenters.listTrustCenterResources': z.looseObject({
+	'trustCenters.deleteResourceCategory': z.null(),
+	'trustCenters.listResources': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -10852,7 +10816,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'trustCenters.createTrustCenterResource': z.looseObject({
+	'trustCenters.createResource': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
 		title: z.string(),
@@ -10862,7 +10826,7 @@ export const vantaEndpointOutputSchemas = {
 		updatedDate: z.string(),
 		isPublic: z.boolean(),
 	}),
-	'trustCenters.getTrustCenterResource': z.looseObject({
+	'trustCenters.getResource': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
 		title: z.string(),
@@ -10872,7 +10836,7 @@ export const vantaEndpointOutputSchemas = {
 		updatedDate: z.string(),
 		isPublic: z.boolean(),
 	}),
-	'trustCenters.updateTrustCenterResource': z.looseObject({
+	'trustCenters.updateResource': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
 		title: z.string(),
@@ -10882,9 +10846,9 @@ export const vantaEndpointOutputSchemas = {
 		updatedDate: z.string(),
 		isPublic: z.boolean(),
 	}),
-	'trustCenters.deleteTrustCenterResource': z.null(),
-	'trustCenters.getTrustCenterResourceMedia': download,
-	'trustCenters.createTrustCenterSubprocessor': z.looseObject({
+	'trustCenters.deleteResource': z.null(),
+	'trustCenters.getResourceMedia': download,
+	'trustCenters.createSubprocessor': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -10894,7 +10858,7 @@ export const vantaEndpointOutputSchemas = {
 		categoryId: z.string().nullable(),
 		categoryName: z.string().nullable(),
 	}),
-	'trustCenters.updateTrustCenterSubprocessor': z.looseObject({
+	'trustCenters.updateSubprocessor': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string().nullable(),
@@ -10904,21 +10868,21 @@ export const vantaEndpointOutputSchemas = {
 		categoryId: z.string().nullable(),
 		categoryName: z.string().nullable(),
 	}),
-	'trustCenters.deleteTrustCenterSubprocessor': z.null(),
-	'trustCenters.createTrustCenterSubscriberGroup': z.looseObject({
+	'trustCenters.deleteSubprocessor': z.null(),
+	'trustCenters.createSubscriberGroup': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		subscriberIds: z.array(z.string()),
 		creationDate: z.string(),
 	}),
-	'trustCenters.updateTrustCenterSubscriberGroup': z.looseObject({
+	'trustCenters.updateSubscriberGroup': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		subscriberIds: z.array(z.string()),
 		creationDate: z.string(),
 	}),
-	'trustCenters.deleteTrustCenterSubscriberGroup': z.null(),
-	'trustCenters.createTrustCenterSubscriber': z.looseObject({
+	'trustCenters.deleteSubscriberGroup': z.null(),
+	'trustCenters.createSubscriber': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		isEmailVerified: z.boolean(),
@@ -10926,8 +10890,8 @@ export const vantaEndpointOutputSchemas = {
 		customerTrustAccountId: z.string().nullable(),
 		groups: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.deleteTrustCenterSubscriber': z.null(),
-	'trustCenters.upsertGroupsForTrustCenterSubscriber': z.looseObject({
+	'trustCenters.deleteSubscriber': z.null(),
+	'trustCenters.upsertGroupsForSubscriber': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		isEmailVerified: z.boolean(),
@@ -10935,7 +10899,7 @@ export const vantaEndpointOutputSchemas = {
 		customerTrustAccountId: z.string().nullable(),
 		groups: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 	}),
-	'trustCenters.createTrustCenterUpdate': z.looseObject({
+	'trustCenters.createUpdate': z.looseObject({
 		id: z.string(),
 		title: z.string(),
 		description: z.string(),
@@ -10946,7 +10910,7 @@ export const vantaEndpointOutputSchemas = {
 		notifiedEmails: z.array(z.string()).optional().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'trustCenters.updateTrustCenterUpdate': z.looseObject({
+	'trustCenters.updateUpdate': z.looseObject({
 		id: z.string(),
 		title: z.string(),
 		description: z.string(),
@@ -10957,17 +10921,17 @@ export const vantaEndpointOutputSchemas = {
 		notifiedEmails: z.array(z.string()).optional().nullable(),
 		tags: z.array(z.looseObject({ categoryId: z.string(), tagId: z.string() })),
 	}),
-	'trustCenters.deleteTrustCenterUpdate': z.null(),
+	'trustCenters.deleteUpdate': z.null(),
 	'trustCenters.sendNotificationsToAllSubscribers': z.null(),
-	'trustCenters.sendTrustCenterUpdateNotifications': z.looseObject({
+	'trustCenters.sendUpdateNotifications': z.looseObject({
 		recipientCount: numeric,
 	}),
-	'trustCenters.upsertTrustCenterVideos': z.looseObject({
+	'trustCenters.upsertVideos': z.looseObject({
 		results: z.array(
 			z.looseObject({ id: z.string(), url: z.string(), title: z.string() }),
 		),
 	}),
-	'trustCenters.addTrustCenterViewer': z.looseObject({
+	'trustCenters.addViewer': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		name: z.string().nullable(),
@@ -11017,8 +10981,8 @@ export const vantaEndpointOutputSchemas = {
 			.nullable(),
 		customerTrustAccountId: z.string().nullable(),
 	}),
-	'trustCenters.removeTrustCenterViewer': z.null(),
-	'trustCenters.updateTrustCenterViewer': z.looseObject({
+	'trustCenters.removeViewer': z.null(),
+	'trustCenters.updateViewer': z.looseObject({
 		id: z.string(),
 		email: z.string(),
 		name: z.string().nullable(),
@@ -11068,7 +11032,7 @@ export const vantaEndpointOutputSchemas = {
 			.nullable(),
 		customerTrustAccountId: z.string().nullable(),
 	}),
-	'trustCenters.sendTrustCenterViewerInviteReminder': z.looseObject({
+	'trustCenters.sendViewerInviteReminder': z.looseObject({
 		isSuccessful: z.boolean(),
 	}),
 	'users.deactivateUsers': z.looseObject({
@@ -11083,7 +11047,7 @@ export const vantaEndpointOutputSchemas = {
 			]),
 		),
 	}),
-	'vendorAlertSettings.updateVendorAlertSettings': z.looseObject({
+	'vendorAlertSettings.update': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				category: z.string(),
@@ -11093,7 +11057,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'vendorAlerts.updateVendorAlerts': z.looseObject({
+	'vendorAlerts.update': z.looseObject({
 		results: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -11110,65 +11074,64 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'vendorCategories.createVendorCategory': z.looseObject({
+	'vendorCategories.create': z.looseObject({
 		id: z.string(),
 		label: z.string(),
 		description: z.string().nullable(),
 		isSystem: z.boolean(),
 	}),
-	'vendorCategories.updateVendorCategory': z.looseObject({
+	'vendorCategories.update': z.looseObject({
 		id: z.string(),
 		label: z.string(),
 		description: z.string().nullable(),
 		isSystem: z.boolean(),
 	}),
-	'vendorCategories.deleteVendorCategory': z.null(),
-	'vendorSecurityIncidentAlerts.updateVendorSecurityIncidentAlerts':
-		z.looseObject({
-			results: z.array(
-				z.looseObject({
-					id: z.string(),
-					resolutionState: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-					affectedVendorIds: z.array(z.string()),
-					relatedVendorIds: z.array(z.string()),
-					status: z.string(),
-					title: z.string(),
-					rootCause: z.string(),
-					threatActor: z.looseObject({ name: z.string() }),
-					evidence: z.array(
-						z.looseObject({
-							id: z.string(),
-							type: z.string(),
-							contentCategory: z.string(),
-							url: z.string(),
-						}),
-					),
-					impact: z.looseObject({
-						severity: z.string(),
-						context: z.string(),
-						affectedParties: z.array(z.string()),
-						dataLeakStatus: z.string(),
-						consequences: z.array(
-							z.union([
-								z.looseObject({ type: z.unknown() }),
-								z.looseObject({ type: z.unknown() }),
-								z.looseObject({
-									type: z.unknown(),
-									dataCategories: z.unknown(),
-									severity: z.unknown(),
-								}),
-							]),
-						),
+	'vendorCategories.delete': z.null(),
+	'vendorSecurityIncidentAlerts.update': z.looseObject({
+		results: z.array(
+			z.looseObject({
+				id: z.string(),
+				resolutionState: z.string(),
+				createdAt: z.string(),
+				updatedAt: z.string(),
+				affectedVendorIds: z.array(z.string()),
+				relatedVendorIds: z.array(z.string()),
+				status: z.string(),
+				title: z.string(),
+				rootCause: z.string(),
+				threatActor: z.looseObject({ name: z.string() }),
+				evidence: z.array(
+					z.looseObject({
+						id: z.string(),
+						type: z.string(),
+						contentCategory: z.string(),
+						url: z.string(),
 					}),
-					timeline: z.array(
-						z.looseObject({ type: z.string(), occurredAt: z.string() }),
+				),
+				impact: z.looseObject({
+					severity: z.string(),
+					context: z.string(),
+					affectedParties: z.array(z.string()),
+					dataLeakStatus: z.string(),
+					consequences: z.array(
+						z.union([
+							z.looseObject({ type: z.unknown() }),
+							z.looseObject({ type: z.unknown() }),
+							z.looseObject({
+								type: z.unknown(),
+								dataCategories: z.unknown(),
+								severity: z.unknown(),
+							}),
+						]),
 					),
 				}),
-			),
-		}),
-	'vendors.createVendor': z.looseObject({
+				timeline: z.array(
+					z.looseObject({ type: z.string(), occurredAt: z.string() }),
+				),
+			}),
+		),
+	}),
+	'vendors.create': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		websiteUrl: z.string().nullable(),
@@ -11236,8 +11199,8 @@ export const vantaEndpointOutputSchemas = {
 		parentVendorId: z.string(),
 	}),
 	'vendors.removeEngagement': z.null(),
-	'vendors.deleteById': z.null(),
-	'vendors.updateVendor': z.looseObject({
+	'vendors.delete': z.null(),
+	'vendors.update': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		websiteUrl: z.string().nullable(),
@@ -11300,7 +11263,7 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vendors.startAssessmentForVendor': z.looseObject({
+	'vendors.startAssessment': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		status: z.string(),
@@ -11366,7 +11329,7 @@ export const vantaEndpointOutputSchemas = {
 		type: z.string(),
 		url: z.string(),
 	}),
-	'vendors.listVendorExternalFindings': z.looseObject({
+	'vendors.listExternalFindings': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -11403,7 +11366,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.getVendorExternalFinding': z.looseObject({
+	'vendors.getExternalFinding': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		title: z.string(),
@@ -11428,7 +11391,7 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'vendors.listVendorFindings': z.looseObject({
+	'vendors.listFindings': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -11454,7 +11417,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vendors.createVendorFinding': z.looseObject({
+	'vendors.createFinding': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		securityReviewId: z.string().nullable(),
@@ -11468,7 +11431,7 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'vendors.updateVendorFinding': z.looseObject({
+	'vendors.updateFinding': z.looseObject({
 		id: z.string(),
 		vendorId: z.string(),
 		securityReviewId: z.string().nullable(),
@@ -11482,7 +11445,7 @@ export const vantaEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'vendors.deleteFindingById': z.null(),
+	'vendors.deleteFinding': z.null(),
 	'vendors.uploadDocumentForSecurityReview': z.looseObject({
 		id: z.string(),
 		fileName: z.string().nullable(),
@@ -11496,8 +11459,8 @@ export const vantaEndpointOutputSchemas = {
 		type: z.string(),
 		url: z.string(),
 	}),
-	'vendors.deleteSecurityReviewDocumentById': z.null(),
-	'vendors.setStatusForVendor': z.looseObject({
+	'vendors.deleteSecurityReviewDocument': z.null(),
+	'vendors.setStatus': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		websiteUrl: z.string().nullable(),
@@ -11560,7 +11523,7 @@ export const vantaEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vulnerabilities.listVulnerabilities': z.looseObject({
+	'vulnerabilities.list': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -11627,7 +11590,7 @@ export const vantaEndpointOutputSchemas = {
 			]),
 		),
 	}),
-	'vulnerabilities.getVulnerability': z.looseObject({
+	'vulnerabilities.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		description: z.string(),
@@ -11659,7 +11622,7 @@ export const vantaEndpointOutputSchemas = {
 		fixedVersion: z.string().nullable(),
 		externalId: z.string().nullable(),
 	}),
-	'vulnerabilityRemediations.listVulnerabilityRemediations': z.looseObject({
+	'vulnerabilityRemediations.list': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -11693,7 +11656,7 @@ export const vantaEndpointOutputSchemas = {
 				]),
 			),
 		}),
-	'vulnerableAssets.listVulnerableAssets': z.looseObject({
+	'vulnerableAssets.list': z.looseObject({
 		results: z.looseObject({
 			data: z.array(
 				z.looseObject({
@@ -11731,7 +11694,7 @@ export const vantaEndpointOutputSchemas = {
 			}),
 		}),
 	}),
-	'vulnerableAssets.getVulnerableAsset': z.looseObject({
+	'vulnerableAssets.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
 		assetType: z.string(),
