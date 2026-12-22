@@ -1,7 +1,7 @@
 ---
 title: "SignalWire API: Fabric"
 sidebarTitle: "Fabric"
-description: "SignalWire API reference for Fabric: 75 `signalwire.api.*` operations with input and output types."
+description: "SignalWire API reference for Fabric: 77 `signalwire.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -28,7 +28,7 @@ await corsair.signalwire.api.fabric.assignResourceDomainApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -36,7 +36,7 @@ await corsair.signalwire.api.fabric.assignResourceDomainApplication({
 
 ```text
 {
-  domain_application_id: string
+  domain_application_id: string | number
 }
 ```
 </Accordion>
@@ -68,7 +68,7 @@ await corsair.signalwire.api.fabric.assignResourcePhoneRoute({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -76,7 +76,7 @@ await corsair.signalwire.api.fabric.assignResourcePhoneRoute({
 
 ```text
 {
-  phone_route_id: string,
+  phone_route_id: string | number,
   handler: calling | messaging
 }
 ```
@@ -89,16 +89,16 @@ await corsair.signalwire.api.fabric.assignResourcePhoneRoute({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `cover_url` | `JsonValue` | Yes | — |
-| `preview_url` | `JsonValue` | Yes | — |
-| `locked` | `boolean` | Yes | — |
-| `channels` | `Record<string, JsonValue>` | Yes | — |
-| `canonical_uri` | `JsonValue` | Yes | — |
-| `type` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `cover_url` | `JsonValue \| null` | No | — |
+| `preview_url` | `JsonValue \| null` | No | — |
+| `locked` | `boolean \| null` | No | — |
+| `channels` | `Record<string, JsonValue> \| null` | No | — |
+| `canonical_uri` | `JsonValue \| null` | No | — |
+| `type` | `string \| null` | No | — |
 
 
 
@@ -123,7 +123,7 @@ await corsair.signalwire.api.fabric.assignResourceToSipCredential({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -131,7 +131,7 @@ await corsair.signalwire.api.fabric.assignResourceToSipCredential({
 
 ```text
 {
-  sip_endpoint_id: string
+  sip_endpoint_id: string | number
 }
 ```
 </Accordion>
@@ -143,29 +143,29 @@ await corsair.signalwire.api.fabric.assignResourceToSipCredential({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_endpoint` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_endpoint` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_endpoint full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   username?: string | null,
-  caller_id?: string | null,
+  caller_id?: string | number | null,
   send_as?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null,
   call_handler?: string | null,
   calling_handler_resource_id?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -193,7 +193,7 @@ await corsair.signalwire.api.fabric.assignResourceWhatsappNumber({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -201,7 +201,7 @@ await corsair.signalwire.api.fabric.assignResourceWhatsappNumber({
 
 ```text
 {
-  whatsapp_number_id: string,
+  whatsapp_number_id: string | number,
   handler: calling | messaging
 }
 ```
@@ -221,7 +221,7 @@ await corsair.signalwire.api.fabric.assignResourceWhatsappNumber({
 
 Create alias address.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.signalwire.api.fabric.createAliasAddress({
@@ -241,7 +241,7 @@ await corsair.signalwire.api.fabric.createAliasAddress({
 ```text
 {
   name: string,
-  resource_id: string,
+  resource_id: string | number,
   display_name?: string,
   channels?: (audio | messaging | video)[],
   codecs?: (OPUS | G722 | PCMU | PCMA | G729 | VP8 | H264)[],
@@ -257,18 +257,18 @@ await corsair.signalwire.api.fabric.createAliasAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `display_type` | `string` | Yes | — |
-| `channels` | `string[]` | Yes | — |
-| `codecs` | `JsonValue` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `display_type` | `string \| null` | No | — |
+| `channels` | `string[] \| null` | No | — |
+| `codecs` | `JsonValue \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -278,7 +278,7 @@ await corsair.signalwire.api.fabric.createAliasAddress({
 
 `fabric.createConferenceRoom`
 
-Create conference room.
+Create conference room. Use fabric.createConferenceRoomWithLiveSettings to change live settings.
 
 **Risk:** `write`
 
@@ -327,20 +327,20 @@ await corsair.signalwire.api.fabric.createConferenceRoom({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `conference_room` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `conference_room` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="conference_room full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: JsonValue | null,
   display_name?: string | null,
@@ -360,7 +360,102 @@ await corsair.signalwire.api.fabric.createConferenceRoom({
   sync_audio_video?: JsonValue | null,
   meta?: Record<string, JsonValue> | null,
   prioritize_handraise?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConferenceRoomWithLiveSettings
+
+`fabric.createConferenceRoomWithLiveSettings`
+
+Create conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.fabric.createConferenceRoomWithLiveSettings({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  display_name?: string,
+  description?: string,
+  join_from?: string,
+  join_until?: string,
+  max_members?: number,
+  quality?: 1080p | 720p,
+  remove_at?: string,
+  remove_after_seconds_elapsed?: number,
+  layout?: grid-responsive | grid-responsive-mobile | highlight-1-responsive | 1x1 | 2x1 | 2x2 | 5up | 3x3 | 4x4 | 5x5 | 6x6 | 8x8 | 10x10,
+  record_on_start?: boolean,
+  enable_room_previews?: boolean,
+  meta?: Record<string, JsonValue>,
+  sync_audio_video?: boolean,
+  tone_on_entry_and_exit?: boolean,
+  room_join_video_off?: boolean,
+  user_join_video_off?: boolean
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `conference_room` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conference_room full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  display_name?: string | null,
+  max_members?: string | number | null,
+  quality?: string | null,
+  fps?: string | number | null,
+  join_from?: JsonValue | null,
+  join_until?: JsonValue | null,
+  remove_at?: JsonValue | null,
+  remove_after_seconds_elapsed?: JsonValue | null,
+  layout?: string | null,
+  record_on_start?: boolean | null,
+  tone_on_entry_and_exit?: boolean | null,
+  room_join_video_off?: boolean | null,
+  user_join_video_off?: boolean | null,
+  enable_room_previews?: boolean | null,
+  sync_audio_video?: JsonValue | null,
+  meta?: Record<string, JsonValue> | null,
+  prioritize_handraise?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -414,20 +509,20 @@ await corsair.signalwire.api.fabric.createCxmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `cxml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cxml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cxml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -437,7 +532,7 @@ await corsair.signalwire.api.fabric.createCxmlWebhook({
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -484,24 +579,24 @@ await corsair.signalwire.api.fabric.createFreeswitchConnector({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `freeswitch_connector` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `freeswitch_connector` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="freeswitch_connector full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   caller_id?: JsonValue | null,
   send_as?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -535,9 +630,9 @@ await corsair.signalwire.api.fabric.createPhoneNumberAddress({
 
 ```text
 {
-  phone_number_id?: string,
+  phone_number_id?: string | number,
   number?: string,
-  resource_id: string,
+  resource_id: string | number,
   handler_type: calling | messaging
 }
 ```
@@ -550,15 +645,15 @@ await corsair.signalwire.api.fabric.createPhoneNumberAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `handler_type` | `string` | Yes | — |
-| `resource_id` | `JsonValue` | Yes | — |
-| `name` | `string` | Yes | — |
-| `phone_number` | `string` | Yes | — |
-| `phone_number_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `handler_type` | `string \| null` | No | — |
+| `resource_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `phone_number_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -603,24 +698,24 @@ await corsair.signalwire.api.fabric.createRelayApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `relay_application` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `relay_application` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="relay_application full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   topic?: string | null,
   call_status_callback_url?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -656,8 +751,8 @@ await corsair.signalwire.api.fabric.createSipAddress({
 {
   name: string,
   user?: string,
-  context_id?: string,
-  calling_handler_resource_id: string,
+  context_id?: string | number,
+  calling_handler_resource_id: string | number,
   ip_auth_enabled?: boolean,
   ip_auth?: string[],
   codecs?: (OPUS | G722 | PCMU | PCMA | G729 | VP8 | H264)[],
@@ -675,22 +770,22 @@ await corsair.signalwire.api.fabric.createSipAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `user` | `string` | Yes | — |
-| `encryption` | `string` | Yes | — |
-| `codecs` | `string[]` | Yes | — |
-| `ciphers` | `string[]` | Yes | — |
-| `ip_auth_enabled` | `boolean` | Yes | — |
-| `ip_auth` | `string[]` | Yes | — |
-| `calling_handler_resource_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `encryption` | `string \| null` | No | — |
+| `codecs` | `string[] \| null` | No | — |
+| `ciphers` | `string[] \| null` | No | — |
+| `ip_auth_enabled` | `boolean \| null` | No | — |
+| `ip_auth` | `string[] \| null` | No | — |
+| `calling_handler_resource_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -723,13 +818,13 @@ await corsair.signalwire.api.fabric.createSipCredential({
 {
   username: string,
   password: string,
-  caller_id?: string,
+  caller_id?: string | number,
   send_as?: string,
   ciphers?: (AEAD_AES_256_GCM_8 | AES_256_CM_HMAC_SHA1_80 | AES_CM_128_HMAC_SHA1_80 | AES_256_CM_HMAC_SHA1_32 | AES_CM_128_HMAC_SHA1_32)[],
   codecs?: (PCMU | PCMA | G722 | G729 | OPUS | OPUS@48000H@20I | OPUS@24000H@20I | OPUS@16000H@20I | OPUS@8000H@20I | VP8 | H264)[],
   encryption?: required | optional | default,
   call_handler?: default | passthrough | block-pstn | resource,
-  calling_handler_resource_id?: string
+  calling_handler_resource_id?: string | number
 }
 ```
 </Accordion>
@@ -741,29 +836,29 @@ await corsair.signalwire.api.fabric.createSipCredential({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_endpoint` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_endpoint` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_endpoint full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   username?: string | null,
-  caller_id?: string | null,
+  caller_id?: string | number | null,
   send_as?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null,
   call_handler?: string | null,
   calling_handler_resource_id?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -819,26 +914,26 @@ await corsair.signalwire.api.fabric.createSipGateway({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_gateway` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_gateway` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_gateway full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   uri?: string | null,
   name?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -892,20 +987,20 @@ await corsair.signalwire.api.fabric.createSwmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `swml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `swml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="swml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -915,7 +1010,7 @@ await corsair.signalwire.api.fabric.createSwmlWebhook({
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -940,11 +1035,11 @@ await corsair.signalwire.api.fabric.deleteAliasAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -965,11 +1060,11 @@ await corsair.signalwire.api.fabric.deleteConferenceRoom({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -990,11 +1085,11 @@ await corsair.signalwire.api.fabric.deleteCxmlApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1015,11 +1110,11 @@ await corsair.signalwire.api.fabric.deleteCxmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1040,11 +1135,11 @@ await corsair.signalwire.api.fabric.deleteDialogflowAgent({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1065,11 +1160,11 @@ await corsair.signalwire.api.fabric.deleteFreeswitchConnector({ id: '123456789' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1090,11 +1185,11 @@ await corsair.signalwire.api.fabric.deletePhoneNumberAddress({ id: '123456789' }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1115,11 +1210,11 @@ await corsair.signalwire.api.fabric.deleteRelayApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1140,11 +1235,11 @@ await corsair.signalwire.api.fabric.deleteResource({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1165,11 +1260,11 @@ await corsair.signalwire.api.fabric.deleteSipAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1190,11 +1285,11 @@ await corsair.signalwire.api.fabric.deleteSipCredential({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1215,11 +1310,11 @@ await corsair.signalwire.api.fabric.deleteSipGateway({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1240,11 +1335,11 @@ await corsair.signalwire.api.fabric.deleteSwmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
-**Output:** `null`
+**Output:** `null \| null`
 
 
 ---
@@ -1265,7 +1360,7 @@ await corsair.signalwire.api.fabric.getAliasAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1273,18 +1368,18 @@ await corsair.signalwire.api.fabric.getAliasAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `display_type` | `string` | Yes | — |
-| `channels` | `string[]` | Yes | — |
-| `codecs` | `JsonValue` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `display_type` | `string \| null` | No | — |
+| `channels` | `string[] \| null` | No | — |
+| `codecs` | `JsonValue \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -1306,7 +1401,7 @@ await corsair.signalwire.api.fabric.getConferenceRoom({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1314,20 +1409,20 @@ await corsair.signalwire.api.fabric.getConferenceRoom({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `conference_room` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `conference_room` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="conference_room full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: JsonValue | null,
   display_name?: string | null,
@@ -1347,7 +1442,7 @@ await corsair.signalwire.api.fabric.getConferenceRoom({ id: '123456789' });
   sync_audio_video?: JsonValue | null,
   meta?: Record<string, JsonValue> | null,
   prioritize_handraise?: boolean | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1372,7 +1467,7 @@ await corsair.signalwire.api.fabric.getCxmlApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1380,21 +1475,21 @@ await corsair.signalwire.api.fabric.getCxmlApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `cxml_application` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cxml_application` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cxml_application full type">
 
 ```text
 {
-  id?: string | null,
-  project_id?: string | null,
+  id?: string | number | null,
+  project_id?: string | number | null,
   friendly_name?: string | null,
   voice_url?: JsonValue | null,
   voice_method?: string | null,
@@ -1408,7 +1503,7 @@ await corsair.signalwire.api.fabric.getCxmlApplication({ id: '123456789' });
   sms_fallback_method?: string | null,
   sms_status_callback?: JsonValue | null,
   sms_status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1433,7 +1528,7 @@ await corsair.signalwire.api.fabric.getCxmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1441,20 +1536,20 @@ await corsair.signalwire.api.fabric.getCxmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `cxml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cxml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cxml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -1464,7 +1559,7 @@ await corsair.signalwire.api.fabric.getCxmlWebhook({ id: '123456789' });
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1489,7 +1584,7 @@ await corsair.signalwire.api.fabric.getDialogflowAgent({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1497,27 +1592,27 @@ await corsair.signalwire.api.fabric.getDialogflowAgent({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `dialogflow_agent` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dialogflow_agent` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="dialogflow_agent full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   say_enabled?: boolean | null,
   say?: string | null,
   voice?: string | null,
   display_name?: string | null,
-  dialogflow_reference_id?: string | null,
+  dialogflow_reference_id?: string | number | null,
   dialogflow_reference_name?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1542,7 +1637,7 @@ await corsair.signalwire.api.fabric.getFreeswitchConnector({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1550,24 +1645,24 @@ await corsair.signalwire.api.fabric.getFreeswitchConnector({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `freeswitch_connector` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `freeswitch_connector` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="freeswitch_connector full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   caller_id?: JsonValue | null,
   send_as?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1592,7 +1687,7 @@ await corsair.signalwire.api.fabric.getPhoneNumberAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1600,15 +1695,15 @@ await corsair.signalwire.api.fabric.getPhoneNumberAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `handler_type` | `string` | Yes | — |
-| `resource_id` | `JsonValue` | Yes | — |
-| `name` | `string` | Yes | — |
-| `phone_number` | `string` | Yes | — |
-| `phone_number_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `handler_type` | `string \| null` | No | — |
+| `resource_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `phone_number_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -1630,7 +1725,7 @@ await corsair.signalwire.api.fabric.getRelayApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1638,24 +1733,24 @@ await corsair.signalwire.api.fabric.getRelayApplication({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `relay_application` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `relay_application` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="relay_application full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   topic?: string | null,
   call_status_callback_url?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1680,7 +1775,7 @@ await corsair.signalwire.api.fabric.getResource({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1705,7 +1800,7 @@ await corsair.signalwire.api.fabric.getSipAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1713,22 +1808,22 @@ await corsair.signalwire.api.fabric.getSipAddress({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `user` | `string` | Yes | — |
-| `encryption` | `string` | Yes | — |
-| `codecs` | `string[]` | Yes | — |
-| `ciphers` | `string[]` | Yes | — |
-| `ip_auth_enabled` | `boolean` | Yes | — |
-| `ip_auth` | `string[]` | Yes | — |
-| `calling_handler_resource_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `encryption` | `string \| null` | No | — |
+| `codecs` | `string[] \| null` | No | — |
+| `ciphers` | `string[] \| null` | No | — |
+| `ip_auth_enabled` | `boolean \| null` | No | — |
+| `ip_auth` | `string[] \| null` | No | — |
+| `calling_handler_resource_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -1750,7 +1845,7 @@ await corsair.signalwire.api.fabric.getSipCredential({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1758,29 +1853,29 @@ await corsair.signalwire.api.fabric.getSipCredential({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_endpoint` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_endpoint` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_endpoint full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   username?: string | null,
-  caller_id?: string | null,
+  caller_id?: string | number | null,
   send_as?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null,
   call_handler?: string | null,
   calling_handler_resource_id?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1805,7 +1900,7 @@ await corsair.signalwire.api.fabric.getSipGateway({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1813,26 +1908,26 @@ await corsair.signalwire.api.fabric.getSipGateway({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_gateway` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_gateway` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_gateway full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   uri?: string | null,
   name?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1857,7 +1952,7 @@ await corsair.signalwire.api.fabric.getSwmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1865,20 +1960,20 @@ await corsair.signalwire.api.fabric.getSwmlWebhook({ id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `swml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `swml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="swml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -1888,7 +1983,7 @@ await corsair.signalwire.api.fabric.getSwmlWebhook({ id: '123456789' });
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1923,8 +2018,8 @@ await corsair.signalwire.api.fabric.listAliasAddresses({ page_size: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `links` | `object` | Yes | — |
-| `items_count` | `string \| number` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `items_count` | `string \| number \| null` | No | — |
 | `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -1936,7 +2031,7 @@ await corsair.signalwire.api.fabric.listAliasAddresses({ page_size: 1 });
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -1944,7 +2039,7 @@ await corsair.signalwire.api.fabric.listAliasAddresses({ page_size: 1 });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   name?: string | null,
   created_at?: string | null
@@ -1976,7 +2071,7 @@ await corsair.signalwire.api.fabric.listConferenceRoomAddresses({ id: '123456789
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -1985,14 +2080,14 @@ await corsair.signalwire.api.fabric.listConferenceRoomAddresses({ id: '123456789
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2007,7 +2102,7 @@ await corsair.signalwire.api.fabric.listConferenceRoomAddresses({ id: '123456789
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2042,7 +2137,7 @@ await corsair.signalwire.api.fabric.listConferenceRooms({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 | `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -2054,7 +2149,7 @@ await corsair.signalwire.api.fabric.listConferenceRooms({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -2062,7 +2157,7 @@ await corsair.signalwire.api.fabric.listConferenceRooms({});
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2093,7 +2188,7 @@ await corsair.signalwire.api.fabric.listCxmlApplicationAddresses({ id: '12345678
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2102,14 +2197,14 @@ await corsair.signalwire.api.fabric.listCxmlApplicationAddresses({ id: '12345678
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2124,7 +2219,7 @@ await corsair.signalwire.api.fabric.listCxmlApplicationAddresses({ id: '12345678
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2160,14 +2255,14 @@ await corsair.signalwire.api.fabric.listCxmlApplications({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2182,7 +2277,7 @@ await corsair.signalwire.api.fabric.listCxmlApplications({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2210,7 +2305,7 @@ await corsair.signalwire.api.fabric.listCxmlWebhookAddresses({ cxml_webhook_id: 
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `cxml_webhook_id` | `string` | Yes | — |
+| `cxml_webhook_id` | `string \| number` | Yes | — |
 
 
 
@@ -2219,14 +2314,14 @@ await corsair.signalwire.api.fabric.listCxmlWebhookAddresses({ cxml_webhook_id: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2241,7 +2336,7 @@ await corsair.signalwire.api.fabric.listCxmlWebhookAddresses({ cxml_webhook_id: 
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2277,14 +2372,14 @@ await corsair.signalwire.api.fabric.listCxmlWebhooks({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2299,7 +2394,7 @@ await corsair.signalwire.api.fabric.listCxmlWebhooks({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2327,7 +2422,7 @@ await corsair.signalwire.api.fabric.listDialogflowAgentAddresses({ id: '12345678
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2336,14 +2431,14 @@ await corsair.signalwire.api.fabric.listDialogflowAgentAddresses({ id: '12345678
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2358,7 +2453,7 @@ await corsair.signalwire.api.fabric.listDialogflowAgentAddresses({ id: '12345678
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2394,14 +2489,14 @@ await corsair.signalwire.api.fabric.listDialogflowAgents({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2416,7 +2511,7 @@ await corsair.signalwire.api.fabric.listDialogflowAgents({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2444,7 +2539,7 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectorAddresses({ id: '1234
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2453,14 +2548,14 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectorAddresses({ id: '1234
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2475,7 +2570,7 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectorAddresses({ id: '1234
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2510,7 +2605,7 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectors({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 | `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -2522,7 +2617,7 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectors({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -2530,7 +2625,7 @@ await corsair.signalwire.api.fabric.listFreeswitchConnectors({});
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2568,8 +2663,8 @@ await corsair.signalwire.api.fabric.listPhoneNumberAddresses({ page_size: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `links` | `object` | Yes | — |
-| `items_count` | `string \| number` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `items_count` | `string \| number \| null` | No | — |
 | `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -2581,7 +2676,7 @@ await corsair.signalwire.api.fabric.listPhoneNumberAddresses({ page_size: 1 });
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -2589,7 +2684,7 @@ await corsair.signalwire.api.fabric.listPhoneNumberAddresses({ page_size: 1 });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   name?: string | null,
   created_at?: string | null
@@ -2621,7 +2716,7 @@ await corsair.signalwire.api.fabric.listRelayApplicationAddresses({ id: '1234567
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2630,14 +2725,14 @@ await corsair.signalwire.api.fabric.listRelayApplicationAddresses({ id: '1234567
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2652,7 +2747,7 @@ await corsair.signalwire.api.fabric.listRelayApplicationAddresses({ id: '1234567
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2688,14 +2783,14 @@ await corsair.signalwire.api.fabric.listRelayApplications({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2710,7 +2805,7 @@ await corsair.signalwire.api.fabric.listRelayApplications({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2738,7 +2833,7 @@ await corsair.signalwire.api.fabric.listResourceAddresses({ id: '123456789' });
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2747,14 +2842,14 @@ await corsair.signalwire.api.fabric.listResourceAddresses({ id: '123456789' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2769,7 +2864,7 @@ await corsair.signalwire.api.fabric.listResourceAddresses({ id: '123456789' });
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2805,7 +2900,7 @@ await corsair.signalwire.api.fabric.listResources({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `Record<string, JsonValue>[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="links full type">
@@ -2816,7 +2911,7 @@ await corsair.signalwire.api.fabric.listResources({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2851,8 +2946,8 @@ await corsair.signalwire.api.fabric.listSipAddresses({ page_size: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `links` | `object` | Yes | — |
-| `items_count` | `string \| number` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `items_count` | `string \| number \| null` | No | — |
 | `data` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -2864,7 +2959,7 @@ await corsair.signalwire.api.fabric.listSipAddresses({ page_size: 1 });
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 
@@ -2872,7 +2967,7 @@ await corsair.signalwire.api.fabric.listSipAddresses({ page_size: 1 });
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   name?: string | null,
   created_at?: string | null
@@ -2904,7 +2999,7 @@ await corsair.signalwire.api.fabric.listSipCredentialAddresses({ id: '123456789'
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -2913,14 +3008,14 @@ await corsair.signalwire.api.fabric.listSipCredentialAddresses({ id: '123456789'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -2935,7 +3030,7 @@ await corsair.signalwire.api.fabric.listSipCredentialAddresses({ id: '123456789'
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2971,14 +3066,14 @@ await corsair.signalwire.api.fabric.listSipCredentials({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -2993,7 +3088,7 @@ await corsair.signalwire.api.fabric.listSipCredentials({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3021,7 +3116,7 @@ await corsair.signalwire.api.fabric.listSipGatewayAddresses({ id: '123456789' })
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -3030,14 +3125,14 @@ await corsair.signalwire.api.fabric.listSipGatewayAddresses({ id: '123456789' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -3052,7 +3147,7 @@ await corsair.signalwire.api.fabric.listSipGatewayAddresses({ id: '123456789' })
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3088,14 +3183,14 @@ await corsair.signalwire.api.fabric.listSipGateways({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -3110,7 +3205,7 @@ await corsair.signalwire.api.fabric.listSipGateways({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3138,7 +3233,7 @@ await corsair.signalwire.api.fabric.listSwmlWebhookAddresses({ swml_webhook_id: 
 | `page_token` | `string` | No | — |
 | `page_number` | `number` | No | — |
 | `page_size` | `number` | No | — |
-| `swml_webhook_id` | `string` | Yes | — |
+| `swml_webhook_id` | `string \| number` | Yes | — |
 
 
 
@@ -3147,14 +3242,14 @@ await corsair.signalwire.api.fabric.listSwmlWebhookAddresses({ swml_webhook_id: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   type?: string | null
 }[]
@@ -3169,7 +3264,7 @@ await corsair.signalwire.api.fabric.listSwmlWebhookAddresses({ swml_webhook_id: 
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3205,14 +3300,14 @@ await corsair.signalwire.api.fabric.listSwmlWebhooks({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `links` | `object` | Yes | — |
+| `links` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   type?: string | null,
   created_at?: string | null
 }[]
@@ -3227,7 +3322,7 @@ await corsair.signalwire.api.fabric.listSwmlWebhooks({});
   first?: string | null,
   next?: string | null,
   prev?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3242,7 +3337,7 @@ await corsair.signalwire.api.fabric.listSwmlWebhooks({});
 
 Update alias address.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.signalwire.api.fabric.updateAliasAddress({
@@ -3255,7 +3350,7 @@ await corsair.signalwire.api.fabric.updateAliasAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3279,18 +3374,18 @@ await corsair.signalwire.api.fabric.updateAliasAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `display_type` | `string` | Yes | — |
-| `channels` | `string[]` | Yes | — |
-| `codecs` | `JsonValue` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `display_type` | `string \| null` | No | — |
+| `channels` | `string[] \| null` | No | — |
+| `codecs` | `JsonValue \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -3300,7 +3395,7 @@ await corsair.signalwire.api.fabric.updateAliasAddress({
 
 `fabric.updateConferenceRoom`
 
-Update conference room.
+Update conference room. Use fabric.updateConferenceRoomWithLiveSettings to change live settings.
 
 **Risk:** `write`
 
@@ -3315,7 +3410,7 @@ await corsair.signalwire.api.fabric.updateConferenceRoom({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3351,20 +3446,20 @@ await corsair.signalwire.api.fabric.updateConferenceRoom({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `conference_room` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `conference_room` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="conference_room full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   description?: JsonValue | null,
   display_name?: string | null,
@@ -3384,7 +3479,104 @@ await corsair.signalwire.api.fabric.updateConferenceRoom({
   sync_audio_video?: JsonValue | null,
   meta?: Record<string, JsonValue> | null,
   prioritize_handraise?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConferenceRoomWithLiveSettings
+
+`fabric.updateConferenceRoomWithLiveSettings`
+
+Update conference room. Allows changes to enable_room_previews, join_from, join_until, record_on_start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signalwire.api.fabric.updateConferenceRoomWithLiveSettings({
+	id: '123456789',
+	body: { sync_audio_video: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  display_name?: string,
+  description?: string,
+  join_from?: string,
+  join_until?: string,
+  max_members?: number,
+  quality?: 1080p | 720p,
+  remove_at?: string,
+  remove_after_seconds_elapsed?: number,
+  layout?: grid-responsive | grid-responsive-mobile | highlight-1-responsive | 1x1 | 2x1 | 2x2 | 5up | 3x3 | 4x4 | 5x5 | 6x6 | 8x8 | 10x10,
+  record_on_start?: boolean,
+  enable_room_previews?: boolean,
+  meta?: Record<string, JsonValue>,
+  sync_audio_video: boolean,
+  tone_on_entry_and_exit?: boolean,
+  room_join_video_off?: boolean,
+  user_join_video_off?: boolean
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `conference_room` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conference_room full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  display_name?: string | null,
+  max_members?: string | number | null,
+  quality?: string | null,
+  fps?: string | number | null,
+  join_from?: JsonValue | null,
+  join_until?: JsonValue | null,
+  remove_at?: JsonValue | null,
+  remove_after_seconds_elapsed?: JsonValue | null,
+  layout?: string | null,
+  record_on_start?: boolean | null,
+  tone_on_entry_and_exit?: boolean | null,
+  room_join_video_off?: boolean | null,
+  user_join_video_off?: boolean | null,
+  enable_room_previews?: boolean | null,
+  sync_audio_video?: JsonValue | null,
+  meta?: Record<string, JsonValue> | null,
+  prioritize_handraise?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3412,7 +3604,7 @@ await corsair.signalwire.api.fabric.updateCxmlApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3445,21 +3637,21 @@ await corsair.signalwire.api.fabric.updateCxmlApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `cxml_application` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cxml_application` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cxml_application full type">
 
 ```text
 {
-  id?: string | null,
-  project_id?: string | null,
+  id?: string | number | null,
+  project_id?: string | number | null,
   friendly_name?: string | null,
   voice_url?: JsonValue | null,
   voice_method?: string | null,
@@ -3473,7 +3665,7 @@ await corsair.signalwire.api.fabric.updateCxmlApplication({
   sms_fallback_method?: string | null,
   sms_status_callback?: JsonValue | null,
   sms_status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3501,7 +3693,7 @@ await corsair.signalwire.api.fabric.updateCxmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3529,20 +3721,20 @@ await corsair.signalwire.api.fabric.updateCxmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `cxml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `cxml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="cxml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -3552,7 +3744,7 @@ await corsair.signalwire.api.fabric.updateCxmlWebhook({
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3580,7 +3772,7 @@ await corsair.signalwire.api.fabric.updateDialogflowAgent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3603,27 +3795,27 @@ await corsair.signalwire.api.fabric.updateDialogflowAgent({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `dialogflow_agent` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `dialogflow_agent` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="dialogflow_agent full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   say_enabled?: boolean | null,
   say?: string | null,
   voice?: string | null,
   display_name?: string | null,
-  dialogflow_reference_id?: string | null,
+  dialogflow_reference_id?: string | number | null,
   dialogflow_reference_name?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3651,7 +3843,7 @@ await corsair.signalwire.api.fabric.updateFreeswitchConnector({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3660,7 +3852,7 @@ await corsair.signalwire.api.fabric.updateFreeswitchConnector({
 ```text
 {
   name?: string,
-  caller_id?: string,
+  caller_id?: string | number,
   send_as?: string
 }
 ```
@@ -3673,24 +3865,24 @@ await corsair.signalwire.api.fabric.updateFreeswitchConnector({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `freeswitch_connector` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `freeswitch_connector` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="freeswitch_connector full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   caller_id?: JsonValue | null,
   send_as?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3718,7 +3910,7 @@ await corsair.signalwire.api.fabric.updatePhoneNumberAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3727,7 +3919,7 @@ await corsair.signalwire.api.fabric.updatePhoneNumberAddress({
 ```text
 {
   name?: string,
-  resource_id?: string
+  resource_id?: string | number
 }
 ```
 </Accordion>
@@ -3739,15 +3931,15 @@ await corsair.signalwire.api.fabric.updatePhoneNumberAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `handler_type` | `string` | Yes | — |
-| `resource_id` | `JsonValue` | Yes | — |
-| `name` | `string` | Yes | — |
-| `phone_number` | `string` | Yes | — |
-| `phone_number_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `handler_type` | `string \| null` | No | — |
+| `resource_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `phone_number_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -3772,7 +3964,7 @@ await corsair.signalwire.api.fabric.updateRelayApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3794,24 +3986,24 @@ await corsair.signalwire.api.fabric.updateRelayApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `relay_application` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `relay_application` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="relay_application full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   topic?: string | null,
   call_status_callback_url?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3839,7 +4031,7 @@ await corsair.signalwire.api.fabric.updateSipAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3849,7 +4041,7 @@ await corsair.signalwire.api.fabric.updateSipAddress({
 {
   name?: string,
   user?: string,
-  context_id?: string,
+  context_id?: string | number,
   ip_auth_enabled?: boolean,
   ip_auth?: string[],
   codecs?: (OPUS | G722 | PCMU | PCMA | G729 | VP8 | H264)[],
@@ -3867,22 +4059,22 @@ await corsair.signalwire.api.fabric.updateSipAddress({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `resource_id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `context` | `string` | Yes | — |
-| `uri` | `string` | Yes | — |
-| `user` | `string` | Yes | — |
-| `encryption` | `string` | Yes | — |
-| `codecs` | `string[]` | Yes | — |
-| `ciphers` | `string[]` | Yes | — |
-| `ip_auth_enabled` | `boolean` | Yes | — |
-| `ip_auth` | `string[]` | Yes | — |
-| `calling_handler_resource_id` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `resource_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `context` | `string \| null` | No | — |
+| `uri` | `string \| null` | No | — |
+| `user` | `string \| null` | No | — |
+| `encryption` | `string \| null` | No | — |
+| `codecs` | `string[] \| null` | No | — |
+| `ciphers` | `string[] \| null` | No | — |
+| `ip_auth_enabled` | `boolean \| null` | No | — |
+| `ip_auth` | `string[] \| null` | No | — |
+| `calling_handler_resource_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
 
 
 
@@ -3907,7 +4099,7 @@ await corsair.signalwire.api.fabric.updateSipCredential({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3917,7 +4109,7 @@ await corsair.signalwire.api.fabric.updateSipCredential({
 {
   username?: string,
   password?: string,
-  caller_id?: string,
+  caller_id?: string | number,
   send_as?: string,
   ciphers?: (AEAD_AES_256_GCM_8 | AES_256_CM_HMAC_SHA1_80 | AES_CM_128_HMAC_SHA1_80 | AES_256_CM_HMAC_SHA1_32 | AES_CM_128_HMAC_SHA1_32)[],
   codecs?: (PCMU | PCMA | G722 | G729 | OPUS | OPUS@48000H@20I | OPUS@24000H@20I | OPUS@16000H@20I | OPUS@8000H@20I | VP8 | H264)[],
@@ -3935,29 +4127,29 @@ await corsair.signalwire.api.fabric.updateSipCredential({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_endpoint` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_endpoint` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_endpoint full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   username?: string | null,
-  caller_id?: string | null,
+  caller_id?: string | number | null,
   send_as?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null,
   call_handler?: string | null,
   calling_handler_resource_id?: JsonValue | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -3991,7 +4183,7 @@ await corsair.signalwire.api.fabric.updateSipGateway({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -4015,26 +4207,26 @@ await corsair.signalwire.api.fabric.updateSipGateway({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `sip_gateway` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sip_gateway` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sip_gateway full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   uri?: string | null,
   name?: string | null,
   ciphers?: string[] | null,
   codecs?: string[] | null,
   encryption?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -4062,7 +4254,7 @@ await corsair.signalwire.api.fabric.updateSwmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -4090,20 +4282,20 @@ await corsair.signalwire.api.fabric.updateSwmlWebhook({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `project_id` | `string` | Yes | — |
-| `display_name` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `created_at` | `string` | Yes | — |
-| `updated_at` | `string` | Yes | — |
-| `swml_webhook` | `object` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `swml_webhook` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="swml_webhook full type">
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   script_type?: string | null,
   used_for?: string | null,
@@ -4113,7 +4305,7 @@ await corsair.signalwire.api.fabric.updateSwmlWebhook({
   fallback_request_method?: string | null,
   status_callback_url?: JsonValue | null,
   status_callback_method?: string | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
