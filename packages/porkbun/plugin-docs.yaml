@@ -1,0 +1,323 @@
+displayName: Porkbun
+domain: porkbun.com
+description: "Manage Porkbun domains, DNS, hosting, mail, marketplace listings, Cloudflare connections, agent registrations and signed events."
+category: developer
+readmeAuthLine: "Create an API key pair in Account → API Access."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "API key", "placeholder": "Create an API key pair in Account → API Access"}, "secret_api_key": {"required": true, "label": "Secret API key", "placeholder": "Copy the paired secret when creating the key", "example": "example-secret"}}
+  check: {"op": "domain.list", "args": {}}
+overviewNote: |
+  Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Sandbox keys beginning with pk1_sb_ use the same host. Verify email and phone before purchasing. Registration costs at most $100 per order and needs prepaid credit unless paying separately by card or USDC. PAYMENT_REQUIRED means nothing has been charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit. For USDC, this plugin requires payment through x402Url or payUrl. Use the returned checkoutId as usdcCheckoutId if necessary. The plugin cannot sign payment headers. Use the start parameter to move through results. Use cautious permissions with an approval database to request approval for DNS changes and purchases. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID. Supply a unique idempotencyKey for each purchase. Reuse it with the identical body for a retry within 24 hours.
+
+  See the [Porkbun API reference](https://porkbun.com/api/json/v3/spec).
+examples:
+  read:
+    path: domain.list
+    title: "List all domains."
+    args: {}
+apiExamples:
+  linkinbio.setLinkVisibility:
+    args: {"domain": "example.com", "body": {"id": 1, "title": "News", "enabled": true, "url": "https://example.org/news"}}
+  linkinbio.addScheduledLink:
+    args: {"domain": "example.com", "body": {"title": "News", "enabled": true, "url": "https://example.org/news"}}
+  account.ping:
+    args: {}
+  account.getIp:
+    args: {}
+  pricing.get:
+    args: {}
+  domain.checkBulk:
+    args: {"body": {"domains": ["example.com"]}}
+  domain.check:
+    args: {"domain": "example.com"}
+  domain.register:
+    args: {"domain": "example.com", "body": {"cost": 1, "agreeToTerms": "yes"}}
+  domain.renew:
+    args: {"domain": "example.com", "body": {"cost": 1}}
+  domain.transfer:
+    args: {"domain": "example.com", "body": {"authCode": "example", "cost": 1}}
+  domain.getTransferSetup:
+    args: {"domain": "example.com"}
+  domain.prepareTransfer:
+    args: {"domain": "example.com"}
+  domain.startTransfer:
+    args: {"domain": "example.com", "body": {}}
+  domain.cancelTransfer:
+    args: {"domain": "example.com"}
+  domain.updateTransferCode:
+    args: {"domain": "example.com", "body": {"authCode": "example"}}
+  domain.getTransfer:
+    args: {"domain": "example.com"}
+  domain.listTransfers:
+    args: {}
+  domain.list:
+    args: {}
+  domain.get:
+    args: {"domain": "example.com"}
+  domain.updateAutoRenew:
+    args: {"domain": "example.com", "body": {"status": "on"}}
+  domain.getNameservers:
+    args: {"domain": "example.com"}
+  domain.updateNameservers:
+    args: {"domain": "example.com", "body": {"ns": ["example"]}}
+  domain.getGlue:
+    args: {"domain": "example.com"}
+  domain.createGlue:
+    args: {"domain": "example.com", "subdomain": "example.com", "body": {"ips": ["example"]}}
+  domain.updateGlue:
+    args: {"domain": "example.com", "subdomain": "example.com", "body": {"ips": ["example"]}}
+  domain.deleteGlue:
+    args: {"domain": "example.com", "subdomain": "example.com"}
+  domain.getForwarding:
+    args: {"domain": "example.com"}
+  domain.addForwarding:
+    args: {"domain": "example.com", "body": {"location": "example", "type": "temporary", "includePath": "yes", "wildcard": "yes"}}
+  domain.deleteForwarding:
+    args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  domain.getContacts:
+    args: {"domain": "example.com"}
+  domain.updateContacts:
+    args: {"domain": "example.com", "body": {}}
+  dns.listRecords:
+    args: {"domain": "example.com"}
+  dns.getRecord:
+    args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  dns.listByNameType:
+    args: {"domain": "example.com", "type": "example", "subdomain": "example.com"}
+  dns.createRecord:
+    args: {"domain": "example.com", "body": {"type": "A", "content": "example"}}
+  dns.updateRecord:
+    args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  dns.updateByNameType:
+    args: {"domain": "example.com", "type": "example", "subdomain": "example.com", "body": {"content": "example"}}
+  dns.deleteRecord:
+    args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
+  dns.deleteByNameType:
+    args: {"domain": "example.com", "type": "example", "subdomain": "example.com"}
+  closeout.search:
+    args: {"limit": 1}
+  closeout.get:
+    args: {"domain": "example.com"}
+  closeout.buy:
+    args: {"domain": "example.com", "body": {"cost": 1}}
+  aftermarket.search:
+    args: {"query": "example", "limit": 1}
+  dns.preflight:
+    args: {"domain": "example.com"}
+  dns.getHistory:
+    args: {"domain": "example.com"}
+  dns.compareSnapshots:
+    args: {"domain": "example.com", "snapshotId": 1}
+  dns.restore:
+    args: {"domain": "example.com", "body": {"snapshotId": 1}}
+  dns.importRecords:
+    args: {"domain": "example.com", "body": {}}
+  dns.listDnssecRecords:
+    args: {"domain": "example.com"}
+  dns.createDnssecRecord:
+    args: {"domain": "example.com", "body": {"keyTag": "example", "alg": "example", "digestType": "example", "digest": "example"}}
+  dns.deleteDnssecRecord:
+    args: {"domain": "example.com", "keytag": "example"}
+  hosting.listPlans:
+    args: {}
+  hosting.create:
+    args: {"domain": "example.com", "body": {"sku": "PIXIESECURESTATICM2", "acknowledgedCost": 1, "agreeToTerms": "yes"}}
+  hosting.get:
+    args: {"domain": "example.com"}
+  hosting.deploy:
+    args: {"domain": "example.com", "body": {"files": [{"path": "index.html", "text": "<h1>Hello</h1>"}]}}
+  hosting.listFiles:
+    args: {"domain": "example.com"}
+  hosting.getFile:
+    args: {"domain": "example.com", "body": {"paths": ["index.html", "style.css"]}}
+  hosting.deleteFile:
+    args: {"domain": "example.com", "body": {"path": "example"}}
+  hosting.delete:
+    args: {"domain": "example.com", "body": {"confirm": "example.com"}}
+  email.listForwards:
+    args: {"domain": "example.com"}
+  email.addForward:
+    args: {"domain": "example.com", "body": {"address": "example", "forwardTo": "example"}}
+  email.deleteForward:
+    args: {"domain": "example.com", "body": {"address": "example", "forwardTo": "example"}}
+  email.listMailboxes:
+    args: {"domain": "example.com"}
+  email.setUpMailbox:
+    args: {"domain": "example.com", "body": {"address": "example"}}
+  email.createMailbox:
+    args: {"domain": "example.com", "body": {"address": "example", "cost": 1, "agreeToTerms": "yes"}}
+  email.renewMailbox:
+    args: {"domain": "example.com", "body": {"cost": 1, "agreeToTerms": "yes"}}
+  email.setPassword:
+    args: {"body": {"emailAddress": "example", "password": "example"}}
+  marketplace.list:
+    args: {"limit": 1}
+  account.getAutoTopUp:
+    args: {}
+  account.setAutoTopUp:
+    args: {"body": {"enabled": false}}
+  account.topUp:
+    args: {"body": {}}
+  account.sendEmailVerification:
+    args: {}
+  account.confirmEmailVerification:
+    args: {"body": {"code": "EXAMPLE"}}
+  account.sendPhoneVerification:
+    args: {"body": {"channel": "sms"}}
+  account.confirmPhoneVerification:
+    args: {"body": {"code": "EXAMPLE"}}
+  account.getInviteStatus:
+    args: {"token": "example"}
+  account.getBalance:
+    args: {}
+  account.listInvoices:
+    args: {"limit": 1}
+  account.getInvoice:
+    args: {"orderId": 1}
+  account.getInvoicePdf:
+    args: {"orderId": 1}
+  account.fundWithCrypto:
+    args: {"body": {"amount": 100}}
+  account.getCryptoPaymentStatus:
+    args: {"checkoutId": "01234567-89ab-4cde-8123-456789abcdef"}
+  webhook.listEventTypes:
+    args: {}
+  webhook.list:
+    args: {}
+  webhook.get:
+    args: {"id": 1}
+  webhook.create:
+    args: {"body": {"url": "https://example.org/hooks"}}
+  webhook.update:
+    args: {"body": {"id": 1}}
+  webhook.sendTest:
+    args: {"body": {"id": 1}}
+  webhook.delete:
+    args: {"body": {"id": 1}}
+  webhook.listDeliveries:
+    args: {"limit": 1}
+  webhook.getDelivery:
+    args: {"id": 1}
+  webhook.resend:
+    args: {"body": {"id": 1}}
+  domain.getRegistrationRequirements:
+    args: {"tld": "example"}
+  hosting.createDirectory:
+    args: {"domain": "example.com", "body": {"path": "example"}}
+  hosting.uploadWordPressMedia:
+    args: {"domain": "example.com", "body": {"file": {"base64": "SGk=", "filename": "note.txt"}}}
+  hosting.deleteWordPressCredentials:
+    args: {"domain": "example.com", "body": {}}
+  cloudflare.getConnection:
+    args: {}
+  cloudflare.getInventory:
+    args: {}
+  cloudflare.connect:
+    args: {"body": {"domains": ["example.com"]}}
+  cloudflare.getQueue:
+    args: {}
+  cloudflare.getStatus:
+    args: {"domain": "example.com"}
+  cloudflare.retry:
+    args: {"domain": "example.com"}
+  cloudflare.rollBack:
+    args: {"domain": "example.com"}
+  cloudflare.disconnect:
+    args: {}
+  cloudflare.setProxy:
+    args: {"domain": "example.com", "body": {"enabled": false}}
+  cloudflare.listRecords:
+    args: {"domain": "example.com"}
+  cloudflare.preview:
+    args: {"domain": "example.com"}
+  cloudflare.getZone:
+    args: {"domain": "example.com"}
+  cloudflare.getZoneSettings:
+    args: {"domain": "example.com"}
+  cloudflare.updateZoneSettings:
+    args: {"domain": "example.com", "body": {}}
+  cloudflare.createRecord:
+    args: {"domain": "example.com", "body": {"type": "example"}}
+  cloudflare.updateRecord:
+    args: {"domain": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  cloudflare.deleteRecord:
+    args: {"domain": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  linkinbio.get:
+    args: {"domain": "example.com"}
+  linkinbio.create:
+    args: {"domain": "example.com", "body": {}}
+  linkinbio.updateProfile:
+    args: {"domain": "example.com", "body": {}}
+  linkinbio.addLink:
+    args: {"domain": "example.com", "body": {"title": "News", "url": "https://example.org/news"}}
+  linkinbio.updateLink:
+    args: {"domain": "example.com", "body": {"id": 1, "title": "News", "url": "https://example.org/news"}}
+  linkinbio.deleteLink:
+    args: {"domain": "example.com", "body": {"id": 1}}
+  linkinbio.reorderLinks:
+    args: {"domain": "example.com", "body": {"ids": [1]}}
+  linkinbio.updateSocials:
+    args: {"domain": "example.com", "body": {}}
+  linkinbio.updateAppearance:
+    args: {"domain": "example.com", "body": {}}
+  linkinbio.updateSettings:
+    args: {"domain": "example.com", "body": {}}
+  hosting.updateAutoRenew:
+    args: {"domain": "example.com", "body": {"autoRenew": false}}
+  hosting.setPhpVersion:
+    args: {"domain": "example.com", "body": {"version": "example"}}
+  hosting.setWordPressVersion:
+    args: {"domain": "example.com", "body": {"version": "latest"}}
+  hosting.reissueSsl:
+    args: {"domain": "example.com"}
+  hosting.setSearchVisibility:
+    args: {"domain": "example.com", "body": {"visible": false}}
+  hosting.listBackups:
+    args: {"domain": "example.com", "limit": 1}
+  hosting.createBackup:
+    args: {"domain": "example.com", "body": {}}
+  hosting.deleteBackup:
+    args: {"domain": "example.com", "body": {"id": "01234567-89ab-4cde-8123-456789abcdef"}}
+  hosting.restoreBackup:
+    args: {"domain": "example.com", "body": {"fsId": "01234567-89ab-4cde-8123-456789abcdef", "dbId": "01234567-89ab-4cde-8123-456789abcdef"}}
+  hosting.getStaging:
+    args: {"domain": "example.com"}
+  hosting.createStaging:
+    args: {"domain": "example.com", "body": {}}
+  hosting.resetStaging:
+    args: {"domain": "example.com", "body": {}}
+  hosting.publishStaging:
+    args: {"domain": "example.com"}
+  hosting.deleteStaging:
+    args: {"domain": "example.com"}
+  hosting.setStagingGate:
+    args: {"domain": "example.com", "body": {}}
+  hosting.setStagingGuard:
+    args: {"domain": "example.com", "body": {}}
+  hosting.setStagingEnvironment:
+    args: {"domain": "example.com", "body": {"type": "staging"}}
+  ans.register:
+    args: {"body": {"endpointUrl": "https://example.org/agent", "identityCsrPEM": "-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----"}}
+  ans.advance:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ans.list:
+    args: {}
+  ans.get:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
+  ans.check:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
+  ans.revoke:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"confirm": "revoke"}}
+  ans.enableDnssec:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  ans.search:
+    args: {"body": {"query": "example"}}
+  ans.rotateIdentity:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"identityCsrPEM": "-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----"}}
+  ans.listCertificates:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
+  hosting.buildManifest:
+    args: {"domain": "example.com", "body": {"artifacts": [{"path": "example"}]}}
+  hosting.publishManifest:
+    args: {"domain": "example.com", "body": {"signature": "example"}}
