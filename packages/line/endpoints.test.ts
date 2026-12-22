@@ -188,12 +188,19 @@ it.each(['text/plain', 'application/json'])(
 		mock.mockResolvedValueOnce(
 			new Response('hello', { headers: { 'content-type': contentType } }),
 		);
-		expect(await call('files.content', { messageId: '123' })).toEqual({
-			base64: 'aGVsbG8=',
+		expect(await call('files.content', { messageId: '123' })).toMatchObject({
+			contentBase64: 'aGVsbG8=',
 			contentType,
 		});
 	},
 );
+it('reports an oversized response explicitly', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'bot.getInfo')!;
 	const content = {
@@ -254,4 +261,20 @@ it('keeps a request ID even on an empty accepted narrowcast', async () => {
 		}),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'accepted' });
+});
+it('omits signed links and one-time codes in vendor text', async () => {
+	const c = cases.find((c) => c.id === 'bot.getInfo')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
+				detail: 'Your OTP is 642398',
+			},
+			200,
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
+		/privatevalue|642398/,
+	);
 });

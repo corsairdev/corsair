@@ -11,7 +11,7 @@ export const routes = {
 		path: '/v2/bot/channel/webhook/endpoint',
 		riskLevel: 'destructive',
 		description: 'Set webhook endpoint URL.',
-		empty: false,
+		empty: true,
 	},
 	'bot.testWebhookEndpoint': {
 		method: 'POST',
@@ -97,35 +97,35 @@ export const routes = {
 		path: '/v2/bot/message/validate/reply',
 		riskLevel: 'read',
 		description: 'Validate message objects of a reply message.',
-		empty: false,
+		empty: true,
 	},
 	'messages.validatePush': {
 		method: 'POST',
 		path: '/v2/bot/message/validate/push',
 		riskLevel: 'read',
 		description: 'Validate message objects of a push message.',
-		empty: false,
+		empty: true,
 	},
 	'messages.validateMulticast': {
 		method: 'POST',
 		path: '/v2/bot/message/validate/multicast',
 		riskLevel: 'read',
 		description: 'Validate message objects of a multicast message.',
-		empty: false,
+		empty: true,
 	},
 	'messages.validateNarrowcast': {
 		method: 'POST',
 		path: '/v2/bot/message/validate/narrowcast',
 		riskLevel: 'read',
 		description: 'Validate message objects of a narrowcast message.',
-		empty: false,
+		empty: true,
 	},
 	'messages.validateBroadcast': {
 		method: 'POST',
 		path: '/v2/bot/message/validate/broadcast',
 		riskLevel: 'read',
 		description: 'Validate message objects of a broadcast message.',
-		empty: false,
+		empty: true,
 	},
 	'messages.getAggregationUnitUsage': {
 		method: 'GET',
@@ -189,14 +189,14 @@ export const routes = {
 		path: '/v2/bot/group/{groupId}/leave',
 		riskLevel: 'destructive',
 		description: 'Leave group chat.',
-		empty: false,
+		empty: true,
 	},
 	'bot.leaveRoom': {
 		method: 'POST',
 		path: '/v2/bot/room/{roomId}/leave',
 		riskLevel: 'destructive',
 		description: 'Leave multi-person chat.',
-		empty: false,
+		empty: true,
 	},
 	'bot.getGroupSummary': {
 		method: 'GET',
@@ -231,7 +231,7 @@ export const routes = {
 		path: '/v2/bot/richmenu/validate',
 		riskLevel: 'read',
 		description: 'Validate rich menu object.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getRichMenu': {
 		method: 'GET',
@@ -245,7 +245,7 @@ export const routes = {
 		path: '/v2/bot/richmenu/{richMenuId}',
 		riskLevel: 'destructive',
 		description: 'Deletes a rich menu.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getRichMenuList': {
 		method: 'GET',
@@ -259,7 +259,7 @@ export const routes = {
 		path: '/v2/bot/user/all/richmenu/{richMenuId}',
 		riskLevel: 'destructive',
 		description: 'Set default rich menu.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getDefaultRichMenuId': {
 		method: 'GET',
@@ -274,14 +274,14 @@ export const routes = {
 		path: '/v2/bot/user/all/richmenu',
 		riskLevel: 'destructive',
 		description: 'Cancel default rich menu.',
-		empty: false,
+		empty: true,
 	},
 	'menus.createRichMenuAlias': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/alias',
 		riskLevel: 'write',
 		description: 'Create rich menu alias.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getRichMenuAlias': {
 		method: 'GET',
@@ -295,14 +295,14 @@ export const routes = {
 		path: '/v2/bot/richmenu/alias/{richMenuAliasId}',
 		riskLevel: 'write',
 		description: 'Update rich menu alias.',
-		empty: false,
+		empty: true,
 	},
 	'menus.deleteRichMenuAlias': {
 		method: 'DELETE',
 		path: '/v2/bot/richmenu/alias/{richMenuAliasId}',
 		riskLevel: 'destructive',
 		description: 'Delete rich menu alias.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getRichMenuAliasList': {
 		method: 'GET',
@@ -323,28 +323,28 @@ export const routes = {
 		path: '/v2/bot/user/{userId}/richmenu',
 		riskLevel: 'destructive',
 		description: 'Unlink rich menu from user.',
-		empty: false,
+		empty: true,
 	},
 	'menus.linkRichMenuIdToUser': {
 		method: 'POST',
 		path: '/v2/bot/user/{userId}/richmenu/{richMenuId}',
 		riskLevel: 'destructive',
 		description: 'Link rich menu to user.',
-		empty: false,
+		empty: true,
 	},
 	'menus.linkRichMenuIdToUsers': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/bulk/link',
 		riskLevel: 'destructive',
 		description: 'Link rich menu to multiple users.',
-		empty: false,
+		empty: true,
 	},
 	'menus.unlinkRichMenuIdFromUsers': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/bulk/unlink',
 		riskLevel: 'destructive',
 		description: 'Unlink rich menus from multiple users.',
-		empty: false,
+		empty: true,
 	},
 	'menus.validateRichMenuBatchRequest': {
 		method: 'POST',
@@ -352,7 +352,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Validate a request body of the Replace or unlink the linked rich menus in batches endpoint.',
-		empty: false,
+		empty: true,
 	},
 	'menus.getRichMenuBatchProgress': {
 		method: 'GET',
@@ -367,7 +367,7 @@ export const routes = {
 		path: '/v2/bot/message/markAsRead',
 		riskLevel: 'write',
 		description: 'Mark messages from users as read.',
-		empty: false,
+		empty: true,
 	},
 	'bot.getMembershipSubscription': {
 		method: 'GET',
@@ -417,7 +417,7 @@ export const routes = {
 		path: '/v2/bot/coupon/{couponId}/close',
 		riskLevel: 'destructive',
 		description: 'Close coupon.',
-		empty: false,
+		empty: true,
 	},
 	'bot.showLoadingAnimation': {
 		method: 'POST',
@@ -432,20 +432,20 @@ export const routes = {
 		path: '/v2/bot/chat/markAsRead',
 		riskLevel: 'write',
 		description: 'Mark messages from users as read by token.',
-		empty: false,
+		empty: true,
 	},
 	'files.content': {
 		method: 'GET',
 		path: '/v2/bot/message/{messageId}/content',
 		riskLevel: 'read',
-		description: 'Download content as base64 and return the media type.',
+		description: 'Download content as a file and return the media type.',
 		empty: false,
 	},
 	'files.preview': {
 		method: 'GET',
 		path: '/v2/bot/message/{messageId}/content/preview',
 		riskLevel: 'read',
-		description: 'Download preview as base64 and return the media type.',
+		description: 'Download preview as a file and return the media type.',
 		empty: false,
 	},
 	'files.richMenuImage': {
@@ -453,7 +453,7 @@ export const routes = {
 		path: '/v2/bot/richmenu/{richMenuId}/content',
 		riskLevel: 'read',
 		description:
-			'Download rich menu image as base64 and return the media type.',
+			'Download rich menu image as a file and return the media type.',
 		empty: false,
 	},
 	'files.uploadRichMenu': {
@@ -498,6 +498,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.',
-		empty: false,
+		empty: true,
 	},
 } as const;
