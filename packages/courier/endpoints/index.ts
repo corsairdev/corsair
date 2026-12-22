@@ -113,6 +113,9 @@ export const endpoints = {
 		listTopics: operation('workspacePreferences.listTopics'),
 		listLogs: operation('workspacePreferences.listLogs'),
 		publish: operation('workspacePreferences.publish'),
+		createTopicAndPublish: operation(
+			'workspacePreferences.createTopicAndPublish',
+		),
 	},
 	digests: {
 		listInstances: operation('digests.listInstances'),
@@ -139,6 +142,8 @@ export const endpoints = {
 		publishTemplate: operation('journeys.publishTemplate'),
 		publish: operation('journeys.publish'),
 		replaceTemplateLocale: operation('journeys.replaceTemplateLocale'),
+		createAndPublish: operation('journeys.createAndPublish'),
+		createTemplateAndPublish: operation('journeys.createTemplateAndPublish'),
 	},
 	lists: {
 		addSubscribers: operation('lists.addSubscribers'),
@@ -177,6 +182,9 @@ export const endpoints = {
 		publish: operation('notifications.publish'),
 		putElement: operation('notifications.putElement'),
 		putLocale: operation('notifications.putLocale'),
+		createAndPublish: operation('notifications.createAndPublish'),
+		putElementAndPublish: operation('notifications.putElementAndPublish'),
+		putLocaleAndPublish: operation('notifications.putLocaleAndPublish'),
 	},
 	routingStrategies: {
 		archive: operation('routingStrategies.archive'),

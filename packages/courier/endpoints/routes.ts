@@ -23,7 +23,7 @@ export const routes = {
 	'audiences.update': {
 		method: 'PUT',
 		path: '/audiences/{audience_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update an Audience.',
 		empty: false,
 	},
@@ -290,7 +290,8 @@ export const routes = {
 		method: 'POST',
 		path: '/journeys',
 		riskLevel: 'write',
-		description: 'Create a Journey.',
+		description:
+			'Create a Journey. Use journeys.createAndPublish to change live settings.',
 		empty: false,
 	},
 	'journeys.list': {
@@ -304,7 +305,8 @@ export const routes = {
 		method: 'POST',
 		path: '/journeys/{templateId}/templates',
 		riskLevel: 'write',
-		description: 'Create a Notification Template scoped to a Journey.',
+		description:
+			'Create a Notification Template scoped to a Journey. Use journeys.createTemplateAndPublish to change live settings.',
 		empty: false,
 	},
 	'journeys.listTemplates': {
@@ -380,7 +382,7 @@ export const routes = {
 	'lists.addSubscribers': {
 		method: 'POST',
 		path: '/lists/{list_id}/subscriptions',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add subscribers to a List.',
 		empty: true,
 	},
@@ -415,7 +417,7 @@ export const routes = {
 	'lists.update': {
 		method: 'PUT',
 		path: '/lists/{list_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a List.',
 		empty: true,
 	},
@@ -436,7 +438,7 @@ export const routes = {
 	'lists.subscribe': {
 		method: 'PUT',
 		path: '/lists/{list_id}/subscriptions/{user_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Subscribe a user Profile to a List.',
 		empty: true,
 	},
@@ -541,7 +543,7 @@ export const routes = {
 	'previews.updateDeviceSet': {
 		method: 'PUT',
 		path: '/previews/device-sets/{deviceSetId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update Device Set.',
 		empty: false,
 	},
@@ -590,7 +592,7 @@ export const routes = {
 	'routingStrategies.create': {
 		method: 'POST',
 		path: '/routing-strategies',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Routing Strategy.',
 		empty: false,
 	},
@@ -654,7 +656,8 @@ export const routes = {
 		method: 'POST',
 		path: '/notifications',
 		riskLevel: 'write',
-		description: 'Create Notification Template.',
+		description:
+			'Create Notification Template. Use notifications.createAndPublish to change live settings.',
 		empty: false,
 	},
 	'notifications.list': {
@@ -689,14 +692,16 @@ export const routes = {
 		method: 'PUT',
 		path: '/notifications/{id}/elements/{elementId}',
 		riskLevel: 'write',
-		description: 'Replace Notification Element.',
+		description:
+			'Replace Notification Element. Use notifications.putElementAndPublish to change live settings.',
 		empty: false,
 	},
 	'notifications.putLocale': {
 		method: 'PUT',
 		path: '/notifications/{id}/locales/{localeId}',
 		riskLevel: 'write',
-		description: 'Replace Notification Locale.',
+		description:
+			'Replace Notification Locale. Use notifications.putLocaleAndPublish to change live settings.',
 		empty: false,
 	},
 	'tenants.replaceTemplate': {
@@ -828,7 +833,7 @@ export const routes = {
 	'profiles.subscribeToList': {
 		method: 'POST',
 		path: '/profiles/{user_id}/lists',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Subscribe to one or more Lists.',
 		empty: false,
 	},
@@ -871,7 +876,8 @@ export const routes = {
 		method: 'POST',
 		path: '/preferences/sections/{section_id}/topics',
 		riskLevel: 'write',
-		description: 'Create Topic in Section.',
+		description:
+			'Create Topic in Section. Use workspacePreferences.createTopicAndPublish to change live settings.',
 		empty: false,
 	},
 	'workspacePreferences.listTopics': {
@@ -1005,6 +1011,50 @@ export const routes = {
 		path: '/users/{user_id}/preferences',
 		riskLevel: 'write',
 		description: 'Update user Preferences in bulk.',
+		empty: false,
+	},
+	'journeys.createAndPublish': {
+		method: 'POST',
+		path: '/journeys',
+		riskLevel: 'destructive',
+		description: 'Create a Journey. Allows changes to enabled, state.',
+		empty: false,
+	},
+	'journeys.createTemplateAndPublish': {
+		method: 'POST',
+		path: '/journeys/{templateId}/templates',
+		riskLevel: 'destructive',
+		description:
+			'Create a Notification Template scoped to a Journey. Allows changes to state.',
+		empty: false,
+	},
+	'notifications.createAndPublish': {
+		method: 'POST',
+		path: '/notifications',
+		riskLevel: 'destructive',
+		description: 'Create Notification Template. Allows changes to state.',
+		empty: false,
+	},
+	'notifications.putElementAndPublish': {
+		method: 'PUT',
+		path: '/notifications/{id}/elements/{elementId}',
+		riskLevel: 'destructive',
+		description: 'Replace Notification Element. Allows changes to state.',
+		empty: false,
+	},
+	'notifications.putLocaleAndPublish': {
+		method: 'PUT',
+		path: '/notifications/{id}/locales/{localeId}',
+		riskLevel: 'destructive',
+		description: 'Replace Notification Locale. Allows changes to state.',
+		empty: false,
+	},
+	'workspacePreferences.createTopicAndPublish': {
+		method: 'POST',
+		path: '/preferences/sections/{section_id}/topics',
+		riskLevel: 'destructive',
+		description:
+			'Create Topic in Section. Allows changes to schedules, trigger_empty.',
 		empty: false,
 	},
 } as const;

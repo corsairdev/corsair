@@ -10,33 +10,61 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
-	if (!response.body) return '';
-	const reader = response.body.getReader();
+class ResponseTooLarge extends Error {
+	constructor() {
+		super(
+			'Response too large. The maximum is 128 MiB. Check the outcome before retrying a write.',
+		);
+	}
+}
+async function readBytes(response: Response) {
+	const max = 128 * 1024 * 1024;
+	if (Number(response.headers.get('content-length')) > max) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new ResponseTooLarge();
+	}
+	const reader = response.body?.getReader();
+	if (!reader) return Buffer.alloc(0);
 	const parts: Uint8Array[] = [];
 	let size = 0;
 	try {
 		while (true) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
-			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			size += chunk.value.byteLength;
+			if (size > max) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new ResponseTooLarge();
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
 }
-
+async function read(response: Response) {
+	return (await readBytes(response)).toString('utf8');
+}
 const privateField =
 	/^(?:apiKey|api_key|accessToken|access_token|secret|client_secret|token|authorization|privateKey|webhook_url|credentials|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
+	if (typeof value === 'string') {
+		if (
+			/https?:\/\/[^\s]{1,2048}(?:[?&](?:token|signature|access_token|X-Amz-Signature|X-Goog-Signature|sig|api_key|activation_code|join_token|jwt|key)=|\/(?:invite|activate|join|reset-password)\/)/i.test(
+				value,
+			)
+		)
+			return '[private link omitted]';
+		if (
+			/(?:one[- ]time (?:password|code)|verification code|activation code|login code|your otp)\D{0,18}\d{4,10}\b/i.test(
+				value,
+			)
+		)
+			return '[private code omitted]';
+	}
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -130,6 +158,7 @@ export async function send(
 		);
 	}
 	try {
+		if (route.empty && (!response.body || response.status === 204)) return null;
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
@@ -137,7 +166,8 @@ export async function send(
 		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
 	}
 }
