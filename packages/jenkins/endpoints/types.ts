@@ -1,3 +1,4 @@
+// Jenkins plugins add fields to job and build records at runtime.
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 

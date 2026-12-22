@@ -31,7 +31,8 @@ export const routes = {
 		path: '/job/{jobPath}/api/json',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Read job status and the next build number.',
+		description:
+			'Read job status, the next build number and parameter definitions, including names and choices.',
 		fixed: {
 			tree: 'name,url,color,fullName,buildable,inQueue,nextBuildNumber,property[parameterDefinitions[name,type,description,choices,defaultParameterValue[_class,value]]]',
 		},
@@ -76,9 +77,10 @@ export const routes = {
 		path: '/job/{jobPath}/{number}/api/json',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Read one build by number.',
+		description:
+			'Read parameters, causes and commits for a freestyle or Pipeline build.',
 		fixed: {
-			tree: 'number,building,duration,estimatedDuration,result,timestamp,url,queueId,actions[parameters[_class,name,value],causes[shortDescription,userId]],changeSets[items[commitId,msg,timestamp]]',
+			tree: 'number,building,duration,estimatedDuration,result,timestamp,url,queueId,actions[parameters[_class,name,value],causes[shortDescription,userId]],changeSet[items[commitId,msg,timestamp]],changeSets[items[commitId,msg,timestamp]]',
 		},
 		status: 200,
 		form: false,
@@ -238,7 +240,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'destructive',
 		description:
-			'Start a job without parameters, or scan a multibranch project. For parameterized jobs use jobs.buildWithParameters or builds.rebuild.',
+			'Start an unparameterized job or scan a multibranch project. A redirect can mean Jenkins refused the build. Check queue.list and builds.list before retrying. For parameters use jobs.buildWithParameters.',
 		fixed: {},
 		status: 201,
 		form: false,

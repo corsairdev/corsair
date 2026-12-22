@@ -28,10 +28,10 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | --- | --- | --- |
 | `account.current` | read | Verify the authenticated Jenkins user. |
 | `jobs.list` | read | List top-level jobs and folders. |
-| `jobs.get` | read | Read job status and the next build number. |
+| `jobs.get` | read | Read job status, the next build number and parameter definitions, including names and choices. |
 | `jobs.children` | read | List jobs in a folder. |
 | `builds.list` | read | List recent builds for a job. |
-| `builds.get` | read | Read one build by number. |
+| `builds.get` | read | Read parameters, causes and commits for a freestyle or Pipeline build. |
 | `builds.lastBuild` | read | Get the last build for a job. |
 | `builds.lastSuccessfulBuild` | read | Get the last successful build for a job. |
 | `builds.lastFailedBuild` | read | Get the last failed build for a job. |
@@ -42,7 +42,7 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `agents.get` | read | Check whether an agent is online. |
 | `views.list` | read | List dashboard views. |
 | `views.jobs` | read | List jobs in a dashboard view. |
-| `jobs.build` | destructive | Start a job without parameters, or scan a multibranch project. For parameterized jobs use jobs.buildWithParameters or builds.rebuild. |
+| `jobs.build` | destructive | Start an unparameterized job or scan a multibranch project. A redirect can mean Jenkins refused the build. Check queue.list and builds.list before retrying. For parameters use jobs.buildWithParameters. |
 | `jobs.buildWithParameters` | destructive | Queue a parameterized build and return its queue ID. |
 | `jobs.create` | destructive | Create a top-level job from Jenkins XML. |
 | `jobs.createInFolder` | destructive | Create a child job under an existing folder. |

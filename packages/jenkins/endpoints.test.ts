@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { jenkins } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	expectedXml?: string;
 	accept: string;
@@ -575,3 +576,33 @@ it('accepts a scan redirect and a proxy receipt without following either', async
 	});
 	expect(mock).toHaveBeenCalledTimes(2);
 });
+
+it('requests freestyle and Pipeline commit lists', async () => {
+	const commit = { commitId: 'abc', msg: 'Test build', timestamp: 42 };
+	mock.mockResolvedValueOnce(
+		Response.json({ number: 1, changeSet: { items: [commit] } }),
+	);
+	expect(await api.builds.get({ number: 1, jobPath: 'test' })).toMatchObject({
+		changeSet: { items: [commit] },
+	});
+	const tree = new URL(String(mock.mock.calls[0]![0])).searchParams.get('tree');
+	expect(tree).toContain('changeSet[items[commitId,msg,timestamp]]');
+	expect(tree).toContain('changeSets[items[commitId,msg,timestamp]]');
+});
+it.each([
+	'/login?from=artifact',
+	'/jenkins/login',
+	'/securityRealm/commenceLogin',
+])(
+	'rejects login redirects to %s before fetching artifact bytes',
+	async (location) => {
+		mock.mockResolvedValueOnce(
+			new Response(null, { status: 302, headers: { location } }),
+		);
+		const download = cases.find((c) => c.id === 'builds.download')!;
+		await expect(call(download.id, download.args)).rejects.toMatchObject({
+			status: 401,
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
