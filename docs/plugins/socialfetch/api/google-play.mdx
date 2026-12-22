@@ -1,0 +1,804 @@
+---
+title: "Social Fetch API: Google Play"
+sidebarTitle: "Google Play"
+description: "Social Fetch API reference for Google Play: 9 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getApp
+
+`googlePlay.getApp`
+
+Get a Google Play app by app id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.getApp({ appId: 'com.spotify.music' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | Google Play app id (the Android package name), e.g. `com.spotify.music`. A Google Play app link is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    summary?: string | null,
+    description?: string | null,
+    icon?: string | null,
+    headerImage?: string | null,
+    screenshots?: string[] | null,
+    video?: {
+      url?: string | null,
+      thumbnail?: string | null
+    } | null,
+    developer?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      email?: string | null,
+      website?: string | null,
+      address?: string | null,
+      phone?: string | null,
+      legalName?: string | null
+    } | null,
+    privacyPolicyUrl?: string | null,
+    primaryGenre?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    tags?: string[] | null,
+    ratings?: {
+      average?: number | null,
+      count?: number | null,
+      reviewCount?: number | null,
+      histogram?: {
+        1?: number | null,
+        2?: number | null,
+        3?: number | null,
+        4?: number | null,
+        5?: number | null
+      } | null
+    } | null,
+    installs?: string | null,
+    installsMin?: number | null,
+    installsEstimate?: number | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    free?: boolean | null,
+    inAppPurchases?: string | null,
+    containsAds?: boolean | null,
+    isEditorsChoice?: boolean | null,
+    ageRating?: string | null,
+    contentDescriptors?: string | null,
+    interactiveElements?: string | null,
+    chartPosition?: {
+      chart?: string | null,
+      rank?: number | null
+    } | null,
+    version?: string | null,
+    minimumAndroidVersion?: string | null,
+    releasedAt?: string | null,
+    updatedAt?: string | null,
+    recentChanges?: string | null,
+    permissions?: {
+      group?: string | null,
+      permissions?: string[] | null
+    }[] | null,
+    dataSafety?: {
+      title?: string | null,
+      detail?: string | null
+    }[] | null,
+    similarApps?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      icon?: string | null,
+      developer?: {
+        id?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      rating?: number | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        formatted?: string | null
+      } | null,
+      free?: boolean | null,
+      summary?: string | null,
+      primaryGenre?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      installs?: string | null,
+      ageRating?: string | null,
+      inAppPurchases?: string | null,
+      screenshots?: string[] | null
+    }[] | null,
+    moreByDeveloper?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      icon?: string | null,
+      developer?: {
+        id?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      rating?: number | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        formatted?: string | null
+      } | null,
+      free?: boolean | null,
+      summary?: string | null,
+      primaryGenre?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      installs?: string | null,
+      ageRating?: string | null,
+      inAppPurchases?: string | null,
+      screenshots?: string[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeveloper
+
+`googlePlay.getDeveloper`
+
+Get a Google Play developer with their profile and every app they publish. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.getDeveloper({ developerId: '5700313618786177705' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `developerId` | `string \| number` | Yes | Developer id, e.g. `5700313618786177705` for Google LLC, or the developer name, e.g. `Spotify AB`. Use `developer.id` from any app. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  developer?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    icon?: string | null,
+    headerImage?: string | null
+  } | null,
+  apps?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    icon?: string | null,
+    developer?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    rating?: number | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    free?: boolean | null,
+    summary?: string | null,
+    primaryGenre?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    installs?: string | null,
+    ageRating?: string | null,
+    inAppPurchases?: string | null,
+    screenshots?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`googlePlay.listCategories`
+
+List every Google Play app and game category with its id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null,
+    kind?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCharts
+
+`googlePlay.listCharts`
+
+List a Google Play app chart by category. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listCharts({ chart: 'top-free', category: 'GAME', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+| `chart` | `top-free \| top-paid \| top-grossing \| new-free \| new-paid \| trending` | No | `top-free`, `top-paid`, `top-grossing`, `new-free`, `new-paid` or `trending` (the fastest climbers). Default: `top-free`. |
+| `category` | `string` | No | Category id to rank within, e.g. `GAME`, `SOCIAL` or `GAME_PUZZLE`. Default: `APPLICATION`, all apps. |
+| `limit` | `number` | No | Ranks to return, 1-200. Small categories rank fewer apps. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  chart?: string | null,
+  category?: string | null,
+  entries?: {
+    rank?: number | null,
+    id?: string | null,
+    app?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      icon?: string | null,
+      developer?: {
+        id?: string | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      rating?: number | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        formatted?: string | null
+      } | null,
+      free?: boolean | null,
+      summary?: string | null,
+      primaryGenre?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      installs?: string | null,
+      ageRating?: string | null,
+      inAppPurchases?: string | null,
+      screenshots?: string[] | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLanguages
+
+`googlePlay.listLanguages`
+
+List every language Google Play shows its store in. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listLanguages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  languages?: {
+    language?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviews
+
+`googlePlay.listReviews`
+
+List Google Play reviews of an app, newest or most relevant first, with star filters and developer replies. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listReviews({ appId: 'com.spotify.music', sort: 'recent', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | Google Play app id (the Android package name), e.g. `com.spotify.music`. A Google Play app link is also accepted. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+| `sort` | `recent \| relevant \| rating` | No | `recent` (newest first), `relevant` (the store's own ranking) or `rating` (by stars). Default: `recent`. |
+| `stars` | `number` | No | Only reviews with this many stars, 1 to 5. Default: all. |
+| `limit` | `number` | No | Reviews per page, 1-150. Default: 40. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  appId?: string | null,
+  sort?: string | null,
+  stars?: number | null,
+  reviews?: {
+    id?: string | null,
+    body?: string | null,
+    rating?: number | null,
+    postedAt?: string | null,
+    helpfulCount?: number | null,
+    appVersion?: string | null,
+    author?: {
+      name?: string | null,
+      avatar?: string | null
+    } | null,
+    developerReply?: {
+      author?: string | null,
+      body?: string | null,
+      postedAt?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStorefronts
+
+`googlePlay.listStorefronts`
+
+List every country Google Play has a storefront for. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listStorefronts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefronts?: {
+    country?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`googlePlay.listSuggestions`
+
+List the searches Google Play suggests for the start of a query. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.listSuggestions({ query: 'spot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The start of a search, e.g. `spot`. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  query?: string | null,
+  suggestions?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchApps
+
+`googlePlay.searchApps`
+
+Search Google Play apps by keyword, with free and paid filters. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googlePlay.searchApps({ query: 'spotify' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search text, e.g. `notes` or `photo editor`. |
+| `country` | `string` | No | Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`. |
+| `language` | `string` | No | Language of the text, e.g. `en`, `de`, `pt-BR` or `ja`. Names, descriptions and labels follow it. Default: `en`. |
+| `price` | `all \| free \| paid` | No | `all`, `free` (free apps only) or `paid` (paid apps only). Default: `all`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storefront?: string | null,
+  language?: string | null,
+  query?: string | null,
+  price?: string | null,
+  results?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    icon?: string | null,
+    developer?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    rating?: number | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      formatted?: string | null
+    } | null,
+    free?: boolean | null,
+    summary?: string | null,
+    primaryGenre?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    installs?: string | null,
+    ageRating?: string | null,
+    inAppPurchases?: string | null,
+    screenshots?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

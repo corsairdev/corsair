@@ -1,0 +1,4216 @@
+---
+title: "Social Fetch API: Flickr"
+sidebarTitle: "Flickr"
+description: "Social Fetch API reference for Flickr: 31 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAlbum
+
+`flickr.getAlbum`
+
+Get a Flickr album and a page of its photos. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getAlbum({ albumId: '72157603671370361', userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumId` | `string \| number` | Yes | Album id, e.g. `72157634976795888`. The album must belong to `userId`. |
+| `userId` | `string \| number` | Yes | Owner of the album, as an NSID (`8623220@N02`) or a path alias (`bees`). The album must belong to this user. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  album?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    counts?: {
+      photos?: number | null,
+      videos?: number | null,
+      publicPhotos?: number | null,
+      views?: number | null,
+      comments?: number | null
+    } | null,
+    sortType?: string | null,
+    primaryPhotoId?: string | null,
+    primaryPhotoUrl?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGallery
+
+`flickr.getGallery`
+
+Get one Flickr gallery and a page of its photos. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getGallery({ galleryId: '72157716271339617' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `galleryId` | `string \| number` | Yes | Gallery id, e.g. `72157716271339617`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  gallery?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    counts?: {
+      photos?: number | null,
+      videos?: number | null,
+      views?: number | null,
+      comments?: number | null,
+      total?: number | null
+    } | null,
+    primaryPhotoId?: string | null,
+    coverPhotos?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      isPrimary?: boolean | null,
+      isVideo?: boolean | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null,
+  photosAvailable?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`flickr.getGroup`
+
+Get one Flickr group's description, rules, named privacy and activity. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getGroup({ groupId: 'central' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | Group NSID (`34427469792@N01`) or path alias (`central`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  group?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    description?: string | null,
+    rules?: string | null,
+    counts?: {
+      members?: number | null,
+      poolPhotos?: number | null,
+      topics?: number | null
+    } | null,
+    privacy?: string | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    isEighteenPlus?: boolean | null,
+    invitationOnly?: boolean | null,
+    isPoolModerated?: boolean | null,
+    roles?: {
+    } | null,
+    iconUrl?: string | null,
+    coverPhoto?: {
+      h?: string | null,
+      l?: string | null,
+      s?: string | null,
+      t?: string | null
+    } | null,
+    classification?: string | null,
+    restrictions?: {
+      photosOk?: boolean | null,
+      videosOk?: boolean | null,
+      imagesOk?: boolean | null,
+      screensOk?: boolean | null,
+      artOk?: boolean | null,
+      virtualOk?: boolean | null,
+      safeOk?: boolean | null,
+      moderateOk?: boolean | null,
+      restrictedOk?: boolean | null,
+      hasGeo?: boolean | null
+    } | null,
+    activitySignals?: {
+      lastActivityAt?: string | null,
+      lastComputedAt?: string | null,
+      postsThisWeek?: number | null,
+      photosThisWeek?: number | null,
+      activeMembersThisWeek?: number | null,
+      newMembersThisWeek?: number | null,
+      moderatorPresent?: boolean | null
+    } | null,
+    blast?: {
+      text?: string | null,
+      dateAdded?: string | null,
+      userId?: string | null
+    } | null,
+    throttle?: {
+      count?: number | null,
+      mode?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoto
+
+`flickr.getPhoto`
+
+Get a Flickr photo by id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getPhoto({ photoId: '2362225867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `string \| number` | Yes | Photo id, e.g. `2362225867`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photo?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhotoContexts
+
+`flickr.getPhotoContexts`
+
+Get the albums and groups that hold a Flickr photo. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getPhotoContexts({ photoId: '2362225867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `string \| number` | Yes | Photo id, e.g. `2362225867`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photoId?: string | null,
+  streams?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    isPro?: boolean | null,
+    proTier?: string | null,
+    createdAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null,
+    profileUrl?: string | null,
+    photosUrl?: string | null
+  }[] | null,
+  albums?: {
+    id?: string | null,
+    title?: string | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    photoCount?: number | null,
+    videoCount?: number | null,
+    views?: number | null,
+    primaryPhotoId?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    memberCount?: number | null,
+    poolCount?: number | null,
+    iconUrl?: string | null,
+    coverPhoto?: {
+      h?: string | null,
+      l?: string | null,
+      s?: string | null,
+      t?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhotoExif
+
+`flickr.getPhotoExif`
+
+Get a Flickr photo's camera and EXIF tags with display values, with location, serial and owner tags removed. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getPhotoExif({ photoId: '2362225867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `string \| number` | Yes | Photo id, e.g. `2362225867`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photoId?: string | null,
+  camera?: string | null,
+  exif?: {
+    tagspace?: string | null,
+    tagspaceId?: number | null,
+    tag?: string | null,
+    label?: string | null,
+    value?: string | null,
+    displayValue?: string | null
+  }[] | null,
+  filtered?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`flickr.getUser`
+
+Get a Flickr public profile by user id. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.getUser({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    isPro?: boolean | null,
+    proTier?: string | null,
+    createdAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null,
+    profileUrl?: string | null,
+    photosUrl?: string | null,
+    description?: string | null,
+    descriptionText?: string | null,
+    email?: string | null,
+    hometown?: string | null,
+    city?: string | null,
+    country?: string | null,
+    occupation?: string | null,
+    website?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    social?: {
+      facebook?: string | null,
+      facebookUrl?: string | null,
+      instagram?: string | null,
+      instagramUrl?: string | null,
+      twitter?: string | null,
+      twitterUrl?: string | null,
+      tumblr?: string | null,
+      tumblrUrl?: string | null,
+      pinterest?: string | null,
+      pinterestUrl?: string | null
+    } | null,
+    testimonials?: {
+      id?: string | null,
+      byUser?: {
+        id?: string | null,
+        alias?: string | null,
+        name?: string | null,
+        realName?: string | null,
+        location?: string | null,
+        isPro?: boolean | null,
+        proTier?: string | null,
+        createdAt?: string | null,
+        avatar?: {
+          small?: string | null,
+          medium?: string | null,
+          large?: string | null
+        } | null,
+        profileUrl?: string | null,
+        photosUrl?: string | null
+      } | null,
+      body?: string | null,
+      createdAt?: string | null
+    }[] | null,
+    popularPhotos?: {
+      id?: string | null,
+      url?: string | null,
+      shortUrl?: string | null,
+      title?: string | null,
+      description?: string | null,
+      mediaType?: string | null,
+      mediaStatus?: string | null,
+      contentType?: number | null,
+      safetyLevel?: number | null,
+      license?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      owner?: {
+        id?: string | null,
+        alias?: string | null,
+        name?: string | null,
+        realName?: string | null,
+        location?: string | null,
+        isPro?: boolean | null,
+        proTier?: string | null,
+        createdAt?: string | null,
+        avatar?: {
+          small?: string | null,
+          medium?: string | null,
+          large?: string | null
+        } | null,
+        profileUrl?: string | null,
+        photosUrl?: string | null
+      } | null,
+      dates?: {
+        takenAt?: string | null,
+        takenGranularity?: number | null,
+        takenUnknown?: boolean | null,
+        postedAt?: string | null,
+        lastUpdateAt?: string | null,
+        addedAt?: string | null,
+        favoritedAt?: string | null
+      } | null,
+      counts?: {
+        views?: number | null,
+        favorites?: number | null,
+        comments?: number | null,
+        notes?: number | null
+      } | null,
+      dimensions?: {
+        original?: {
+          width?: number | null,
+          height?: number | null
+        } | null
+      } | null,
+      sizes?: {
+        key?: string | null,
+        label?: string | null,
+        url?: string | null,
+        width?: number | null,
+        height?: number | null,
+        media?: string | null
+      }[] | null,
+      tags?: string[] | null,
+      geo?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        accuracy?: number | null,
+        place?: {
+          neighbourhood?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          locality?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          county?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          region?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          country?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          venue?: {
+            name?: string | null,
+            woeId?: string | null,
+            foursquareId?: string | null
+          } | null
+        } | null
+      } | null,
+      notes?: {
+        id?: string | null,
+        photoId?: string | null,
+        author?: string | null,
+        authorName?: string | null,
+        authorRealName?: string | null,
+        authorIsPro?: boolean | null,
+        authorIsDeleted?: boolean | null,
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null,
+        text?: string | null
+      }[] | null,
+      video?: {
+        ready?: number | null,
+        failed?: number | null,
+        pending?: number | null,
+        durationSeconds?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      originalFormat?: string | null,
+      rotation?: number | null,
+      isPublic?: boolean | null
+    }[] | null,
+    showcaseAlbumId?: string | null,
+    coverPhoto?: {
+      h?: string | null,
+      l?: string | null,
+      s?: string | null,
+      t?: string | null
+    } | null,
+    counts?: {
+      photos?: number | null,
+      followers?: number | null,
+      following?: number | null,
+      views?: number | null,
+      tags?: number | null,
+      geotagged?: number | null,
+      favorites?: number | null,
+      photosInGroups?: number | null
+    } | null
+  } | null,
+  profileAvailable?: boolean | null,
+  countsAvailable?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommonsInstitutions
+
+`flickr.listCommonsInstitutions`
+
+List the institutions that publish through Flickr Commons. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listCommonsInstitutions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  institutions?: {
+    id?: string | null,
+    name?: string | null,
+    launchedAt?: string | null,
+    urls?: {
+      site?: string | null,
+      license?: string | null,
+      flickr?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExplore
+
+`flickr.listExplore`
+
+List a day of Flickr Explore photos. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listExplore({ date: '2026-11-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `date` | `string` | No | Day, `YYYY-MM-DD`. Explore began in 2004; earlier days are empty. Default: the latest published day, which is yesterday (UTC) once its list is out and the day before until then. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  date?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGalleryComments
+
+`flickr.listGalleryComments`
+
+List the comments on a Flickr gallery. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listGalleryComments({ galleryId: '72157716271339617' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `galleryId` | `string \| number` | Yes | Gallery id, e.g. `72157716271339617`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  galleryId?: string | null,
+  comments?: {
+    id?: string | null,
+    author?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      isPro?: boolean | null,
+      isDeleted?: boolean | null,
+      role?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null
+    } | null,
+    createdAt?: string | null,
+    permalink?: string | null,
+    text?: string | null,
+    textHtml?: string | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupDiscussionReplies
+
+`flickr.listGroupDiscussionReplies`
+
+List the replies to a Flickr group discussion topic. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listGroupDiscussionReplies({ groupId: 'central', topicId: '72157627531743181' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | Group NSID (`34427469792@N01`) or path alias (`central`). |
+| `topicId` | `string \| number` | Yes | Discussion topic id, e.g. `72157627531743181`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  topic?: {
+    id?: string | null,
+    subject?: string | null,
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      isPro?: boolean | null,
+      isDeleted?: boolean | null,
+      role?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null
+    } | null,
+    replyCount?: number | null,
+    isSticky?: boolean | null,
+    isLocked?: boolean | null,
+    createdAt?: string | null,
+    lastPostAt?: string | null,
+    lastEditAt?: string | null
+  } | null,
+  replies?: {
+    id?: string | null,
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      isPro?: boolean | null,
+      isDeleted?: boolean | null,
+      role?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null
+    } | null,
+    createdAt?: string | null,
+    lastEditAt?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupDiscussions
+
+`flickr.listGroupDiscussions`
+
+List a Flickr group's discussion topics. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listGroupDiscussions({ groupId: 'central' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | Group NSID (`34427469792@N01`) or path alias (`central`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  group?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    memberCount?: number | null
+  } | null,
+  topics?: {
+    id?: string | null,
+    subject?: string | null,
+    message?: string | null,
+    author?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      isPro?: boolean | null,
+      isDeleted?: boolean | null,
+      role?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null
+    } | null,
+    replyCount?: number | null,
+    isSticky?: boolean | null,
+    isLocked?: boolean | null,
+    createdAt?: string | null,
+    lastPostAt?: string | null,
+    lastEditAt?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupPhotos
+
+`flickr.listGroupPhotos`
+
+List a Flickr group pool, newest first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listGroupPhotos({ groupId: 'central' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | Group NSID (`34427469792@N01`) or path alias (`central`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  group?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    description?: string | null,
+    rules?: string | null,
+    counts?: {
+      members?: number | null,
+      poolPhotos?: number | null,
+      topics?: number | null
+    } | null,
+    privacy?: string | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    isEighteenPlus?: boolean | null,
+    invitationOnly?: boolean | null,
+    iconUrl?: string | null,
+    coverPhoto?: {
+      h?: string | null,
+      l?: string | null,
+      s?: string | null,
+      t?: string | null
+    } | null,
+    classification?: string | null
+  } | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null,
+  partial?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLatest
+
+`flickr.listLatest`
+
+List the newest 20 Flickr public uploads; dateTaken is owner-local with no zone. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listLatest({ tags: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string` | No | Space- or comma-separated tags. |
+| `tagMode` | `all \| any` | No | Whether every tag or any tag must match. Default: all. |
+| `userId` | `string \| number` | No | One NSID or a comma-separated list of NSIDs. Path aliases are not accepted by this feed. |
+| `language` | `string` | No | Feed language, e.g. `ja-jp`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  title?: string | null,
+  link?: string | null,
+  modified?: string | null,
+  items?: {
+    title?: string | null,
+    link?: string | null,
+    imageUrl?: string | null,
+    dateTaken?: string | null,
+    published?: string | null,
+    authorName?: string | null,
+    authorId?: string | null,
+    tags?: string[] | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhotoComments
+
+`flickr.listPhotoComments`
+
+List Flickr photo comments. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listPhotoComments({ photoId: '2362225867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `string \| number` | Yes | Photo id, e.g. `2362225867`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photoId?: string | null,
+  comments?: {
+    id?: string | null,
+    author?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      isPro?: boolean | null,
+      isDeleted?: boolean | null,
+      role?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null
+    } | null,
+    createdAt?: string | null,
+    permalink?: string | null,
+    text?: string | null,
+    textHtml?: string | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhotoFavorites
+
+`flickr.listPhotoFavorites`
+
+List the people who favourited a Flickr photo. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listPhotoFavorites({ photoId: '2362225867' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `string \| number` | Yes | Photo id, e.g. `2362225867`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photoId?: string | null,
+  people?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    description?: string | null,
+    isPro?: boolean | null,
+    isDeleted?: boolean | null,
+    photoCount?: number | null,
+    favoritedAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelatedTags
+
+`flickr.listRelatedTags`
+
+List the Flickr tags related to a tag. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listRelatedTags({ tag: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Tag, in any script, e.g. `sunset` or `日本`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tag?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagPhotos
+
+`flickr.listTagPhotos`
+
+List Flickr photos for a tag, sorted by interestingness; a walk can repeat a row. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listTagPhotos({ tag: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Tag, in any script, e.g. `sunset` or `日本`. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrendingTags
+
+`flickr.listTrendingTags`
+
+List Flickr trending tags for the week, the day or all time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listTrendingTags({ period: 'week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `week \| day \| all_time` | No | Trending window. Default: week. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  period?: string | null,
+  tags?: {
+    name?: string | null,
+    photo?: {
+      id?: string | null,
+      url?: string | null,
+      shortUrl?: string | null,
+      title?: string | null,
+      description?: string | null,
+      mediaType?: string | null,
+      mediaStatus?: string | null,
+      contentType?: number | null,
+      safetyLevel?: number | null,
+      license?: {
+        id?: number | null,
+        name?: string | null,
+        url?: string | null
+      } | null,
+      owner?: {
+        id?: string | null,
+        alias?: string | null,
+        name?: string | null,
+        realName?: string | null,
+        location?: string | null,
+        isPro?: boolean | null,
+        proTier?: string | null,
+        createdAt?: string | null,
+        avatar?: {
+          small?: string | null,
+          medium?: string | null,
+          large?: string | null
+        } | null,
+        profileUrl?: string | null,
+        photosUrl?: string | null
+      } | null,
+      dates?: {
+        takenAt?: string | null,
+        takenGranularity?: number | null,
+        takenUnknown?: boolean | null,
+        postedAt?: string | null,
+        lastUpdateAt?: string | null,
+        addedAt?: string | null,
+        favoritedAt?: string | null
+      } | null,
+      counts?: {
+        views?: number | null,
+        favorites?: number | null,
+        comments?: number | null,
+        notes?: number | null
+      } | null,
+      dimensions?: {
+        original?: {
+          width?: number | null,
+          height?: number | null
+        } | null
+      } | null,
+      sizes?: {
+        key?: string | null,
+        label?: string | null,
+        url?: string | null,
+        width?: number | null,
+        height?: number | null,
+        media?: string | null
+      }[] | null,
+      tags?: string[] | null,
+      geo?: {
+        latitude?: number | null,
+        longitude?: number | null,
+        accuracy?: number | null,
+        place?: {
+          neighbourhood?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          locality?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          county?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          region?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          country?: {
+            name?: string | null,
+            woeId?: string | null
+          } | null,
+          venue?: {
+            name?: string | null,
+            woeId?: string | null,
+            foursquareId?: string | null
+          } | null
+        } | null
+      } | null,
+      notes?: {
+        id?: string | null,
+        photoId?: string | null,
+        author?: string | null,
+        authorName?: string | null,
+        authorRealName?: string | null,
+        authorIsPro?: boolean | null,
+        authorIsDeleted?: boolean | null,
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null,
+        text?: string | null
+      }[] | null,
+      video?: {
+        ready?: number | null,
+        failed?: number | null,
+        pending?: number | null,
+        durationSeconds?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      originalFormat?: string | null,
+      rotation?: number | null,
+      isPublic?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserAlbums
+
+`flickr.listUserAlbums`
+
+List a Flickr user's albums with counts and cover photos. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserAlbums({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    isPro?: boolean | null,
+    proTier?: string | null,
+    createdAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null,
+    profileUrl?: string | null,
+    photosUrl?: string | null
+  } | null,
+  albums?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    counts?: {
+      photos?: number | null,
+      videos?: number | null,
+      publicPhotos?: number | null,
+      views?: number | null,
+      comments?: number | null
+    } | null,
+    sortType?: string | null,
+    primaryPhotoId?: string | null,
+    primaryPhotoUrl?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserFavorites
+
+`flickr.listUserFavorites`
+
+List the photos a Flickr user has favourited. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserFavorites({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserFollowing
+
+`flickr.listUserFollowing`
+
+List the people a Flickr user follows. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserFollowing({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  people?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    isPro?: boolean | null,
+    ignored?: boolean | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserGalleries
+
+`flickr.listUserGalleries`
+
+List a Flickr user's galleries; list records have no total or cover images. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserGalleries({ userId: '8623220@N02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    isPro?: boolean | null,
+    proTier?: string | null,
+    createdAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null,
+    profileUrl?: string | null,
+    photosUrl?: string | null
+  } | null,
+  galleries?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    counts?: {
+      photos?: number | null,
+      videos?: number | null,
+      views?: number | null,
+      comments?: number | null,
+      total?: number | null
+    } | null,
+    primaryPhotoId?: string | null,
+    coverPhotos?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      isPrimary?: boolean | null,
+      isVideo?: boolean | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserGroups
+
+`flickr.listUserGroups`
+
+List the groups a Flickr user belongs to. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserGroups({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  groups?: {
+    id?: string | null,
+    name?: string | null,
+    isAdmin?: boolean | null,
+    memberCount?: number | null,
+    poolCount?: number | null,
+    isEighteenPlus?: boolean | null,
+    invitationOnly?: boolean | null,
+    iconUrl?: string | null,
+    coverPhotoUrl?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPhotos
+
+`flickr.listUserPhotos`
+
+List a Flickr user's photostream, newest first, with full photo records. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserPhotos({ userId: 'bees', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    location?: string | null,
+    isPro?: boolean | null,
+    proTier?: string | null,
+    createdAt?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null,
+    profileUrl?: string | null,
+    photosUrl?: string | null
+  } | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPhotosOf
+
+`flickr.listUserPhotosOf`
+
+List the photos a Flickr user is tagged in; a walk can repeat a row. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserPhotosOf({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserTags
+
+`flickr.listUserTags`
+
+List every tag a Flickr user has used. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.listUserTags({ userId: 'bees' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchGroups
+
+`flickr.searchGroups`
+
+Search Flickr groups by name or description. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.searchGroups({ query: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `query` | `string` | Yes | Group name or description text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  groups?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    description?: string | null,
+    rules?: string | null,
+    counts?: {
+      members?: number | null,
+      poolPhotos?: number | null,
+      topics?: number | null
+    } | null,
+    privacy?: string | null,
+    createdAt?: string | null,
+    lastActivityAt?: string | null,
+    isEighteenPlus?: boolean | null,
+    invitationOnly?: boolean | null,
+    iconUrl?: string | null,
+    coverPhoto?: {
+      h?: string | null,
+      l?: string | null,
+      s?: string | null,
+      t?: string | null
+    } | null,
+    classification?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPhotos
+
+`flickr.searchPhotos`
+
+Search Flickr photos by text, tags, dates, licence, media, user or place. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.searchPhotos({ query: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `query` | `string` | No | Free text to match photo titles, descriptions or tags. |
+| `tags` | `string` | No | Space- or comma-separated tags. |
+| `tagMode` | `all \| any` | No | Whether every tag or any tag must match. Default: all. |
+| `sort` | `relevance \| date-posted-desc \| date-taken-asc \| date-taken-desc \| interestingness-desc` | No | Order. Default: relevance. For a taken window use `date-taken-asc` or `date-taken-desc`: pages end as soon as the window is passed. Newest-first sorts can repeat a row; `uploadedFrom`/`uploadedTo` give a stable walk. |
+| `license` | `string` | No | Licence ids, comma-separated. `0` all rights reserved; `1` to `6` and `11` to `16` Creative Commons; `7` no known copyright; `8` US government work; `9` and `10` public domain. |
+| `media` | `photos \| videos` | No | Restrict results to `photos` or `videos`. |
+| `uploadedFrom` | `string` | No | Earliest upload time, ISO 8601 or a date. A date-only value means 00:00 UTC on that day. |
+| `uploadedTo` | `string` | No | Latest upload time, ISO 8601 or a date. A date-only value means 00:00 UTC on that day; to include the whole day, pass a full time such as `2024-01-31T23:59:59Z`. |
+| `takenFrom` | `string` | No | Earliest taken time as in `dates.takenAt`, ISO 8601 or a date (00:00). A time zone or offset is ignored. Before `takenTo`. Pages can hold fewer rows than `limit`; sort by taken date to end paging at the window. |
+| `takenTo` | `string` | No | Latest taken time as in `dates.takenAt`, ISO 8601 or a date (00:00; use `2024-01-31T23:59:59` for a whole day). A time zone or offset is ignored. Pages can hold fewer rows than `limit`. |
+| `userId` | `string \| number` | No | Only this user photos. |
+| `latitude` | `number \| null` | No | Latitude for a geo search. |
+| `longitude` | `number \| null` | No | Longitude for a geo search. |
+| `radius` | `number` | No | Radius in kilometres for a geo search. |
+| `hasGeo` | `boolean` | No | Only geotagged photos. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUserPhotos
+
+`flickr.searchUserPhotos`
+
+Search within one Flickr user's photos by tag or text. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.searchUserPhotos({ userId: 'bees', query: 'sunset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | NSID (`12037949754@N01`) or path alias (`bees`). |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `tag` | `string` | No | Only photos with this tag. |
+| `query` | `string` | No | Free-text search within the user photos. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  photos?: {
+    id?: string | null,
+    url?: string | null,
+    shortUrl?: string | null,
+    title?: string | null,
+    description?: string | null,
+    mediaType?: string | null,
+    mediaStatus?: string | null,
+    contentType?: number | null,
+    safetyLevel?: number | null,
+    license?: {
+      id?: number | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      alias?: string | null,
+      name?: string | null,
+      realName?: string | null,
+      location?: string | null,
+      isPro?: boolean | null,
+      proTier?: string | null,
+      createdAt?: string | null,
+      avatar?: {
+        small?: string | null,
+        medium?: string | null,
+        large?: string | null
+      } | null,
+      profileUrl?: string | null,
+      photosUrl?: string | null
+    } | null,
+    dates?: {
+      takenAt?: string | null,
+      takenGranularity?: number | null,
+      takenUnknown?: boolean | null,
+      postedAt?: string | null,
+      lastUpdateAt?: string | null,
+      addedAt?: string | null,
+      favoritedAt?: string | null
+    } | null,
+    counts?: {
+      views?: number | null,
+      favorites?: number | null,
+      comments?: number | null,
+      notes?: number | null
+    } | null,
+    dimensions?: {
+      original?: {
+        width?: number | null,
+        height?: number | null
+      } | null
+    } | null,
+    sizes?: {
+      key?: string | null,
+      label?: string | null,
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      media?: string | null
+    }[] | null,
+    tags?: string[] | null,
+    geo?: {
+      latitude?: number | null,
+      longitude?: number | null,
+      accuracy?: number | null,
+      place?: {
+        neighbourhood?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        locality?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        county?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        region?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        country?: {
+          name?: string | null,
+          woeId?: string | null
+        } | null,
+        venue?: {
+          name?: string | null,
+          woeId?: string | null,
+          foursquareId?: string | null
+        } | null
+      } | null
+    } | null,
+    notes?: {
+      id?: string | null,
+      photoId?: string | null,
+      author?: string | null,
+      authorName?: string | null,
+      authorRealName?: string | null,
+      authorIsPro?: boolean | null,
+      authorIsDeleted?: boolean | null,
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null,
+      text?: string | null
+    }[] | null,
+    video?: {
+      ready?: number | null,
+      failed?: number | null,
+      pending?: number | null,
+      durationSeconds?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    originalFormat?: string | null,
+    rotation?: number | null,
+    isPublic?: boolean | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUsers
+
+`flickr.searchUsers`
+
+Search Flickr people by name or username. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.flickr.searchUsers({ query: 'nasa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. Send it without `page`; it keeps the page size it was issued with, so `limit` may be sent again and has no effect. |
+| `page` | `number` | No | Page number, 1-based. Default: 1. A page past the last returns an empty list with `hasMore: false`. Prefer `cursor` when continuing. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 100. |
+| `query` | `string` | Yes | Name or username to search for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  people?: {
+    id?: string | null,
+    alias?: string | null,
+    name?: string | null,
+    realName?: string | null,
+    joinedAt?: string | null,
+    hometown?: string | null,
+    isPro?: boolean | null,
+    city?: string | null,
+    country?: string | null,
+    avatar?: {
+      small?: string | null,
+      medium?: string | null,
+      large?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null,
+    nextCursor?: string | null,
+    totalItems?: number | null,
+    reachableItems?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

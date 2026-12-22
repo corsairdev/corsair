@@ -1,0 +1,2442 @@
+displayName: Social Fetch
+description: "Public data from 88 platforms with one key: profiles, posts, comments, transcripts, reviews, products and search on TikTok, Instagram, YouTube, X, LinkedIn, Reddit, Facebook and more, plus monitors, saved searches and batch jobs."
+domain: socialfetch.dev
+category: social
+docsUrl: https://www.socialfetch.dev/docs
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: Social Fetch API key, placeholder: "sfk_…" }
+  check:
+    op: account.whoami
+overviewNote: |
+  Create a key at [app.socialfetch.dev/api-keys](https://app.socialfetch.dev/api-keys). A new account has 100 free credits. `account.whoami` and `account.getBalance` are free.
+
+  The plugin has 1,203 operations, one per route of [Social Fetch's API](https://www.socialfetch.dev/docs/api), named after its TypeScript SDK: `client.tiktok.getProfile` is `tiktok.getProfile` here. Every answer is `{ data, meta }`. `meta.creditsCharged` says what the call cost, and each operation's description gives its price.
+
+  A lookup that finds nothing still succeeds and is still charged on most routes. Read `data.lookupStatus` (`found`, `not_found`, `private` or `restricted`) before the rest of `data`. For the next page, pass `data.page.nextCursor` back as `cursor` while `data.page.hasMore` is true.
+
+  `jobs.create` runs one operation for up to 1,000 inputs. Send `dryRun: true` first for a free quote. `jobs.create` and `monitors.create` take an operation's name here (`tiktok.getProfile`) or Social Fetch's own id (`tiktok.profile.get`). `monitors.listSources` lists what a monitor can watch. Monitors need one purchase or plan on the Social Fetch account first.
+
+  **Webhooks.** Social Fetch sends events only to the endpoint a monitor, saved query or job names. In Corsair Cloud the endpoint is made for you: find its id with `webhookEndpoints.list` (its description is "Corsair") and pass it as `webhookEndpointId`. Without Cloud, make one with `webhookEndpoints.create` and store the secret it returns once as `webhook_signature`. Retries repeat an event with the same `id`, so use it to drop repeats.
+examples:
+  read:
+    path: tiktok.getProfile
+    title: Look up a TikTok profile
+    args: {"handle": "nasa"}
+  write:
+    path: jobs.create
+    title: Get a free quote for a batch of lookups
+    args: {"endpoint": "tiktok.getProfile", "items": [{"handle": "nasa"}, {"handle": "mrbeast"}], "dryRun": true}
+exampleWebhook:
+  path: monitors.newItems
+  note: Fires when a monitor finds new posts.
+  after: |
+    console.log('New posts:', result.data.data.count);
+apiExamples:
+  account.getBalance:
+    args: {}
+  account.whoami:
+    args: {}
+  airbnb.getListing:
+    args: {"listingId": "1900063"}
+  airbnb.getListingAvailability:
+    args: {"listingId": "53289019", "months": 3}
+  airbnb.listListingReviews:
+    args: {"listingId": "1900063", "sort": "most_recent"}
+  airbnb.searchStays:
+    args: {"location": "London"}
+  amazon.getShop:
+    args: {"url": "https://www.amazon.com/shop/sydneydelrey"}
+  appleAppStore.getApp:
+    args: {"appId": "284882215"}
+  appleAppStore.getAppDetails:
+    args: {"appId": "284882215"}
+  appleAppStore.getApps:
+    args: {"url": ["284882215"]}
+  appleAppStore.getDeveloper:
+    args: {"developerId": "284882218"}
+  appleAppStore.listCharts:
+    args: {"chart": "top-free", "platform": "iphone"}
+  appleAppStore.listInAppPurchases:
+    args: {"appId": "553834731"}
+  appleAppStore.listReviews:
+    args: {"appId": "284882215", "sort": "recent"}
+  appleAppStore.searchApps:
+    args: {"query": "facebook"}
+  appleMusic.getAlbum:
+    args: {"albumId": "1468058165"}
+  appleMusic.getArtist:
+    args: {"artistId": "159260351"}
+  appleMusic.getTrack:
+    args: {"trackId": "1468058169"}
+  appleMusic.search:
+    args: {"query": "taylor swift", "type": "song"}
+  behance.getFreelanceBrief:
+    args: {"briefId": 261879}
+  behance.getProfile:
+    args: {"username": "chrisd3b8"}
+  behance.getProject:
+    args: {"projectId": 77359879}
+  behance.getTag:
+    args: {"tag": "2d-animation"}
+  behance.listFeatured:
+    args: {}
+  behance.listFreelanceBriefs:
+    args: {"limit": 5}
+  behance.listProfileProjects:
+    args: {"username": "lina31"}
+  behance.listProjectsRecent:
+    args: {"limit": 5}
+  behance.listTags:
+    args: {"limit": 5}
+  bing.checkRank:
+    args: {"query": "marathon training plan", "domain": "halhigdon.com"}
+  bing.searchVideos:
+    args: {"query": "marathon training plan"}
+  bing.searchWeb:
+    args: {"query": "best hiking boots"}
+  bing.suggestSearches:
+    args: {"query": "marat"}
+  bluesky.getPost:
+    args: {"url": "https://bsky.app/profile/espn.com/post/3lqdfq7fkvm2g"}
+  bluesky.getProfile:
+    args: {"handle": "espn.com"}
+  bluesky.getProfilePosts:
+    args: {"handle": "espn.com"}
+  bluesky.searchPosts:
+    args: {"query": "bitcoin"}
+  booking.getProperty:
+    args: {"url": "https://www.booking.com/hotel/gb/shangri-la-at-the-shard-london.html"}
+  booking.listPropertyReviews:
+    args: {"propertyId": 280149}
+  booking.searchProperties:
+    args: {"query": "London"}
+  composites.getComments:
+    args: {"url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}
+  composites.getCreatorCard:
+    args: {}
+  composites.getProfileEverywhere:
+    args: {"handle": "natgeo"}
+  composites.searchBrandMentions:
+    args: {"brand": "Liquid Death"}
+  composites.searchCreators:
+    args: {"topic": "vegan recipes"}
+  composites.vetCreator:
+    args: {}
+  cosmos.getCollection:
+    args: {"url": "https://www.cosmos.so/joris.kahl/teh-nerd-stuff"}
+  cosmos.getPost:
+    args: {"url": "https://www.cosmos.so/e/547956585"}
+  cosmos.getProfile:
+    args: {"handle": "joris.kahl"}
+  cosmos.listCollectionPosts:
+    args: {"url": "https://www.cosmos.so/joris.kahl/teh-nerd-stuff"}
+  cosmos.listProfileCollections:
+    args: {"handle": "joris.kahl"}
+  cosmos.listProfilePosts:
+    args: {"handle": "joris.kahl"}
+  cosmos.searchPosts:
+    args: {"query": "architecture"}
+  dailymotion.getPlaylist:
+    args: {"playlistId": "x3q6vw"}
+  dailymotion.getShortsFeed:
+    args: {"country": "GB"}
+  dailymotion.getUser:
+    args: {"user": "abinashkathariya"}
+  dailymotion.getVideo:
+    args: {"videoId": "x9hffw2"}
+  dailymotion.getVideoSubtitles:
+    args: {"videoId": "x84v7j1"}
+  dailymotion.getVideoTranscript:
+    args: {"videoId": "xbtu756"}
+  dailymotion.listCategoryVideos:
+    args: {"categoryId": "news"}
+  dailymotion.listChannels:
+    args: {}
+  dailymotion.listCommentReplies:
+    args: {"videoId": "x9hffw2", "commentId": "Q29tbWVudDo2YTVlYWRkNWNhMWU1ZTMzYzdmNzQ2OGI="}
+  dailymotion.listHashtagVideos:
+    args: {"hashtag": "news"}
+  dailymotion.listRelatedVideos:
+    args: {"videoId": "x9hffw2", "source": "api"}
+  dailymotion.listUserFollowers:
+    args: {"user": "abinashkathariya"}
+  dailymotion.listUserFollowing:
+    args: {"user": "bfmtv"}
+  dailymotion.listUserPlaylists:
+    args: {"user": "bfmtv"}
+  dailymotion.listUserVideos:
+    args: {"user": "abinashkathariya"}
+  dailymotion.listVideoComments:
+    args: {"videoId": "x9hffw2", "limit": 10}
+  dailymotion.searchUsers:
+    args: {"query": "news"}
+  dailymotion.searchVideos:
+    args: {"query": "news", "category": "news"}
+  deezer.getAlbum:
+    args: {"albumId": "46479512"}
+  deezer.getAlbumByUpc:
+    args: {"upc": "827170202061"}
+  deezer.getAlbums:
+    args: {"ids": ["302127", "1262014"]}
+  deezer.getArtist:
+    args: {"artistId": "75516"}
+  deezer.getArtistMix:
+    args: {"artistId": "27"}
+  deezer.getArtists:
+    args: {"ids": ["27", "13"]}
+  deezer.getCharts:
+    args: {"type": "tracks"}
+  deezer.getEpisode:
+    args: {"episodeId": "871770701"}
+  deezer.getEvent:
+    args: {"eventId": "10980581"}
+  deezer.getOembed:
+    args: {"url": "https://www.deezer.com/track/3135556"}
+  deezer.getPages:
+    args: {"path": "channels/charts"}
+  deezer.getPlaylist:
+    args: {"playlistId": "908622995"}
+  deezer.getPlaylists:
+    args: {"ids": ["908622995", "1313621735"]}
+  deezer.getShow:
+    args: {"showId": "1000702442"}
+  deezer.getStation:
+    args: {"stationId": "15202"}
+  deezer.getTrack:
+    args: {"trackId": "3135556"}
+  deezer.getTrackByIsrc:
+    args: {"isrc": "GBDUW0000059"}
+  deezer.getTrackLyrics:
+    args: {"trackId": "3135556"}
+  deezer.getTracks:
+    args: {"ids": ["3135556", "916424"]}
+  deezer.getUser:
+    args: {"userId": "753546365"}
+  deezer.listArtistAlbums:
+    args: {"artistId": "27"}
+  deezer.listArtistEvents:
+    args: {"artistId": "119"}
+  deezer.listArtistPlaylists:
+    args: {"artistId": "27"}
+  deezer.listArtistTopTracks:
+    args: {"artistId": "27"}
+  deezer.listEvents:
+    args: {"query": "London"}
+  deezer.listGenreArtists:
+    args: {"genreId": "132"}
+  deezer.listGenres:
+    args: {}
+  deezer.listPlaylistTracks:
+    args: {"playlistId": "908622995"}
+  deezer.listRadioTracks:
+    args: {"radioId": "38305"}
+  deezer.listRadios:
+    args: {}
+  deezer.listRelatedArtists:
+    args: {"artistId": "27"}
+  deezer.listShowEpisodes:
+    args: {"showId": "1189202"}
+  deezer.listUserConnections:
+    args: {"userId": "5", "kind": "followers"}
+  deezer.listUserLibrary:
+    args: {"userId": "5", "kind": "albums"}
+  deezer.listUserPlaylists:
+    args: {"userId": "5"}
+  deezer.search:
+    args: {"query": "daft punk"}
+  devTo.getArticle:
+    args: {"id": 207638}
+  devTo.getArticleDetails:
+    args: {"id": 207638}
+  devTo.getComment:
+    args: {"id": "3jnm7"}
+  devTo.getOrganization:
+    args: {"username": "devteam"}
+  devTo.getPodcastEpisode:
+    args: {"path": "/codenewbie/s27e8-learning-ai-matt-eland"}
+  devTo.getTag:
+    args: {"name": "javascript"}
+  devTo.getTrend:
+    args: {"slug": "ghost-in-the-machine-ai-legacy-code"}
+  devTo.getUser:
+    args: {"username": "ben"}
+  devTo.getUserProfile:
+    args: {"username": "ben"}
+  devTo.listArticleComments:
+    args: {"articleId": 207638}
+  devTo.listArticles:
+    args: {"tag": "rust"}
+  devTo.listCommunities:
+    args: {}
+  devTo.listEvents:
+    args: {"type": "live_stream"}
+  devTo.listFeed:
+    args: {"window": "week"}
+  devTo.listOrganizationMembers:
+    args: {"username": "devteam"}
+  devTo.listOrganizations:
+    args: {"page": 2}
+  devTo.listPodcastEpisodes:
+    args: {"podcast": "codenewbie"}
+  devTo.listTags:
+    args: {"page": 2}
+  devTo.listTrends:
+    args: {"page": 2}
+  devTo.listVideos:
+    args: {"page": 2}
+  devTo.searchArticles:
+    args: {"query": "javascript"}
+  discord.getAnnouncement:
+    args: {"channelId": "538844350856298526", "messageId": "1565380934721605652"}
+  discord.getApplication:
+    args: {"applicationId": "936929561302675456"}
+  discord.getGame:
+    args: {"applicationId": "1402418703554842694"}
+  discord.getInvite:
+    args: {"code": "python"}
+  discord.getServer:
+    args: {"serverId": "267624335836053506", "include": ["widget"]}
+  discord.getServerWidget:
+    args: {"serverId": "267624335836053506"}
+  discord.getTemplate:
+    args: {"code": "hgM48av5Q69A"}
+  discord.listAnnouncementIndex:
+    args: {"page": 1}
+  discord.listAnnouncements:
+    args: {"channelId": "538844350856298526"}
+  discord.listApplicationCollections:
+    args: {}
+  discord.listApplicationIndex:
+    args: {"page": 1}
+  discord.listGameIndex:
+    args: {"page": 1}
+  discord.listServerIndex:
+    args: {"page": 1}
+  discord.listServers:
+    args: {"category": "gaming"}
+  discord.listSimilarApplications:
+    args: {"applicationId": "936929561302675456"}
+  discord.listTrendingGames:
+    args: {"category": "shooter"}
+  discord.searchServers:
+    args: {"query": "python"}
+  douyin.getProfile:
+    args: {"secUid": "MS4wLjABAAAA5LE5fb8MvFq4oU8t-ZA4ENG2fLsaSUvkWu16F9MeGkw"}
+  douyin.getTrending:
+    args: {}
+  douyin.getVideo:
+    args: {"url": "https://www.douyin.com/video/7687419490820295970"}
+  douyin.listProfileVideos:
+    args: {"secUid": "MS4wLjABAAAAOKOrxi0zKURbDe3QznD7mm9AMIrHjbZ1w0tzAupzVFs"}
+  douyin.listVideoComments:
+    args: {"url": "https://www.douyin.com/video/7687419490820295970"}
+  dribbble.getBrief:
+    args: {"briefId": "160006"}
+  dribbble.getCollection:
+    args: {"handle": "simplebits", "collectionId": "4582-Data-Viz"}
+  dribbble.getJob:
+    args: {"jobId": "183719-Graphic-Designer"}
+  dribbble.getProfile:
+    args: {"handle": "simplebits"}
+  dribbble.getProfileReviews:
+    args: {"handle": "musemindagency"}
+  dribbble.getService:
+    args: {"serviceId": "165194-High-Converting-Landing-Page-Design"}
+  dribbble.getStory:
+    args: {"slug": "2026/10/31/ai-and-robotics-branding"}
+  dribbble.listProfileArticles:
+    args: {"handle": "simplebits"}
+  dribbble.listProfileCollections:
+    args: {"handle": "simplebits"}
+  dribbble.listProfileMembers:
+    args: {"handle": "dribbble", "sort": "trending"}
+  dribbble.listProfileServices:
+    args: {"handle": "Tubik"}
+  dribbble.listProfileShots:
+    args: {"handle": "simplebits", "page": 1, "sort": "recent"}
+  dribbble.listStories:
+    args: {"category": "interviews", "page": 1}
+  dribbble.searchBriefs:
+    args: {"categories": ["branding"], "timeline": ["few_weeks"]}
+  dribbble.searchDesigners:
+    args: {"query": "logo", "page": 1}
+  dribbble.searchJobs:
+    args: {"query": "designer", "page": 1}
+  dribbble.searchServices:
+    args: {"query": "logo", "page": 1}
+  duckDuckGo.checkRank:
+    args: {"query": "marathon training plan", "domain": "halhigdon.com"}
+  duckDuckGo.getInstantAnswer:
+    args: {"query": "Albert Einstein"}
+  duckDuckGo.searchImages:
+    args: {"query": "eiffel tower"}
+  duckDuckGo.searchNews:
+    args: {"query": "electric cars"}
+  duckDuckGo.searchVideos:
+    args: {"query": "marathon training plan"}
+  duckDuckGo.searchWeb:
+    args: {"query": "marathon training plan"}
+  duckDuckGo.suggestSearches:
+    args: {"query": "marat"}
+  economy.getConsumerSpend:
+    args: {"country": ["DE", "FR"]}
+  economy.getGovernmentSpend:
+    args: {"level": "state", "naics": ["4811"]}
+  economy.getImports:
+    args: {"company": "Nike"}
+  economy.getTourismSpend:
+    args: {"country": ["DE", "FR"]}
+  economy.searchGovernmentContracts:
+    args: {"recipient": "Lockheed Martin"}
+  etsy.getListing:
+    args: {"listing": "1136507412"}
+  etsy.listSearchSuggestions:
+    args: {"query": "soap"}
+  etsy.listShopListings:
+    args: {"shop": "PlanetJune"}
+  etsy.listSimilarListings:
+    args: {"listing": "1136507412"}
+  facebook.getAdLibraryAd:
+    args: {"adId": "902134546059754", "includeTranscript": true}
+  facebook.getAlbumPhotos:
+    args: {"url": "https://www.facebook.com/media/set/?set=a.416660999829282&type=3"}
+  facebook.getEvent:
+    args: {"eventId": "2219404332228026"}
+  facebook.getGroup:
+    args: {"url": "https://www.facebook.com/groups/366190054572553/about", "groupId": "366190054572553"}
+  facebook.getMarketplaceItem:
+    args: {"itemId": "1656586118821988"}
+  facebook.getPageReviews:
+    args: {"url": "https://www.facebook.com/katzsdeli"}
+  facebook.getPost:
+    args: {"url": "https://www.facebook.com/reel/823172974137208"}
+  facebook.getPostCommentReplies:
+    args: {"cursor": "eyJmIjoiWm1WbFpHSmhZMms2WlhoaGJYQnNZWEJmWlhoaGJYQnNZWEIiLCJlIjoiTWpveE56YzROak0xTURNM09tVjRZVzF3YkdWZmRHOXJaVzQ9In0"}
+  facebook.getPostComments:
+    args: {"url": "https://www.facebook.com/uniladmag/posts/pfbid02h8QyMzZrMtHks9iU7oneNe4yTKMzNPynvA9WYMedK7eLjU422HD6u3dfmvmgT5QQl"}
+  facebook.getPostTranscript:
+    args: {"url": "https://www.facebook.com/reel/1535656380759655"}
+  facebook.getProfile:
+    args: {"url": "https://www.facebook.com/mantraindianfolsom"}
+  facebook.getProfileAlbums:
+    args: {"url": "https://www.facebook.com/NASA"}
+  facebook.getProfileEvents:
+    args: {"url": "https://www.facebook.com/brickyardoldtown"}
+  facebook.getProfilePhotos:
+    args: {"url": "https://www.facebook.com/NASA"}
+  facebook.getProfilePosts:
+    args: {"url": "https://www.facebook.com/fortinosstoregh"}
+  facebook.getProfileReels:
+    args: {"url": "https://www.facebook.com/bbcnews"}
+  facebook.listCityEvents:
+    args: {"url": "https://www.facebook.com/events/explore/saint-petersburg-florida/111326725552547"}
+  facebook.listCompanyAds:
+    args: {"pageId": "367152833370567"}
+  facebook.listGroupPosts:
+    args: {"url": "https://www.facebook.com/groups/742354120555345/"}
+  facebook.searchAdLibraryAds:
+    args: {"query": "zomato"}
+  facebook.searchAdLibraryCompanies:
+    args: {"query": "nike"}
+  facebook.searchEvents:
+    args: {"query": "dogs"}
+  facebook.searchMarketplace:
+    args: {"query": "bike", "lat": 30.2677, "lng": -97.7475}
+  facebook.searchMarketplaceLocations:
+    args: {"query": "Austin"}
+  facebook.searchPeople:
+    args: {"query": "John Smith"}
+  facebook.searchVideos:
+    args: {"query": "dogs"}
+  fandom.getDiscussionThread:
+    args: {"wiki": "fortnite", "threadId": "4400000000000172871"}
+  fandom.getPage:
+    args: {"wiki": "fortnite", "title": "Peely"}
+  fandom.getWiki:
+    args: {"wiki": "fortnite"}
+  fandom.listActivity:
+    args: {"wiki": "fortnite", "since": "2026-10-20T00:00:00Z"}
+  fandom.listArticleComments:
+    args: {"wiki": "fortnite", "title": "Peely"}
+  fandom.listCategoryMembers:
+    args: {"wiki": "fortnite", "category": "Outfits"}
+  fandom.listDiscussions:
+    args: {"wiki": "fortnite"}
+  fandom.listPages:
+    args: {"wiki": "fortnite"}
+  fandom.listRecentChanges:
+    args: {"wiki": "fortnite"}
+  fandom.search:
+    args: {"wiki": "fortnite", "query": "Peely"}
+  flickr.getAlbum:
+    args: {"albumId": "72157603671370361", "userId": "bees"}
+  flickr.getGallery:
+    args: {"galleryId": "72157716271339617"}
+  flickr.getGroup:
+    args: {"groupId": "central"}
+  flickr.getPhoto:
+    args: {"photoId": "2362225867"}
+  flickr.getPhotoContexts:
+    args: {"photoId": "2362225867"}
+  flickr.getPhotoExif:
+    args: {"photoId": "2362225867"}
+  flickr.getUser:
+    args: {"userId": "bees"}
+  flickr.listCommonsInstitutions:
+    args: {}
+  flickr.listExplore:
+    args: {"date": "2026-11-01"}
+  flickr.listGalleryComments:
+    args: {"galleryId": "72157716271339617"}
+  flickr.listGroupDiscussionReplies:
+    args: {"groupId": "central", "topicId": "72157627531743181"}
+  flickr.listGroupDiscussions:
+    args: {"groupId": "central"}
+  flickr.listGroupPhotos:
+    args: {"groupId": "central"}
+  flickr.listLatest:
+    args: {"tags": "sunset"}
+  flickr.listPhotoComments:
+    args: {"photoId": "2362225867"}
+  flickr.listPhotoFavorites:
+    args: {"photoId": "2362225867"}
+  flickr.listRelatedTags:
+    args: {"tag": "sunset"}
+  flickr.listTagPhotos:
+    args: {"tag": "sunset"}
+  flickr.listTrendingTags:
+    args: {"period": "week"}
+  flickr.listUserAlbums:
+    args: {"userId": "bees"}
+  flickr.listUserFavorites:
+    args: {"userId": "bees"}
+  flickr.listUserFollowing:
+    args: {"userId": "bees"}
+  flickr.listUserGalleries:
+    args: {"userId": "8623220@N02"}
+  flickr.listUserGroups:
+    args: {"userId": "bees"}
+  flickr.listUserPhotos:
+    args: {"userId": "bees", "limit": 50}
+  flickr.listUserPhotosOf:
+    args: {"userId": "bees"}
+  flickr.listUserTags:
+    args: {"userId": "bees"}
+  flickr.searchGroups:
+    args: {"query": "sunset"}
+  flickr.searchPhotos:
+    args: {"query": "sunset"}
+  flickr.searchUserPhotos:
+    args: {"userId": "bees", "query": "sunset"}
+  flickr.searchUsers:
+    args: {"query": "nasa"}
+  g2.getCategory:
+    args: {"slug": "crm"}
+  g2.getProduct:
+    args: {"slug": "hubspot-marketing-hub"}
+  g2.getSeller:
+    args: {"slug": "atlassian"}
+  g2.listCategories:
+    args: {}
+  g2.listProductReviews:
+    args: {"slug": "hubspot-marketing-hub", "sort": "recency"}
+  g2.listProducts:
+    args: {"limit": 1000}
+  g2.listSellerProducts:
+    args: {"slug": "atlassian"}
+  gab.getPost:
+    args: {"url": "https://gab.com/a/posts/117618813576291643"}
+  gab.getProfile:
+    args: {"handle": "a"}
+  gab.listPostComments:
+    args: {"url": "https://gab.com/a/posts/117618813576291643"}
+  gab.listProfilePosts:
+    args: {"handle": "a"}
+  gab.searchGroups:
+    args: {"query": "news"}
+  gab.searchPosts:
+    args: {"query": "bitcoin"}
+  gab.searchProfiles:
+    args: {"query": "news"}
+  github.getProfile:
+    args: {"handle": "torvalds"}
+  github.getProfileContributions:
+    args: {"handle": "torvalds"}
+  github.getRepository:
+    args: {"url": "https://github.com/torvalds/linux"}
+  github.listProfileActivity:
+    args: {"handle": "torvalds"}
+  github.listProfileFollowers:
+    args: {"handle": "torvalds"}
+  github.listProfileFollowing:
+    args: {"handle": "torvalds"}
+  github.listProfilePullRequests:
+    args: {"handle": "torvalds"}
+  github.listProfileRepositories:
+    args: {"handle": "torvalds"}
+  github.listTrendingDevelopers:
+    args: {"language": "value", "since": "daily"}
+  github.listTrendingRepositories:
+    args: {"language": "value", "since": "daily"}
+  goodreads.getAuthor:
+    args: {"authorId": 153394}
+  goodreads.getBook:
+    args: {"bookId": 2767052}
+  goodreads.getList:
+    args: {"listId": 1}
+  goodreads.getSeries:
+    args: {"seriesId": 73758}
+  goodreads.listAuthorBooks:
+    args: {"authorId": 153394}
+  goodreads.listBookEditions:
+    args: {"bookId": 2767052}
+  goodreads.listBookReviews:
+    args: {"bookId": 2767052}
+  goodreads.listLists:
+    args: {"tag": "fantasy"}
+  goodreads.listQuotes:
+    args: {"tag": "love"}
+  goodreads.listReviewComments:
+    args: {"reviewId": "kca://review:goodreads/amzn1.gr.review:goodreads.v1.-GjjHy9iBCConbkcwszIsw"}
+  goodreads.searchBooks:
+    args: {"query": "hunger games"}
+  google.getAdLibraryAd:
+    args: {"url": "https://adstransparency.google.com/advertiser/AR01614014350098432001/creative/CR07443539616616939521"}
+  google.listCompanyAds:
+    args: {"domain": "lululemon.com"}
+  google.searchAdLibraryAdvertisers:
+    args: {"query": "lululemon"}
+  googleMaps.getBusiness:
+    args: {"business": "ChIJCar0f49ZwokR6ozLV-dHNTE"}
+  googleMaps.searchBusinesses:
+    args: {"query": "coffee shop"}
+  googleNews.getHome:
+    args: {"language": "en-US", "country": "US"}
+  googleNews.getStory:
+    args: {"storyId": "CAAqNggKIjBDQklTSGpvSmMzUnZjbmt0TXpZd1NoRUtEd2ktbmFDbUVoSGxXMm5nd1dFN2ZDZ0FQAQ"}
+  googleNews.listHeadlines:
+    args: {"language": "en-US", "country": "US"}
+  googleNews.listPublisherArticles:
+    args: {"publicationId": "CAAqJQgKIh9DQklTRVFnTWFnMEtDM0psZFhSbGNuTXVZMjl0S0FBUAE"}
+  googleNews.listSections:
+    args: {"language": "en-US", "country": "US"}
+  googleNews.listTopStories:
+    args: {"language": "en-US", "country": "US"}
+  googleNews.listTopicArticles:
+    args: {"topicId": "CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx1YlY4U0FtVnVHZ0pWVXlnQVAB"}
+  googleNews.resolveArticles:
+    args: {"ids": ["CBMitgFBVV95cUxPY0RKYkJfbFhrMGhDQlhSMHlxUEF6dGdjbDZPc0tYeU9hNEZGQVlEeXZuTlZZa1hFM0hwcE9ZUmFNUFd0ZERES1hkQjJkU0J4OF9WdmJ4dU5mY2xpM3kzWkYxbmFCNDQ0amVYTUdZakdCYkRLaFF3TnV3UERrVTFIYWRCUUNJV2NuOVlRRTZmd2MwSFdFd0JZejhoaWczQno0emxKVFBFSFNYR0h5ODktNHZyOEU3UQ"]}
+  googleNews.resolveTopic:
+    args: {"query": "technology"}
+  googleNews.search:
+    args: {"query": "openai"}
+  googleNews.suggest:
+    args: {"query": "Taylor Swift"}
+  googlePlay.getApp:
+    args: {"appId": "com.spotify.music"}
+  googlePlay.getDeveloper:
+    args: {"developerId": "5700313618786177705"}
+  googlePlay.listCategories:
+    args: {}
+  googlePlay.listCharts:
+    args: {"chart": "top-free", "category": "GAME", "limit": 50}
+  googlePlay.listLanguages:
+    args: {}
+  googlePlay.listReviews:
+    args: {"appId": "com.spotify.music", "sort": "recent", "limit": 20}
+  googlePlay.listStorefronts:
+    args: {}
+  googlePlay.listSuggestions:
+    args: {"query": "spot"}
+  googlePlay.searchApps:
+    args: {"query": "spotify"}
+  googleShopping.getProduct:
+    args: {"productId": "eyJ2IjoxLCJrIjoiYzU1MzE3OTM0Njk1Njc1Njc0MzEiLCJxIjoic3RhbmRpbmcgZGVzayIsImdsIjoidXMiLCJobCI6ImVuIiwicyI6MCwidCI6IlZpdm8gRWxlY3RyaWMgU3RhbmQgVXAgRGVzayJ9"}
+  googleShopping.getProductPriceHistory:
+    args: {"productId": "eyJ2IjoxLCJrIjoiYzU1MzE3OTM0Njk1Njc1Njc0MzEiLCJxIjoic3RhbmRpbmcgZGVzayIsImdsIjoidXMiLCJobCI6ImVuIiwicyI6MCwidCI6IlZpdm8gRWxlY3RyaWMgU3RhbmQgVXAgRGVzayJ9"}
+  googleShopping.getProductReviews:
+    args: {"productId": "eyJ2IjoxLCJrIjoiYzU1MzE3OTM0Njk1Njc1Njc0MzEiLCJxIjoic3RhbmRpbmcgZGVzayIsImdsIjoidXMiLCJobCI6ImVuIiwicyI6MCwidCI6IlZpdm8gRWxlY3RyaWMgU3RhbmQgVXAgRGVzayJ9"}
+  googleShopping.getProductSellers:
+    args: {"productId": "eyJ2IjoxLCJrIjoiYzU1MzE3OTM0Njk1Njc1Njc0MzEiLCJxIjoic3RhbmRpbmcgZGVzayIsImdsIjoidXMiLCJobCI6ImVuIiwicyI6MCwidCI6IlZpdm8gRWxlY3RyaWMgU3RhbmQgVXAgRGVzayJ9"}
+  googleShopping.search:
+    args: {"query": "standing desk"}
+  googleTrends.getInterestByRegion:
+    args: {"query": ["coffee"]}
+  googleTrends.getInterestOverTime:
+    args: {"query": ["coffee"]}
+  googleTrends.getRelatedQueries:
+    args: {"query": "coffee"}
+  googleTrends.getReport:
+    args: {"query": "coffee"}
+  googleTrends.listCategories:
+    args: {"language": "en-US"}
+  googleTrends.listGeos:
+    args: {"country": "US", "level": "metro"}
+  googleTrends.listSuggestions:
+    args: {"query": "coffee"}
+  googleTrends.listTrending:
+    args: {"geo": "US", "hours": 24, "limit": 10}
+  googleTrends.listTrendingHeadlines:
+    args: {"geo": "US"}
+  gumroad.getCreator:
+    args: {"creator": "clifhuman"}
+  gumroad.getPost:
+    args: {"url": "https://gumroad.gumroad.com/p/buy-within-gumroad-for-ios-and-android"}
+  gumroad.getProduct:
+    args: {"url": "https://clifhuman.gumroad.com/l/latonc"}
+  gumroad.getProductDetails:
+    args: {"url": "https://meshhouse.gumroad.com/l/tracktools"}
+  gumroad.getWishlist:
+    args: {"url": "https://aliceman666.gumroad.com/wishlists/1-588657779"}
+  gumroad.listCategories:
+    args: {}
+  gumroad.listCreatorPosts:
+    args: {"creator": "gumroad"}
+  gumroad.listCreatorProducts:
+    args: {"creator": "clifhuman"}
+  gumroad.listPostComments:
+    args: {"postId": "EF4D7qdztBRH5T6FmiXG7g==", "creator": "gumroad"}
+  gumroad.listProductCallSlots:
+    args: {"url": "https://picturebookcreators.gumroad.com/l/fqrme"}
+  gumroad.listProductRelated:
+    args: {"productIds": ["rS7gSD0HH4dRnYrlzIQHkg=="]}
+  gumroad.listProductReviews:
+    args: {"productId": "bwnHm1v-yDVdtDf4fXYfvg=="}
+  gumroad.listSearchSuggestions:
+    args: {"query": "notion"}
+  gumroad.listWishlistItems:
+    args: {"wishlistId": "GCNaB6KFAA5mlIj83tg18g==", "owner": "aliceman666"}
+  gumroad.search:
+    args: {"query": "notion", "sort": "highest_rated", "limit": 10}
+  gumroad.searchTags:
+    args: {"query": "design"}
+  gumtree.getFilters:
+    args: {"category": "cars"}
+  gumtree.getListing:
+    args: {"listingId": "1495075116"}
+  gumtree.getSeller:
+    args: {"sellerId": "025e99f5bb366d130f2e02f5b7adab9a"}
+  gumtree.listCategories:
+    args: {"categoryId": "2549"}
+  gumtree.listLocationAreas:
+    args: {"locationId": "10000393"}
+  gumtree.listSellerListings:
+    args: {"sellerId": "025e99f5bb366d130f2e02f5b7adab9a"}
+  gumtree.listSimilarListings:
+    args: {"listingId": "1495075116"}
+  gumtree.listTrendingSearches:
+    args: {"locationId": "10000352"}
+  gumtree.searchListings:
+    args: {"query": "bike", "category": "bicycles", "location": "london", "distance": 10, "minPrice": 100, "maxPrice": 500, "sort": "date"}
+  gumtree.searchLocations:
+    args: {"query": "manch"}
+  gumtree.suggestSearches:
+    args: {"query": "bik"}
+  hackerNews.getCommentContext:
+    args: {"id": 9224}
+  hackerNews.getItem:
+    args: {"id": 8863}
+  hackerNews.getMaxItem:
+    args: {}
+  hackerNews.getStory:
+    args: {"id": 8863}
+  hackerNews.getStoryComments:
+    args: {"id": 49044400}
+  hackerNews.getUpdates:
+    args: {}
+  hackerNews.getUserComments:
+    args: {"username": "jl"}
+  hackerNews.getUserFavorites:
+    args: {"username": "tptacek"}
+  hackerNews.getUserProfile:
+    args: {"username": "pg"}
+  hackerNews.getUserSubmissions:
+    args: {"username": "jl"}
+  hackerNews.listFeed:
+    args: {"feed": "top"}
+  hackerNews.listWhoIsHiring:
+    args: {}
+  hackerNews.search:
+    args: {"query": "Dropbox"}
+  hm.getProduct:
+    args: {"id": "1240531009", "country": "US"}
+  hm.getProductSuppliers:
+    args: {"id": "0970818001"}
+  hm.listCategories:
+    args: {"country": "US"}
+  hm.listCountries:
+    args: {}
+  hm.listProductReviews:
+    args: {"id": "1240531009", "sort": "newest"}
+  hm.listStores:
+    args: {"country": "GB"}
+  hm.searchProducts:
+    args: {"query": "jeans"}
+  hm.suggestSearches:
+    args: {"query": "dre"}
+  homeDepot.getProduct:
+    args: {"productId": "100497597"}
+  homeDepot.getProductQuestions:
+    args: {"productId": "100497597"}
+  homeDepot.getProductReviews:
+    args: {"productId": "100497597"}
+  homeDepot.listStores:
+    args: {"zipCode": "30339"}
+  homeDepot.search:
+    args: {"query": "cordless drill"}
+  huggingFace.getAccount:
+    args: {"name": "huggingface"}
+  huggingFace.getCollection:
+    args: {"owner": "google", "slug": "gemma-4-69ce8ad93186d46744cb42f1"}
+  huggingFace.getDataset:
+    args: {"owner": "stanfordnlp", "name": "imdb"}
+  huggingFace.getDatasetStatistics:
+    args: {"owner": "stanfordnlp", "name": "imdb"}
+  huggingFace.getDatasetViewer:
+    args: {"owner": "stanfordnlp", "name": "imdb"}
+  huggingFace.getDiscussion:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2", "number": 1}
+  huggingFace.getKernel:
+    args: {"owner": "kernels-community", "name": "finegrained-fp8"}
+  huggingFace.getModel:
+    args: {"owner": "openai-community", "name": "gpt2"}
+  huggingFace.getPaper:
+    args: {"arxivId": "1706.03762"}
+  huggingFace.getPaperContent:
+    args: {"arxivId": "1706.03762"}
+  huggingFace.getProfile:
+    args: {"name": "huggingface"}
+  huggingFace.getReadme:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2"}
+  huggingFace.getSpace:
+    args: {"owner": "black-forest-labs", "name": "FLUX.1-dev"}
+  huggingFace.listAccountRepos:
+    args: {"name": "huggingface", "limit": 5}
+  huggingFace.listActivity:
+    args: {"name": "huggingface", "limit": 5}
+  huggingFace.listBlogPosts:
+    args: {"limit": 5}
+  huggingFace.listBuckets:
+    args: {"name": "huggingface"}
+  huggingFace.listChanges:
+    args: {"type": "models"}
+  huggingFace.listCommits:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2", "limit": 5}
+  huggingFace.listDailyPapers:
+    args: {"limit": 5}
+  huggingFace.listDatasetRows:
+    args: {"owner": "stanfordnlp", "name": "imdb", "limit": 5}
+  huggingFace.listDiscussions:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2"}
+  huggingFace.listFiles:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2", "limit": 20}
+  huggingFace.listFollowers:
+    args: {"name": "huggingface", "limit": 10}
+  huggingFace.listFollowing:
+    args: {"name": "julien-c"}
+  huggingFace.listInferenceModels:
+    args: {}
+  huggingFace.listLikers:
+    args: {"repoType": "models", "owner": "openai-community", "name": "gpt2", "limit": 10}
+  huggingFace.listLikes:
+    args: {"name": "julien-c", "limit": 5}
+  huggingFace.listOrganizationMembers:
+    args: {"name": "huggingface"}
+  huggingFace.listPaperRepos:
+    args: {"arxivId": "1706.03762"}
+  huggingFace.listPosts:
+    args: {}
+  huggingFace.listTags:
+    args: {"group": "pipeline_tag"}
+  huggingFace.listTrending:
+    args: {"limit": 5}
+  huggingFace.searchAll:
+    args: {"query": "llama"}
+  huggingFace.searchCollections:
+    args: {"query": "gemma", "limit": 3}
+  huggingFace.searchDatasets:
+    args: {"query": "imdb", "limit": 5}
+  huggingFace.searchKernels:
+    args: {"limit": 5}
+  huggingFace.searchModels:
+    args: {"query": "bert", "limit": 5}
+  huggingFace.searchPapers:
+    args: {"query": "attention", "limit": 5}
+  huggingFace.searchReadmes:
+    args: {"query": "bert"}
+  huggingFace.searchSpaces:
+    args: {"query": "gradio", "limit": 5}
+  huggingFace.searchSpacesByDescription:
+    args: {"query": "bert"}
+  instagram.getAudio:
+    args: {"audioId": "2336759673035513"}
+  instagram.getHashtag:
+    args: {"hashtag": "coffee"}
+  instagram.getHighlight:
+    args: {"highlightId": "17975319242920589"}
+  instagram.getLocation:
+    args: {"locationId": "384695225271379"}
+  instagram.getMedia:
+    args: {"media": "DePzV26vLFB", "include": ["files"]}
+  instagram.getMediaTranscript:
+    args: {"media": "DePzV26vLFB"}
+  instagram.getProfile:
+    args: {"profile": "nike", "include": ["recentMedia", "about"]}
+  instagram.getProfileEngagement:
+    args: {"profile": "nike"}
+  instagram.getProfileHighlights:
+    args: {"profile": "nasa"}
+  instagram.getProfileStories:
+    args: {"profile": "nasa"}
+  instagram.getStory:
+    args: {"storyId": "4031625382102038479"}
+  instagram.getTopic:
+    args: {"topic": "morning coffee routine"}
+  instagram.listAudioMedia:
+    args: {"audioId": "29040682308951909"}
+  instagram.listCommentLikers:
+    args: {"media": "DePzV26vLFB", "commentId": "18357739894223089"}
+  instagram.listCommentReplies:
+    args: {"media": "DePzV26vLFB", "commentId": "18357739894223089"}
+  instagram.listHashtagMedia:
+    args: {"hashtag": "coffee", "tab": "recent"}
+  instagram.listLocationMedia:
+    args: {"locationId": "3001476", "tab": "recent"}
+  instagram.listMediaComments:
+    args: {"media": "DePzV26vLFB", "sort": "newest"}
+  instagram.listMediaLikers:
+    args: {"media": "DePzV26vLFB"}
+  instagram.listProfileFollowers:
+    args: {"profile": "nike"}
+  instagram.listProfileFollowing:
+    args: {"profile": "nike"}
+  instagram.listProfileMedia:
+    args: {"profile": "nike", "tab": "reels"}
+  instagram.listSimilarProfiles:
+    args: {"profile": "instagram"}
+  instagram.listTrendingReels:
+    args: {}
+  instagram.searchAudio:
+    args: {"query": "espresso"}
+  instagram.searchHashtags:
+    args: {"query": "nike"}
+  instagram.searchLocations:
+    args: {"query": "times square"}
+  instagram.searchProfileFollowers:
+    args: {"profile": "cafedumonde", "query": "john"}
+  instagram.searchProfileFollowing:
+    args: {"profile": "nike", "query": "nike"}
+  instagram.searchProfiles:
+    args: {"query": "fitness coach"}
+  instagram.searchReels:
+    args: {"query": "dogs"}
+  jobs.create:
+    args: {"endpoint": "linkedin.data.company.get.v2", "items": [{"slug": "https://www.linkedin.com/company/stripe/"}, {"slug": "https://www.linkedin.com/company/openai/"}, {"slug": "github"}], "maxCredits": 9, "idempotencyKey": "example-request-1"}
+  jobs.get:
+    args: {"id": "job_3f9a1c2e-7b4d-4e8a-9c61-0d5e2b8f7a13"}
+  kick.getCategory:
+    args: {"slug": "rust"}
+  kick.getChannel:
+    args: {"slug": "xqc"}
+  kick.getChannelLeaderboard:
+    args: {"slug": "xqc"}
+  kick.getChannelLivestream:
+    args: {"slug": "xqc"}
+  kick.getClip:
+    args: {"clipId": "clip_01M8R5JYNV32F01YWX90VYW4JH"}
+  kick.getClipTranscript:
+    args: {"clipId": "clip_01M7FKTPTNYPWEXS45AP6EXD2M"}
+  kick.getUser:
+    args: {"username": "jamshiddo"}
+  kick.getVideo:
+    args: {"videoId": "01a02be6-62d0-76a1-b338-0a9c3f3b8175"}
+  kick.listCategories:
+    args: {"page": 1}
+  kick.listCategoryGroups:
+    args: {}
+  kick.listChannelChatters:
+    args: {"slug": "xqc"}
+  kick.listChannelClips:
+    args: {"slug": "xqc", "sort": "date", "time": "week"}
+  kick.listChannelEmotes:
+    args: {"slug": "xqc"}
+  kick.listChannelGoals:
+    args: {"slug": "nemesie"}
+  kick.listChannelRewards:
+    args: {"slug": "xqc"}
+  kick.listChannelVideos:
+    args: {"slug": "xqc"}
+  kick.listClips:
+    args: {"sort": "view", "time": "all"}
+  kick.listDrops:
+    args: {}
+  kick.listEvents:
+    args: {}
+  kick.listLanguageCodes:
+    args: {}
+  kick.listLivestreams:
+    args: {"sort": "viewers", "language": "en", "limit": 50}
+  kick.listTopCategories:
+    args: {"limit": 20}
+  kick.listTopChannels:
+    args: {"limit": 100}
+  kick.listTopGiftedLivestreams:
+    args: {}
+  kick.search:
+    args: {"query": "xqc"}
+  klarna.getCategoryFilters:
+    args: {"category": "cl52"}
+  klarna.getCategoryGuide:
+    args: {"category": "cl52"}
+  klarna.getDealFilters:
+    args: {"storeId": "252237"}
+  klarna.getProduct:
+    args: {"productId": "3211644574"}
+  klarna.getProductOffers:
+    args: {"productId": "3211644574"}
+  klarna.getProductPriceHistory:
+    args: {"productId": "3211644574"}
+  klarna.getProductReviewSummary:
+    args: {"productId": "3211644574"}
+  klarna.getProductReviews:
+    args: {"productId": "3211644574"}
+  klarna.getSearchSuggestions:
+    args: {"query": "iphone"}
+  klarna.getSimilarProducts:
+    args: {"productId": "3211644574"}
+  klarna.getStoreProducts:
+    args: {"storeId": "252237"}
+  klarna.listCategoryChildren:
+    args: {"category": "t19"}
+  klarna.listCategoryKeywords:
+    args: {"category": "cl52"}
+  klarna.listCategoryProducts:
+    args: {"category": "cl52"}
+  klarna.listDeals:
+    args: {"category": "cl52", "limit": 30}
+  klarna.listStores:
+    args: {"query": "best"}
+  klarna.searchProducts:
+    args: {"query": "sony wh-1000xm5"}
+  koFi.getAlbum:
+    args: {"slug": "Skyrim-WIP-V7V02GMLO"}
+  koFi.getGalleryItem:
+    args: {"id": "IN3G429XO7C"}
+  koFi.getPost:
+    args: {"slug": "Shipping-profiles-digital-variants-and-more-D0K429XOFY"}
+  koFi.getProfile:
+    args: {"handle": "ligianunes"}
+  koFi.getShopItem:
+    args: {"alias": "25d06ddd2a"}
+  koFi.listAlbums:
+    args: {"handle": "ligianunes"}
+  koFi.listComments:
+    args: {"slug": "Shipping-profiles-digital-variants-and-more-D0K429XOFY"}
+  koFi.listCommissions:
+    args: {"handle": "ligianunes", "limit": 6}
+  koFi.listGallery:
+    args: {"handle": "almostzelma"}
+  koFi.listPosts:
+    args: {"handle": "almostzelma", "type": "images", "page": 0}
+  koFi.listShopItems:
+    args: {"handle": "araneasadopts", "limit": 12}
+  koFi.listSupporters:
+    args: {"handle": "ligianunes"}
+  koFi.listTiers:
+    args: {"handle": "ligianunes"}
+  kohls.getProductQuestions:
+    args: {"productId": "1695762"}
+  kohls.getProductReviews:
+    args: {"productId": "1695762"}
+  kohls.search:
+    args: {"query": "jeans"}
+  komi.getProfile:
+    args: {"handle": "kimkardashian"}
+  kwai.getProfile:
+    args: {"handle": "Turma.resenha"}
+  kwai.getVideo:
+    args: {"url": "https://www.kwai.com/@KwaiBrasilOficial/video/5210533406984454491"}
+  kwai.listProfileVideos:
+    args: {"handle": "Turma.resenha"}
+  lemmy.getComment:
+    args: {"instance": "lemmy.world", "id": 1000}
+  lemmy.getCommunity:
+    args: {"instance": "lemmy.world", "name": "technology"}
+  lemmy.getInstance:
+    args: {"instance": "lemmy.world"}
+  lemmy.getPost:
+    args: {"instance": "lemmy.world", "id": 53910627}
+  lemmy.getUser:
+    args: {"instance": "lemmy.world", "username": "dessalines@lemmy.ml"}
+  lemmy.listComments:
+    args: {"instance": "lemmy.world"}
+  lemmy.listCommunities:
+    args: {"instance": "lemmy.world"}
+  lemmy.listInstances:
+    args: {"source": "lemmy.world"}
+  lemmy.listModlog:
+    args: {"instance": "lemmy.world"}
+  lemmy.listPostComments:
+    args: {"instance": "lemmy.world", "postId": 53910627}
+  lemmy.listPosts:
+    args: {"instance": "lemmy.world"}
+  lemmy.listUserComments:
+    args: {"instance": "lemmy.world", "username": "dessalines@lemmy.ml"}
+  lemmy.listUserPosts:
+    args: {"instance": "lemmy.world", "username": "dessalines@lemmy.ml"}
+  lemmy.search:
+    args: {"instance": "lemmy.world", "query": "linux"}
+  letterboxd.getFilm:
+    args: {"slug": "parasite-2019"}
+  letterboxd.getList:
+    args: {"username": "dave", "slug": "oscars-2027-priority-watchlist"}
+  letterboxd.getReview:
+    args: {"username": "dave", "slug": "avatar-fire-and-ash"}
+  letterboxd.getUser:
+    args: {"username": "dave"}
+  letterboxd.getUserActivity:
+    args: {"username": "dave"}
+  letterboxd.getUserStats:
+    args: {"username": "karsten"}
+  letterboxd.listPersonFilms:
+    args: {"role": "director", "slug": "bong-joon-ho"}
+  letterboxd.listPopularMembers:
+    args: {}
+  letterboxd.listUserDiary:
+    args: {"username": "dave"}
+  letterboxd.listUserFilms:
+    args: {"username": "jay"}
+  letterboxd.listUserFollowers:
+    args: {"username": "dave"}
+  letterboxd.listUserFollowing:
+    args: {"username": "dave"}
+  letterboxd.listUserLists:
+    args: {"username": "dave"}
+  letterboxd.listUserReviews:
+    args: {"username": "davidehrlich"}
+  letterboxd.listUserTags:
+    args: {"username": "dave"}
+  letterboxd.listUserWatchlist:
+    args: {"username": "dave"}
+  linkedin.findProfileEmail:
+    args: {"url": "https://www.linkedin.com/in/satyanadella/"}
+  linkedin.findProfilePhones:
+    args: {"url": "https://www.linkedin.com/in/ryanroslansky/"}
+  linkedin.getActivity:
+    args: {"activityId": "7506405584091541505"}
+  linkedin.getActivityComments:
+    args: {"activityId": "7506405584091541505"}
+  linkedin.getActivityReactions:
+    args: {"activityId": "7506405584091541505"}
+  linkedin.getAdLibraryAd:
+    args: {"adId": "664291126"}
+  linkedin.getAffiliatedOrganizations:
+    args: {"organizationId": "1441"}
+  linkedin.getCommentReplies:
+    args: {"url": "urn:li:comment:(activity:7510310093402329088,7510325550390026240)"}
+  linkedin.getCompany:
+    args: {"url": "https://www.linkedin.com/company/shopify/"}
+  linkedin.getEmploymentHistory:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.getGroup:
+    args: {"groupId": "1898033"}
+  linkedin.getGroupPosts:
+    args: {"groupId": "1898033"}
+  linkedin.getHiringTeam:
+    args: {"jobId": "https://www.linkedin.com/jobs/view/4468687278/"}
+  linkedin.getInterests:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.getJob:
+    args: {"jobId": "https://www.linkedin.com/jobs/view/4468687278/"}
+  linkedin.getJobs:
+    args: {"url": ["https://www.linkedin.com/jobs/view/4468687278/"]}
+  linkedin.getOrganization:
+    args: {"slug": "stripe"}
+  linkedin.getOrganizationHeadcount:
+    args: {"organizationId": "1441"}
+  linkedin.getOrganizationInsights:
+    args: {"organizationId": "1441"}
+  linkedin.getOrganizationJobs:
+    args: {"organizationIds": "1441"}
+  linkedin.getOrganizationPosts:
+    args: {"organizationId": "1441"}
+  linkedin.getOrganizations:
+    args: {"url": ["https://www.linkedin.com/company/stripe/"]}
+  linkedin.getPost:
+    args: {"url": "https://www.linkedin.com/posts/bubble_fourteen-years-fourteen-makers-activity-7491522044476637184-7QTB"}
+  linkedin.getPostTranscript:
+    args: {"url": "https://www.linkedin.com/posts/artificial-analysis_gemini-35-flash-is-a-step-forward-for-google-activity-7465082408409870337-4Pm-"}
+  linkedin.getProfile:
+    args: {"handle": "reidhoffman"}
+  linkedin.getProfileComments:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.getProfileContact:
+    args: {"handle": "williamhgates"}
+  linkedin.getProfileFeatured:
+    args: {"handle": "williamhgates"}
+  linkedin.getProfilePosts:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.getProfileReactions:
+    args: {"entityId": "ACoAAAEkwwAB9KEc2TrQgOLEQ-vzRyZeCDyc6DQ"}
+  linkedin.getProfiles:
+    args: {"url": ["https://www.linkedin.com/in/marclouvion/"]}
+  linkedin.getRecommendations:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.getRelatedJobs:
+    args: {"jobId": "https://www.linkedin.com/jobs/view/4468687278/"}
+  linkedin.getSimilarJobs:
+    args: {"jobId": "https://www.linkedin.com/jobs/view/4468687278/"}
+  linkedin.getSimilarOrganizations:
+    args: {"organizationId": "1441"}
+  linkedin.getSimilarPeople:
+    args: {"entityId": "ACoAAAAKXBwBikfbNJww68eYvcu2dqDYJhHbp4g"}
+  linkedin.listCompanyPosts:
+    args: {"url": "https://www.linkedin.com/company/google/"}
+  linkedin.resolveOrganization:
+    args: {"slug": "stripe"}
+  linkedin.resolvePerson:
+    args: {"handle": "ryanroslansky"}
+  linkedin.searchAdLibraryAds:
+    args: {"company": "microsoft"}
+  linkedin.searchJobs:
+    args: {"keyword": "software engineer"}
+  linkedin.searchLocations:
+    args: {"keyword": "London"}
+  linkedin.searchOrganizations:
+    args: {"keyword": "technology"}
+  linkedin.searchPeople:
+    args: {"keyword": "technology"}
+  linkedin.searchPosts:
+    args: {"query": "ai agents"}
+  linkedin.searchSchools:
+    args: {"keyword": "stanford"}
+  linkedinData.getCompany:
+    args: {"slug": "stripe"}
+  linkedinData.getCompanyEmployees:
+    args: {"slug": "stripe"}
+  linkedinData.getCompanyHeadcount:
+    args: {"slug": "openai"}
+  linkedinData.getCompanyTalentFlows:
+    args: {"slug": "openai"}
+  linkedinData.getCompanyWorkforce:
+    args: {"slug": "openai"}
+  linkedinData.getInstitution:
+    args: {"normalizedName": "stanford"}
+  linkedinData.getInstitutionAlumni:
+    args: {"institutionId": "inst_krho3lvfc12f8"}
+  linkedinData.getProfile:
+    args: {"handle": "marclouvion"}
+  linkedinData.getSkill:
+    args: {"id": "skl_mcbc8v59fgff4"}
+  linkedinData.getWorkforceIndex:
+    args: {"country": "GB"}
+  linkedinData.getWorkforceRankings:
+    args: {"board": "growing"}
+  linkedinData.listWorkforceCompanies:
+    args: {"limit": 100}
+  linkedinData.searchCompanies:
+    args: {"name": "stripe"}
+  linkedinData.searchInstitutions:
+    args: {"name": "stanford"}
+  linkedinData.searchJobChanges:
+    args: {"title": "engineer"}
+  linkedinData.searchPeople:
+    args: {"title": "engineer"}
+  linkedinData.searchSkills:
+    args: {"name": "python"}
+  linkme.getProfile:
+    args: {"handle": "olamide"}
+  linktree.getProfile:
+    args: {"handle": "miguelangeles"}
+  lnkBio.getProfile:
+    args: {"handle": "sportsillustrated"}
+  lnkBio.listLinks:
+    args: {"handle": "sportsillustrated", "limit": 100}
+  lnkBio.listProfiles:
+    args: {"limit": 100}
+  lnkBio.searchLinks:
+    args: {"handle": "sportsillustrated", "query": "draft"}
+  mastodon.getHashtag:
+    args: {"tag": "photography", "host": "mastodon.social"}
+  mastodon.getPost:
+    args: {"url": "https://mastodon.social/@Gargron/1"}
+  mastodon.getPostContext:
+    args: {"url": "https://mastodon.social/@Gargron/117555039933723776"}
+  mastodon.getPostsBatch:
+    args: {"host": "mastodon.social", "ids": ["1"]}
+  mastodon.getProfile:
+    args: {"handle": "Gargron@mastodon.social"}
+  mastodon.getProfilesBatch:
+    args: {"host": "mastodon.social", "ids": ["1"]}
+  mastodon.getServer:
+    args: {"host": "mastodon.social", "include": ["rules"]}
+  mastodon.listDirectory:
+    args: {"host": "mastodon.social"}
+  mastodon.listHashtagTimeline:
+    args: {"tag": "photography", "host": "mastodon.social"}
+  mastodon.listPostEdits:
+    args: {"url": "https://mastodon.social/@Gargron/117555039933723776"}
+  mastodon.listPostReactions:
+    args: {"url": "https://mastodon.social/@Gargron/117555039933723776", "kind": "boosts"}
+  mastodon.listProfileCollections:
+    args: {"handle": "Gargron@mastodon.social"}
+  mastodon.listProfileFollowers:
+    args: {"handle": "Gargron@mastodon.social"}
+  mastodon.listProfileFollowing:
+    args: {"handle": "Gargron@mastodon.social"}
+  mastodon.listProfilePosts:
+    args: {"handle": "Gargron@mastodon.social", "filter": "media"}
+  mastodon.listPublicTimeline:
+    args: {"host": "fosstodon.org"}
+  mastodon.listServerActivity:
+    args: {"host": "mastodon.social"}
+  mastodon.listServerBlocks:
+    args: {"host": "mastodon.social"}
+  mastodon.listServerEmojis:
+    args: {"host": "mastodon.social", "limit": 200}
+  mastodon.listServerPeers:
+    args: {"host": "mastodon.social"}
+  mastodon.listTrendingHashtags:
+    args: {"host": "mastodon.social"}
+  mastodon.listTrendingLinks:
+    args: {"host": "mastodon.social"}
+  mastodon.listTrendingPosts:
+    args: {"host": "mastodon.social"}
+  mastodon.search:
+    args: {"host": "mastodon.social", "query": "photography"}
+  medium.getSitemapIndex:
+    args: {"kind": "posts"}
+  medium.listAuthorPosts:
+    args: {"username": "ev"}
+  medium.listPublicationPosts:
+    args: {"slug": "netflix-techblog", "tag": "ios"}
+  medium.listSitemapEntities:
+    args: {"kind": "users", "date": "2024-01-15"}
+  medium.listSitemapPosts:
+    args: {"date": "2011-06-29"}
+  medium.listTagPosts:
+    args: {"tag": "javascript"}
+  monitors.create:
+    args: {"name": "NASA on X", "operationId": "twitter.getProfileTweets", "params": {"handle": "nasa"}, "schedule": {"type": "interval", "minutes": 1440}, "webhookEndpointId": "whe_52b0c9de", "spendCapCredits": 50}
+  monitors.delete:
+    args: {"id": "mon_e4f81f1b"}
+  monitors.get:
+    args: {"id": "mon_e4f81f1b"}
+  monitors.list:
+    args: {}
+  monitors.listChecks:
+    args: {"id": "mon_e4f81f1b"}
+  monitors.listEvents:
+    args: {"id": "mon_e4f81f1b"}
+  monitors.listSources:
+    args: {}
+  monitors.trigger:
+    args: {"id": "mon_e4f81f1b"}
+  monitors.update:
+    args: {"id": "mon_e4f81f1b", "status": "paused"}
+  myAnimeList.getAnime:
+    args: {"id": 1}
+  myAnimeList.getAnimeEpisode:
+    args: {"id": 1, "number": 1}
+  myAnimeList.getAnimeStatistics:
+    args: {"id": 1}
+  myAnimeList.getCharacter:
+    args: {"id": 1}
+  myAnimeList.getClub:
+    args: {"id": 1}
+  myAnimeList.getCompany:
+    args: {"id": 21}
+  myAnimeList.getFeatured:
+    args: {"id": 2422}
+  myAnimeList.getForumTopic:
+    args: {"id": 2069481}
+  myAnimeList.getManga:
+    args: {"id": 2}
+  myAnimeList.getMangaStatistics:
+    args: {"id": 13}
+  myAnimeList.getNews:
+    args: {"id": 74904410}
+  myAnimeList.getPerson:
+    args: {"id": 1}
+  myAnimeList.getSeason:
+    args: {"year": 1917, "season": "winter"}
+  myAnimeList.getStack:
+    args: {"id": 2}
+  myAnimeList.getUser:
+    args: {"username": "bordo12"}
+  myAnimeList.listAnimeCharacters:
+    args: {"id": 1}
+  myAnimeList.listAnimeEpisodes:
+    args: {"id": 1}
+  myAnimeList.listAnimePictures:
+    args: {"id": 1}
+  myAnimeList.listAnimeRecommendations:
+    args: {"id": 1}
+  myAnimeList.listAnimeReviews:
+    args: {"id": 1, "sort": "newest"}
+  myAnimeList.listAnimeVideos:
+    args: {"id": 1}
+  myAnimeList.listFeatured:
+    args: {}
+  myAnimeList.listGenreTitles:
+    args: {"id": 1, "kind": "anime"}
+  myAnimeList.listMangaCharacters:
+    args: {"id": 13}
+  myAnimeList.listMangaPictures:
+    args: {"id": 2}
+  myAnimeList.listMangaRecommendations:
+    args: {"id": 13}
+  myAnimeList.listMangaReviews:
+    args: {"id": 23390, "sort": "mostvoted"}
+  myAnimeList.listNews:
+    args: {}
+  myAnimeList.listSeasons:
+    args: {"view": "archive"}
+  myAnimeList.listTop:
+    args: {"kind": "anime"}
+  myAnimeList.listUserActivity:
+    args: {"username": "bordo12", "kind": "anime"}
+  myAnimeList.listUserAnimeList:
+    args: {"username": "bordo12", "status": 2}
+  myAnimeList.listUserMangaList:
+    args: {"username": "MrBadguyy", "status": 2}
+  myAnimeList.listUserReviews:
+    args: {"username": "bordo12"}
+  myAnimeList.search:
+    args: {"query": "love"}
+  myAnimeList.suggest:
+    args: {"query": "love"}
+  naver.checkAdultTerm:
+    args: {"query": "김치찌개 레시피"}
+  naver.checkTypo:
+    args: {"query": "dkdlvhs"}
+  naver.getBlog:
+    args: {"blogId": "bit024"}
+  naver.getPlace:
+    args: {"placeId": "1195271893"}
+  naver.getPlaceRank:
+    args: {"placeId": "1195271893", "query": ["제주 족발"]}
+  naver.getSearchBrief:
+    args: {"query": "손흥민"}
+  naver.getSearchTrend:
+    args: {"query": ["아이폰", "갤럭시"]}
+  naver.getShoppingCategoryTrend:
+    args: {"category": "50000000"}
+  naver.getShoppingKeywordTrend:
+    args: {"category": "50000000", "query": ["원피스", "코트"]}
+  naver.listBlogPosts:
+    args: {"blogId": "bit024"}
+  naver.listPlaceReviews:
+    args: {"placeId": "1195271893"}
+  naver.listShoppingCategories:
+    args: {"parent": "50000000"}
+  naver.searchBlogs:
+    args: {"query": "손흥민"}
+  naver.searchCafes:
+    args: {"query": "손흥민"}
+  naver.searchEncyclopedia:
+    args: {"query": "손흥민"}
+  naver.searchImages:
+    args: {"query": "손흥민"}
+  naver.searchKin:
+    args: {"query": "손흥민"}
+  naver.searchNews:
+    args: {"query": "손흥민"}
+  naver.searchPlaces:
+    args: {"query": "강남역 맛집"}
+  naver.searchWeb:
+    args: {"query": "손흥민"}
+  npm.getDownloads:
+    args: {"name": "express", "period": "last-week"}
+  npm.getOrg:
+    args: {"name": "babel"}
+  npm.getPackage:
+    args: {"name": "express"}
+  npm.getPackageDetails:
+    args: {"name": "express"}
+  npm.getPackagesDownloads:
+    args: {"names": ["express", "react", "lodash"]}
+  npm.getProvenance:
+    args: {"name": "express"}
+  npm.getUser:
+    args: {"username": "sindresorhus"}
+  npm.getVersion:
+    args: {"name": "express", "version": "5.3.0"}
+  npm.getVersionDownloads:
+    args: {"name": "express"}
+  npm.listAdvisories:
+    args: {"name": "lodash"}
+  npm.listDependents:
+    args: {"name": "express"}
+  npm.listOrgPackages:
+    args: {"name": "babel"}
+  npm.listRegistryChanges:
+    args: {"since": 141000000, "limit": 100}
+  npm.listRegistryPackages:
+    args: {"after": "express", "limit": 100}
+  npm.listRegistryRecent:
+    args: {}
+  npm.listUserPackages:
+    args: {"username": "sindresorhus"}
+  npm.listVersions:
+    args: {"name": "express"}
+  npm.search:
+    args: {"query": "react"}
+  pillar.getProfile:
+    args: {"handle": "emily"}
+  pinterest.getPin:
+    args: {"url": "https://www.pinterest.com/pin/68747564459/"}
+  pinterest.getProfile:
+    args: {"handle": "target"}
+  pinterest.getTopic:
+    args: {"url": "https://www.pinterest.com/ideas/home-decor/935249274030/"}
+  pinterest.listBoardPins:
+    args: {"url": "https://www.pinterest.com/lizmrodgers/moms-night/"}
+  pinterest.listProfileBoards:
+    args: {"handle": "etsy"}
+  pinterest.listProfilePins:
+    args: {"handle": "etsy"}
+  pinterest.searchPins:
+    args: {"query": "Italian Pot Roast"}
+  polymarket.getBooks:
+    args: {"tokenIds": ["54533043819946592547517511176940999955633860128497669742211153063842200957669"]}
+  polymarket.getEvent:
+    args: {"eventIdOrSlug": "democratic-presidential-nominee-2028"}
+  polymarket.getEventInsights:
+    args: {"eventIdOrSlug": "democratic-presidential-nominee-2028"}
+  polymarket.getMarket:
+    args: {"marketIdSlugOrConditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75"}
+  polymarket.getMarketResolution:
+    args: {"conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75"}
+  polymarket.getMarketStats:
+    args: {"conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75"}
+  polymarket.getMarketsBatch:
+    args: {"conditionIds": ["0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75"]}
+  polymarket.getPerpsBook:
+    args: {"instrumentId": "1", "depth": "10"}
+  polymarket.getPrices:
+    args: {"tokenIds": ["54533043819946592547517511176940999955633860128497669742211153063842200957669"]}
+  polymarket.getSeries:
+    args: {"idOrSlug": "nfl", "includeEvents": true}
+  polymarket.getTag:
+    args: {"idOrSlug": "sports", "include": "related"}
+  polymarket.getUsEvent:
+    args: {"idOrSlug": "81089"}
+  polymarket.getUsMarket:
+    args: {"idOrSlug": "425746", "include": ["book"]}
+  polymarket.getUser:
+    args: {"walletOrUsername": "0x56687bf447db6ffa42ffe2204a05edaa20f55839"}
+  polymarket.getUserStats:
+    args: {"wallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839"}
+  polymarket.listBiggestWins:
+    args: {"window": "month", "limit": 10}
+  polymarket.listEventAnnotations:
+    args: {"eventIdOrSlug": "democratic-presidential-nominee-2028"}
+  polymarket.listEventComments:
+    args: {"eventId": "30829", "limit": 20}
+  polymarket.listEvents:
+    args: {"status": "open", "limit": 5}
+  polymarket.listLeaderboard:
+    args: {"window": "week", "limit": 10}
+  polymarket.listMarketHolders:
+    args: {"conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75", "includePnl": true, "limit": 5}
+  polymarket.listMarketTrades:
+    args: {"conditionId": "0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75", "limit": 10}
+  polymarket.listMarkets:
+    args: {"status": "open", "limit": 10}
+  polymarket.listMovers:
+    args: {"category": "politics"}
+  polymarket.listPerpsInstruments:
+    args: {"category": "index"}
+  polymarket.listPerpsKlines:
+    args: {"instrumentId": "1", "interval": "1h"}
+  polymarket.listPerpsLeaderboard:
+    args: {"window": "week", "limit": 10}
+  polymarket.listPerpsTickers:
+    args: {"instrumentId": "1"}
+  polymarket.listPerpsTrades:
+    args: {"instrumentId": "1"}
+  polymarket.listPriceHistory:
+    args: {"tokenId": "54533043819946592547517511176940999955633860128497669742211153063842200957669", "interval": "1w"}
+  polymarket.listSeries:
+    args: {"limit": 10}
+  polymarket.listSports:
+    args: {"sport": "nfl"}
+  polymarket.listTags:
+    args: {"limit": 10}
+  polymarket.listTeams:
+    args: {"league": "nfl"}
+  polymarket.listTrades:
+    args: {"limit": 10}
+  polymarket.listUsEvents:
+    args: {"status": "open", "limit": 5}
+  polymarket.listUsSeries:
+    args: {"limit": 10}
+  polymarket.listUserActivity:
+    args: {"wallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839", "type": "TRADE", "limit": 10}
+  polymarket.listUserPnl:
+    args: {"wallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839", "interval": "1m", "fidelity": "1d"}
+  polymarket.listUserPositions:
+    args: {"wallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839", "status": "open", "limit": 10}
+  polymarket.search:
+    args: {"query": "bitcoin"}
+  polymarket.searchUsers:
+    args: {"query": "theo4"}
+  productHunt.getCategory:
+    args: {"slug": "design-creative"}
+  productHunt.getPost:
+    args: {"slug": "teamily-ai"}
+  productHunt.getProduct:
+    args: {"slug": "notion"}
+  productHunt.getTopic:
+    args: {"slug": "artificial-intelligence"}
+  productHunt.getUser:
+    args: {"username": "rrhoover"}
+  productHunt.listLaunches:
+    args: {"year": 2026, "month": 10, "day": 1}
+  productHunt.listLeaderboard:
+    args: {"year": 2026, "week": 40}
+  productHunt.listPostComments:
+    args: {"slug": "teamily-ai"}
+  productHunt.listPosts:
+    args: {"topic": "artificial-intelligence"}
+  productHunt.listProductReviews:
+    args: {"slug": "notion", "order": "highest_rated"}
+  productHunt.listTopicPosts:
+    args: {"slug": "artificial-intelligence"}
+  productHunt.listTopics:
+    args: {}
+  productHunt.listUserPosts:
+    args: {"username": "rajiv_ayyangar", "kind": "submitted"}
+  productHunt.search:
+    args: {"query": "notion"}
+  query.ask:
+    args: {"query": "How many TikTok followers does MrBeast have?"}
+  query.search:
+    args: {"query": "(\"social fetch\" OR socialfetch) AND (api OR scraping) -hiring", "platforms": ["twitter", "reddit"], "since": "2026-11-01T00:00:00Z", "maxCredits": 40, "noise": ["jobs", "giveaways"], "idempotencyKey": "example-request-1"}
+  query.suggest:
+    args: {"brief": "Complaints about Lumora Foods: recalls, lawsuits and food poisoning, in English and Spanish. Not job ads.", "examples": {"shouldMatch": ["Lumora Foods is recalling its peanut butter after salmonella was found"], "shouldNotMatch": ["Lumora Foods is hiring drivers in Leeds"]}, "languages": ["en", "es"], "platforms": ["twitter", "reddit"], "maxCredits": 30}
+  query.validate:
+    args: {"query": "from:nasa OR from:esa -filter:replies", "syntax": "x", "platforms": ["twitter", "reddit"], "since": "2026-11-01T00:00:00Z", "maxCredits": 20}
+  reddit.getPost:
+    args: {"url": "https://www.reddit.com/r/coingecko/comments/1sgke73/coingecko_2026_spot_cex_report/"}
+  reddit.getPostTranscript:
+    args: {"url": "https://www.reddit.com/r/youseeingthisshit/comments/1oiu9xm/football_nostalgiasaints_punter_head_coach_cant/"}
+  reddit.getSubreddit:
+    args: {"subreddit": "AbsoluteUnits"}
+  reddit.listPostComments:
+    args: {"url": "https://www.reddit.com/r/AskReddit/comments/ablzuq/people_who_havent_pooped_in_2019_yet_why_are_you/"}
+  reddit.listSubredditPosts:
+    args: {"subreddit": "AskReddit", "sort": "hot"}
+  reddit.search:
+    args: {"query": "webscraping"}
+  reddit.searchSubreddit:
+    args: {"subreddit": "Fitness", "query": "push ups"}
+  rumble.getVideo:
+    args: {"url": "https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html"}
+  rumble.getVideoTranscript:
+    args: {"url": "https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html"}
+  rumble.listChannelVideos:
+    args: {"url": "https://rumble.com/c/StevenCrowder"}
+  rumble.listVideoComments:
+    args: {"url": "https://rumble.com/v792vns-the-splc-is-a-deceitful-and-poisonous-group.-but-was-their-behavior-crimina.html"}
+  rumble.search:
+    args: {"query": "breaking news"}
+  savedQueries.addCompetitors:
+    args: {"id": "sq_7c1d20aa", "competitors": [{"name": "Brightfarm Foods", "terms": ["brightfarm"]}], "dryRun": true}
+  savedQueries.addMatchNote:
+    args: {"id": "sq_7c1d20aa", "mentionKey": "twitter:1863000000000000000", "body": "Support is replying to this one."}
+  savedQueries.compareStats:
+    args: {"ids": ["sq_7c1d20aa", "sq_90ef3b41"]}
+  savedQueries.create:
+    args: {"name": "Lumora Foods complaints", "query": "\"lumora foods\" AND (recall OR lawsuit)", "platforms": ["reddit"], "maxCreditsPerRun": 10, "cadenceMinutes": 1440, "monthlyCreditCap": 100}
+  savedQueries.delete:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.get:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.getCheck:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.getLookBack:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.getPdfReport:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.getStats:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.list:
+    args: {}
+  savedQueries.listChannels:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listExclusions:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listMatchNotes:
+    args: {"id": "sq_7c1d20aa", "mentionKey": "twitter:1863000000000000000"}
+  savedQueries.listMatches:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listMembers:
+    args: {}
+  savedQueries.listRecipients:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listReviewPages:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listRuns:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.listSources:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.run:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.setPdfReport:
+    args: {"id": "sq_7c1d20aa", "every": "week"}
+  savedQueries.startCheck:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.startLookBack:
+    args: {"id": "sq_7c1d20aa", "days": 7, "maxCredits": 50}
+  savedQueries.stopCheck:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.stopLookBack:
+    args: {"id": "sq_7c1d20aa"}
+  savedQueries.update:
+    args: {"id": "sq_7c1d20aa", "status": "paused"}
+  savedQueries.updateChannels:
+    args: {"id": "sq_7c1d20aa", "add": [{"url": "https://example.webhook.office.com/webhookb2/abc", "name": "Brand team", "summary": true, "alerts": true}]}
+  savedQueries.updateExclusions:
+    args: {"id": "sq_7c1d20aa", "add": [{"kind": "domain", "value": "example.com"}]}
+  savedQueries.updateMatchWorkflow:
+    args: {"id": "sq_7c1d20aa", "mentionKeys": ["twitter:1863000000000000000"], "status": "done"}
+  savedQueries.updateRecipients:
+    args: {"id": "sq_7c1d20aa", "add": [{"email": "ada@example.com", "summary": true, "alerts": false}]}
+  savedQueries.updateReviewPages:
+    args: {"id": "sq_7c1d20aa", "add": ["https://www.trustpilot.com/review/example.com"]}
+  sephora.getBrandProducts:
+    args: {"brand": "The Ordinary"}
+  sephora.getCategory:
+    args: {"category": "cat150006"}
+  sephora.getCategoryProducts:
+    args: {"category": "cat150006"}
+  sephora.getProduct:
+    args: {"productId": "P442563"}
+  sephora.getProductQuestions:
+    args: {"productId": "P442563"}
+  sephora.getProductReviews:
+    args: {"productId": "P442563"}
+  sephora.getSearchSuggestions:
+    args: {"query": "lip"}
+  sephora.getStore:
+    args: {"store": "centerra"}
+  sephora.listBrands:
+    args: {}
+  sephora.listCategories:
+    args: {"depth": 1}
+  sephora.listStores:
+    args: {"country": "US"}
+  sephora.search:
+    args: {"query": "vitamin c serum"}
+  shopify.getArticle:
+    args: {"blogHandle": "news", "handle": "setting-up-your-pedalboard", "store": "www.allbirds.com"}
+  shopify.getCollection:
+    args: {"handle": "general-clothes-example-products", "store": "000000band.myshopify.com"}
+  shopify.getPage:
+    args: {"handle": "contact", "store": "www.allbirds.com"}
+  shopify.getProduct:
+    args: {"handle": "mens-wool-runners", "store": "www.allbirds.com"}
+  shopify.getProductMetafields:
+    args: {"handle": "mens-wool-runners", "store": "www.allbirds.com"}
+  shopify.getProductReviewSummary:
+    args: {"handle": "bae-eyeshadow", "store": "colourpop.com"}
+  shopify.getProductsBatch:
+    args: {"store": "www.allbirds.com", "handles": ["mens-wool-runners", "mens-tree-runners"]}
+  shopify.getStore:
+    args: {"store": "www.allbirds.com"}
+  shopify.getStoreMenu:
+    args: {"handle": "main-menu", "store": "www.allbirds.com"}
+  shopify.getStorePolicies:
+    args: {"store": "www.allbirds.com"}
+  shopify.listArticles:
+    args: {"blogHandle": "news", "store": "www.allbirds.com"}
+  shopify.listBlogs:
+    args: {"store": "www.allbirds.com"}
+  shopify.listCollectionProducts:
+    args: {"handle": "general-clothes-example-products", "store": "000000band.myshopify.com"}
+  shopify.listCollections:
+    args: {"store": "www.allbirds.com"}
+  shopify.listPages:
+    args: {"store": "www.allbirds.com"}
+  shopify.listProductAvailability:
+    args: {"handle": "mens-wool-runners", "store": "www.allbirds.com"}
+  shopify.listProductRecommendations:
+    args: {"handle": "mens-wool-runners", "store": "www.allbirds.com"}
+  shopify.listProductReviews:
+    args: {"handle": "bae-eyeshadow", "store": "colourpop.com"}
+  shopify.listProducts:
+    args: {"store": "www.allbirds.com"}
+  shopify.listStoreLocations:
+    args: {"store": "0171d6-3.myshopify.com"}
+  shopify.listStoreRedirects:
+    args: {"store": "www.allbirds.com"}
+  shopify.listStoreReviews:
+    args: {"store": "colourpop.com"}
+  shopify.listStoreSitemap:
+    args: {"store": "www.allbirds.com"}
+  shopify.search:
+    args: {"store": "www.allbirds.com", "query": "shirt"}
+  shopify.suggestSearch:
+    args: {"store": "www.allbirds.com", "query": "shirt"}
+  snapchat.getProfile:
+    args: {"handle": "jack.scalise"}
+  snapchat.getSpotlight:
+    args: {"url": "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYb3djZ3FqY2VhAZXDhShdAZXDhPWfAAAAAQ"}
+  snapchat.listSpotlightComments:
+    args: {"url": "https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYb3djZ3FqY2VhAZXDhShdAZXDhPWfAAAAAQ"}
+  soundCloud.getProfile:
+    args: {"handle": "kehlanimusic"}
+  soundCloud.getTrack:
+    args: {"url": "https://soundcloud.com/kehlanimusic/lights-on-feat-big-sean"}
+  soundCloud.listProfileTracks:
+    args: {"handle": "kehlanimusic"}
+  spotify.getAlbum:
+    args: {"albumId": "0pgrg7phBbnwGJ2HBEl9EG"}
+  spotify.getArtist:
+    args: {"artistId": "1uNFoZAHBGtllmzznpCI3s"}
+  spotify.getPlaylist:
+    args: {"playlistId": "37i9dQZF1DX4UtSsGT1Sbe"}
+  spotify.getPodcast:
+    args: {"podcastId": "3mliji9352UAk3XnWElnDV"}
+  spotify.getTrack:
+    args: {"trackId": "1ITJflybJsfarsUtiBvkfK"}
+  spotify.listPodcastEpisodes:
+    args: {"podcastId": "3mliji9352UAk3XnWElnDV"}
+  spotify.search:
+    args: {"query": "my first million"}
+  stackOverflow.getPostCitation:
+    args: {"postId": 11227809}
+  stackOverflow.getPostsComments:
+    args: {"ids": [11227809, 11227902]}
+  stackOverflow.getQuestion:
+    args: {"questionId": 11227809, "include": ["answers"]}
+  stackOverflow.getQuestionsBatch:
+    args: {"ids": [11227809, 927358]}
+  stackOverflow.getTag:
+    args: {"tag": "python"}
+  stackOverflow.getUser:
+    args: {"memberId": 22656}
+  stackOverflow.getUsersBatch:
+    args: {"ids": [22656, 6309]}
+  stackOverflow.listPostComments:
+    args: {"postId": 11227809}
+  stackOverflow.listPostRevisions:
+    args: {"postId": 11227902}
+  stackOverflow.listPostTimeline:
+    args: {"postId": 11227902, "types": ["history"]}
+  stackOverflow.listQuestionAnswers:
+    args: {"questionId": 11227809, "sort": "votes"}
+  stackOverflow.listQuestions:
+    args: {"sort": "creation", "tagged": ["python"]}
+  stackOverflow.listSites:
+    args: {}
+  stackOverflow.listTags:
+    args: {"sort": "name"}
+  stackOverflow.listUserAnswers:
+    args: {"memberId": 22656}
+  stackOverflow.listUserBadges:
+    args: {"memberId": 22656}
+  stackOverflow.listUserComments:
+    args: {"memberId": 22656}
+  stackOverflow.listUserQuestions:
+    args: {"memberId": 22656}
+  stackOverflow.listUserReputation:
+    args: {"memberId": 22656}
+  stackOverflow.listUserTags:
+    args: {"memberId": 22656}
+  stackOverflow.searchQuestions:
+    args: {"q": "segfault"}
+  stackOverflow.searchTitles:
+    args: {"title": "how to parse json in python"}
+  stackOverflow.searchUsers:
+    args: {"name": "skeet"}
+  stanStore.getAvailability:
+    args: {"handle": "talkyourwalk", "slug": "book-a-11-call-with-mk"}
+  stanStore.getCreator:
+    args: {"handle": "-Nett"}
+  stanStore.getProduct:
+    args: {"handle": "-Nett", "slug": "the-financial-selfcare-experience--audio-series"}
+  stanStore.listCreators:
+    args: {"limit": 2, "prefix": "Al"}
+  stanStore.listProducts:
+    args: {"handle": "-Nett"}
+  steam.browseApps:
+    args: {"tags": [492], "sort": "appid"}
+  steam.getApp:
+    args: {"appId": 620, "country": "US"}
+  steam.getAppAchievements:
+    args: {"appId": 620}
+  steam.getAppCommunity:
+    args: {"appId": 570}
+  steam.getAppNews:
+    args: {"appId": 730, "limit": 20}
+  steam.getAppPlayers:
+    args: {"appId": 570}
+  steam.getAppReviews:
+    args: {"appId": 570, "language": "english", "limit": 20}
+  steam.getAppReviewsHistogram:
+    args: {"appId": 570}
+  steam.getAppReviewsSummary:
+    args: {"appId": 570, "language": "all"}
+  steam.getAppsBatch:
+    args: {"ids": [570, 730]}
+  steam.getCharts:
+    args: {"chart": "most_played"}
+  steam.getFeatured:
+    args: {"country": "US"}
+  steam.getGroup:
+    args: {"name": "SteamDB"}
+  steam.getHardwareSurvey:
+    args: {}
+  steam.getMarketItemPrice:
+    args: {"appId": 730, "name": "AK-47 | Redline (Field-Tested)"}
+  steam.listTags:
+    args: {"popular": true}
+  steam.searchApps:
+    args: {"query": "portal"}
+  steam.searchMarketItems:
+    args: {"query": "ak-47", "appId": 730}
+  steam.suggestApps:
+    args: {"query": "portal"}
+  substack.getNote:
+    args: {"noteId": "378007586"}
+  substack.getPost:
+    args: {"post": "223208969"}
+  substack.getProfile:
+    args: {"handle": "dieworkwear"}
+  substack.getPublication:
+    args: {"publication": "astralcodexten"}
+  substack.getPublicationFeed:
+    args: {"publication": "astralcodexten"}
+  substack.listCategories:
+    args: {}
+  substack.listCategoryPublications:
+    args: {"categoryId": 4, "ranking": "all"}
+  substack.listDirectory:
+    args: {"file": 1, "limit": 5}
+  substack.listExploreNotes:
+    args: {}
+  substack.listNoteReplies:
+    args: {"noteId": "378007586"}
+  substack.listNoteRestacks:
+    args: {"noteId": "378007586"}
+  substack.listPostComments:
+    args: {"post": "https://www.astralcodexten.com/p/open-thread-400"}
+  substack.listPostReactors:
+    args: {"post": "223208969"}
+  substack.listPostRestackers:
+    args: {"post": "223208969"}
+  substack.listProfileNotes:
+    args: {"handle": "dieworkwear", "type": "notes"}
+  substack.listProfilePosts:
+    args: {"handle": "dieworkwear", "limit": 5}
+  substack.listProfileSubscriptions:
+    args: {"handle": "dieworkwear"}
+  substack.listPublicationPostBodies:
+    args: {"publication": "astralcodexten", "limit": 10}
+  substack.listPublicationPostIndex:
+    args: {"publication": "astralcodexten"}
+  substack.listPublicationPosts:
+    args: {"publication": "astralcodexten"}
+  substack.listPublicationRecommendations:
+    args: {"publication": "astralcodexten", "limit": 5}
+  substack.searchPodcasts:
+    args: {"query": "history"}
+  substack.searchProfiles:
+    args: {"query": "李"}
+  substack.searchPublicationPosts:
+    args: {"publication": "astralcodexten", "query": "climate"}
+  substack.searchPublications:
+    args: {"query": "newsletter"}
+  substack.searchTop:
+    args: {"query": "climate"}
+  telegram.getChannel:
+    args: {"handle": "durov"}
+  telegram.getChannelPost:
+    args: {"handle": "durov", "postId": "515"}
+  telegram.getChannelPosts:
+    args: {"handle": "durov"}
+  threads.getPost:
+    args: {"url": "https://www.threads.net/@zuck/post/DK-BydcJHkF"}
+  threads.getProfile:
+    args: {"handle": "trendspider"}
+  threads.getProfilePosts:
+    args: {"handle": "trendspider"}
+  threads.search:
+    args: {"query": "basketball"}
+  threads.searchUsers:
+    args: {"query": "zuck"}
+  tiktok.getAdLibraryAd:
+    args: {"adId": "1872975048695249"}
+  tiktok.getLiveInfo:
+    args: {"roomId": "123", "userId": "6659752019493208069"}
+  tiktok.getProduct:
+    args: {"url": "https://www.tiktok.com/shop/pdp/goli-ashwagandha-gummies-with-vitamin-d-ksm-66-vegan-non-gmo/1729587769570529799"}
+  tiktok.getProductReviews:
+    args: {"url": "https://www.tiktok.com/shop/pdp/goli-ashwagandha-gummies-with-vitamin-d-ksm-66-vegan-non-gmo/1729587769570529799"}
+  tiktok.getProfile:
+    args: {"handle": "mrbeast"}
+  tiktok.getProfileAudience:
+    args: {"handle": "shakira"}
+  tiktok.getProfileEngagement:
+    args: {"handle": "creator"}
+  tiktok.getProfileFollowers:
+    args: {"handle": "charlidamelio"}
+  tiktok.getProfileFollowing:
+    args: {"handle": "charlidamelio"}
+  tiktok.getProfileLive:
+    args: {"handle": "jade_pk6"}
+  tiktok.getProfileRegion:
+    args: {"handle": "stoolpresidente"}
+  tiktok.getProfileShowcaseProducts:
+    args: {"handle": "mrtiktokreviews"}
+  tiktok.getProfileVideos:
+    args: {"handle": "stoolpresidente"}
+  tiktok.getSong:
+    args: {"id": "6717159721276540930"}
+  tiktok.getVideo:
+    args: {"url": "https://www.tiktok.com/@mrbeast/video/7596844935442189598"}
+  tiktok.getVideoCommentReplies:
+    args: {"commentId": "7623828115408274207", "url": "https://www.tiktok.com/@mrbeast/video/7596844935442189598"}
+  tiktok.getVideoComments:
+    args: {"url": "https://www.tiktok.com/@mrbeast/video/7596844935442189598"}
+  tiktok.getVideoDownload:
+    args: {"url": "https://www.tiktok.com/@nike/video/7587811642650545421"}
+  tiktok.getVideoTranscript:
+    args: {"url": "https://www.tiktok.com/@mrbeast/video/7596844935442189598"}
+  tiktok.listCollectionVideos:
+    args: {"url": "https://www.tiktok.com/@kibblemaster808/collection/Want-to-go-7665668414573546258"}
+  tiktok.listMusicVideos:
+    args: {"clipId": "7439295283975702544"}
+  tiktok.listShopProducts:
+    args: {"url": "https://www.tiktok.com/shop/store/goli-nutrition/7495794203056835079"}
+  tiktok.listTrendingFeed:
+    args: {"region": "US"}
+  tiktok.searchAdLibraryAds:
+    args: {"advertiserName": "Nike"}
+  tiktok.searchHashtags:
+    args: {"hashtag": "fyp"}
+  tiktok.searchLive:
+    args: {"query": "minecraft"}
+  tiktok.searchShopProducts:
+    args: {"query": "shoes"}
+  tiktok.searchSuggestions:
+    args: {"query": "dogs", "region": "US"}
+  tiktok.searchTop:
+    args: {"query": "funny"}
+  tiktok.searchUsers:
+    args: {"query": "taylor"}
+  tiktok.searchVideos:
+    args: {"query": "web scraping"}
+  tripadvisor.getAttraction:
+    args: {"locationId": 188151}
+  tripadvisor.getCruiseShip:
+    args: {"locationId": 15691572}
+  tripadvisor.getHotel:
+    args: {"locationId": 93450}
+  tripadvisor.getPlace:
+    args: {"url": "https://www.tripadvisor.com/Hotel_Review-g186338-d187591-Reviews-The_Ritz_London_Hotel-London_England.html"}
+  tripadvisor.getRestaurant:
+    args: {"locationId": 425570}
+  tripadvisor.listAttractionReviews:
+    args: {"locationId": 188151}
+  tripadvisor.listAttractionTypes:
+    args: {"geoId": 187147}
+  tripadvisor.listAttractions:
+    args: {"geoId": 187147}
+  tripadvisor.listCruiseShipReviews:
+    args: {"locationId": 15691659}
+  tripadvisor.listHotelReviews:
+    args: {"locationId": 93450}
+  tripadvisor.listHotels:
+    args: {"geoId": 186338}
+  tripadvisor.listPlaceReviews:
+    args: {"locationId": 190152}
+  tripadvisor.listRestaurantReviews:
+    args: {"locationId": 425570}
+  tripadvisor.listRestaurants:
+    args: {"geoId": 60763}
+  tripadvisor.search:
+    args: {"query": "eiffel tower"}
+  tripadvisor.searchCruises:
+    args: {"geoId": 147237}
+  trustpilot.getBusiness:
+    args: {"domain": "www.amazon.com"}
+  trustpilot.listBusinessReviews:
+    args: {"domain": "www.revolut.com"}
+  trustpilot.searchBusinesses:
+    args: {"query": "coffee"}
+  truthSocial.getPost:
+    args: {"url": "https://truthsocial.com/@justthenews/116972401572691045"}
+  truthSocial.getProfile:
+    args: {"handle": "realDonaldTrump"}
+  truthSocial.getProfilePosts:
+    args: {"handle": "realDonaldTrump"}
+  twitch.getClip:
+    args: {"url": "https://www.twitch.tv/staryuuki/clip/CloudySavageMarjoramRuleFive--ErzsYbE7UWvgCMQ"}
+  twitch.getClipTranscript:
+    args: {"url": "https://www.twitch.tv/mish/clip/WrongMagnificentTomatoCorgiDerp-C720OEMqocSPbrqA"}
+  twitch.getProfile:
+    args: {"handle": "ishowspeed"}
+  twitch.getProfileSchedule:
+    args: {"handle": "ishowspeed"}
+  twitch.listProfileVideos:
+    args: {"handle": "ishowspeed", "sortBy": "views"}
+  twitter.getCommunity:
+    args: {"url": "https://x.com/i/communities/1733520006279815231"}
+  twitter.getCommunityTweets:
+    args: {"url": "https://x.com/i/communities/1733520006279815231"}
+  twitter.getFriendship:
+    args: {"source": "nasa", "target": "elonmusk"}
+  twitter.getList:
+    args: {"url": "https://x.com/i/lists/1227596802024771586"}
+  twitter.getProfile:
+    args: {"handle": "nasa"}
+  twitter.getProfileAbout:
+    args: {"handle": "nasa"}
+  twitter.getProfileTweets:
+    args: {"handle": "nasa"}
+  twitter.getProfilesBatch:
+    args: {"handle": ["nasa"]}
+  twitter.getSpace:
+    args: {"url": "https://x.com/i/spaces/1YGNrbYyLROGw"}
+  twitter.getSpaceStream:
+    args: {"url": "https://x.com/i/spaces/1YGNrbYyLROGw"}
+  twitter.getTweet:
+    args: {"url": "https://x.com/jack/status/20"}
+  twitter.getTweetTranscript:
+    args: {"url": "https://x.com/TheoVon/status/1916982720317821050"}
+  twitter.getTweetsBatch:
+    args: {"url": ["https://x.com/elonmusk/status/2044990537145753894"]}
+  twitter.listCommunityMembers:
+    args: {"url": "https://x.com/i/communities/1733520006279815231"}
+  twitter.listListFollowers:
+    args: {"url": "https://x.com/i/lists/1227596802024771586"}
+  twitter.listListMembers:
+    args: {"url": "https://x.com/i/lists/1227596802024771586"}
+  twitter.listListTweets:
+    args: {"url": "https://x.com/i/lists/1227596802024771586"}
+  twitter.listProfileFollowerIds:
+    args: {"handle": "nasa"}
+  twitter.listProfileFollowers:
+    args: {"handle": "nasa"}
+  twitter.listProfileFollowing:
+    args: {"handle": "nasa"}
+  twitter.listProfileFollowingIds:
+    args: {"handle": "nasa"}
+  twitter.listProfileMedia:
+    args: {"handle": "nasa", "type": "photos"}
+  twitter.listProfileSubscriptions:
+    args: {"handle": "nasa"}
+  twitter.listProfileVerifiedFollowers:
+    args: {"handle": "nasa"}
+  twitter.listTweetQuotes:
+    args: {"url": "https://x.com/jack/status/20"}
+  twitter.listTweetReplies:
+    args: {"url": "https://x.com/jack/status/20"}
+  twitter.listTweetRetweeters:
+    args: {"url": "https://x.com/jack/status/20"}
+  twitter.search:
+    args: {"query": "NASA", "section": "latest"}
+  twitter.searchCommunities:
+    args: {"query": "programming"}
+  twitter.searchHashtags:
+    args: {"hashtag": "#trending"}
+  vimeo.browseVideos:
+    args: {"tag": "cats"}
+  vimeo.getChannel:
+    args: {"channel": "staffpicks"}
+  vimeo.getGroup:
+    args: {"group": "creativeapps"}
+  vimeo.getOnDemand:
+    args: {"slug": "pariah"}
+  vimeo.getShowcase:
+    args: {"showcaseId": "11959649"}
+  vimeo.getUser:
+    args: {"user": "staff"}
+  vimeo.getVideo:
+    args: {"videoId": "76979871"}
+  vimeo.getVideoCaptions:
+    args: {"videoId": "22439234"}
+  vimeo.getVideoEmbed:
+    args: {"videoId": "22439234"}
+  vimeo.listCategories:
+    args: {}
+  vimeo.listChannelSubscribers:
+    args: {"channel": "staffpicks", "limit": 25}
+  vimeo.listChannelVideos:
+    args: {"channel": "staffpicks"}
+  vimeo.listGroupMembers:
+    args: {"group": "creativeapps"}
+  vimeo.listGroupVideos:
+    args: {"group": "creativeapps"}
+  vimeo.listShowcaseVideos:
+    args: {"showcaseId": "11959649"}
+  vimeo.listTagVideos:
+    args: {"tag": "cats", "limit": 25}
+  vimeo.listUserAppearances:
+    args: {"user": "staff"}
+  vimeo.listUserChannels:
+    args: {"user": "staff"}
+  vimeo.listUserFollowers:
+    args: {"user": "152184", "limit": 25}
+  vimeo.listUserFollowing:
+    args: {"user": "staff", "limit": 25}
+  vimeo.listUserGroups:
+    args: {"user": "staff"}
+  vimeo.listUserLikes:
+    args: {"user": "staff"}
+  vimeo.listUserShowcases:
+    args: {"user": "staff"}
+  vimeo.listUserVideos:
+    args: {"user": "staff"}
+  vimeo.listVideoComments:
+    args: {"videoId": "22439234", "limit": 25}
+  vimeo.listVideoCredits:
+    args: {"videoId": "317655"}
+  vimeo.listVideoLikes:
+    args: {"videoId": "76979871", "limit": 25}
+  vimeo.searchChannels:
+    args: {"query": "cats"}
+  vimeo.searchGroups:
+    args: {"query": "cats"}
+  vimeo.searchUsers:
+    args: {"query": "cats"}
+  vimeo.searchVideos:
+    args: {"query": "cats", "limit": 25}
+  walmart.getCategoryProducts:
+    args: {"category": "5427_486190"}
+  walmart.getProduct:
+    args: {"productId": "16101019327"}
+  walmart.getProductReviews:
+    args: {"productId": "16101019327"}
+  walmart.search:
+    args: {"query": "air fryer"}
+  web.ask:
+    args: {"url": "https://www.socialfetch.dev", "q": "What is this page about?"}
+  web.auditSeo:
+    args: {"url": "https://www.socialfetch.dev"}
+  web.captureNetwork:
+    args: {"url": "https://www.socialfetch.dev", "match": "/api/"}
+  web.crawl:
+    args: {"url": ["https://www.socialfetch.dev"]}
+  web.extract:
+    args: {"url": "https://www.socialfetch.dev/", "schema": {"name": "socialfetch_home", "baseSelector": "main", "fields": [{"name": "headline", "selector": "h1", "type": "text"}, {"name": "description", "selector": "p", "type": "text"}]}}
+  web.getHtml:
+    args: {"url": "https://www.socialfetch.dev"}
+  web.getMarkdown:
+    args: {"url": "https://www.socialfetch.dev", "filter": "fit"}
+  web.getScreenshot:
+    args: {"url": "https://www.socialfetch.dev"}
+  web.map:
+    args: {"url": "https://www.socialfetch.dev"}
+  web.search:
+    args: {"query": "Social media scraping API"}
+  webhookDeliveries.redeliver:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.create:
+    args: {"kind": "http", "url": "https://example.com/hooks/socialfetch", "description": "Production"}
+  webhookEndpoints.delete:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.get:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.list:
+    args: {}
+  webhookEndpoints.listDeliveries:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.rotateSecret:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.sendTest:
+    args: {"id": "whe_52b0c9de"}
+  webhookEndpoints.update:
+    args: {"id": "whe_52b0c9de", "status": "disabled_by_user"}
+  weibo.getPost:
+    args: {"postId": "5362245307466090"}
+  weibo.getProfile:
+    args: {"profileId": "1195230310"}
+  weibo.listCommentReplies:
+    args: {"commentId": "5365287278876193"}
+  weibo.listPostComments:
+    args: {"postId": "5365286204084354"}
+  weibo.listProfilePosts:
+    args: {"profileId": "1195230310"}
+  weibo.listTrending:
+    args: {}
+  weibo.searchPosts:
+    args: {"query": "苹果"}
+  weibo.searchProfiles:
+    args: {"query": "NASA"}
+  wikipedia.getFeed:
+    args: {"date": "2026-11-02"}
+  wikipedia.getPage:
+    args: {"title": "Albert Einstein"}
+  wikipedia.getPageContent:
+    args: {"title": "Albert Einstein", "format": "text"}
+  wikipedia.getPageHistoryStats:
+    args: {"title": "Albert Einstein"}
+  wikipedia.getPagePageviews:
+    args: {"title": "Albert Einstein"}
+  wikipedia.getPages:
+    args: {"titles": ["Albert Einstein", "Barack Obama"]}
+  wikipedia.getSitePageviews:
+    args: {"lang": "en"}
+  wikipedia.getUser:
+    args: {"name": "Jimbo Wales"}
+  wikipedia.getWikidataEntity:
+    args: {"id": "Q937"}
+  wikipedia.listCategoryMembers:
+    args: {"title": "Category:Physics"}
+  wikipedia.listLogs:
+    args: {"type": "delete"}
+  wikipedia.listNearbyPages:
+    args: {"title": "Eiffel Tower"}
+  wikipedia.listOnThisDay:
+    args: {"month": 11, "day": 2}
+  wikipedia.listPageBacklinks:
+    args: {"title": "Albert Einstein"}
+  wikipedia.listPageLanguages:
+    args: {"title": "Albert Einstein"}
+  wikipedia.listPageLinks:
+    args: {"title": "Albert Einstein"}
+  wikipedia.listPageMedia:
+    args: {"title": "Albert Einstein"}
+  wikipedia.listPageRevisions:
+    args: {"title": "Albert Einstein", "limit": 10}
+  wikipedia.listPageviewsTop:
+    args: {"date": "2026-11-02"}
+  wikipedia.listRandomPages:
+    args: {"limit": 5}
+  wikipedia.listRecentChanges:
+    args: {"lang": "en"}
+  wikipedia.listUserContributions:
+    args: {"name": "Jimbo Wales"}
+  wikipedia.runWikidataQuery:
+    args: {"sparql": "SELECT ?item WHERE { ?item wdt:P31 wd:Q146 } LIMIT 3"}
+  wikipedia.search:
+    args: {"query": "einstein"}
+  wikipedia.searchWikidata:
+    args: {"query": "einstein"}
+  wikipedia.suggestTitles:
+    args: {"query": "Albert"}
+  xiaohongshu.getNote:
+    args: {"noteId": "68ad9c4b000000001b0339a6"}
+  xiaohongshu.getProfile:
+    args: {"profileId": "5c4a8f94000000001003f8c1"}
+  xiaohongshu.listNoteComments:
+    args: {"noteId": "68ad9c4b000000001b0339a6"}
+  xiaohongshu.listProfileNotes:
+    args: {"profileId": "5c4a8f94000000001003f8c1"}
+  xing.getJob:
+    args: {"jobId": "berlin-senior-solution-engineer-159150774"}
+  xing.searchJobs:
+    args: {"query": "software engineer", "location": "Berlin"}
+  yahooFinance.getAnalyst:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getChart:
+    args: {"symbol": "AAPL", "interval": "1d", "range": "1y"}
+  yahooFinance.getEarnings:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getFund:
+    args: {"symbol": "SPY"}
+  yahooFinance.getHolders:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getIndustry:
+    args: {"industry": "software-infrastructure"}
+  yahooFinance.getInsiders:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getInsights:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getInstrument:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getMarket:
+    args: {"region": "US"}
+  yahooFinance.getOptions:
+    args: {"symbol": "SPY"}
+  yahooFinance.getProfile:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getScreener:
+    args: {"screenerId": "equity", "limit": 10}
+  yahooFinance.getSector:
+    args: {"sector": "technology"}
+  yahooFinance.getStatistics:
+    args: {"symbol": "AAPL"}
+  yahooFinance.getTranscript:
+    args: {"symbol": "AAPL", "eventId": 702819}
+  yahooFinance.listCalendar:
+    args: {"from": "2015-01-05", "to": "2015-01-10"}
+  yahooFinance.listFilings:
+    args: {"symbol": "AAPL"}
+  yahooFinance.listFinancials:
+    args: {"symbol": "AAPL", "statement": "income"}
+  yahooFinance.listFundamentals:
+    args: {"symbol": "AAPL", "metrics": ["TotalRevenue", "FreeCashFlow"]}
+  yahooFinance.listNews:
+    args: {"symbol": "AAPL"}
+  yahooFinance.listQuotes:
+    args: {"symbols": ["AAPL", "MSFT", "NVDA"]}
+  yahooFinance.listRelated:
+    args: {"symbol": "AAPL"}
+  yahooFinance.listScreenerFields:
+    args: {"instrumentType": "equity"}
+  yahooFinance.listScreeners:
+    args: {}
+  yahooFinance.listTranscripts:
+    args: {"symbol": "AAPL"}
+  yahooFinance.listTrending:
+    args: {"region": "US"}
+  yahooFinance.lookup:
+    args: {"query": "apple"}
+  yahooFinance.search:
+    args: {"query": "apple"}
+  yahooFinance.searchScreener:
+    args: {"instrumentType": "equity", "filters": [{"field": "region", "operator": "EQ", "value": "us"}], "limit": 5}
+  yelp.getBusiness:
+    args: {"alias": "gary-danko-san-francisco"}
+  yelp.getPhotos:
+    args: {"alias": "gary-danko-san-francisco"}
+  yelp.getReviews:
+    args: {"alias": "gary-danko-san-francisco", "category": "recommended"}
+  yelp.searchBusinesses:
+    args: {"query": "coffee shops", "location": "San Francisco, CA"}
+  youtube.analyzeVideoComments:
+    args: {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+  youtube.getChannel:
+    args: {"url": "https://www.youtube.com/@MrBeast"}
+  youtube.getChannelCommunityPosts:
+    args: {"handle": "veritasium"}
+  youtube.getChannelLiveStreams:
+    args: {"handle": "IShowSpeed"}
+  youtube.getChannelPlaylists:
+    args: {"handle": "veritasium"}
+  youtube.getChannelShorts:
+    args: {"handle": "charlidamelio"}
+  youtube.getChannelVideos:
+    args: {"handle": "charlidamelio"}
+  youtube.getCommunityPost:
+    args: {"url": "https://www.youtube.com/post/Ugkxvj2KoApYAXoqLWnKVr6zZe5JjeHrQeP8"}
+  youtube.getPlaylist:
+    args: {"playlistId": "PLP32wGpgzmIlInfgKVFfCwVsxgGqZNIiS"}
+  youtube.getTrendingShorts:
+    args: {}
+  youtube.getVideo:
+    args: {"url": "https://www.youtube.com/watch?v=Y2Ah_DFr8cw"}
+  youtube.getVideoCommentReplies:
+    args: {"cursor": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd6Z2UzNDBkQmdCNzVoV0JtNTRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQABICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3pnZTM0MGRCZ0I3NWhXQm01NEFhQUJBZw%3D%3D"}
+  youtube.getVideoComments:
+    args: {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+  youtube.getVideoSponsors:
+    args: {"url": "https://www.youtube.com/watch?v=AVO0ifle-OU"}
+  youtube.getVideoTranscript:
+    args: {"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+  youtube.search:
+    args: {"query": "running"}
+  youtube.searchChannel:
+    args: {"handle": "MrBeast", "query": "lamborghini"}
+  youtube.searchHashtag:
+    args: {"hashtag": "funny", "type": "all"}
+  youtube.searchSuggestions:
+    args: {"query": "mr beast"}

@@ -1,0 +1,549 @@
+---
+title: "Social Fetch API: Duck Duck Go"
+sidebarTitle: "Duck Duck Go"
+description: "Social Fetch API reference for Duck Duck Go: 7 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkRank
+
+`duckDuckGo.checkRank`
+
+Check where a site ranks in DuckDuckGo's web results for a keyword, up to 200 results deep. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.checkRank({ query: 'marathon training plan', domain: 'halhigdon.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search to rank in, e.g. `marathon training plan`. |
+| `domain` | `string` | Yes | The site to find, e.g. `halhigdon.com`. A URL is accepted and reduced to its host; `www.` and subdomains match too. |
+| `depth` | `number` | No | How many results to check, 10 to 200. Default: 100. |
+| `time` | `day \| week \| month \| year` | No | Only results from the past `day`, `week`, `month` or `year`. Default: any time. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  domain?: string | null,
+  region?: string | null,
+  position?: number | null,
+  result?: {
+    position?: number | null,
+    title?: string | null,
+    url?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null
+  } | null,
+  positions?: number[] | null,
+  checkedResults?: number | null,
+  pagesChecked?: number | null,
+  exhausted?: boolean | null,
+  partial?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstantAnswer
+
+`duckDuckGo.getInstantAnswer`
+
+Get DuckDuckGo's instant answer for a topic. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.getInstantAnswer({ query: 'Albert Einstein' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A topic, name or question, e.g. `Albert Einstein`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  heading?: string | null,
+  type?: string | null,
+  entity?: string | null,
+  abstract?: {
+    text?: string | null,
+    source?: string | null,
+    url?: string | null
+  } | null,
+  answer?: {
+    text?: string | null,
+    type?: string | null
+  } | null,
+  definition?: {
+    text?: string | null,
+    source?: string | null,
+    url?: string | null
+  } | null,
+  image?: string | null,
+  officialWebsite?: string | null,
+  infobox?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null,
+  results?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  relatedTopics?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  redirect?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchImages
+
+`duckDuckGo.searchImages`
+
+Search DuckDuckGo Images by keyword and region, filtered by size, colour, type, layout, licence and date, with each image's size and source page. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.searchImages({ query: 'eiffel tower' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search images for, e.g. `red panda`. |
+| `time` | `day \| week \| month \| year` | No | Only images first seen in the past `day`, `week`, `month` or `year`. Default: any time. |
+| `size` | `small \| medium \| large \| wallpaper` | No | `small`, `medium`, `large` or `wallpaper`. Default: any size. |
+| `color` | `color \| monochrome \| red \| orange \| yellow \| green \| blue \| purple \| pink \| brown \| black \| gray \| teal \| white` | No | `color` (colour images only), `monochrome`, or a main colour such as `red` or `teal`. Default: any. |
+| `type` | `photo \| clipart \| gif \| transparent \| line` | No | `photo`, `clipart`, `gif` (animated), `transparent` or `line` (line drawings). Default: any type. |
+| `layout` | `square \| tall \| wide` | No | `square`, `tall` or `wide`. Default: any layout. |
+| `license` | `any \| public \| share \| share_commercially \| modify \| modify_commercially` | No | Usage rights: `any` (any Creative Commons licence), `public` (public domain), `share`, `share_commercially`, `modify` or `modify_commercially`. Default: any licence, including none. |
+| `safeSearch` | `strict \| moderate \| off` | No | `strict`, `moderate` or `off`. Default: `moderate`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  region?: string | null,
+  images?: {
+    title?: string | null,
+    imageUrl?: string | null,
+    thumbnail?: string | null,
+    pageUrl?: string | null,
+    width?: number | null,
+    height?: number | null,
+    format?: string | null,
+    firstSeenAt?: string | null
+  }[] | null,
+  relatedSearches?: string[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchNews
+
+`duckDuckGo.searchNews`
+
+Search DuckDuckGo News by keyword, region and time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.searchNews({ query: 'electric cars' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search the news for, e.g. `electric cars`. |
+| `time` | `day \| week \| month \| year` | No | Only results from the past `day`, `week`, `month` or `year`. Default: any time. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  region?: string | null,
+  articles?: {
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    source?: string | null,
+    publishedAt?: string | null,
+    relativeTime?: string | null,
+    image?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchVideos
+
+`duckDuckGo.searchVideos`
+
+Search DuckDuckGo Videos by keyword and region. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.searchVideos({ query: 'marathon training plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search videos for, e.g. `marathon training plan`. |
+| `time` | `day \| week \| month` | No | Only videos published in the past `day`, `week` or `month`. Default: any time. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  region?: string | null,
+  videos?: {
+    title?: string | null,
+    url?: string | null,
+    description?: string | null,
+    duration?: string | null,
+    publishedAt?: string | null,
+    publisher?: string | null,
+    uploader?: string | null,
+    viewCount?: number | null,
+    thumbnail?: string | null,
+    embedUrl?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchWeb
+
+`duckDuckGo.searchWeb`
+
+Search DuckDuckGo's web results by keyword, region and time, with sponsored results apart and cursor paging. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.searchWeb({ query: 'marathon training plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, e.g. `marathon training plan`. Search operators such as `site:` work. |
+| `time` | `day \| week \| month \| year` | No | Only results from the past `day`, `week`, `month` or `year`. Default: any time. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  region?: string | null,
+  pageNumber?: number | null,
+  results?: {
+    position?: number | null,
+    title?: string | null,
+    url?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null
+  }[] | null,
+  ads?: {
+    title?: string | null,
+    domain?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestSearches
+
+`duckDuckGo.suggestSearches`
+
+List DuckDuckGo's search suggestions for the start of a query, in any region. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.duckDuckGo.suggestSearches({ query: 'marat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The start of a search to complete, e.g. `marat`. |
+| `country` | `string` | No | Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  region?: string | null,
+  queries?: {
+    text?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

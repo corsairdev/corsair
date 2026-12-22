@@ -1,0 +1,322 @@
+---
+title: "Social Fetch API: Bing"
+sidebarTitle: "Bing"
+description: "Social Fetch API reference for Bing: 4 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkRank
+
+`bing.checkRank`
+
+Check where a site ranks in Bing's web results for a keyword, up to 100 results deep. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.bing.checkRank({ query: 'marathon training plan', domain: 'halhigdon.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search to rank in, e.g. `marathon training plan`. |
+| `domain` | `string` | Yes | The site to find, e.g. `halhigdon.com`. A URL is accepted and reduced to its host; `www.` and subdomains match too. |
+| `depth` | `number` | No | How many results to check, 10 to 100. Default: 50. |
+| `time` | `day \| week \| month` | No | Only results from the past `day`, `week` or `month`. Default: any time. |
+| `country` | `string` | No | Two-letter country code of the results' market, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the market's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  domain?: string | null,
+  market?: string | null,
+  position?: number | null,
+  result?: {
+    position?: number | null,
+    title?: string | null,
+    url?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null,
+    date?: string | null
+  } | null,
+  positions?: number[] | null,
+  checkedResults?: number | null,
+  pagesChecked?: number | null,
+  exhausted?: boolean | null,
+  featured?: boolean | null,
+  partial?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchVideos
+
+`bing.searchVideos`
+
+Search Bing Videos by keyword, market and time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.bing.searchVideos({ query: 'marathon training plan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search videos for, e.g. `marathon training plan`. |
+| `time` | `day \| week \| month` | No | Only videos published in the past `day`, `week` or `month`. Default: any time. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' market, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the market's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  market?: string | null,
+  videos?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    duration?: string | null,
+    viewCount?: number | null,
+    publishedAt?: string | null,
+    publishedText?: string | null,
+    publisher?: string | null,
+    uploader?: string | null,
+    uploaderUrl?: string | null,
+    thumbnail?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchWeb
+
+`bing.searchWeb`
+
+Search Bing web results by keyword, market and time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.bing.searchWeb({ query: 'best hiking boots' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, e.g. `marathon training plan`. Operators such as `site:` aren't reliably supported on Bing (an unbilled 503); use `/v1/web/search` for them. |
+| `time` | `day \| week \| month` | No | Only results from the past `day`, `week` or `month`. Default: any time. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. |
+| `country` | `string` | No | Two-letter country code of the results' market, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the market's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  market?: string | null,
+  pageNumber?: number | null,
+  totalResults?: number | null,
+  results?: {
+    position?: number | null,
+    title?: string | null,
+    url?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null,
+    date?: string | null
+  }[] | null,
+  ads?: {
+    title?: string | null,
+    domain?: string | null,
+    displayUrl?: string | null,
+    snippet?: string | null
+  }[] | null,
+  summary?: {
+    text?: string | null,
+    sources?: {
+      title?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  relatedSearches?: {
+    text?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestSearches
+
+`bing.suggestSearches`
+
+List Bing's search suggestions for the start of a query, in any market. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.bing.suggestSearches({ query: 'marat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The start of a search to complete, e.g. `marat`. |
+| `country` | `string` | No | Two-letter country code of the results' market, e.g. `GB` or `DE`. Default: `US`. |
+| `language` | `string` | No | Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the market's first language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  market?: string | null,
+  queries?: {
+    text?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

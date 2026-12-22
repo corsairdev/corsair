@@ -1,0 +1,799 @@
+---
+title: "Social Fetch API: Composites"
+sidebarTitle: "Composites"
+description: "Social Fetch API reference for Composites: 6 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getComments
+
+`composites.getComments`
+
+List every comment under a TikTok, Instagram, YouTube, Reddit, X or Facebook post from its URL, with replies when includeReplies=true, in one shape, page by page with a cursor. Each page bills at its platform endpoint's rate; dryRun=true returns the quote for 0 credits. Cost: Each page of comments or replies bills at its platform endpoint's credit rate; a dry run (dryRun=true) returns the quote for 0 credits; never more than the quote; failed pages are refunded; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.getComments({ url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the post, video or Reel whose comments to list: TikTok, Instagram, YouTube, Reddit, X or Facebook. Send the same `url` with every cursor. |
+| `cursor` | `string` | No | `page.nextCursor` from the previous call, to read on. Send it with the same `url` and `includeReplies`. |
+| `includeReplies` | `boolean` | No | When true, also lists the replies to each comment, and replies to replies where the platform has them. Default false: top-level comments only. |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  platform?: string | null,
+  includeReplies?: boolean | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      credits?: number | null
+    }[] | null
+  } | null,
+  lookupStatus?: string | string | null | null,
+  totalComments?: number | null,
+  comments?: {
+    id?: string | null,
+    platform?: string | null,
+    parentId?: string | null,
+    text?: string | null,
+    author?: {
+      id?: string | null,
+      handle?: string | null,
+      displayName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    likes?: number | null,
+    replyCount?: number | null,
+    createdAt?: string | null,
+    url?: string | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  errors?: {
+    parentId?: string | null,
+    code?: string | null,
+    message?: string | null,
+    willRetry?: boolean | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreatorCard
+
+`composites.getCreatorCard`
+
+Get one creator's accounts across TikTok, Instagram, YouTube, X, Threads, Twitch and more from a handle or profile link on one, each with its profile basics and how it was found: only accounts the creator links themselves, or the same handle linking back. 10 credits a card, nothing when the creator isn't found; dryRun=true returns the quote for 0 credits. Cost: 10 credits for a card, whatever it finds; nothing when the creator isn't found; a dry run (dryRun=true) returns the quote for 0 credits; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.getCreatorCard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | A profile link, such as https://www.tiktok.com/@khaby.lame or https://www.youtube.com/@MrBeast. Or pass `platform` and `handle`. |
+| `platform` | `tiktok \| instagram \| youtube \| x \| threads \| twitch \| bluesky \| kick \| snapchat` | No | With `handle`: the platform, one of tiktok, instagram, youtube, x, threads, twitch, bluesky, kick, snapchat. |
+| `handle` | `string` | No | With `platform`: the username, with or without @. On YouTube, a handle or a channel id (UC…). |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input?: {
+    platform?: string | null,
+    handle?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null
+  } | null,
+  lookupStatus?: string | string | null | null,
+  accounts?: {
+    platform?: string | null,
+    handle?: string | null,
+    profileUrl?: string | null,
+    foundBy?: string | null,
+    via?: {
+      kind?: string | null,
+      platform?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    linksBack?: boolean | null,
+    profileStatus?: string | null,
+    profile?: {
+      displayName?: string | null,
+      bio?: string | null,
+      avatarUrl?: string | null,
+      verified?: boolean | null,
+      followers?: number | null,
+      following?: number | null,
+      posts?: number | null
+    } | null
+  }[] | null,
+  alsoLinked?: {
+    platform?: string | null,
+    handle?: string | null,
+    profileUrl?: string | null,
+    foundBy?: string | null,
+    via?: {
+      kind?: string | null,
+      platform?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    linksBack?: boolean | null,
+    profileStatus?: string | null,
+    profile?: {
+      displayName?: string | null,
+      bio?: string | null,
+      avatarUrl?: string | null,
+      verified?: boolean | null,
+      followers?: number | null,
+      following?: number | null,
+      posts?: number | null
+    } | null
+  }[] | null,
+  linkPages?: {
+    site?: string | null,
+    handle?: string | null,
+    url?: string | null,
+    read?: boolean | null,
+    foundOn?: {
+      platform?: string | null,
+      handle?: string | null
+    } | null
+  }[] | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProfileEverywhere
+
+`composites.getProfileEverywhere`
+
+Look up one handle on TikTok, Instagram and YouTube in one call. dryRun=true returns the quote for 0 credits; failed lookups are refunded, and the receipt lists each call. Cost: Each platform looked up bills at its own endpoint's credit rate; a dry run (dryRun=true) returns the quote for 0 credits; never more than the quote; failed lookups are refunded; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.getProfileEverywhere({ handle: 'natgeo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | The handle to look up on every platform, with or without a leading @. |
+| `platforms` | `(tiktok \| instagram \| youtube)[]` | No | Platforms to look the handle up on, comma-separated: `tiktok`, `instagram`, `youtube`. All three when absent. |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  handle?: string | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      credits?: number | null
+    }[] | null
+  } | null,
+  profiles?: {
+    tiktok?: {
+      ok?: boolean | null,
+      data?: {
+      } | null,
+      error?: {
+        code?: string | null,
+        message?: string | null
+      } | null
+    } | null,
+    instagram?: {
+      ok?: boolean | null,
+      data?: {
+      } | null,
+      error?: {
+        code?: string | null,
+        message?: string | null
+      } | null
+    } | null,
+    youtube?: {
+      ok?: boolean | null,
+      data?: {
+      } | null,
+      error?: {
+        code?: string | null,
+        message?: string | null
+      } | null
+    } | null
+  } | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBrandMentions
+
+`composites.searchBrandMentions`
+
+Find a brand's public mentions on Reddit, X, YouTube, TikTok and Threads over the last 1 to 30 days, each with author, date, text, link, engagement and free AI labels (question, complaint, purchase intent, sponsored, sentiment), plus a summary: mentions per platform, the sentiment split and the top complaints and questions. Instagram is searched only when asked for: its search has no date filter, so recent mentions are often missing. Cost: 4 credits for each platform searched (20 for the 5 searched by default); a platform whose search fails costs nothing; AI labels are free; a dry run (dryRun=true) returns the quote for 0 credits; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.searchBrandMentions({ brand: 'Liquid Death' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand` | `string` | Yes | The brand's name as people write it: `Notion`, `Liquid Death`. A mention counts when its text has the name as a whole word (or joined up, as in `#liquiddeath`), a handle or the domain. In Reddit comments, which come newest first, the name counts only with its capitals (`Notion` or `NOTION`, not `notion`), so a brand named for a word isn't lost among the word. |
+| `handles` | `string[]` | No | The brand's own handles, comma-separated, with or without @ (up to 5): `notionhq,notion`. Mentions of them (as `@handle`) count, X is searched for them too, and the brand's own posts from them are left out. |
+| `domain` | `string` | No | The brand's website, like `notion.so`. Mentions of it count, and X is searched for links to it. |
+| `days` | `number` | No | How many days back to look, 1 to 30. Default 7. |
+| `platforms` | `(reddit \| x \| youtube \| tiktok \| instagram \| threads)[]` | No | Platforms to search, comma-separated: `reddit`, `x`, `youtube`, `tiktok`, `instagram`, `threads`. When absent: `reddit`, `x`, `youtube`, `tiktok`, `threads`. Instagram is searched only when asked for: its search has no date filter, so its results are often older than the window and recent mentions are often missing. |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input?: {
+    brand?: string | null,
+    handles?: string[] | null,
+    domain?: string | null,
+    days?: number | null,
+    platforms?: string[] | null
+  } | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null
+  } | null,
+  window?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  platforms?: {
+    platform?: string | null,
+    status?: string | null,
+    mentions?: number | null,
+    searched?: number | null
+  }[] | null,
+  mentions?: {
+    platform?: string | null,
+    kind?: string | null,
+    id?: string | null,
+    url?: string | null,
+    author?: {
+      handle?: string | null,
+      displayName?: string | null
+    } | null,
+    createdAt?: string | null,
+    text?: string | null,
+    community?: string | null,
+    engagement?: {
+      likes?: number | null,
+      comments?: number | null,
+      shares?: number | null,
+      views?: number | null
+    } | null,
+    matched?: string[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  summary?: {
+    mentions?: number | null,
+    ownPostsLeftOut?: number | null,
+    labelled?: number | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null
+    } | null,
+    questions?: number | null,
+    complaints?: number | null,
+    purchaseIntent?: number | null,
+    sponsored?: number | null,
+    topComplaints?: {
+      platform?: string | null,
+      url?: string | null,
+      author?: string | null,
+      createdAt?: string | null,
+      text?: string | null,
+      interactions?: number | null
+    }[] | null,
+    topQuestions?: {
+      platform?: string | null,
+      url?: string | null,
+      author?: string | null,
+      createdAt?: string | null,
+      text?: string | null,
+      interactions?: number | null
+    }[] | null
+  } | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchCreators
+
+`composites.searchCreators`
+
+Find creators on TikTok, Instagram and YouTube by topic, country, followers and views, each with a fit score, median views, engagement and the contact email they publish, page by page with a cursor. 5 credits a call that searches, 10 per creator, 15 more with an email; dryRun=true returns the quote for 0 credits. Cost: 5 credits for each call that searches, even one that finds nobody; 10 credits for each creator returned; 15 more for each creator returned with a public contact email; a dry run (dryRun=true) returns the quote for 0 credits; never more than the quote; creators not found are refunded; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.searchCreators({ topic: 'vegan recipes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string` | Yes | What the creators make content about, in a few words: `travel`, `vegan recipes`, `home gym`. |
+| `country` | `string` | No | Only creators based in this country, as a two-letter code (GB for the UK). A creator whose country can't be told is left out. Any country when absent. |
+| `platforms` | `(tiktok \| instagram \| youtube)[]` | No | Platforms to search, comma-separated: `tiktok`, `instagram`, `youtube`. All three when absent. |
+| `minFollowers` | `number` | No | Only creators with at least this many followers (subscribers on YouTube). Default 1,000. |
+| `maxFollowers` | `number` | No | Only creators with at most this many followers. |
+| `minMedianViews` | `number` | No | Only creators whose recent posts get at least this many views, by the median. A creator whose views can't be read is left out when this is set. |
+| `limit` | `number` | No | The most creators this call returns, and so the most it can cost: 25 at most and by default. Pass `page.nextCursor` back for more. |
+| `cursor` | `string` | No | `page.nextCursor` from the previous call, to find more. Send it with the same `topic`, `country`, `platforms` and follower and view filters. |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  topic?: string | null,
+  country?: string | null,
+  platforms?: string[] | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null,
+    creditsPerCall?: number | null,
+    creditsPerCreator?: number | null,
+    creditsPerEmail?: number | null,
+    maxCreators?: number | null
+  } | null,
+  creators?: {
+    platform?: string | null,
+    id?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    profileUrl?: string | null,
+    verified?: boolean | null,
+    bio?: string | null,
+    followers?: number | null,
+    country?: string | null,
+    medianViews?: number | null,
+    engagementRatePercent?: number | null,
+    postsRead?: number | null,
+    email?: string | null,
+    emailSource?: string | string | null | null,
+    fitScore?: number | null,
+    fit?: {
+      topic?: number | null,
+      market?: number | null,
+      size?: number | null,
+      reach?: number | null,
+      engagement?: number | null
+    } | null
+  }[] | null,
+  examined?: number | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    searchFee?: number | null,
+    creators?: number | null,
+    emails?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vetCreator
+
+`composites.vetCreator`
+
+Vet a TikTok, Instagram or YouTube creator from their public profile and recent posts: engagement, authenticity signals with their rules, posting cadence, sponsored-post share and brand-safety keyword matches. 25 credits a vet, nothing when the creator isn't found or is private. Nothing is charged if the creator has no public posts. dryRun=true returns the quote for 0 credits. Cost: 25 credits for a vet; nothing when the creator isn't found or is private; nothing is charged if the creator has no public posts; a dry run (dryRun=true) returns the quote for 0 credits; see meta.creditsCharged for the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.composites.vetCreator({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | A profile link, such as https://www.tiktok.com/@khaby.lame or https://www.youtube.com/@MrBeast. Or pass `platform` and `handle`. |
+| `platform` | `tiktok \| instagram \| youtube` | No | With `handle`: the platform, one of tiktok, instagram, youtube. |
+| `handle` | `string` | No | With `platform`: the username, with or without @. On YouTube, a handle or a channel id (UC…). |
+| `dryRun` | `boolean` | No | When true, returns the quote (the most this call can cost) and runs nothing, for 0 credits. |
+| `maxCredits` | `number` | No | The most you approve this call to cost. When the quote is higher, nothing runs and nothing is charged. Send the quote a dry run returned to approve exactly that. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input?: {
+    platform?: string | null,
+    handle?: string | null
+  } | null,
+  dryRun?: boolean | null,
+  quote?: {
+    credits?: number | null
+  } | null,
+  lookupStatus?: string | string | string | string | null | null,
+  profile?: {
+    handle?: string | null,
+    displayName?: string | null,
+    profileUrl?: string | null,
+    verified?: boolean | null,
+    bio?: string | null,
+    followers?: number | null,
+    following?: number | null,
+    posts?: number | null,
+    accountCreatedAt?: string | null
+  } | null,
+  sample?: {
+    postsRead?: number | null,
+    pinnedLeftOut?: number | null,
+    from?: string | null,
+    to?: string | null,
+    datesApproximate?: boolean | null
+  } | null,
+  engagement?: {
+    medianEngagementRatePercent?: number | null,
+    medianViews?: number | null,
+    medianLikes?: number | null,
+    medianComments?: number | null
+  } | null,
+  authenticity?: {
+    flags?: number | null,
+    watch?: number | null,
+    signals?: {
+      id?: string | null,
+      label?: string | null,
+      value?: number | null,
+      unit?: string | null,
+      status?: string | null,
+      rule?: string | null
+    }[] | null,
+    growthHistory?: string | null
+  } | null,
+  cadence?: {
+    postsPerWeek?: number | null,
+    medianGapDays?: number | null,
+    longestGapDays?: number | null,
+    daysSinceLastPost?: number | null
+  } | null,
+  sponsored?: {
+    postsRead?: number | null,
+    sponsoredPosts?: number | null,
+    sharePercent?: number | null,
+    brands?: string[] | null,
+    posts?: {
+      url?: string | null,
+      reasons?: string[] | null,
+      brands?: string[] | null
+    }[] | null
+  } | null,
+  brandSafety?: {
+    flaggedCategories?: string[] | null,
+    textsScanned?: number | null,
+    categories?: {
+      category?: string | null,
+      matches?: number | null,
+      terms?: string[] | null,
+      examples?: {
+        term?: string | null,
+        where?: string | null,
+        url?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  receipt?: {
+    creditsQuoted?: number | null,
+    creditsCharged?: number | null,
+    creditsRefunded?: number | null,
+    legs?: {
+      key?: string | null,
+      endpoint?: string | null,
+      status?: string | null,
+      creditsQuoted?: number | null,
+      creditsCharged?: number | null,
+      errorCode?: string | null,
+      ms?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

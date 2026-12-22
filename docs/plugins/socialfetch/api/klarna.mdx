@@ -1,0 +1,1742 @@
+---
+title: "Social Fetch API: Klarna"
+sidebarTitle: "Klarna"
+description: "Social Fetch API reference for Klarna: 17 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCategoryFilters
+
+`klarna.getCategoryFilters`
+
+Get the filters of a Klarna category, such as brand, price, store and its own specifications, or one filter's options with product counts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getCategoryFilters({ category: 'cl52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | Klarna product-list category: `cl52` (Game Consoles) or its page URL (`https://www.klarna.com/us/shopping/cl/cl52/Game-Consoles/`). A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `filterId` | `string \| number` | No | A filter id from this endpoint's `filters`, e.g. `BRAND` or `59491809` (Platform in Game Consoles): lists that filter's options with counts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  categoryId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  filterId?: string | null,
+  filters?: {
+    id?: string | null,
+    name?: string | null,
+    group?: string | null,
+    type?: string | null,
+    unit?: string | null,
+    description?: string | null
+  }[] | null,
+  options?: {
+    value?: string | null,
+    name?: string | null,
+    count?: number | null,
+    from?: number | null,
+    to?: number | null,
+    imageUrl?: string | null
+  }[] | null,
+  range?: {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  bands?: {
+    value?: string | null,
+    from?: number | null,
+    to?: number | null,
+    count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategoryGuide
+
+`klarna.getCategoryGuide`
+
+Get a Klarna category's buying guide. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getCategoryGuide({ category: 'cl52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | Klarna product-list category: `cl52` (Game Consoles) or its page URL (`https://www.klarna.com/us/shopping/cl/cl52/Game-Consoles/`). A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  categoryId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  description?: {
+    intro?: string | null,
+    body?: string | null
+  } | null,
+  faq?: {
+    title?: string | null,
+    questions?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null
+  } | null,
+  buyingTips?: {
+    title?: string | null,
+    description?: string | null,
+    tips?: {
+      title?: string | null,
+      text?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDealFilters
+
+`klarna.getDealFilters`
+
+Get the categories, brands, stores and discount bands Klarna offers on its deals, with deal counts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getDealFilters({ storeId: '252237' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `minDiscount` | `5 \| 10 \| 25 \| 50` | No | Only prices that dropped at least this much, in percent: `5`, `10` (default), `25` or `50`. |
+| `category` | `string` | No | Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`. |
+| `brandId` | `string \| number` | No | Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them. |
+| `storeId` | `string \| number` | No | Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  brands?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  stores?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  discounts?: {
+    minDiscount?: string | null,
+    count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`klarna.getProduct`
+
+Get a Klarna product by id in any Klarna country. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getProduct({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `language` | `string` | No | Two-letter language code for the product text, e.g. `en` or `de`. Default: the site's own language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  product?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    article?: string | null,
+    label?: string | null,
+    brand?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    } | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    breadcrumbs?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    categoryRank?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    storeCount?: number | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    images?: {
+      url?: string | null,
+      description?: string | null
+    }[] | null,
+    variantAttribute?: string | null,
+    variants?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      values?: string[] | null,
+      inStock?: boolean | null
+    }[] | null,
+    specifications?: {
+      name?: string | null,
+      attributes?: {
+        name?: string | null,
+        value?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null,
+    faq?: {
+      question?: string | null,
+      answer?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductOffers
+
+`klarna.getProductOffers`
+
+List store offers for a Klarna product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getProductOffers({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  summary?: {
+    offerCount?: number | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    highestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    lowestPriceInStock?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    internationalOfferCount?: number | null,
+    condition?: string | null
+  } | null,
+  offers?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    store?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    } | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    shippingCost?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    campaignPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    pricePerUnit?: string | null,
+    stockStatus?: string | null,
+    availability?: string | null,
+    deliveryDaysMin?: number | null,
+    deliveryDaysMax?: number | null,
+    labels?: string[] | null,
+    attributes?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    storeSku?: string | null,
+    isInternational?: boolean | null
+  }[] | null,
+  stores?: {
+    id?: string | null,
+    name?: string | null,
+    logoUrl?: string | null,
+    url?: string | null,
+    country?: string | null,
+    labels?: string[] | null,
+    rating?: number | null,
+    paymentMethods?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductPriceHistory
+
+`klarna.getProductPriceHistory`
+
+Get a Klarna product's lowest price for each day of the last three months, with the store that had it. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getProductPriceHistory({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  period?: string | null,
+  granularity?: string | null,
+  currency?: string | null,
+  lowest?: number | null,
+  highest?: number | null,
+  points?: {
+    date?: string | null,
+    at?: string | null,
+    price?: number | null,
+    storeId?: string | null,
+    storeName?: string | null
+  }[] | null,
+  stores?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductReviews
+
+`klarna.getProductReviews`
+
+List shopper and professional reviews for a Klarna product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getProductReviews({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `type` | `user \| pro` | No | `user` (default): shoppers' reviews from stores. `pro`: professional reviews from magazines and review sites. |
+| `language` | `string` | No | Two-letter language code, e.g. `en` or `de`: only reviews written in that language. Default: reviews in every language the country's site shows, which is the set `totalResults` and the review summary count. |
+| `limit` | `number` | No | Reviews per page, 1 to 30. Default: 20. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  type?: string | null,
+  language?: string | null,
+  totalResults?: number | null,
+  reviews?: {
+    type?: string | null,
+    title?: string | null,
+    text?: string | null,
+    rating?: number | null,
+    ratingMax?: number | null,
+    author?: string | null,
+    date?: string | null,
+    language?: string | null,
+    country?: string | null,
+    sourceName?: string | null,
+    sourceDomain?: string | null,
+    sourceLogoUrl?: string | null,
+    url?: string | null,
+    reviewedProduct?: string | null,
+    pros?: string | null,
+    cons?: string | null,
+    helpfulCount?: number | null,
+    notHelpfulCount?: number | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProductReviewSummary
+
+`klarna.getProductReviewSummary`
+
+Get a Klarna product's average rating, review counts and score distributions for shoppers and professionals. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getProductReviewSummary({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  rating?: number | null,
+  ratingCount?: number | null,
+  userReviewCount?: number | null,
+  proReviewCount?: number | null,
+  userRatingDistribution?: {
+    rating?: number | null,
+    count?: number | null
+  }[] | null,
+  proRatingDistribution?: {
+    rating?: number | null,
+    count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSearchSuggestions
+
+`klarna.getSearchSuggestions`
+
+List the products, categories, stores and brands Klarna suggests for partly typed text. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getSearchSuggestions({ query: 'iphone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What a shopper has typed so far, e.g. `iphone` or `air fryer`. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null,
+  suggestions?: {
+    text?: string | null,
+    type?: string | null,
+    url?: string | null,
+    categoryName?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSimilarProducts
+
+`klarna.getSimilarProducts`
+
+List the products Klarna shows as similar to a product, with prices and ratings. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getSimilarProducts({ productId: '3211644574' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string \| number` | Yes | Klarna product id (`3211644574`) or product page URL (`https://www.klarna.com/us/shopping/pl/cl52/3211644574/Game-Consoles/Sony-PlayStation-5-Slim-Digital-Edition-1TB/`). Ids are the same in every country. A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `limit` | `number` | No | Products to return, 1 to 30. Default: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  productId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreProducts
+
+`klarna.getStoreProducts`
+
+List a store's products on sale on Klarna. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.getStoreProducts({ storeId: '252237' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string \| number` | Yes | Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `minDiscount` | `5 \| 10 \| 25 \| 50` | No | Only prices that dropped at least this much, in percent: `5`, `10` (default), `25` or `50`. |
+| `category` | `string` | No | Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`. |
+| `brandId` | `string \| number` | No | Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them. |
+| `sort` | `popular \| price_low_to_high \| price_high_to_low \| biggest_drop \| name` | No | Order: `popular` (default), `price_low_to_high`, `price_high_to_low`, `biggest_drop` or `name`. |
+| `limit` | `number` | No | Deals per page, 1 to 60. Default: 30. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  storeId?: string | null,
+  store?: {
+    id?: string | null,
+    name?: string | null,
+    logoUrl?: string | null,
+    url?: string | null,
+    country?: string | null
+  } | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  totalResults?: number | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategoryChildren
+
+`klarna.listCategoryChildren`
+
+List Klarna's top-level categories, or the categories and sub-categories below one, each with the ones a level further down. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.listCategoryChildren({ category: 't19' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Klarna category whose sub-categories to list: a tree such as `t19` (Gaming & Entertainment), a product list such as `cl165` (Game Controllers), or either's page URL. Leave it out for the top-level categories. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  parent?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  categories?: {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null,
+    productCount?: number | null,
+    children?: {
+      id?: string | null,
+      kind?: string | null,
+      name?: string | null,
+      url?: string | null,
+      imageUrl?: string | null,
+      productCount?: number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategoryKeywords
+
+`klarna.listCategoryKeywords`
+
+List the popular searches Klarna shows for a category, each with the page that search opens. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.listCategoryKeywords({ category: 'cl52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | Klarna category: a product list such as `cl52` (Game Consoles) or its page URL (`https://www.klarna.com/us/shopping/cl/cl52/Game-Consoles/`). A URL's country is used when `country` is not given. Or a tree category such as `t19` (Gaming & Entertainment). |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  categoryId?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  keywords?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategoryProducts
+
+`klarna.listCategoryProducts`
+
+List products in a Klarna category in any Klarna country. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.listCategoryProducts({ category: 'cl52' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | Klarna product-list category: `cl52` (Game Consoles) or its page URL (`https://www.klarna.com/us/shopping/cl/cl52/Game-Consoles/`). A URL's country is used when `country` is not given. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `subcategory` | `string` | No | Sub-category id from `/v1/klarna/categories/children`, e.g. `100003492-100014243` (Gamepads in `cl165`, Game Controllers). |
+| `brandId` | `string \| number` | No | Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them. |
+| `filters` | `string` | No | Filters from `/v1/klarna/category/filters`, comma-separated `filterId:value` pairs, the `value` an option gives: an option id, `min_max` for a range or an interval such as `-90_-10`, e.g. `59491809:60530148,PRICE:100_500` (PlayStation 5 consoles from 100 to 500). |
+| `sort` | `popular \| price_low_to_high \| price_high_to_low \| biggest_drop \| rating \| trending \| name` | No | Order: `popular` (default), `price_low_to_high`, `price_high_to_low`, `biggest_drop`, `rating`, `trending` or `name`. |
+| `limit` | `number` | No | Products per page, 1 to 48. Default: 24. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  categoryId?: string | null,
+  category?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    path?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    }[] | null,
+    hasSubcategories?: boolean | null
+  } | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  totalResults?: number | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeals
+
+`klarna.listDeals`
+
+List products on sale on Klarna. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.listDeals({ category: 'cl52', limit: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `minDiscount` | `5 \| 10 \| 25 \| 50` | No | Only prices that dropped at least this much, in percent: `5`, `10` (default), `25` or `50`. |
+| `category` | `string` | No | Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`. |
+| `brandId` | `string \| number` | No | Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them. |
+| `storeId` | `string \| number` | No | Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them. |
+| `sort` | `popular \| price_low_to_high \| price_high_to_low \| biggest_drop \| name` | No | Order: `popular` (default), `price_low_to_high`, `price_high_to_low`, `biggest_drop` or `name`. |
+| `limit` | `number` | No | Deals per page, 1 to 60. Default: 30. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  totalResults?: number | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStores
+
+`klarna.listStores`
+
+List stores with products on sale on Klarna in a country. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.listStores({ query: 'best' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `query` | `string` | No | Only stores whose name contains this text, e.g. `best`. |
+| `limit` | `number` | No | Stores per page, 1 to 500. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  totalResults?: number | null,
+  stores?: {
+    id?: string | null,
+    name?: string | null,
+    dealCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchProducts
+
+`klarna.searchProducts`
+
+Search Klarna products by keyword in any Klarna country. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.klarna.searchProducts({ query: 'sony wh-1000xm5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to search for, e.g. `toaster` or `sony wh-1000xm5`. |
+| `country` | `string` | No | Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency. |
+| `exact` | `true \| false` | No | `true` searches the words as typed. Default `false`, as on the site: Klarna may read a category, brand or feature in the words as a filter (`toaster` lists the Toasters category); `interpretedAs` says what it read. |
+| `limit` | `number` | No | Products per page, 1 to 48. Default: 24. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  market?: {
+    country?: string | null,
+    siteUrl?: string | null
+  } | null,
+  totalResults?: number | null,
+  interpretedAs?: {
+    text?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    subcategory?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    path?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    filters?: {
+      id?: string | null,
+      name?: string | null,
+      options?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  spellingSuggestion?: string | null,
+  categories?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    imageUrl?: string | null
+  }[] | null,
+  quickFilters?: {
+    id?: string | null,
+    name?: string | null,
+    unit?: string | null,
+    options?: {
+      value?: string | null,
+      name?: string | null,
+      imageUrl?: string | null
+    }[] | null
+  }[] | null,
+  products?: {
+    id?: string | null,
+    name?: string | null,
+    url?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null,
+      url?: string | null
+    } | null,
+    brand?: string | null,
+    lowestPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    oldPrice?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    priceDropPercent?: number | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    popularityRank?: number | null,
+    storeCount?: number | null,
+    stores?: {
+      id?: string | null,
+      name?: string | null,
+      logoUrl?: string | null
+    }[] | null,
+    inStock?: boolean | null,
+    condition?: string | null,
+    installment?: {
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      termLength?: number | null,
+      interval?: string | null,
+      interestRate?: number | null,
+      paymentMethod?: string | null
+    } | null,
+    topRated?: boolean | null,
+    variantCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null,
+    truncated?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

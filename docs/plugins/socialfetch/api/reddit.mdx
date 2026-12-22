@@ -1,0 +1,688 @@
+---
+title: "Social Fetch API: Reddit"
+sidebarTitle: "Reddit"
+description: "Social Fetch API reference for Reddit: 7 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getPost
+
+`reddit.getPost`
+
+Get a Reddit post by URL. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.getPost({ url: 'https://www.reddit.com/r/coingecko/comments/1sgke73/coingecko_2026_spot_cex_report/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Reddit post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    id?: string | null,
+    fullId?: string | null,
+    title?: string | null,
+    text?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    subreddit?: string | null,
+    subredditNamePrefixed?: string | null,
+    author?: string | null,
+    subredditSubscribers?: number | null,
+    score?: number | null,
+    upvoteRatio?: number | null,
+    commentCount?: number | null,
+    awardCount?: number | null,
+    createdAt?: string | null,
+    isVideo?: boolean | null,
+    archived?: boolean | null,
+    locked?: boolean | null,
+    over18?: boolean | null,
+    spoiler?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPostTranscript
+
+`reddit.getPostTranscript`
+
+Get captions transcript for a Reddit video post. Cost: 5 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.getPostTranscript({ url: 'https://www.reddit.com/r/youseeingthisshit/comments/1oiu9xm/football_nostalgiasaints_punter_head_coach_cant/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Reddit post or hosted video. |
+| `language` | `string` | No | Optional ISO 639-1 language code (two letters) to prefer when multiple caption tracks exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    id?: string | null,
+    url?: string | null,
+    videoId?: string | null
+  } | null,
+  transcript?: {
+    plainText?: string | null,
+    language?: string | null,
+    segments?: {
+      text?: string | null,
+      startMs?: number | null,
+      endMs?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubreddit
+
+`reddit.getSubreddit`
+
+Get details for a Reddit community (subreddit). Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.getSubreddit({ subreddit: 'AbsoluteUnits' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | No | Subreddit name, optional `r/` prefix, or Reddit subreddit URL. Must match Reddit's exact casing. |
+| `url` | `string` | No | Optional subreddit URL for the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  subreddit?: {
+    platform?: string | null,
+    name?: string | null,
+    subredditId?: string | null,
+    url?: string | null,
+    description?: string | null,
+    rules?: string | null,
+    iconUrl?: string | null,
+    bannerUrl?: string | null,
+    advertiserCategory?: string | null,
+    submitText?: string | null,
+    createdAt?: string | null
+  } | null,
+  metrics?: {
+    subscribers?: number | null,
+    weeklyActiveUsers?: number | null,
+    weeklyContributions?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPostComments
+
+`reddit.listPostComments`
+
+List comments on a Reddit post by URL. Cost: 3 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.listPostComments({ url: 'https://www.reddit.com/r/AskReddit/comments/ablzuq/people_who_havent_pooped_in_2019_yet_why_are_you/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Reddit post. |
+| `cursor` | `string` | No | Opaque cursor from a previous response to fetch another page of comments or replies. |
+| `trim` | `boolean` | No | When true, requests a lighter response shape when available. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  post?: {
+    id?: string | null,
+    title?: string | null,
+    text?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    subreddit?: string | null,
+    subredditNamePrefixed?: string | null,
+    author?: string | null,
+    score?: number | null,
+    upvoteRatio?: number | null,
+    commentCount?: number | null,
+    createdAt?: string | null,
+    over18?: boolean | null,
+    locked?: boolean | null,
+    stickied?: boolean | null
+  } | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null,
+  comments?: {
+    id?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    parentId?: string | null,
+    author?: string | null,
+    text?: string | null,
+    renderedHtml?: string | null,
+    score?: number | null,
+    upvotes?: number | null,
+    createdAt?: string | null,
+    depth?: number | null,
+    isSubmitter?: boolean | null,
+    stickied?: boolean | null,
+    locked?: boolean | null,
+    distinguished?: string | null,
+    replies?: {
+      items?: {
+        id?: string | null,
+        url?: string | null,
+        permalink?: string | null,
+        parentId?: string | null,
+        author?: string | null,
+        text?: string | null,
+        renderedHtml?: string | null,
+        score?: number | null,
+        upvotes?: number | null,
+        createdAt?: string | null,
+        depth?: number | null,
+        isSubmitter?: boolean | null,
+        stickied?: boolean | null,
+        locked?: boolean | null,
+        distinguished?: string | null,
+        replies?: {
+          items?: (any | null)[] | null,
+          page?: {
+            nextCursor?: string | null,
+            hasMore?: boolean | null
+          } | null
+        } | null
+      }[] | null,
+      page?: {
+        nextCursor?: string | null,
+        hasMore?: boolean | null
+      } | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubredditPosts
+
+`reddit.listSubredditPosts`
+
+List a subreddit's post feed (hot/new/top, no keyword) — use reddit.subreddit.search.list to search within it by keyword. An age-restricted subreddit answers `lookupStatus: restricted` with no posts. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.listSubredditPosts({ subreddit: 'AskReddit', sort: 'hot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name, optional `r/` prefix, or Reddit subreddit URL. Must match Reddit's exact casing. Lists posts for this subreddit. |
+| `sort` | `best \| hot \| new \| top \| rising` | No | Optional sort order for the returned posts. |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Optional timeframe, used only when `sort` is `top`. Other sorts ignore it. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  posts?: {
+    id?: string | null,
+    fullId?: string | null,
+    subreddit?: string | null,
+    title?: string | null,
+    text?: string | null,
+    author?: {
+      username?: string | null,
+      id?: string | null
+    } | null,
+    url?: string | null,
+    permalinkUrl?: string | null,
+    publishedAt?: string | null,
+    metrics?: {
+      score?: number | null,
+      upvotes?: number | null,
+      upvoteRatio?: number | null,
+      commentCount?: number | null,
+      crosspostCount?: number | null,
+      subredditSubscribers?: number | null
+    } | null,
+    flags?: {
+      isVideo?: boolean | null,
+      isPinned?: boolean | null,
+      isLocked?: boolean | null,
+      isSpoiler?: boolean | null,
+      isOver18?: boolean | null,
+      isOriginalContent?: boolean | null
+    } | null,
+    flair?: string | null,
+    postType?: string | null,
+    domain?: string | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`reddit.search`
+
+Search Reddit posts or comments site-wide by keyword (to search one subreddit, use reddit.subreddit.search.list). Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.search({ query: 'webscraping' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query text for public Reddit posts or comments. |
+| `type` | `posts \| comments` | No | What to search: `posts` (the default) or `comments`. Comment search answers in `comments`, sorts by `relevance`, `new` or `top`, and ignores `timeframe`. |
+| `sortBy` | `relevance \| new \| top \| comment-count` | No | Optional sort order for search results. `comment-count` puts the most-commented posts first. |
+| `timeframe` | `all \| day \| week \| month \| year` | No | Optional time range filter for post search. Comment search ignores it. |
+| `cursor` | `string` | No | Opaque pagination cursor returned by a previous response. |
+| `trim` | `boolean` | No | Whether to request a smaller response shape when available. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list: pass `true` to get them. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. The answer waits up to 2.5 seconds for labels; a row not labelled by then has `labels: null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  posts?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null,
+    author?: string | null,
+    subreddit?: string | null,
+    subredditPrefixedName?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    bodyText?: string | null,
+    score?: number | null,
+    upvotes?: number | null,
+    upvoteRatio?: number | null,
+    commentCount?: number | null,
+    createdAt?: string | null,
+    isVideo?: boolean | null,
+    subredditSubscriberCount?: number | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  comments?: {
+    id?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    parentId?: string | null,
+    author?: string | null,
+    text?: string | null,
+    score?: number | null,
+    createdAt?: string | null,
+    subreddit?: string | null,
+    post?: {
+      id?: string | null,
+      title?: string | null,
+      url?: string | null,
+      score?: number | null,
+      commentCount?: number | null,
+      createdAt?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  totalResults?: number | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSubreddit
+
+`reddit.searchSubreddit`
+
+Search posts within one subreddit (not site-wide — use reddit.search.list for that). Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.reddit.searchSubreddit({ subreddit: 'Fitness', query: 'push ups' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subreddit` | `string` | Yes | Subreddit name, optional `r/` prefix, or Reddit subreddit URL. Must match Reddit's exact casing. Searches posts within this subreddit. |
+| `query` | `string` | No | Search text to match against public subreddit posts. |
+| `sort` | `relevance \| hot \| top \| new \| comments` | No | Sort order for search results. Default: `relevance`. |
+| `timeframe` | `all \| year \| month \| week \| day \| hour` | No | Time range filter for search results. Default: `all`. |
+| `cursor` | `string` | No | Opaque pagination cursor returned by a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subreddit?: string | null,
+  query?: string | null,
+  sort?: string | null,
+  timeframe?: string | null,
+  posts?: {
+    id?: string | null,
+    postId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    permalink?: string | null,
+    nsfw?: boolean | null,
+    spoiler?: boolean | null,
+    crosspost?: boolean | null,
+    author?: {
+      username?: string | null,
+      id?: string | null
+    } | null,
+    text?: string | null,
+    subreddit?: {
+      id?: string | null,
+      name?: string | null,
+      nsfw?: boolean | null,
+      quarantined?: boolean | null,
+      iconUrl?: string | null,
+      bannerUrl?: string | null,
+      description?: string | null,
+      weeklyVisitors?: number | null,
+      weeklyContributions?: number | null
+    } | null,
+    metrics?: {
+      votes?: number | null,
+      comments?: number | null,
+      upvoteRatio?: number | null
+    } | null,
+    createdAt?: string | null,
+    thumbnailUrl?: string | null,
+    thumbnailBlurred?: boolean | null,
+    position?: number | null,
+    relativePosition?: number | null
+  }[] | null,
+  totalResults?: number | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

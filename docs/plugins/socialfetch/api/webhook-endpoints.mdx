@@ -1,0 +1,507 @@
+---
+title: "Social Fetch API: Webhook Endpoints"
+sidebarTitle: "Webhook Endpoints"
+description: "Social Fetch API reference for Webhook Endpoints: 8 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookEndpoints.create`
+
+Create a webhook endpoint to receive signed monitor deliveries. The signing secret in the answer is shown only this once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.create({ kind: 'http', url: 'https://example.com/hooks/socialfetch', description: 'Production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `http \| sink` | Yes | Delivery kind: `http` posts events to a customer-supplied URL; `sink` is a hosted test inbox with no URL (limited per account). |
+| `url` | `string` | No | Destination URL to receive event deliveries. Required when `kind` is `http`; must be a public HTTPS URL. |
+| `description` | `string` | No | Optional human-readable label for this endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  url?: string | null,
+  description?: string | null,
+  secret?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookEndpoints.delete`
+
+Delete a webhook endpoint permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.delete({ id: 'whe_52b0c9de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: true | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhookEndpoints.get`
+
+Get a webhook endpoint by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.get({ id: 'whe_52b0c9de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  url?: string | null,
+  description?: string | null,
+  status?: string | null,
+  consecutiveFailures?: number | null,
+  failingSince?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookEndpoints.list`
+
+List webhook endpoints for the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endpoints?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    description?: string | null,
+    status?: string | null,
+    consecutiveFailures?: number | null,
+    failingSince?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhookEndpoints.listDeliveries`
+
+List recent deliveries for a webhook endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.listDeliveries({ id: 'whe_52b0c9de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint id. |
+| `status` | `pending \| success \| failed` | No | Optional filter for delivery status. |
+| `limit` | `number` | No | Maximum deliveries to return (1–100). Default: 25. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response's `data.page.nextCursor`. Prefer this over `after` for continuation. |
+| `after` | `string` | No | ISO-8601 entry point for tail mode (oldest-first, strictly newer than this timestamp) — e.g. `socialfetch listen`. Use `cursor` to continue after the first page. When both `cursor` and `after` are set, `cursor` wins. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deliveries?: {
+    id?: string | null,
+    eventId?: string | null,
+    endpointId?: string | null,
+    attempt?: number | null,
+    status?: string | null,
+    requestHeaders?: {
+    } | null,
+    payloadText?: string | null,
+    responseStatus?: number | null,
+    responseBodySnippet?: string | null,
+    durationMs?: number | null,
+    manual?: boolean | null,
+    createdAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`webhookEndpoints.rotateSecret`
+
+Rotate the signing secret for a webhook endpoint. The new secret is shown only this once; the old one works for 24 more hours.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.rotateSecret({ id: 'whe_52b0c9de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  secret?: string | null,
+  previousSecretExpiresAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`webhookEndpoints.sendTest`
+
+Send a signed test event to a webhook endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.sendTest({ id: 'whe_52b0c9de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint id. |
+| `sampleType` | `string` | No | Optional operationId of a watchable source to shape the sample event after (e.g. `twitter.profile.tweets.list`). Omit for a generic sample event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  responseStatus?: number | null,
+  responseBodySnippet?: string | null,
+  durationMs?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhookEndpoints.update`
+
+Update a webhook endpoint URL or status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.webhookEndpoints.update({ id: 'whe_52b0c9de', status: 'disabled_by_user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Webhook endpoint identifier. |
+| `description` | `string` | No | New human-readable label for this endpoint. |
+| `status` | `active \| disabled_by_user` | No | Status to set. Use `active` to re-enable, `disabled_by_user` to pause. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  url?: string | null,
+  description?: string | null,
+  status?: string | null,
+  consecutiveFailures?: number | null,
+  failingSince?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

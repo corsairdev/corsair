@@ -1,0 +1,983 @@
+---
+title: "Social Fetch API: Web"
+sidebarTitle: "Web"
+description: "Social Fetch API reference for Web: 10 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ask
+
+`web.ask`
+
+Ask a natural-language question about a specific web page and get an LLM-generated answer. Cost: 1 credit; +24 credits for maxCredits; max 25 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.ask({ url: 'https://www.socialfetch.dev', q: 'What is this page about?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to fetch. |
+| `q` | `string` | Yes | Natural-language question to answer about the page content. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). One credit covers loading a typical page and the model reading roughly 1,500 words of it (less in languages such as Japanese); long pages are answered from their first part (`truncated: true`) unless you raise this. Charged only for what the call uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  answer?: string | null,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## auditSeo
+
+`web.auditSeo`
+
+Check a web page's on-page SEO metadata and structure. Cost: 1 credit; +24 credits for maxCredits; max 25 credits; you're only charged for what's returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.auditSeo({ url: 'https://www.socialfetch.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to audit, for example `https://www.socialfetch.dev/pricing`. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). Default 1, which loads about 1.6 MB on the datacenter proxy or 190 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  finalUrl?: string | null,
+  status?: number | null,
+  redirects?: {
+    url?: string | null,
+    status?: number | null
+  }[] | null,
+  audit?: {
+    contentType?: string | null,
+    htmlBytes?: number | null,
+    responseTimeMs?: number | null,
+    title?: string | null,
+    titleLength?: number | null,
+    metaDescription?: string | null,
+    metaDescriptionLength?: number | null,
+    metaKeywords?: string | null,
+    canonical?: string | null,
+    robots?: {
+      meta?: string | null,
+      xRobotsTag?: string | null,
+      noindex?: boolean | null,
+      nofollow?: boolean | null
+    } | null,
+    lang?: string | null,
+    charset?: string | null,
+    viewport?: string | null,
+    metaRefresh?: string | null,
+    favicon?: string | null,
+    ampUrl?: string | null,
+    hreflang?: {
+      lang?: string | null,
+      url?: string | null
+    }[] | null,
+    hreflangCount?: number | null,
+    headings?: {
+      h1?: string[] | null,
+      h2?: string[] | null,
+      h3?: string[] | null,
+      h4?: string[] | null,
+      h5?: string[] | null,
+      h6?: string[] | null
+    } | null,
+    headingCounts?: {
+      h1?: number | null,
+      h2?: number | null,
+      h3?: number | null,
+      h4?: number | null,
+      h5?: number | null,
+      h6?: number | null
+    } | null,
+    openGraph?: {
+    } | null,
+    twitterCard?: {
+    } | null,
+    structuredData?: {
+      jsonLd?: {
+        types?: string[] | null,
+        valid?: boolean | null,
+        data?: any | null,
+        truncated?: boolean | null
+      }[] | null,
+      jsonLdCount?: number | null,
+      microdataTypes?: string[] | null,
+      microdataCount?: number | null
+    } | null,
+    links?: {
+      internalCount?: number | null,
+      externalCount?: number | null,
+      nofollowCount?: number | null,
+      items?: {
+        url?: string | null,
+        text?: string | null,
+        internal?: boolean | null,
+        nofollow?: boolean | null,
+        rel?: string | null
+      }[] | null
+    } | null,
+    images?: {
+      count?: number | null,
+      missingAltCount?: number | null,
+      emptyAltCount?: number | null,
+      items?: {
+        url?: string | null,
+        alt?: string | null,
+        hasAlt?: boolean | null
+      }[] | null
+    } | null,
+    wordCount?: number | null,
+    scriptsCount?: number | null,
+    stylesheetsCount?: number | null,
+    iframesCount?: number | null,
+    checks?: {
+      isHtml?: boolean | null,
+      isHttps?: boolean | null,
+      isRedirect?: boolean | null,
+      is4xx?: boolean | null,
+      is5xx?: boolean | null,
+      hasDoctype?: boolean | null,
+      hasTitle?: boolean | null,
+      titleTooShort?: boolean | null,
+      titleTooLong?: boolean | null,
+      multipleTitles?: boolean | null,
+      hasMetaDescription?: boolean | null,
+      metaDescriptionTooShort?: boolean | null,
+      metaDescriptionTooLong?: boolean | null,
+      multipleMetaDescriptions?: boolean | null,
+      hasH1?: boolean | null,
+      multipleH1?: boolean | null,
+      hasCanonical?: boolean | null,
+      canonicalIsSelf?: boolean | null,
+      multipleCanonicals?: boolean | null,
+      noindex?: boolean | null,
+      nofollow?: boolean | null,
+      hasLang?: boolean | null,
+      hasViewport?: boolean | null,
+      hasCharset?: boolean | null,
+      hasMetaRefresh?: boolean | null,
+      hasStructuredData?: boolean | null,
+      hasOpenGraph?: boolean | null,
+      imagesMissingAlt?: boolean | null,
+      lowWordCount?: boolean | null,
+      urlHasUnderscores?: boolean | null,
+      urlTooLong?: boolean | null,
+      htmlTruncated?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## captureNetwork
+
+`web.captureNetwork`
+
+Load a web page and return the JSON and other responses its own scripts fetch while it loads. Cost: 1 credit; +24 credits for maxCredits; max 25 credits; you're only charged for what's returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.captureNetwork({ url: 'https://www.socialfetch.dev', match: '/api/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to load. |
+| `match` | `string` | Yes | Part of the request URL to keep, for example `/api/` or `/graphql`. Only fetch and XHR requests whose URL contains it are returned. |
+| `waitMs` | `number` | No | How long to keep listening after the page loads, in milliseconds (0–15000). Default 4000. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). Default 1, which loads about 1.6 MB on the datacenter proxy or 190 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  url?: string | null,
+  status?: number | null,
+  proxy?: string | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  requests?: {
+    url?: string | null,
+    method?: string | null,
+    status?: number | null,
+    contentType?: string | null,
+    body?: any | null,
+    bodyBytes?: number | null,
+    truncated?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## crawl
+
+`web.crawl`
+
+Crawl a small set of web pages synchronously. Cost: 1 credit per URL; up to 5 URLs per request; up to 25 credits per URL with maxCredits, charged for the data used.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.crawl({
+	url: ['https://www.socialfetch.dev'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string[]` | Yes | URLs to crawl. Repeat the `url` query parameter for multiple pages (max 5). |
+| `scanFullPage` | `boolean` | No | When true, scroll the page to load dynamically appended content (infinite scroll). Default false. |
+| `waitFor` | `string` | No | Wait for a CSS selector before extraction. Must be prefixed with "css:" (e.g. css:main). JavaScript wait conditions are not supported. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits each URL may cost (1–25). Default 1. The batch shares one budget of this times the number of URLs; you're charged for what the pages use, at least 1 credit per URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    url?: string | null,
+    status?: number | null,
+    success?: boolean | null,
+    markdown?: {
+      raw?: string | null,
+      fit?: string | null
+    } | null,
+    html?: string | null,
+    metadata?: {
+    } | null,
+    errorMessage?: string | null,
+    links?: {
+      internal?: {
+        href?: string | null,
+        text?: string | null,
+        title?: string | null
+      }[] | null,
+      external?: {
+        href?: string | null,
+        text?: string | null,
+        title?: string | null
+      }[] | null
+    } | null,
+    media?: {
+      images?: {
+        src?: string | null,
+        alt?: string | null,
+        score?: number | null
+      }[] | null,
+      videos?: {
+        src?: string | null,
+        alt?: string | null,
+        score?: number | null
+      }[] | null,
+      audios?: {
+        src?: string | null,
+        alt?: string | null,
+        score?: number | null
+      }[] | null
+    } | null
+  }[] | null,
+  summary?: {
+    requestedUrls?: number | null,
+    succeeded?: number | null,
+    failed?: number | null
+  } | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extract
+
+`web.extract`
+
+Extract structured fields from a web page using a CSS selector schema. Cost: 2 credits; +23 credits for maxCredits; max 25 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.extract({
+	url: 'https://www.socialfetch.dev/',
+	schema: {
+		name: 'socialfetch_home',
+		baseSelector: 'main',
+		fields: [{ name: 'headline', selector: 'h1', type: 'text' }, { name: 'description', selector: 'p', type: 'text' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to fetch. |
+| `schema` | `object` | Yes | CSS selector-based JSON extraction schema: baseSelector plus fields. |
+| `scanFullPage` | `boolean` | No | When true, scroll the page to load dynamically appended content. |
+| `waitFor` | `string` | No | Wait for a CSS selector before extraction. Must be prefixed with "css:" (e.g. css:main). JavaScript wait conditions are not supported. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (2–25). Default 2, which loads about 3.2 MB on the datacenter proxy or 380 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  name: string,
+  baseSelector: string,
+  fields: {
+    name: string,
+    selector: string,
+    type?: text | attribute | html | regex,
+    attribute?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  status?: number | null,
+  extracted?: {
+  }[] | null,
+  metadata?: {
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHtml
+
+`web.getHtml`
+
+Fetch cleaned HTML for a web page URL. Cost: 1 credit; +24 credits for maxCredits; max 25 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.getHtml({ url: 'https://www.socialfetch.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to fetch. |
+| `scanFullPage` | `boolean` | No | When true, scroll the page to load dynamically appended content (infinite scroll). Default false. |
+| `waitFor` | `string` | No | Wait for a CSS selector before extraction. Must be prefixed with "css:" (e.g. css:main). JavaScript wait conditions are not supported. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). Default 1, which loads about 1.6 MB on the datacenter proxy or 190 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  status?: number | null,
+  html?: string | null,
+  metadata?: {
+  } | null,
+  links?: {
+    internal?: {
+      href?: string | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null,
+    external?: {
+      href?: string | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  media?: {
+    images?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null,
+    videos?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null,
+    audios?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarkdown
+
+`web.getMarkdown`
+
+Convert a web page URL into clean markdown. Cost: 1 credit; +24 credits for maxCredits; max 25 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.getMarkdown({ url: 'https://www.socialfetch.dev', filter: 'fit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to fetch. |
+| `filter` | `fit \| raw \| bm25` | No | Markdown extraction filter. `fit`: strip boilerplate and extract the main readable content. `raw`: full unfiltered page markdown, no content pruning. `bm25`: rank and return only the content most relevant to `query`, using the BM25 keyword-relevance algorithm — requires `query` to be set. |
+| `query` | `string` | No | Optional query string used by the bm25 filter to rank relevant content. |
+| `cacheMode` | `enabled \| bypass \| write_only` | No | Cache behavior. `enabled`: read from cache if present, else fetch and write to cache. `bypass`: always fetch fresh, ignoring and not updating the cache. `write_only`: always fetch fresh, but write the result to cache without reading from it first. Default: `enabled`. |
+| `scanFullPage` | `boolean` | No | When true, scroll the page to load dynamically appended content (infinite scroll). Default false. |
+| `waitFor` | `string` | No | Wait for a CSS selector before extraction. Must be prefixed with "css:" (e.g. css:main). JavaScript wait conditions are not supported. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). Default 1, which loads about 1.6 MB on the datacenter proxy or 190 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  status?: number | null,
+  markdown?: {
+    raw?: string | null,
+    fit?: string | null,
+    withCitations?: string | null,
+    references?: string | null
+  } | null,
+  metadata?: {
+  } | null,
+  links?: {
+    internal?: {
+      href?: string | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null,
+    external?: {
+      href?: string | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null
+  } | null,
+  media?: {
+    images?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null,
+    videos?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null,
+    audios?: {
+      src?: string | null,
+      alt?: string | null,
+      score?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScreenshot
+
+`web.getScreenshot`
+
+Capture a screenshot of a public web page URL as a hosted image artifact. Cost: 1 credit; +1 credit for region; max 2 credits; free when the page blocks the capture (restricted).
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.getScreenshot({ url: 'https://www.socialfetch.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Web page URL to fetch. |
+| `fullPage` | `boolean` | No | When true, capture the full scrollable page. Default: false (viewport). |
+| `viewportWidth` | `number` | No | Viewport width in CSS pixels. Default: 1280. |
+| `viewportHeight` | `number` | No | Viewport height in CSS pixels. Default: 800. |
+| `deviceScaleFactor` | `number` | No | Device scale factor (1–3). Default: 1. |
+| `selector` | `string` | No | CSS selector to clip the screenshot to a single element. Cannot be combined with fullPage. |
+| `format` | `png \| jpeg \| webp` | No | Output image format. Default: png. |
+| `quality` | `number` | No | JPEG/WebP quality 1–100. Invalid when format is png. |
+| `delay` | `number` | No | Extra settle delay in milliseconds after load (0–10000). |
+| `waitFor` | `string` | No | CSS selector to wait for before capturing. |
+| `waitUntil` | `load \| domcontentloaded \| networkidle` | No | Navigation wait condition. `networkidle` is bounded and resolves on idle or a short cap, whichever comes first. Default: load. |
+| `blockCookieBanners` | `boolean` | No | Dismiss/block cookie consent banners. Default: true. |
+| `blockAds` | `boolean` | No | Block ads and trackers during render. Default: true. |
+| `darkMode` | `boolean` | No | Request prefers-color-scheme: dark. Default: false. |
+| `region` | `string` | No | Optional ISO 3166-1 alpha-2 country for geo-located rendering (+1 credit). |
+| `cacheMode` | `enabled \| bypass \| write_only` | No | Cache behavior. `enabled`: read from cache if present, else fetch and write to cache. `bypass`: always fetch fresh, ignoring and not updating the cache. `write_only`: always fetch fresh, but write the result to cache without reading from it first. Default: `enabled`. |
+| `cacheTtl` | `number` | No | Optional Redis artifact-cache TTL in seconds (60–604800). Must stay strictly below the 7-day object lifetime. |
+| `response` | `url \| base64` | No | Delivery mode. `url` (default) returns a hosted CDN URL valid for 7 days. `base64` returns the image bytes inline when small enough. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  url?: string | null,
+  finalUrl?: string | null,
+  status?: number | null,
+  title?: string | null,
+  artifact?: {
+    url?: string | null,
+    format?: string | null,
+    mime?: string | null,
+    bytes?: number | null,
+    width?: number | null,
+    height?: number | null,
+    expiresAt?: string | null
+  } | null,
+  base64?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## map
+
+`web.map`
+
+List a website's URLs from its sitemaps, or from the page's own links when it has none. Cost: 1 credit; +24 credits for maxCredits; max 25 credits; you're only charged for what's returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.map({ url: 'https://www.socialfetch.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Site to map: its home page, any page on it, or a sitemap URL such as `https://www.socialfetch.dev/sitemap.xml`. |
+| `limit` | `number` | No | Most URLs to return (1–5000). Default 1000. |
+| `query` | `string` | No | Only return URLs containing this text (case-insensitive), for example `/blog/`. |
+| `sitemap` | `include \| only \| skip` | No | How to find URLs: `include` reads the sitemaps and falls back to the page's links when they list nothing, `only` reads the sitemaps alone, `skip` reads only the page's links. Default `include`. |
+| `includeSubdomains` | `boolean` | No | Whether to keep URLs on subdomains of the site, such as `docs.` or `blog.`. Default true. |
+| `ignoreQueryParameters` | `boolean` | No | Whether URLs that differ only by their query string count as one URL. Default true. |
+| `proxy` | `datacenter \| residential \| mobile` | No | Most expensive proxy tier to use. The page is tried on `datacenter` first and moves up only if it is blocked, stopping at this tier. Default: every tier (`mobile`). |
+| `maxCredits` | `number` | No | Most credits this call may cost (1–25). Default 1, which loads about 1.6 MB on the datacenter proxy or 190 KB on residential or mobile. Raise it for heavy pages; you're charged only for what the page uses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  proxy?: string | string | string | null | null,
+  budgetExceeded?: boolean | null,
+  bytesTransferred?: number | null,
+  url?: string | null,
+  source?: string | null,
+  urls?: {
+    url?: string | null,
+    lastmod?: string | null,
+    changefreq?: string | null,
+    priority?: number | null,
+    sitemap?: string | null
+  }[] | null,
+  truncated?: boolean | null,
+  sitemaps?: {
+    url?: string | null,
+    status?: number | null,
+    kind?: string | string | null | null,
+    urlCount?: number | null,
+    error?: string | null,
+    truncated?: boolean | null
+  }[] | null,
+  robotsTxt?: {
+    url?: string | null,
+    status?: number | null,
+    sitemaps?: string[] | null
+  } | null,
+  timedOut?: boolean | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`web.search`
+
+Search the public web and return ranked organic results with snippets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.web.search({ query: 'Social media scraping API' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Search query text to run against the public web. |
+| `q` | `string` | No | Silent alias for query when query is omitted. |
+| `region` | `string` | No | ISO 3166-1 country code for localized results (e.g. US, GB, CA). |
+| `datePosted` | `last-hour \| last-day \| last-week \| last-month \| last-year` | No | Optional filter by when results were posted. |
+| `page` | `number` | No | Page number (1-based), from 1 to 11. Default: 1. A page past 11 answers a free `400`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  results?: {
+    title?: string | null,
+    url?: string | null,
+    content?: string | null
+  }[] | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

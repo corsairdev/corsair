@@ -1,0 +1,717 @@
+---
+title: "Social Fetch API: Stan Store"
+sidebarTitle: "Stan Store"
+description: "Social Fetch API reference for Stan Store: 5 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAvailability
+
+`stanStore.getAvailability`
+
+Get free meeting slots or upcoming webinar sessions with seats for one Stan Store product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stanStore.getAvailability({ handle: 'talkyourwalk', slug: 'book-a-11-call-with-mk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters. |
+| `slug` | `string` | Yes | Product slug from a product page, e.g. `retirement-bingo`. Case-insensitive at Stan; the canonical slug is returned. |
+| `timezone` | `string` | No | IANA timezone for the requested slots. Default: the product's own timezone. |
+| `startDate` | `string` | No | First day of the window as `YYYY-MM-DD`. Default: today in the requested timezone. |
+| `endDate` | `string` | No | Last day of the window as `YYYY-MM-DD`. Default: 14 days after `startDate`; the product's booking window caps it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  reason?: string | string | null | null,
+  handle?: string | null,
+  productSlug?: string | null,
+  product?: {
+    id?: number | null,
+    productId?: number | null,
+    slug?: string | null,
+    type?: string | null,
+    title?: string | null,
+    description?: string | null,
+    descriptionLinks?: {
+      text?: string | null,
+      url?: string | null
+    }[] | null,
+    descriptionImages?: string[] | null,
+    imageUrl?: string | null,
+    tagline?: string | null,
+    buttonText?: string | null,
+    cardImageUrl?: string | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      saleAmount?: number | null,
+      interval?: string | null,
+      membershipDuration?: number | null,
+      installments?: {
+        enabled?: boolean | null,
+        amount?: number | null,
+        count?: number | null,
+        interval?: string | null
+      } | null,
+      discountCodesAvailable?: boolean | null
+    } | null,
+    link?: {
+      url?: string | null,
+      embedUrl?: string | null,
+      embedType?: string | null,
+      isFunnel?: boolean | null
+    } | null,
+    paymentOptions?: {
+      afterpay?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    order?: number | null,
+    listed?: boolean | null,
+    section?: {
+      id?: number | null,
+      title?: string | null
+    } | null,
+    inventory?: {
+      managed?: boolean | null,
+      stock?: number | null,
+      lowStockThreshold?: number | null
+    } | null,
+    questions?: {
+      text?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      options?: string[] | null
+    }[] | null,
+    reviews?: {
+      author?: string | null,
+      text?: string | null,
+      rating?: number | null,
+      imageUrl?: string | null
+    }[] | null,
+    course?: {
+      lessons?: {
+        title?: string | null,
+        dripped?: boolean | null
+      }[] | null
+    } | null,
+    meeting?: {
+      kind?: string | null,
+      durationMinutes?: number | null,
+      timezone?: string | null,
+      platform?: string | null,
+      attendeesLimit?: number | null,
+      bufferBeforeMinutes?: number | null,
+      bufferAfterMinutes?: number | null,
+      minNoticeHours?: number | null,
+      bookingWindowDays?: number | null,
+      bookingSlug?: string | null,
+      weeklyAvailability?: {
+        weekday?: number | null,
+        ranges?: {
+          start?: string | null,
+          end?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    webinar?: {
+      durationMinutes?: number | null,
+      timezone?: string | null,
+      platform?: string | null,
+      attendeesLimit?: number | null,
+      bookingSlug?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        saleAmount?: number | null,
+        interval?: string | null,
+        membershipDuration?: number | null,
+        installments?: {
+          enabled?: boolean | null,
+          amount?: number | null,
+          count?: number | null,
+          interval?: string | null
+        } | null,
+        discountCodesAvailable?: boolean | null
+      } | null,
+      sessions?: {
+        date?: string | null,
+        time?: string | null,
+        bookedSeats?: number | null,
+        availableSeats?: number | null
+      }[] | null
+    } | null,
+    upsell?: {
+      enabled?: boolean | null,
+      productId?: number | null,
+      headline?: string | null,
+      description?: string | null,
+      buttonText?: string | null,
+      imageUrl?: string | null
+    } | null,
+    affiliate?: {
+      enabled?: boolean | null,
+      commissionPercent?: number | null,
+      termsText?: string | null
+    } | null,
+    communityEnabled?: boolean | null,
+    ctaHeading?: string | null,
+    ctaButtonText?: string | null
+  } | null,
+  kind?: string | null,
+  timezone?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  slots?: {
+    start?: string | null,
+    end?: string | null
+  }[] | null,
+  sessions?: {
+    start?: string | null,
+    end?: string | null,
+    timezone?: string | null,
+    availableSeats?: number | null,
+    bookedSeats?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCreator
+
+`stanStore.getCreator`
+
+Get a Stan Store creator's profile, socials, payment methods, sections and every listed product. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stanStore.getCreator({ handle: '-Nett' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  reason?: string | string | null | null,
+  profile?: {
+    platform?: string | null,
+    handle?: string | null,
+    displayName?: string | null,
+    bio?: string | null,
+    avatarUrl?: string | null,
+    profileUrl?: string | null,
+    verified?: boolean | null
+  } | null,
+  socials?: {
+    platform?: string | null,
+    url?: string | null
+  }[] | null,
+  paymentMethods?: string[] | null,
+  language?: string | null,
+  currency?: string | null,
+  termsText?: string | null,
+  storeId?: number | null,
+  storeName?: string | null,
+  sections?: {
+    id?: number | null,
+    order?: number | null,
+    title?: string | null,
+    productIds?: number[] | null
+  }[] | null,
+  products?: {
+    id?: number | null,
+    productId?: number | null,
+    slug?: string | null,
+    type?: string | null,
+    title?: string | null,
+    description?: string | null,
+    descriptionLinks?: {
+      text?: string | null,
+      url?: string | null
+    }[] | null,
+    descriptionImages?: string[] | null,
+    imageUrl?: string | null,
+    tagline?: string | null,
+    buttonText?: string | null,
+    cardImageUrl?: string | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      saleAmount?: number | null,
+      interval?: string | null,
+      membershipDuration?: number | null,
+      installments?: {
+        enabled?: boolean | null,
+        amount?: number | null,
+        count?: number | null,
+        interval?: string | null
+      } | null,
+      discountCodesAvailable?: boolean | null
+    } | null,
+    link?: {
+      url?: string | null,
+      embedUrl?: string | null,
+      embedType?: string | null,
+      isFunnel?: boolean | null
+    } | null,
+    paymentOptions?: {
+      afterpay?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    order?: number | null,
+    listed?: boolean | null,
+    section?: {
+      id?: number | null,
+      title?: string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`stanStore.getProduct`
+
+Get a Stan Store product by creator handle and slug. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stanStore.getProduct({ handle: '-Nett', slug: 'the-financial-selfcare-experience--audio-series' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters. |
+| `slug` | `string` | Yes | Product slug from a product page, e.g. `retirement-bingo`. Case-insensitive at Stan; the canonical slug is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  reason?: string | string | null | null,
+  handle?: string | null,
+  profileUrl?: string | null,
+  product?: {
+    id?: number | null,
+    productId?: number | null,
+    slug?: string | null,
+    type?: string | null,
+    title?: string | null,
+    description?: string | null,
+    descriptionLinks?: {
+      text?: string | null,
+      url?: string | null
+    }[] | null,
+    descriptionImages?: string[] | null,
+    imageUrl?: string | null,
+    tagline?: string | null,
+    buttonText?: string | null,
+    cardImageUrl?: string | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      saleAmount?: number | null,
+      interval?: string | null,
+      membershipDuration?: number | null,
+      installments?: {
+        enabled?: boolean | null,
+        amount?: number | null,
+        count?: number | null,
+        interval?: string | null
+      } | null,
+      discountCodesAvailable?: boolean | null
+    } | null,
+    link?: {
+      url?: string | null,
+      embedUrl?: string | null,
+      embedType?: string | null,
+      isFunnel?: boolean | null
+    } | null,
+    paymentOptions?: {
+      afterpay?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    order?: number | null,
+    listed?: boolean | null,
+    section?: {
+      id?: number | null,
+      title?: string | null
+    } | null,
+    inventory?: {
+      managed?: boolean | null,
+      stock?: number | null,
+      lowStockThreshold?: number | null
+    } | null,
+    questions?: {
+      text?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      options?: string[] | null
+    }[] | null,
+    reviews?: {
+      author?: string | null,
+      text?: string | null,
+      rating?: number | null,
+      imageUrl?: string | null
+    }[] | null,
+    course?: {
+      lessons?: {
+        title?: string | null,
+        dripped?: boolean | null
+      }[] | null
+    } | null,
+    meeting?: {
+      kind?: string | null,
+      durationMinutes?: number | null,
+      timezone?: string | null,
+      platform?: string | null,
+      attendeesLimit?: number | null,
+      bufferBeforeMinutes?: number | null,
+      bufferAfterMinutes?: number | null,
+      minNoticeHours?: number | null,
+      bookingWindowDays?: number | null,
+      bookingSlug?: string | null,
+      weeklyAvailability?: {
+        weekday?: number | null,
+        ranges?: {
+          start?: string | null,
+          end?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    webinar?: {
+      durationMinutes?: number | null,
+      timezone?: string | null,
+      platform?: string | null,
+      attendeesLimit?: number | null,
+      bookingSlug?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null,
+        saleAmount?: number | null,
+        interval?: string | null,
+        membershipDuration?: number | null,
+        installments?: {
+          enabled?: boolean | null,
+          amount?: number | null,
+          count?: number | null,
+          interval?: string | null
+        } | null,
+        discountCodesAvailable?: boolean | null
+      } | null,
+      sessions?: {
+        date?: string | null,
+        time?: string | null,
+        bookedSeats?: number | null,
+        availableSeats?: number | null
+      }[] | null
+    } | null,
+    upsell?: {
+      enabled?: boolean | null,
+      productId?: number | null,
+      headline?: string | null,
+      description?: string | null,
+      buttonText?: string | null,
+      imageUrl?: string | null
+    } | null,
+    affiliate?: {
+      enabled?: boolean | null,
+      commissionPercent?: number | null,
+      termsText?: string | null
+    } | null,
+    communityEnabled?: boolean | null,
+    ctaHeading?: string | null,
+    ctaButtonText?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreators
+
+`stanStore.listCreators`
+
+List Stan Store creators with a cursor, filtered by handle prefix or by whether they have products. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stanStore.listCreators({ limit: 2, prefix: 'Al' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same `prefix` and `hasProducts` filters. |
+| `limit` | `number` | No | Creators per page, 1 to 1000. Default: 100. |
+| `prefix` | `string` | No | Only creators whose handle starts with this prefix (case-insensitive); 1 to 47 letters, digits, dots, underscores or hyphens, e.g. `Al`. A filtered page can be empty while `page.hasMore` is true; follow `nextCursor`. |
+| `hasProducts` | `boolean` | No | Filter on whether the creator has at least one product page. An unknown count at a page boundary never matches `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  creators?: {
+    handle?: string | null,
+    profileUrl?: string | null,
+    productPageCount?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`stanStore.listProducts`
+
+List the products a Stan Store creator shows on the store page, in store order, with description links and images. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.stanStore.listProducts({ handle: '-Nett' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  reason?: string | string | null | null,
+  handle?: string | null,
+  profileUrl?: string | null,
+  products?: {
+    id?: number | null,
+    productId?: number | null,
+    slug?: string | null,
+    type?: string | null,
+    title?: string | null,
+    description?: string | null,
+    descriptionLinks?: {
+      text?: string | null,
+      url?: string | null
+    }[] | null,
+    descriptionImages?: string[] | null,
+    imageUrl?: string | null,
+    tagline?: string | null,
+    buttonText?: string | null,
+    cardImageUrl?: string | null,
+    price?: {
+      amount?: number | null,
+      currency?: string | null,
+      saleAmount?: number | null,
+      interval?: string | null,
+      membershipDuration?: number | null,
+      installments?: {
+        enabled?: boolean | null,
+        amount?: number | null,
+        count?: number | null,
+        interval?: string | null
+      } | null,
+      discountCodesAvailable?: boolean | null
+    } | null,
+    link?: {
+      url?: string | null,
+      embedUrl?: string | null,
+      embedType?: string | null,
+      isFunnel?: boolean | null
+    } | null,
+    paymentOptions?: {
+      afterpay?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    order?: number | null,
+    listed?: boolean | null,
+    section?: {
+      id?: number | null,
+      title?: string | null
+    } | null
+  }[] | null,
+  productPageCount?: number | null,
+  includesUnlisted?: false | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3415 @@
+---
+title: "Social Fetch API: Saved Queries"
+sidebarTitle: "Saved Queries"
+description: "Social Fetch API reference for Saved Queries: 32 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCompetitors
+
+`savedQueries.addCompetitors`
+
+Make a saved query's competitors from their names, up to 9: each a saved query of its own, linked to it (`competitorOf`), with a query built from its name, other words and accounts, and the brand's platforms, languages, schedule and caps. Sentiment is on and insights off by default, with no summary or alerts, so they cost less than the brand. Send `dryRun` first to see each query and the most it could cost a month. Their share of voice beside the brand is `savedQueries.compareStats`. Free to make;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.addCompetitors({
+	id: 'sq_7c1d20aa',
+	competitors: [{
+		name: 'Brightfarm Foods',
+		terms: ['brightfarm'],
+	}],
+	dryRun: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `competitors` | `object[]` | Yes | — |
+| `sentiment` | `boolean` | No | Give the competitors' new posts a sentiment estimate, so share of voice can be split by it. Default true. |
+| `insights` | `object \| null` | No | Insights for the competitors, as on a topic. Default null (off): it costs more and share of voice doesn't need it. |
+| `dryRun` | `boolean` | No | Only say what would be made and what it could cost, without making anything. Default false. |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+  name: string,
+  terms?: string[],
+  handles?: string[],
+  query?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="insights full type">
+
+```text
+{
+  about: string,
+  questions?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  brandId?: string | null,
+  created?: boolean | null,
+  competitors?: {
+    name?: string | null,
+    query?: string | null,
+    maxCreditsPerMonth?: number | null,
+    savedQuery?: {
+      id?: string | null,
+      name?: string | null,
+      query?: string | null,
+      syntax?: string | null,
+      normalizedQuery?: string | null,
+      versionId?: string | null,
+      platforms?: string[] | null,
+      maxCreditsPerRun?: number | null,
+      cadenceMinutes?: number | null,
+      monthlyCreditCap?: number | null,
+      spentThisMonth?: number | null,
+      status?: string | null,
+      statusReason?: string | null,
+      nextRunAt?: string | null,
+      lastRunAt?: string | null,
+      webhookEndpointId?: string | null,
+      alertThreshold?: {
+        posts?: number | null,
+        window?: string | null
+      } | null,
+      spikeSensitivity?: string | null,
+      summaryLanguage?: string | null,
+      negativeSpikeAlert?: boolean | null,
+      alertDailyCap?: number | null,
+      briefing?: string | string | null | null,
+      briefingTime?: {
+        hour?: number | null,
+        timeZone?: string | null
+      } | null,
+      noise?: string[] | null,
+      sentiment?: boolean | null,
+      lookUpFollowers?: boolean | null,
+      insights?: {
+        about?: string | null,
+        questions?: string[] | null
+      } | null,
+      spokenVideos?: number | null,
+      pageCheckPages?: number | null,
+      brief?: string | null,
+      platformSearches?: {
+        twitter?: string[] | null,
+        reddit?: string[] | null,
+        youtube?: string[] | null,
+        tiktok?: string[] | null,
+        linkedin?: string[] | null,
+        instagram?: string[] | null,
+        threads?: string[] | null,
+        mastodon?: string[] | null,
+        bluesky?: string[] | null,
+        hackernews?: string[] | null,
+        google_news?: string[] | null,
+        web?: string[] | null,
+        dev_to?: string[] | null,
+        substack?: string[] | null,
+        stack_overflow?: string[] | null,
+        lemmy?: string[] | null,
+        spotify?: string[] | null
+      } | null,
+      countries?: string[] | null,
+      unknownCountry?: string | null,
+      ownAccounts?: string[] | null,
+      ownSites?: string[] | null,
+      lookBack?: {
+        days?: number | null,
+        maxCredits?: number | null,
+        requestedAt?: string | null
+      } | null,
+      matchCount?: number | null,
+      exclusionCount?: number | null,
+      competitorOf?: string | null,
+      creditsWait?: {
+        since?: string | null,
+        lastRanAt?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  }[] | null,
+  maxCreditsPerMonth?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMatchNote
+
+`savedQueries.addMatchNote`
+
+Add an internal note to one match, by mention.key: plain text up to 1,000 characters, seen only in the workspace, at most 100 a match. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.socialfetch.api.savedQueries.addMatchNote({ id: 'sq_7c1d20aa', mentionKey: 'twitter:1863000000000000000', body: 'Support is replying to this one.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `mentionKey` | `string` | Yes | A match's `mention.key`, such as `twitter:1863…`. |
+| `body` | `string` | Yes | The note, plain text up to 1,000 characters. A match has at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  note?: {
+    id?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compareStats
+
+`savedQueries.compareStats`
+
+Share of voice: 2 to 10 saved queries' posts over the same UTC days, each as a share of their sum, overall and per day. Free; nothing is searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.compareStats({
+	ids: ['sq_7c1d20aa', 'sq_90ef3b41'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | 2 to 10 saved query ids of this workspace, comma-separated (`sq_a,sq_b`) or repeated. A repeated id counts once. |
+| `days` | `number` | No | UTC days to count, today (the day of `now`) included, from 1 to 90. Default 30. |
+| `hours` | `number` | No | Count the last `hours` whole UTC hours instead of days, from 1 to 24, the hour of `now` included: `hours=24` is the last 24 hours. Sent, it replaces `days`, and `hourly` lists each hour. |
+| `now` | `string` | No | The window's last day is this time's UTC day, ISO 8601. Default: now. Send the same value to read the same window again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  window?: {
+    days?: number | null,
+    from?: string | null,
+    to?: string | null,
+    hours?: number | null
+  } | null,
+  previous?: {
+    from?: string | null,
+    to?: string | null,
+    posts?: number | null
+  } | null,
+  posts?: number | null,
+  queries?: {
+    savedQueryId?: string | null,
+    name?: string | null,
+    posts?: number | null,
+    stories?: number | null,
+    share?: number | null,
+    settings?: {
+      sentiment?: boolean | null,
+      insights?: boolean | null
+    } | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null,
+      none?: number | null
+    } | null,
+    insights?: {
+      judged?: number | null,
+      unrelated?: number | null,
+      needsReply?: number | null,
+      risk?: number | null
+    } | null,
+    platforms?: {
+      platform?: string | null,
+      posts?: number | null
+    }[] | null,
+    languages?: {
+      language?: string | null,
+      posts?: number | null
+    }[] | null,
+    countries?: {
+      country?: string | null,
+      posts?: number | null
+    }[] | null,
+    previous?: {
+      posts?: number | null,
+      sentiment?: {
+        positive?: number | null,
+        neutral?: number | null,
+        negative?: number | null,
+        none?: number | null
+      } | null
+    } | null
+  }[] | null,
+  daily?: {
+    day?: string | null,
+    posts?: number | null,
+    queries?: {
+      savedQueryId?: string | null,
+      posts?: number | null,
+      share?: number | null
+    }[] | null
+  }[] | null,
+  hourly?: {
+    hour?: string | null,
+    posts?: number | null,
+    queries?: {
+      savedQueryId?: string | null,
+      posts?: number | null,
+      share?: number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`savedQueries.create`
+
+Create a Boolean query that runs on a schedule and stores the posts it matches. Starts recurring runs that spend credits, up to maxCreditsPerRun each.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.create({
+	name: 'Lumora Foods complaints',
+	query: '"lumora foods" AND (recall OR lawsuit)',
+	platforms: ['reddit'],
+	maxCreditsPerRun: 10,
+	cadenceMinutes: 1440,
+	monthlyCreditCap: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for the query, shown in the dashboard and in alerts. |
+| `query` | `string` | Yes | The Boolean query. Check it for free first with `query.validate`. |
+| `syntax` | `native \| x \| onclusive \| talkwalker \| brandwatch \| meltwater` | No | Syntax the query is written in: `native` (Social Fetch's Boolean language), or another tool's to import: `x` (X search), `onclusive`, `talkwalker`, `brandwatch` (also Cision Social Listening) or `meltwater`. |
+| `platforms` | `(twitter \| reddit \| youtube \| tiktok \| linkedin \| instagram \| threads \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify)[]` | No | Platforms to search. Empty means the eight social platforms a search covers when it names none (`twitter`, `reddit`, `youtube`, `tiktok`, `linkedin`, `instagram`, `threads`, `hackernews`); news, web, forums, podcasts and Facebook are searched only when named. |
+| `maxCreditsPerRun` | `number` | Yes | The most one run may charge, held while it runs as with `query.search`; what isn't used is given back. |
+| `cadenceMinutes` | `number` | Yes | Minutes between scheduled runs, from 15 to 10080 (a week). |
+| `monthlyCreditCap` | `number \| null` | No | The most all its runs may charge in a calendar month (UTC). Null for no cap beyond each run's. |
+| `webhookEndpointId` | `string \| null \| number` | No | A webhook endpoint of this workspace to send new matches to (event `saved_query.matches`), spikes (event `saved_query.spike`: far more posts in 24 hours than its usual day), volume alerts (event `saved_query.threshold`), briefings (event `saved_query.briefing`) and the alerts of its views saved in the app (event `saved_query.view`). |
+| `alertThreshold` | `object \| null` | No | A volume alert: when a run brings the posts it found in the trailing `window` to at least `posts`, it sends the `saved_query.threshold` webhook event, at most once a window. The first run of a query or of a new wording doesn't alert (it finds the backlog). Null for none. |
+| `spikeSensitivity` | `low \| normal \| high` | No | How readily the spike alert fires, and which days its chart marks. `normal` (the default): at least 20 posts in 24 hours, 3 standard deviations above the usual day and twice it. `low`: at least 40 posts, 4 standard deviations and 3 times the usual day. `high`: at least 10 posts, 2 standard deviations and 1.5 times the usual day. The usual day is the mean of the 14 full UTC days before. |
+| `summaryLanguage` | `en \| es \| fr \| de \| it \| pt \| nl \| sv \| da \| no \| fi \| pl \| cs \| ro \| hu \| el \| tr \| ru \| uk \| ar \| he \| hi \| id \| th \| vi \| ja \| ko \| zh` | No | The language its summary's written text is in, as an ISO 639-1 code such as `en`, `es` or `tr`: the stories and causes AI writes for its daily or weekly summary. In the Listening app, posts in other languages can be shown in it too. Numbers and post text are left as they are. Default `en`. |
+| `negativeSpikeAlert` | `boolean` | No | Alert when negative posts jump: in 24 hours, at least 10 posts with negative sentiment, and a negative share at least 20 points above the share over the 14 full UTC days before (which must hold at least 20 posts with a sentiment). Sent as the `saved_query.spike` event with `kind` `negative`, at most once a day. Needs `sentiment` on. Default false. |
+| `alertDailyCap` | `number` | No | The most alert notifications (spike, negative-sentiment spike and volume alerts together) it sends a UTC day, to its webhook and by email. An alert past it is still recorded on the saved query but not sent, and the next one sent says how many were held back (`heldBack`). Default 3. |
+| `briefing` | `daily \| weekly \| null \| null` | No | A briefing on what it found: `daily` covers the day before (UTC) and comes at 08:00 UTC; `weekly` covers Monday to Sunday and comes on Monday at 08:00 UTC. It counts the posts, the change on the period before, the stories, each platform's posts, the loudest voices and the 5 most engaged posts, is shown on the query in the Listening app, and is sent to its webhook endpoint as the `saved_query.briefing` event. Only for an active query that ran in the period without failing. Null for none, the default. |
+| `briefingTime` | `object \| null` | No | When its briefing comes, and the time zone its days are in: a `daily` one covers the day before in that zone and comes at `hour`; a `weekly` one covers Monday to Sunday there and comes on Monday at `hour`. Null for 08:00 over UTC days, the default. |
+| `noise` | `(jobs \| giveaways \| crypto-spam \| spam \| copies)[]` | No | Kinds of post its runs leave out: `jobs` (job ads and job seekers' posts), `giveaways` (giveaway and contest entry posts), `crypto-spam` (crypto promotion and money scams), `spam` (spam and bots), `copies` (reposts and near-identical copies of a post the topic already has). Checked on each post after it's found, so a run costs the same. Empty, the default, leaves everything in. |
+| `sentiment` | `boolean` | No | Give each new match a sentiment estimate (positive, neutral or negative), for 1 credit per 10 matches given one, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. Only matches given one are charged. A match keeps its sentiment: it's never estimated or charged again. Default false. |
+| `lookUpFollowers` | `boolean` | No | Look up followers for top accounts: each run looks up the follower counts of up to 10 of its busiest accounts on YouTube, Threads and Bluesky, whose posts don't carry them, so reach counts them. 1 credit an account looked up, so at most 10 credits a run, on top of maxCreditsPerRun but within monthlyCreditCap when one is set. A count is reused for 7 days before the account is looked up again. Default false. |
+| `insights` | `object \| null` | No | Judge each new match: is it about what the query is about, what is it (a complaint, question, praise, buying, promotion or news), does it need a reply, is it a risk, and up to 3 yes/no questions of your own. 1 credit per 10 matches given them, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. A match keeps its insights: it's never judged or charged again. Matches not about it are still kept and returned; filter with `relevance`. With insights, alerts and spikes count only matches that aren't `unrelated`. Not available for zero-retention workspaces. |
+| `spokenVideos` | `number \| null` | No | Find spoken mentions: each run reads the transcripts of up to this many of the YouTube and TikTok videos it found (the most reach first, matched or not, 5 is a good start) and matches the query against what's said. A video it keeps gets the lines that say it (`spoken` on the match); a video only its speech matches is kept too, with `spoken.transcriptOnly`. Up to 5 credits a video, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. A video is read once: never again in later runs. Null or absent for off. |
+| `pageCheckPages` | `number \| null` | No | Read the web pages it finds: each run reads up to this many (new pages first, by search rank; 10 is a good start) and confirms the query is in each page's main text. A page gets the lines that say it, its own dates and, for a list, where the brand is in it (`page` on the match); a page that doesn't say it is marked `not_found` and left out of web counts. 1 credit a page, 1 more for one that links to a site the query names; a page that can't be read is free. On top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. |
+| `brief` | `string \| null` | No | What a relevant match is, in your own words (up to 500 characters), such as "People asking which project management tool to use for a small team. Not job ads or template sellers." Each run's new matches are judged against it by AI: relevant or not, with a short reason (`judgement` on each match). Free: a run judges up to 10 new matches for every credit it charges, and keeps any beyond that unjudged. Matches judged not relevant are still kept and returned; filter with `judgement`. A match keeps its judgement when the brief changes. Null or absent for none. |
+| `platformSearches` | `object \| null` | No | Searches each run makes on a platform instead of those planned from the query, by platform (`platformSearches` on `query.search`). Null for none: every platform searched as planned. |
+| `countries` | `(AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XK \| YE \| YT \| ZA \| ZM \| ZW)[]` | No | Countries its runs keep posts from, as two-letter ISO 3166-1 codes such as `GB` (`countries` on `query.search`). Few posts can be placed: X's by the author's profile location, TikTok's by the video's region, Instagram's by a tagged place; other platforms give no country. With one country, YouTube and TikTok are searched for it. Empty, the default: anywhere. |
+| `unknownCountry` | `keep \| exclude` | No | With `countries`: `keep`, the default, keeps posts whose country isn't known; `exclude` leaves them out, and with them every post from a platform that gives no country. |
+| `excludeAuthors` | `string[]` | No | Accounts whose posts its runs leave out, such as your own, put on its exclude list as `author` entries (`savedQueries.listExclusions`, where you change them later): `@handle` on every platform, or `platform:handle` on one, such as `x:socialfetch`. |
+| `lookBack` | `object \| null` | No | Load past posts on its first run: 7 or 30 days back, with that run's own credit cap. Null or absent: the first run takes the newest posts each platform has. |
+| `runNow` | `boolean` | No | Run it once straight away rather than at its first scheduled time. Default true. |
+
+<AccordionGroup>
+<Accordion title="alertThreshold full type">
+
+```text
+{
+  posts: number,
+  window: hour | day
+} | null
+```
+</Accordion>
+
+<Accordion title="briefingTime full type">
+
+```text
+{
+  hour: number,
+  timeZone: string
+} | null
+```
+</Accordion>
+
+<Accordion title="insights full type">
+
+```text
+{
+  about: string,
+  questions?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="platformSearches full type">
+
+```text
+{
+  twitter?: string[],
+  reddit?: string[],
+  youtube?: string[],
+  tiktok?: string[],
+  linkedin?: string[],
+  instagram?: string[],
+  threads?: string[],
+  mastodon?: string[],
+  bluesky?: string[],
+  hackernews?: string[],
+  google_news?: string[],
+  web?: string[],
+  dev_to?: string[],
+  substack?: string[],
+  stack_overflow?: string[],
+  lemmy?: string[],
+  spotify?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="lookBack full type">
+
+```text
+{
+  days: 7 | 30,
+  maxCredits?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  query?: string | null,
+  syntax?: string | null,
+  normalizedQuery?: string | null,
+  versionId?: string | null,
+  platforms?: string[] | null,
+  maxCreditsPerRun?: number | null,
+  cadenceMinutes?: number | null,
+  monthlyCreditCap?: number | null,
+  spentThisMonth?: number | null,
+  status?: string | null,
+  statusReason?: string | null,
+  nextRunAt?: string | null,
+  lastRunAt?: string | null,
+  webhookEndpointId?: string | null,
+  alertThreshold?: {
+    posts?: number | null,
+    window?: string | null
+  } | null,
+  spikeSensitivity?: string | null,
+  summaryLanguage?: string | null,
+  negativeSpikeAlert?: boolean | null,
+  alertDailyCap?: number | null,
+  briefing?: string | string | null | null,
+  briefingTime?: {
+    hour?: number | null,
+    timeZone?: string | null
+  } | null,
+  noise?: string[] | null,
+  sentiment?: boolean | null,
+  lookUpFollowers?: boolean | null,
+  insights?: {
+    about?: string | null,
+    questions?: string[] | null
+  } | null,
+  spokenVideos?: number | null,
+  pageCheckPages?: number | null,
+  brief?: string | null,
+  platformSearches?: {
+    twitter?: string[] | null,
+    reddit?: string[] | null,
+    youtube?: string[] | null,
+    tiktok?: string[] | null,
+    linkedin?: string[] | null,
+    instagram?: string[] | null,
+    threads?: string[] | null,
+    mastodon?: string[] | null,
+    bluesky?: string[] | null,
+    hackernews?: string[] | null,
+    google_news?: string[] | null,
+    web?: string[] | null,
+    dev_to?: string[] | null,
+    substack?: string[] | null,
+    stack_overflow?: string[] | null,
+    lemmy?: string[] | null,
+    spotify?: string[] | null
+  } | null,
+  countries?: string[] | null,
+  unknownCountry?: string | null,
+  ownAccounts?: string[] | null,
+  ownSites?: string[] | null,
+  lookBack?: {
+    days?: number | null,
+    maxCredits?: number | null,
+    requestedAt?: string | null
+  } | null,
+  matchCount?: number | null,
+  exclusionCount?: number | null,
+  competitorOf?: string | null,
+  creditsWait?: {
+    since?: string | null,
+    lastRanAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedQueries.delete`
+
+Delete a saved query permanently, along with its matches and runs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.savedQueries.delete({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `competitors` | `keep \| delete` | No | For a brand with competitors: `keep` (the default) keeps them as saved queries of their own; `delete` deletes them too, with their matches. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: true | null,
+  id?: string | null,
+  deletedCompetitors?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`savedQueries.get`
+
+Get a saved query by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.get({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  query?: string | null,
+  syntax?: string | null,
+  normalizedQuery?: string | null,
+  versionId?: string | null,
+  platforms?: string[] | null,
+  maxCreditsPerRun?: number | null,
+  cadenceMinutes?: number | null,
+  monthlyCreditCap?: number | null,
+  spentThisMonth?: number | null,
+  status?: string | null,
+  statusReason?: string | null,
+  nextRunAt?: string | null,
+  lastRunAt?: string | null,
+  webhookEndpointId?: string | null,
+  alertThreshold?: {
+    posts?: number | null,
+    window?: string | null
+  } | null,
+  spikeSensitivity?: string | null,
+  summaryLanguage?: string | null,
+  negativeSpikeAlert?: boolean | null,
+  alertDailyCap?: number | null,
+  briefing?: string | string | null | null,
+  briefingTime?: {
+    hour?: number | null,
+    timeZone?: string | null
+  } | null,
+  noise?: string[] | null,
+  sentiment?: boolean | null,
+  lookUpFollowers?: boolean | null,
+  insights?: {
+    about?: string | null,
+    questions?: string[] | null
+  } | null,
+  spokenVideos?: number | null,
+  pageCheckPages?: number | null,
+  brief?: string | null,
+  platformSearches?: {
+    twitter?: string[] | null,
+    reddit?: string[] | null,
+    youtube?: string[] | null,
+    tiktok?: string[] | null,
+    linkedin?: string[] | null,
+    instagram?: string[] | null,
+    threads?: string[] | null,
+    mastodon?: string[] | null,
+    bluesky?: string[] | null,
+    hackernews?: string[] | null,
+    google_news?: string[] | null,
+    web?: string[] | null,
+    dev_to?: string[] | null,
+    substack?: string[] | null,
+    stack_overflow?: string[] | null,
+    lemmy?: string[] | null,
+    spotify?: string[] | null
+  } | null,
+  countries?: string[] | null,
+  unknownCountry?: string | null,
+  ownAccounts?: string[] | null,
+  ownSites?: string[] | null,
+  lookBack?: {
+    days?: number | null,
+    maxCredits?: number | null,
+    requestedAt?: string | null
+  } | null,
+  matchCount?: number | null,
+  exclusionCount?: number | null,
+  competitorOf?: string | null,
+  creditsWait?: {
+    since?: string | null,
+    lastRanAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCheck
+
+`savedQueries.getCheck`
+
+What checking a saved query's kept posts now would judge and cost: the posts lacking the sentiment or insights it has on, about 1 credit per 10 posts per option, and the room left under its monthly cap. Also its latest check, with posts done and credits charged. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.getCheck({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  estimate?: {
+    posts?: number | null,
+    unchecked?: number | null,
+    sentiment?: {
+      posts?: number | null,
+      credits?: number | null
+    } | null,
+    insights?: {
+      posts?: number | null,
+      credits?: number | null
+    } | null,
+    credits?: number | null,
+    capRoom?: number | null,
+    paused?: boolean | null
+  } | null,
+  check?: {
+    id?: string | null,
+    status?: string | null,
+    reason?: string | string | string | string | string | string | string | string | string | string | string | string | null | null,
+    sentiment?: boolean | null,
+    insights?: boolean | null,
+    total?: number | null,
+    processed?: number | null,
+    checked?: number | null,
+    creditsCharged?: number | null,
+    startedAt?: string | null,
+    finishedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLookBack
+
+`savedQueries.getLookBack`
+
+Read a saved query's past posts: the look-back waiting for its next run, and how far the last run that loaded one reached on each platform (such as X 30 days, Reddit 12 of 30 days). Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.getLookBack({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pending?: {
+    days?: number | null,
+    maxCredits?: number | null,
+    requestedAt?: string | null
+  } | null,
+  last?: {
+    runId?: string | null,
+    days?: number | null,
+    status?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    creditsCharged?: number | null,
+    posts?: number | null,
+    olderPosts?: number | null,
+    platforms?: {
+      platform?: string | null,
+      posts?: number | null,
+      oldestPostedAt?: string | null,
+      reachedDays?: number | null,
+      full?: boolean | null,
+      note?: string | null
+    }[] | null
+  } | null,
+  history?: {
+    id?: string | null,
+    days?: number | null,
+    status?: string | null,
+    reason?: string | string | string | string | null | null,
+    requestedAt?: string | null,
+    finishedAt?: string | null,
+    since?: string | null,
+    until?: string | null,
+    readBackTo?: string | null,
+    maxCredits?: number | null,
+    creditsCharged?: number | null,
+    passes?: number | null,
+    platforms?: {
+      platform?: string | null,
+      text?: string | null,
+      full?: boolean | null
+    }[] | null
+  } | null,
+  historyOptions?: {
+    days?: number | null,
+    creditsLow?: number | null,
+    creditsHigh?: number | null,
+    maxCredits?: number | null,
+    fits?: boolean | null
+  }[] | null,
+  historyNote?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPdfReport
+
+`savedQueries.getPdfReport`
+
+Get a saved query's scheduled PDF report: whether it's sent weekly or monthly, when next, and how many recipients and channels get it (those that get the summary). Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.getPdfReport({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  every?: string | string | null | null,
+  nextAt?: string | null,
+  lastSentAt?: string | null,
+  recipients?: number | null,
+  channels?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`savedQueries.getStats`
+
+A saved query's numbers over its stored matches: posts and stories per UTC day and platform, each platform's posts, and the accounts and sites heard from most. Free; nothing is searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.getStats({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `days` | `number` | No | UTC days to count, today (the day of `now`) included, from 1 to 90. Default 30. |
+| `now` | `string` | No | The window's last day is this time's UTC day, ISO 8601. Default: now. Send the same value to read the same window again. |
+| `authorsBy` | `posts \| reach \| engagement` | No | How `topAuthors` is ranked: `posts` (default), the most posts; `reach`, the most followers (accounts without a follower count last); `engagement`, the most likes, comments and shares on their posts. Ties by posts, then handle. |
+| `terms` | `boolean` | No | `true` to add `terms`: the words and hashtags the window's relevant posts use most, and how many posts used each in the window before (N478). Off by default, as it reads the posts' text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  savedQueryId?: string | null,
+  window?: {
+    days?: number | null,
+    from?: string | null,
+    to?: string | null
+  } | null,
+  totals?: {
+    posts?: number | null,
+    stories?: number | null,
+    spoken?: number | null
+  } | null,
+  daily?: {
+    day?: string | null,
+    posts?: number | null,
+    stories?: number | null,
+    platforms?: {
+      platform?: string | null,
+      posts?: number | null,
+      stories?: number | null
+    }[] | null
+  }[] | null,
+  platforms?: {
+    platform?: string | null,
+    posts?: number | null,
+    stories?: number | null
+  }[] | null,
+  sentiment?: {
+    positive?: number | null,
+    neutral?: number | null,
+    negative?: number | null,
+    none?: number | null
+  } | null,
+  insights?: {
+    judged?: number | null,
+    unrelated?: number | null,
+    needsReply?: number | null,
+    risk?: number | null,
+    kinds?: {
+      complaint?: number | null,
+      question?: number | null,
+      praise?: number | null,
+      buying?: number | null,
+      promotion?: number | null,
+      news?: number | null
+    } | null,
+    emotions?: {
+      joy?: number | null,
+      anger?: number | null,
+      sadness?: number | null,
+      fear?: number | null,
+      surprise?: number | null
+    } | null,
+    answers?: {
+      question?: string | null,
+      yes?: number | null
+    }[] | null
+  } | null,
+  topAuthors?: {
+    platform?: string | null,
+    handle?: string | null,
+    name?: string | null,
+    posts?: number | null,
+    stories?: number | null,
+    followers?: number | null,
+    verified?: boolean | null,
+    engagement?: number | null
+  }[] | null,
+  reach?: {
+    estimate?: number | null,
+    accounts?: number | null,
+    counted?: number | null,
+    platforms?: {
+      platform?: string | null,
+      accounts?: number | null,
+      counted?: number | null,
+      followers?: number | null
+    }[] | null
+  } | null,
+  engagement?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    total?: number | null,
+    views?: number | null
+  } | null,
+  countries?: {
+    country?: string | null,
+    posts?: number | null
+  }[] | null,
+  topSites?: {
+    domain?: string | null,
+    posts?: number | null,
+    stories?: number | null
+  }[] | null,
+  terms?: {
+    window?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    terms?: {
+      term?: string | null,
+      posts?: number | null,
+      previous?: number | null,
+      rising?: boolean | null
+    }[] | null,
+    hashtags?: {
+      term?: string | null,
+      posts?: number | null,
+      previous?: number | null,
+      rising?: boolean | null
+    }[] | null,
+    posts?: number | null,
+    read?: number | null,
+    previousPosts?: number | null
+  } | null,
+  web?: {
+    read?: {
+      confirmed?: number | null,
+      notFound?: number | null,
+      unreadable?: number | null
+    } | null,
+    unread?: {
+      pages?: number | null,
+      byKind?: {
+        kind?: string | null,
+        count?: number | null
+      }[] | null
+    } | null,
+    byKind?: {
+      kind?: string | null,
+      count?: number | null
+    }[] | null,
+    lists?: {
+      in?: number | null,
+      missing?: number | null,
+      averagePosition?: number | null
+    } | null,
+    listsIn?: {
+      url?: string | null,
+      pageUrl?: string | null,
+      title?: string | null,
+      site?: string | null,
+      kind?: string | null,
+      position?: number | null,
+      listSize?: number | null,
+      previousPosition?: number | null,
+      listedBefore?: boolean | null,
+      readBefore?: boolean | null,
+      competitors?: {
+        name?: string | null,
+        position?: number | null
+      }[] | null,
+      linksToYou?: string | string | string | string | null | null,
+      mentioned?: boolean | null,
+      source?: string | null,
+      checkedAt?: string | null,
+      firstCheckedAt?: string | null
+    }[] | null,
+    listsMissing?: {
+      url?: string | null,
+      pageUrl?: string | null,
+      title?: string | null,
+      site?: string | null,
+      kind?: string | null,
+      position?: number | null,
+      listSize?: number | null,
+      previousPosition?: number | null,
+      listedBefore?: boolean | null,
+      readBefore?: boolean | null,
+      competitors?: {
+        name?: string | null,
+        position?: number | null
+      }[] | null,
+      linksToYou?: string | string | string | string | null | null,
+      mentioned?: boolean | null,
+      source?: string | null,
+      checkedAt?: string | null,
+      firstCheckedAt?: string | null
+    }[] | null,
+    others?: {
+      url?: string | null,
+      pageUrl?: string | null,
+      title?: string | null,
+      site?: string | null,
+      kind?: string | null,
+      quote?: string | null,
+      publishedAt?: string | null,
+      linksToYou?: string | string | string | string | null | null,
+      checkedAt?: string | null
+    }[] | null,
+    competitors?: {
+      name?: string | null,
+      lists?: number | null,
+      ahead?: number | null
+    }[] | null,
+    links?: {
+      follow?: number | null,
+      nofollow?: number | null,
+      linked?: number | null,
+      none?: number | null
+    } | null,
+    change?: {
+      newPages?: number | null,
+      newLists?: number | null,
+      movedUp?: number | null,
+      movedDown?: number | null,
+      dropped?: number | null
+    } | null,
+    lastCheckedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedQueries.list`
+
+List the workspace's saved queries, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  savedQueries?: {
+    id?: string | null,
+    name?: string | null,
+    query?: string | null,
+    syntax?: string | null,
+    normalizedQuery?: string | null,
+    versionId?: string | null,
+    platforms?: string[] | null,
+    maxCreditsPerRun?: number | null,
+    cadenceMinutes?: number | null,
+    monthlyCreditCap?: number | null,
+    spentThisMonth?: number | null,
+    status?: string | null,
+    statusReason?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    webhookEndpointId?: string | null,
+    alertThreshold?: {
+      posts?: number | null,
+      window?: string | null
+    } | null,
+    spikeSensitivity?: string | null,
+    summaryLanguage?: string | null,
+    negativeSpikeAlert?: boolean | null,
+    alertDailyCap?: number | null,
+    briefing?: string | string | null | null,
+    briefingTime?: {
+      hour?: number | null,
+      timeZone?: string | null
+    } | null,
+    noise?: string[] | null,
+    sentiment?: boolean | null,
+    lookUpFollowers?: boolean | null,
+    insights?: {
+      about?: string | null,
+      questions?: string[] | null
+    } | null,
+    spokenVideos?: number | null,
+    pageCheckPages?: number | null,
+    brief?: string | null,
+    platformSearches?: {
+      twitter?: string[] | null,
+      reddit?: string[] | null,
+      youtube?: string[] | null,
+      tiktok?: string[] | null,
+      linkedin?: string[] | null,
+      instagram?: string[] | null,
+      threads?: string[] | null,
+      mastodon?: string[] | null,
+      bluesky?: string[] | null,
+      hackernews?: string[] | null,
+      google_news?: string[] | null,
+      web?: string[] | null,
+      dev_to?: string[] | null,
+      substack?: string[] | null,
+      stack_overflow?: string[] | null,
+      lemmy?: string[] | null,
+      spotify?: string[] | null
+    } | null,
+    countries?: string[] | null,
+    unknownCountry?: string | null,
+    ownAccounts?: string[] | null,
+    ownSites?: string[] | null,
+    lookBack?: {
+      days?: number | null,
+      maxCredits?: number | null,
+      requestedAt?: string | null
+    } | null,
+    matchCount?: number | null,
+    exclusionCount?: number | null,
+    competitorOf?: string | null,
+    creditsWait?: {
+      since?: string | null,
+      lastRanAt?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannels
+
+`savedQueries.listChannels`
+
+List the Slack and Teams channels a saved query's summary and alerts are posted to, up to 5, with what each gets and how its posts are going. Webhook URLs are shown masked. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listChannels({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  channels?: {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    url?: string | null,
+    summary?: boolean | null,
+    alerts?: boolean | null,
+    status?: string | null,
+    consecutiveFailures?: number | null,
+    lastError?: string | null,
+    lastFailedAt?: string | null,
+    lastDeliveredAt?: string | null,
+    disabledAt?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  limit?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExclusions
+
+`savedQueries.listExclusions`
+
+List a saved query's exclude list: the authors, linked sites, communities and keywords its runs leave out before anything is judged or kept. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listExclusions({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `kind` | `author \| domain \| community \| keyword` | No | `author`: an account's handle, with or without the `@`, on any platform, or `platform:handle` on one only (`x:socialfetch`; stored as `twitter:socialfetch`). `domain`: a site the post links to, its subdomains included (`example.com` also leaves out `shop.example.com`). `community`: a subreddit, channel or group, by name (`r/` optional). `keyword`: a word or phrase in the post's title or text, as whole words, ignoring case. |
+| `limit` | `number` | No | Entries a page, up to 1000. Default 100. |
+| `cursor` | `string` | No | The `nextCursor` of the previous page, with the same `kind`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exclusions?: {
+    kind?: string | null,
+    value?: string | null
+  }[] | null,
+  counts?: {
+    author?: number | null,
+    domain?: number | null,
+    community?: number | null,
+    keyword?: number | null
+  } | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatches
+
+`savedQueries.listMatches`
+
+List the posts a saved query matched, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listMatches({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `since` | `string` | No | Only matches first seen at or after this time. |
+| `until` | `string` | No | Only matches first seen before this time. |
+| `postedSince` | `string` | No | Only matches posted at or after this time (or first seen then, when the platform gave no time). |
+| `postedUntil` | `string` | No | Only matches posted before this time (or first seen before it, when the platform gave no time). |
+| `platform` | `twitter \| reddit \| youtube \| tiktok \| linkedin \| instagram \| threads \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify` | No | A platform to search: `twitter` (X), `reddit`, `youtube`, `tiktok`, `linkedin`, `instagram` (hashtags only), `threads` (one short page, so it can miss posts), `mastodon` (hashtags only, from mastodon.social's view of the network), `bluesky` (the query's own Boolean, in Bluesky's post search), `hackernews`, `facebook` (the Pages the query names, and posts web search has indexed, often days old), `google_news` (news headlines, from Google News, and DuckDuckGo News when Google News finds few; |
+| `review` | `only \| none` | No | `only`: only reviews read from the saved query's review pages. `none`: no reviews. Omit for both. |
+| `reviewSite` | `trustpilot \| g2 \| app_store \| google_play \| tripadvisor \| yelp \| steam \| product_hunt` | No | Only reviews from this review site. |
+| `pageKind` | `listicle \| comparison \| review \| directory \| blog \| news \| docs \| forum \| other` | No | Only web pages of this kind (`mention.page.kind`), such as `listicle` or `comparison`. Pages stored before page kinds were read count as `other` until a run finds them again. Other platforms' posts never match. |
+| `sentiment` | `positive \| neutral \| negative` | No | Only matches with this sentiment (a person's, where one was set, else the estimate). |
+| `relevance` | `relevant \| relevant_checked \| about \| passing \| unrelated \| unchecked` | No | Only matches with this relevance (a person's, where one was set, else the estimate); `relevant` is anything but `unrelated`. A person's relevance counts on any match, insights or not; matches without either count as relevant. `unchecked`: while the query has insights on, matches with text that have no insights yet and no relevance set by a person (check them with `savedQueries.startCheck`). `relevant_checked`: `relevant` without the `unchecked` ones. |
+| `attention` | `needs_reply \| risk` | No | Only matches insights flagged as needing a reply, or as a risk. |
+| `kind` | `complaint \| question \| praise \| buying \| promotion \| news` | No | Only matches insights judged to be this kind of post. |
+| `emotion` | `joy \| anger \| sadness \| fear \| surprise` | No | Only relevant matches insights judged to show this feeling (N479): `joy`, `anger`, `sadness`, `fear` or `surprise`. |
+| `spoken` | `only` | No | `only`: only videos whose transcript says the query (`spoken` with lines), with spoken mentions on. |
+| `pageCheck` | `confirmed \| not_found \| unreadable` | No | Only web pages the page check read and found to say the query (`confirmed`), found not to (`not_found`) or couldn't read (`unreadable`). |
+| `judgement` | `relevant \| irrelevant` | No | Only matches judged against the brief as `relevant` (or not judged), or `irrelevant` (judged not to fit it). |
+| `author` | `string` | No | Only posts by this author: their handle as the post gives it (`author.handle`), without the `@`. Pair with `platform` when the same handle could be on several. |
+| `community` | `string` | No | Only posts made in this community (a subreddit, group or channel) as the post names it (`community.name`), without `r/`, ignoring case. Pair with `platform` when the same name could be on several. |
+| `site` | `string` | No | Only posts that link to this site: a domain as the sources list gives it (`example.com`, `www.` left out), so the list holds the posts its count counts. |
+| `tag` | `string` | No | Only posts with this tag: a tag's `id`, as a match's `tags` gives it. |
+| `triage` | `open \| unread \| in_progress \| done` | No | Only posts in this state, as teammates left them: `open`, not done (status `open` or `in_progress`); `unread`, not done and never opened; `in_progress`, status `in_progress`; `done`, status `done`. Every post without it. |
+| `assignee` | `string` | No | Only posts assigned to this workspace member (their user id, as a match's `assignee.id` gives it), `me` for the caller's own (the person signed in, or the API key's creator), or `none` for posts no one is assigned. |
+| `language` | `string` | No | Only posts in this language, as `language` gives it (`es`, or `es-mx`); `es` also matches `es-mx` and other regional forms. |
+| `country` | `string` | No | Only posts from this country, as `country` gives it: an ISO 3166-1 alpha-2 code such as `GB`, any case. `unknown`: only posts with no country known (most platforms name none). |
+| `question` | `string` | No | Only relevant matches whose insights answered yes to this question: one of the query's own insights questions, word for word. |
+| `q` | `string` | No | Only posts whose title or text contains this, ignoring case. |
+| `sort` | `posted \| found \| reach \| engagement` | No | `posted` (default): the newest posts first, by when they were posted (or found, when the platform gave no time). `found`: the most recently found first, for keeping a copy in step. `reach`: the most estimated reach first (`reach.estimate`), posts without one last. `engagement`: the most likes, comments and shares together first (`metrics`), a count the platform didn't give as none. |
+| `limit` | `number` | No | Matches a page, up to 100. Default 50. |
+| `cursor` | `string` | No | The `nextCursor` of the previous page, with the same `sort`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  matches?: {
+    mention?: {
+      key?: string | null,
+      platform?: string | null,
+      id?: string | null,
+      url?: string | null,
+      title?: string | null,
+      texts?: {
+        field?: string | null,
+        text?: string | null
+      }[] | null,
+      text?: string | null,
+      evaluatedFields?: string[] | null,
+      createdAt?: string | null,
+      createdAtIsEstimate?: boolean | null,
+      author?: {
+        id?: string | null,
+        handle?: string | null,
+        name?: string | null,
+        followers?: number | null,
+        verified?: boolean | null,
+        bot?: boolean | null
+      } | null,
+      community?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      language?: string | null,
+      languageIsDetected?: boolean | null,
+      country?: string | null,
+      countryMatch?: string | null,
+      types?: string[] | null,
+      thread?: {
+        parentId?: string | null,
+        conversationId?: string | null,
+        quotedId?: string | null,
+        repostedId?: string | null
+      } | null,
+      metrics?: {
+        likes?: number | null,
+        views?: number | null,
+        comments?: number | null,
+        shares?: number | null
+      } | null,
+      reach?: {
+        estimate?: number | null,
+        basis?: string | null
+      } | null,
+      hashtags?: string[] | null,
+      mentions?: string[] | null,
+      links?: string[] | null,
+      matchedFrom?: string[] | null,
+      outcome?: string | null,
+      matchedTerms?: string[] | null,
+      unevaluableFields?: string[] | null,
+      categories?: string[] | null,
+      uncertainCategories?: string[] | null,
+      duplicateOf?: {
+        key?: string | null,
+        reason?: string | null
+      } | null,
+      sentiment?: {
+        label?: string | null,
+        source?: string | null
+      } | null,
+      insights?: {
+        relevance?: string | null,
+        kind?: string | string | string | string | string | string | null | null,
+        emotion?: string | string | string | string | string | null | null,
+        needsReply?: boolean | null,
+        risk?: boolean | null,
+        answers?: {
+          question?: string | null,
+          yes?: boolean | null
+        }[] | null,
+        scores?: {
+          unrelated?: number | null,
+          needsReply?: number | null,
+          risk?: number | null
+        } | null,
+        source?: string | null
+      } | null,
+      spoken?: {
+        snippets?: {
+          text?: string | null,
+          startMs?: number | null
+        }[] | null,
+        transcriptOnly?: boolean | null
+      } | null,
+      page?: {
+        kind?: string | null,
+        listSize?: number | null,
+        searchRank?: number | null,
+        own?: boolean | null,
+        checked?: string | null,
+        checkedAt?: string | null,
+        quotes?: string[] | null,
+        publishedAt?: string | null,
+        updatedAt?: string | null,
+        byline?: string | null,
+        siteName?: string | null,
+        canonicalUrl?: string | null,
+        position?: number | null,
+        items?: string[] | null,
+        linksToYou?: string | string | string | string | null | null
+      } | null,
+      relevance?: number | null
+    } | null,
+    judgement?: {
+      relevant?: boolean | null,
+      reason?: string | null
+    } | null,
+    versionId?: string | null,
+    runId?: string | null,
+    firstSeenAt?: string | null,
+    lastSeenAt?: string | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      colour?: string | null
+    }[] | null,
+    readAt?: string | null,
+    doneAt?: string | null,
+    status?: string | null,
+    assignee?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    assignmentUnseen?: boolean | null,
+    notes?: number | null,
+    review?: {
+      site?: string | null,
+      reviewPageId?: string | null,
+      rating?: number | null,
+      recommended?: boolean | null
+    } | null
+  }[] | null,
+  total?: number | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMatchNotes
+
+`savedQueries.listMatchNotes`
+
+Read one match's status, assignee, internal notes (oldest first) and what teammates did to it (newest first, the last 50), by mention.key. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listMatchNotes({ id: 'sq_7c1d20aa', mentionKey: 'twitter:1863000000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `mentionKey` | `string` | Yes | A match's `mention.key`, such as `twitter:1863…`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  assignee?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  notes?: {
+    id?: string | null,
+    author?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  activity?: {
+    kind?: string | null,
+    actor?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    subject?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | string | string | null | null,
+    reason?: string | null | null,
+    at?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`savedQueries.listMembers`
+
+List the workspace's members a saved query's posts can be assigned to, by user id and name, up to 500: send an id as assignee to `savedQueries.updateMatchWorkflow`, or filter matches by it. No email addresses. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listMembers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  members?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`savedQueries.listRecipients`
+
+List the email addresses a saved query's summary and alerts go to, up to 10, with what each gets and whether it's confirmed, waiting for confirmation or unsubscribed. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listRecipients({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recipients?: {
+    id?: string | null,
+    email?: string | null,
+    summary?: boolean | null,
+    alerts?: boolean | null,
+    status?: string | null,
+    confirmedAt?: string | null,
+    bouncedAt?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  limit?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviewPages
+
+`savedQueries.listReviewPages`
+
+List the review pages a saved query follows (Trustpilot, G2, App Store, Google Play, Tripadvisor, Yelp, Steam, Product Hunt): each page's site, the id its reviews are read by, its name, the newest review kept and whether the last read worked. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listReviewPages({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewPages?: {
+    id?: string | null,
+    site?: string | null,
+    url?: string | null,
+    externalId?: string | null,
+    country?: string | null,
+    language?: string | null,
+    label?: string | null,
+    addedAt?: string | null,
+    lastSeenAt?: string | null,
+    lastFetchedAt?: string | null,
+    lastError?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`savedQueries.listRuns`
+
+List a saved query's latest runs, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listRuns({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `limit` | `number` | No | Runs a page, up to 100. Default 20. |
+| `cursor` | `string` | No | The `nextCursor` of the previous page, for older runs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runs?: {
+    id?: string | null,
+    versionId?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    creditsCharged?: number | null,
+    matchesFound?: number | null,
+    matchesNew?: number | null,
+    platforms?: {
+      platform?: string | null,
+      status?: string | null,
+      coverage?: string | null,
+      notes?: string[] | null,
+      searchTerms?: string[] | null,
+      fetched?: number | null,
+      matched?: number | null,
+      filtered?: number | null,
+      excludedByAuthor?: number | null,
+      excludedByCountry?: number | null,
+      withCountry?: number | null,
+      creditsCharged?: number | null,
+      creditsPerPage?: number | null,
+      creditsToInclude?: number | null,
+      linkCredits?: number | null,
+      errors?: {
+      } | null,
+      unevaluableFields?: string[] | null
+    }[] | null,
+    lookBackDays?: number | null,
+    maxCredits?: number | null,
+    error?: string | null,
+    errorCode?: string | string | string | string | string | string | string | string | string | string | null | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSources
+
+`savedQueries.listSources`
+
+Where a saved query's kept matches come from: the accounts (YouTube channels included) and the communities (subreddits, groups) with the most matches, and how many of each were judged not to fit its brief. Free; nothing is searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.savedQueries.listSources({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `judgement` | `relevant \| irrelevant` | No | Count only matches judged `relevant` against the brief (or not judged), or only those judged `irrelevant`. Default: every match. |
+| `postedSince` | `string` | No | Count only matches posted at or after this time (or first seen then, when the platform gave no time). Default: every match it keeps. |
+| `limit` | `number` | No | Accounts and communities to list, each, up to 200. Default 50. |
+| `q` | `string` | No | Keep only accounts whose handle or name holds this text, communities whose name does, and sites whose domain does, whatever the case. It searches every source, not only the first page. Default: all of them. |
+| `sort` | `posts \| followers \| reach \| last \| mood \| name` | No | What each list is ordered by: `posts` (matches), `followers` or `reach` (an account's followers, its potential reach; the same order), `last` (its newest match), `mood` (the share of its matches that read as negative) or `name`. A source without the value comes last. Communities and sites have no followers, so `followers` and `reach` order them by `posts`. Default `posts`. |
+| `order` | `asc \| desc` | No | Smallest or oldest first (`asc`) or largest or newest first (`desc`). Default `asc` for `name`, `desc` otherwise. |
+| `list` | `authors \| communities \| sites` | No | Read only this list; the other two come back empty with a null total. Default: all three. |
+| `cursor` | `string` | No | A value from `nextCursors`, to read the next page of that list (only that list is read). Send it with the same `q`, `sort`, `order`, `judgement` and `postedSince`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  savedQueryId?: string | null,
+  authors?: {
+    platform?: string | null,
+    handle?: string | null,
+    name?: string | null,
+    matches?: number | null,
+    irrelevant?: number | null,
+    followers?: number | null,
+    verified?: boolean | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null
+    } | null,
+    lastPostedAt?: string | null
+  }[] | null,
+  communities?: {
+    platform?: string | null,
+    name?: string | null,
+    matches?: number | null,
+    irrelevant?: number | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null
+    } | null,
+    lastPostedAt?: string | null
+  }[] | null,
+  sites?: {
+    domain?: string | null,
+    matches?: number | null,
+    irrelevant?: number | null,
+    sentiment?: {
+      positive?: number | null,
+      neutral?: number | null,
+      negative?: number | null
+    } | null,
+    lastPostedAt?: string | null
+  }[] | null,
+  totals?: {
+    authors?: number | null,
+    communities?: number | null,
+    sites?: number | null
+  } | null,
+  nextCursors?: {
+    authors?: string | null,
+    communities?: string | null,
+    sites?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`savedQueries.run`
+
+Run a saved query now, outside its schedule. The run is one search and charges up to the query's maxCreditsPerRun, as `query.search` does; its matches appear in the query's matches once it finishes. Spends credits.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.savedQueries.run({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  versionId?: string | null,
+  trigger?: string | null,
+  status?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  creditsCharged?: number | null,
+  matchesFound?: number | null,
+  matchesNew?: number | null,
+  platforms?: {
+    platform?: string | null,
+    status?: string | null,
+    coverage?: string | null,
+    notes?: string[] | null,
+    searchTerms?: string[] | null,
+    fetched?: number | null,
+    matched?: number | null,
+    filtered?: number | null,
+    excludedByAuthor?: number | null,
+    excludedByCountry?: number | null,
+    withCountry?: number | null,
+    creditsCharged?: number | null,
+    creditsPerPage?: number | null,
+    creditsToInclude?: number | null,
+    linkCredits?: number | null,
+    errors?: {
+    } | null,
+    unevaluableFields?: string[] | null
+  }[] | null,
+  lookBackDays?: number | null,
+  maxCredits?: number | null,
+  error?: string | null,
+  errorCode?: string | string | string | string | string | string | string | string | string | string | null | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPdfReport
+
+`savedQueries.setPdfReport`
+
+Turn a saved query's scheduled PDF report on (weekly, on Mondays, of the last 7 days; or monthly, on the 1st, of the last 30 days) or off. Each report is a branded PDF of the topic's report, sent as a link that works for 30 days to the confirmed recipients and channels that get the summary. Free. A report goes to every confirmed recipient and channel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.setPdfReport({ id: 'sq_7c1d20aa', every: 'week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `every` | `week \| month \| null \| null` | Yes | `week`, `month`, or null to turn it off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  every?: string | string | null | null,
+  nextAt?: string | null,
+  lastSentAt?: string | null,
+  recipients?: number | null,
+  channels?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startCheck
+
+`savedQueries.startCheck`
+
+Give a saved query's kept posts the sentiment and insights it has on but they lack, newest first, up to 2,000 posts a check, in batches. Each batch is charged when it's kept, about 1 credit per 10 posts per option for the posts that gained one, as a run's sentiment and insights are, within the monthly cap. Answers at once with the check, still running; follow it with `savedQueries.getCheck`, and stop it with `savedQueries.stopCheck`. Never replaces a judgement a post already has, and never charges for one it has;
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.savedQueries.startCheck({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  reason?: string | string | string | string | string | string | string | string | string | string | string | string | null | null,
+  sentiment?: boolean | null,
+  insights?: boolean | null,
+  total?: number | null,
+  processed?: number | null,
+  checked?: number | null,
+  creditsCharged?: number | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startLookBack
+
+`savedQueries.startLookBack`
+
+Load a saved query's past posts: its next run searches 7 or 30 days back, paging deeper than a usual run, and keeps posts with the dates they were posted. A run starts now when it can. The run is charged as any run is, up to the look-back's own maxCredits (default 200, at most 1,000) and within the monthly cap. Asking is free. Spends credits.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.savedQueries.startLookBack({ id: 'sq_7c1d20aa', days: 7, maxCredits: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `days` | `7 \| 30 \| 90 \| 365` | Yes | How many days back to search: 7 or 30, read by the next run; or 90 or 365, a history import read in the background after the first run, a week at a time where the platform takes exact dates (X, Bluesky, Google News, Threads, Stack Overflow, Hacker News) and in one wide read elsewhere (Reddit, YouTube, TikTok, LinkedIn, Instagram, web and the rest; Substack and Spotify can't be searched by date). History never alerts, counts as new or goes in an email, and its webhook events say `lookBack: true`. |
+| `maxCredits` | `number` | No | The most it may charge in all, searches, sentiment and insights included, and never past what's left of `monthlyCreditCap`. Only what's read is charged. For 7 or 30 days: default 200, at most 1000. For 90 or 365: default the estimate's high end (`historyOptions` on GET), at most 5000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pending?: {
+    days?: number | null,
+    maxCredits?: number | null,
+    requestedAt?: string | null
+  } | null,
+  run?: {
+    id?: string | null,
+    versionId?: string | null,
+    trigger?: string | null,
+    status?: string | null,
+    startedAt?: string | null,
+    finishedAt?: string | null,
+    creditsCharged?: number | null,
+    matchesFound?: number | null,
+    matchesNew?: number | null,
+    platforms?: {
+      platform?: string | null,
+      status?: string | null,
+      coverage?: string | null,
+      notes?: string[] | null,
+      searchTerms?: string[] | null,
+      fetched?: number | null,
+      matched?: number | null,
+      filtered?: number | null,
+      excludedByAuthor?: number | null,
+      excludedByCountry?: number | null,
+      withCountry?: number | null,
+      creditsCharged?: number | null,
+      creditsPerPage?: number | null,
+      creditsToInclude?: number | null,
+      linkCredits?: number | null,
+      errors?: {
+      } | null,
+      unevaluableFields?: string[] | null
+    }[] | null,
+    lookBackDays?: number | null,
+    maxCredits?: number | null,
+    error?: string | null,
+    errorCode?: string | string | string | string | string | string | string | string | string | string | null | null
+  } | null,
+  history?: {
+    id?: string | null,
+    days?: number | null,
+    status?: string | null,
+    reason?: string | string | string | string | null | null,
+    requestedAt?: string | null,
+    finishedAt?: string | null,
+    since?: string | null,
+    until?: string | null,
+    readBackTo?: string | null,
+    maxCredits?: number | null,
+    creditsCharged?: number | null,
+    passes?: number | null,
+    platforms?: {
+      platform?: string | null,
+      text?: string | null,
+      full?: boolean | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopCheck
+
+`savedQueries.stopCheck`
+
+Stop a saved query's running check. The batches it has kept stay, and stay charged; it stops once the batch it's judging ends, and that batch isn't kept or charged. Answers the check, or the latest one when none was running. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.socialfetch.api.savedQueries.stopCheck({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  reason?: string | string | string | string | string | string | string | string | string | string | string | string | null | null,
+  sentiment?: boolean | null,
+  insights?: boolean | null,
+  total?: number | null,
+  processed?: number | null,
+  checked?: number | null,
+  creditsCharged?: number | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopLookBack
+
+`savedQueries.stopLookBack`
+
+Stop a saved query's running history import (90 days or 12 months of past posts). A pass already going finishes and is charged for what it read; no more start. Answers its newest import, stopped, or as it was when none was running. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.socialfetch.api.savedQueries.stopLookBack({ id: 'sq_7c1d20aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  history?: {
+    id?: string | null,
+    days?: number | null,
+    status?: string | null,
+    reason?: string | string | string | string | null | null,
+    requestedAt?: string | null,
+    finishedAt?: string | null,
+    since?: string | null,
+    until?: string | null,
+    readBackTo?: string | null,
+    maxCredits?: number | null,
+    creditsCharged?: number | null,
+    passes?: number | null,
+    platforms?: {
+      platform?: string | null,
+      text?: string | null,
+      full?: boolean | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedQueries.update`
+
+Change any field of a saved query, including its query, schedule and status. Can raise what each run costs or restart paused runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.update({ id: 'sq_7c1d20aa', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `name` | `string` | No | A name for the query, shown in the dashboard and in alerts. |
+| `query` | `string` | No | The Boolean query. Check it for free first with `query.validate`. |
+| `syntax` | `native \| x \| onclusive \| talkwalker \| brandwatch \| meltwater` | No | Syntax the query is written in: `native` (Social Fetch's Boolean language), or another tool's to import: `x` (X search), `onclusive`, `talkwalker`, `brandwatch` (also Cision Social Listening) or `meltwater`. |
+| `platforms` | `(twitter \| reddit \| youtube \| tiktok \| linkedin \| instagram \| threads \| mastodon \| bluesky \| hackernews \| facebook \| google_news \| web \| dev_to \| substack \| stack_overflow \| lemmy \| spotify)[]` | No | Platforms to search. Empty means the eight social platforms a search covers when it names none (`twitter`, `reddit`, `youtube`, `tiktok`, `linkedin`, `instagram`, `threads`, `hackernews`); news, web, forums, podcasts and Facebook are searched only when named. |
+| `maxCreditsPerRun` | `number` | No | The most one run may charge, held while it runs as with `query.search`; what isn't used is given back. |
+| `cadenceMinutes` | `number` | No | Minutes between scheduled runs, from 15 to 10080 (a week). |
+| `monthlyCreditCap` | `number \| null` | No | The most all its runs may charge in a calendar month (UTC). Null for no cap beyond each run's. |
+| `webhookEndpointId` | `string \| null \| number` | No | — |
+| `alertThreshold` | `object \| null` | No | A volume alert: when a run brings the posts it found in the trailing `window` to at least `posts`, it sends the `saved_query.threshold` webhook event, at most once a window. The first run of a query or of a new wording doesn't alert (it finds the backlog). Null for none. |
+| `spikeSensitivity` | `low \| normal \| high` | No | How readily the spike alert fires, and which days its chart marks. `normal` (the default): at least 20 posts in 24 hours, 3 standard deviations above the usual day and twice it. `low`: at least 40 posts, 4 standard deviations and 3 times the usual day. `high`: at least 10 posts, 2 standard deviations and 1.5 times the usual day. The usual day is the mean of the 14 full UTC days before. |
+| `summaryLanguage` | `en \| es \| fr \| de \| it \| pt \| nl \| sv \| da \| no \| fi \| pl \| cs \| ro \| hu \| el \| tr \| ru \| uk \| ar \| he \| hi \| id \| th \| vi \| ja \| ko \| zh` | No | The language its summary's written text is in, as an ISO 639-1 code such as `en`, `es` or `tr`: the stories and causes AI writes for its daily or weekly summary. In the Listening app, posts in other languages can be shown in it too. Numbers and post text are left as they are. Default `en`. |
+| `negativeSpikeAlert` | `boolean` | No | Alert when negative posts jump: in 24 hours, at least 10 posts with negative sentiment, and a negative share at least 20 points above the share over the 14 full UTC days before (which must hold at least 20 posts with a sentiment). Sent as the `saved_query.spike` event with `kind` `negative`, at most once a day. Needs `sentiment` on. Default false. |
+| `alertDailyCap` | `number` | No | The most alert notifications (spike, negative-sentiment spike and volume alerts together) it sends a UTC day, to its webhook and by email. An alert past it is still recorded on the saved query but not sent, and the next one sent says how many were held back (`heldBack`). Default 3. |
+| `briefing` | `daily \| weekly \| null \| null` | No | A briefing on what it found: `daily` covers the day before (UTC) and comes at 08:00 UTC; `weekly` covers Monday to Sunday and comes on Monday at 08:00 UTC. It counts the posts, the change on the period before, the stories, each platform's posts, the loudest voices and the 5 most engaged posts, is shown on the query in the Listening app, and is sent to its webhook endpoint as the `saved_query.briefing` event. Only for an active query that ran in the period without failing. Null for none, the default. |
+| `briefingTime` | `object \| null` | No | When its briefing comes, and the time zone its days are in: a `daily` one covers the day before in that zone and comes at `hour`; a `weekly` one covers Monday to Sunday there and comes on Monday at `hour`. Null for 08:00 over UTC days, the default. |
+| `noise` | `(jobs \| giveaways \| crypto-spam \| spam \| copies)[]` | No | Kinds of post its runs leave out: `jobs` (job ads and job seekers' posts), `giveaways` (giveaway and contest entry posts), `crypto-spam` (crypto promotion and money scams), `spam` (spam and bots), `copies` (reposts and near-identical copies of a post the topic already has). Checked on each post after it's found, so a run costs the same. Empty, the default, leaves everything in. |
+| `sentiment` | `boolean` | No | Give each new match a sentiment estimate (positive, neutral or negative), for 1 credit per 10 matches given one, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. Only matches given one are charged. A match keeps its sentiment: it's never estimated or charged again. Default false. |
+| `lookUpFollowers` | `boolean` | No | Look up followers for top accounts: each run looks up the follower counts of up to 10 of its busiest accounts on YouTube, Threads and Bluesky, whose posts don't carry them, so reach counts them. 1 credit an account looked up, so at most 10 credits a run, on top of maxCreditsPerRun but within monthlyCreditCap when one is set. A count is reused for 7 days before the account is looked up again. Default false. |
+| `insights` | `object \| null` | No | Judge each new match: is it about what the query is about, what is it (a complaint, question, praise, buying, promotion or news), does it need a reply, is it a risk, and up to 3 yes/no questions of your own. 1 credit per 10 matches given them, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. A match keeps its insights: it's never judged or charged again. Matches not about it are still kept and returned; filter with `relevance`. With insights, alerts and spikes count only matches that aren't `unrelated`. Not available for zero-retention workspaces. |
+| `spokenVideos` | `number \| null` | No | Find spoken mentions: each run reads the transcripts of up to this many of the YouTube and TikTok videos it found (the most reach first, matched or not, 5 is a good start) and matches the query against what's said. A video it keeps gets the lines that say it (`spoken` on the match); a video only its speech matches is kept too, with `spoken.transcriptOnly`. Up to 5 credits a video, on top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. A video is read once: never again in later runs. Null or absent for off. |
+| `pageCheckPages` | `number \| null` | No | Read the web pages it finds: each run reads up to this many (new pages first, by search rank; 10 is a good start) and confirms the query is in each page's main text. A page gets the lines that say it, its own dates and, for a list, where the brand is in it (`page` on the match); a page that doesn't say it is marked `not_found` and left out of web counts. 1 credit a page, 1 more for one that links to a site the query names; a page that can't be read is free. On top of each run's maxCreditsPerRun but within monthlyCreditCap when one is set. |
+| `brief` | `string \| null` | No | What a relevant match is, in your own words (up to 500 characters), such as "People asking which project management tool to use for a small team. Not job ads or template sellers." Each run's new matches are judged against it by AI: relevant or not, with a short reason (`judgement` on each match). Free: a run judges up to 10 new matches for every credit it charges, and keeps any beyond that unjudged. Matches judged not relevant are still kept and returned; filter with `judgement`. A match keeps its judgement when the brief changes. Null or absent for none. |
+| `platformSearches` | `object \| null` | No | Searches each run makes on a platform instead of those planned from the query, by platform (`platformSearches` on `query.search`). Null for none: every platform searched as planned. |
+| `countries` | `(AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KP \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| XK \| YE \| YT \| ZA \| ZM \| ZW)[]` | No | Countries its runs keep posts from, as two-letter ISO 3166-1 codes such as `GB` (`countries` on `query.search`). Few posts can be placed: X's by the author's profile location, TikTok's by the video's region, Instagram's by a tagged place; other platforms give no country. With one country, YouTube and TikTok are searched for it. Empty, the default: anywhere. |
+| `unknownCountry` | `keep \| exclude` | No | With `countries`: `keep`, the default, keeps posts whose country isn't known; `exclude` leaves them out, and with them every post from a platform that gives no country. |
+| `ownAccounts` | `string[]` | No | The brand's own accounts ("This is us"), as `platform:handle` with the platform as posts name it (`twitter:exampleco`, `youtube:exampleco`; `x:` and `bsky:` are read as `twitter:` and `bluesky:`), at most 50. The app leaves their posts out of reply suggestions and calls them yours on the accounts map; they still count everywhere else. Compared without case and without `@`, and each kept once. Setting it replaces the list; an empty list clears it. |
+| `ownSites` | `string[]` | No | The brand's own websites, beyond those the query names, as domains (`example.com`, `blog.example.com`), at most 50. A site covers its subdomains. The app counts their pages as the brand's own, not as reviews or mentions. Read as hosts in lower case without a scheme, `www.` or a path, and each kept once. Setting it replaces the list; an empty list clears it. |
+| `status` | `active \| paused` | No | Pause or resume it. Resuming a `capped` or `broken` query tries again. Pausing a brand pauses its active competitors, and resuming it resumes those it paused. |
+| `competitorOf` | `string \| null` | No | Make it a competitor of another saved query (its brand), by id, so the brand's share of voice includes it; null to unlink it. A brand has at most 9 competitors, a competitor has none of its own, and a query with competitors can't become one. |
+
+<AccordionGroup>
+<Accordion title="alertThreshold full type">
+
+```text
+{
+  posts: number,
+  window: hour | day
+} | null
+```
+</Accordion>
+
+<Accordion title="briefingTime full type">
+
+```text
+{
+  hour: number,
+  timeZone: string
+} | null
+```
+</Accordion>
+
+<Accordion title="insights full type">
+
+```text
+{
+  about: string,
+  questions?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="platformSearches full type">
+
+```text
+{
+  twitter?: string[],
+  reddit?: string[],
+  youtube?: string[],
+  tiktok?: string[],
+  linkedin?: string[],
+  instagram?: string[],
+  threads?: string[],
+  mastodon?: string[],
+  bluesky?: string[],
+  hackernews?: string[],
+  google_news?: string[],
+  web?: string[],
+  dev_to?: string[],
+  substack?: string[],
+  stack_overflow?: string[],
+  lemmy?: string[],
+  spotify?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  query?: string | null,
+  syntax?: string | null,
+  normalizedQuery?: string | null,
+  versionId?: string | null,
+  platforms?: string[] | null,
+  maxCreditsPerRun?: number | null,
+  cadenceMinutes?: number | null,
+  monthlyCreditCap?: number | null,
+  spentThisMonth?: number | null,
+  status?: string | null,
+  statusReason?: string | null,
+  nextRunAt?: string | null,
+  lastRunAt?: string | null,
+  webhookEndpointId?: string | null,
+  alertThreshold?: {
+    posts?: number | null,
+    window?: string | null
+  } | null,
+  spikeSensitivity?: string | null,
+  summaryLanguage?: string | null,
+  negativeSpikeAlert?: boolean | null,
+  alertDailyCap?: number | null,
+  briefing?: string | string | null | null,
+  briefingTime?: {
+    hour?: number | null,
+    timeZone?: string | null
+  } | null,
+  noise?: string[] | null,
+  sentiment?: boolean | null,
+  lookUpFollowers?: boolean | null,
+  insights?: {
+    about?: string | null,
+    questions?: string[] | null
+  } | null,
+  spokenVideos?: number | null,
+  pageCheckPages?: number | null,
+  brief?: string | null,
+  platformSearches?: {
+    twitter?: string[] | null,
+    reddit?: string[] | null,
+    youtube?: string[] | null,
+    tiktok?: string[] | null,
+    linkedin?: string[] | null,
+    instagram?: string[] | null,
+    threads?: string[] | null,
+    mastodon?: string[] | null,
+    bluesky?: string[] | null,
+    hackernews?: string[] | null,
+    google_news?: string[] | null,
+    web?: string[] | null,
+    dev_to?: string[] | null,
+    substack?: string[] | null,
+    stack_overflow?: string[] | null,
+    lemmy?: string[] | null,
+    spotify?: string[] | null
+  } | null,
+  countries?: string[] | null,
+  unknownCountry?: string | null,
+  ownAccounts?: string[] | null,
+  ownSites?: string[] | null,
+  lookBack?: {
+    days?: number | null,
+    maxCredits?: number | null,
+    requestedAt?: string | null
+  } | null,
+  matchCount?: number | null,
+  exclusionCount?: number | null,
+  competitorOf?: string | null,
+  creditsWait?: {
+    since?: string | null,
+    lastRanAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannels
+
+`savedQueries.updateChannels`
+
+Add, change or remove the Slack and Teams channels a saved query's summary and alerts are posted to, by incoming-webhook URL, up to 5. Only Slack's and Teams' own webhook URLs are taken. A channel is turned off after 5 failed posts in a row; turn it back on with `enabled: true`. Free. Changes which Slack or Teams channels get posts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.updateChannels({
+	id: 'sq_7c1d20aa',
+	add: [{
+		url: 'https://example.webhook.office.com/webhookb2/abc',
+		name: 'Brand team',
+		summary: true,
+		alerts: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `add` | `object[]` | No | Channels to add, by webhook URL. One already on the list takes the choices sent. The list holds at most 5; a change past that is refused whole. |
+| `update` | `object[]` | No | Channels whose name or choices change, by id. One not on the list is ignored. |
+| `remove` | `string[]` | No | Channels to take off the list, by id. One not on it is ignored. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  url: string,
+  name?: string,
+  summary?: boolean,
+  alerts?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+  id: string | number,
+  name?: string,
+  summary?: boolean,
+  alerts?: boolean,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: number | null,
+  updated?: number | null,
+  removed?: number | null,
+  channels?: {
+    id?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    url?: string | null,
+    summary?: boolean | null,
+    alerts?: boolean | null,
+    status?: string | null,
+    consecutiveFailures?: number | null,
+    lastError?: string | null,
+    lastFailedAt?: string | null,
+    lastDeliveredAt?: string | null,
+    disabledAt?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  limit?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateExclusions
+
+`savedQueries.updateExclusions`
+
+Add or remove entries on a saved query's exclude list, up to 5,000 each a call and 50,000 on the list. From its next run, posts it names are left out before they're judged or kept, so they cost nothing beyond the search. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.socialfetch.api.savedQueries.updateExclusions({
+	id: 'sq_7c1d20aa',
+	add: [{ kind: 'domain', value: 'example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `add` | `object[]` | No | Entries to add, up to 5000. One already on the list is left as it is. The list holds at most 50000. |
+| `remove` | `object[]` | No | Entries to remove, up to 5000. One not on the list is ignored. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  kind: author | domain | community | keyword,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="remove full type">
+
+```text
+{
+  kind: author | domain | community | keyword,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: number | null,
+  removed?: number | null,
+  counts?: {
+    author?: number | null,
+    domain?: number | null,
+    community?: number | null,
+    keyword?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMatchWorkflow
+
+`savedQueries.updateMatchWorkflow`
+
+Assign some of a saved query's matches to a workspace member (or no one), give them a status (open, in_progress or done), or both, by mention.key, up to 100 a call. Each change is recorded on the match's activity, and a member assigned posts by someone else gets one email for the change. Free. Assigning a match emails the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.updateMatchWorkflow({
+	id: 'sq_7c1d20aa',
+	mentionKeys: ['twitter:1863000000000000000'],
+	status: 'done',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `mentionKeys` | `string[]` | Yes | The matches to change, by `mention.key`, up to 100. A key the saved query hasn't kept is ignored. |
+| `assignee` | `string \| null` | No | Who to assign them to: a workspace member's user id (as a match's `assignee.id` gives it), `me` for the API key's creator, or null to unassign them. Omit to leave assignments as they are. A member assigned posts by someone else gets one email for the change. |
+| `status` | `open \| in_progress \| done` | No | Their new status: `open`, `in_progress` or `done`. `done` is the app's Done. Omit to leave it as it is. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  matches?: number | null,
+  assigned?: number | null,
+  statusChanged?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecipients
+
+`savedQueries.updateRecipients`
+
+Add, change or remove the email addresses a saved query's summary and alerts go to, up to 10. A workspace member's verified address starts at once; any other is sent one confirmation email and gets nothing else until it confirms. At most one alert email a window, never one per post, and every email has a one-click unsubscribe. Free. Sends a confirmation email to each new address outside the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.updateRecipients({
+	id: 'sq_7c1d20aa',
+	add: [{ email: 'ada@example.com', summary: true, alerts: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `add` | `object[]` | No | Addresses to add, with what each gets. One already on the list keeps its status and takes the choices sent; a pending one is sent its confirmation again (a reminder) once a day has passed. One that unsubscribed is sent a new confirmation. One that declined is added but never emailed. Each address outside the workspace gets at most 2 confirmations for a topic, 1 a day and 3 in 30 days from all workspaces, and a workspace sends at most 20 a day and 100 in 30 days; a change that would pass one is refused whole (429, or 400 once a topic's two are spent). The list holds at most 10. |
+| `update` | `object[]` | No | Addresses on the list whose choices change. One not on the list is ignored. |
+| `remove` | `string[]` | No | Addresses to take off the list. One not on it is ignored. |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  email: string,
+  summary?: boolean,
+  alerts?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+  email: string,
+  summary?: boolean,
+  alerts?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: number | null,
+  updated?: number | null,
+  removed?: number | null,
+  confirmationsSent?: number | null,
+  recipients?: {
+    id?: string | null,
+    email?: string | null,
+    summary?: boolean | null,
+    alerts?: boolean | null,
+    status?: string | null,
+    confirmedAt?: string | null,
+    bouncedAt?: string | null,
+    createdAt?: string | null
+  }[] | null,
+  limit?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReviewPages
+
+`savedQueries.updateReviewPages`
+
+Follow review pages by URL, or stop following them by id, up to 20 a saved query. Each run then reads each page's new reviews (the first run looks back 30 days, at most 50 reviews a page) and keeps them as matches with their rating, charged at each review endpoint's price on top of the run's maxCredits and within its monthly cap. Managing them is free. Each followed page adds to what every run costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.savedQueries.updateReviewPages({
+	id: 'sq_7c1d20aa',
+	add: ['https://www.trustpilot.com/review/example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved query's id. |
+| `add` | `string[]` | No | Review page URLs to follow, such as `https://www.trustpilot.com/review/example.com`, `https://www.g2.com/products/slack/reviews`, an App Store or Google Play app page, a Tripadvisor hotel, restaurant or attraction page, `https://www.yelp.com/biz/…`, `https://store.steampowered.com/app/…` or `https://www.producthunt.com/products/…`. One already followed is left as it is. A saved query follows at most 20. |
+| `remove` | `string[]` | No | Ids of review pages to stop following. Reviews already kept stay. An id it doesn't follow is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: {
+    id?: string | null,
+    site?: string | null,
+    url?: string | null,
+    externalId?: string | null,
+    country?: string | null,
+    language?: string | null,
+    label?: string | null,
+    addedAt?: string | null,
+    lastSeenAt?: string | null,
+    lastFetchedAt?: string | null,
+    lastError?: string | null
+  }[] | null,
+  removed?: number | null,
+  reviewPages?: {
+    id?: string | null,
+    site?: string | null,
+    url?: string | null,
+    externalId?: string | null,
+    country?: string | null,
+    language?: string | null,
+    label?: string | null,
+    addedAt?: string | null,
+    lastSeenAt?: string | null,
+    lastFetchedAt?: string | null,
+    lastError?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
