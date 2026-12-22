@@ -191,4 +191,5 @@ export const endpoints = {
 	},
 	monitor: { getHealth: operation('monitor.getHealth') },
 	version: { list: operation('version.list') },
+	tasks: { downloadLog: operation('tasks.downloadLog') },
 };

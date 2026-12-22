@@ -20,124 +20,125 @@ const app = createCorsair({
 const result = await app.airflow.api.dags.list({"limit": 1, "offset": 0});
 ```
 
-Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for paginated resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look it up before retrying. Resuming scheduling can start queued work.
+Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for paginated resources. Set logical_date to null for a manual run or provide an ISO timestamp. Supply a unique dag_run_id and look it up before retrying. Resuming scheduling can start queued work. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
 
 [API reference](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html)
 
 | Operation | Risk | Purpose |
 | --- | --- | --- |
-| `dags.list` | read | Get Dags. |
-| `assets.list` | read | Get Assets. |
-| `assets.getAliases` | read | Get Asset Aliases. |
-| `assets.getEvents` | read | Get Asset Events. |
-| `assets.getQueuedEvents` | read | Get Asset Queued Events. |
-| `assets.get` | read | Get Asset. |
-| `dags.getAssetQueuedEvents` | read | Get Dag Asset Queued Events. |
-| `dags.getAssetQueuedEvent` | read | Get Dag Asset Queued Event. |
+| `dags.list` | read | Get all Dags. |
+| `assets.list` | read | Get assets. |
+| `assets.getAliases` | read | Get asset aliases. |
+| `assets.getEvents` | read | Get asset events. |
+| `assets.getQueuedEvents` | read | Get queued asset events for an asset. |
+| `assets.get` | read | Get an asset. |
+| `dags.getAssetQueuedEvents` | read | Get queued asset events for a Dag. |
+| `dags.getAssetQueuedEvent` | read | Get a queued asset event for a Dag. |
 | `backfills.list` | read | List Backfills. |
 | `backfills.get` | read | Get Backfill. |
-| `backfills.listDagRuns` | read | List Backfill Dag Runs. |
+| `backfills.listDagRuns` | read | List Dag runs associated with a backfill, including skipped slots. |
 | `dags.getRun` | read | Get Dag Run. |
-| `dags.getRuns` | read | Get Dag Runs. |
-| `dags.getUpstreamAssetEvents` | read | Get Upstream Asset Events. |
-| `dagBundles.list` | read | Get Dag Bundles. |
-| `dagBundles.get` | read | Get Dag Bundle. |
-| `dagStats.list` | read | Get Dag Stats. |
-| `dagWarnings.list` | read | List Dag Warnings. |
-| `dags.get` | read | Get Dag. |
-| `dags.getExtraLinks` | read | Get Extra Links. |
-| `jobs.list` | read | Get Jobs. |
-| `pools.get` | read | Get Pool. |
-| `pools.list` | read | Get Pools. |
-| `assets.listStateStore` | read | List Asset State Store. |
-| `assets.getStateStore` | read | Get Asset State Store. |
-| `dags.listTaskStateStore` | read | List Task State Store. |
-| `dags.getTaskStateStore` | read | Get Task State Store. |
-| `dags.getTaskInstance` | read | Get Task Instance. |
-| `dags.getMappedTaskInstances` | read | Get Mapped Task Instances. |
-| `dags.getTaskInstanceDependenciesByMapIndex` | read | Get Task Instance Dependencies. |
-| `dags.getTaskInstanceDependencies` | read | Get Task Instance Dependencies. |
-| `dags.getTaskInstanceTries` | read | Get Task Instance Tries. |
-| `dags.getMappedTaskInstanceTries` | read | Get Mapped Task Instance Tries. |
-| `dags.getMappedTaskInstance` | read | Get Mapped Task Instance. |
-| `dags.getTaskInstances` | read | Get Task Instances. |
-| `dags.getTaskInstanceTryDetails` | read | Get Task Instance Try Details. |
+| `dags.getRuns` | read | Get all Dag Runs. |
+| `dags.getUpstreamAssetEvents` | read | If dag run is asset-triggered, return the asset events that triggered it. |
+| `dagBundles.list` | read | List the Dag bundles Airflow knows about. |
+| `dagBundles.get` | read | Get a Dag bundle. |
+| `dagStats.list` | read | Get Dag statistics. |
+| `dagWarnings.list` | read | Get a list of Dag warnings. |
+| `dags.get` | read | Get basic information about a Dag. |
+| `dags.getExtraLinks` | read | Get extra links for task instance. |
+| `jobs.list` | read | Get all jobs. |
+| `pools.get` | read | Get a pool. |
+| `pools.list` | read | Get all pools entries. |
+| `assets.listStateStore` | read | List all state store entries for an asset. |
+| `assets.getStateStore` | read | Get a single asset state store entry. |
+| `dags.listTaskStateStore` | read | List all task state store entries for a task instance. |
+| `dags.getTaskStateStore` | read | Get a single task state store entry. |
+| `dags.getTaskInstance` | read | Get task instance. |
+| `dags.getMappedTaskInstances` | read | Get list of mapped task instances. |
+| `dags.getTaskInstanceDependenciesByMapIndex` | read | Get dependencies blocking task from getting scheduled. |
+| `dags.getTaskInstanceDependencies` | read | Get dependencies blocking task from getting scheduled. |
+| `dags.getTaskInstanceTries` | read | Get list of task instances history. |
+| `dags.getMappedTaskInstanceTries` | read | Get list of task instances history for a mapped task instance. |
+| `dags.getMappedTaskInstance` | read | Get task instance. |
+| `dags.getTaskInstances` | read | Get list of task instances. |
+| `dags.getTaskInstanceTryDetails` | read | Get task instance details by try number. |
 | `dags.getMappedTaskInstanceTryDetails` | read | Get Mapped Task Instance Try Details. |
-| `dags.getTasks` | read | Get Tasks. |
-| `dags.getTask` | read | Get Task. |
-| `dagTags.list` | read | Get Dag Tags. |
-| `dags.getVersionDiff` | read | Experimental: Compare what two stored versions of a Dag currently hold. |
-| `dags.getVersion` | read | Get Dag Version. |
-| `dags.getVersions` | read | Get Dag Versions. |
-| `dags.getHitlDetail` | read | Get Hitl Detail. |
-| `dags.getHitlDetailTryDetail` | read | Get Hitl Detail Try Detail. |
-| `dags.getHitlDetails` | read | Get Hitl Details. |
-| `runs.trigger` | destructive | Trigger a manual DAG run. |
-| `dags.setPaused` | destructive | Pause or resume DAG scheduling. |
-| `assets.getAlias` | read | Get Asset Alias. |
-| `assets.createEvent` | destructive | Create Asset Event. |
-| `assets.materializeAsset` | destructive | Materialize Asset. |
-| `assets.deleteQueuedEvents` | destructive | Delete Asset Queued Events. |
+| `dags.getTasks` | read | Get tasks for Dag. |
+| `dags.getTask` | read | Get simplified representation of a task. |
+| `dagTags.list` | read | Get all Dag tags. |
+| `dags.getVersionDiff` | read | 🚧 This is an experimental endpoint and may change or be removed without notice. |
+| `dags.getVersion` | read | Get one Dag Version. |
+| `dags.getVersions` | read | Get all Dag Versions. |
+| `dags.getHitlDetail` | read | Get a Human-in-the-loop detail of a specific task instance. |
+| `dags.getHitlDetailTryDetail` | read | Get a Human-in-the-loop detail of a specific task instance. |
+| `dags.getHitlDetails` | read | Get Human-in-the-loop details. |
+| `runs.trigger` | destructive | Trigger a Dag. |
+| `dags.setPaused` | destructive | Patch the specific Dag. |
+| `assets.getAlias` | read | Get an asset alias. |
+| `assets.createEvent` | destructive | Create asset events. |
+| `assets.materializeAsset` | destructive | Materialize an asset by triggering a Dag run that produces it. |
+| `assets.deleteQueuedEvents` | destructive | Delete queued asset events for an asset. |
 | `dags.deleteAssetQueuedEvents` | destructive | Delete Dag Asset Queued Events. |
-| `dags.deleteAssetQueuedEvent` | destructive | Delete Dag Asset Queued Event. |
+| `dags.deleteAssetQueuedEvent` | destructive | Delete a queued asset event for a Dag. |
 | `backfills.create` | destructive | Create Backfill. |
 | `backfills.pauseBackfill` | destructive | Pause Backfill. |
 | `backfills.unpauseBackfill` | destructive | Unpause Backfill. |
 | `backfills.cancel` | destructive | Cancel Backfill. |
 | `backfills.createDryRun` | read | Create Backfill Dry Run. |
-| `connections.delete` | destructive | Delete Connection. |
-| `connections.update` | destructive | Patch Connection. |
-| `connections.create` | write | Post Connection. |
-| `connections.bulk` | destructive | Bulk Connections. |
-| `connections.createDefaultConnections` | destructive | Create Default Connections. |
-| `dags.deleteRun` | destructive | Delete Dag Run. |
-| `dags.patchRun` | destructive | Patch Dag Run. |
-| `dags.bulkRuns` | destructive | Bulk Dag Runs. |
+| `connections.delete` | destructive | Delete a connection entry. |
+| `connections.update` | destructive | Update a connection entry. |
+| `connections.create` | destructive | Create connection entry. |
+| `connections.bulk` | destructive | Bulk create, update, and delete connections. |
+| `connections.createDefaultConnections` | destructive | Create default connections. |
+| `dags.deleteRun` | destructive | Delete a Dag Run entry. |
+| `dags.patchRun` | destructive | Modify a Dag Run. |
+| `dags.bulkRuns` | destructive | Bulk update or delete Dag Runs. |
 | `dags.clearDagRun` | destructive | Clear Dag Run. |
 | `dags.listRunsBatch` | read | Get List Dag Runs Batch. |
-| `dags.clearDagRuns` | destructive | Clear Dag Runs. |
-| `dags.clearDagRunPartitions` | destructive | Clear Dag Run Partitions. |
-| `dagBundles.getFiles` | read | Get Dag Bundle Files. |
-| `dags.update` | destructive | Patch Dags. |
-| `dags.delete` | destructive | Delete Dag. |
-| `dags.getDetails` | read | Get Dag Details. |
-| `dags.bulk` | destructive | Bulk Dags. |
-| `dags.favoriteDag` | write | Favorite Dag. |
-| `dags.unfavoriteDag` | write | Unfavorite Dag. |
+| `dags.clearDagRuns` | destructive | Clear multiple Dag Runs in a single request. |
+| `dags.clearDagRunPartitions` | destructive | Reset partition_key and partition_date fields on matching Dag Runs. |
+| `dagBundles.getFiles` | read | List the files in a Dag bundle, ordered by path. |
+| `dags.update` | destructive | Patch multiple Dags. |
+| `dags.delete` | destructive | Delete the specific Dag. |
+| `dags.getDetails` | read | Get details of Dag. |
+| `dags.bulk` | destructive | Bulk pause, resume, or drain Dags by id. |
+| `dags.favoriteDag` | write | Mark the Dag as favorite. |
+| `dags.unfavoriteDag` | write | Unmark the Dag as favorite. |
 | `eventLogs.get` | read | Get Event Log. |
-| `eventLogs.list` | read | Get Event Logs. |
-| `importErrors.get` | read | Get Import Error. |
-| `importErrors.list` | read | Get Import Errors. |
+| `eventLogs.list` | read | Get all Event Logs. |
+| `importErrors.get` | read | Get an import error. |
+| `importErrors.list` | read | Get all import errors. |
 | `plugins.list` | read | Get Plugins. |
 | `plugins.importErrors` | read | Import Errors. |
-| `pools.delete` | destructive | Delete Pool. |
-| `pools.update` | destructive | Patch Pool. |
-| `pools.create` | write | Post Pool. |
-| `pools.bulk` | destructive | Bulk Pools. |
-| `providers.list` | read | Get Providers. |
-| `assets.clearAssetStateStore` | destructive | Clear Asset State Store. |
-| `assets.setStateStore` | write | Set Asset State Store. |
-| `assets.deleteStateStore` | destructive | Delete Asset State Store. |
-| `dags.clearTaskStateStore` | destructive | Clear Task State Store. |
-| `dags.patchTaskStateStore` | write | Patch Task State Store. |
-| `dags.deleteTaskStateStore` | destructive | Delete Task State Store. |
-| `dags.patchTaskInstance` | destructive | Patch Task Instance. |
-| `dags.deleteTaskInstance` | destructive | Delete Task Instance. |
-| `dags.patchTaskInstanceByMapIndex` | destructive | Patch Task Instance. |
-| `dags.bulkTaskInstances` | destructive | Bulk Task Instances. |
+| `pools.delete` | destructive | Delete a pool entry. |
+| `pools.update` | destructive | Update a Pool. |
+| `pools.create` | destructive | Create a Pool. |
+| `pools.bulk` | destructive | Bulk create, update, and delete pools. |
+| `providers.list` | read | Get providers. |
+| `assets.clearAssetStateStore` | destructive | Delete all state store keys for an asset. |
+| `assets.setStateStore` | destructive | Set an asset state store value. |
+| `assets.deleteStateStore` | destructive | Delete a single asset state store key. |
+| `dags.clearTaskStateStore` | destructive | Delete all task state store keys for a task instance. |
+| `dags.patchTaskStateStore` | destructive | Update the value of an existing task state store key. |
+| `dags.deleteTaskStateStore` | destructive | Delete a single task state store key. |
+| `dags.patchTaskInstance` | destructive | Update a task instance. |
+| `dags.deleteTaskInstance` | destructive | Delete a task instance. |
+| `dags.patchTaskInstanceByMapIndex` | destructive | Update a task instance. |
+| `dags.bulkTaskInstances` | destructive | Bulk update, and delete task instances. |
 | `dags.listTaskInstancesBatch` | read | Get Task Instances Batch. |
-| `dags.clearTaskInstances` | destructive | Post Clear Task Instances. |
-| `dags.patchTaskGroupInstances` | destructive | Patch Task Group Instances. |
-| `dags.patchTaskGroupInstancesDryRun` | read | Patch Task Group Instances Dry Run. |
-| `dags.patchTaskInstanceDryRunByMapIndex` | destructive | Patch Task Instance Dry Run. |
-| `dags.patchTaskInstanceDryRun` | read | Patch Task Instance Dry Run. |
-| `variables.delete` | destructive | Delete Variable. |
-| `variables.update` | destructive | Patch Variable. |
-| `variables.create` | write | Post Variable. |
-| `variables.bulk` | destructive | Bulk Variables. |
-| `dags.getLog` | read | Get Log. |
-| `dags.getExternalLogUrl` | read | Get External Log Url. |
-| `dags.reparse` | destructive | Reparse Dag File. |
-| `dags.updateHitlDetail` | destructive | Update Hitl Detail. |
+| `dags.clearTaskInstances` | destructive | Clear task instances. |
+| `dags.patchTaskGroupInstances` | destructive | Update the state of all task instances in a task group. |
+| `dags.patchTaskGroupInstancesDryRun` | read | Dry-run of updating the state of all task instances in a task group. |
+| `dags.patchTaskInstanceDryRunByMapIndex` | destructive | Update a task instance dry_run mode. |
+| `dags.patchTaskInstanceDryRun` | read | Update a task instance dry_run mode. |
+| `variables.delete` | destructive | Delete a variable entry. |
+| `variables.update` | destructive | Update a variable by key. |
+| `variables.create` | destructive | Create a variable. |
+| `variables.bulk` | destructive | Bulk create, update, and delete variables. |
+| `dags.getLog` | read | Get logs for a specific task instance. |
+| `dags.getExternalLogUrl` | read | Get external log URL for a specific task instance. |
+| `dags.reparse` | destructive | Request re-parsing a Dag file. |
+| `dags.updateHitlDetail` | destructive | Update a Human-in-the-loop detail. |
 | `monitor.getHealth` | read | Get Health. |
-| `version.list` | read | Get Version. |
+| `version.list` | read | Get version information. |
+| `tasks.downloadLog` | read | Download the task attempt log. Set full_content to retrieve the complete log. |

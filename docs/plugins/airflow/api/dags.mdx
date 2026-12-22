@@ -13,7 +13,7 @@ Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists ev
 
 `dags.bulk`
 
-Bulk Dags.
+Bulk pause, resume, or drain Dags by id.
 
 **Risk:** `destructive`
 
@@ -63,7 +63,7 @@ await corsair.airflow.api.dags.bulk({
 
 `dags.bulkRuns`
 
-Bulk Dag Runs.
+Bulk update or delete Dag Runs.
 
 **Risk:** `destructive`
 
@@ -83,7 +83,7 @@ await corsair.airflow.api.dags.bulkRuns({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -115,7 +115,7 @@ await corsair.airflow.api.dags.bulkRuns({
 
 `dags.bulkTaskInstances`
 
-Bulk Task Instances.
+Bulk update, and delete task instances.
 
 **Risk:** `destructive`
 
@@ -136,8 +136,8 @@ await corsair.airflow.api.dags.bulkTaskInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -185,8 +185,8 @@ await corsair.airflow.api.dags.clearDagRun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -215,7 +215,7 @@ await corsair.airflow.api.dags.clearDagRun({
 
 `dags.clearDagRunPartitions`
 
-Clear Dag Run Partitions.
+Reset partition_key and partition_date fields on matching Dag Runs.
 
 **Risk:** `destructive`
 
@@ -230,7 +230,7 @@ await corsair.airflow.api.dags.clearDagRunPartitions({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -241,7 +241,7 @@ await corsair.airflow.api.dags.clearDagRunPartitions({
   partition_key?: string | null,
   partition_date_start?: string | null,
   partition_date_end?: string | null,
-  run_id?: string | null,
+  run_id?: string | number | null,
   clear_task_instances?: boolean,
   dry_run?: boolean
 }
@@ -267,7 +267,7 @@ await corsair.airflow.api.dags.clearDagRunPartitions({
 
 `dags.clearDagRuns`
 
-Clear Dag Runs.
+Clear multiple Dag Runs in a single request.
 
 **Risk:** `destructive`
 
@@ -282,7 +282,7 @@ await corsair.airflow.api.dags.clearDagRuns({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -315,7 +315,7 @@ await corsair.airflow.api.dags.clearDagRuns({
 
 `dags.clearTaskInstances`
 
-Post Clear Task Instances.
+Clear task instances.
 
 **Risk:** `destructive`
 
@@ -330,7 +330,7 @@ await corsair.airflow.api.dags.clearTaskInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -345,11 +345,11 @@ await corsair.airflow.api.dags.clearTaskInstances({
   only_running?: boolean,
   reset_dag_runs?: boolean,
   task_ids?: JsonValue[] | null,
-  task_group_id?: string | null,
+  task_group_id?: string | number | null,
   task_instance_ids?: string[] | null,
   whole_expansion_ids?: string[],
   include_later_loop_iterations?: boolean,
-  dag_run_id?: string | null,
+  dag_run_id?: string | number | null,
   include_upstream?: boolean,
   include_downstream?: boolean,
   include_future?: boolean,
@@ -383,7 +383,7 @@ await corsair.airflow.api.dags.clearTaskInstances({
 
 `dags.clearTaskStateStore`
 
-Clear Task State Store.
+Delete all task state store keys for a task instance.
 
 **Risk:** `destructive`
 
@@ -395,11 +395,11 @@ await corsair.airflow.api.dags.clearTaskStateStore({ dag_id: 'daily_report', dag
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `all_map_indices` | `boolean` | No | — |
 
@@ -414,7 +414,7 @@ await corsair.airflow.api.dags.clearTaskStateStore({ dag_id: 'daily_report', dag
 
 `dags.delete`
 
-Delete Dag.
+Delete the specific Dag.
 
 **Risk:** `destructive`
 
@@ -426,7 +426,7 @@ await corsair.airflow.api.dags.delete({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 
 
 
@@ -439,7 +439,7 @@ await corsair.airflow.api.dags.delete({ dag_id: 'daily_report' });
 
 `dags.deleteAssetQueuedEvent`
 
-Delete Dag Asset Queued Event.
+Delete a queued asset event for a Dag.
 
 **Risk:** `destructive`
 
@@ -451,8 +451,8 @@ await corsair.airflow.api.dags.deleteAssetQueuedEvent({ dag_id: 'daily_report', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `asset_id` | `number` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `before` | `string` | No | — |
 
 
@@ -478,7 +478,7 @@ await corsair.airflow.api.dags.deleteAssetQueuedEvents({ dag_id: 'daily_report' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `before` | `string` | No | — |
 
 
@@ -492,7 +492,7 @@ await corsair.airflow.api.dags.deleteAssetQueuedEvents({ dag_id: 'daily_report' 
 
 `dags.deleteRun`
 
-Delete Dag Run.
+Delete a Dag Run entry.
 
 **Risk:** `destructive`
 
@@ -504,8 +504,8 @@ await corsair.airflow.api.dags.deleteRun({ dag_id: 'daily_report', dag_run_id: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 
 
 
@@ -518,7 +518,7 @@ await corsair.airflow.api.dags.deleteRun({ dag_id: 'daily_report', dag_run_id: '
 
 `dags.deleteTaskInstance`
 
-Delete Task Instance.
+Delete a task instance.
 
 **Risk:** `destructive`
 
@@ -530,11 +530,11 @@ await corsair.airflow.api.dags.deleteTaskInstance({ dag_id: 'daily_report', dag_
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -548,7 +548,7 @@ await corsair.airflow.api.dags.deleteTaskInstance({ dag_id: 'daily_report', dag_
 
 `dags.deleteTaskStateStore`
 
-Delete Task State Store.
+Delete a single task state store key.
 
 **Risk:** `destructive`
 
@@ -566,11 +566,11 @@ await corsair.airflow.api.dags.deleteTaskStateStore({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `key` | `string` | Yes | — |
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -584,7 +584,7 @@ await corsair.airflow.api.dags.deleteTaskStateStore({
 
 `dags.favoriteDag`
 
-Favorite Dag.
+Mark the Dag as favorite.
 
 **Risk:** `write`
 
@@ -596,7 +596,7 @@ await corsair.airflow.api.dags.favoriteDag({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 
 
 
@@ -609,7 +609,7 @@ await corsair.airflow.api.dags.favoriteDag({ dag_id: 'daily_report' });
 
 `dags.get`
 
-Get Dag.
+Get basic information about a Dag.
 
 **Risk:** `read`
 
@@ -621,7 +621,7 @@ await corsair.airflow.api.dags.get({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 
 
 
@@ -629,7 +629,7 @@ await corsair.airflow.api.dags.get({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `dag_display_name` | `string \| null` | No | — |
 | `is_paused` | `boolean \| null` | No | — |
 | `scheduling_state` | `string \| null` | No | — |
@@ -664,7 +664,7 @@ await corsair.airflow.api.dags.get({ dag_id: 'daily_report' });
 ```text
 {
   name?: string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   dag_display_name?: string | null
 }[] | null
 ```
@@ -679,7 +679,7 @@ await corsair.airflow.api.dags.get({ dag_id: 'daily_report' });
 
 `dags.getAssetQueuedEvent`
 
-Get Dag Asset Queued Event.
+Get a queued asset event for a Dag.
 
 **Risk:** `read`
 
@@ -691,8 +691,8 @@ await corsair.airflow.api.dags.getAssetQueuedEvent({ dag_id: 'daily_report', ass
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `asset_id` | `number` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `asset_id` | `string \| number` | Yes | — |
 | `before` | `string` | No | — |
 
 
@@ -701,7 +701,7 @@ await corsair.airflow.api.dags.getAssetQueuedEvent({ dag_id: 'daily_report', ass
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `asset_id` | `number \| string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `dag_display_name` | `string \| null` | No | — |
@@ -714,7 +714,7 @@ await corsair.airflow.api.dags.getAssetQueuedEvent({ dag_id: 'daily_report', ass
 
 `dags.getAssetQueuedEvents`
 
-Get Dag Asset Queued Events.
+Get queued asset events for a Dag.
 
 **Risk:** `read`
 
@@ -726,7 +726,7 @@ await corsair.airflow.api.dags.getAssetQueuedEvents({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `before` | `string` | No | — |
 
 
@@ -743,7 +743,7 @@ await corsair.airflow.api.dags.getAssetQueuedEvents({ dag_id: 'daily_report' });
 
 ```text
 {
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   asset_id?: number | string | null,
   created_at?: string | null,
   dag_display_name?: string | null
@@ -760,7 +760,7 @@ await corsair.airflow.api.dags.getAssetQueuedEvents({ dag_id: 'daily_report' });
 
 `dags.getDetails`
 
-Get Dag Details.
+Get details of Dag.
 
 **Risk:** `read`
 
@@ -772,7 +772,7 @@ await corsair.airflow.api.dags.getDetails({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 
 
 
@@ -780,7 +780,7 @@ await corsair.airflow.api.dags.getDetails({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `dag_display_name` | `string \| null` | No | — |
 | `is_paused` | `boolean \| null` | No | — |
 | `scheduling_state` | `string \| null` | No | — |
@@ -839,7 +839,7 @@ await corsair.airflow.api.dags.getDetails({ dag_id: 'daily_report' });
 
 `dags.getExternalLogUrl`
 
-Get External Log Url.
+Get external log URL for a specific task instance.
 
 **Risk:** `read`
 
@@ -856,12 +856,12 @@ await corsair.airflow.api.dags.getExternalLogUrl({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `try_number` | `number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -880,7 +880,7 @@ await corsair.airflow.api.dags.getExternalLogUrl({
 
 `dags.getExtraLinks`
 
-Get Extra Links.
+Get extra links for task instance.
 
 **Risk:** `read`
 
@@ -892,11 +892,11 @@ await corsair.airflow.api.dags.getExtraLinks({ dag_id: 'daily_report', dag_run_i
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `try_number` | `number` | No | — |
 
@@ -916,7 +916,7 @@ await corsair.airflow.api.dags.getExtraLinks({ dag_id: 'daily_report', dag_run_i
 
 `dags.getHitlDetail`
 
-Get Hitl Detail.
+Get a Human-in-the-loop detail of a specific task instance.
 
 **Risk:** `read`
 
@@ -933,11 +933,11 @@ await corsair.airflow.api.dags.getHitlDetail({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -963,7 +963,7 @@ await corsair.airflow.api.dags.getHitlDetail({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 }[] | null
 ```
@@ -973,7 +973,7 @@ await corsair.airflow.api.dags.getHitlDetail({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 } | null
 ```
@@ -983,16 +983,16 @@ await corsair.airflow.api.dags.getHitlDetail({
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   in_loop?: boolean | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   logical_date?: string | null,
@@ -1028,7 +1028,7 @@ await corsair.airflow.api.dags.getHitlDetail({
   } | null,
   triggerer_job?: {
     id?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     state?: string | null,
     job_type?: string | null,
     start_date?: string | null,
@@ -1042,9 +1042,9 @@ await corsair.airflow.api.dags.getHitlDetail({
     dag_display_name?: string | null
   } | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -1067,7 +1067,7 @@ await corsair.airflow.api.dags.getHitlDetail({
 
 `dags.getHitlDetails`
 
-Get Hitl Details.
+Get Human-in-the-loop details.
 
 **Risk:** `read`
 
@@ -1084,16 +1084,16 @@ await corsair.airflow.api.dags.getHitlDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `order_by` | `string \| string[]` | No | — |
 | `dag_id_pattern` | `string` | No | — |
 | `dag_id_prefix_pattern` | `string` | No | — |
-| `task_id` | `string` | No | — |
+| `task_id` | `string \| number` | No | — |
 | `task_id_pattern` | `string` | No | — |
 | `task_id_prefix_pattern` | `string` | No | — |
 | `map_index` | `number` | No | — |
@@ -1128,24 +1128,24 @@ await corsair.airflow.api.dags.getHitlDetails({
   defaults?: string[] | null,
   multiple?: boolean | null,
   assigned_users?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   }[] | null,
   created_at?: string | null,
   responded_by_user?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   responded_at?: string | null,
   chosen_options?: string[] | null,
   response_received?: boolean | null,
   task_instance?: {
-    id?: string | null,
-    task_id?: string | null,
-    dag_id?: string | null,
-    dag_run_id?: string | null,
+    id?: string | number | null,
+    task_id?: string | number | null,
+    dag_id?: string | number | null,
+    dag_run_id?: string | number | null,
     map_index?: number | string | null,
-    region_id?: string | null,
+    region_id?: string | number | null,
     region_index?: number | string | null,
     in_loop?: boolean | null,
     logical_date?: string | null,
@@ -1188,7 +1188,7 @@ await corsair.airflow.api.dags.getHitlDetails({
 
 `dags.getHitlDetailTryDetail`
 
-Get Hitl Detail Try Detail.
+Get a Human-in-the-loop detail of a specific task instance.
 
 **Risk:** `read`
 
@@ -1206,12 +1206,12 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
 | `try_number` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -1237,7 +1237,7 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 }[] | null
 ```
@@ -1247,7 +1247,7 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null
 } | null
 ```
@@ -1257,15 +1257,15 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   start_date?: string | null,
@@ -1288,9 +1288,9 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
   pid?: number | string | null,
   executor?: string | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -1313,7 +1313,7 @@ await corsair.airflow.api.dags.getHitlDetailTryDetail({
 
 `dags.getLog`
 
-Get Log.
+Get logs for a specific task instance.
 
 **Risk:** `read`
 
@@ -1330,14 +1330,14 @@ await corsair.airflow.api.dags.getLog({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `try_number` | `number` | Yes | — |
 | `full_content` | `boolean` | No | — |
 | `token` | `string` | No | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -1356,7 +1356,7 @@ await corsair.airflow.api.dags.getLog({
 
 `dags.getMappedTaskInstance`
 
-Get Mapped Task Instance.
+Get task instance.
 
 **Risk:** `read`
 
@@ -1373,11 +1373,11 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -1386,12 +1386,12 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `task_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
-| `dag_run_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
 | `map_index` | `number \| string \| null` | No | — |
-| `region_id` | `string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
 | `region_index` | `number \| string \| null` | No | — |
 | `in_loop` | `boolean \| null` | No | — |
 | `loop_iteration` | `object \| null` | No | — |
@@ -1430,7 +1430,7 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 
 ```text
 {
-  loop_id?: string | null,
+  loop_id?: string | number | null,
   iteration?: number | string | null
 } | null
 ```
@@ -1455,7 +1455,7 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 ```text
 {
   id?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   state?: string | null,
   job_type?: string | null,
   start_date?: string | null,
@@ -1475,9 +1475,9 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -1496,7 +1496,7 @@ await corsair.airflow.api.dags.getMappedTaskInstance({
 
 `dags.getMappedTaskInstances`
 
-Get Mapped Task Instances.
+Get list of mapped task instances.
 
 **Risk:** `read`
 
@@ -1514,10 +1514,10 @@ await corsair.airflow.api.dags.getMappedTaskInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `run_after_gte` | `string` | No | — |
 | `run_after_gt` | `string` | No | — |
@@ -1580,16 +1580,16 @@ await corsair.airflow.api.dags.getMappedTaskInstances({
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   in_loop?: boolean | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   logical_date?: string | null,
@@ -1625,7 +1625,7 @@ await corsair.airflow.api.dags.getMappedTaskInstances({
   } | null,
   triggerer_job?: {
     id?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     state?: string | null,
     job_type?: string | null,
     start_date?: string | null,
@@ -1639,9 +1639,9 @@ await corsair.airflow.api.dags.getMappedTaskInstances({
     dag_display_name?: string | null
   } | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -1664,7 +1664,7 @@ await corsair.airflow.api.dags.getMappedTaskInstances({
 
 `dags.getMappedTaskInstanceTries`
 
-Get Mapped Task Instance Tries.
+Get list of task instances history for a mapped task instance.
 
 **Risk:** `read`
 
@@ -1681,11 +1681,11 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTries({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -1702,15 +1702,15 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTries({
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   start_date?: string | null,
@@ -1733,9 +1733,9 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTries({
   pid?: number | string | null,
   executor?: string | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -1776,12 +1776,12 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTryDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `task_try_number` | `number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -1790,12 +1790,12 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTryDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `task_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
-| `dag_run_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
 | `map_index` | `number \| string \| null` | No | — |
-| `region_id` | `string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
 | `region_index` | `number \| string \| null` | No | — |
 | `loop_iteration` | `object \| null` | No | — |
 | `start_date` | `string \| null` | No | — |
@@ -1827,7 +1827,7 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTryDetails({
 
 ```text
 {
-  loop_id?: string | null,
+  loop_id?: string | number | null,
   iteration?: number | string | null
 } | null
 ```
@@ -1837,9 +1837,9 @@ await corsair.airflow.api.dags.getMappedTaskInstanceTryDetails({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -1870,8 +1870,8 @@ await corsair.airflow.api.dags.getRun({ dag_id: 'daily_report', dag_run_id: 'man
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 
 
 
@@ -1879,8 +1879,8 @@ await corsair.airflow.api.dags.getRun({ dag_id: 'daily_report', dag_run_id: 'man
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_run_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `logical_date` | `string \| null` | No | — |
 | `queued_at` | `string \| null` | No | — |
 | `start_date` | `string \| null` | No | — |
@@ -1907,9 +1907,9 @@ await corsair.airflow.api.dags.getRun({ dag_id: 'daily_report', dag_run_id: 'man
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -1928,7 +1928,7 @@ await corsair.airflow.api.dags.getRun({ dag_id: 'daily_report', dag_run_id: 'man
 
 `dags.getRuns`
 
-Get Dag Runs.
+Get all Dag Runs.
 
 **Risk:** `read`
 
@@ -1940,7 +1940,7 @@ await corsair.airflow.api.dags.getRuns({ dag_id: 'daily_report', limit: 1, offse
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `partition_date_gte` | `string` | No | — |
 | `partition_date_lte` | `string` | No | — |
 | `cursor` | `string` | No | — |
@@ -2006,8 +2006,8 @@ await corsair.airflow.api.dags.getRuns({ dag_id: 'daily_report', limit: 1, offse
 
 ```text
 {
-  dag_run_id?: string | null,
-  dag_id?: string | null,
+  dag_run_id?: string | number | null,
+  dag_id?: string | number | null,
   logical_date?: string | null,
   queued_at?: string | null,
   start_date?: string | null,
@@ -2023,9 +2023,9 @@ await corsair.airflow.api.dags.getRuns({ dag_id: 'daily_report', limit: 1, offse
   triggering_user_name?: string | null,
   note?: string | null,
   dag_versions?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -2050,7 +2050,7 @@ await corsair.airflow.api.dags.getRuns({ dag_id: 'daily_report', limit: 1, offse
 
 `dags.getTask`
 
-Get Task.
+Get simplified representation of a task.
 
 **Risk:** `read`
 
@@ -2062,8 +2062,8 @@ await corsair.airflow.api.dags.getTask({ dag_id: 'daily_report', task_id: 'aggre
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `version_number` | `number` | No | — |
 
 
@@ -2072,7 +2072,7 @@ await corsair.airflow.api.dags.getTask({ dag_id: 'daily_report', task_id: 'aggre
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `task_id` | `string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
 | `owner` | `string \| null` | No | — |
 | `start_date` | `string \| null` | No | — |
 | `end_date` | `string \| null` | No | — |
@@ -2130,7 +2130,7 @@ await corsair.airflow.api.dags.getTask({ dag_id: 'daily_report', task_id: 'aggre
 
 `dags.getTaskInstance`
 
-Get Task Instance.
+Get task instance.
 
 **Risk:** `read`
 
@@ -2142,10 +2142,10 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2154,12 +2154,12 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `task_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
-| `dag_run_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
 | `map_index` | `number \| string \| null` | No | — |
-| `region_id` | `string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
 | `region_index` | `number \| string \| null` | No | — |
 | `in_loop` | `boolean \| null` | No | — |
 | `loop_iteration` | `object \| null` | No | — |
@@ -2198,7 +2198,7 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 
 ```text
 {
-  loop_id?: string | null,
+  loop_id?: string | number | null,
   iteration?: number | string | null
 } | null
 ```
@@ -2223,7 +2223,7 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 ```text
 {
   id?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   state?: string | null,
   job_type?: string | null,
   start_date?: string | null,
@@ -2243,9 +2243,9 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -2264,7 +2264,7 @@ await corsair.airflow.api.dags.getTaskInstance({ dag_id: 'daily_report', dag_run
 
 `dags.getTaskInstanceDependencies`
 
-Get Task Instance Dependencies.
+Get dependencies blocking task from getting scheduled.
 
 **Risk:** `read`
 
@@ -2276,11 +2276,11 @@ await corsair.airflow.api.dags.getTaskInstanceDependencies({ dag_id: 'daily_repo
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2311,7 +2311,7 @@ await corsair.airflow.api.dags.getTaskInstanceDependencies({ dag_id: 'daily_repo
 
 `dags.getTaskInstanceDependenciesByMapIndex`
 
-Get Task Instance Dependencies.
+Get dependencies blocking task from getting scheduled.
 
 **Risk:** `read`
 
@@ -2328,11 +2328,11 @@ await corsair.airflow.api.dags.getTaskInstanceDependenciesByMapIndex({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2363,7 +2363,7 @@ await corsair.airflow.api.dags.getTaskInstanceDependenciesByMapIndex({
 
 `dags.getTaskInstances`
 
-Get Task Instances.
+Get list of task instances.
 
 **Risk:** `read`
 
@@ -2380,14 +2380,14 @@ await corsair.airflow.api.dags.getTaskInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
-| `loop_id` | `string` | No | — |
+| `loop_id` | `string \| number` | No | — |
 | `iteration` | `number` | No | — |
 | `cursor` | `string` | No | — |
-| `task_id` | `string` | No | — |
+| `task_id` | `string \| number` | No | — |
 | `run_after_gte` | `string` | No | — |
 | `run_after_gt` | `string` | No | — |
 | `run_after_lte` | `string` | No | — |
@@ -2414,7 +2414,7 @@ await corsair.airflow.api.dags.getTaskInstances({
 | `duration_lt` | `number` | No | — |
 | `task_display_name_pattern` | `string` | No | — |
 | `task_display_name_prefix_pattern` | `string` | No | — |
-| `task_group_id` | `string` | No | — |
+| `task_group_id` | `string \| number` | No | — |
 | `dag_id_pattern` | `string` | No | — |
 | `dag_id_prefix_pattern` | `string` | No | — |
 | `run_id_pattern` | `string` | No | — |
@@ -2457,16 +2457,16 @@ await corsair.airflow.api.dags.getTaskInstances({
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   in_loop?: boolean | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   logical_date?: string | null,
@@ -2502,7 +2502,7 @@ await corsair.airflow.api.dags.getTaskInstances({
   } | null,
   triggerer_job?: {
     id?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     state?: string | null,
     job_type?: string | null,
     start_date?: string | null,
@@ -2516,9 +2516,9 @@ await corsair.airflow.api.dags.getTaskInstances({
     dag_display_name?: string | null
   } | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -2541,7 +2541,7 @@ await corsair.airflow.api.dags.getTaskInstances({
 
 `dags.getTaskInstanceTries`
 
-Get Task Instance Tries.
+Get list of task instances history.
 
 **Risk:** `read`
 
@@ -2553,11 +2553,11 @@ await corsair.airflow.api.dags.getTaskInstanceTries({ dag_id: 'daily_report', da
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2574,15 +2574,15 @@ await corsair.airflow.api.dags.getTaskInstanceTries({ dag_id: 'daily_report', da
 
 ```text
 {
-  id?: string | null,
-  task_id?: string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
+  id?: string | number | null,
+  task_id?: string | number | null,
+  dag_id?: string | number | null,
+  dag_run_id?: string | number | null,
   map_index?: number | string | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | string | null,
   loop_iteration?: {
-    loop_id?: string | null,
+    loop_id?: string | number | null,
     iteration?: number | string | null
   } | null,
   start_date?: string | null,
@@ -2605,9 +2605,9 @@ await corsair.airflow.api.dags.getTaskInstanceTries({ dag_id: 'daily_report', da
   pid?: number | string | null,
   executor?: string | null,
   dag_version?: {
-    id?: string | null,
+    id?: string | number | null,
     version_number?: number | string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     bundle_name?: string | null,
     bundle_version?: string | null,
     created_at?: string | null,
@@ -2630,7 +2630,7 @@ await corsair.airflow.api.dags.getTaskInstanceTries({ dag_id: 'daily_report', da
 
 `dags.getTaskInstanceTryDetails`
 
-Get Task Instance Try Details.
+Get task instance details by try number.
 
 **Risk:** `read`
 
@@ -2647,12 +2647,12 @@ await corsair.airflow.api.dags.getTaskInstanceTryDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `task_try_number` | `number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2661,12 +2661,12 @@ await corsair.airflow.api.dags.getTaskInstanceTryDetails({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `task_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
-| `dag_run_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
 | `map_index` | `number \| string \| null` | No | — |
-| `region_id` | `string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
 | `region_index` | `number \| string \| null` | No | — |
 | `loop_iteration` | `object \| null` | No | — |
 | `start_date` | `string \| null` | No | — |
@@ -2698,7 +2698,7 @@ await corsair.airflow.api.dags.getTaskInstanceTryDetails({
 
 ```text
 {
-  loop_id?: string | null,
+  loop_id?: string | number | null,
   iteration?: number | string | null
 } | null
 ```
@@ -2708,9 +2708,9 @@ await corsair.airflow.api.dags.getTaskInstanceTryDetails({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -2729,7 +2729,7 @@ await corsair.airflow.api.dags.getTaskInstanceTryDetails({
 
 `dags.getTasks`
 
-Get Tasks.
+Get tasks for Dag.
 
 **Risk:** `read`
 
@@ -2741,7 +2741,7 @@ await corsair.airflow.api.dags.getTasks({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `order_by` | `string` | No | — |
 
 
@@ -2758,7 +2758,7 @@ await corsair.airflow.api.dags.getTasks({ dag_id: 'daily_report' });
 
 ```text
 {
-  task_id?: string | null,
+  task_id?: string | number | null,
   owner?: string | null,
   start_date?: string | null,
   end_date?: string | null,
@@ -2804,7 +2804,7 @@ await corsair.airflow.api.dags.getTasks({ dag_id: 'daily_report' });
 
 `dags.getTaskStateStore`
 
-Get Task State Store.
+Get a single task state store entry.
 
 **Risk:** `read`
 
@@ -2822,11 +2822,11 @@ await corsair.airflow.api.dags.getTaskStateStore({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `key` | `string` | Yes | — |
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 
 
@@ -2846,7 +2846,7 @@ await corsair.airflow.api.dags.getTaskStateStore({
 
 `dags.getUpstreamAssetEvents`
 
-Get Upstream Asset Events.
+If dag run is asset-triggered, return the asset events that triggered it.
 
 **Risk:** `read`
 
@@ -2858,8 +2858,8 @@ await corsair.airflow.api.dags.getUpstreamAssetEvents({ dag_id: 'daily_report', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 
 
 
@@ -2879,16 +2879,16 @@ await corsair.airflow.api.dags.getUpstreamAssetEvents({ dag_id: 'daily_report', 
   asset_id?: number | string | null,
   name?: string | null,
   group?: string | null,
-  source_task_id?: string | null,
-  source_dag_id?: string | null,
-  source_run_id?: string | null,
+  source_task_id?: string | number | null,
+  source_dag_id?: string | number | null,
+  source_run_id?: string | number | null,
   source_map_index?: number | string | null,
-  source_task_instance_id?: string | null,
-  source_region_id?: string | null,
+  source_task_instance_id?: string | number | null,
+  source_region_id?: string | number | null,
   source_region_index?: number | string | null,
   created_dagruns?: {
-    run_id?: string | null,
-    dag_id?: string | null,
+    run_id?: string | number | null,
+    dag_id?: string | number | null,
     logical_date?: string | null,
     start_date?: string | null,
     end_date?: string | null,
@@ -2913,7 +2913,7 @@ await corsair.airflow.api.dags.getUpstreamAssetEvents({ dag_id: 'daily_report', 
 
 `dags.getVersion`
 
-Get Dag Version.
+Get one Dag Version.
 
 **Risk:** `read`
 
@@ -2925,7 +2925,7 @@ await corsair.airflow.api.dags.getVersion({ dag_id: 'daily_report', version_numb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `version_number` | `number` | Yes | — |
 
 
@@ -2934,9 +2934,9 @@ await corsair.airflow.api.dags.getVersion({ dag_id: 'daily_report', version_numb
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `version_number` | `number \| string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `bundle_name` | `string \| null` | No | — |
 | `bundle_version` | `string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
@@ -2951,7 +2951,7 @@ await corsair.airflow.api.dags.getVersion({ dag_id: 'daily_report', version_numb
 
 `dags.getVersionDiff`
 
-Experimental: Compare what two stored versions of a Dag currently hold.
+🚧 This is an experimental endpoint and may change or be removed without notice.
 
 **Risk:** `read`
 
@@ -2963,7 +2963,7 @@ await corsair.airflow.api.dags.getVersionDiff({ dag_id: 'daily_report', base_ver
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `base_version_number` | `number` | Yes | — |
 | `target_version_number` | `number` | Yes | — |
 | `max_changes` | `number` | No | — |
@@ -3020,7 +3020,7 @@ await corsair.airflow.api.dags.getVersionDiff({ dag_id: 'daily_report', base_ver
 
 `dags.getVersions`
 
-Get Dag Versions.
+Get all Dag Versions.
 
 **Risk:** `read`
 
@@ -3032,7 +3032,7 @@ await corsair.airflow.api.dags.getVersions({ dag_id: 'daily_report', limit: 1, o
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `version_number` | `number` | No | — |
@@ -3054,9 +3054,9 @@ await corsair.airflow.api.dags.getVersions({ dag_id: 'daily_report', limit: 1, o
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   version_number?: number | string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   bundle_name?: string | null,
   bundle_version?: string | null,
   created_at?: string | null,
@@ -3075,7 +3075,7 @@ await corsair.airflow.api.dags.getVersions({ dag_id: 'daily_report', limit: 1, o
 
 `dags.list`
 
-Get Dags.
+Get all Dags.
 
 **Risk:** `read`
 
@@ -3132,7 +3132,7 @@ await corsair.airflow.api.dags.list({ limit: 1, offset: 0 });
 
 ```text
 {
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   dag_display_name?: string | null,
   is_paused?: boolean | null,
   scheduling_state?: string | null,
@@ -3150,7 +3150,7 @@ await corsair.airflow.api.dags.list({ limit: 1, offset: 0 });
   timetable_periodic?: boolean | null,
   tags?: {
     name?: string | null,
-    dag_id?: string | null,
+    dag_id?: string | number | null,
     dag_display_name?: string | null
   }[] | null,
   max_active_tasks?: number | string | null,
@@ -3192,7 +3192,7 @@ await corsair.airflow.api.dags.listRunsBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3269,8 +3269,8 @@ await corsair.airflow.api.dags.listTaskInstancesBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3333,7 +3333,7 @@ await corsair.airflow.api.dags.listTaskInstancesBatch({
 
 `dags.listTaskStateStore`
 
-List Task State Store.
+List all task state store entries for a task instance.
 
 **Risk:** `read`
 
@@ -3351,11 +3351,11 @@ await corsair.airflow.api.dags.listTaskStateStore({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
@@ -3389,7 +3389,7 @@ await corsair.airflow.api.dags.listTaskStateStore({
 
 `dags.patchRun`
 
-Patch Dag Run.
+Modify a Dag Run.
 
 **Risk:** `destructive`
 
@@ -3405,8 +3405,8 @@ await corsair.airflow.api.dags.patchRun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
 | `update_mask` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3428,8 +3428,8 @@ await corsair.airflow.api.dags.patchRun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_run_id` | `string \| null` | No | — |
-| `dag_id` | `string \| null` | No | — |
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `logical_date` | `string \| null` | No | — |
 | `queued_at` | `string \| null` | No | — |
 | `start_date` | `string \| null` | No | — |
@@ -3460,7 +3460,7 @@ await corsair.airflow.api.dags.patchRun({
 
 `dags.patchTaskGroupInstances`
 
-Patch Task Group Instances.
+Update the state of all task instances in a task group.
 
 **Risk:** `destructive`
 
@@ -3477,11 +3477,11 @@ await corsair.airflow.api.dags.patchTaskGroupInstances({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `group_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number` | Yes | — |
 | `update_mask` | `string[]` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3491,7 +3491,7 @@ await corsair.airflow.api.dags.patchTaskGroupInstances({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3523,7 +3523,7 @@ await corsair.airflow.api.dags.patchTaskGroupInstances({
 
 `dags.patchTaskGroupInstancesDryRun`
 
-Patch Task Group Instances Dry Run.
+Dry-run of updating the state of all task instances in a task group.
 
 **Risk:** `read`
 
@@ -3540,10 +3540,10 @@ await corsair.airflow.api.dags.patchTaskGroupInstancesDryRun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `group_id` | `string` | Yes | — |
-| `region_id` | `string` | No | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `group_id` | `string \| number` | Yes | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3553,7 +3553,7 @@ await corsair.airflow.api.dags.patchTaskGroupInstancesDryRun({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3585,7 +3585,7 @@ await corsair.airflow.api.dags.patchTaskGroupInstancesDryRun({
 
 `dags.patchTaskInstance`
 
-Patch Task Instance.
+Update a task instance.
 
 **Risk:** `destructive`
 
@@ -3602,12 +3602,12 @@ await corsair.airflow.api.dags.patchTaskInstance({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
 | `update_mask` | `string[]` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3617,7 +3617,7 @@ await corsair.airflow.api.dags.patchTaskInstance({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3649,7 +3649,7 @@ await corsair.airflow.api.dags.patchTaskInstance({
 
 `dags.patchTaskInstanceByMapIndex`
 
-Patch Task Instance.
+Update a task instance.
 
 **Risk:** `destructive`
 
@@ -3667,12 +3667,12 @@ await corsair.airflow.api.dags.patchTaskInstanceByMapIndex({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
 | `update_mask` | `string[]` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3682,7 +3682,7 @@ await corsair.airflow.api.dags.patchTaskInstanceByMapIndex({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3714,7 +3714,7 @@ await corsair.airflow.api.dags.patchTaskInstanceByMapIndex({
 
 `dags.patchTaskInstanceDryRun`
 
-Patch Task Instance Dry Run.
+Update a task instance dry_run mode.
 
 **Risk:** `read`
 
@@ -3731,12 +3731,12 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRun({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
 | `update_mask` | `string[]` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3746,7 +3746,7 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRun({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3778,7 +3778,7 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRun({
 
 `dags.patchTaskInstanceDryRunByMapIndex`
 
-Patch Task Instance Dry Run.
+Update a task instance dry_run mode.
 
 **Risk:** `destructive`
 
@@ -3796,12 +3796,12 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRunByMapIndex({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
 | `update_mask` | `string[]` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3811,7 +3811,7 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRunByMapIndex({
 ```text
 {
   new_state?: removed | scheduled | queued | running | success | restarting | failed | up_for_retry | up_for_reschedule | upstream_failed | skipped | deferred | awaiting_input | null,
-  region_id?: string | null,
+  region_id?: string | number | null,
   region_index?: number | null,
   note?: string | null,
   include_upstream?: boolean,
@@ -3843,9 +3843,9 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRunByMapIndex({
 
 `dags.patchTaskStateStore`
 
-Patch Task State Store.
+Update the value of an existing task state store key.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.airflow.api.dags.patchTaskStateStore({
@@ -3864,11 +3864,11 @@ await corsair.airflow.api.dags.patchTaskStateStore({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `key` | `string` | Yes | — |
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | No | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 
@@ -3894,7 +3894,7 @@ await corsair.airflow.api.dags.patchTaskStateStore({
 
 `dags.reparse`
 
-Reparse Dag File.
+Request re-parsing a Dag file.
 
 **Risk:** `destructive`
 
@@ -3919,7 +3919,7 @@ await corsair.airflow.api.dags.reparse({ file_token: 'sample' });
 
 `dags.setPaused`
 
-Pause or resume DAG scheduling.
+Patch the specific Dag.
 
 **Risk:** `destructive`
 
@@ -3934,7 +3934,7 @@ await corsair.airflow.api.dags.setPaused({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3954,7 +3954,7 @@ await corsair.airflow.api.dags.setPaused({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
 | `dag_display_name` | `string \| null` | No | — |
 | `is_paused` | `boolean \| null` | No | — |
 | `scheduling_state` | `string \| null` | No | — |
@@ -3989,7 +3989,7 @@ await corsair.airflow.api.dags.setPaused({
 ```text
 {
   name?: string | null,
-  dag_id?: string | null,
+  dag_id?: string | number | null,
   dag_display_name?: string | null
 }[] | null
 ```
@@ -4004,7 +4004,7 @@ await corsair.airflow.api.dags.setPaused({
 
 `dags.unfavoriteDag`
 
-Unfavorite Dag.
+Unmark the Dag as favorite.
 
 **Risk:** `write`
 
@@ -4016,7 +4016,7 @@ await corsair.airflow.api.dags.unfavoriteDag({ dag_id: 'daily_report' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
 
 
 
@@ -4029,7 +4029,7 @@ await corsair.airflow.api.dags.unfavoriteDag({ dag_id: 'daily_report' });
 
 `dags.update`
 
-Patch Dags.
+Patch multiple Dags.
 
 **Risk:** `destructive`
 
@@ -4086,7 +4086,7 @@ await corsair.airflow.api.dags.update({
 
 `dags.updateHitlDetail`
 
-Update Hitl Detail.
+Update a Human-in-the-loop detail.
 
 **Risk:** `destructive`
 
@@ -4106,11 +4106,11 @@ await corsair.airflow.api.dags.updateHitlDetail({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dag_id` | `string` | Yes | — |
-| `dag_run_id` | `string` | Yes | — |
-| `task_id` | `string` | Yes | — |
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `task_id` | `string \| number` | Yes | — |
 | `map_index` | `number` | Yes | — |
-| `region_id` | `string` | No | — |
+| `region_id` | `string \| number` | No | — |
 | `region_index` | `number` | No | — |
 | `body` | `object` | Yes | — |
 

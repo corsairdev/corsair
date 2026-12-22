@@ -1,13 +1,14 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
 const modelDagTagResponse2 = z.looseObject({
 	name: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 });
 const modelDAGResponse1 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
 	scheduling_state: z.string().nullish(),
@@ -41,21 +42,21 @@ const modelDAGCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelDagScheduleAssetReference2 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
 const modelTaskOutletAssetReference2 = z.looseObject({
-	dag_id: z.string().nullish(),
-	task_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
 const modelTaskInletAssetReference2 = z.looseObject({
-	dag_id: z.string().nullish(),
-	task_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
@@ -98,8 +99,8 @@ const modelAssetAliasCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelDagRunAssetReference2 = z.looseObject({
-	run_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	logical_date: z.string().nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -114,12 +115,14 @@ const modelAssetEventResponse1 = z.looseObject({
 	asset_id: numeric.nullish(),
 	name: z.string().nullish(),
 	group: z.string().nullish(),
-	source_task_id: z.string().nullish(),
-	source_dag_id: z.string().nullish(),
-	source_run_id: z.string().nullish(),
+	source_task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	source_dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	source_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	source_map_index: numeric.nullish(),
-	source_task_instance_id: z.string().nullish(),
-	source_region_id: z.string().nullish(),
+	source_task_instance_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullish(),
+	source_region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	source_region_index: numeric.nullish(),
 	created_dagruns: z.array(modelDagRunAssetReference2).nullish(),
 	timestamp: z.string().nullish(),
@@ -130,7 +133,7 @@ const modelAssetEventCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelQueuedEventResponse1 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	asset_id: numeric.nullish(),
 	created_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
@@ -140,21 +143,21 @@ const modelQueuedEventCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelDagScheduleAssetReference1 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
 const modelTaskOutletAssetReference1 = z.looseObject({
-	dag_id: z.string().nullish(),
-	task_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 	team_name: z.string().nullish(),
 });
 const modelTaskInletAssetReference1 = z.looseObject({
-	dag_id: z.string().nullish(),
-	task_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	created_at: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
@@ -179,14 +182,14 @@ const modelAssetResponse = z.looseObject({
 		.nullish(),
 });
 const modelQueuedEventResponse = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	asset_id: numeric.nullish(),
 	created_at: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
 const modelBackfillResponse1 = z.looseObject({
 	id: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	from_date: z.string().nullish(),
 	to_date: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
@@ -203,7 +206,7 @@ const modelBackfillCollectionResponse = z.looseObject({
 });
 const modelBackfillResponse = z.looseObject({
 	id: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	from_date: z.string().nullish(),
 	to_date: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
@@ -217,8 +220,8 @@ const modelBackfillResponse = z.looseObject({
 const modelBackfillDagRunResponse1 = z.looseObject({
 	id: numeric.nullish(),
 	backfill_id: numeric.nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	logical_date: z.string().nullish(),
 	partition_key: z.string().nullish(),
 	sort_ordinal: numeric.nullish(),
@@ -230,9 +233,9 @@ const modelBackfillDagRunCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelDagVersionResponse1 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version_number: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	bundle_name: z.string().nullish(),
 	bundle_version: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -240,8 +243,8 @@ const modelDagVersionResponse1 = z.looseObject({
 	bundle_url: z.string().nullish(),
 });
 const modelDAGRunResponse = z.looseObject({
-	dag_run_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	logical_date: z.string().nullish(),
 	queued_at: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -264,9 +267,9 @@ const modelDAGRunResponse = z.looseObject({
 	team_name: z.string().nullish(),
 });
 const modelDagVersionResponse2 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version_number: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	bundle_name: z.string().nullish(),
 	bundle_version: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -274,8 +277,8 @@ const modelDagVersionResponse2 = z.looseObject({
 	bundle_url: z.string().nullish(),
 });
 const modelDAGRunResponse1 = z.looseObject({
-	dag_run_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	logical_date: z.string().nullish(),
 	queued_at: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -332,7 +335,7 @@ const modelDagStatsStateResponse2 = z.looseObject({
 	count: numeric.nullish(),
 });
 const modelDagStatsResponse1 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 	stats: z.array(modelDagStatsStateResponse2).nullish(),
 });
@@ -341,7 +344,7 @@ const modelDagStatsCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelDAGWarningResponse1 = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	timestamp: z.string().nullish(),
 	dag_display_name: z.string().nullish(),
 });
@@ -351,11 +354,11 @@ const modelDAGWarningCollectionResponse = z.looseObject({
 });
 const modelDagTagResponse1 = z.looseObject({
 	name: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 });
 const modelDAGResponse = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
 	scheduling_state: z.string().nullish(),
@@ -389,7 +392,7 @@ const modelExtraLinkCollectionResponse = z.looseObject({
 });
 const modelJobResponse1 = z.looseObject({
 	id: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	state: z.string().nullish(),
 	job_type: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -439,12 +442,14 @@ const modelAssetStateStoreResponse1 = z.looseObject({
 	last_updated_by: z
 		.looseObject({
 			kind: z.string().nullish(),
-			dag_id: z.string().nullish(),
-			run_id: z.string().nullish(),
-			task_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			map_index: numeric.nullish(),
-			task_instance_id: z.string().nullish(),
-			region_id: z.string().nullish(),
+			task_instance_id: z
+				.union([z.string().min(1), z.number().int()])
+				.nullish(),
+			region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			region_index: numeric.nullish(),
 			try_number: numeric.nullish(),
 		})
@@ -459,12 +464,14 @@ const modelAssetStateStoreResponse = z.looseObject({
 	last_updated_by: z
 		.looseObject({
 			kind: z.string().nullish(),
-			dag_id: z.string().nullish(),
-			run_id: z.string().nullish(),
-			task_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			map_index: numeric.nullish(),
-			task_instance_id: z.string().nullish(),
-			region_id: z.string().nullish(),
+			task_instance_id: z
+				.union([z.string().min(1), z.number().int()])
+				.nullish(),
+			region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			region_index: numeric.nullish(),
 			try_number: numeric.nullish(),
 		})
@@ -483,17 +490,17 @@ const modelTaskStateStoreResponse = z.looseObject({
 	expires_at: z.string().nullish(),
 });
 const modelTaskInstanceResponse = z.looseObject({
-	id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
-	region_id: z.string().nullish(),
+	region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	region_index: numeric.nullish(),
 	in_loop: z.boolean().nullish(),
 	loop_iteration: z
 		.looseObject({
-			loop_id: z.string().nullish(),
+			loop_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			iteration: numeric.nullish(),
 		})
 		.nullish(),
@@ -533,7 +540,7 @@ const modelTaskInstanceResponse = z.looseObject({
 	triggerer_job: z
 		.looseObject({
 			id: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			state: z.string().nullish(),
 			job_type: z.string().nullish(),
 			start_date: z.string().nullish(),
@@ -549,9 +556,9 @@ const modelTaskInstanceResponse = z.looseObject({
 		.nullish(),
 	dag_version: z
 		.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			version_number: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			bundle_name: z.string().nullish(),
 			bundle_version: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -564,17 +571,17 @@ const modelTaskInstanceResponse = z.looseObject({
 	retry_at: z.string().nullish(),
 });
 const modelTaskInstanceResponse1 = z.looseObject({
-	id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
-	region_id: z.string().nullish(),
+	region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	region_index: numeric.nullish(),
 	in_loop: z.boolean().nullish(),
 	loop_iteration: z
 		.looseObject({
-			loop_id: z.string().nullish(),
+			loop_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			iteration: numeric.nullish(),
 		})
 		.nullish(),
@@ -614,7 +621,7 @@ const modelTaskInstanceResponse1 = z.looseObject({
 	triggerer_job: z
 		.looseObject({
 			id: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			state: z.string().nullish(),
 			job_type: z.string().nullish(),
 			start_date: z.string().nullish(),
@@ -630,9 +637,9 @@ const modelTaskInstanceResponse1 = z.looseObject({
 		.nullish(),
 	dag_version: z
 		.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			version_number: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			bundle_name: z.string().nullish(),
 			bundle_version: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -659,16 +666,16 @@ const modelTaskDependencyCollectionResponse = z.looseObject({
 	dependencies: z.array(modelTaskDependencyResponse1).nullish(),
 });
 const modelTaskInstanceHistoryResponse1 = z.looseObject({
-	id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
-	region_id: z.string().nullish(),
+	region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	region_index: numeric.nullish(),
 	loop_iteration: z
 		.looseObject({
-			loop_id: z.string().nullish(),
+			loop_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			iteration: numeric.nullish(),
 		})
 		.nullish(),
@@ -693,9 +700,9 @@ const modelTaskInstanceHistoryResponse1 = z.looseObject({
 	executor: z.string().nullish(),
 	dag_version: z
 		.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			version_number: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			bundle_name: z.string().nullish(),
 			bundle_version: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -712,16 +719,16 @@ const modelTaskInstanceHistoryCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelTaskInstanceHistoryResponse = z.looseObject({
-	id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
-	region_id: z.string().nullish(),
+	region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	region_index: numeric.nullish(),
 	loop_iteration: z
 		.looseObject({
-			loop_id: z.string().nullish(),
+			loop_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			iteration: numeric.nullish(),
 		})
 		.nullish(),
@@ -746,9 +753,9 @@ const modelTaskInstanceHistoryResponse = z.looseObject({
 	executor: z.string().nullish(),
 	dag_version: z
 		.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			version_number: numeric.nullish(),
-			dag_id: z.string().nullish(),
+			dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 			bundle_name: z.string().nullish(),
 			bundle_version: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -761,7 +768,7 @@ const modelTaskInstanceHistoryResponse = z.looseObject({
 	retry_at: z.string().nullish(),
 });
 const modelTaskResponse1 = z.looseObject({
-	task_id: z.string().nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	owner: z.string().nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -804,7 +811,7 @@ const modelTaskCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelTaskResponse = z.looseObject({
-	task_id: z.string().nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	owner: z.string().nullish(),
 	start_date: z.string().nullish(),
 	end_date: z.string().nullish(),
@@ -872,9 +879,9 @@ const modelDagVersionDiffResponse = z.looseObject({
 	changes: z.array(modelDagVersionDiffChangeResponse1).nullish(),
 });
 const modelDagVersionResponse = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version_number: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	bundle_name: z.string().nullish(),
 	bundle_version: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -886,7 +893,7 @@ const modelDAGVersionCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelHITLUser1 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 });
 const modelHITLDetail = z.looseObject({
@@ -897,7 +904,10 @@ const modelHITLDetail = z.looseObject({
 	assigned_users: z.array(modelHITLUser1).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			name: z.string().nullish(),
+		})
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
@@ -912,7 +922,10 @@ const modelHITLDetailHistory = z.looseObject({
 	assigned_users: z.array(modelHITLUser1).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			name: z.string().nullish(),
+		})
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
@@ -920,16 +933,16 @@ const modelHITLDetailHistory = z.looseObject({
 	task_instance: modelTaskInstanceHistoryResponse1.nullish(),
 });
 const modelHITLUser2 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 });
 const modelTaskInstanceResponse2 = z.looseObject({
-	id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	dag_run_id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
-	region_id: z.string().nullish(),
+	region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	region_index: numeric.nullish(),
 	in_loop: z.boolean().nullish(),
 	logical_date: z.string().nullish(),
@@ -967,7 +980,10 @@ const modelHITLDetail1 = z.looseObject({
 	assigned_users: z.array(modelHITLUser2).nullish(),
 	created_at: z.string().nullish(),
 	responded_by_user: z
-		.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+		.looseObject({
+			id: z.union([z.string().min(1), z.number().int()]).nullish(),
+			name: z.string().nullish(),
+		})
 		.nullish(),
 	responded_at: z.string().nullish(),
 	chosen_options: z.array(z.string()).nullish(),
@@ -982,7 +998,7 @@ const modelHITLDetailCollection = z.looseObject({
 const jsonValue = z.json();
 const jsonObject = z.record(z.string(), jsonValue);
 const requestCreateAssetEventsBody = z.looseObject({
-	asset_id: z.number().int(),
+	asset_id: z.union([z.string().min(1), z.number().int()]),
 	partition_key: z.string().nullable().optional(),
 	extra: jsonObject.optional(),
 	access_control: jsonObject.nullable().optional(),
@@ -994,19 +1010,24 @@ const responseAssetEventResponse = z.looseObject({
 	name: z.string().nullish(),
 	group: z.string().nullish(),
 	extra: jsonObject.nullish(),
-	source_task_id: z.string().nullish(),
-	source_dag_id: z.string().nullish(),
-	source_run_id: z.string().nullish(),
+	source_task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	source_dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	source_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	source_map_index: numeric.nullish(),
-	source_task_instance_id: z.string().nullish(),
-	source_region_id: z.string().nullish(),
+	source_task_instance_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullish(),
+	source_region_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	source_region_index: numeric.nullish(),
 	created_dagruns: z.array(jsonObject).nullish(),
 	timestamp: z.string().nullish(),
 	partition_key: z.string().nullish(),
 });
 const requestMaterializeAssetBody = z.looseObject({
-	dag_run_id: z.string().nullable().optional(),
+	dag_run_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 	data_interval_start: z.string().nullable().optional(),
 	data_interval_end: z.string().nullable().optional(),
 	logical_date: z.string().nullable().optional(),
@@ -1018,8 +1039,8 @@ const requestMaterializeAssetBody = z.looseObject({
 	drain_dag: z.boolean().optional(),
 });
 const responseDAGRunResponse = z.looseObject({
-	dag_run_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
+	dag_run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	logical_date: z.string().nullish(),
 	queued_at: z.string().nullish(),
 	start_date: z.string().nullish(),
@@ -1043,7 +1064,7 @@ const responseDAGRunResponse = z.looseObject({
 	team_name: z.string().nullish(),
 });
 const requestBackfillPostBody = z.looseObject({
-	dag_id: z.string(),
+	dag_id: z.union([z.string().min(1), z.number().int()]),
 	from_date: z.string(),
 	to_date: z.string(),
 	run_backwards: z.boolean().optional(),
@@ -1055,7 +1076,7 @@ const requestBackfillPostBody = z.looseObject({
 });
 const responseBackfillResponse = z.looseObject({
 	id: numeric.nullish(),
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	from_date: z.string().nullish(),
 	to_date: z.string().nullish(),
 	dag_run_conf: jsonObject.nullish(),
@@ -1072,7 +1093,7 @@ const responseDryRunBackfillCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const requestConnectionBody = z.looseObject({
-	connection_id: z.string(),
+	connection_id: z.union([z.string().min(1), z.number().int()]),
 	conn_type: z.string(),
 	description: z.string().nullable().optional(),
 	host: z.string().nullable().optional(),
@@ -1084,7 +1105,7 @@ const requestConnectionBody = z.looseObject({
 	team_name: z.string().nullable().optional(),
 });
 const responseConnectionResponse = z.looseObject({
-	connection_id: z.string().nullish(),
+	connection_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	conn_type: z.string().nullish(),
 	description: z.string().nullish(),
 	host: z.string().nullish(),
@@ -1169,7 +1190,10 @@ const requestClearPartitionsBody = z.looseObject({
 	partition_key: z.string().nullable().optional(),
 	partition_date_start: z.string().nullable().optional(),
 	partition_date_end: z.string().nullable().optional(),
-	run_id: z.string().nullable().optional(),
+	run_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 	clear_task_instances: z.boolean().optional(),
 	dry_run: z.boolean().optional(),
 });
@@ -1194,7 +1218,7 @@ const responseDAGCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const responseDAGDetailsResponse = z.looseObject({
-	dag_id: z.string().nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	dag_display_name: z.string().nullish(),
 	is_paused: z.boolean().nullish(),
 	scheduling_state: z.string().nullish(),
@@ -1251,10 +1275,10 @@ const requestBulkBodyBulkDAGBody = z.looseObject({
 const responseEventLogResponse = z.looseObject({
 	event_log_id: numeric.nullish(),
 	when: z.string().nullish(),
-	task_instance_id: z.string().nullish(),
-	dag_id: z.string().nullish(),
-	task_id: z.string().nullish(),
-	run_id: z.string().nullish(),
+	task_instance_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	dag_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	task_id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	run_id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	map_index: numeric.nullish(),
 	try_number: numeric.nullish(),
 	event: z.string().nullish(),
@@ -1350,7 +1374,10 @@ const requestPatchTaskInstanceBody = z.looseObject({
 		])
 		.nullable()
 		.optional(),
-	region_id: z.string().nullable().optional(),
+	region_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 	region_index: z.number().int().nullable().optional(),
 	note: z.string().nullable().optional(),
 	include_upstream: z.boolean().optional(),
@@ -1427,11 +1454,17 @@ const requestClearTaskInstancesBody = z.looseObject({
 	only_running: z.boolean().optional(),
 	reset_dag_runs: z.boolean().optional(),
 	task_ids: z.array(jsonValue).nullable().optional(),
-	task_group_id: z.string().nullable().optional(),
+	task_group_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 	task_instance_ids: z.array(z.string()).nullable().optional(),
 	whole_expansion_ids: z.array(z.string()).optional(),
 	include_later_loop_iterations: z.boolean().optional(),
-	dag_run_id: z.string().nullable().optional(),
+	dag_run_id: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 	include_upstream: z.boolean().optional(),
 	include_downstream: z.boolean().optional(),
 	include_future: z.boolean().optional(),
@@ -1543,11 +1576,13 @@ export const airflowEndpointInputSchemas = {
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
-		asset_id: z.number().int().optional(),
-		source_dag_id: z.string().min(1).optional(),
-		source_task_id: z.string().min(1).optional(),
-		source_task_instance_id: z.string().min(1).optional(),
-		source_run_id: z.string().min(1).optional(),
+		asset_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		source_dag_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		source_task_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		source_task_instance_id: z
+			.union([z.string().min(1), z.number().int()])
+			.optional(),
+		source_run_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		source_map_index: z.number().int().optional(),
 		partition_key: z.string().min(1).optional(),
 		partition_key_regexp_pattern: z.string().min(1).optional(),
@@ -1560,38 +1595,42 @@ export const airflowEndpointInputSchemas = {
 		timestamp_lt: z.string().min(1).optional(),
 	}),
 	'assets.getQueuedEvents': z.strictObject({
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().min(1).optional(),
 	}),
-	'assets.get': z.strictObject({ asset_id: z.number().int() }),
+	'assets.get': z.strictObject({
+		asset_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'dags.getAssetQueuedEvents': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().min(1).optional(),
 	}),
 	'dags.getAssetQueuedEvent': z.strictObject({
-		dag_id: z.string().min(1),
-		asset_id: z.number().int(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().min(1).optional(),
 	}),
 	'backfills.list': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'backfills.get': z.strictObject({ backfill_id: z.number().int().min(0) }),
+	'backfills.get': z.strictObject({
+		backfill_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'backfills.listDagRuns': z.strictObject({
-		backfill_id: z.number().int().min(0),
+		backfill_id: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'dags.getRuns': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		partition_date_gte: z.string().min(1).optional(),
 		partition_date_lte: z.string().min(1).optional(),
 		cursor: z.string().min(1).optional(),
@@ -1641,8 +1680,8 @@ export const airflowEndpointInputSchemas = {
 		consuming_asset_pattern: z.string().min(1).optional(),
 	}),
 	'dags.getUpstreamAssetEvents': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'dagBundles.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
@@ -1654,19 +1693,21 @@ export const airflowEndpointInputSchemas = {
 		dag_ids: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dagWarnings.list': z.strictObject({
-		dag_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		warning_type: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dags.get': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.get': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'dags.getExtraLinks': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		try_number: z.number().int().optional(),
 	}),
@@ -1683,7 +1724,7 @@ export const airflowEndpointInputSchemas = {
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		job_state: z.string().min(1).optional(),
-		dag_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		job_type: z.string().min(1).optional(),
 		hostname: z.string().min(1).optional(),
 		executor_class: z.string().min(1).optional(),
@@ -1699,45 +1740,45 @@ export const airflowEndpointInputSchemas = {
 		pool_name_prefix_pattern: z.string().min(1).optional(),
 	}),
 	'assets.listStateStore': z.strictObject({
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
 	'assets.getStateStore': z.strictObject({
 		key: z.string().min(1),
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'dags.listTaskStateStore': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
 	'dags.getTaskStateStore': z.strictObject({
 		key: z.string().min(1),
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getTaskInstance': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
-		region_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getMappedTaskInstances': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
-		region_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		run_after_gte: z.string().min(1).optional(),
 		run_after_gt: z.string().min(1).optional(),
@@ -1784,54 +1825,54 @@ export const airflowEndpointInputSchemas = {
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getTaskInstanceDependenciesByMapIndex': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getTaskInstanceDependencies': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getTaskInstanceTries': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getMappedTaskInstanceTries': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getMappedTaskInstance': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getTaskInstances': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		region_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
-		loop_id: z.string().min(1).optional(),
+		loop_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		iteration: z.number().int().min(1).optional(),
 		cursor: z.string().min(1).optional(),
-		task_id: z.string().min(1).optional(),
+		task_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		run_after_gte: z.string().min(1).optional(),
 		run_after_gt: z.string().min(1).optional(),
 		run_after_lte: z.string().min(1).optional(),
@@ -1858,7 +1899,7 @@ export const airflowEndpointInputSchemas = {
 		duration_lt: z.number().optional(),
 		task_display_name_pattern: z.string().min(1).optional(),
 		task_display_name_prefix_pattern: z.string().min(1).optional(),
-		task_group_id: z.string().min(1).optional(),
+		task_group_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		dag_id_pattern: z.string().min(1).optional(),
 		dag_id_prefix_pattern: z.string().min(1).optional(),
 		run_id_pattern: z.string().min(1).optional(),
@@ -1885,30 +1926,30 @@ export const airflowEndpointInputSchemas = {
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getTaskInstanceTryDetails': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		task_try_number: z.number().int(),
 		map_index: z.number().int().optional(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getMappedTaskInstanceTryDetails': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		task_try_number: z.number().int(),
 		map_index: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getTasks': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		order_by: z.string().min(1).optional(),
 	}),
 	'dags.getTask': z.strictObject({
-		dag_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		version_number: z.number().int().optional(),
 	}),
 	'dagTags.list': z.strictObject({
@@ -1919,17 +1960,17 @@ export const airflowEndpointInputSchemas = {
 		tag_name_prefix_pattern: z.string().min(1).optional(),
 	}),
 	'dags.getVersionDiff': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		base_version_number: z.number().int(),
 		target_version_number: z.number().int(),
 		max_changes: z.number().int().max(5000).optional(),
 	}),
 	'dags.getVersion': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		version_number: z.number().int(),
 	}),
 	'dags.getVersions': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		version_number: z.number().int().optional(),
@@ -1938,33 +1979,33 @@ export const airflowEndpointInputSchemas = {
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'dags.getHitlDetail': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 	}),
 	'dags.getHitlDetailTryDetail': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
 		try_number: z.number().int(),
-		region_id: z.string().min(1).optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 	}),
 	'dags.getHitlDetails': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		region_id: z.string().min(1).optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		dag_id_pattern: z.string().min(1).optional(),
 		dag_id_prefix_pattern: z.string().min(1).optional(),
-		task_id: z.string().min(1).optional(),
+		task_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		task_id_pattern: z.string().min(1).optional(),
 		task_id_prefix_pattern: z.string().min(1).optional(),
 		map_index: z.number().int().optional(),
@@ -1983,49 +2024,55 @@ export const airflowEndpointInputSchemas = {
 		created_at_lt: z.string().min(1).optional(),
 	}),
 	'runs.trigger': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: z.strictObject({
 			logical_date: z.iso.datetime({ offset: true }).nullable(),
-			dag_run_id: z.string().min(1).optional(),
+			dag_run_id: z.union([z.string().min(1), z.number().int()]).optional(),
 			conf: z.record(z.string(), z.json()).optional(),
 			note: z.string().optional(),
 		}),
 	}),
 	'dags.setPaused': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: z.strictObject({ is_paused: z.boolean() }),
 	}),
-	'assets.getAlias': z.strictObject({ asset_alias_id: z.number().int() }),
+	'assets.getAlias': z.strictObject({
+		asset_alias_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'assets.createEvent': z.strictObject({ body: requestCreateAssetEventsBody }),
 	'assets.materializeAsset': z.strictObject({
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestMaterializeAssetBody,
 	}),
 	'assets.deleteQueuedEvents': z.strictObject({
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().optional(),
 	}),
 	'dags.deleteAssetQueuedEvents': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().optional(),
 	}),
 	'dags.deleteAssetQueuedEvent': z.strictObject({
-		dag_id: z.string().min(1),
-		asset_id: z.number().int(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		before: z.string().optional(),
 	}),
 	'backfills.create': z.strictObject({ body: requestBackfillPostBody }),
 	'backfills.pauseBackfill': z.strictObject({
-		backfill_id: z.number().int().min(0),
+		backfill_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'backfills.unpauseBackfill': z.strictObject({
-		backfill_id: z.number().int().min(0),
+		backfill_id: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'backfills.cancel': z.strictObject({ backfill_id: z.number().int().min(0) }),
+	'backfills.cancel': z.strictObject({
+		backfill_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'backfills.createDryRun': z.strictObject({ body: requestBackfillPostBody }),
-	'connections.delete': z.strictObject({ connection_id: z.string().min(1) }),
+	'connections.delete': z.strictObject({
+		connection_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'connections.update': z.strictObject({
-		connection_id: z.string().min(1),
+		connection_id: z.union([z.string().min(1), z.number().int()]),
 		update_mask: z.array(z.string()).optional(),
 		body: requestConnectionBody,
 	}),
@@ -2033,34 +2080,34 @@ export const airflowEndpointInputSchemas = {
 	'connections.bulk': z.strictObject({ body: requestBulkBodyConnectionBody }),
 	'connections.createDefaultConnections': z.strictObject({}),
 	'dags.deleteRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'dags.patchRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 		update_mask: z.array(z.string()).optional(),
 		body: requestDAGRunPatchBody,
 	}),
 	'dags.bulkRuns': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestBulkBodyBulkDAGRunBody,
 	}),
 	'dags.clearDagRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestDAGRunClearBody,
 	}),
 	'dags.listRunsBatch': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestDAGRunsBatchBody,
 	}),
 	'dags.clearDagRuns': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestBulkDAGRunClearBody,
 	}),
 	'dags.clearDagRunPartitions': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestClearPartitionsBody,
 	}),
 	'dagBundles.getFiles': z.strictObject({
@@ -2081,23 +2128,33 @@ export const airflowEndpointInputSchemas = {
 		paused: z.boolean().optional(),
 		body: requestDAGPatchBody,
 	}),
-	'dags.delete': z.strictObject({ dag_id: z.string().min(1) }),
-	'dags.getDetails': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.delete': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'dags.getDetails': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'dags.bulk': z.strictObject({ body: requestBulkBodyBulkDAGBody }),
-	'dags.favoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
-	'dags.unfavoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
-	'eventLogs.get': z.strictObject({ event_log_id: z.number().int() }),
+	'dags.favoriteDag': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'dags.unfavoriteDag': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'eventLogs.get': z.strictObject({
+		event_log_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'eventLogs.list': z.strictObject({
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		cursor: z.string().optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.array(z.string()).optional(),
-		dag_id: z.string().optional(),
-		task_id: z.string().optional(),
-		task_instance_id: z.string().optional(),
-		run_id: z.string().optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		task_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		task_instance_id: z.union([z.string().min(1), z.number().int()]).optional(),
+		run_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		map_index: z.number().int().optional(),
 		try_number: z.number().int().optional(),
 		owner: z.string().optional(),
@@ -2120,7 +2177,9 @@ export const airflowEndpointInputSchemas = {
 		event_prefix_pattern: z.string().optional(),
 		teams: z.array(z.string()).optional(),
 	}),
-	'importErrors.get': z.strictObject({ import_error_id: z.number().int() }),
+	'importErrors.get': z.strictObject({
+		import_error_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'importErrors.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -2147,120 +2206,122 @@ export const airflowEndpointInputSchemas = {
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'assets.clearAssetStateStore': z.strictObject({ asset_id: z.number().int() }),
+	'assets.clearAssetStateStore': z.strictObject({
+		asset_id: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'assets.setStateStore': z.strictObject({
 		key: z.string().min(1),
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestAssetStateStoreBody,
 	}),
 	'assets.deleteStateStore': z.strictObject({
 		key: z.string().min(1),
-		asset_id: z.number().int(),
+		asset_id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'dags.clearTaskStateStore': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().min(-1).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		all_map_indices: z.boolean().optional(),
 	}),
 	'dags.patchTaskStateStore': z.strictObject({
 		key: z.string().min(1),
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 		body: requestTaskStateStorePatchBody,
 	}),
 	'dags.deleteTaskStateStore': z.strictObject({
 		key: z.string().min(1),
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.patchTaskInstance': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
 		update_mask: z.array(z.string()).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
 	'dags.deleteTaskInstance': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.patchTaskInstanceByMapIndex': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
 		update_mask: z.array(z.string()).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
 	'dags.bulkTaskInstances': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestBulkBodyBulkTaskInstanceBody,
 	}),
 	'dags.listTaskInstancesBatch': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestTaskInstancesBatchBody,
 	}),
 	'dags.clearTaskInstances': z.strictObject({
-		dag_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
 		body: requestClearTaskInstancesBody,
 	}),
 	'dags.patchTaskGroupInstances': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		group_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		group_id: z.union([z.string().min(1), z.number().int()]),
 		update_mask: z.array(z.string()).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
 	'dags.patchTaskGroupInstancesDryRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		group_id: z.string().min(1),
-		region_id: z.string().optional(),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		group_id: z.union([z.string().min(1), z.number().int()]),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
 	'dags.patchTaskInstanceDryRunByMapIndex': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
 		update_mask: z.array(z.string()).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
 	'dags.patchTaskInstanceDryRun': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int().optional(),
 		update_mask: z.array(z.string()).optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
@@ -2273,37 +2334,46 @@ export const airflowEndpointInputSchemas = {
 	'variables.create': z.strictObject({ body: requestVariableBody }),
 	'variables.bulk': z.strictObject({ body: requestBulkBodyVariableBody }),
 	'dags.getLog': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		try_number: z.number().int().min(0),
 		full_content: z.boolean().optional(),
 		token: z.string().optional(),
 		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.getExternalLogUrl': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		try_number: z.number().int(),
 		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
 	'dags.reparse': z.strictObject({ file_token: z.string().min(1) }),
 	'dags.updateHitlDetail': z.strictObject({
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
 		map_index: z.number().int(),
-		region_id: z.string().optional(),
+		region_id: z.union([z.string().min(1), z.number().int()]).optional(),
 		region_index: z.number().int().optional(),
 		body: requestUpdateHITLDetailPayload,
 	}),
 	'monitor.getHealth': z.strictObject({}),
 	'version.list': z.strictObject({}),
+	'tasks.downloadLog': z.strictObject({
+		dag_id: z.union([z.string().min(1), z.number().int()]),
+		dag_run_id: z.union([z.string().min(1), z.number().int()]),
+		task_id: z.union([z.string().min(1), z.number().int()]),
+		try_number: z.number().int().positive(),
+		map_index: z.number().int().optional(),
+		full_content: z.boolean().optional(),
+		token: z.string().optional(),
+	}),
 };
 export const airflowEndpointOutputSchemas = {
 	'dags.list': modelDAGCollectionResponse,
@@ -2423,4 +2493,5 @@ export const airflowEndpointOutputSchemas = {
 	'dags.updateHitlDetail': responseHITLDetailResponse,
 	'monitor.getHealth': responseHealthInfoResponse,
 	'version.list': responseVersionInfo,
+	'tasks.downloadLog': FileOutputSchema,
 };
