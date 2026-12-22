@@ -48,7 +48,7 @@ pnpm add @corsair-dev/infobip
 | `email.getValidations` | `infobip.api.email.getValidations` | `read` | Get email validations. |
 | `email.removeIpFromPool` | `infobip.api.email.removeIpFromPool` | `destructive` | Unassign IP from pool. |
 | `email.removeIpPoolFromDomain` | `infobip.api.email.removeIpPoolFromDomain` | `destructive` | Unassign IP pool from domain. |
-| `email.replaceTemplate` | `infobip.api.email.replaceTemplate` | `write` | Update email template. |
+| `email.replaceTemplate` | `infobip.api.email.replaceTemplate` | `destructive` | Replace the saved email template content, including HTML. Use email.updateTemplate for a partial change. |
 | `email.requestValidations` | `infobip.api.email.requestValidations` | `destructive` | Validate email addresses. |
 | `email.rescheduleEmails` | `infobip.api.email.rescheduleEmails` | `destructive` | Reschedule messages. |
 | `email.sendEmail` | `infobip.api.email.sendEmail` | `destructive` | Send email messages. |
