@@ -385,9 +385,38 @@ it('retains storage throttling details without exposing the upload URL', async (
 	expect(failure).toMatchObject({ status: 429, retryAfter: 3000 });
 	expect(String(failure)).not.toContain(key);
 });
-it('accepts empty accounts with no result collection or count', () => {
-	for (const id of ['models.list'] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+// Successful list shapes follow https://docs.stability.ai/api-reference
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
+	for (const id of ['models.list'] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['audio2.generate', 'user.getBalance'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'audio2.generate',
+		);
+	}
+});
+it('includes a Stability error name without exposing its details', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ id: 'x', name: 'invalid_state', errors: [key] },
+			{ status: 400 },
+		),
+	);
+	const failure = await api.user.getBalance({}).catch((e: unknown) => e);
+	expect(String(failure)).toContain('invalid_state');
+	expect(String(failure)).not.toContain(key);
 });
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',

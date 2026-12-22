@@ -59,6 +59,7 @@ export const stabilityEndpointInputSchemas = {
 	'models.train': z.strictObject({
 		id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
+	// The provider leaves nested values open, so the schema preserves fields with no documented type.
 	'models.update': z.strictObject({
 		id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
@@ -404,36 +405,33 @@ export const stabilityEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'models.list': z.union([
-		z.looseObject({
-			data: z.array(
-				z.looseObject({
-					id: z.string(),
-					name: z.string(),
-					description: z.string().nullable(),
-					status: z.string(),
-					profile_status: z.string().nullable(),
-					progress: z
-						.looseObject({
-							checkpoints_completed: numeric,
-							checkpoints_total: numeric,
-						})
-						.nullable(),
-					error: z
-						.looseObject({ code: z.string(), message: z.string() })
-						.nullable(),
-					base_model: z.string(),
-					metadata: z.record(z.string(), z.unknown()),
-					selected_checkpoint_id: z.string().nullable(),
-					expires_at: z.string().nullable(),
-					created_at: z.string(),
-					updated_at: z.string(),
-				}),
-			),
-			next_cursor: z.string().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+	'models.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				name: z.string(),
+				description: z.string().nullable(),
+				status: z.string(),
+				profile_status: z.string().nullable(),
+				progress: z
+					.looseObject({
+						checkpoints_completed: numeric,
+						checkpoints_total: numeric,
+					})
+					.nullable(),
+				error: z
+					.looseObject({ code: z.string(), message: z.string() })
+					.nullable(),
+				base_model: z.string(),
+				metadata: z.record(z.string(), z.unknown()),
+				selected_checkpoint_id: z.string().nullable(),
+				expires_at: z.string().nullable(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			}),
+		),
+		next_cursor: z.string().nullable(),
+	}),
 	'models.train': z.looseObject({
 		id: z.string(),
 		name: z.string(),
