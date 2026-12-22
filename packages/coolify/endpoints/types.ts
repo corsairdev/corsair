@@ -15,10 +15,10 @@ const numeric = z.union([
 ]);
 
 export const coolifyEndpointInputSchemas = {
-	'applications.listPreviewDeploymentsByApplicationUuid': z.strictObject({
+	'applications.listPreviews': z.strictObject({
 		uuid: pathId,
 	}),
-	'applications.createPreviewDeploymentByApplicationUuid': z.strictObject({
+	'applications.createPreview': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			pull_request_id: z.number().int(),
@@ -30,18 +30,18 @@ export const coolifyEndpointInputSchemas = {
 			instant_deploy: z.boolean().optional(),
 		}),
 	}),
-	'applications.getPreviewDeploymentByPullRequestId': z.strictObject({
+	'applications.getPreview': z.strictObject({
 		uuid: pathId,
 		pull_request_id: z.number().int().positive(),
 	}),
-	'applications.deletePreviewDeploymentByPullRequestId': z.strictObject({
+	'applications.deletePreview': z.strictObject({
 		uuid: pathId,
 		pull_request_id: z.number().int().positive(),
 	}),
-	'applications.listApplications': z.strictObject({
+	'applications.list': z.strictObject({
 		tag: z.string().optional(),
 	}),
-	'applications.createPublicApplication': z.strictObject({
+	'applications.createPublic': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -147,7 +147,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -177,7 +177,7 @@ export const coolifyEndpointInputSchemas = {
 			is_preserve_repository_enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.createPrivateGithubAppApplication': z.strictObject({
+	'applications.createFromGitHub': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -282,7 +282,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -312,7 +312,7 @@ export const coolifyEndpointInputSchemas = {
 			is_preserve_repository_enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.createPrivateGiteaAppApplication': z.strictObject({
+	'applications.createFromGitea': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -417,7 +417,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -447,7 +447,7 @@ export const coolifyEndpointInputSchemas = {
 			is_preserve_repository_enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.createPrivateDeployKeyApplication': z.strictObject({
+	'applications.createWithDeployKey': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -552,7 +552,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -582,7 +582,7 @@ export const coolifyEndpointInputSchemas = {
 			is_preserve_repository_enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.createDockerfileApplication': z.strictObject({
+	'applications.createFromDockerfile': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -654,7 +654,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -683,7 +683,7 @@ export const coolifyEndpointInputSchemas = {
 			tags: z.array(z.string()).optional(),
 		}),
 	}),
-	'applications.createDockerimageApplication': z.strictObject({
+	'applications.createFromDockerImage': z.strictObject({
 		body: z.strictObject({
 			project_uuid: z.string(),
 			server_uuid: z.string(),
@@ -752,7 +752,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -781,8 +781,8 @@ export const coolifyEndpointInputSchemas = {
 			tags: z.array(z.string()).optional(),
 		}),
 	}),
-	'applications.getApplicationByUuid': z.strictObject({ uuid: pathId }),
-	'applications.deleteApplicationByUuid': z.strictObject({
+	'applications.get': z.strictObject({ uuid: pathId }),
+	'applications.delete': z.strictObject({
 		uuid: pathId,
 		delete_configurations: z.boolean().optional(),
 		delete_volumes: z.boolean().optional(),
@@ -790,7 +790,7 @@ export const coolifyEndpointInputSchemas = {
 		delete_connected_networks: z.boolean().optional(),
 		delete_backups: z.boolean().optional(),
 	}),
-	'applications.updateApplicationByUuid': z.strictObject({
+	'applications.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			github_app_uuid: z.string().optional(),
@@ -893,7 +893,7 @@ export const coolifyEndpointInputSchemas = {
 			is_gzip_enabled: z.boolean().optional(),
 			is_stripprefix_enabled: z.boolean().optional(),
 			is_permanent_redirect_enabled: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			is_container_label_readonly_enabled: z.boolean().optional(),
 			is_raw_compose_deployment_enabled: z.boolean().optional(),
 			is_log_drain_enabled: z.boolean().optional(),
@@ -914,7 +914,7 @@ export const coolifyEndpointInputSchemas = {
 			is_preserve_repository_enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.getApplicationLogsByUuid': z.strictObject({
+	'applications.getLogs': z.strictObject({
 		uuid: pathId,
 		since: z.string().optional(),
 		until: z.string().optional(),
@@ -922,7 +922,7 @@ export const coolifyEndpointInputSchemas = {
 		show_timestamps: z.boolean().optional(),
 		service_name: z.string().optional(),
 	}),
-	'applications.getPreviewApplicationLogsByPullRequestId': z.strictObject({
+	'applications.getPreviewLogs': z.strictObject({
 		uuid: pathId,
 		pull_request_id: z.number().int().positive(),
 		since: z.string().optional(),
@@ -931,24 +931,24 @@ export const coolifyEndpointInputSchemas = {
 		show_timestamps: z.boolean().optional(),
 		service_name: z.string().optional(),
 	}),
-	'applications.startApplicationByUuid': z.strictObject({
+	'applications.start': z.strictObject({
 		uuid: pathId,
 		force: z.boolean().optional(),
 		instant_deploy: z.boolean().optional(),
 	}),
-	'applications.stopApplicationByUuid': z.strictObject({
+	'applications.stop': z.strictObject({
 		uuid: pathId,
 		docker_cleanup: z.boolean().optional(),
 	}),
-	'applications.restartApplicationByUuid': z.strictObject({ uuid: pathId }),
-	'applications.moveApplicationByUuid': z.strictObject({
+	'applications.restart': z.strictObject({ uuid: pathId }),
+	'applications.move': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ environment_uuid: z.string() }),
 	}),
-	'applications.listStoragesByApplicationUuid': z.strictObject({
+	'applications.listStorage': z.strictObject({
 		uuid: pathId,
 	}),
-	'applications.createStorageByApplicationUuid': z.strictObject({
+	'applications.createStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			type: z.enum(['persistent', 'file']),
@@ -959,7 +959,7 @@ export const coolifyEndpointInputSchemas = {
 			fs_path: z.string().optional(),
 		}),
 	}),
-	'applications.updateStorageByApplicationUuid': z.strictObject({
+	'applications.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			uuid: z.string().optional(),
@@ -971,19 +971,19 @@ export const coolifyEndpointInputSchemas = {
 			content: z.string().optional(),
 		}),
 	}),
-	'applications.deleteStorageByApplicationUuid': z.strictObject({
+	'applications.deleteStorage': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'applications.listTagsByApplicationUuid': z.strictObject({ uuid: pathId }),
-	'applications.createTagByApplicationUuid': z.strictObject({
+	'applications.listTags': z.strictObject({ uuid: pathId }),
+	'applications.addTag': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			tag_name: z.string().optional(),
 			tag_names: z.array(z.string()).optional(),
 		}),
 	}),
-	'applications.cloneApplicationByUuid': z.strictObject({
+	'applications.clone': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			destination_uuid: z.string(),
@@ -991,16 +991,16 @@ export const coolifyEndpointInputSchemas = {
 			clone_volumes: z.boolean().optional(),
 		}),
 	}),
-	'applications.listApplicationRollbackImages': z.strictObject({
+	'applications.listRollbackImages': z.strictObject({
 		uuid: pathId,
 	}),
-	'applications.rollbackApplicationByUuid': z.strictObject({
+	'applications.rollBack': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ commit: z.string() }),
 	}),
-	'databases.listDatabases': z.strictObject({}),
-	'databases.getDatabaseBackupsByUuid': z.strictObject({ uuid: pathId }),
-	'databases.createDatabaseBackup': z.strictObject({
+	'databases.list': z.strictObject({}),
+	'databases.listBackups': z.strictObject({ uuid: pathId }),
+	'databases.scheduleBackup': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			frequency: z.string(),
@@ -1022,8 +1022,8 @@ export const coolifyEndpointInputSchemas = {
 			missing_backup_notification_days: z.number().int().optional(),
 		}),
 	}),
-	'databases.getDatabaseByUuid': z.strictObject({ uuid: pathId }),
-	'databases.deleteDatabaseByUuid': z.strictObject({
+	'databases.get': z.strictObject({ uuid: pathId }),
+	'databases.delete': z.strictObject({
 		uuid: pathId,
 		delete_configurations: z.boolean().optional(),
 		delete_volumes: z.boolean().optional(),
@@ -1031,19 +1031,19 @@ export const coolifyEndpointInputSchemas = {
 		delete_connected_networks: z.boolean().optional(),
 		delete_backups: z.boolean().optional(),
 	}),
-	'databases.deleteBackupConfigurationByUuid': z.strictObject({
+	'databases.deleteBackupSchedule': z.strictObject({
 		uuid: pathId,
 		scheduled_backup_uuid: pathId,
 		delete_s3: z.boolean().optional(),
 	}),
-	'databases.getDatabaseLogsByUuid': z.strictObject({
+	'databases.getLogs': z.strictObject({
 		uuid: pathId,
 		since: z.string().optional(),
 		until: z.string().optional(),
 		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
 		show_timestamps: z.boolean().optional(),
 	}),
-	'databases.deleteBackupExecutionByUuid': z.strictObject({
+	'databases.deleteBackupExecution': z.strictObject({
 		uuid: pathId,
 		scheduled_backup_uuid: pathId,
 		execution_uuid: pathId,
@@ -1053,18 +1053,18 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		scheduled_backup_uuid: pathId,
 	}),
-	'databases.moveDatabaseByUuid': z.strictObject({
+	'databases.move': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ environment_uuid: z.string() }),
 	}),
-	'databases.startDatabaseByUuid': z.strictObject({ uuid: pathId }),
-	'databases.stopDatabaseByUuid': z.strictObject({
+	'databases.start': z.strictObject({ uuid: pathId }),
+	'databases.stop': z.strictObject({
 		uuid: pathId,
 		docker_cleanup: z.boolean().optional(),
 	}),
-	'databases.restartDatabaseByUuid': z.strictObject({ uuid: pathId }),
-	'databases.listStoragesByDatabaseUuid': z.strictObject({ uuid: pathId }),
-	'databases.createStorageByDatabaseUuid': z.strictObject({
+	'databases.restart': z.strictObject({ uuid: pathId }),
+	'databases.listStorage': z.strictObject({ uuid: pathId }),
+	'databases.createStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			type: z.enum(['persistent', 'file']),
@@ -1075,7 +1075,7 @@ export const coolifyEndpointInputSchemas = {
 			fs_path: z.string().optional(),
 		}),
 	}),
-	'databases.updateStorageByDatabaseUuid': z.strictObject({
+	'databases.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			uuid: z.string().optional(),
@@ -1087,22 +1087,22 @@ export const coolifyEndpointInputSchemas = {
 			content: z.string().optional(),
 		}),
 	}),
-	'databases.deleteStorageByDatabaseUuid': z.strictObject({
+	'databases.deleteStorage': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'databases.listTagsByDatabaseUuid': z.strictObject({ uuid: pathId }),
-	'databases.createTagByDatabaseUuid': z.strictObject({
+	'databases.listTags': z.strictObject({ uuid: pathId }),
+	'databases.addTag': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			tag_name: z.string().optional(),
 			tag_names: z.array(z.string()).optional(),
 		}),
 	}),
-	'deployments.listDeployments': z.strictObject({}),
-	'deployments.getDeploymentByUuid': z.strictObject({ uuid: pathId }),
-	'deployments.cancelDeploymentByUuid': z.strictObject({ uuid: pathId }),
-	'deploy.deployByTagOrUuid': z.strictObject({
+	'deployments.list': z.strictObject({}),
+	'deployments.get': z.strictObject({ uuid: pathId }),
+	'deployments.cancel': z.strictObject({ uuid: pathId }),
+	'deployments.trigger': z.strictObject({
 		tag: z.string().optional(),
 		uuid: z.string().optional(),
 		force: z.boolean().optional(),
@@ -1111,14 +1111,14 @@ export const coolifyEndpointInputSchemas = {
 		docker_tag: z.string().optional(),
 		cancel_previous: z.enum(['none', 'queued', 'building']).optional(),
 	}),
-	'deployments.listDeploymentsByAppUuid': z.strictObject({
+	'deployments.listByApp': z.strictObject({
 		uuid: pathId,
 		skip: z.number().int().optional(),
 		take: z.number().int().optional(),
 	}),
-	'destinations.listDestinations': z.strictObject({}),
-	'servers.listServerDestinations': z.strictObject({ server_uuid: pathId }),
-	'servers.createServerDestination': z.strictObject({
+	'destinations.list': z.strictObject({}),
+	'servers.listDestinations': z.strictObject({ server_uuid: pathId }),
+	'servers.createDestination': z.strictObject({
 		server_uuid: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -1126,15 +1126,15 @@ export const coolifyEndpointInputSchemas = {
 			type: z.enum(['standalone', 'swarm']).optional(),
 		}),
 	}),
-	'destinations.getDestinationByUuid': z.strictObject({ uuid: pathId }),
-	'destinations.deleteDestinationByUuid': z.strictObject({ uuid: pathId }),
-	'destinations.updateDestinationByUuid': z.strictObject({
+	'destinations.get': z.strictObject({ uuid: pathId }),
+	'destinations.delete': z.strictObject({ uuid: pathId }),
+	'destinations.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ name: z.string().optional() }),
 	}),
-	'dns.listDnsZones': z.strictObject({}),
-	'applications.getApplicationDns': z.strictObject({ uuid: pathId }),
-	'applications.createApplicationDnsRecord': z.strictObject({
+	'dns.listZones': z.strictObject({}),
+	'applications.getDns': z.strictObject({ uuid: pathId }),
+	'applications.createDnsRecord': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
@@ -1142,8 +1142,8 @@ export const coolifyEndpointInputSchemas = {
 			address: z.string().optional(),
 		}),
 	}),
-	'services.getServiceDns': z.strictObject({ uuid: pathId }),
-	'services.createServiceDnsRecord': z.strictObject({
+	'services.getDns': z.strictObject({ uuid: pathId }),
+	'services.createDnsRecord': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
@@ -1151,17 +1151,7 @@ export const coolifyEndpointInputSchemas = {
 			address: z.string().optional(),
 		}),
 	}),
-	'applications.replaceApplicationDnsRecord': z.strictObject({
-		uuid: pathId,
-		body: z.strictObject({
-			hostname: z.string(),
-			integration_token_uuid: z.string().optional(),
-			record_id: z.string(),
-			current: z.string(),
-			address: z.string().optional(),
-		}),
-	}),
-	'services.replaceServiceDnsRecord': z.strictObject({
+	'applications.replaceDnsRecord': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
@@ -1171,42 +1161,52 @@ export const coolifyEndpointInputSchemas = {
 			address: z.string().optional(),
 		}),
 	}),
-	'applications.releaseApplicationDnsRecord': z.strictObject({
+	'services.replaceDnsRecord': z.strictObject({
+		uuid: pathId,
+		body: z.strictObject({
+			hostname: z.string(),
+			integration_token_uuid: z.string().optional(),
+			record_id: z.string(),
+			current: z.string(),
+			address: z.string().optional(),
+		}),
+	}),
+	'applications.releaseDnsRecord': z.strictObject({
 		uuid: pathId,
 		hostname: pathId,
 		delete_record: z.boolean().optional(),
 	}),
-	'services.releaseServiceDnsRecord': z.strictObject({
+	'services.releaseDnsRecord': z.strictObject({
 		uuid: pathId,
 		hostname: pathId,
 		delete_record: z.boolean().optional(),
 	}),
-	'hetzner.getHetznerLocations': z.strictObject({
+	'hetzner.listLocations': z.strictObject({
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'hetzner.getHetznerServerTypes': z.strictObject({
+	'hetzner.listServerTypes': z.strictObject({
 		location: z.string().optional(),
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'hetzner.getHetznerImages': z.strictObject({
+	'hetzner.listImages': z.strictObject({
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'hetzner.getHetznerSshKeys': z.strictObject({
+	'hetzner.listSshKeys': z.strictObject({
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'hetzner.getHetznerFirewalls': z.strictObject({
+	'hetzner.listFirewalls': z.strictObject({
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'hetzner.getHetznerNetworks': z.strictObject({
+	'hetzner.listNetworks': z.strictObject({
 		cloud_provider_token_uuid: z.string().optional(),
 		cloud_provider_token_id: z.string().optional(),
 	}),
-	'servers.createHetznerServer': z.strictObject({
+	'servers.createHetzner': z.strictObject({
 		body: z.strictObject({
 			cloud_provider_token_uuid: z.string().optional(),
 			cloud_provider_token_id: z.string().optional(),
@@ -1225,30 +1225,30 @@ export const coolifyEndpointInputSchemas = {
 			instant_validate: z.boolean().optional(),
 		}),
 	}),
-	'disable.disableApi': z.strictObject({}),
-	'mcp.enableMcp': z.strictObject({}),
-	'mcp.disableMcp': z.strictObject({}),
+	'api.disable': z.strictObject({}),
+	'mcp.enable': z.strictObject({}),
+	'mcp.disable': z.strictObject({}),
 	'projects.list': z.strictObject({}),
-	'projects.createProject': z.strictObject({
+	'projects.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
 		}),
 	}),
-	'projects.getProjectByUuid': z.strictObject({ uuid: pathId }),
-	'projects.deleteProjectByUuid': z.strictObject({ uuid: pathId }),
-	'projects.updateProjectByUuid': z.strictObject({
+	'projects.get': z.strictObject({ uuid: pathId }),
+	'projects.delete': z.strictObject({ uuid: pathId }),
+	'projects.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
 		}),
 	}),
-	'projects.getEnvironmentByNameOrUuid': z.strictObject({
+	'projects.getEnvironment': z.strictObject({
 		uuid: pathId,
 		environment_name_or_uuid: pathId,
 	}),
-	'projects.getEnvironments': z.strictObject({ uuid: pathId }),
+	'projects.listEnvironments': z.strictObject({ uuid: pathId }),
 	'projects.createEnvironment': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ name: z.string().optional() }),
@@ -1265,11 +1265,11 @@ export const coolifyEndpointInputSchemas = {
 			description: z.string().optional(),
 		}),
 	}),
-	'resources.listResources': z.strictObject({}),
-	'applications.listScheduledTasksByApplicationUuid': z.strictObject({
+	'resources.list': z.strictObject({}),
+	'applications.listScheduledTasks': z.strictObject({
 		uuid: pathId,
 	}),
-	'applications.createScheduledTaskByApplicationUuid': z.strictObject({
+	'applications.createScheduledTask': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -1281,11 +1281,11 @@ export const coolifyEndpointInputSchemas = {
 			enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.deleteScheduledTaskByApplicationUuid': z.strictObject({
+	'applications.deleteScheduledTask': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 	}),
-	'applications.updateScheduledTaskByApplicationUuid': z.strictObject({
+	'applications.updateScheduledTask': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 		body: z.strictObject({
@@ -1298,12 +1298,12 @@ export const coolifyEndpointInputSchemas = {
 			enabled: z.boolean().optional(),
 		}),
 	}),
-	'applications.listScheduledTaskExecutionsByApplicationUuid': z.strictObject({
+	'applications.listTaskExecutions': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 	}),
-	'services.listScheduledTasksByServiceUuid': z.strictObject({ uuid: pathId }),
-	'services.createScheduledTaskByServiceUuid': z.strictObject({
+	'services.listScheduledTasks': z.strictObject({ uuid: pathId }),
+	'services.createScheduledTask': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -1315,11 +1315,11 @@ export const coolifyEndpointInputSchemas = {
 			enabled: z.boolean().optional(),
 		}),
 	}),
-	'services.deleteScheduledTaskByServiceUuid': z.strictObject({
+	'services.deleteScheduledTask': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 	}),
-	'services.updateScheduledTaskByServiceUuid': z.strictObject({
+	'services.updateScheduledTask': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 		body: z.strictObject({
@@ -1332,20 +1332,20 @@ export const coolifyEndpointInputSchemas = {
 			enabled: z.boolean().optional(),
 		}),
 	}),
-	'services.listScheduledTaskExecutionsByServiceUuid': z.strictObject({
+	'services.listTaskExecutions': z.strictObject({
 		uuid: pathId,
 		task_uuid: pathId,
 	}),
-	'resourceType.getSecretManagerSource': z.strictObject({
+	'resources.getSecretSource': z.strictObject({
 		resource_type: pathId,
 		uuid: pathId,
 	}),
-	'resourceType.listSecretManagerKeys': z.strictObject({
+	'resources.listSecretKeys': z.strictObject({
 		resource_type: pathId,
 		uuid: pathId,
 	}),
-	'servers.getServerDockerCleanup': z.strictObject({ uuid: pathId }),
-	'servers.updateServerDockerCleanup': z.strictObject({
+	'servers.getDockerCleanup': z.strictObject({ uuid: pathId }),
+	'servers.updateDockerCleanup': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			docker_cleanup_frequency: z.string().optional(),
@@ -1356,7 +1356,7 @@ export const coolifyEndpointInputSchemas = {
 			disable_application_image_retention: z.boolean().optional(),
 		}),
 	}),
-	'servers.runServerDockerCleanup': z.strictObject({
+	'servers.runDockerCleanup': z.strictObject({
 		uuid: pathId,
 		body: z
 			.strictObject({
@@ -1365,23 +1365,23 @@ export const coolifyEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'servers.listServerDockerCleanupExecutions': z.strictObject({ uuid: pathId }),
-	'servers.getServerProxy': z.strictObject({ uuid: pathId }),
-	'servers.updateServerProxy': z.strictObject({
+	'servers.listCleanupExecutions': z.strictObject({ uuid: pathId }),
+	'servers.getProxy': z.strictObject({ uuid: pathId }),
+	'servers.updateProxy': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			redirect_enabled: z.boolean().optional(),
-			redirect_url: z.string().optional(),
-			proxy_error_page: z.string().optional(),
+			redirect_url: z.string().nullish(),
+			proxy_error_page: z.string().nullish(),
 			generate_exact_labels: z.boolean().optional(),
-			traefik_certificate_resolver: z.string().optional(),
+			traefik_certificate_resolver: z.string().nullish(),
 			proxy_type: z.enum(['traefik', 'caddy', 'nginx', 'none']).optional(),
 		}),
 	}),
-	'servers.restartServerProxy': z.strictObject({ uuid: pathId }),
-	'servers.getServerSentinel': z.strictObject({ uuid: pathId }),
-	'servers.listServers': z.strictObject({}),
-	'servers.createServer': z.strictObject({
+	'servers.restartProxy': z.strictObject({ uuid: pathId }),
+	'servers.getSentinel': z.strictObject({ uuid: pathId }),
+	'servers.list': z.strictObject({}),
+	'servers.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
@@ -1396,15 +1396,15 @@ export const coolifyEndpointInputSchemas = {
 			ssh_host_key: z.string().optional(),
 		}),
 	}),
-	'servers.getServerByUuid': z.strictObject({ uuid: pathId }),
-	'servers.deleteServerByUuid': z.strictObject({
+	'servers.get': z.strictObject({ uuid: pathId }),
+	'servers.delete': z.strictObject({
 		uuid: pathId,
 		force: z.boolean().optional(),
 		delete_from_provider: z.boolean().optional(),
 		remove_ssh_key: z.boolean().optional(),
 		remove_resources_from_server: z.boolean().optional(),
 	}),
-	'servers.updateServerByUuid': z.strictObject({
+	'servers.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -1434,24 +1434,24 @@ export const coolifyEndpointInputSchemas = {
 			backup_compression_cpu_percentage: z.number().int().optional(),
 		}),
 	}),
-	'servers.getResourcesByServerUuid': z.strictObject({ uuid: pathId }),
-	'servers.getDomainsByServerUuid': z.strictObject({ uuid: pathId }),
-	'servers.validateServerByUuid': z.strictObject({
+	'servers.listResources': z.strictObject({ uuid: pathId }),
+	'servers.listDomains': z.strictObject({ uuid: pathId }),
+	'servers.validateOrInstall': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ install: z.boolean().optional() }).optional(),
 	}),
-	'servers.resetServerHostKeyByUuid': z.strictObject({
+	'servers.resetHostKey': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ ssh_host_key: z.string().optional() }).optional(),
 	}),
-	'services.listServiceApplicationsByServiceUuid': z.strictObject({
+	'services.listApps': z.strictObject({
 		uuid: pathId,
 	}),
-	'services.getServiceApplicationByServiceAndAppUuid': z.strictObject({
+	'services.getApp': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 	}),
-	'services.patchServiceApplicationByServiceAndAppUuid': z.strictObject({
+	'services.updateApp': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 		force_domain_override: z.boolean().optional(),
@@ -1465,7 +1465,7 @@ export const coolifyEndpointInputSchemas = {
 				exclude_from_status: z.boolean().optional(),
 				is_log_drain_enabled: z.boolean().optional(),
 				is_gzip_enabled: z.boolean().optional(),
-				traefik_certificate_resolver: z.string().optional(),
+				traefik_certificate_resolver: z.string().nullish(),
 				is_stripprefix_enabled: z.boolean().optional(),
 				is_force_https_enabled: z.boolean().optional(),
 				is_permanent_redirect_enabled: z.boolean().optional(),
@@ -1474,42 +1474,35 @@ export const coolifyEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'services.getServiceApplicationLogsByServiceAndAppUuid': z.strictObject({
+	'services.getAppLogs': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 		since: z.string().optional(),
 		until: z.string().optional(),
 		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
 	}),
-	'services.postServiceApplicationLogsByServiceAndAppUuid': z.strictObject({
-		uuid: pathId,
-		app_uuid: pathId,
-		since: z.string().optional(),
-		until: z.string().optional(),
-		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
-	}),
-	'services.postStartServiceApplicationByServiceAndAppUuid': z.strictObject({
+	'services.startApp': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 		force: z.boolean().optional(),
 		latest: z.boolean().optional(),
 	}),
-	'services.postRestartServiceApplicationByServiceAndAppUuid': z.strictObject({
+	'services.restartApp': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 	}),
-	'services.postStopServiceApplicationByServiceAndAppUuid': z.strictObject({
+	'services.stopApp': z.strictObject({
 		uuid: pathId,
 		app_uuid: pathId,
 	}),
-	'services.listServiceDatabasesByServiceUuid': z.strictObject({
+	'services.listDatabases': z.strictObject({
 		uuid: pathId,
 	}),
-	'services.getServiceDatabaseByServiceAndDatabaseUuid': z.strictObject({
+	'services.getDatabase': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 	}),
-	'services.patchServiceDatabaseByServiceAndDatabaseUuid': z.strictObject({
+	'services.updateDatabase': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 		body: z
@@ -1525,29 +1518,29 @@ export const coolifyEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'services.getServiceDatabaseLogsByServiceAndDatabaseUuid': z.strictObject({
+	'services.getDatabaseLogs': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 		since: z.string().optional(),
 		until: z.string().optional(),
 		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
 	}),
-	'services.startServiceDatabaseByServiceAndDatabaseUuid': z.strictObject({
+	'services.startDatabase': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 		force: z.boolean().optional(),
 		latest: z.boolean().optional(),
 	}),
-	'services.restartServiceDatabaseByServiceAndDatabaseUuid': z.strictObject({
+	'services.restartDatabase': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 	}),
-	'services.stopServiceDatabaseByServiceAndDatabaseUuid': z.strictObject({
+	'services.stopDatabase': z.strictObject({
 		uuid: pathId,
 		database_uuid: pathId,
 	}),
-	'services.listServices': z.strictObject({}),
-	'services.createService': z.strictObject({
+	'services.list': z.strictObject({}),
+	'services.create': z.strictObject({
 		body: z.strictObject({
 			type: z.string().optional(),
 			name: z.string().optional(),
@@ -1574,8 +1567,8 @@ export const coolifyEndpointInputSchemas = {
 			tags: z.array(z.string()).optional(),
 		}),
 	}),
-	'services.getServiceByUuid': z.strictObject({ uuid: pathId }),
-	'services.deleteServiceByUuid': z.strictObject({
+	'services.get': z.strictObject({ uuid: pathId }),
+	'services.delete': z.strictObject({
 		uuid: pathId,
 		delete_configurations: z.boolean().optional(),
 		delete_volumes: z.boolean().optional(),
@@ -1583,7 +1576,7 @@ export const coolifyEndpointInputSchemas = {
 		delete_connected_networks: z.boolean().optional(),
 		delete_backups: z.boolean().optional(),
 	}),
-	'services.updateServiceByUuid': z.strictObject({
+	'services.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -1605,7 +1598,7 @@ export const coolifyEndpointInputSchemas = {
 			include_coolify_default_variables: z.boolean().optional(),
 		}),
 	}),
-	'services.getServiceLogsByUuid': z.strictObject({
+	'services.getLogs': z.strictObject({
 		uuid: pathId,
 		sub_service_name: z.string(),
 		since: z.string().optional(),
@@ -1613,21 +1606,21 @@ export const coolifyEndpointInputSchemas = {
 		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
 		show_timestamps: z.boolean().optional(),
 	}),
-	'services.moveServiceByUuid': z.strictObject({
+	'services.move': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ environment_uuid: z.string() }),
 	}),
-	'services.startServiceByUuid': z.strictObject({ uuid: pathId }),
-	'services.stopServiceByUuid': z.strictObject({
+	'services.start': z.strictObject({ uuid: pathId }),
+	'services.stop': z.strictObject({
 		uuid: pathId,
 		docker_cleanup: z.boolean().optional(),
 	}),
-	'services.restartServiceByUuid': z.strictObject({
+	'services.restart': z.strictObject({
 		uuid: pathId,
 		latest: z.boolean().optional(),
 	}),
-	'services.listStoragesByServiceUuid': z.strictObject({ uuid: pathId }),
-	'services.createStorageByServiceUuid': z.strictObject({
+	'services.listStorage': z.strictObject({ uuid: pathId }),
+	'services.createStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			type: z.enum(['persistent', 'file']),
@@ -1639,7 +1632,7 @@ export const coolifyEndpointInputSchemas = {
 			fs_path: z.string().optional(),
 		}),
 	}),
-	'services.updateStorageByServiceUuid': z.strictObject({
+	'services.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			uuid: z.string().optional(),
@@ -1651,41 +1644,41 @@ export const coolifyEndpointInputSchemas = {
 			content: z.string().optional(),
 		}),
 	}),
-	'services.deleteStorageByServiceUuid': z.strictObject({
+	'services.deleteStorage': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'services.listTagsByServiceUuid': z.strictObject({ uuid: pathId }),
-	'services.createTagByServiceUuid': z.strictObject({
+	'services.listTags': z.strictObject({ uuid: pathId }),
+	'services.addTag': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
 			tag_name: z.string().optional(),
 			tag_names: z.array(z.string()).optional(),
 		}),
 	}),
-	'tags.listTags': z.strictObject({}),
-	'tags.createTag': z.strictObject({
+	'tags.list': z.strictObject({}),
+	'tags.create': z.strictObject({
 		body: z.strictObject({ name: z.string() }),
 	}),
-	'tags.deleteTagByUuid': z.strictObject({ uuid: pathId }),
-	'tags.updateTagByUuid': z.strictObject({
+	'tags.delete': z.strictObject({ uuid: pathId }),
+	'tags.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({ name: z.string() }),
 	}),
-	'teams.listTeams': z.strictObject({}),
-	'teams.getTeamById': z.strictObject({ id: z.number().int().positive() }),
-	'teams.getMembersByTeamId': z.strictObject({
+	'teams.list': z.strictObject({}),
+	'teams.get': z.strictObject({ id: z.number().int().positive() }),
+	'teams.listMembers': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'team.getTokenTeam': z.strictObject({}),
-	'team.updateTokenTeam': z.strictObject({
+	'teams.getCurrent': z.strictObject({}),
+	'teams.updateCurrent': z.strictObject({
 		body: z.strictObject({
 			is_build_server_fallback_enabled: z.boolean().optional(),
 			scan_images_on_new_servers: z.boolean().optional(),
 		}),
 	}),
-	'team.getTokenTeamMembers': z.strictObject({}),
-	'applications.setApplicationStorageBackupSchedule': z.strictObject({
+	'teams.listCurrentMembers': z.strictObject({}),
+	'applications.setBackupSchedule': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		body: z.strictObject({
@@ -1706,7 +1699,7 @@ export const coolifyEndpointInputSchemas = {
 			missing_backup_notification_days: z.number().int().optional(),
 		}),
 	}),
-	'databases.setDatabaseStorageBackupSchedule': z.strictObject({
+	'databases.setBackupSchedule': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		body: z.strictObject({
@@ -1727,7 +1720,7 @@ export const coolifyEndpointInputSchemas = {
 			missing_backup_notification_days: z.number().int().optional(),
 		}),
 	}),
-	'services.setServiceStorageBackupSchedule': z.strictObject({
+	'services.setBackupSchedule': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		body: z.strictObject({
@@ -1748,40 +1741,40 @@ export const coolifyEndpointInputSchemas = {
 			missing_backup_notification_days: z.number().int().optional(),
 		}),
 	}),
-	'applications.listApplicationStorageBackupExecutions': z.strictObject({
+	'applications.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'databases.listDatabaseStorageBackupExecutions': z.strictObject({
+	'databases.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'services.listServiceStorageBackupExecutions': z.strictObject({
+	'services.listStorageBackups': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'applications.runApplicationStorageBackup': z.strictObject({
+	'applications.runStorageBackup': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'databases.runDatabaseStorageBackup': z.strictObject({
+	'databases.runStorageBackup': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'services.runServiceStorageBackup': z.strictObject({
+	'services.runStorageBackup': z.strictObject({
 		uuid: pathId,
 		storage_uuid: pathId,
 	}),
-	'vulnerabilities.listVulnerabilities': z.strictObject({
+	'vulnerabilities.list': z.strictObject({
 		status: z.string().optional(),
 	}),
-	'applications.getApplicationVulnerabilities': z.strictObject({
+	'applications.listVulnerabilities': z.strictObject({
 		uuid: pathId,
 		state: z.string().optional(),
 		severity: z.string().optional(),
@@ -1790,7 +1783,7 @@ export const coolifyEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'services.getServiceVulnerabilities': z.strictObject({
+	'services.listVulnerabilities': z.strictObject({
 		uuid: pathId,
 		state: z.string().optional(),
 		severity: z.string().optional(),
@@ -1799,7 +1792,7 @@ export const coolifyEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'databases.getDatabaseVulnerabilities': z.strictObject({
+	'databases.listVulnerabilities': z.strictObject({
 		uuid: pathId,
 		state: z.string().optional(),
 		severity: z.string().optional(),
@@ -1810,7 +1803,7 @@ export const coolifyEndpointInputSchemas = {
 	}),
 };
 export const coolifyEndpointOutputSchemas = {
-	'applications.listPreviewDeploymentsByApplicationUuid': z.array(
+	'applications.listPreviews': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			pull_request_id: numeric.nullish(),
@@ -1825,7 +1818,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.createPreviewDeploymentByApplicationUuid': z.looseObject({
+	'applications.createPreview': z.looseObject({
 		message: z.string(),
 		deployment_uuid: z.string().nullish(),
 		preview: z
@@ -1844,7 +1837,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.getPreviewDeploymentByPullRequestId': z.looseObject({
+	'applications.getPreview': z.looseObject({
 		uuid: z.string().nullish(),
 		pull_request_id: numeric.nullish(),
 		pull_request_html_url: z.string().nullish(),
@@ -1857,10 +1850,10 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'applications.deletePreviewDeploymentByPullRequestId': z.looseObject({
+	'applications.deletePreview': z.looseObject({
 		message: z.string(),
 	}),
-	'applications.listApplications': z.array(
+	'applications.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			description: z.string().nullish(),
@@ -1941,23 +1934,23 @@ export const coolifyEndpointOutputSchemas = {
 			settings: z.looseObject({}).nullish(),
 		}),
 	),
-	'applications.createPublicApplication': z.looseObject({ uuid: z.string() }),
-	'applications.createPrivateGithubAppApplication': z.looseObject({
+	'applications.createPublic': z.looseObject({ uuid: z.string() }),
+	'applications.createFromGitHub': z.looseObject({
 		uuid: z.string(),
 	}),
-	'applications.createPrivateGiteaAppApplication': z.looseObject({
+	'applications.createFromGitea': z.looseObject({
 		uuid: z.string(),
 	}),
-	'applications.createPrivateDeployKeyApplication': z.looseObject({
+	'applications.createWithDeployKey': z.looseObject({
 		uuid: z.string(),
 	}),
-	'applications.createDockerfileApplication': z.looseObject({
+	'applications.createFromDockerfile': z.looseObject({
 		uuid: z.string(),
 	}),
-	'applications.createDockerimageApplication': z.looseObject({
+	'applications.createFromDockerImage': z.looseObject({
 		uuid: z.string(),
 	}),
-	'applications.getApplicationByUuid': z.looseObject({
+	'applications.get': z.looseObject({
 		id: numeric.nullish(),
 		description: z.string().nullish(),
 		repository_project_id: numeric.nullish(),
@@ -2080,41 +2073,41 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.deleteApplicationByUuid': z.looseObject({
+	'applications.delete': z.looseObject({
 		message: z.string(),
 	}),
-	'applications.updateApplicationByUuid': z.looseObject({ uuid: z.string() }),
-	'applications.getApplicationLogsByUuid': z.looseObject({
+	'applications.update': z.looseObject({ uuid: z.string() }),
+	'applications.getLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'applications.getPreviewApplicationLogsByPullRequestId': z.looseObject({
+	'applications.getPreviewLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'applications.startApplicationByUuid': z.looseObject({
+	'applications.start': z.looseObject({
 		message: z.string(),
 		deployment_uuid: z.string().nullish(),
 	}),
-	'applications.stopApplicationByUuid': z.looseObject({ message: z.string() }),
-	'applications.restartApplicationByUuid': z.looseObject({
+	'applications.stop': z.looseObject({ message: z.string() }),
+	'applications.restart': z.looseObject({
 		message: z.string(),
 		deployment_uuid: z.string().nullish(),
 	}),
-	'applications.moveApplicationByUuid': z.looseObject({
+	'applications.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		project_uuid: z.string().nullish(),
 		environment_uuid: z.string().nullish(),
 	}),
-	'applications.listStoragesByApplicationUuid': z.looseObject({
+	'applications.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 	}),
-	'applications.createStorageByApplicationUuid': z.record(z.string(), z.json()),
-	'applications.updateStorageByApplicationUuid': z.record(z.string(), z.json()),
-	'applications.deleteStorageByApplicationUuid': z.looseObject({
+	'applications.createStorage': z.record(z.string(), z.json()),
+	'applications.updateStorage': z.record(z.string(), z.json()),
+	'applications.deleteStorage': z.looseObject({
 		message: z.string(),
 	}),
-	'applications.listTagsByApplicationUuid': z.array(
+	'applications.listTags': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2122,7 +2115,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.createTagByApplicationUuid': z.array(
+	'applications.addTag': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2130,21 +2123,21 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.cloneApplicationByUuid': z.looseObject({
+	'applications.clone': z.looseObject({
 		uuid: z.string(),
 		message: z.string().nullish(),
 	}),
-	'applications.listApplicationRollbackImages': z.looseObject({
+	'applications.listRollbackImages': z.looseObject({
 		current: z.string().nullish(),
 		images: z
 			.array(z.looseObject({ created_at: z.string().nullish() }))
 			.nullish(),
 	}),
-	'applications.rollbackApplicationByUuid': z.looseObject({
+	'applications.rollBack': z.looseObject({
 		message: z.string(),
 		deployment_uuid: z.string().nullish(),
 	}),
-	'databases.listDatabases': z.array(
+	'databases.list': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2225,12 +2218,12 @@ export const coolifyEndpointOutputSchemas = {
 			deleted_at: z.string().nullish(),
 		}),
 	),
-	'databases.getDatabaseBackupsByUuid': z.string(),
-	'databases.createDatabaseBackup': z.looseObject({
+	'databases.listBackups': z.string(),
+	'databases.scheduleBackup': z.looseObject({
 		uuid: z.string(),
 		message: z.string().nullish(),
 	}),
-	'databases.getDatabaseByUuid': z.looseObject({
+	'databases.get': z.looseObject({
 		uuid: z.string().nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
@@ -2323,14 +2316,14 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'databases.deleteDatabaseByUuid': z.looseObject({ message: z.string() }),
-	'databases.deleteBackupConfigurationByUuid': z.looseObject({
+	'databases.delete': z.looseObject({ message: z.string() }),
+	'databases.deleteBackupSchedule': z.looseObject({
 		message: z.string(),
 	}),
-	'databases.getDatabaseLogsByUuid': z.looseObject({
+	'databases.getLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'databases.deleteBackupExecutionByUuid': z.looseObject({
+	'databases.deleteBackupExecution': z.looseObject({
 		message: z.string(),
 	}),
 	'databases.listBackupExecutions': z.looseObject({
@@ -2344,25 +2337,25 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'databases.moveDatabaseByUuid': z.looseObject({
+	'databases.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		project_uuid: z.string().nullish(),
 		environment_uuid: z.string().nullish(),
 	}),
-	'databases.startDatabaseByUuid': z.looseObject({ message: z.string() }),
-	'databases.stopDatabaseByUuid': z.looseObject({ message: z.string() }),
-	'databases.restartDatabaseByUuid': z.looseObject({ message: z.string() }),
-	'databases.listStoragesByDatabaseUuid': z.looseObject({
+	'databases.start': z.looseObject({ message: z.string() }),
+	'databases.stop': z.looseObject({ message: z.string() }),
+	'databases.restart': z.looseObject({ message: z.string() }),
+	'databases.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 	}),
-	'databases.createStorageByDatabaseUuid': z.record(z.string(), z.json()),
-	'databases.updateStorageByDatabaseUuid': z.record(z.string(), z.json()),
-	'databases.deleteStorageByDatabaseUuid': z.looseObject({
+	'databases.createStorage': z.record(z.string(), z.json()),
+	'databases.updateStorage': z.record(z.string(), z.json()),
+	'databases.deleteStorage': z.looseObject({
 		message: z.string(),
 	}),
-	'databases.listTagsByDatabaseUuid': z.array(
+	'databases.listTags': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2370,7 +2363,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'databases.createTagByDatabaseUuid': z.array(
+	'databases.addTag': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2378,7 +2371,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'deployments.listDeployments': z.array(
+	'deployments.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			application_id: z.string().nullish(),
@@ -2411,7 +2404,7 @@ export const coolifyEndpointOutputSchemas = {
 			commit_message: z.string().nullish(),
 		}),
 	),
-	'deployments.getDeploymentByUuid': z.looseObject({
+	'deployments.get': z.looseObject({
 		id: numeric.nullish(),
 		application_id: z.string().nullish(),
 		deployment_uuid: z.string().nullish(),
@@ -2442,15 +2435,15 @@ export const coolifyEndpointOutputSchemas = {
 		rollback: z.boolean().nullish(),
 		commit_message: z.string().nullish(),
 	}),
-	'deployments.cancelDeploymentByUuid': z.looseObject({
+	'deployments.cancel': z.looseObject({
 		message: z.string().nullish(),
 		deployment_uuid: z.string().nullish(),
 		status: z.string(),
 	}),
-	'deploy.deployByTagOrUuid': z.looseObject({
+	'deployments.trigger': z.looseObject({
 		deployments: z.array(z.looseObject({})).nullish(),
 	}),
-	'deployments.listDeploymentsByAppUuid': z.looseObject({
+	'deployments.listByApp': z.looseObject({
 		count: numeric.nullish(),
 		deployments: z
 			.array(
@@ -2462,7 +2455,7 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'destinations.listDestinations': z.array(
+	'destinations.list': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2473,7 +2466,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'servers.listServerDestinations': z.array(
+	'servers.listDestinations': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2484,7 +2477,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'servers.createServerDestination': z.looseObject({
+	'servers.createDestination': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
@@ -2493,7 +2486,7 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'destinations.getDestinationByUuid': z.looseObject({
+	'destinations.get': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
@@ -2502,10 +2495,10 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'destinations.deleteDestinationByUuid': z.looseObject({
+	'destinations.delete': z.looseObject({
 		message: z.string(),
 	}),
-	'destinations.updateDestinationByUuid': z.looseObject({
+	'destinations.update': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
@@ -2514,19 +2507,19 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'dns.listDnsZones': z.array(
+	'dns.listZones': z.array(
 		z.looseObject({
 			zone: z.string().nullish(),
 			account_name: z.string().nullish(),
 			managed_records_count: numeric.nullish(),
 		}),
 	),
-	'applications.getApplicationDns': z.looseObject({
+	'applications.getDns': z.looseObject({
 		default_address: z.string().nullish(),
 		public_addresses: z.array(z.string()).nullish(),
 		hostnames: z.array(z.looseObject({})).nullish(),
 	}),
-	'applications.createApplicationDnsRecord': z.looseObject({
+	'applications.createDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
 				uuid: z.string().nullish(),
@@ -2537,12 +2530,12 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.getServiceDns': z.looseObject({
+	'services.getDns': z.looseObject({
 		default_address: z.string().nullish(),
 		public_addresses: z.array(z.string()).nullish(),
 		hostnames: z.array(z.looseObject({})).nullish(),
 	}),
-	'services.createServiceDnsRecord': z.looseObject({
+	'services.createDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
 				uuid: z.string().nullish(),
@@ -2553,7 +2546,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.replaceApplicationDnsRecord': z.looseObject({
+	'applications.replaceDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
 				uuid: z.string().nullish(),
@@ -2564,7 +2557,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.replaceServiceDnsRecord': z.looseObject({
+	'services.replaceDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
 				uuid: z.string().nullish(),
@@ -2575,15 +2568,15 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'applications.releaseApplicationDnsRecord': z.looseObject({
+	'applications.releaseDnsRecord': z.looseObject({
 		result: z.string().nullish(),
 		message: z.string(),
 	}),
-	'services.releaseServiceDnsRecord': z.looseObject({
+	'services.releaseDnsRecord': z.looseObject({
 		result: z.string().nullish(),
 		message: z.string(),
 	}),
-	'hetzner.getHetznerLocations': z.array(
+	'hetzner.listLocations': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2594,7 +2587,7 @@ export const coolifyEndpointOutputSchemas = {
 			longitude: numeric.nullish(),
 		}),
 	),
-	'hetzner.getHetznerServerTypes': z.array(
+	'hetzner.listServerTypes': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2605,7 +2598,7 @@ export const coolifyEndpointOutputSchemas = {
 			prices: z.array(z.json()).nullish(),
 		}),
 	),
-	'hetzner.getHetznerImages': z.array(
+	'hetzner.listImages': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2616,31 +2609,31 @@ export const coolifyEndpointOutputSchemas = {
 			architecture: z.string().nullish(),
 		}),
 	),
-	'hetzner.getHetznerSshKeys': z.array(
+	'hetzner.listSshKeys': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
 			fingerprint: z.string().nullish(),
 		}),
 	),
-	'hetzner.getHetznerFirewalls': z.array(
+	'hetzner.listFirewalls': z.array(
 		z.looseObject({ id: numeric.nullish(), name: z.string().nullish() }),
 	),
-	'hetzner.getHetznerNetworks': z.array(
+	'hetzner.listNetworks': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
 			ip_range: z.string().nullish(),
 		}),
 	),
-	'servers.createHetznerServer': z.looseObject({
+	'servers.createHetzner': z.looseObject({
 		uuid: z.string(),
 		hetzner_server_id: numeric.nullish(),
 		ip: z.string().nullish(),
 	}),
-	'disable.disableApi': z.looseObject({ message: z.string() }),
-	'mcp.enableMcp': z.looseObject({ message: z.string() }),
-	'mcp.disableMcp': z.looseObject({ message: z.string() }),
+	'api.disable': z.looseObject({ message: z.string() }),
+	'mcp.enable': z.looseObject({ message: z.string() }),
+	'mcp.disable': z.looseObject({ message: z.string() }),
 	'projects.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
@@ -2649,20 +2642,20 @@ export const coolifyEndpointOutputSchemas = {
 			description: z.string().nullish(),
 		}),
 	),
-	'projects.createProject': z.looseObject({ uuid: z.string() }),
-	'projects.getProjectByUuid': z.looseObject({
+	'projects.create': z.looseObject({ uuid: z.string() }),
+	'projects.get': z.looseObject({
 		id: numeric,
 		uuid: z.string().nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'projects.deleteProjectByUuid': z.looseObject({ message: z.string() }),
-	'projects.updateProjectByUuid': z.looseObject({
+	'projects.delete': z.looseObject({ message: z.string() }),
+	'projects.update': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'projects.getEnvironmentByNameOrUuid': z.looseObject({
+	'projects.getEnvironment': z.looseObject({
 		id: numeric,
 		name: z.string().nullish(),
 		project_id: numeric.nullish(),
@@ -2670,7 +2663,7 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'projects.getEnvironments': z.array(
+	'projects.listEnvironments': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2687,7 +2680,7 @@ export const coolifyEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'resources.listResources': z.array(
+	'resources.list': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2699,7 +2692,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.listScheduledTasksByApplicationUuid': z.array(
+	'applications.listScheduledTasks': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			uuid: z.string().nullish(),
@@ -2717,7 +2710,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'applications.createScheduledTaskByApplicationUuid': z.looseObject({
+	'applications.createScheduledTask': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		enabled: z.boolean().nullish(),
@@ -2733,10 +2726,10 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'applications.deleteScheduledTaskByApplicationUuid': z.looseObject({
+	'applications.deleteScheduledTask': z.looseObject({
 		message: z.string(),
 	}),
-	'applications.updateScheduledTaskByApplicationUuid': z.looseObject({
+	'applications.updateScheduledTask': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		enabled: z.boolean().nullish(),
@@ -2752,7 +2745,7 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'applications.listScheduledTaskExecutionsByApplicationUuid': z.array(
+	'applications.listTaskExecutions': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2765,7 +2758,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'services.listScheduledTasksByServiceUuid': z.array(
+	'services.listScheduledTasks': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			uuid: z.string().nullish(),
@@ -2783,7 +2776,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'services.createScheduledTaskByServiceUuid': z.looseObject({
+	'services.createScheduledTask': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		enabled: z.boolean().nullish(),
@@ -2799,10 +2792,10 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'services.deleteScheduledTaskByServiceUuid': z.looseObject({
+	'services.deleteScheduledTask': z.looseObject({
 		message: z.string(),
 	}),
-	'services.updateScheduledTaskByServiceUuid': z.looseObject({
+	'services.updateScheduledTask': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		enabled: z.boolean().nullish(),
@@ -2818,7 +2811,7 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'services.listScheduledTaskExecutionsByServiceUuid': z.array(
+	'services.listTaskExecutions': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2831,15 +2824,15 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'resourceType.getSecretManagerSource': z.looseObject({
+	'resources.getSecretSource': z.looseObject({
 		linked: z.boolean().nullish(),
 		provider: z.string().nullish(),
 		settings: z.record(z.string(), z.json()).nullish(),
 	}),
-	'resourceType.listSecretManagerKeys': z.looseObject({
+	'resources.listSecretKeys': z.looseObject({
 		keys: z.array(z.string()).nullish(),
 	}),
-	'servers.getServerDockerCleanup': z.looseObject({
+	'servers.getDockerCleanup': z.looseObject({
 		docker_cleanup_frequency: z.string().nullish(),
 		docker_cleanup_threshold: numeric.nullish(),
 		force_docker_cleanup: z.boolean().nullish(),
@@ -2847,7 +2840,7 @@ export const coolifyEndpointOutputSchemas = {
 		delete_unused_networks: z.boolean().nullish(),
 		disable_application_image_retention: z.boolean().nullish(),
 	}),
-	'servers.updateServerDockerCleanup': z.looseObject({
+	'servers.updateDockerCleanup': z.looseObject({
 		docker_cleanup_frequency: z.string().nullish(),
 		docker_cleanup_threshold: numeric.nullish(),
 		force_docker_cleanup: z.boolean().nullish(),
@@ -2855,8 +2848,8 @@ export const coolifyEndpointOutputSchemas = {
 		delete_unused_networks: z.boolean().nullish(),
 		disable_application_image_retention: z.boolean().nullish(),
 	}),
-	'servers.runServerDockerCleanup': z.looseObject({ message: z.string() }),
-	'servers.listServerDockerCleanupExecutions': z.array(
+	'servers.runDockerCleanup': z.looseObject({ message: z.string() }),
+	'servers.listCleanupExecutions': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2866,9 +2859,9 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'servers.getServerProxy': z.looseObject({
+	'servers.getProxy': z.looseObject({
 		proxy_type: z.string().nullish(),
-		status: z.string(),
+		status: z.string().nullable(),
 		redirect_enabled: z.boolean().nullish(),
 		redirect_url: z.string().nullish(),
 		proxy_error_page: z.string().nullish(),
@@ -2876,9 +2869,9 @@ export const coolifyEndpointOutputSchemas = {
 		traefik_certificate_resolver: z.string().nullish(),
 		configuration: z.string().nullish(),
 	}),
-	'servers.updateServerProxy': z.looseObject({
+	'servers.updateProxy': z.looseObject({
 		proxy_type: z.string().nullish(),
-		status: z.string(),
+		status: z.string().nullable(),
 		redirect_enabled: z.boolean().nullish(),
 		redirect_url: z.string().nullish(),
 		proxy_error_page: z.string().nullish(),
@@ -2886,8 +2879,8 @@ export const coolifyEndpointOutputSchemas = {
 		traefik_certificate_resolver: z.string().nullish(),
 		configuration: z.string().nullish(),
 	}),
-	'servers.restartServerProxy': z.looseObject({ message: z.string() }),
-	'servers.getServerSentinel': z.looseObject({
+	'servers.restartProxy': z.looseObject({ message: z.string() }),
+	'servers.getSentinel': z.looseObject({
 		is_sentinel_enabled: z.boolean().nullish(),
 		is_metrics_enabled: z.boolean().nullish(),
 		is_sentinel_debug_enabled: z.boolean().nullish(),
@@ -2904,7 +2897,7 @@ export const coolifyEndpointOutputSchemas = {
 		geoip_refresh_days: numeric.nullish(),
 		traffic_ip_mode: z.string().nullish(),
 	}),
-	'servers.listServers': z.array(
+	'servers.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			uuid: z.string().nullish(),
@@ -2929,8 +2922,8 @@ export const coolifyEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'servers.createServer': z.looseObject({ uuid: z.string() }),
-	'servers.getServerByUuid': z.looseObject({
+	'servers.create': z.looseObject({ uuid: z.string() }),
+	'servers.get': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		name: z.string().nullish(),
@@ -3007,8 +3000,8 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servers.deleteServerByUuid': z.looseObject({ message: z.string() }),
-	'servers.updateServerByUuid': z.looseObject({
+	'servers.delete': z.looseObject({ message: z.string() }),
+	'servers.update': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		name: z.string().nullish(),
@@ -3085,7 +3078,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servers.getResourcesByServerUuid': z.array(
+	'servers.listResources': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			uuid: z.string().nullish(),
@@ -3096,64 +3089,45 @@ export const coolifyEndpointOutputSchemas = {
 			status: z.string().nullish(),
 		}),
 	),
-	'servers.getDomainsByServerUuid': z.array(
+	'servers.listDomains': z.array(
 		z.looseObject({
 			ip: z.string().nullish(),
 			domains: z.array(z.string()).nullish(),
 		}),
 	),
-	'servers.validateServerByUuid': z.looseObject({ message: z.string() }),
-	'servers.resetServerHostKeyByUuid': z.looseObject({ message: z.string() }),
-	'services.listServiceApplicationsByServiceUuid': z.array(
-		z.record(z.string(), z.json()),
-	),
-	'services.getServiceApplicationByServiceAndAppUuid': z.record(
-		z.string(),
-		z.json(),
-	),
-	'services.patchServiceApplicationByServiceAndAppUuid': z.record(
-		z.string(),
-		z.json(),
-	),
-	'services.getServiceApplicationLogsByServiceAndAppUuid': z.looseObject({
+	'servers.validateOrInstall': z.looseObject({ message: z.string() }),
+	'servers.resetHostKey': z.looseObject({ message: z.string() }),
+	'services.listApps': z.array(z.record(z.string(), z.json())),
+	'services.getApp': z.record(z.string(), z.json()),
+	'services.updateApp': z.record(z.string(), z.json()),
+	'services.getAppLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'services.postServiceApplicationLogsByServiceAndAppUuid': z.looseObject({
+	'services.startApp': z.looseObject({
+		message: z.string(),
+	}),
+	'services.restartApp': z.looseObject({
+		message: z.string(),
+	}),
+	'services.stopApp': z.looseObject({
+		message: z.string(),
+	}),
+	'services.listDatabases': z.array(z.record(z.string(), z.json())),
+	'services.getDatabase': z.record(z.string(), z.json()),
+	'services.updateDatabase': z.record(z.string(), z.json()),
+	'services.getDatabaseLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'services.postStartServiceApplicationByServiceAndAppUuid': z.looseObject({
+	'services.startDatabase': z.looseObject({
 		message: z.string(),
 	}),
-	'services.postRestartServiceApplicationByServiceAndAppUuid': z.looseObject({
+	'services.restartDatabase': z.looseObject({
 		message: z.string(),
 	}),
-	'services.postStopServiceApplicationByServiceAndAppUuid': z.looseObject({
+	'services.stopDatabase': z.looseObject({
 		message: z.string(),
 	}),
-	'services.listServiceDatabasesByServiceUuid': z.array(
-		z.record(z.string(), z.json()),
-	),
-	'services.getServiceDatabaseByServiceAndDatabaseUuid': z.record(
-		z.string(),
-		z.json(),
-	),
-	'services.patchServiceDatabaseByServiceAndDatabaseUuid': z.record(
-		z.string(),
-		z.json(),
-	),
-	'services.getServiceDatabaseLogsByServiceAndDatabaseUuid': z.looseObject({
-		logs: z.string().nullish(),
-	}),
-	'services.startServiceDatabaseByServiceAndDatabaseUuid': z.looseObject({
-		message: z.string(),
-	}),
-	'services.restartServiceDatabaseByServiceAndDatabaseUuid': z.looseObject({
-		message: z.string(),
-	}),
-	'services.stopServiceDatabaseByServiceAndDatabaseUuid': z.looseObject({
-		message: z.string(),
-	}),
-	'services.listServices': z.array(
+	'services.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			uuid: z.string().nullish(),
@@ -3173,11 +3147,11 @@ export const coolifyEndpointOutputSchemas = {
 			deleted_at: z.string().nullish(),
 		}),
 	),
-	'services.createService': z.looseObject({
+	'services.create': z.looseObject({
 		uuid: z.string(),
 		domains: z.array(z.string()).nullish(),
 	}),
-	'services.getServiceByUuid': z.looseObject({
+	'services.get': z.looseObject({
 		id: numeric.nullish(),
 		uuid: z.string(),
 		name: z.string().nullish(),
@@ -3195,31 +3169,31 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'services.deleteServiceByUuid': z.looseObject({ message: z.string() }),
-	'services.updateServiceByUuid': z.looseObject({
+	'services.delete': z.looseObject({ message: z.string() }),
+	'services.update': z.looseObject({
 		uuid: z.string(),
 		domains: z.array(z.string()).nullish(),
 	}),
-	'services.getServiceLogsByUuid': z.looseObject({
+	'services.getLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
-	'services.moveServiceByUuid': z.looseObject({
+	'services.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		project_uuid: z.string().nullish(),
 		environment_uuid: z.string().nullish(),
 	}),
-	'services.startServiceByUuid': z.looseObject({ message: z.string() }),
-	'services.stopServiceByUuid': z.looseObject({ message: z.string() }),
-	'services.restartServiceByUuid': z.looseObject({ message: z.string() }),
-	'services.listStoragesByServiceUuid': z.looseObject({
+	'services.start': z.looseObject({ message: z.string() }),
+	'services.stop': z.looseObject({ message: z.string() }),
+	'services.restart': z.looseObject({ message: z.string() }),
+	'services.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 	}),
-	'services.createStorageByServiceUuid': z.record(z.string(), z.json()),
-	'services.updateStorageByServiceUuid': z.record(z.string(), z.json()),
-	'services.deleteStorageByServiceUuid': z.looseObject({ message: z.string() }),
-	'services.listTagsByServiceUuid': z.array(
+	'services.createStorage': z.record(z.string(), z.json()),
+	'services.updateStorage': z.record(z.string(), z.json()),
+	'services.deleteStorage': z.looseObject({ message: z.string() }),
+	'services.listTags': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3227,7 +3201,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'services.createTagByServiceUuid': z.array(
+	'services.addTag': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3235,7 +3209,7 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'tags.listTags': z.array(
+	'tags.list': z.array(
 		z.looseObject({
 			uuid: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3243,20 +3217,20 @@ export const coolifyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'tags.createTag': z.looseObject({
+	'tags.create': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'tags.deleteTagByUuid': z.looseObject({ message: z.string() }),
-	'tags.updateTagByUuid': z.looseObject({
+	'tags.delete': z.looseObject({ message: z.string() }),
+	'tags.update': z.looseObject({
 		uuid: z.string(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'teams.listTeams': z.array(
+	'teams.list': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3271,7 +3245,7 @@ export const coolifyEndpointOutputSchemas = {
 			members: z.array(z.json()).nullish(),
 		}),
 	),
-	'teams.getTeamById': z.looseObject({
+	'teams.get': z.looseObject({
 		id: numeric,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
@@ -3292,7 +3266,7 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'teams.getMembersByTeamId': z.array(
+	'teams.listMembers': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3304,7 +3278,7 @@ export const coolifyEndpointOutputSchemas = {
 			marketing_emails: z.boolean().nullish(),
 		}),
 	),
-	'team.getTokenTeam': z.looseObject({
+	'teams.getCurrent': z.looseObject({
 		id: numeric,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
@@ -3325,7 +3299,7 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'team.updateTokenTeam': z.looseObject({
+	'teams.updateCurrent': z.looseObject({
 		id: numeric,
 		name: z.string().nullish(),
 		description: z.string().nullish(),
@@ -3346,7 +3320,7 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'team.getTokenTeamMembers': z.array(
+	'teams.listCurrentMembers': z.array(
 		z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3358,7 +3332,7 @@ export const coolifyEndpointOutputSchemas = {
 			marketing_emails: z.boolean().nullish(),
 		}),
 	),
-	'applications.setApplicationStorageBackupSchedule': z.looseObject({
+	'applications.setBackupSchedule': z.looseObject({
 		uuid: z.string(),
 		message: z.string().nullish(),
 		storage_uuid: z.string().nullish(),
@@ -3379,7 +3353,7 @@ export const coolifyEndpointOutputSchemas = {
 		timeout: numeric.nullish(),
 		missing_backup_notification_days: numeric.nullish(),
 	}),
-	'databases.setDatabaseStorageBackupSchedule': z.looseObject({
+	'databases.setBackupSchedule': z.looseObject({
 		uuid: z.string(),
 		message: z.string().nullish(),
 		storage_uuid: z.string().nullish(),
@@ -3400,7 +3374,7 @@ export const coolifyEndpointOutputSchemas = {
 		timeout: numeric.nullish(),
 		missing_backup_notification_days: numeric.nullish(),
 	}),
-	'services.setServiceStorageBackupSchedule': z.looseObject({
+	'services.setBackupSchedule': z.looseObject({
 		uuid: z.string(),
 		message: z.string().nullish(),
 		storage_uuid: z.string().nullish(),
@@ -3421,7 +3395,7 @@ export const coolifyEndpointOutputSchemas = {
 		timeout: numeric.nullish(),
 		missing_backup_notification_days: numeric.nullish(),
 	}),
-	'applications.listApplicationStorageBackupExecutions': z.looseObject({
+	'applications.listStorageBackups': z.looseObject({
 		uuid: z.string(),
 		storage_uuid: z.string().nullish(),
 		message_included: z.boolean().nullish(),
@@ -3438,7 +3412,7 @@ export const coolifyEndpointOutputSchemas = {
 		per_page: numeric.nullish(),
 		total: numeric.nullish(),
 	}),
-	'databases.listDatabaseStorageBackupExecutions': z.looseObject({
+	'databases.listStorageBackups': z.looseObject({
 		uuid: z.string(),
 		storage_uuid: z.string().nullish(),
 		message_included: z.boolean().nullish(),
@@ -3455,7 +3429,7 @@ export const coolifyEndpointOutputSchemas = {
 		per_page: numeric.nullish(),
 		total: numeric.nullish(),
 	}),
-	'services.listServiceStorageBackupExecutions': z.looseObject({
+	'services.listStorageBackups': z.looseObject({
 		uuid: z.string(),
 		storage_uuid: z.string().nullish(),
 		message_included: z.boolean().nullish(),
@@ -3472,22 +3446,22 @@ export const coolifyEndpointOutputSchemas = {
 		per_page: numeric.nullish(),
 		total: numeric.nullish(),
 	}),
-	'applications.runApplicationStorageBackup': z.looseObject({
+	'applications.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		execution_uuid: z.string().nullish(),
 	}),
-	'databases.runDatabaseStorageBackup': z.looseObject({
+	'databases.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		execution_uuid: z.string().nullish(),
 	}),
-	'services.runServiceStorageBackup': z.looseObject({
+	'services.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.string(),
 		execution_uuid: z.string().nullish(),
 	}),
-	'vulnerabilities.listVulnerabilities': z.looseObject({
+	'vulnerabilities.list': z.looseObject({
 		resources: z
 			.array(
 				z.looseObject({
@@ -3498,7 +3472,7 @@ export const coolifyEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'applications.getApplicationVulnerabilities': z.looseObject({
+	'applications.listVulnerabilities': z.looseObject({
 		uuid: z.string(),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),
@@ -3522,7 +3496,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'services.getServiceVulnerabilities': z.looseObject({
+	'services.listVulnerabilities': z.looseObject({
 		uuid: z.string(),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),
@@ -3546,7 +3520,7 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'databases.getDatabaseVulnerabilities': z.looseObject({
+	'databases.listVulnerabilities': z.looseObject({
 		uuid: z.string(),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),

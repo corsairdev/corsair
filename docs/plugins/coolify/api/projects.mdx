@@ -9,13 +9,57 @@ robots: "noindex"
 Part of the [Coolify API reference](/plugins/coolify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## create
+
+`projects.create`
+
+Create.
+
+**Risk:** `write`
+
+```ts
+await corsair.coolify.api.projects.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
 ## createEnvironment
 
 `projects.createEnvironment`
 
 Create Environment.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.coolify.api.projects.createEnvironment({
@@ -54,37 +98,23 @@ await corsair.coolify.api.projects.createEnvironment({
 
 ---
 
-## createProject
+## delete
 
-`projects.createProject`
+`projects.delete`
 
-Create.
+Delete.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.coolify.api.projects.createProject({
-	body: {},
-});
+await corsair.coolify.api.projects.delete({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name?: string,
-  description?: string
-}
-```
-</Accordion>
-</AccordionGroup>
+| `uuid` | `string` | Yes | — |
 
 
 
@@ -92,7 +122,7 @@ await corsair.coolify.api.projects.createProject({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
 
 
 
@@ -129,16 +159,16 @@ await corsair.coolify.api.projects.deleteEnvironment({ uuid: '01234567-89ab-4cde
 
 ---
 
-## deleteProjectByUuid
+## get
 
-`projects.deleteProjectByUuid`
+`projects.get`
 
-Delete.
+Get.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.coolify.api.projects.deleteProjectByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.coolify.api.projects.get({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -153,22 +183,25 @@ await corsair.coolify.api.projects.deleteProjectByUuid({ uuid: '01234567-89ab-4c
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
 ---
 
-## getEnvironmentByNameOrUuid
+## getEnvironment
 
-`projects.getEnvironmentByNameOrUuid`
+`projects.getEnvironment`
 
 Environment.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coolify.api.projects.getEnvironmentByNameOrUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef', environment_name_or_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.coolify.api.projects.getEnvironment({ uuid: '01234567-89ab-4cde-8123-456789abcdef', environment_name_or_uuid: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -189,80 +222,6 @@ await corsair.coolify.api.projects.getEnvironmentByNameOrUuid({ uuid: '01234567-
 | `project_id` | `number \| string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `updated_at` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-
-
-
----
-
-## getEnvironments
-
-`projects.getEnvironments`
-
-List Environments.
-
-**Risk:** `read`
-
-```ts
-await corsair.coolify.api.projects.getEnvironments({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  id?: number | string | null,
-  name?: string | null,
-  project_id?: number | string | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  description?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getProjectByUuid
-
-`projects.getProjectByUuid`
-
-Get.
-
-**Risk:** `read`
-
-```ts
-await corsair.coolify.api.projects.getProjectByUuid({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `uuid` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 
 
@@ -303,18 +262,58 @@ await corsair.coolify.api.projects.list({});
 
 ---
 
-## updateEnvironment
+## listEnvironments
 
-`projects.updateEnvironment`
+`projects.listEnvironments`
 
-Update Environment.
+List Environments.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.coolify.api.projects.updateEnvironment({
+await corsair.coolify.api.projects.listEnvironments({ uuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  project_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Update.
+
+**Risk:** `write`
+
+```ts
+await corsair.coolify.api.projects.update({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
-	environment_name_or_uuid: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
 });
 ```
@@ -324,7 +323,6 @@ await corsair.coolify.api.projects.updateEnvironment({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
-| `environment_name_or_uuid` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -353,17 +351,18 @@ await corsair.coolify.api.projects.updateEnvironment({
 
 ---
 
-## updateProjectByUuid
+## updateEnvironment
 
-`projects.updateProjectByUuid`
+`projects.updateEnvironment`
 
-Update.
+Update Environment.
 
 **Risk:** `write`
 
 ```ts
-await corsair.coolify.api.projects.updateProjectByUuid({
+await corsair.coolify.api.projects.updateEnvironment({
 	uuid: '01234567-89ab-4cde-8123-456789abcdef',
+	environment_name_or_uuid: '01234567-89ab-4cde-8123-456789abcdef',
 	body: {},
 });
 ```
@@ -373,6 +372,7 @@ await corsair.coolify.api.projects.updateProjectByUuid({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `uuid` | `string` | Yes | — |
+| `environment_name_or_uuid` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

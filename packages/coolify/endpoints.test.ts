@@ -173,7 +173,7 @@ it.each(['http://external.example', 'https://a:b@example.org'])(
 	},
 );
 it('keeps commands, git source and logs while removing credentials', async () => {
-	const c = cases.find((c) => c.id === 'servers.getServerByUuid')!;
+	const c = cases.find((c) => c.id === 'servers.get')!;
 	const data = {
 		uuid: 'server-uuid',
 		git_repository: 'https://example.org/app',

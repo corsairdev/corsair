@@ -1,258 +1,258 @@
 // https://github.com/coollabsio/coolify/blob/v4.x/openapi.json
 export const routes = {
-	'applications.listPreviewDeploymentsByApplicationUuid': {
+	'applications.listPreviews': {
 		method: 'GET',
 		path: '/applications/{uuid}/previews',
 		description: 'List Preview Deployments.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createPreviewDeploymentByApplicationUuid': {
+	'applications.createPreview': {
 		method: 'POST',
 		path: '/applications/{uuid}/previews',
 		description: 'Create Preview Deployment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.getPreviewDeploymentByPullRequestId': {
+	'applications.getPreview': {
 		method: 'GET',
 		path: '/applications/{uuid}/previews/{pull_request_id}',
 		description: 'Get Preview Deployment.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.deletePreviewDeploymentByPullRequestId': {
+	'applications.deletePreview': {
 		method: 'DELETE',
 		path: '/applications/{uuid}/previews/{pull_request_id}',
 		description: 'Delete Preview Deployment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listApplications': {
+	'applications.list': {
 		method: 'GET',
 		path: '/applications',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createPublicApplication': {
+	'applications.createPublic': {
 		method: 'POST',
 		path: '/applications/public',
 		description: 'Create (Public).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.createPrivateGithubAppApplication': {
+	'applications.createFromGitHub': {
 		method: 'POST',
 		path: '/applications/private-github-app',
 		description: 'Create (Private - GH App).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.createPrivateGiteaAppApplication': {
+	'applications.createFromGitea': {
 		method: 'POST',
 		path: '/applications/private-gitea-app',
 		description: 'Create (Private - Gitea App).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.createPrivateDeployKeyApplication': {
+	'applications.createWithDeployKey': {
 		method: 'POST',
 		path: '/applications/private-deploy-key',
 		description: 'Create (Private - Deploy Key).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.createDockerfileApplication': {
+	'applications.createFromDockerfile': {
 		method: 'POST',
 		path: '/applications/dockerfile',
 		description: 'Create (Dockerfile without git).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.createDockerimageApplication': {
+	'applications.createFromDockerImage': {
 		method: 'POST',
 		path: '/applications/dockerimage',
 		description: 'Create (Docker Image without git).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.getApplicationByUuid': {
+	'applications.get': {
 		method: 'GET',
 		path: '/applications/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.deleteApplicationByUuid': {
+	'applications.delete': {
 		method: 'DELETE',
 		path: '/applications/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.updateApplicationByUuid': {
+	'applications.update': {
 		method: 'PATCH',
 		path: '/applications/{uuid}',
 		description: 'Update.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.getApplicationLogsByUuid': {
+	'applications.getLogs': {
 		method: 'GET',
 		path: '/applications/{uuid}/logs',
 		description: 'Get application logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.getPreviewApplicationLogsByPullRequestId': {
+	'applications.getPreviewLogs': {
 		method: 'GET',
 		path: '/applications/{uuid}/previews/{pull_request_id}/logs',
 		description: 'Get preview application logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.startApplicationByUuid': {
+	'applications.start': {
 		method: 'POST',
 		path: '/applications/{uuid}/start',
 		description: 'Start.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.stopApplicationByUuid': {
+	'applications.stop': {
 		method: 'POST',
 		path: '/applications/{uuid}/stop',
 		description: 'Stop.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.restartApplicationByUuid': {
+	'applications.restart': {
 		method: 'POST',
 		path: '/applications/{uuid}/restart',
 		description: 'Restart.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.moveApplicationByUuid': {
+	'applications.move': {
 		method: 'POST',
 		path: '/applications/{uuid}/move',
 		description: 'Move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listStoragesByApplicationUuid': {
+	'applications.listStorage': {
 		method: 'GET',
 		path: '/applications/{uuid}/storages',
 		description: 'List Storages.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createStorageByApplicationUuid': {
+	'applications.createStorage': {
 		method: 'POST',
 		path: '/applications/{uuid}/storages',
 		description: 'Create Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.updateStorageByApplicationUuid': {
+	'applications.updateStorage': {
 		method: 'PATCH',
 		path: '/applications/{uuid}/storages',
 		description: 'Update Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.deleteStorageByApplicationUuid': {
+	'applications.deleteStorage': {
 		method: 'DELETE',
 		path: '/applications/{uuid}/storages/{storage_uuid}',
 		description: 'Delete Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listTagsByApplicationUuid': {
+	'applications.listTags': {
 		method: 'GET',
 		path: '/applications/{uuid}/tags',
 		description: 'List Tags.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createTagByApplicationUuid': {
+	'applications.addTag': {
 		method: 'POST',
 		path: '/applications/{uuid}/tags',
 		description: 'Create Tag.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'applications.cloneApplicationByUuid': {
+	'applications.clone': {
 		method: 'POST',
 		path: '/applications/{uuid}/clone',
 		description: 'Clone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listApplicationRollbackImages': {
+	'applications.listRollbackImages': {
 		method: 'GET',
 		path: '/applications/{uuid}/rollback-images',
 		description: 'List Rollback Images.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.rollbackApplicationByUuid': {
+	'applications.rollBack': {
 		method: 'POST',
 		path: '/applications/{uuid}/rollback',
 		description: 'Rollback.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.listDatabases': {
+	'databases.list': {
 		method: 'GET',
 		path: '/databases',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.getDatabaseBackupsByUuid': {
+	'databases.listBackups': {
 		method: 'GET',
 		path: '/databases/{uuid}/backups',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.createDatabaseBackup': {
+	'databases.scheduleBackup': {
 		method: 'POST',
 		path: '/databases/{uuid}/backups',
 		description: 'Create Backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.getDatabaseByUuid': {
+	'databases.get': {
 		method: 'GET',
 		path: '/databases/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.deleteDatabaseByUuid': {
+	'databases.delete': {
 		method: 'DELETE',
 		path: '/databases/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.deleteBackupConfigurationByUuid': {
+	'databases.deleteBackupSchedule': {
 		method: 'DELETE',
 		path: '/databases/{uuid}/backups/{scheduled_backup_uuid}',
 		description: 'Delete backup configuration.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.getDatabaseLogsByUuid': {
+	'databases.getLogs': {
 		method: 'GET',
 		path: '/databases/{uuid}/logs',
 		description: 'Get database logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.deleteBackupExecutionByUuid': {
+	'databases.deleteBackupExecution': {
 		method: 'DELETE',
 		path: '/databases/{uuid}/backups/{scheduled_backup_uuid}/executions/{execution_uuid}',
 		description: 'Delete backup execution.',
@@ -266,280 +266,280 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.moveDatabaseByUuid': {
+	'databases.move': {
 		method: 'POST',
 		path: '/databases/{uuid}/move',
 		description: 'Move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.startDatabaseByUuid': {
+	'databases.start': {
 		method: 'POST',
 		path: '/databases/{uuid}/start',
 		description: 'Start.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.stopDatabaseByUuid': {
+	'databases.stop': {
 		method: 'POST',
 		path: '/databases/{uuid}/stop',
 		description: 'Stop.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.restartDatabaseByUuid': {
+	'databases.restart': {
 		method: 'POST',
 		path: '/databases/{uuid}/restart',
 		description: 'Restart.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.listStoragesByDatabaseUuid': {
+	'databases.listStorage': {
 		method: 'GET',
 		path: '/databases/{uuid}/storages',
 		description: 'List Storages.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.createStorageByDatabaseUuid': {
+	'databases.createStorage': {
 		method: 'POST',
 		path: '/databases/{uuid}/storages',
 		description: 'Create Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.updateStorageByDatabaseUuid': {
+	'databases.updateStorage': {
 		method: 'PATCH',
 		path: '/databases/{uuid}/storages',
 		description: 'Update Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.deleteStorageByDatabaseUuid': {
+	'databases.deleteStorage': {
 		method: 'DELETE',
 		path: '/databases/{uuid}/storages/{storage_uuid}',
 		description: 'Delete Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.listTagsByDatabaseUuid': {
+	'databases.listTags': {
 		method: 'GET',
 		path: '/databases/{uuid}/tags',
 		description: 'List Tags.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.createTagByDatabaseUuid': {
+	'databases.addTag': {
 		method: 'POST',
 		path: '/databases/{uuid}/tags',
 		description: 'Create Tag.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'deployments.listDeployments': {
+	'deployments.list': {
 		method: 'GET',
 		path: '/deployments',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deployments.getDeploymentByUuid': {
+	'deployments.get': {
 		method: 'GET',
 		path: '/deployments/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deployments.cancelDeploymentByUuid': {
+	'deployments.cancel': {
 		method: 'POST',
 		path: '/deployments/{uuid}/cancel',
 		description: 'Cancel.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'deploy.deployByTagOrUuid': {
+	'deployments.trigger': {
 		method: 'POST',
 		path: '/deploy',
 		description: 'Deploy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'deployments.listDeploymentsByAppUuid': {
+	'deployments.listByApp': {
 		method: 'GET',
 		path: '/deployments/applications/{uuid}',
 		description: 'List application deployments.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'destinations.listDestinations': {
+	'destinations.list': {
 		method: 'GET',
 		path: '/destinations',
 		description: 'List destinations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.listServerDestinations': {
+	'servers.listDestinations': {
 		method: 'GET',
 		path: '/servers/{server_uuid}/destinations',
 		description: 'List destinations by server.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.createServerDestination': {
+	'servers.createDestination': {
 		method: 'POST',
 		path: '/servers/{server_uuid}/destinations',
 		description: 'Create destination.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'destinations.getDestinationByUuid': {
+	'destinations.get': {
 		method: 'GET',
 		path: '/destinations/{uuid}',
 		description: 'Get destination.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'destinations.deleteDestinationByUuid': {
+	'destinations.delete': {
 		method: 'DELETE',
 		path: '/destinations/{uuid}',
 		description: 'Delete destination.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'destinations.updateDestinationByUuid': {
+	'destinations.update': {
 		method: 'PATCH',
 		path: '/destinations/{uuid}',
 		description: 'Update destination.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.listDnsZones': {
+	'dns.listZones': {
 		method: 'GET',
 		path: '/dns/zones',
 		description: 'List DNS Zones.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.getApplicationDns': {
+	'applications.getDns': {
 		method: 'GET',
 		path: '/applications/{uuid}/dns',
 		description: 'Get Application DNS.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createApplicationDnsRecord': {
+	'applications.createDnsRecord': {
 		method: 'POST',
 		path: '/applications/{uuid}/dns',
 		description: 'Create Application DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceDns': {
+	'services.getDns': {
 		method: 'GET',
 		path: '/services/{uuid}/dns',
 		description: 'Get Service DNS.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createServiceDnsRecord': {
+	'services.createDnsRecord': {
 		method: 'POST',
 		path: '/services/{uuid}/dns',
 		description: 'Create Service DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.replaceApplicationDnsRecord': {
+	'applications.replaceDnsRecord': {
 		method: 'POST',
 		path: '/applications/{uuid}/dns/replace',
 		description: 'Replace Application DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.replaceServiceDnsRecord': {
+	'services.replaceDnsRecord': {
 		method: 'POST',
 		path: '/services/{uuid}/dns/replace',
 		description: 'Replace Service DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.releaseApplicationDnsRecord': {
+	'applications.releaseDnsRecord': {
 		method: 'DELETE',
 		path: '/applications/{uuid}/dns/{hostname}',
 		description: 'Release Application DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.releaseServiceDnsRecord': {
+	'services.releaseDnsRecord': {
 		method: 'DELETE',
 		path: '/services/{uuid}/dns/{hostname}',
 		description: 'Release Service DNS Record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hetzner.getHetznerLocations': {
+	'hetzner.listLocations': {
 		method: 'GET',
 		path: '/hetzner/locations',
 		description: 'Get Hetzner Locations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hetzner.getHetznerServerTypes': {
+	'hetzner.listServerTypes': {
 		method: 'GET',
 		path: '/hetzner/server-types',
 		description: 'Get Hetzner Server Types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hetzner.getHetznerImages': {
+	'hetzner.listImages': {
 		method: 'GET',
 		path: '/hetzner/images',
 		description: 'Get Hetzner Images.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hetzner.getHetznerSshKeys': {
+	'hetzner.listSshKeys': {
 		method: 'GET',
 		path: '/hetzner/ssh-keys',
 		description: 'Get Hetzner SSH Keys.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hetzner.getHetznerFirewalls': {
+	'hetzner.listFirewalls': {
 		method: 'GET',
 		path: '/hetzner/firewalls',
 		description: 'Get Hetzner Firewalls.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hetzner.getHetznerNetworks': {
+	'hetzner.listNetworks': {
 		method: 'GET',
 		path: '/hetzner/networks',
 		description: 'Get Hetzner Networks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.createHetznerServer': {
+	'servers.createHetzner': {
 		method: 'POST',
 		path: '/servers/hetzner',
 		description: 'Create Hetzner Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'disable.disableApi': {
+	'api.disable': {
 		method: 'POST',
 		path: '/disable',
 		description: 'Disable API.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'mcp.enableMcp': {
+	'mcp.enable': {
 		method: 'POST',
 		path: '/mcp/enable',
 		description: 'Enable MCP Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'mcp.disableMcp': {
+	'mcp.disable': {
 		method: 'POST',
 		path: '/mcp/disable',
 		description: 'Disable MCP Server.',
@@ -553,42 +553,42 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.createProject': {
+	'projects.create': {
 		method: 'POST',
 		path: '/projects',
 		description: 'Create.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.getProjectByUuid': {
+	'projects.get': {
 		method: 'GET',
 		path: '/projects/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.deleteProjectByUuid': {
+	'projects.delete': {
 		method: 'DELETE',
 		path: '/projects/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.updateProjectByUuid': {
+	'projects.update': {
 		method: 'PATCH',
 		path: '/projects/{uuid}',
 		description: 'Update.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.getEnvironmentByNameOrUuid': {
+	'projects.getEnvironment': {
 		method: 'GET',
 		path: '/projects/{uuid}/{environment_name_or_uuid}',
 		description: 'Environment.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.getEnvironments': {
+	'projects.listEnvironments': {
 		method: 'GET',
 		path: '/projects/{uuid}/environments',
 		description: 'List Environments.',
@@ -599,7 +599,7 @@ export const routes = {
 		method: 'POST',
 		path: '/projects/{uuid}/environments',
 		description: 'Create Environment.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'projects.deleteEnvironment': {
@@ -613,591 +613,584 @@ export const routes = {
 		method: 'PATCH',
 		path: '/projects/{uuid}/environments/{environment_name_or_uuid}',
 		description: 'Update Environment.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'resources.listResources': {
+	'resources.list': {
 		method: 'GET',
 		path: '/resources',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.listScheduledTasksByApplicationUuid': {
+	'applications.listScheduledTasks': {
 		method: 'GET',
 		path: '/applications/{uuid}/scheduled-tasks',
 		description: 'List Tasks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.createScheduledTaskByApplicationUuid': {
+	'applications.createScheduledTask': {
 		method: 'POST',
 		path: '/applications/{uuid}/scheduled-tasks',
 		description: 'Create Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.deleteScheduledTaskByApplicationUuid': {
+	'applications.deleteScheduledTask': {
 		method: 'DELETE',
 		path: '/applications/{uuid}/scheduled-tasks/{task_uuid}',
 		description: 'Delete Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.updateScheduledTaskByApplicationUuid': {
+	'applications.updateScheduledTask': {
 		method: 'PATCH',
 		path: '/applications/{uuid}/scheduled-tasks/{task_uuid}',
 		description: 'Update Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listScheduledTaskExecutionsByApplicationUuid': {
+	'applications.listTaskExecutions': {
 		method: 'GET',
 		path: '/applications/{uuid}/scheduled-tasks/{task_uuid}/executions',
 		description: 'List Executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.listScheduledTasksByServiceUuid': {
+	'services.listScheduledTasks': {
 		method: 'GET',
 		path: '/services/{uuid}/scheduled-tasks',
 		description: 'List Tasks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createScheduledTaskByServiceUuid': {
+	'services.createScheduledTask': {
 		method: 'POST',
 		path: '/services/{uuid}/scheduled-tasks',
 		description: 'Create Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.deleteScheduledTaskByServiceUuid': {
+	'services.deleteScheduledTask': {
 		method: 'DELETE',
 		path: '/services/{uuid}/scheduled-tasks/{task_uuid}',
 		description: 'Delete Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.updateScheduledTaskByServiceUuid': {
+	'services.updateScheduledTask': {
 		method: 'PATCH',
 		path: '/services/{uuid}/scheduled-tasks/{task_uuid}',
 		description: 'Update Task.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listScheduledTaskExecutionsByServiceUuid': {
+	'services.listTaskExecutions': {
 		method: 'GET',
 		path: '/services/{uuid}/scheduled-tasks/{task_uuid}/executions',
 		description: 'List Executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'resourceType.getSecretManagerSource': {
+	'resources.getSecretSource': {
 		method: 'GET',
 		path: '/{resource_type}/{uuid}/secret-manager',
 		description: 'Get Secret Manager Source.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'resourceType.listSecretManagerKeys': {
+	'resources.listSecretKeys': {
 		method: 'GET',
 		path: '/{resource_type}/{uuid}/secret-manager/keys',
 		description: 'List Secret Manager Keys.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.getServerDockerCleanup': {
+	'servers.getDockerCleanup': {
 		method: 'GET',
 		path: '/servers/{uuid}/docker-cleanup',
 		description: 'Get Docker cleanup settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.updateServerDockerCleanup': {
+	'servers.updateDockerCleanup': {
 		method: 'PATCH',
 		path: '/servers/{uuid}/docker-cleanup',
 		description: 'Update Docker cleanup settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.runServerDockerCleanup': {
+	'servers.runDockerCleanup': {
 		method: 'POST',
 		path: '/servers/{uuid}/docker-cleanup/run',
 		description: 'Run Docker cleanup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.listServerDockerCleanupExecutions': {
+	'servers.listCleanupExecutions': {
 		method: 'GET',
 		path: '/servers/{uuid}/docker-cleanup/executions',
 		description: 'List Docker cleanup executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.getServerProxy': {
+	'servers.getProxy': {
 		method: 'GET',
 		path: '/servers/{uuid}/proxy',
 		description: 'Get server proxy.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.updateServerProxy': {
+	'servers.updateProxy': {
 		method: 'PATCH',
 		path: '/servers/{uuid}/proxy',
 		description: 'Update server proxy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.restartServerProxy': {
+	'servers.restartProxy': {
 		method: 'POST',
 		path: '/servers/{uuid}/proxy/restart',
 		description: 'Restart server proxy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getServerSentinel': {
+	'servers.getSentinel': {
 		method: 'GET',
 		path: '/servers/{uuid}/sentinel',
 		description: 'Get Sentinel settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.listServers': {
+	'servers.list': {
 		method: 'GET',
 		path: '/servers',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.createServer': {
+	'servers.create': {
 		method: 'POST',
 		path: '/servers',
 		description: 'Create.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getServerByUuid': {
+	'servers.get': {
 		method: 'GET',
 		path: '/servers/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.deleteServerByUuid': {
+	'servers.delete': {
 		method: 'DELETE',
 		path: '/servers/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.updateServerByUuid': {
+	'servers.update': {
 		method: 'PATCH',
 		path: '/servers/{uuid}',
 		description: 'Update.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getResourcesByServerUuid': {
+	'servers.listResources': {
 		method: 'GET',
 		path: '/servers/{uuid}/resources',
 		description: 'Resources.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.getDomainsByServerUuid': {
+	'servers.listDomains': {
 		method: 'GET',
 		path: '/servers/{uuid}/domains',
 		description: 'Domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.validateServerByUuid': {
+	'servers.validateOrInstall': {
 		method: 'POST',
 		path: '/servers/{uuid}/validate',
 		description: 'Validate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.resetServerHostKeyByUuid': {
+	'servers.resetHostKey': {
 		method: 'POST',
 		path: '/servers/{uuid}/host-key/reset',
 		description: 'Reset host key.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listServiceApplicationsByServiceUuid': {
+	'services.listApps': {
 		method: 'GET',
 		path: '/services/{uuid}/applications',
 		description: 'List service applications.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.getServiceApplicationByServiceAndAppUuid': {
+	'services.getApp': {
 		method: 'GET',
 		path: '/services/{uuid}/applications/{app_uuid}',
 		description: 'Get service application.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.patchServiceApplicationByServiceAndAppUuid': {
+	'services.updateApp': {
 		method: 'PATCH',
 		path: '/services/{uuid}/applications/{app_uuid}',
 		description: 'Update service application.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceApplicationLogsByServiceAndAppUuid': {
+	'services.getAppLogs': {
 		method: 'GET',
 		path: '/services/{uuid}/applications/{app_uuid}/logs',
 		description: 'Get service application logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.postServiceApplicationLogsByServiceAndAppUuid': {
-		method: 'POST',
-		path: '/services/{uuid}/applications/{app_uuid}/logs',
-		description: 'Get service application logs.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'services.postStartServiceApplicationByServiceAndAppUuid': {
+	'services.startApp': {
 		method: 'POST',
 		path: '/services/{uuid}/applications/{app_uuid}/start',
 		description: 'Start or redeploy service application container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.postRestartServiceApplicationByServiceAndAppUuid': {
+	'services.restartApp': {
 		method: 'POST',
 		path: '/services/{uuid}/applications/{app_uuid}/restart',
 		description: 'Restart service application container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.postStopServiceApplicationByServiceAndAppUuid': {
+	'services.stopApp': {
 		method: 'POST',
 		path: '/services/{uuid}/applications/{app_uuid}/stop',
 		description: 'Stop service application container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listServiceDatabasesByServiceUuid': {
+	'services.listDatabases': {
 		method: 'GET',
 		path: '/services/{uuid}/databases',
 		description: 'List service databases.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.getServiceDatabaseByServiceAndDatabaseUuid': {
+	'services.getDatabase': {
 		method: 'GET',
 		path: '/services/{uuid}/databases/{database_uuid}',
 		description: 'Get service database.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.patchServiceDatabaseByServiceAndDatabaseUuid': {
+	'services.updateDatabase': {
 		method: 'PATCH',
 		path: '/services/{uuid}/databases/{database_uuid}',
 		description: 'Update service database.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceDatabaseLogsByServiceAndDatabaseUuid': {
+	'services.getDatabaseLogs': {
 		method: 'GET',
 		path: '/services/{uuid}/databases/{database_uuid}/logs',
 		description: 'Get service database logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.startServiceDatabaseByServiceAndDatabaseUuid': {
+	'services.startDatabase': {
 		method: 'POST',
 		path: '/services/{uuid}/databases/{database_uuid}/start',
 		description: 'Start or redeploy service database container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.restartServiceDatabaseByServiceAndDatabaseUuid': {
+	'services.restartDatabase': {
 		method: 'POST',
 		path: '/services/{uuid}/databases/{database_uuid}/restart',
 		description: 'Restart service database container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.stopServiceDatabaseByServiceAndDatabaseUuid': {
+	'services.stopDatabase': {
 		method: 'POST',
 		path: '/services/{uuid}/databases/{database_uuid}/stop',
 		description: 'Stop service database container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listServices': {
+	'services.list': {
 		method: 'GET',
 		path: '/services',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createService': {
+	'services.create': {
 		method: 'POST',
 		path: '/services',
 		description: 'Create service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceByUuid': {
+	'services.get': {
 		method: 'GET',
 		path: '/services/{uuid}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.deleteServiceByUuid': {
+	'services.delete': {
 		method: 'DELETE',
 		path: '/services/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.updateServiceByUuid': {
+	'services.update': {
 		method: 'PATCH',
 		path: '/services/{uuid}',
 		description: 'Update.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.getServiceLogsByUuid': {
+	'services.getLogs': {
 		method: 'GET',
 		path: '/services/{uuid}/logs',
 		description: 'Get service logs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.moveServiceByUuid': {
+	'services.move': {
 		method: 'POST',
 		path: '/services/{uuid}/move',
 		description: 'Move.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.startServiceByUuid': {
+	'services.start': {
 		method: 'POST',
 		path: '/services/{uuid}/start',
 		description: 'Start.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.stopServiceByUuid': {
+	'services.stop': {
 		method: 'POST',
 		path: '/services/{uuid}/stop',
 		description: 'Stop.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.restartServiceByUuid': {
+	'services.restart': {
 		method: 'POST',
 		path: '/services/{uuid}/restart',
 		description: 'Restart.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listStoragesByServiceUuid': {
+	'services.listStorage': {
 		method: 'GET',
 		path: '/services/{uuid}/storages',
 		description: 'List Storages.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createStorageByServiceUuid': {
+	'services.createStorage': {
 		method: 'POST',
 		path: '/services/{uuid}/storages',
 		description: 'Create Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.updateStorageByServiceUuid': {
+	'services.updateStorage': {
 		method: 'PATCH',
 		path: '/services/{uuid}/storages',
 		description: 'Update Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.deleteStorageByServiceUuid': {
+	'services.deleteStorage': {
 		method: 'DELETE',
 		path: '/services/{uuid}/storages/{storage_uuid}',
 		description: 'Delete Storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.listTagsByServiceUuid': {
+	'services.listTags': {
 		method: 'GET',
 		path: '/services/{uuid}/tags',
 		description: 'List Tags.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.createTagByServiceUuid': {
+	'services.addTag': {
 		method: 'POST',
 		path: '/services/{uuid}/tags',
 		description: 'Create Tag.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'tags.listTags': {
+	'tags.list': {
 		method: 'GET',
 		path: '/tags',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'tags.createTag': {
+	'tags.create': {
 		method: 'POST',
 		path: '/tags',
 		description: 'Create.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'tags.deleteTagByUuid': {
+	'tags.delete': {
 		method: 'DELETE',
 		path: '/tags/{uuid}',
 		description: 'Delete.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'tags.updateTagByUuid': {
+	'tags.update': {
 		method: 'PATCH',
 		path: '/tags/{uuid}',
 		description: 'Update.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'teams.listTeams': {
+	'teams.list': {
 		method: 'GET',
 		path: '/teams',
 		description: 'List.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.getTeamById': {
+	'teams.get': {
 		method: 'GET',
 		path: '/teams/{id}',
 		description: 'Get.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.getMembersByTeamId': {
+	'teams.listMembers': {
 		method: 'GET',
 		path: '/teams/{id}/members',
 		description: 'Members.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'team.getTokenTeam': {
+	'teams.getCurrent': {
 		method: 'GET',
 		path: '/team',
 		description: 'Authenticated Team.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'team.updateTokenTeam': {
+	'teams.updateCurrent': {
 		method: 'PATCH',
 		path: '/team',
 		description: 'Update authenticated team.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'team.getTokenTeamMembers': {
+	'teams.listCurrentMembers': {
 		method: 'GET',
 		path: '/team/members',
 		description: 'Authenticated Team Members.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.setApplicationStorageBackupSchedule': {
+	'applications.setBackupSchedule': {
 		method: 'PUT',
 		path: '/applications/{uuid}/storages/{storage_uuid}/backups',
 		description: 'Set application storage backup schedule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.setDatabaseStorageBackupSchedule': {
+	'databases.setBackupSchedule': {
 		method: 'PUT',
 		path: '/databases/{uuid}/storages/{storage_uuid}/backups',
 		description: 'Set database storage backup schedule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.setServiceStorageBackupSchedule': {
+	'services.setBackupSchedule': {
 		method: 'PUT',
 		path: '/services/{uuid}/storages/{storage_uuid}/backups',
 		description: 'Set service storage backup schedule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'applications.listApplicationStorageBackupExecutions': {
+	'applications.listStorageBackups': {
 		method: 'GET',
 		path: '/applications/{uuid}/storages/{storage_uuid}/backups/executions',
 		description: 'List application storage backup executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.listDatabaseStorageBackupExecutions': {
+	'databases.listStorageBackups': {
 		method: 'GET',
 		path: '/databases/{uuid}/storages/{storage_uuid}/backups/executions',
 		description: 'List database storage backup executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.listServiceStorageBackupExecutions': {
+	'services.listStorageBackups': {
 		method: 'GET',
 		path: '/services/{uuid}/storages/{storage_uuid}/backups/executions',
 		description: 'List service storage backup executions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.runApplicationStorageBackup': {
+	'applications.runStorageBackup': {
 		method: 'POST',
 		path: '/applications/{uuid}/storages/{storage_uuid}/backups/run',
 		description: 'Run application storage backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'databases.runDatabaseStorageBackup': {
+	'databases.runStorageBackup': {
 		method: 'POST',
 		path: '/databases/{uuid}/storages/{storage_uuid}/backups/run',
 		description: 'Run database storage backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'services.runServiceStorageBackup': {
+	'services.runStorageBackup': {
 		method: 'POST',
 		path: '/services/{uuid}/storages/{storage_uuid}/backups/run',
 		description: 'Run service storage backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vulnerabilities.listVulnerabilities': {
+	'vulnerabilities.list': {
 		method: 'GET',
 		path: '/vulnerabilities',
 		description: 'List vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'applications.getApplicationVulnerabilities': {
+	'applications.listVulnerabilities': {
 		method: 'GET',
 		path: '/applications/{uuid}/vulnerabilities',
 		description: 'Get application vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'services.getServiceVulnerabilities': {
+	'services.listVulnerabilities': {
 		method: 'GET',
 		path: '/services/{uuid}/vulnerabilities',
 		description: 'Get service vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'databases.getDatabaseVulnerabilities': {
+	'databases.listVulnerabilities': {
 		method: 'GET',
 		path: '/databases/{uuid}/vulnerabilities',
 		description: 'Get database vulnerabilities.',
