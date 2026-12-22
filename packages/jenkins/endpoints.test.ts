@@ -10,6 +10,9 @@ import { jenkins } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	expectedXml?: string;
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -95,6 +98,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -108,7 +113,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 			? Object.fromEntries(
 					Object.entries(c.args.body as object).map(([k, v]) => [k, String(v)]),
 				)
-			: c.args.body,
+			: (c.expectedXml ?? c.args.body),
 	);
 	expect(new Headers(init?.headers).get('Authorization')).toBe(
 		'Basic ' + Buffer.from(settings.username + ':' + key).toString('base64'),
@@ -130,7 +135,9 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	);
 	if (['text', 'binary', 'textFile'].includes(c.reply)) {
 		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
-	} else await expect(call(c.id, c.args)).rejects.toThrow();
+	} else if (c.id === 'agents.launch')
+		expect(await call(c.id, c.args)).toBeDefined();
+	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -274,7 +281,14 @@ it('rejects a malformed key without echoing it', async () => {
 });
 it('ignores browser query and hash while preserving a real context path', async () => {
 	const c = cases[0]!;
-	for (const suffix of ['', '/job/test/']) {
+	for (const suffix of [
+		'',
+		'/job/test/',
+		'/manage/',
+		'/login',
+		'/me/security/',
+		'/me/my-views/view/all/',
+	]) {
 		const base = 'https://example.org/tools';
 		const account = createCorsair({
 			plugins: [
@@ -529,4 +543,35 @@ it('never exposes caller-defined parameter names in validation failures', async 
 	expect(String(error)).toContain('body.field');
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('downloads once from a resource root without forwarding credentials', async () => {
+	const c = cases.find((x) => x.id === 'builds.download')!;
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { location: 'https://resource.example/build' },
+			}),
+		)
+		.mockResolvedValueOnce(new Response('file'));
+	expect(await call(c.id, c.args)).toMatchObject({ byteLength: 4 });
+	const init = mock.mock.calls[1]![1]!;
+	expect(new Headers(init.headers).has('Authorization')).toBe(false);
+	expect(init.redirect).toBe('manual');
+});
+it('accepts a scan redirect and a proxy receipt without following either', async () => {
+	const receipt = () =>
+		new Response(null, {
+			status: 302,
+			headers: { location: 'http://internal/job/build/' },
+		});
+	mock.mockResolvedValueOnce(receipt()).mockResolvedValueOnce(receipt());
+	expect(await api.jobs.build({ jobPath: 'build' })).toEqual({
+		status: 'accepted',
+	});
+	expect(await api.jobs.disable({ jobPath: 'build' })).toEqual({
+		redirected: true,
+	});
+	expect(mock).toHaveBeenCalledTimes(2);
 });

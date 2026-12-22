@@ -43,7 +43,7 @@ await corsair.jenkins.api.account.current({});
 
 `agents.configure`
 
-Replace node configuration XML.
+Replace the entire configuration. Supply the full XML from your own trusted copy.
 
 **Risk:** `destructive`
 
@@ -265,7 +265,7 @@ await corsair.jenkins.api.agents.remove({ name: 'linux' });
 
 `agents.toggleOffline`
 
-Toggleoffline a Jenkins agent.
+Flip the temporary offline state. Pass offlineMessage to explain the change.
 
 **Risk:** `destructive`
 
@@ -278,6 +278,7 @@ await corsair.jenkins.api.agents.toggleOffline({ name: 'linux' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | — |
+| `offlineMessage` | `string` | No | — |
 
 
 
@@ -653,7 +654,7 @@ await corsair.jenkins.api.builds.list({ jobPath: 'platform/test job' });
 
 `builds.rebuild`
 
-Rebuild a job using its current default parameters.
+Queue a parameterized build using the current default values.
 
 **Risk:** `destructive`
 
@@ -873,7 +874,7 @@ await corsair.jenkins.api.credentials.list({});
 
 `folders.configure`
 
-Replace the complete folder configuration.
+Replace the entire configuration. Supply the full XML from your own trusted copy.
 
 **Risk:** `destructive`
 
@@ -931,12 +932,37 @@ await corsair.jenkins.api.folders.copy({ name: 'Checks', mode: 'copy', from: 'pl
 
 `folders.create`
 
-Create a top-level folder from Jenkins XML.
+Create an empty folder by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.folders.create({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createFromXml
+
+`folders.createFromXml`
+
+Create from a complete XML definition. Use folders.create to create an empty item by name.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jenkins.api.folders.create({ name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+await corsair.jenkins.api.folders.createFromXml({ name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
 ```
 
 **Input**
@@ -957,12 +983,38 @@ await corsair.jenkins.api.folders.create({ name: 'Checks', body: '<com.cloudbees
 
 `folders.createInFolder`
 
-Create a child folder under an existing folder.
+Create an empty folder by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.folders.createInFolder({ jobPath: 'platform/test job', name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `jobPath` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createInFolderFromXml
+
+`folders.createInFolderFromXml`
+
+Create from a complete XML definition. Use folders.createInFolder to create an empty item by name.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jenkins.api.folders.createInFolder({ jobPath: 'platform/test job', name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
+await corsair.jenkins.api.folders.createInFolderFromXml({ jobPath: 'platform/test job', name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
 ```
 
 **Input**
@@ -1047,7 +1099,7 @@ await corsair.jenkins.api.folders.rename({ jobPath: 'platform/test job', newName
 
 `jobs.build`
 
-Queue a build and return its queue ID.
+Start a job without parameters, or scan a multibranch project. For parameterized jobs use jobs.buildWithParameters or builds.rebuild.
 
 **Risk:** `destructive`
 
@@ -1174,7 +1226,7 @@ await corsair.jenkins.api.jobs.children({ jobPath: 'platform/test job' });
 
 `jobs.configure`
 
-Replace the complete job configuration.
+Replace the entire configuration. Supply the full XML from your own trusted copy.
 
 **Risk:** `destructive`
 
@@ -1740,7 +1792,7 @@ await corsair.jenkins.api.views.addJob({ view: 'Checks', name: 'test' });
 
 `views.configure`
 
-Configure a view from XML.
+Replace the entire configuration. Supply the full XML from your own trusted copy.
 
 **Risk:** `destructive`
 
@@ -1766,12 +1818,37 @@ await corsair.jenkins.api.views.configure({ name: 'Checks', body: '<hudson.model
 
 `views.create`
 
-Create a view from XML.
+Create an empty list view by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.jenkins.api.views.create({ name: 'Checks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### createFromXml
+
+`views.createFromXml`
+
+Create from a complete XML definition. Use views.create to create an empty item by name.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.jenkins.api.views.create({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
+await corsair.jenkins.api.views.createFromXml({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
 ```
 
 **Input**

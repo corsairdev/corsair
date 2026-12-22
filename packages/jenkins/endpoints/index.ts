@@ -20,6 +20,8 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
+				throw new Error(issue.message);
 			const path =
 				issue?.path
 					.map((part, index) =>
@@ -37,6 +39,10 @@ function operation<K extends Id>(
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
+		if (!output.success && id === 'account.current')
+			throw new Error(
+				'Unexpected connection check response. Paste only the server address.',
+			);
 		if (!output.success)
 			throw new Error(
 				'Invalid or empty Jenkins ' +
@@ -115,6 +121,7 @@ export const endpoints = {
 		remove: operation('views.remove'),
 		addJob: operation('views.addJob'),
 		removeJob: operation('views.removeJob'),
+		createFromXml: operation('views.createFromXml'),
 	},
 	folders: {
 		create: operation('folders.create'),
@@ -123,6 +130,8 @@ export const endpoints = {
 		rename: operation('folders.rename'),
 		remove: operation('folders.remove'),
 		copy: operation('folders.copy'),
+		createFromXml: operation('folders.createFromXml'),
+		createInFolderFromXml: operation('folders.createInFolderFromXml'),
 	},
 	plugins: {
 		list: operation('plugins.list'),

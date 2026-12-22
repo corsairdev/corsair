@@ -71,7 +71,10 @@ function server(raw: string) {
 		throw new Error('Invalid server URL');
 	const path = url.pathname
 		.replace(/\/+$/, '')
-		.replace(/\/(?:job|view|computer|user|queue)\/.+$/, '');
+		.replace(
+			/\/(?:(?:job|view|computer|user|queue)\/.+|login|manage|me\/security|me\/my-views\/view\/all)$/,
+			'',
+		);
 	return url.origin + path;
 }
 
@@ -114,32 +117,27 @@ export async function send(
 		'Authorization',
 		'Basic ' + Buffer.from(username + ':' + key).toString('base64'),
 	);
-	const body = fields.body;
+	const itemName = String(fields.name ?? '')
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;');
+	const body =
+		id === 'views.create'
+			? '<hudson.model.ListView><name>' +
+				itemName +
+				'</name></hudson.model.ListView>'
+			: id === 'folders.create' || id === 'folders.createInFolder'
+				? '<com.cloudbees.hudson.plugins.folder.Folder/>'
+				: fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
 				if (item == null) continue;
 				url.searchParams.append(k, String(item));
 			}
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -168,9 +166,11 @@ export async function send(
 			);
 		const effective = response.ok && bad ? 401 : status;
 		const hint =
-			effective >= 500 && route.riskLevel !== 'read'
-				? '. Check the outcome before retrying.'
-				: '';
+			effective === 404 && id === 'account.current'
+				? '. Paste only the server address.'
+				: effective >= 500 && route.riskLevel !== 'read'
+					? '. Check the outcome before retrying.'
+					: '';
 		const error = new ApiError(
 			{ method, url: id },
 			{
@@ -213,6 +213,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -243,6 +246,42 @@ export async function send(
 		);
 	}
 	if (
+		id === 'builds.download' &&
+		[301, 302, 303, 307, 308].includes(response.status)
+	) {
+		const location = response.headers.get('location');
+		if (!location) throw new Error('Missing artifact location');
+		await response.body?.cancel();
+		try {
+			const target = new URL(location, url);
+			if (target.protocol !== 'https:' || target.username || target.password)
+				throw new Error();
+			response = await fetch(target.toString(), {
+				method: 'GET',
+				headers: { Accept: '*/*' },
+				credentials: 'omit',
+				redirect: 'manual',
+				signal: AbortSignal.timeout(60000),
+			});
+		} catch {
+			throw new Error('Could not fetch the redirected artifact');
+		}
+	}
+	if (id === 'agents.launch' && response.ok) {
+		await response.body?.cancel();
+		return { redirected: true };
+	}
+	if (id === 'jobs.build' && response.status === 302) {
+		const next = response.headers.get('location');
+		if (
+			next &&
+			!/\/(?:login|securityRealm|accessDenied)(?:[/?]|$)/i.test(next)
+		) {
+			await response.body?.cancel();
+			return { status: 'accepted' };
+		}
+	}
+	if (
 		String(route.reply) === 'redirect' &&
 		[302, 303].includes(response.status)
 	) {
@@ -254,17 +293,17 @@ export async function send(
 		} catch {
 			return;
 		}
-		if (
-			dest.origin !== url.origin ||
-			/\/(login|securityRealm|accessDenied)(?:[/?]|$)/i.test(dest.pathname)
-		)
+		if (/\/(login|securityRealm|accessDenied)(?:[/?]|$)/i.test(dest.pathname))
 			return;
 		await response.body?.cancel().catch(() => undefined);
 		return { redirected: true };
 	}
 	if (
 		!response.ok &&
-		!(response.status === 303 && id === 'jobs.buildWithParameters')
+		!(
+			response.status === 303 &&
+			(id === 'jobs.buildWithParameters' || id === 'builds.rebuild')
+		)
 	) {
 		const body = await read(response).then(
 			(text) => {
@@ -367,6 +406,10 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
+	if (Reflect.get(value, 'type') === 'PasswordParameterDefinition')
+		return Object.fromEntries(
+			fields.filter(([k]) => k !== 'defaultParameterValue'),
+		);
 
 	return Object.fromEntries(
 		fields

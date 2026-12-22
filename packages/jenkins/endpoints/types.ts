@@ -86,14 +86,10 @@ export const jenkinsEndpointInputSchemas = {
 		from: text.min(1),
 		mode: z.literal('copy'),
 	}),
-	'folders.create': z.strictObject({
-		name: text.min(1),
-		body: text.trim().min(1),
-	}),
+	'folders.create': z.strictObject({ name: text.trim().min(1) }),
 	'folders.createInFolder': z.strictObject({
+		name: text.trim().min(1),
 		jobPath: text.min(1),
-		name: text.min(1),
-		body: text.trim().min(1),
 	}),
 	'folders.configure': z.strictObject({
 		jobPath: text.min(1),
@@ -139,7 +135,10 @@ export const jenkinsEndpointInputSchemas = {
 		type: text.min(1),
 		json: text.min(1),
 	}),
-	'agents.toggleOffline': z.strictObject({ name: text.min(1) }),
+	'agents.toggleOffline': z.strictObject({
+		name: text.min(1),
+		offlineMessage: text.optional(),
+	}),
 	'agents.remove': z.strictObject({ name: text.min(1) }),
 	'agents.launch': z.strictObject({ name: text.min(1) }),
 	'agents.disconnect': z.strictObject({ name: text.min(1) }),
@@ -147,10 +146,7 @@ export const jenkinsEndpointInputSchemas = {
 		name: text.min(1),
 		body: text.trim().min(1),
 	}),
-	'views.create': z.strictObject({
-		name: text.min(1),
-		body: text.trim().min(1),
-	}),
+	'views.create': z.strictObject({ name: text.trim().min(1) }),
 	'views.configure': z.strictObject({
 		name: text.min(1),
 		body: text.trim().min(1),
@@ -164,6 +160,19 @@ export const jenkinsEndpointInputSchemas = {
 	'controller.quietDown': z.strictObject({}),
 	'controller.cancelQuietDown': z.strictObject({}),
 	'credentials.list': z.strictObject({}),
+	'folders.createFromXml': z.strictObject({
+		name: text.min(1),
+		body: text.trim().min(1),
+	}),
+	'folders.createInFolderFromXml': z.strictObject({
+		jobPath: text.min(1),
+		name: text.min(1),
+		body: text.trim().min(1),
+	}),
+	'views.createFromXml': z.strictObject({
+		name: text.min(1),
+		body: text.trim().min(1),
+	}),
 };
 export const jenkinsEndpointOutputSchemas = {
 	'account.current': z.looseObject({
@@ -312,4 +321,7 @@ export const jenkinsEndpointOutputSchemas = {
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
 		),
+	'folders.createFromXml': z.null(),
+	'folders.createInFolderFromXml': z.null(),
+	'views.createFromXml': z.null(),
 };
