@@ -51,7 +51,7 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `groups.listPermissions` | read | Get all permissions assigned to a group. |
 | `tags.list` | read | Lists all tags. |
 | `tags.get` | read | Get a tag. |
-| `jobs.create` | destructive | Trigger a sync or reset job of a connection. |
+| `jobs.create` | destructive | Start a sync, reset, refresh or clear job. Reset and clear can remove destination data. |
 | `jobs.cancel` | destructive | Cancel a running Job. |
 | `regions.create` | destructive | Create a region. |
 | `regions.update` | write | Update a region. Use regions.changeAvailability for enabled. |

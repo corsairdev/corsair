@@ -986,15 +986,20 @@ export const airbyteEndpointOutputSchemas = {
 	'tags.get': modelTagResponse,
 	'jobs.create': modelJobResponse,
 	'jobs.cancel': modelJobResponse,
-	'regions.create': responseRegionResponse,
+	'regions.create': z.union([
+		responseRegionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'regions.update': responseRegionResponse,
 	'regions.delete': responseRegionResponse,
 	'dataplanes.update': responseDataplaneResponse,
 	'dataplanes.delete': responseDataplaneResponse,
 	'workspaces.listDeclarativeSourceDefinitions':
 		responseDeclarativeSourceDefinitionsResponse,
-	'workspaces.createDeclarativeSourceDefinition':
+	'workspaces.createDeclarativeSourceDefinition': z.union([
 		responseDeclarativeSourceDefinitionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'workspaces.getDeclarativeSourceDefinition':
 		responseDeclarativeSourceDefinitionResponse,
 	'workspaces.updateDeclarativeSourceDefinition':
@@ -1002,12 +1007,18 @@ export const airbyteEndpointOutputSchemas = {
 	'workspaces.deleteDeclarativeSourceDefinition':
 		responseDeclarativeSourceDefinitionResponse,
 	'workspaces.listSourceDefinitions': responseDefinitionsResponse,
-	'workspaces.createSourceDefinition': responseDefinitionResponse,
+	'workspaces.createSourceDefinition': z.union([
+		responseDefinitionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'workspaces.getSourceDefinition': responseDefinitionResponse,
 	'workspaces.updateSourceDefinition': responseDefinitionResponse,
 	'workspaces.deleteSourceDefinition': responseDefinitionResponse,
 	'workspaces.listDestinationDefinitions': responseDefinitionsResponse,
-	'workspaces.createDestinationDefinition': responseDefinitionResponse,
+	'workspaces.createDestinationDefinition': z.union([
+		responseDefinitionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'workspaces.getDestinationDefinition': responseDefinitionResponse,
 	'workspaces.updateDestinationDefinition': responseDefinitionResponse,
 	'workspaces.deleteDestinationDefinition': responseDefinitionResponse,
@@ -1017,7 +1028,10 @@ export const airbyteEndpointOutputSchemas = {
 	'destinations.create': responseDestinationResponse,
 	'destinations.delete': z.null(),
 	'destinations.update': responseDestinationResponse,
-	'connections.create': responseConnectionResponse,
+	'connections.create': z.union([
+		responseConnectionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'connections.update': responseConnectionResponse,
 	'connections.delete': z.null(),
 	'streams.getProperties': z.array(jsonObject),
@@ -1028,20 +1042,35 @@ export const airbyteEndpointOutputSchemas = {
 	'workspaces.deleteOAuthCredentials': z.null(),
 	'permissions.update': responsePermissionResponse,
 	'permissions.delete': z.null(),
-	'permissions.create': responsePermissionResponse,
+	'permissions.create': z.union([
+		responsePermissionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'organizations.createOrUpdateOrganizationOAuthCredentials': z.null(),
 	'organizations.deleteOAuthCredentials': z.null(),
-	'groups.create': responseGroupResponse,
+	'groups.create': z.union([
+		responseGroupResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'groups.update': responseGroupResponse,
 	'groups.delete': z.null(),
-	'groups.addMember': responseGroupMemberResponse,
+	'groups.addMember': z.union([
+		responseGroupMemberResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'groups.removeMember': z.null(),
-	'groups.createPermission': responseGroupPermissionResponse,
+	'groups.createPermission': z.union([
+		responseGroupPermissionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'groups.deletePermission': z.null(),
 	'tags.create': responseTagResponse,
 	'tags.delete': z.null(),
 	'tags.update': responseTagResponse,
 	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList,
 	'regions.changeAvailability': responseRegionResponse,
-	'workspaces.createWithNotifications': responseWorkspaceResponse,
+	'workspaces.createWithNotifications': z.union([
+		responseWorkspaceResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 };

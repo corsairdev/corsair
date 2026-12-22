@@ -279,7 +279,8 @@ export const routes = {
 		path: '/jobs',
 		method: 'POST',
 		riskLevel: 'destructive',
-		description: 'Trigger a sync or reset job of a connection.',
+		description:
+			'Start a sync, reset, refresh or clear job. Reset and clear can remove destination data.',
 		fixed: {},
 		status: 200,
 		form: false,

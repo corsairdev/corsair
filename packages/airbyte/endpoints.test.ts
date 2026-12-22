@@ -293,7 +293,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=' + key,
+		link: 'https://example.org/file?X-Amz-Signature=customer-text',
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -355,4 +355,90 @@ it('accepts the same notification object on the protected workspace operation', 
 	expect(
 		endpointSchemas['workspaces.create'].input.safeParse(c.args).success,
 	).toBe(false);
+});
+
+it('keeps a provider error code and status without echoing its message', async () => {
+	const c = cases[0]!;
+	grant();
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'INVALID_ARGUMENT', message: key }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400, code: 'INVALID_ARGUMENT' });
+	expect(String(error)).not.toContain(key);
+	expect(String(error)).not.toContain('Check the outcome');
+});
+it('recognizes sign-in errors sent inside successful HTTP responses', async () => {
+	const c = cases[0]!;
+	grant();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: false,
+			error: { code: 'invalid_token', message: key },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 401,
+		code: 'invalid_token',
+	});
+});
+
+it('preserves customer text and only masks the password in named callback URLs', async () => {
+	const c = cases[0]!;
+	const message =
+		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
+	const fields = {
+		description: message,
+		link: 'https://example.org/?code=abc',
+		webhook: 'https://name:pass@example.org/hook',
+	};
+	const data = Array.isArray(c.response)
+		? [fields]
+		: { ...(c.response as object), ...fields };
+	grant();
+	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
+	const result = await call(c.id, c.args);
+	const item = (Array.isArray(result) ? result[0] : result) as Record<
+		string,
+		unknown
+	>;
+	expect(item).toMatchObject({
+		...fields,
+		webhook: 'https://name:***@example.org/hook',
+	});
+
+	const save = cases.find((x) => x.id === 'workspaces.create')!;
+	const body = { ...(save.args.body as object), name: item.description };
+	grant();
+	mock.mockResolvedValueOnce(reply(save));
+	await call(save.id, { ...save.args, body });
+	const payload = String(mock.mock.calls.at(-1)![1]?.body);
+	expect(
+		save.form ? new URLSearchParams(payload).get('name') : payload,
+	).toContain(message);
+});
+
+it('names an invalid input without echoing its contents', async () => {
+	const c = cases.find((x) => x.id === 'jobs.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		jobId: { sensitive: key },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('jobId');
+	expect(String(error)).not.toContain(key);
+});
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'workspaces.list')!;
+	grant();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+	grant();
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
 });
