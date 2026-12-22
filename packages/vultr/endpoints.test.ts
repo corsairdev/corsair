@@ -650,3 +650,10 @@ it('omits database URLs with embedded passwords', async () => {
 		database: { schema_registry_uri: 'https://example.org' },
 	});
 });
+
+it('accepts the database alert object in the schema as well as the documented list', async () => {
+	const c = cases.find((x) => x.id === 'databases.listAlerts')!;
+	const alerts = { id: 'alert-id', message_type: 'MAINTENANCE SCHEDULED' };
+	mock.mockResolvedValueOnce(Response.json({ alerts }));
+	await expect(call(c.id, c.args)).resolves.toMatchObject({ alerts });
+});

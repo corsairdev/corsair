@@ -5467,33 +5467,28 @@ export const vultrEndpointOutputSchemas = {
 			message: z.string().nullish(),
 		})
 		.refine(hasResult, 'Missing response fields'),
-	'databases.listAlerts': z
-		.union([
-			z.looseObject({
-				alerts: z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					message_id: z.union([z.string(), z.number()]).nullish(),
-					timestamp: z.string().nullish(),
-					message_type: z.string().nullish(),
-					description: z.string().nullish(),
-					recommendation: z.string().nullish(),
-					maintenance_scheduled: z.string().nullish(),
-					resource_type: z.string().nullish(),
-					table_count: numeric.nullish(),
-				}),
-				meta: z
-					.looseObject({
-						total: numeric.nullish(),
-						links: z.looseObject({}).nullish(),
-					})
-					.nullish(),
+	'databases.listAlerts': z.union([
+		z.looseObject({
+			alerts: z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				message_id: z.union([z.string(), z.number()]).nullish(),
+				timestamp: z.string().nullish(),
+				message_type: z.string().nullish(),
+				description: z.string().nullish(),
+				recommendation: z.string().nullish(),
+				maintenance_scheduled: z.string().nullish(),
+				resource_type: z.string().nullish(),
+				table_count: numeric.nullish(),
 			}),
-			z.looseObject({ alerts: z.array(z.looseObject({})) }),
-		])
-		.refine(
-			(value) => Array.isArray(value) || hasCollection(value, 'alerts'),
-			'Expected alerts collection',
-		),
+			meta: z
+				.looseObject({
+					total: numeric.nullish(),
+					links: z.looseObject({}).nullish(),
+				})
+				.nullish(),
+		}),
+		z.looseObject({ alerts: z.array(z.looseObject({})) }),
+	]),
 	'databases.acknowledgeAlert': z.null(),
 	'databases.getMigrationStatus': z.looseObject({
 		migration: z.looseObject({
