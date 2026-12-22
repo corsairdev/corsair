@@ -162,25 +162,24 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'service.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			labels: { env: 'prod', token: 'label' },
-			root_password: key,
-			tls_client_key: key,
-			api_key: key,
-			nested: { private_key: key },
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	const received = JSON.stringify(await call(c.id, c.args));
-	expect(received).not.toContain(key);
-	if (item && typeof item === 'object')
-		expect(received).toContain('"env":"prod"');
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 it('encodes slashes inside condition names and omits undefined form fields', async () => {
 	const c = cases.find((c) => c.id === 'condition.get')!;
@@ -283,8 +282,13 @@ it.each(['managedDomains.list'] as const)(
 );
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'snippet.get')!;
 	const save = cases.find((x) => x.id === 'snippet.update')!;
 	mock
@@ -332,3 +336,50 @@ it.each([['managedDomains.list', 'data']] as const)(
 		).toBe(true);
 	},
 );
+
+it.each([
+	['vcl.get', 'vcl.update', 'content'],
+	['header.get', 'header.update', 'src'],
+	['healthcheck.get', 'healthcheck.update', 'headers'],
+] as const)(
+	'preserves customer settings through %s and %s',
+	async (read, edit, field) => {
+		const names = ['secret', 'token', 'authorization', 'webhook_url'];
+		const payload =
+			field === 'headers'
+				? names.map((k) => k + ': demo')
+				: JSON.stringify(Object.fromEntries(names.map((k) => [k, 'demo'])));
+		const load = cases.find((x) => x.id === read)!;
+		const save = cases.find((x) => x.id === edit)!;
+		mock
+			.mockResolvedValueOnce(
+				Response.json({ ...(load.response as object), [field]: payload }),
+			)
+			.mockResolvedValueOnce(Response.json(save.response));
+		const result = (await call(read, load.args)) as Record<string, unknown>;
+		expect(result[field]).toEqual(payload);
+		await call(edit, {
+			...save.args,
+			body: { ...(save.args.body as object), [field]: result[field] },
+		});
+		const form = new URLSearchParams(String(mock.mock.calls[1]![1]?.body));
+		expect(form.get(field)).toBe(
+			Array.isArray(payload) ? payload.join(',') : payload,
+		);
+	},
+);
+it('omits backend TLS keys but keeps a custom object with the same field', async () => {
+	const item = cases.find((x) => x.id === 'backend.get')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			...(item.response as object),
+			ssl_client_key: key,
+			custom: { ssl_client_key: 'customer value' },
+		}),
+	);
+	const received = await call(item.id, item.args);
+	expect(received).toMatchObject({
+		custom: { ssl_client_key: 'customer value' },
+	});
+	expect(JSON.stringify(received)).not.toContain(key);
+});

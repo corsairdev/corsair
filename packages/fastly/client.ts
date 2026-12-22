@@ -55,40 +55,49 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|ssl_client_key|ssl_key|tls_private_key|tls_client_key|publish_key|access_token|api_token|token|secret|auth_token|ssl_client_cert)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'backend.create': ['ssl_client_key'],
+		'backend.get': ['ssl_client_key'],
+		'backend.list': ['ssl_client_key'],
+		'backend.update': ['ssl_client_key'],
+		'server.create': ['ssl_client_key'],
+		'server.get': ['ssl_client_key'],
+		'server.list': ['ssl_client_key'],
+		'server.update': ['ssl_client_key'],
+		'service.create': ['publish_key'],
+		'service.get': ['publish_key'],
+		'service.list': ['publish_key'],
+		'service.search': ['publish_key'],
+		'service.update': ['publish_key'],
+		'service.updateOwnership': ['publish_key'],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -188,7 +197,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		return omitCredentials(id, JSON.parse(text));
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
