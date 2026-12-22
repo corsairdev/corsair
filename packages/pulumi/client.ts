@@ -355,7 +355,7 @@ function publicOutputs(value: unknown, depth = 0): unknown {
 			.map(([k, v]) => [k, publicOutputs(v, depth + 1)]),
 	);
 }
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
+function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
 	if (
 		op === 'stacks.getDeploymentLogs' ||
 		op === 'esc.listAllEnvironmentTagsEsc' ||
@@ -363,7 +363,8 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 	)
 		return value;
 	if (depth > 48) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
+	if (Array.isArray(value))
+		return value.map((v) => sanitize(v, depth + 1, op, parent));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
@@ -381,6 +382,7 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 				)
 					return false;
 				if (
+					['', 'webhooks', 'items'].includes(parent) &&
 					/webhook/i.test(op) &&
 					['secret', 'signingSecret', 'sharedSecret'].includes(k)
 				)
@@ -415,6 +417,7 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 							: v,
 						depth + 1,
 						op,
+						k,
 					),
 				];
 			}),

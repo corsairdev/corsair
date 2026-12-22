@@ -593,3 +593,13 @@ it('supports drift and explicit source settings on deployments', () => {
 		).toMatchObject({ body });
 	}
 });
+
+it('keeps customer-defined fields nested in an editable record', async () => {
+	const c = fixture('hooks.getOrganizationWebhook');
+	expect(
+		await receive(c.id, {
+			...(c.response as object),
+			customerAttributes: customerFields,
+		}),
+	).toMatchObject({ customerAttributes: customerFields });
+});
