@@ -31,7 +31,8 @@ export const routes = {
 	'images.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/images/{id}',
-		description: 'Replace all image properties with an image message.',
+		description:
+			'Replace the full image settings. Omitted settings may reset. Use images.update for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -125,7 +126,8 @@ export const routes = {
 	'placementGroups.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}',
-		description: 'Set all parameters of the specified placement group.',
+		description:
+			'Replace the full placement group settings. Omitted settings may reset. Use placementGroups.update for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -208,7 +210,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{id}',
 		description:
-			'Replace all security group properties with a security group message.',
+			'Replace the full security group settings. Omitted settings may reset. Use securityGroups.update for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -251,7 +253,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules',
 		description:
-			'Replaces the existing rules of the security group with the rules provided.',
+			'Replace all firewall rules. Read securityGroups.listRules first and include all rules to retain. An explicit empty array removes every rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -266,7 +268,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules/{security_group_rule_id}',
 		description:
-			'Replace all the properties of a rule from a specified security group.',
+			'Replace the specified firewall rule. Use securityGroups.updateRule for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -303,7 +305,7 @@ export const routes = {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers',
 		description:
-			'Create a new Instance of the specified commercial type in the specified zone.',
+			'Create a billable Instance with exactly one of project or organization. Set userData before boot. Start it with servers.runAction using poweron and check state with servers.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -325,7 +327,8 @@ export const routes = {
 	'servers.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}',
-		description: 'Delete the Instance with the specified ID.',
+		description:
+			'Delete the stopped Instance. Check attached storage and backups first.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -339,7 +342,8 @@ export const routes = {
 	'servers.runAction': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/action',
-		description: 'Perform an action on an Instance.',
+		description:
+			'Run a power, backup or lifecycle action. Terminate destroys the server. Backup may incur storage fees. Poll servers.get for state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -427,7 +431,7 @@ export const routes = {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/snapshots',
 		description:
-			'Create a snapshot from a specified volume or from a QCOW2 file in a specified Availability Zone.',
+			'Create a billable snapshot of a local Instance volume. For default Block Storage disks use servers.runAction with backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -441,7 +445,8 @@ export const routes = {
 	'snapshots.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}',
-		description: 'Replace all the properties of a snapshot.',
+		description:
+			'Replace the full snapshot settings. Omitted settings may reset. Use snapshots.update for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -477,14 +482,15 @@ export const routes = {
 	'volumes.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/volumes',
-		description: 'Create a volume of a specified type in an Availability Zone.',
+		description: 'Provision an Instance volume with storage charges.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'volumes.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/volumes/{id}',
-		description: 'Replace all volume properties with a volume message.',
+		description:
+			'Replace the full volume settings. Omitted settings may reset. Use volumes.update for partial edits.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -506,7 +512,7 @@ export const routes = {
 	'volumes.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/volumes/{volume_id}',
-		description: 'Delete the volume with the specified ID.',
+		description: 'Delete the volume and all its data permanently.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
@@ -525,5 +531,36 @@ export const routes = {
 			'Set image visibility. A public image can be used outside the project.',
 		riskLevel: 'destructive',
 		empty: false,
+	},
+	'userData.list': {
+		method: 'GET',
+		path: '/instance/v1/zones/{zone}/servers/{server_id}/user_data',
+		description: 'List startup data keys on an Instance.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'userData.get': {
+		method: 'GET',
+		path: '/instance/v1/zones/{zone}/servers/{server_id}/user_data/{key}',
+		description:
+			'Read the original text of a user data key, including a cloud-init script.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'userData.set': {
+		method: 'PATCH',
+		path: '/instance/v1/zones/{zone}/servers/{server_id}/user_data/{key}',
+		description:
+			'Replace a startup data value with the supplied text. Use cloud-init as the key for a boot script before powering on.',
+		riskLevel: 'destructive',
+		empty: 204,
+	},
+	'userData.delete': {
+		method: 'DELETE',
+		path: '/instance/v1/zones/{zone}/servers/{server_id}/user_data/{key}',
+		description:
+			'Delete the specified startup data key. This affects future boots.',
+		riskLevel: 'destructive',
+		empty: 204,
 	},
 } as const;

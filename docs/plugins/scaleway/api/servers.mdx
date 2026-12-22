@@ -29,7 +29,7 @@ await corsair.scaleway.api.servers.attachFileSystem({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -57,6 +57,7 @@ await corsair.scaleway.api.servers.attachFileSystem({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -139,7 +140,7 @@ await corsair.scaleway.api.servers.attachVolume({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -169,6 +170,7 @@ await corsair.scaleway.api.servers.attachVolume({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -235,14 +237,19 @@ await corsair.scaleway.api.servers.attachVolume({
 
 `servers.create`
 
-Create a new Instance of the specified commercial type in the specified zone.
+Create a billable Instance with exactly one of project or organization. Set userData before boot. Start it with servers.runAction using poweron and check state with servers.get.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.scaleway.api.servers.create({
 	zone: 'fr-par-1',
-	body: { name: 'example', commercial_type: 'example' },
+	body: {
+		name: 'web',
+		commercial_type: 'DEV1-S',
+		project: '01234567-89ab-4cde-8123-456789abcdef',
+		image: '01234567-89ab-4cde-8123-456789abcdef',
+	},
 });
 ```
 
@@ -250,7 +257,7 @@ await corsair.scaleway.api.servers.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -302,6 +309,7 @@ await corsair.scaleway.api.servers.create({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -384,7 +392,7 @@ await corsair.scaleway.api.servers.createPrivateNic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -436,7 +444,7 @@ await corsair.scaleway.api.servers.createPrivateNic({
 
 `servers.delete`
 
-Delete the Instance with the specified ID.
+Delete the stopped Instance. Check attached storage and backups first.
 
 **Risk:** `destructive`
 
@@ -448,7 +456,7 @@ await corsair.scaleway.api.servers.delete({ zone: 'fr-par-1', server_id: '012345
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 
 
@@ -474,7 +482,7 @@ await corsair.scaleway.api.servers.deletePrivateNic({ zone: 'fr-par-1', server_i
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `private_nic_id` | `string \| number` | Yes | — |
 
@@ -505,7 +513,7 @@ await corsair.scaleway.api.servers.detachFileSystem({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -533,6 +541,7 @@ await corsair.scaleway.api.servers.detachFileSystem({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -615,7 +624,7 @@ await corsair.scaleway.api.servers.detachVolume({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -643,6 +652,7 @@ await corsair.scaleway.api.servers.detachVolume({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -721,7 +731,7 @@ await corsair.scaleway.api.servers.get({ zone: 'fr-par-1', server_id: '01234567-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 
 
@@ -737,6 +747,7 @@ await corsair.scaleway.api.servers.get({ zone: 'fr-par-1', server_id: '01234567-
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -815,7 +826,7 @@ await corsair.scaleway.api.servers.getPrivateNic({ zone: 'fr-par-1', server_id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `private_nic_id` | `string \| number` | Yes | — |
 
@@ -866,7 +877,7 @@ await corsair.scaleway.api.servers.list({ zone: 'fr-par-1', per_page: 1, page: 1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `per_page` | `number \| string` | No | — |
 | `page` | `number \| string` | No | — |
 | `organization` | `string` | No | — |
@@ -890,6 +901,7 @@ await corsair.scaleway.api.servers.list({ zone: 'fr-par-1', per_page: 1, page: 1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
 | `servers` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -897,6 +909,7 @@ await corsair.scaleway.api.servers.list({ zone: 'fr-par-1', per_page: 1, page: 1
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   state?: string | null
@@ -925,7 +938,7 @@ await corsair.scaleway.api.servers.listActions({ zone: 'fr-par-1', server_id: '0
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 
 
@@ -934,6 +947,7 @@ await corsair.scaleway.api.servers.listActions({ zone: 'fr-par-1', server_id: '0
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
 | `actions` | `string[]` | Yes | — |
 
 
@@ -956,7 +970,7 @@ await corsair.scaleway.api.servers.listCompatibleTypes({ zone: 'fr-par-1', serve
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 
 
@@ -965,6 +979,7 @@ await corsair.scaleway.api.servers.listCompatibleTypes({ zone: 'fr-par-1', serve
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
 | `compatible_types` | `string[]` | Yes | — |
 
 
@@ -992,7 +1007,7 @@ await corsair.scaleway.api.servers.listPrivateNics({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `tags` | `string` | No | — |
 | `per_page` | `number \| string` | No | — |
@@ -1004,6 +1019,7 @@ await corsair.scaleway.api.servers.listPrivateNics({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
 | `private_nics` | `object[]` | Yes | — |
 | `total_count` | `number \| string \| null` | No | — |
 
@@ -1027,7 +1043,7 @@ await corsair.scaleway.api.servers.listPrivateNics({
 
 `servers.runAction`
 
-Perform an action on an Instance.
+Run a power, backup or lifecycle action. Terminate destroys the server. Backup may incur storage fees. Poll servers.get for state.
 
 **Risk:** `destructive`
 
@@ -1035,7 +1051,7 @@ Perform an action on an Instance.
 await corsair.scaleway.api.servers.runAction({
 	zone: 'fr-par-1',
 	server_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { action: 'poweron' },
 });
 ```
 
@@ -1043,7 +1059,7 @@ await corsair.scaleway.api.servers.runAction({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -1052,7 +1068,7 @@ await corsair.scaleway.api.servers.runAction({
 
 ```text
 {
-  action?: poweron | backup | stop_in_place | poweroff | terminate | reboot | enable_routed_ip,
+  action: poweron | backup | stop_in_place | poweroff | terminate | reboot | enable_routed_ip,
   name?: string | null,
   volumes?: Record<string, {
     volume_type?: unknown_volume_type | l_ssd | b_ssd | unified
@@ -1114,7 +1130,7 @@ await corsair.scaleway.api.servers.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -1167,6 +1183,7 @@ await corsair.scaleway.api.servers.update({
 
 ```text
 {
+  admin_password_encrypted_value?: string | null,
   id?: string | number | null,
   name?: string | null,
   organization?: string | null,
@@ -1250,7 +1267,7 @@ await corsair.scaleway.api.servers.updatePrivateNic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string \| number` | Yes | — |
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
 | `server_id` | `string \| number` | Yes | — |
 | `private_nic_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |

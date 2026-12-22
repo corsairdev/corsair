@@ -121,7 +121,11 @@
     "args": {
       "zone": "fr-par-1",
       "id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "name": "web-image",
+        "arch": "x86_64",
+        "public": false
+      }
     },
     "response": {
       "image": {
@@ -362,7 +366,11 @@
     "args": {
       "zone": "fr-par-1",
       "placement_group_id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "name": "workers",
+        "policy_mode": "optional",
+        "policy_type": "max_availability"
+      }
     },
     "response": {
       "placement_group": {
@@ -581,7 +589,12 @@
     "args": {
       "zone": "fr-par-1",
       "id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "name": "web",
+        "stateful": true,
+        "inbound_default_policy": "drop",
+        "outbound_default_policy": "accept"
+      }
     },
     "response": {
       "security_group": {
@@ -700,7 +713,19 @@
     "args": {
       "zone": "fr-par-1",
       "security_group_id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "rules": [
+          {
+            "action": "accept",
+            "protocol": "TCP",
+            "direction": "inbound",
+            "ip_range": "192.0.2.0/24",
+            "dest_port_from": 443,
+            "dest_port_to": 443,
+            "position": 1
+          }
+        ]
+      }
     },
     "response": {
       "rules": [
@@ -746,7 +771,15 @@
       "zone": "fr-par-1",
       "security_group_id": "01234567-89ab-4cde-8123-456789abcdef",
       "security_group_rule_id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "action": "accept",
+        "protocol": "TCP",
+        "direction": "inbound",
+        "ip_range": "192.0.2.0/24",
+        "dest_port_from": 443,
+        "dest_port_to": 443,
+        "position": 1
+      }
     },
     "response": {
       "rule": {
@@ -1013,8 +1046,10 @@
     "args": {
       "zone": "fr-par-1",
       "body": {
-        "name": "example",
-        "commercial_type": "example"
+        "name": "web",
+        "commercial_type": "DEV1-S",
+        "project": "01234567-89ab-4cde-8123-456789abcdef",
+        "image": "01234567-89ab-4cde-8123-456789abcdef"
       }
     },
     "response": {
@@ -1097,7 +1132,9 @@
     "args": {
       "zone": "fr-par-1",
       "server_id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "action": "poweron"
+      }
     },
     "response": {
       "task": {
@@ -1383,7 +1420,10 @@
     "args": {
       "zone": "fr-par-1",
       "snapshot_id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "name": "daily",
+        "tags": ["daily"]
+      }
     },
     "response": {
       "snapshot": {
@@ -1503,7 +1543,10 @@
     "args": {
       "zone": "fr-par-1",
       "id": "01234567-89ab-4cde-8123-456789abcdef",
-      "body": {}
+      "body": {
+        "name": "data",
+        "tags": ["production"]
+      }
     },
     "response": {
       "volume": {
@@ -1609,6 +1652,60 @@
     "method": "PATCH",
     "path": "/instance/v1/zones/fr-par-1/images/01234567-89ab-4cde-8123-456789abcdef",
     "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "userData.list",
+    "args": {
+      "zone": "fr-par-1",
+      "server_id": "01234567-89ab-4cde-8123-456789abcdef"
+    },
+    "response": {
+      "user_data": ["cloud-init"]
+    },
+    "method": "GET",
+    "path": "/instance/v1/zones/fr-par-1/servers/01234567-89ab-4cde-8123-456789abcdef/user_data",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "userData.get",
+    "args": {
+      "zone": "fr-par-1",
+      "server_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "key": "cloud-init"
+    },
+    "response": "#cloud-config\n",
+    "method": "GET",
+    "path": "/instance/v1/zones/fr-par-1/servers/01234567-89ab-4cde-8123-456789abcdef/user_data/cloud-init",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "userData.set",
+    "args": {
+      "zone": "fr-par-1",
+      "server_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "key": "cloud-init",
+      "body": "#cloud-config\npackage_update: true\n"
+    },
+    "response": null,
+    "method": "PATCH",
+    "path": "/instance/v1/zones/fr-par-1/servers/01234567-89ab-4cde-8123-456789abcdef/user_data/cloud-init",
+    "status": 204,
+    "risk": "destructive"
+  },
+  {
+    "id": "userData.delete",
+    "args": {
+      "zone": "fr-par-1",
+      "server_id": "01234567-89ab-4cde-8123-456789abcdef",
+      "key": "cloud-init"
+    },
+    "response": null,
+    "method": "DELETE",
+    "path": "/instance/v1/zones/fr-par-1/servers/01234567-89ab-4cde-8123-456789abcdef/user_data/cloud-init",
+    "status": 204,
     "risk": "destructive"
   }
 ]

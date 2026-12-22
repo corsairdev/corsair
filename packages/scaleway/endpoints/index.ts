@@ -147,4 +147,10 @@ export const endpoints = {
 		update: operation('volumes.update'),
 		delete: operation('volumes.delete'),
 	},
+	userData: {
+		delete: operation('userData.delete'),
+		set: operation('userData.set'),
+		get: operation('userData.get'),
+		list: operation('userData.list'),
+	},
 };

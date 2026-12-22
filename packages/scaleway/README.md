@@ -2,7 +2,7 @@
 
 Work with Scaleway Instances, images, volumes, security groups, placement groups, IPs and snapshots.
 
-Copy the secret key when you create an API key for an IAM application. Give the application access to the intended project. Connect lists servers in fr-par-1. Pass the zone for each operation and use page and per_page on paginated lists. Check action status before repeating a change. Creating resources and changing server state can affect billing.
+Copy the secret key when you create an API key for an IAM application. Give the application access to the intended project. Connect lists servers in fr-par-1. Pass the zone for each operation and use page and per_page on paginated lists. Use the full zone such as fr-par-1, not the region. Lists return totalCount when available. Create an Instance with a project or organization, set userData, then start with servers.runAction and poweron. Read state with servers.get before repeating a change. Creating resources and changing server state can affect billing.
 
 Install with `pnpm add corsair @corsair-dev/scaleway zod`.
 

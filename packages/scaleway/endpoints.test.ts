@@ -62,7 +62,11 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			c.id === 'userData.get'
+				? new Response(String(c.response))
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
@@ -93,19 +97,35 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+		expect(
+			c.id === 'userData.set'
+				? init?.body
+				: init?.body
+					? JSON.parse(String(init.body))
+					: undefined,
+		).toEqual(
 			c.id === 'images.create'
 				? { ...(c.args.body as object), public: false }
 				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Accept')).toBe(
+			c.id === 'userData.get' ? 'text/plain' : 'application/json',
+		);
 		expect(h.get('Content-Type')).toBe(
-			c.args.body === undefined ? null : 'application/json',
+			c.id === 'userData.set'
+				? 'text/plain'
+				: c.args.body === undefined
+					? null
+					: 'application/json',
 		);
 		expect(h.get('X-Auth-Token')).toBe('' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		if (c.status !== 204 && c.response !== null) {
+		if (c.id === 'userData.get') {
+			expect(result).toBe(c.response);
+			mock.mockResolvedValueOnce(new Response(''));
+			await expect(call(c.id, c.args)).resolves.toBe('');
+		} else if (c.status !== 204 && c.response !== null) {
 			mock.mockResolvedValueOnce(new Response('invalid JSON'));
 			await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		}
@@ -503,3 +523,32 @@ it.each([
 		);
 	},
 );
+
+it('requires explicit firewall rules and lifecycle actions', async () => {
+	for (const id of ['securityGroups.setRules', 'servers.runAction'] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		await expect(call(id, { ...c.args, body: {} })).rejects.toThrow();
+	}
+	expect(mock).not.toHaveBeenCalled();
+	const c = cases.find((x) => x.id === 'securityGroups.setRules')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, body: { rules: [] } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		rules: [],
+	});
+});
+it('returns total counts and the Windows encrypted password', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ servers: [{ id: 1, admin_password_encrypted_value: 'encrypted' }] },
+			{ headers: { 'X-Total-Count': '17' } },
+		),
+	);
+	await expect(api.servers.list({ zone: 'fr-par-1' })).resolves.toMatchObject({
+		totalCount: 17,
+		servers: [{ admin_password_encrypted_value: 'encrypted' }],
+	});
+	await expect(call('servers.list', { zone: 'fr-par' })).rejects.toThrow(
+		'zone',
+	);
+});
