@@ -12,93 +12,93 @@ pnpm add @corsair-dev/knock
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `audiences.addAudienceMembers` | `knock.api.audiences.addAudienceMembers` | `destructive` | Add members. |
-| `audiences.listAudienceMembers` | `knock.api.audiences.listAudienceMembers` | `read` | List members. |
-| `audiences.removeAudienceMembers` | `knock.api.audiences.removeAudienceMembers` | `destructive` | Remove members. |
+| `audiences.addMembers` | `knock.api.audiences.addMembers` | `write` | Add members. |
+| `audiences.listMembers` | `knock.api.audiences.listMembers` | `write` | List members. |
+| `audiences.removeMembers` | `knock.api.audiences.removeMembers` | `destructive` | Remove members. |
 | `bulkOperations.getBulkOperation` | `knock.api.bulkOperations.getBulkOperation` | `read` | Get bulk operation. |
 | `channels.bulkUpdateMessagesForChannel` | `knock.api.channels.bulkUpdateMessagesForChannel` | `destructive` | Bulk update message statuses for channel. |
-| `messages.archiveMessage` | `knock.api.messages.archiveMessage` | `destructive` | Archive message. |
-| `messages.batchGetMessageContents` | `knock.api.messages.batchGetMessageContents` | `read` | Batch get message contents. |
-| `messages.batchMarkMessagesAsArchived` | `knock.api.messages.batchMarkMessagesAsArchived` | `destructive` | Mark messages as archived. |
-| `messages.batchMarkMessagesAsInteracted` | `knock.api.messages.batchMarkMessagesAsInteracted` | `destructive` | Mark messages as interacted. |
-| `messages.batchMarkMessagesAsRead` | `knock.api.messages.batchMarkMessagesAsRead` | `destructive` | Mark messages as read. |
-| `messages.batchMarkMessagesAsSeen` | `knock.api.messages.batchMarkMessagesAsSeen` | `destructive` | Mark messages as seen. |
-| `messages.batchMarkMessagesAsUnarchived` | `knock.api.messages.batchMarkMessagesAsUnarchived` | `destructive` | Mark messages as unarchived. |
-| `messages.batchMarkMessagesAsUnread` | `knock.api.messages.batchMarkMessagesAsUnread` | `destructive` | Mark messages as unread. |
-| `messages.batchMarkMessagesAsUnseen` | `knock.api.messages.batchMarkMessagesAsUnseen` | `destructive` | Mark messages as unseen. |
-| `messages.getMessage` | `knock.api.messages.getMessage` | `read` | Get message. |
-| `messages.getMessageContents` | `knock.api.messages.getMessageContents` | `read` | Get message content. |
-| `messages.listMessageActivities` | `knock.api.messages.listMessageActivities` | `read` | List activities. |
-| `messages.listMessageEvents` | `knock.api.messages.listMessageEvents` | `read` | List events. |
-| `messages.listMessages` | `knock.api.messages.listMessages` | `read` | List messages. |
-| `messages.markMessageInteracted` | `knock.api.messages.markMessageInteracted` | `destructive` | Mark message as interacted. |
-| `messages.markMessageRead` | `knock.api.messages.markMessageRead` | `destructive` | Mark message as read. |
-| `messages.markMessageSeen` | `knock.api.messages.markMessageSeen` | `destructive` | Mark message as seen. |
-| `messages.markMessageUnread` | `knock.api.messages.markMessageUnread` | `destructive` | Mark message as unread. |
-| `messages.markMessageUnreadBatch` | `knock.api.messages.markMessageUnreadBatch` | `destructive` | Mark message as unread. |
-| `messages.markMessageUnseen` | `knock.api.messages.markMessageUnseen` | `destructive` | Mark message as unseen. |
-| `messages.markMessageUnseenBatch` | `knock.api.messages.markMessageUnseenBatch` | `destructive` | Mark message as unseen. |
-| `messages.unarchiveMessage` | `knock.api.messages.unarchiveMessage` | `destructive` | Unarchive message. |
-| `messages.unarchiveMessageBatch` | `knock.api.messages.unarchiveMessageBatch` | `destructive` | Unarchive message. |
-| `objects.addSubscriptionsForObject` | `knock.api.objects.addSubscriptionsForObject` | `destructive` | Add subscriptions. |
+| `messages.archive` | `knock.api.messages.archive` | `write` | Archive message. |
+| `messages.batchGetContents` | `knock.api.messages.batchGetContents` | `read` | Batch get message contents. |
+| `messages.get` | `knock.api.messages.get` | `read` | Get message. |
+| `messages.getContents` | `knock.api.messages.getContents` | `read` | Get message content. |
+| `messages.list` | `knock.api.messages.list` | `read` | List messages. |
+| `messages.listActivities` | `knock.api.messages.listActivities` | `read` | List activities. |
+| `messages.listEvents` | `knock.api.messages.listEvents` | `read` | List events. |
+| `messages.markArchivedBatch` | `knock.api.messages.markArchivedBatch` | `write` | Mark messages as archived. |
+| `messages.markInteracted` | `knock.api.messages.markInteracted` | `write` | Mark message as interacted. |
+| `messages.markInteractedBatch` | `knock.api.messages.markInteractedBatch` | `write` | Mark messages as interacted. |
+| `messages.markRead` | `knock.api.messages.markRead` | `write` | Mark message as read. |
+| `messages.markReadBatch` | `knock.api.messages.markReadBatch` | `write` | Mark messages as read. |
+| `messages.markSeen` | `knock.api.messages.markSeen` | `write` | Mark message as seen. |
+| `messages.markSeenBatch` | `knock.api.messages.markSeenBatch` | `write` | Mark messages as seen. |
+| `messages.markUnarchivedBatch` | `knock.api.messages.markUnarchivedBatch` | `write` | Mark messages as unarchived. |
+| `messages.markUnread` | `knock.api.messages.markUnread` | `write` | Mark message as unread. |
+| `messages.markUnreadBatch` | `knock.api.messages.markUnreadBatch` | `write` | Mark messages as unread. |
+| `messages.markUnreadViaDelete` | `knock.api.messages.markUnreadViaDelete` | `write` | Mark message as unread. |
+| `messages.markUnseen` | `knock.api.messages.markUnseen` | `write` | Mark message as unseen. |
+| `messages.markUnseenBatch` | `knock.api.messages.markUnseenBatch` | `write` | Mark messages as unseen. |
+| `messages.markUnseenViaDelete` | `knock.api.messages.markUnseenViaDelete` | `write` | Mark message as unseen. |
+| `messages.unarchive` | `knock.api.messages.unarchive` | `write` | Unarchive message. |
+| `messages.unarchiveViaDelete` | `knock.api.messages.unarchiveViaDelete` | `write` | Unarchive message. |
+| `objects.addSubscriptions` | `knock.api.objects.addSubscriptions` | `destructive` | Add subscriptions. |
 | `objects.bulkAddSubscriptions` | `knock.api.objects.bulkAddSubscriptions` | `destructive` | Bulk add subscriptions. |
-| `objects.bulkDeleteObjects` | `knock.api.objects.bulkDeleteObjects` | `destructive` | Bulk delete objects. |
+| `objects.bulkDelete` | `knock.api.objects.bulkDelete` | `destructive` | Bulk delete objects. |
 | `objects.bulkDeleteSubscriptions` | `knock.api.objects.bulkDeleteSubscriptions` | `destructive` | Bulk delete subscriptions. |
-| `objects.bulkSetObjects` | `knock.api.objects.bulkSetObjects` | `destructive` | Bulk set objects. |
-| `objects.deleteObject` | `knock.api.objects.deleteObject` | `destructive` | Delete an object. |
-| `objects.deleteObjectPreferenceSet` | `knock.api.objects.deleteObjectPreferenceSet` | `destructive` | Delete object preference set. |
-| `objects.deleteSubscriptionsForObject` | `knock.api.objects.deleteSubscriptionsForObject` | `destructive` | Delete subscriptions. |
-| `objects.getObject` | `knock.api.objects.getObject` | `read` | Get an object. |
-| `objects.getObjectPreferenceSet` | `knock.api.objects.getObjectPreferenceSet` | `read` | Get object preference set. |
-| `objects.listMessagesForObject` | `knock.api.objects.listMessagesForObject` | `read` | List messages. |
-| `objects.listObjectPreferenceSets` | `knock.api.objects.listObjectPreferenceSets` | `read` | List preference sets. |
-| `objects.listObjects` | `knock.api.objects.listObjects` | `read` | List objects in a collection. |
-| `objects.listObjectSchedules` | `knock.api.objects.listObjectSchedules` | `read` | List object schedules. |
-| `objects.listSubscriptionsForObject` | `knock.api.objects.listSubscriptionsForObject` | `read` | List subscriptions. |
-| `objects.setObject` | `knock.api.objects.setObject` | `write` | Set an object. |
-| `objects.updateObjectPreferenceSet` | `knock.api.objects.updateObjectPreferenceSet` | `destructive` | Update a preference set. |
-| `schedules.bulkCreateSchedules` | `knock.api.schedules.bulkCreateSchedules` | `destructive` | Create schedules in bulk. |
-| `schedules.createSchedules` | `knock.api.schedules.createSchedules` | `destructive` | Create schedules. |
-| `schedules.deleteSchedules` | `knock.api.schedules.deleteSchedules` | `destructive` | Delete schedules. |
-| `schedules.listSchedules` | `knock.api.schedules.listSchedules` | `read` | List schedules. |
-| `schedules.updateSchedules` | `knock.api.schedules.updateSchedules` | `destructive` | Update schedules. |
-| `tenants.bulkDeleteTenants` | `knock.api.tenants.bulkDeleteTenants` | `destructive` | Bulk delete tenants. |
-| `tenants.bulkSetTenants` | `knock.api.tenants.bulkSetTenants` | `destructive` | Bulk set tenants. |
-| `tenants.deleteTenant` | `knock.api.tenants.deleteTenant` | `destructive` | Delete a tenant. |
-| `tenants.getTenant` | `knock.api.tenants.getTenant` | `read` | Get a tenant. |
-| `tenants.listTenants` | `knock.api.tenants.listTenants` | `read` | List tenants. |
-| `tenants.setTenant` | `knock.api.tenants.setTenant` | `write` | Set a tenant. |
-| `users.bulkDeleteUsers` | `knock.api.users.bulkDeleteUsers` | `destructive` | Bulk delete users. |
-| `users.bulkIdentifyUsers` | `knock.api.users.bulkIdentifyUsers` | `destructive` | Bulk identify users. |
-| `users.bulkSetUserPreferences` | `knock.api.users.bulkSetUserPreferences` | `destructive` | Bulk set preferences. |
-| `users.deleteUser` | `knock.api.users.deleteUser` | `destructive` | Delete user. |
-| `users.deleteUserPreferenceSet` | `knock.api.users.deleteUserPreferenceSet` | `destructive` | Delete user preference set. |
+| `objects.bulkSet` | `knock.api.objects.bulkSet` | `write` | Bulk set objects. |
+| `objects.delete` | `knock.api.objects.delete` | `destructive` | Delete an object. |
+| `objects.deletePreferenceSet` | `knock.api.objects.deletePreferenceSet` | `destructive` | Delete object preference set. |
+| `objects.deleteSubscriptions` | `knock.api.objects.deleteSubscriptions` | `destructive` | Delete subscriptions. |
+| `objects.get` | `knock.api.objects.get` | `read` | Get an object. |
+| `objects.getPreferenceSet` | `knock.api.objects.getPreferenceSet` | `read` | Get object preference set. |
+| `objects.list` | `knock.api.objects.list` | `read` | List objects in a collection. |
+| `objects.listMessages` | `knock.api.objects.listMessages` | `read` | List messages. |
+| `objects.listPreferenceSets` | `knock.api.objects.listPreferenceSets` | `read` | List preference sets. |
+| `objects.listSchedules` | `knock.api.objects.listSchedules` | `read` | List object schedules. |
+| `objects.listSubscriptions` | `knock.api.objects.listSubscriptions` | `read` | List subscriptions. |
+| `objects.set` | `knock.api.objects.set` | `write` | Set an object. |
+| `objects.updatePreferenceSet` | `knock.api.objects.updatePreferenceSet` | `write` | Update a preference set. |
+| `schedules.bulkCreate` | `knock.api.schedules.bulkCreate` | `destructive` | Create schedules in bulk. |
+| `schedules.create` | `knock.api.schedules.create` | `destructive` | Create schedules. |
+| `schedules.delete` | `knock.api.schedules.delete` | `destructive` | Delete schedules. |
+| `schedules.list` | `knock.api.schedules.list` | `read` | List schedules. |
+| `schedules.update` | `knock.api.schedules.update` | `destructive` | Update schedules. |
+| `tenants.bulkDelete` | `knock.api.tenants.bulkDelete` | `destructive` | Bulk delete tenants. |
+| `tenants.bulkSet` | `knock.api.tenants.bulkSet` | `write` | Bulk set tenants. |
+| `tenants.delete` | `knock.api.tenants.delete` | `destructive` | Delete a tenant. |
+| `tenants.get` | `knock.api.tenants.get` | `read` | Get a tenant. |
+| `tenants.list` | `knock.api.tenants.list` | `read` | List tenants. |
+| `tenants.set` | `knock.api.tenants.set` | `write` | Set a tenant. |
+| `users.bulkDelete` | `knock.api.users.bulkDelete` | `destructive` | Bulk delete users. |
+| `users.bulkIdentify` | `knock.api.users.bulkIdentify` | `write` | Bulk identify users. |
+| `users.bulkSetPreferences` | `knock.api.users.bulkSetPreferences` | `destructive` | Bulk set preferences. |
+| `users.delete` | `knock.api.users.delete` | `destructive` | Delete user. |
+| `users.deletePreferenceSet` | `knock.api.users.deletePreferenceSet` | `destructive` | Delete user preference set. |
+| `users.get` | `knock.api.users.get` | `read` | Get user. |
+| `users.getInAppFeedSettings` | `knock.api.users.getInAppFeedSettings` | `read` | Get feed settings. |
 | `users.getPreferenceCenterConfig` | `knock.api.users.getPreferenceCenterConfig` | `read` | Get preference center config. |
-| `users.getUser` | `knock.api.users.getUser` | `read` | Get user. |
-| `users.getUserInAppFeedSettings` | `knock.api.users.getUserInAppFeedSettings` | `read` | Get feed settings. |
-| `users.getUserPreferenceSet` | `knock.api.users.getUserPreferenceSet` | `read` | Get user preference set. |
-| `users.identifyUser` | `knock.api.users.identifyUser` | `write` | Identify user. |
-| `users.listMessagesForUser` | `knock.api.users.listMessagesForUser` | `read` | List user messages. |
-| `users.listSubscriptionsForUser` | `knock.api.users.listSubscriptionsForUser` | `read` | List user subscriptions. |
-| `users.listUserGuides` | `knock.api.users.listUserGuides` | `read` | List guides. |
-| `users.listUserInAppFeedItems` | `knock.api.users.listUserInAppFeedItems` | `read` | List feed items. |
-| `users.listUserPreferenceSets` | `knock.api.users.listUserPreferenceSets` | `read` | List user preference sets. |
-| `users.listUsers` | `knock.api.users.listUsers` | `read` | List users. |
-| `users.listUserSchedules` | `knock.api.users.listUserSchedules` | `read` | List user schedules. |
-| `users.markUserGuideAsArchived` | `knock.api.users.markUserGuideAsArchived` | `destructive` | Mark guide as archived. |
-| `users.markUserGuideAsArchivedBatch` | `knock.api.users.markUserGuideAsArchivedBatch` | `destructive` | Mark guide as archived. |
-| `users.markUserGuideAsInteracted` | `knock.api.users.markUserGuideAsInteracted` | `destructive` | Mark guide as interacted. |
-| `users.markUserGuideAsInteractedBatch` | `knock.api.users.markUserGuideAsInteractedBatch` | `destructive` | Mark guide as interacted. |
-| `users.markUserGuideAsSeen` | `knock.api.users.markUserGuideAsSeen` | `destructive` | Mark guide as seen. |
-| `users.markUserGuideAsSeenBatch` | `knock.api.users.markUserGuideAsSeenBatch` | `destructive` | Mark guide as seen. |
-| `users.markUserGuideAsUnarchived` | `knock.api.users.markUserGuideAsUnarchived` | `destructive` | Mark guide as unarchived. |
-| `users.mergeUser` | `knock.api.users.mergeUser` | `destructive` | Merge users. |
-| `users.resetUserGuideEngagement` | `knock.api.users.resetUserGuideEngagement` | `destructive` | Reset guide engagement. |
-| `users.updateUserPreferenceSet` | `knock.api.users.updateUserPreferenceSet` | `destructive` | Update user preference set. |
-| `workflowRecipientRuns.getWorkflowRecipientRun` | `knock.api.workflowRecipientRuns.getWorkflowRecipientRun` | `read` | Get a workflow recipient run. |
-| `workflowRecipientRuns.listWorkflowRecipientRuns` | `knock.api.workflowRecipientRuns.listWorkflowRecipientRuns` | `read` | List workflow recipient runs. |
-| `workflows.cancelWorkflowBatch` | `knock.api.workflows.cancelWorkflowBatch` | `destructive` | Cancel workflow. |
-| `workflows.triggerWorkflow` | `knock.api.workflows.triggerWorkflow` | `destructive` | Trigger workflow. |
+| `users.getPreferenceSet` | `knock.api.users.getPreferenceSet` | `read` | Get user preference set. |
+| `users.identify` | `knock.api.users.identify` | `write` | Identify user. |
+| `users.list` | `knock.api.users.list` | `read` | List users. |
+| `users.listGuides` | `knock.api.users.listGuides` | `read` | List guides. |
+| `users.listInAppFeedItems` | `knock.api.users.listInAppFeedItems` | `read` | List feed items. |
+| `users.listMessages` | `knock.api.users.listMessages` | `read` | List user messages. |
+| `users.listPreferenceSets` | `knock.api.users.listPreferenceSets` | `read` | List user preference sets. |
+| `users.listSchedules` | `knock.api.users.listSchedules` | `read` | List user schedules. |
+| `users.listSubscriptions` | `knock.api.users.listSubscriptions` | `read` | List user subscriptions. |
+| `users.markGuideArchived` | `knock.api.users.markGuideArchived` | `write` | Mark guide as archived. |
+| `users.markGuideArchivedBatch` | `knock.api.users.markGuideArchivedBatch` | `write` | Mark guide as archived. |
+| `users.markGuideInteracted` | `knock.api.users.markGuideInteracted` | `write` | Mark guide as interacted. |
+| `users.markGuideInteractedBatch` | `knock.api.users.markGuideInteractedBatch` | `write` | Mark guide as interacted. |
+| `users.markGuideSeen` | `knock.api.users.markGuideSeen` | `write` | Mark guide as seen. |
+| `users.markGuideSeenBatch` | `knock.api.users.markGuideSeenBatch` | `write` | Mark guide as seen. |
+| `users.markGuideUnarchived` | `knock.api.users.markGuideUnarchived` | `write` | Mark guide as unarchived. |
+| `users.merge` | `knock.api.users.merge` | `destructive` | Merge users. |
+| `users.resetGuideEngagement` | `knock.api.users.resetGuideEngagement` | `destructive` | Reset guide engagement. |
+| `users.updatePreferenceSet` | `knock.api.users.updatePreferenceSet` | `write` | Update user preference set. |
+| `workflowRecipientRuns.get` | `knock.api.workflowRecipientRuns.get` | `read` | Get a workflow recipient run. |
+| `workflowRecipientRuns.list` | `knock.api.workflowRecipientRuns.list` | `read` | List workflow recipient runs. |
+| `workflows.cancel` | `knock.api.workflows.cancel` | `destructive` | Cancel workflow. |
+| `workflows.trigger` | `knock.api.workflows.trigger` | `destructive` | Trigger workflow. |
 
 ## Auth
 
