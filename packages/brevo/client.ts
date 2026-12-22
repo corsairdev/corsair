@@ -42,6 +42,11 @@ export class BrevoAPIError extends Error {
 	}
 }
 
+export type BrevoQuery = Record<
+	string,
+	string | number | boolean | number[] | undefined
+>;
+
 const BREVO_API_BASE = 'https://api.brevo.com/v3';
 
 export const BREVO_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -60,7 +65,7 @@ export async function makeBrevoRequest<T>(
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: unknown;
-		query?: Record<string, string | number | boolean | undefined>;
+		query?: BrevoQuery;
 	} = {},
 ): Promise<T> {
 	if (!apiKey.trim()) {
@@ -89,7 +94,7 @@ export async function makeBrevoRequest<T>(
 				? body
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' || method === 'DELETE' ? query : undefined,
+		query,
 	};
 
 	try {
