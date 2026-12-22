@@ -51,4 +51,14 @@ export const endpoints = {
 	projects: { get: operation('projects.get') },
 	builds: { get: operation('builds.get'), list: operation('builds.list') },
 	push: { send: operation('push.send'), receipts: operation('push.receipts') },
+	workflows: {
+		dispatch: operation('workflows.dispatch'),
+		get: operation('workflows.get'),
+	},
+	simulators: {
+		create: operation('simulators.create'),
+		get: operation('simulators.get'),
+		list: operation('simulators.list'),
+		stop: operation('simulators.stop'),
+	},
 };

@@ -18,6 +18,8 @@ type Case = {
 	status: number;
 	payload?: unknown;
 	risk: string;
+	reply: string;
+	encoding: string;
 	query: Record<string, string>;
 	form: boolean;
 	location: string | null;
@@ -58,7 +60,13 @@ afterAll(() => mock.mockRestore());
 
 function reply(c: Case) {
 	return new Response(
-		c.status === 204 || c.location ? null : JSON.stringify(c.response),
+		['empty', 'created'].includes(c.reply) || c.location
+			? null
+			: c.reply === 'text'
+				? String(c.response)
+				: c.reply === 'binary'
+					? 'file'
+					: JSON.stringify(c.response),
 		{ status: c.status, headers: c.location ? { Location: c.location } : {} },
 	);
 }
@@ -73,10 +81,14 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
-		(c.path === '/graphql' ? 'https://api.expo.dev' : 'https://exp.host') +
+		(!c.path.startsWith('/--/') ? 'https://api.expo.dev' : 'https://exp.host') +
 			c.path,
 	);
-	expect(Object.fromEntries(url.searchParams)).toEqual(c.query);
+	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
+		Object.keys(c.query).sort(),
+	);
+	for (const [k, v] of Object.entries(c.query))
+		expect(url.searchParams.getAll(k)).toEqual(Array.isArray(v) ? v : [v]);
 	expect(init).toMatchObject({
 		method: c.method,
 		redirect: 'manual',
@@ -84,14 +96,18 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	});
 	expect(
 		init?.body
-			? c.form
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: JSON.parse(String(init.body))
+			? ['xml', 'text'].includes(c.encoding)
+				? init.body
+				: c.form
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: JSON.parse(String(init.body))
 			: undefined,
 	).toEqual(c.payload ?? c.args.body);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-	mock.mockResolvedValueOnce(new Response('broken'));
+	mock.mockResolvedValueOnce(
+		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -137,9 +153,16 @@ it.each([301, 401, 403, 429, 500])(
 const published: { id: Id; value: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
 );
-it.each(published)('$id parses the published example', ({ id, value }) => {
-	expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
-});
+it.each(published)(
+	'$id parses the published example',
+	async ({ id, value }) => {
+		expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
+		const c = cases.find((x) => x.id === id)!;
+
+		mock.mockResolvedValueOnce(reply({ ...c, response: value }));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
 
 it('reads through a temporary stored account and fills missing default fields independently', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -161,4 +184,22 @@ it('reads through a temporary stored account and fills missing default fields in
 	} finally {
 		cleanup();
 	}
+});
+
+it('rejects a malformed key without echoing it', async () => {
+	const malformed = key + 'é';
+	const account = createCorsair({
+		plugins: [expo({ ...settings, key: malformed })],
+	}).expo;
+	const error = await account.api.account.current({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
+});
+it('never exposes the remote session credential', async () => {
+	const c = cases.find((x) => x.id === 'simulators.get')!;
+	const value = JSON.parse(JSON.stringify(c.response));
+	value.data.remoteConfig = { agentDeviceRemoteSessionToken: key };
+	mock.mockResolvedValueOnce(Response.json(value));
+	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
 });

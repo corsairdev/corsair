@@ -9,7 +9,16 @@ export const errorHandlers = {
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
-				error.request.method !== 'GET' ||
+				![
+					'account.current',
+					'projects.get',
+					'builds.list',
+					'builds.get',
+					'push.receipts',
+					'simulators.list',
+					'simulators.get',
+					'workflows.get',
+				].includes(error.request.url) ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };

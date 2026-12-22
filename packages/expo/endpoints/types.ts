@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
 const text = z.string().min(1);
-const build = z.object({
+const build = z.looseObject({
 	id: text,
 	status: text,
 	platform: text,
 	createdAt: text.nullish(),
 	completedAt: text.nullish(),
 });
-const failure = z.object({
+const failure = z.looseObject({
 	status: z.literal('error'),
-	details: z.object({ error: z.string().nullish() }).nullish(),
+	details: z.looseObject({ error: z.string().nullish() }).nullish(),
 });
 const push = z.strictObject({
 	to: text.regex(/^(Expo|Exponent)PushToken\[[^\]\s]+\]$/),
@@ -22,6 +22,46 @@ const push = z.strictObject({
 	ttl: z.number().int().nonnegative().optional(),
 	priority: z.enum(['default', 'normal', 'high']).optional(),
 	data: z.record(text, z.json()).optional(),
+});
+
+const platform = z.enum(['android', 'ios']);
+const session = z.looseObject({
+	id: text,
+	appId: text,
+	status: text,
+	platform,
+	jobRunId: text.nullish(),
+	name: text.nullish(),
+	type: text.nullish(),
+	tags: z.array(text).nullish(),
+	createdAt: text.nullish(),
+	updatedAt: text.nullish(),
+	finishedAt: text.nullish(),
+	artifacts: z
+		.array(
+			z.looseObject({
+				id: text,
+				name: text.nullish(),
+				filename: text.nullish(),
+				kind: text.nullish(),
+				fileSizeBytes: z.number().nullish(),
+			}),
+		)
+		.nullish(),
+});
+const workflow = z.looseObject({
+	id: text,
+	url: text,
+	status: text.nullish(),
+	gitCommitHash: text.nullish(),
+	requestedGitRef: text.nullish(),
+	createdAt: text.nullish(),
+	updatedAt: text.nullish(),
+	jobs: z
+		.array(
+			z.looseObject({ id: text, status: text.nullish(), name: text.nullish() }),
+		)
+		.nullish(),
 });
 
 export const expoEndpointInputSchemas = {
@@ -37,35 +77,97 @@ export const expoEndpointInputSchemas = {
 	'push.receipts': z.strictObject({
 		body: z.strictObject({ ids: z.array(text).min(1).max(1000) }),
 	}),
+	'workflows.dispatch': z.strictObject({
+		body: z.strictObject({
+			appId: z.uuid(),
+			gitRef: text,
+			fileName: text.regex(/^[a-zA-Z0-9._-]+\.ya?ml$/),
+			inputs: z.record(text, z.json()).optional(),
+		}),
+	}),
+	'workflows.get': z.strictObject({ id: text }),
+	'simulators.create': z.strictObject({
+		body: z.strictObject({
+			appId: z.uuid(),
+			platform,
+			name: text.max(255).optional(),
+			tags: z.array(text.max(64)).max(16).optional(),
+			type: z
+				.enum(['agent-device', 'appium', 'argent', 'web-preview-only'])
+				.optional(),
+			packageVersion: text.optional(),
+			deviceIdentifier: text.optional(),
+			maxDurationMinutes: z.int().min(0).max(115).optional(),
+			maxIdleTimeMinutes: z.int().positive().optional(),
+			buildId: z.uuid().optional(),
+			buildFingerprint: text.optional(),
+			applicationArchiveUrl: z.url().optional(),
+			expoGo: z.boolean().optional(),
+			sdkVersion: text.optional(),
+			launchArgs: z.array(text).optional(),
+			openUrl: text.optional(),
+			publicPreview: z.boolean().optional(),
+		}),
+	}),
+	'simulators.get': z.strictObject({ id: text }),
+	'simulators.list': z.strictObject({
+		appId: z.uuid(),
+		limit: z.int().min(1).max(100).optional(),
+		cursor: text.optional(),
+		tags: z.array(text).optional(),
+		statuses: z.array(text).optional(),
+		platforms: z.array(platform).optional(),
+		types: z.array(text).optional(),
+		name: text.optional(),
+	}),
+	'simulators.stop': z.strictObject({ id: text }),
 };
 export const expoEndpointOutputSchemas = {
-	'account.current': z.object({
-		data: z.object({ meActor: z.object({ id: text, __typename: text }) }),
-	}),
-	'projects.get': z.object({
-		data: z.object({
-			app: z.object({ byId: z.object({ id: text, slug: text }) }),
+	'account.current': z.looseObject({
+		data: z.looseObject({
+			meActor: z.looseObject({ id: text, __typename: text }),
 		}),
 	}),
-	'builds.get': z.object({
-		data: z.object({ builds: z.object({ byId: build }) }),
-	}),
-	'builds.list': z.object({
-		data: z.object({
-			app: z.object({ byId: z.object({ id: text, builds: z.array(build) }) }),
+	'projects.get': z.looseObject({
+		data: z.looseObject({
+			app: z.looseObject({ byId: z.looseObject({ id: text, slug: text }) }),
 		}),
 	}),
-	'push.send': z.object({
+	'builds.get': z.looseObject({
+		data: z.looseObject({ builds: z.looseObject({ byId: build }) }),
+	}),
+	'builds.list': z.looseObject({
+		data: z.looseObject({
+			app: z.looseObject({
+				byId: z.looseObject({ id: text, builds: z.array(build) }),
+			}),
+		}),
+	}),
+	'push.send': z.looseObject({
 		data: z
 			.array(
-				z.union([failure, z.object({ status: z.literal('ok'), id: text })]),
+				z.union([
+					failure,
+					z.looseObject({ status: z.literal('ok'), id: text }),
+				]),
 			)
 			.min(1),
 	}),
-	'push.receipts': z.object({
+	'push.receipts': z.looseObject({
 		data: z.record(
 			text,
-			z.union([failure, z.object({ status: z.literal('ok') })]),
+			z.union([failure, z.looseObject({ status: z.literal('ok') })]),
 		),
 	}),
+	'workflows.dispatch': z.looseObject({ data: workflow }),
+	'workflows.get': z.looseObject({ data: workflow }),
+	'simulators.create': z.looseObject({ data: session }),
+	'simulators.get': z.looseObject({ data: session }),
+	'simulators.list': z.looseObject({
+		data: z.looseObject({
+			sessions: z.array(session),
+			nextCursor: text.nullish(),
+		}),
+	}),
+	'simulators.stop': z.looseObject({ data: session }),
 };

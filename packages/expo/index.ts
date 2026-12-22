@@ -23,6 +23,7 @@ export type ExpoPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	webhookSecret?: string;
+	webhookHooks?: ExpoPlugin<ExpoPluginOptions>['webhookHooks'];
 	hooks?: ExpoPlugin<ExpoPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -78,6 +79,7 @@ export function expo<const T extends ExpoPluginOptions>(
 		hooks: options.hooks,
 
 		endpoints,
+		webhookHooks: options.webhookHooks,
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,
