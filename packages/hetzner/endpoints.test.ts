@@ -99,6 +99,10 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Accept')).toBe('application/json');
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
@@ -579,5 +583,16 @@ it.each([
 		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))[argument]).toEqual(
 			payload,
 		);
+	},
+);
+
+const requestExamples: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requestExamples)(
+	'accepts the provider request for $id',
+	({ id, body }) => {
+		const c = cases.find((x) => x.id === id)!;
+		expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 	},
 );
