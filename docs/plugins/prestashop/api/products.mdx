@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Products"
 sidebarTitle: "Products"
-description: "PrestaShop API reference for Products: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Products: 9 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,69 @@ Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists eve
 
 `products.create`
 
-Create a product. Supply the writable fields from the shop schema.
+Create a product. Supply the writable fields from the shop schema. Use products.createWithStatus to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.prestashop.api.products.create({
+	body: {
+		price: '12.50',
+		reference: 'SKU & 1',
+		name: { 1: 'Travel mug' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  id_category_default?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`products.createWithStatus`
+
+Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.products.createWithStatus({
 	body: {
 		price: '12.50',
 		reference: 'SKU & 1',
@@ -82,7 +139,7 @@ await corsair.prestashop.api.products.get({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `language` | `number` | No | — |
 | `id_shop` | `number` | No | — |
 
@@ -188,7 +245,7 @@ await corsair.prestashop.api.products.remove({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -201,7 +258,7 @@ await corsair.prestashop.api.products.remove({ id: 1 });
 
 `products.replace`
 
-Replace a product. Supply the writable fields from the shop schema.
+Replace a product. Supply the writable fields from the shop schema. Use products.replaceWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -220,7 +277,66 @@ await corsair.prestashop.api.products.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  id_category_default?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceWithStatus
+
+`products.replaceWithStatus`
+
+Replace a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.products.replaceWithStatus({
+	id: 1,
+	body: {
+		price: '12.50',
+		reference: 'SKU & 1',
+		name: { 1: 'Travel mug' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 
@@ -260,7 +376,7 @@ await corsair.prestashop.api.products.replace({
 
 `products.update`
 
-Update a product. Supply the writable fields from the shop schema.
+Update a product. Supply the writable fields from the shop schema. Use products.updateWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -275,7 +391,62 @@ await corsair.prestashop.api.products.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null,
+  reference?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  id_category_default?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithStatus
+
+`products.updateWithStatus`
+
+Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.products.updateWithStatus({
+	id: 1,
+	body: { reference: 'SKU & 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 

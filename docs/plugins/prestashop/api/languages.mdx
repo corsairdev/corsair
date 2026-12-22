@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Languages"
 sidebarTitle: "Languages"
-description: "PrestaShop API reference for Languages: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Languages: 9 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,66 @@ Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists eve
 
 `languages.create`
 
-Create a language. Supply the writable fields from the shop schema.
+Create a language. Supply the writable fields from the shop schema. Use languages.createWithStatus to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.prestashop.api.languages.create({
+	body: {
+		name: 'Travel mug',
+		iso_code: 'en',
+		date_format_lite: 'Store',
+		date_format_full: 'Store',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="language full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`languages.createWithStatus`
+
+Create a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.languages.createWithStatus({
 	body: {
 		name: 'Travel mug',
 		iso_code: 'en',
@@ -79,7 +133,7 @@ await corsair.prestashop.api.languages.get({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `language` | `number` | No | — |
 | `id_shop` | `number` | No | — |
 
@@ -177,7 +231,7 @@ await corsair.prestashop.api.languages.remove({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -190,7 +244,7 @@ await corsair.prestashop.api.languages.remove({ id: 1 });
 
 `languages.replace`
 
-Replace a language. Supply the writable fields from the shop schema.
+Replace a language. Supply the writable fields from the shop schema. Use languages.replaceWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -210,7 +264,63 @@ await corsair.prestashop.api.languages.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="language full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceWithStatus
+
+`languages.replaceWithStatus`
+
+Replace a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.languages.replaceWithStatus({
+	id: 1,
+	body: {
+		name: 'Travel mug',
+		iso_code: 'en',
+		date_format_lite: 'Store',
+		date_format_full: 'Store',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 
@@ -246,7 +356,7 @@ await corsair.prestashop.api.languages.replace({
 
 `languages.update`
 
-Update a language. Supply the writable fields from the shop schema.
+Update a language. Supply the writable fields from the shop schema. Use languages.updateWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -261,7 +371,58 @@ await corsair.prestashop.api.languages.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="language full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithStatus
+
+`languages.updateWithStatus`
+
+Update a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.languages.updateWithStatus({
+	id: 1,
+	body: { name: 'Travel mug' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 

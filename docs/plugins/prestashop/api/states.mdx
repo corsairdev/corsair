@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: States"
 sidebarTitle: "States"
-description: "PrestaShop API reference for States: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for States: 9 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,66 @@ Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists eve
 
 `states.create`
 
-Create a state. Supply the writable fields from the shop schema.
+Create a state. Supply the writable fields from the shop schema. Use states.createWithStatus to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.prestashop.api.states.create({
+	body: {
+		id_zone: 1,
+		id_country: 1,
+		iso_code: 'en',
+		name: 'Travel mug',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`states.createWithStatus`
+
+Create a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.states.createWithStatus({
 	body: {
 		id_zone: 1,
 		id_country: 1,
@@ -79,7 +133,7 @@ await corsair.prestashop.api.states.get({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `language` | `number` | No | — |
 | `id_shop` | `number` | No | — |
 
@@ -177,7 +231,7 @@ await corsair.prestashop.api.states.remove({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -190,7 +244,7 @@ await corsair.prestashop.api.states.remove({ id: 1 });
 
 `states.replace`
 
-Replace a state. Supply the writable fields from the shop schema.
+Replace a state. Supply the writable fields from the shop schema. Use states.replaceWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -210,7 +264,63 @@ await corsair.prestashop.api.states.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceWithStatus
+
+`states.replaceWithStatus`
+
+Replace a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.states.replaceWithStatus({
+	id: 1,
+	body: {
+		id_zone: 1,
+		id_country: 1,
+		iso_code: 'en',
+		name: 'Travel mug',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 
@@ -246,7 +356,7 @@ await corsair.prestashop.api.states.replace({
 
 `states.update`
 
-Update a state. Supply the writable fields from the shop schema.
+Update a state. Supply the writable fields from the shop schema. Use states.updateWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -261,7 +371,58 @@ await corsair.prestashop.api.states.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithStatus
+
+`states.updateWithStatus`
+
+Update a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.states.updateWithStatus({
+	id: 1,
+	body: { id_zone: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 

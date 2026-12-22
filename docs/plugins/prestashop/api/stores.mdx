@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Stores"
 sidebarTitle: "Stores"
-description: "PrestaShop API reference for Stores: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Stores: 7 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -15,7 +15,7 @@ Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists eve
 
 Create a store. Supply the writable fields from the shop schema.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.prestashop.api.stores.create({
@@ -80,7 +80,7 @@ await corsair.prestashop.api.stores.get({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `language` | `number` | No | — |
 | `id_shop` | `number` | No | — |
 
@@ -178,7 +178,7 @@ await corsair.prestashop.api.stores.remove({ id: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 
 
 
@@ -193,7 +193,7 @@ await corsair.prestashop.api.stores.remove({ id: 1 });
 
 Replace a store. Supply the writable fields from the shop schema.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.prestashop.api.stores.replace({
@@ -212,7 +212,7 @@ await corsair.prestashop.api.stores.replace({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 
@@ -248,7 +248,7 @@ await corsair.prestashop.api.stores.replace({
 
 `stores.update`
 
-Update a store. Supply the writable fields from the shop schema.
+Update a store. Supply the writable fields from the shop schema. Use stores.updateWithStatus to change live settings.
 
 **Risk:** `write`
 
@@ -263,7 +263,58 @@ await corsair.prestashop.api.stores.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="store full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithStatus
+
+`stores.updateWithStatus`
+
+Update a store. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.stores.updateWithStatus({
+	id: 1,
+	body: { id_country: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
 | `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
 
 

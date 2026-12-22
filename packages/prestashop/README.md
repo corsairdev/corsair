@@ -36,12 +36,12 @@ pnpm add @corsair-dev/prestashop
 | `carts.remove` | `prestashop.api.carts.remove` | `destructive` | Delete a cart. |
 | `carts.replace` | `prestashop.api.carts.replace` | `destructive` | Replace a cart. Supply the writable fields from the shop schema. |
 | `carts.update` | `prestashop.api.carts.update` | `destructive` | Update a cart. Supply the writable fields from the shop schema. |
-| `categories.create` | `prestashop.api.categories.create` | `write` | Create a category. Supply the writable fields from the shop schema. |
+| `categories.create` | `prestashop.api.categories.create` | `destructive` | Create a category. Supply the writable fields from the shop schema. |
 | `categories.get` | `prestashop.api.categories.get` | `read` | Read a single category by ID. |
 | `categories.list` | `prestashop.api.categories.list` | `read` | List categories by page or ID range. |
 | `categories.remove` | `prestashop.api.categories.remove` | `destructive` | Delete a category. |
-| `categories.replace` | `prestashop.api.categories.replace` | `write` | Replace a category. Supply the writable fields from the shop schema. |
-| `categories.update` | `prestashop.api.categories.update` | `write` | Update a category. Supply the writable fields from the shop schema. |
+| `categories.replace` | `prestashop.api.categories.replace` | `destructive` | Replace a category. Supply the writable fields from the shop schema. |
+| `categories.update` | `prestashop.api.categories.update` | `destructive` | Update a category. Supply the writable fields from the shop schema. |
 | `combinations.create` | `prestashop.api.combinations.create` | `write` | Create a combination. Supply the writable fields from the shop schema. |
 | `combinations.get` | `prestashop.api.combinations.get` | `read` | Read a single combination by ID. |
 | `combinations.list` | `prestashop.api.combinations.list` | `read` | List combinations by page or ID range. |
@@ -54,24 +54,33 @@ pnpm add @corsair-dev/prestashop
 | `contacts.remove` | `prestashop.api.contacts.remove` | `destructive` | Delete a contact. |
 | `contacts.replace` | `prestashop.api.contacts.replace` | `write` | Replace a contact. Supply the writable fields from the shop schema. |
 | `contacts.update` | `prestashop.api.contacts.update` | `write` | Update a contact. Supply the writable fields from the shop schema. |
-| `contentManagementSystem.create` | `prestashop.api.contentManagementSystem.create` | `write` | Create a content. Supply the writable fields from the shop schema. |
+| `contentManagementSystem.create` | `prestashop.api.contentManagementSystem.create` | `write` | Create a content. Supply the writable fields from the shop schema. Use contentManagementSystem.createWithStatus to change live settings. |
+| `contentManagementSystem.createWithStatus` | `prestashop.api.contentManagementSystem.createWithStatus` | `destructive` | Create a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `contentManagementSystem.get` | `prestashop.api.contentManagementSystem.get` | `read` | Read a single content by ID. |
 | `contentManagementSystem.list` | `prestashop.api.contentManagementSystem.list` | `read` | List content management system by page or ID range. |
 | `contentManagementSystem.remove` | `prestashop.api.contentManagementSystem.remove` | `destructive` | Delete a content. |
-| `contentManagementSystem.replace` | `prestashop.api.contentManagementSystem.replace` | `write` | Replace a content. Supply the writable fields from the shop schema. |
-| `contentManagementSystem.update` | `prestashop.api.contentManagementSystem.update` | `write` | Update a content. Supply the writable fields from the shop schema. |
-| `countries.create` | `prestashop.api.countries.create` | `write` | Create a country. Supply the writable fields from the shop schema. |
+| `contentManagementSystem.replace` | `prestashop.api.contentManagementSystem.replace` | `write` | Replace a content. Supply the writable fields from the shop schema. Use contentManagementSystem.replaceWithStatus to change live settings. |
+| `contentManagementSystem.replaceWithStatus` | `prestashop.api.contentManagementSystem.replaceWithStatus` | `destructive` | Replace a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `contentManagementSystem.update` | `prestashop.api.contentManagementSystem.update` | `write` | Update a content. Supply the writable fields from the shop schema. Use contentManagementSystem.updateWithStatus to change live settings. |
+| `contentManagementSystem.updateWithStatus` | `prestashop.api.contentManagementSystem.updateWithStatus` | `destructive` | Update a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `countries.create` | `prestashop.api.countries.create` | `write` | Create a country. Supply the writable fields from the shop schema. Use countries.createWithStatus to change live settings. |
+| `countries.createWithStatus` | `prestashop.api.countries.createWithStatus` | `destructive` | Create a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `countries.get` | `prestashop.api.countries.get` | `read` | Read a single country by ID. |
 | `countries.list` | `prestashop.api.countries.list` | `read` | List countries by page or ID range. |
 | `countries.remove` | `prestashop.api.countries.remove` | `destructive` | Delete a country. |
-| `countries.replace` | `prestashop.api.countries.replace` | `write` | Replace a country. Supply the writable fields from the shop schema. |
-| `countries.update` | `prestashop.api.countries.update` | `write` | Update a country. Supply the writable fields from the shop schema. |
-| `currencies.create` | `prestashop.api.currencies.create` | `write` | Create a currency. Supply the writable fields from the shop schema. |
+| `countries.replace` | `prestashop.api.countries.replace` | `write` | Replace a country. Supply the writable fields from the shop schema. Use countries.replaceWithStatus to change live settings. |
+| `countries.replaceWithStatus` | `prestashop.api.countries.replaceWithStatus` | `destructive` | Replace a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `countries.update` | `prestashop.api.countries.update` | `write` | Update a country. Supply the writable fields from the shop schema. Use countries.updateWithStatus to change live settings. |
+| `countries.updateWithStatus` | `prestashop.api.countries.updateWithStatus` | `destructive` | Update a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `currencies.create` | `prestashop.api.currencies.create` | `write` | Create a currency. Supply the writable fields from the shop schema. Use currencies.createWithStatus to change live settings. |
+| `currencies.createWithStatus` | `prestashop.api.currencies.createWithStatus` | `destructive` | Create a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `currencies.get` | `prestashop.api.currencies.get` | `read` | Read a single currency by ID. |
 | `currencies.list` | `prestashop.api.currencies.list` | `read` | List currencies by page or ID range. |
 | `currencies.remove` | `prestashop.api.currencies.remove` | `destructive` | Delete a currency. |
-| `currencies.replace` | `prestashop.api.currencies.replace` | `write` | Replace a currency. Supply the writable fields from the shop schema. |
-| `currencies.update` | `prestashop.api.currencies.update` | `write` | Update a currency. Supply the writable fields from the shop schema. |
+| `currencies.replace` | `prestashop.api.currencies.replace` | `write` | Replace a currency. Supply the writable fields from the shop schema. Use currencies.replaceWithStatus to change live settings. |
+| `currencies.replaceWithStatus` | `prestashop.api.currencies.replaceWithStatus` | `destructive` | Replace a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `currencies.update` | `prestashop.api.currencies.update` | `write` | Update a currency. Supply the writable fields from the shop schema. Use currencies.updateWithStatus to change live settings. |
+| `currencies.updateWithStatus` | `prestashop.api.currencies.updateWithStatus` | `destructive` | Update a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `customerMessages.create` | `prestashop.api.customerMessages.create` | `destructive` | Create a customer message. Supply the writable fields from the shop schema. |
 | `customerMessages.get` | `prestashop.api.customerMessages.get` | `read` | Read a single customer message by ID. |
 | `customerMessages.list` | `prestashop.api.customerMessages.list` | `read` | List customer messages by page or ID range. |
@@ -114,24 +123,32 @@ pnpm add @corsair-dev/prestashop
 | `guests.remove` | `prestashop.api.guests.remove` | `destructive` | Delete a guest. |
 | `guests.replace` | `prestashop.api.guests.replace` | `write` | Replace a guest. Supply the writable fields from the shop schema. |
 | `guests.update` | `prestashop.api.guests.update` | `write` | Update a guest. Supply the writable fields from the shop schema. |
+| `images.addProductImage` | `prestashop.api.images.addProductImage` | `destructive` | Attach a product image that can appear immediately on the storefront. |
+| `images.getProductImage` | `prestashop.api.images.getProductImage` | `read` | Download a product image at its original size. |
 | `imageTypes.create` | `prestashop.api.imageTypes.create` | `write` | Create a image type. Supply the writable fields from the shop schema. |
 | `imageTypes.get` | `prestashop.api.imageTypes.get` | `read` | Read a single image type by ID. |
 | `imageTypes.list` | `prestashop.api.imageTypes.list` | `read` | List image types by page or ID range. |
 | `imageTypes.remove` | `prestashop.api.imageTypes.remove` | `destructive` | Delete a image type. |
 | `imageTypes.replace` | `prestashop.api.imageTypes.replace` | `write` | Replace a image type. Supply the writable fields from the shop schema. |
 | `imageTypes.update` | `prestashop.api.imageTypes.update` | `write` | Update a image type. Supply the writable fields from the shop schema. |
-| `languages.create` | `prestashop.api.languages.create` | `write` | Create a language. Supply the writable fields from the shop schema. |
+| `languages.create` | `prestashop.api.languages.create` | `write` | Create a language. Supply the writable fields from the shop schema. Use languages.createWithStatus to change live settings. |
+| `languages.createWithStatus` | `prestashop.api.languages.createWithStatus` | `destructive` | Create a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `languages.get` | `prestashop.api.languages.get` | `read` | Read a single language by ID. |
 | `languages.list` | `prestashop.api.languages.list` | `read` | List languages by page or ID range. |
 | `languages.remove` | `prestashop.api.languages.remove` | `destructive` | Delete a language. |
-| `languages.replace` | `prestashop.api.languages.replace` | `write` | Replace a language. Supply the writable fields from the shop schema. |
-| `languages.update` | `prestashop.api.languages.update` | `write` | Update a language. Supply the writable fields from the shop schema. |
-| `manufacturers.create` | `prestashop.api.manufacturers.create` | `write` | Create a manufacturer. Supply the writable fields from the shop schema. |
+| `languages.replace` | `prestashop.api.languages.replace` | `write` | Replace a language. Supply the writable fields from the shop schema. Use languages.replaceWithStatus to change live settings. |
+| `languages.replaceWithStatus` | `prestashop.api.languages.replaceWithStatus` | `destructive` | Replace a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `languages.update` | `prestashop.api.languages.update` | `write` | Update a language. Supply the writable fields from the shop schema. Use languages.updateWithStatus to change live settings. |
+| `languages.updateWithStatus` | `prestashop.api.languages.updateWithStatus` | `destructive` | Update a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `manufacturers.create` | `prestashop.api.manufacturers.create` | `write` | Create a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.createWithStatus to change live settings. |
+| `manufacturers.createWithStatus` | `prestashop.api.manufacturers.createWithStatus` | `destructive` | Create a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `manufacturers.get` | `prestashop.api.manufacturers.get` | `read` | Read a single manufacturer by ID. |
 | `manufacturers.list` | `prestashop.api.manufacturers.list` | `read` | List manufacturers by page or ID range. |
 | `manufacturers.remove` | `prestashop.api.manufacturers.remove` | `destructive` | Delete a manufacturer. |
-| `manufacturers.replace` | `prestashop.api.manufacturers.replace` | `write` | Replace a manufacturer. Supply the writable fields from the shop schema. |
-| `manufacturers.update` | `prestashop.api.manufacturers.update` | `write` | Update a manufacturer. Supply the writable fields from the shop schema. |
+| `manufacturers.replace` | `prestashop.api.manufacturers.replace` | `write` | Replace a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.replaceWithStatus to change live settings. |
+| `manufacturers.replaceWithStatus` | `prestashop.api.manufacturers.replaceWithStatus` | `destructive` | Replace a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `manufacturers.update` | `prestashop.api.manufacturers.update` | `write` | Update a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.updateWithStatus to change live settings. |
+| `manufacturers.updateWithStatus` | `prestashop.api.manufacturers.updateWithStatus` | `destructive` | Update a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `messages.create` | `prestashop.api.messages.create` | `destructive` | Create a message. Supply the writable fields from the shop schema. |
 | `messages.get` | `prestashop.api.messages.get` | `read` | Read a single message by ID. |
 | `messages.list` | `prestashop.api.messages.list` | `read` | List messages by page or ID range. |
@@ -228,12 +245,15 @@ pnpm add @corsair-dev/prestashop
 | `productOptionValues.remove` | `prestashop.api.productOptionValues.remove` | `destructive` | Delete a product option value. |
 | `productOptionValues.replace` | `prestashop.api.productOptionValues.replace` | `write` | Replace a product option value. Supply the writable fields from the shop schema. |
 | `productOptionValues.update` | `prestashop.api.productOptionValues.update` | `write` | Update a product option value. Supply the writable fields from the shop schema. |
-| `products.create` | `prestashop.api.products.create` | `write` | Create a product. Supply the writable fields from the shop schema. |
+| `products.create` | `prestashop.api.products.create` | `write` | Create a product. Supply the writable fields from the shop schema. Use products.createWithStatus to change live settings. |
+| `products.createWithStatus` | `prestashop.api.products.createWithStatus` | `destructive` | Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `products.get` | `prestashop.api.products.get` | `read` | Read a single product by ID. |
 | `products.list` | `prestashop.api.products.list` | `read` | List products by page or ID range. |
 | `products.remove` | `prestashop.api.products.remove` | `destructive` | Delete a product. |
-| `products.replace` | `prestashop.api.products.replace` | `write` | Replace a product. Supply the writable fields from the shop schema. |
-| `products.update` | `prestashop.api.products.update` | `write` | Update a product. Supply the writable fields from the shop schema. |
+| `products.replace` | `prestashop.api.products.replace` | `write` | Replace a product. Supply the writable fields from the shop schema. Use products.replaceWithStatus to change live settings. |
+| `products.replaceWithStatus` | `prestashop.api.products.replaceWithStatus` | `destructive` | Replace a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `products.update` | `prestashop.api.products.update` | `write` | Update a product. Supply the writable fields from the shop schema. Use products.updateWithStatus to change live settings. |
+| `products.updateWithStatus` | `prestashop.api.products.updateWithStatus` | `destructive` | Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `productSuppliers.create` | `prestashop.api.productSuppliers.create` | `write` | Create a product suppliers. Supply the writable fields from the shop schema. |
 | `productSuppliers.get` | `prestashop.api.productSuppliers.get` | `read` | Read a single product suppliers by ID. |
 | `productSuppliers.list` | `prestashop.api.productSuppliers.list` | `read` | List product suppliers by page or ID range. |
@@ -270,12 +290,15 @@ pnpm add @corsair-dev/prestashop
 | `specificPrices.remove` | `prestashop.api.specificPrices.remove` | `destructive` | Delete a specific price. |
 | `specificPrices.replace` | `prestashop.api.specificPrices.replace` | `destructive` | Replace a specific price. Supply the writable fields from the shop schema. |
 | `specificPrices.update` | `prestashop.api.specificPrices.update` | `destructive` | Update a specific price. Supply the writable fields from the shop schema. |
-| `states.create` | `prestashop.api.states.create` | `write` | Create a state. Supply the writable fields from the shop schema. |
+| `states.create` | `prestashop.api.states.create` | `write` | Create a state. Supply the writable fields from the shop schema. Use states.createWithStatus to change live settings. |
+| `states.createWithStatus` | `prestashop.api.states.createWithStatus` | `destructive` | Create a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `states.get` | `prestashop.api.states.get` | `read` | Read a single state by ID. |
 | `states.list` | `prestashop.api.states.list` | `read` | List states by page or ID range. |
 | `states.remove` | `prestashop.api.states.remove` | `destructive` | Delete a state. |
-| `states.replace` | `prestashop.api.states.replace` | `write` | Replace a state. Supply the writable fields from the shop schema. |
-| `states.update` | `prestashop.api.states.update` | `write` | Update a state. Supply the writable fields from the shop schema. |
+| `states.replace` | `prestashop.api.states.replace` | `write` | Replace a state. Supply the writable fields from the shop schema. Use states.replaceWithStatus to change live settings. |
+| `states.replaceWithStatus` | `prestashop.api.states.replaceWithStatus` | `destructive` | Replace a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `states.update` | `prestashop.api.states.update` | `write` | Update a state. Supply the writable fields from the shop schema. Use states.updateWithStatus to change live settings. |
+| `states.updateWithStatus` | `prestashop.api.states.updateWithStatus` | `destructive` | Update a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `stockAvailables.get` | `prestashop.api.stockAvailables.get` | `read` | Read a single stock available by ID. |
 | `stockAvailables.list` | `prestashop.api.stockAvailables.list` | `read` | List stock availables by page or ID range. |
 | `stockAvailables.replace` | `prestashop.api.stockAvailables.replace` | `destructive` | Replace a stock available. Supply the writable fields from the shop schema. |
@@ -290,18 +313,22 @@ pnpm add @corsair-dev/prestashop
 | `stockMovements.list` | `prestashop.api.stockMovements.list` | `read` | List stock movements by page or ID range. |
 | `stocks.get` | `prestashop.api.stocks.get` | `read` | Read a single stock by ID. |
 | `stocks.list` | `prestashop.api.stocks.list` | `read` | List stocks by page or ID range. |
-| `stores.create` | `prestashop.api.stores.create` | `write` | Create a store. Supply the writable fields from the shop schema. |
+| `stores.create` | `prestashop.api.stores.create` | `destructive` | Create a store. Supply the writable fields from the shop schema. |
 | `stores.get` | `prestashop.api.stores.get` | `read` | Read a single store by ID. |
 | `stores.list` | `prestashop.api.stores.list` | `read` | List stores by page or ID range. |
 | `stores.remove` | `prestashop.api.stores.remove` | `destructive` | Delete a store. |
-| `stores.replace` | `prestashop.api.stores.replace` | `write` | Replace a store. Supply the writable fields from the shop schema. |
-| `stores.update` | `prestashop.api.stores.update` | `write` | Update a store. Supply the writable fields from the shop schema. |
-| `suppliers.create` | `prestashop.api.suppliers.create` | `write` | Create a supplier. Supply the writable fields from the shop schema. |
+| `stores.replace` | `prestashop.api.stores.replace` | `destructive` | Replace a store. Supply the writable fields from the shop schema. |
+| `stores.update` | `prestashop.api.stores.update` | `write` | Update a store. Supply the writable fields from the shop schema. Use stores.updateWithStatus to change live settings. |
+| `stores.updateWithStatus` | `prestashop.api.stores.updateWithStatus` | `destructive` | Update a store. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `suppliers.create` | `prestashop.api.suppliers.create` | `write` | Create a supplier. Supply the writable fields from the shop schema. Use suppliers.createWithStatus to change live settings. |
+| `suppliers.createWithStatus` | `prestashop.api.suppliers.createWithStatus` | `destructive` | Create a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `suppliers.get` | `prestashop.api.suppliers.get` | `read` | Read a single supplier by ID. |
 | `suppliers.list` | `prestashop.api.suppliers.list` | `read` | List suppliers by page or ID range. |
 | `suppliers.remove` | `prestashop.api.suppliers.remove` | `destructive` | Delete a supplier. |
-| `suppliers.replace` | `prestashop.api.suppliers.replace` | `write` | Replace a supplier. Supply the writable fields from the shop schema. |
-| `suppliers.update` | `prestashop.api.suppliers.update` | `write` | Update a supplier. Supply the writable fields from the shop schema. |
+| `suppliers.replace` | `prestashop.api.suppliers.replace` | `write` | Replace a supplier. Supply the writable fields from the shop schema. Use suppliers.replaceWithStatus to change live settings. |
+| `suppliers.replaceWithStatus` | `prestashop.api.suppliers.replaceWithStatus` | `destructive` | Replace a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `suppliers.update` | `prestashop.api.suppliers.update` | `write` | Update a supplier. Supply the writable fields from the shop schema. Use suppliers.updateWithStatus to change live settings. |
+| `suppliers.updateWithStatus` | `prestashop.api.suppliers.updateWithStatus` | `destructive` | Update a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `tags.create` | `prestashop.api.tags.create` | `write` | Create a tag. Supply the writable fields from the shop schema. |
 | `tags.get` | `prestashop.api.tags.get` | `read` | Read a single tag by ID. |
 | `tags.list` | `prestashop.api.tags.list` | `read` | List tags by page or ID range. |
@@ -337,12 +364,15 @@ pnpm add @corsair-dev/prestashop
 | `weightRanges.remove` | `prestashop.api.weightRanges.remove` | `destructive` | Delete a weight range. |
 | `weightRanges.replace` | `prestashop.api.weightRanges.replace` | `write` | Replace a weight range. Supply the writable fields from the shop schema. |
 | `weightRanges.update` | `prestashop.api.weightRanges.update` | `write` | Update a weight range. Supply the writable fields from the shop schema. |
-| `zones.create` | `prestashop.api.zones.create` | `write` | Create a zone. Supply the writable fields from the shop schema. |
+| `zones.create` | `prestashop.api.zones.create` | `write` | Create a zone. Supply the writable fields from the shop schema. Use zones.createWithStatus to change live settings. |
+| `zones.createWithStatus` | `prestashop.api.zones.createWithStatus` | `destructive` | Create a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `zones.get` | `prestashop.api.zones.get` | `read` | Read a single zone by ID. |
 | `zones.list` | `prestashop.api.zones.list` | `read` | List zones by page or ID range. |
 | `zones.remove` | `prestashop.api.zones.remove` | `destructive` | Delete a zone. |
-| `zones.replace` | `prestashop.api.zones.replace` | `write` | Replace a zone. Supply the writable fields from the shop schema. |
-| `zones.update` | `prestashop.api.zones.update` | `write` | Update a zone. Supply the writable fields from the shop schema. |
+| `zones.replace` | `prestashop.api.zones.replace` | `write` | Replace a zone. Supply the writable fields from the shop schema. Use zones.replaceWithStatus to change live settings. |
+| `zones.replaceWithStatus` | `prestashop.api.zones.replaceWithStatus` | `destructive` | Replace a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `zones.update` | `prestashop.api.zones.update` | `write` | Update a zone. Supply the writable fields from the shop schema. Use zones.updateWithStatus to change live settings. |
+| `zones.updateWithStatus` | `prestashop.api.zones.updateWithStatus` | `destructive` | Update a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 
 ## Auth
 
