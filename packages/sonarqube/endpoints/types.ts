@@ -1005,9 +1005,6 @@ export const sonarqubeEndpointInputSchemas = {
 	'architecture.createAnalysis': z.strictObject({
 		body: requestPostAnalysisBody,
 	}),
-	'a3s.createPrivateAnalysis': z.strictObject({
-		body: requestPrivateAnalysisCreationRequest,
-	}),
 	'usersManagement.fetchUser': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
@@ -1517,9 +1514,6 @@ export const sonarqubeEndpointInputSchemas = {
 	}),
 	'agentic.downloadJobLogs': z.strictObject({
 		jobId: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'a3s.getPrivateOrgEntitlement': z.strictObject({
-		id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'mcpOauth.revokeMcpOAuthAuthorizations': z.strictObject({
 		userLogin: z.string().optional(),
@@ -2813,25 +2807,28 @@ export const sonarqubeEndpointInputSchemas = {
 	}),
 };
 export const sonarqubeEndpointOutputSchemas = {
-	'favorites.search': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		favorites: z
-			.array(
-				z.looseObject({
-					organization: z.string().nullish(),
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-					qualifier: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'favorites.search': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			favorites: z
+				.array(
+					z.looseObject({
+						organization: z.string().nullish(),
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+						qualifier: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'ce.activity': z.looseObject({
 		tasks: z
 			.array(
@@ -2928,26 +2925,29 @@ export const sonarqubeEndpointOutputSchemas = {
 			})
 			.optional(),
 	}),
-	'components.search': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		components: z
-			.array(
-				z.looseObject({
-					organization: z.string().nullish(),
-					key: z.string().nullish(),
-					qualifier: z.string().nullish(),
-					name: z.string().nullish(),
-					project: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'components.search': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			components: z
+				.array(
+					z.looseObject({
+						organization: z.string().nullish(),
+						key: z.string().nullish(),
+						qualifier: z.string().nullish(),
+						name: z.string().nullish(),
+						project: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'components.show': z.looseObject({
 		component: z
 			.looseObject({
@@ -3505,93 +3505,96 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'issues.search': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		issues: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					component: z.string().nullish(),
-					project: z.string().nullish(),
-					rule: z.string().nullish(),
-					issueStatus: z.string().nullish(),
-					status: z.string().nullish(),
-					severity: z.string().nullish(),
-					message: z.string().nullish(),
-					line: z.union([z.number(), z.string()]).nullish(),
-					hash: z.string().nullish(),
-					author: z.string().nullish(),
-					effort: z.string().nullish(),
-					creationDate: z.string().nullish(),
-					updateDate: z.string().nullish(),
-					deferralDeadline: z.string().nullish(),
-					tags: z.array(z.string()).nullish(),
-					internalTags: z.array(z.string()).nullish(),
-					codeVariants: z.array(z.string()).nullish(),
-					type: z.string().nullish(),
-					comments: z.array(z.record(z.string(), z.unknown())).nullish(),
-					attr: z.looseObject({}).nullish(),
-					transitions: z.array(z.string()).nullish(),
-					actions: z.array(z.string()).nullish(),
-					textRange: z
-						.looseObject({
-							startLine: z.union([z.number(), z.string()]).nullish(),
-							endLine: z.union([z.number(), z.string()]).nullish(),
-							startOffset: z.union([z.number(), z.string()]).nullish(),
-							endOffset: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
-					flows: z.array(z.record(z.string(), z.unknown())).nullish(),
-					ruleDescriptionContextKey: z.string().nullish(),
-					cleanCodeAttributeCategory: z.string().nullish(),
-					cleanCodeAttribute: z.string().nullish(),
-					impacts: z.array(z.record(z.string(), z.unknown())).nullish(),
-					lastChangeAnalysisUuid: z
-						.union([z.string().min(1), z.number().int()])
-						.nullish(),
-					lastChangeSource: z.string().nullish(),
-				}),
-			)
-			.optional(),
-		components: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					enabled: z.boolean().nullish(),
-					qualifier: z.string().nullish(),
-					name: z.string().nullish(),
-					longName: z.string().nullish(),
-					path: z.string().nullish(),
-				}),
-			)
-			.optional(),
-		rules: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-					status: z.string().nullish(),
-					lang: z.string().nullish(),
-					langName: z.string().nullish(),
-				}),
-			)
-			.optional(),
-		users: z
-			.array(
-				z.looseObject({
-					login: z.string().nullish(),
-					name: z.string().nullish(),
-					active: z.boolean().nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'issues.search': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			issues: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						component: z.string().nullish(),
+						project: z.string().nullish(),
+						rule: z.string().nullish(),
+						issueStatus: z.string().nullish(),
+						status: z.string().nullish(),
+						severity: z.string().nullish(),
+						message: z.string().nullish(),
+						line: z.union([z.number(), z.string()]).nullish(),
+						hash: z.string().nullish(),
+						author: z.string().nullish(),
+						effort: z.string().nullish(),
+						creationDate: z.string().nullish(),
+						updateDate: z.string().nullish(),
+						deferralDeadline: z.string().nullish(),
+						tags: z.array(z.string()).nullish(),
+						internalTags: z.array(z.string()).nullish(),
+						codeVariants: z.array(z.string()).nullish(),
+						type: z.string().nullish(),
+						comments: z.array(z.record(z.string(), z.unknown())).nullish(),
+						attr: z.looseObject({}).nullish(),
+						transitions: z.array(z.string()).nullish(),
+						actions: z.array(z.string()).nullish(),
+						textRange: z
+							.looseObject({
+								startLine: z.union([z.number(), z.string()]).nullish(),
+								endLine: z.union([z.number(), z.string()]).nullish(),
+								startOffset: z.union([z.number(), z.string()]).nullish(),
+								endOffset: z.union([z.number(), z.string()]).nullish(),
+							})
+							.nullish(),
+						flows: z.array(z.record(z.string(), z.unknown())).nullish(),
+						ruleDescriptionContextKey: z.string().nullish(),
+						cleanCodeAttributeCategory: z.string().nullish(),
+						cleanCodeAttribute: z.string().nullish(),
+						impacts: z.array(z.record(z.string(), z.unknown())).nullish(),
+						lastChangeAnalysisUuid: z
+							.union([z.string().min(1), z.number().int()])
+							.nullish(),
+						lastChangeSource: z.string().nullish(),
+					}),
+				)
+				.optional(),
+			components: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						enabled: z.boolean().nullish(),
+						qualifier: z.string().nullish(),
+						name: z.string().nullish(),
+						longName: z.string().nullish(),
+						path: z.string().nullish(),
+					}),
+				)
+				.optional(),
+			rules: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+						status: z.string().nullish(),
+						lang: z.string().nullish(),
+						langName: z.string().nullish(),
+					}),
+				)
+				.optional(),
+			users: z
+				.array(
+					z.looseObject({
+						login: z.string().nullish(),
+						name: z.string().nullish(),
+						active: z.boolean().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'issues.setTags': z.looseObject({
 		issue: z
 			.looseObject({
@@ -3685,16 +3688,19 @@ export const sonarqubeEndpointOutputSchemas = {
 			.optional(),
 	}),
 	'issues.tags': z.looseObject({ tags: z.array(z.string()).optional() }),
-	'languages.list': z.looseObject({
-		languages: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'languages.list': z.union([
+		z.looseObject({
+			languages: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'measures.component': z.looseObject({
 		component: z
 			.looseObject({
@@ -3800,145 +3806,166 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'measures.searchHistory': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		measures: z
-			.array(
-				z.looseObject({
-					metric: z.string().nullish(),
-					history: z.array(z.record(z.string(), z.unknown())).nullish(),
-				}),
-			)
-			.optional(),
-	}),
-	'metrics.search': z.looseObject({
-		metrics: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string().min(1), z.number().int()]).nullish(),
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-					description: z.string().nullish(),
-					domain: z.string().nullish(),
-					type: z.string().nullish(),
-					direction: z.union([z.number(), z.string()]).nullish(),
-					qualitative: z.boolean().nullish(),
-					hidden: z.boolean().nullish(),
-					custom: z.boolean().nullish(),
-				}),
-			)
-			.optional(),
-		total: z.union([z.number(), z.string()]).optional(),
-		p: z.union([z.number(), z.string()]).optional(),
-		ps: z.union([z.number(), z.string()]).optional(),
-	}),
+	'measures.searchHistory': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			measures: z
+				.array(
+					z.looseObject({
+						metric: z.string().nullish(),
+						history: z.array(z.record(z.string(), z.unknown())).nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'metrics.search': z.union([
+		z.looseObject({
+			metrics: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string().min(1), z.number().int()]).nullish(),
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+						description: z.string().nullish(),
+						domain: z.string().nullish(),
+						type: z.string().nullish(),
+						direction: z.union([z.number(), z.string()]).nullish(),
+						qualitative: z.boolean().nullish(),
+						hidden: z.boolean().nullish(),
+						custom: z.boolean().nullish(),
+					}),
+				)
+				.optional(),
+			total: z.union([z.number(), z.string()]).optional(),
+			p: z.union([z.number(), z.string()]).optional(),
+			ps: z.union([z.number(), z.string()]).optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'metrics.types': z.looseObject({ types: z.array(z.string()).optional() }),
-	'projectAnalyses.search': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		analyses: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					date: z.string().nullish(),
-					events: z.array(z.record(z.string(), z.unknown())).nullish(),
-					projectVersion: z.string().nullish(),
-					buildString: z.string().nullish(),
-					manualNewCodePeriodBaseline: z.boolean().nullish(),
-					revision: z.string().nullish(),
-					relativePathFromScmRoot: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
-	'projectBranches.list': z.looseObject({
-		branches: z
-			.array(
-				z.looseObject({
-					name: z.string().nullish(),
-					isMain: z.boolean().nullish(),
-					type: z.string().nullish(),
-					mergeBranch: z.string().nullish(),
-					status: z
-						.looseObject({
-							qualityGateStatus: z.string().nullish(),
-							bugs: z.union([z.number(), z.string()]).nullish(),
-							vulnerabilities: z.union([z.number(), z.string()]).nullish(),
-							codeSmells: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
-					analysisDate: z.string().nullish(),
-					commit: z.looseObject({ sha: z.string().nullish() }).nullish(),
-					branchId: z.union([z.string().min(1), z.number().int()]).nullish(),
-					branchUuidV1: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
-	'projectPullRequests.list': z.looseObject({
-		pullRequests: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					title: z.string().nullish(),
-					branch: z.string().nullish(),
-					base: z.string().nullish(),
-					status: z
-						.looseObject({
-							qualityGateStatus: z.string().nullish(),
-							bugs: z.union([z.number(), z.string()]).nullish(),
-							vulnerabilities: z.union([z.number(), z.string()]).nullish(),
-							codeSmells: z.union([z.number(), z.string()]).nullish(),
-						})
-						.nullish(),
-					analysisDate: z.string().nullish(),
-					url: z.string().nullish(),
-					target: z.string().nullish(),
-					commit: z.looseObject({ sha: z.string().nullish() }).nullish(),
-					contributors: z.array(z.record(z.string(), z.unknown())).nullish(),
-					pullRequestUuidV1: z.string().nullish(),
-					pullRequestId: z
-						.union([z.string().min(1), z.number().int()])
-						.nullish(),
-				}),
-			)
-			.optional(),
-	}),
-	'projectTags.search': z.looseObject({ tags: z.array(z.string()).optional() }),
-	'projects.search': z.looseObject({
-		paging: z
-			.looseObject({
-				pageIndex: z.union([z.number(), z.string()]).nullish(),
-				pageSize: z.union([z.number(), z.string()]).nullish(),
-				total: z.union([z.number(), z.string()]).nullish(),
-			})
-			.optional(),
-		components: z
-			.array(
-				z.looseObject({
-					organization: z.string().nullish(),
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-					qualifier: z.string().nullish(),
-					visibility: z.string().nullish(),
-					lastAnalysisDate: z.string().nullish(),
-					revision: z.string().nullish(),
-					uuidV4: z.string().nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'projectAnalyses.search': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			analyses: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						date: z.string().nullish(),
+						events: z.array(z.record(z.string(), z.unknown())).nullish(),
+						projectVersion: z.string().nullish(),
+						buildString: z.string().nullish(),
+						manualNewCodePeriodBaseline: z.boolean().nullish(),
+						revision: z.string().nullish(),
+						relativePathFromScmRoot: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'projectBranches.list': z.union([
+		z.looseObject({
+			branches: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						isMain: z.boolean().nullish(),
+						type: z.string().nullish(),
+						mergeBranch: z.string().nullish(),
+						status: z
+							.looseObject({
+								qualityGateStatus: z.string().nullish(),
+								bugs: z.union([z.number(), z.string()]).nullish(),
+								vulnerabilities: z.union([z.number(), z.string()]).nullish(),
+								codeSmells: z.union([z.number(), z.string()]).nullish(),
+							})
+							.nullish(),
+						analysisDate: z.string().nullish(),
+						commit: z.looseObject({ sha: z.string().nullish() }).nullish(),
+						branchId: z.union([z.string().min(1), z.number().int()]).nullish(),
+						branchUuidV1: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'projectPullRequests.list': z.union([
+		z.looseObject({
+			pullRequests: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						title: z.string().nullish(),
+						branch: z.string().nullish(),
+						base: z.string().nullish(),
+						status: z
+							.looseObject({
+								qualityGateStatus: z.string().nullish(),
+								bugs: z.union([z.number(), z.string()]).nullish(),
+								vulnerabilities: z.union([z.number(), z.string()]).nullish(),
+								codeSmells: z.union([z.number(), z.string()]).nullish(),
+							})
+							.nullish(),
+						analysisDate: z.string().nullish(),
+						url: z.string().nullish(),
+						target: z.string().nullish(),
+						commit: z.looseObject({ sha: z.string().nullish() }).nullish(),
+						contributors: z.array(z.record(z.string(), z.unknown())).nullish(),
+						pullRequestUuidV1: z.string().nullish(),
+						pullRequestId: z
+							.union([z.string().min(1), z.number().int()])
+							.nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'projectTags.search': z.union([
+		z.looseObject({ tags: z.array(z.string()).optional() }),
+		z.strictObject({}),
+	]),
+	'projects.search': z.union([
+		z.looseObject({
+			paging: z
+				.looseObject({
+					pageIndex: z.union([z.number(), z.string()]).nullish(),
+					pageSize: z.union([z.number(), z.string()]).nullish(),
+					total: z.union([z.number(), z.string()]).nullish(),
+				})
+				.optional(),
+			components: z
+				.array(
+					z.looseObject({
+						organization: z.string().nullish(),
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+						qualifier: z.string().nullish(),
+						visibility: z.string().nullish(),
+						lastAnalysisDate: z.string().nullish(),
+						revision: z.string().nullish(),
+						uuidV4: z.string().nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'qualityProfiles.changelog': z.looseObject({
 		total: z.union([z.number(), z.string()]).optional(),
 		ps: z.union([z.number(), z.string()]).optional(),
@@ -4012,37 +4039,40 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityProfiles.search': z.looseObject({
-		profiles: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					name: z.string().nullish(),
-					language: z.string().nullish(),
-					languageName: z.string().nullish(),
-					isInherited: z.boolean().nullish(),
-					isBuiltIn: z.boolean().nullish(),
-					activeRuleCount: z.union([z.number(), z.string()]).nullish(),
-					activeDeprecatedRuleCount: z
-						.union([z.number(), z.string()])
-						.nullish(),
-					isDefault: z.boolean().nullish(),
-					ruleUpdatedAt: z.string().nullish(),
-					lastUsed: z.string().nullish(),
-					actions: z
-						.looseObject({
-							edit: z.boolean().nullish(),
-							setAsDefault: z.boolean().nullish(),
-							copy: z.boolean().nullish(),
-							delete: z.boolean().nullish(),
-							associateProjects: z.boolean().nullish(),
-						})
-						.nullish(),
-				}),
-			)
-			.optional(),
-		actions: z.looseObject({ create: z.boolean().nullish() }).optional(),
-	}),
+	'qualityProfiles.search': z.union([
+		z.looseObject({
+			profiles: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						name: z.string().nullish(),
+						language: z.string().nullish(),
+						languageName: z.string().nullish(),
+						isInherited: z.boolean().nullish(),
+						isBuiltIn: z.boolean().nullish(),
+						activeRuleCount: z.union([z.number(), z.string()]).nullish(),
+						activeDeprecatedRuleCount: z
+							.union([z.number(), z.string()])
+							.nullish(),
+						isDefault: z.boolean().nullish(),
+						ruleUpdatedAt: z.string().nullish(),
+						lastUsed: z.string().nullish(),
+						actions: z
+							.looseObject({
+								edit: z.boolean().nullish(),
+								setAsDefault: z.boolean().nullish(),
+								copy: z.boolean().nullish(),
+								delete: z.boolean().nullish(),
+								associateProjects: z.boolean().nullish(),
+							})
+							.nullish(),
+					}),
+				)
+				.optional(),
+			actions: z.looseObject({ create: z.boolean().nullish() }).optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'rules.repositories': z.looseObject({
 		repositories: z
 			.array(
@@ -4054,47 +4084,50 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'rules.search': z.looseObject({
-		total: z.union([z.number(), z.string()]).optional(),
-		p: z.union([z.number(), z.string()]).optional(),
-		ps: z.union([z.number(), z.string()]).optional(),
-		rules: z
-			.array(
-				z.looseObject({
-					key: z.string().nullish(),
-					repo: z.string().nullish(),
-					name: z.string().nullish(),
-					createdAt: z.string().nullish(),
-					updatedAt: z.string().nullish(),
-					htmlDesc: z.string().nullish(),
-					severity: z.string().nullish(),
-					status: z.string().nullish(),
-					internalKey: z.string().nullish(),
-					isTemplate: z.boolean().nullish(),
-					tags: z.array(z.unknown()).nullish(),
-					sysTags: z.array(z.string()).nullish(),
-					lang: z.string().nullish(),
-					langName: z.string().nullish(),
-					scope: z.string().nullish(),
-					isExternal: z.boolean().nullish(),
-					type: z.string().nullish(),
-					descriptionSections: z
-						.array(z.record(z.string(), z.unknown()))
-						.nullish(),
-					params: z.array(z.record(z.string(), z.unknown())).nullish(),
-				}),
-			)
-			.optional(),
-		actives: z.looseObject({}).optional(),
-		facets: z
-			.array(
-				z.looseObject({
-					name: z.string().nullish(),
-					values: z.array(z.record(z.string(), z.unknown())).nullish(),
-				}),
-			)
-			.optional(),
-	}),
+	'rules.search': z.union([
+		z.looseObject({
+			total: z.union([z.number(), z.string()]).optional(),
+			p: z.union([z.number(), z.string()]).optional(),
+			ps: z.union([z.number(), z.string()]).optional(),
+			rules: z
+				.array(
+					z.looseObject({
+						key: z.string().nullish(),
+						repo: z.string().nullish(),
+						name: z.string().nullish(),
+						createdAt: z.string().nullish(),
+						updatedAt: z.string().nullish(),
+						htmlDesc: z.string().nullish(),
+						severity: z.string().nullish(),
+						status: z.string().nullish(),
+						internalKey: z.string().nullish(),
+						isTemplate: z.boolean().nullish(),
+						tags: z.array(z.unknown()).nullish(),
+						sysTags: z.array(z.string()).nullish(),
+						lang: z.string().nullish(),
+						langName: z.string().nullish(),
+						scope: z.string().nullish(),
+						isExternal: z.boolean().nullish(),
+						type: z.string().nullish(),
+						descriptionSections: z
+							.array(z.record(z.string(), z.unknown()))
+							.nullish(),
+						params: z.array(z.record(z.string(), z.unknown())).nullish(),
+					}),
+				)
+				.optional(),
+			actives: z.looseObject({}).optional(),
+			facets: z
+				.array(
+					z.looseObject({
+						name: z.string().nullish(),
+						values: z.array(z.record(z.string(), z.unknown())).nullish(),
+					}),
+				)
+				.optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'rules.show': z.looseObject({
 		rule: z
 			.looseObject({
@@ -4166,19 +4199,48 @@ export const sonarqubeEndpointOutputSchemas = {
 	'rules.tags': z.looseObject({ tags: z.array(z.string()).optional() }),
 	'dopTranslation.createOrUpdateBoundProject':
 		responseBoundProjectCreateRestResponse,
-	'dopTranslation.createBoundProject': responseBoundProjectCreateRestResponse,
-	'usersManagement.searchUsers': responseUsersSearchRestResponse,
-	'usersManagement.createUser': responseUserRestResponseForAdmins,
-	'remediationAgent.createPullRequestJob': responseJob,
-	'remediationAgent.createBacklogJob': responseJob,
-	'fixSuggestions.createAiFixSuggestion': responseFixSuggestionResponse,
-	'dashboards.list': responseDashboardsResponse,
+	'dopTranslation.createBoundProject': z.union([
+		responseBoundProjectCreateRestResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'usersManagement.searchUsers': z.union([
+		responseUsersSearchRestResponse,
+		z.strictObject({}),
+	]),
+	'usersManagement.createUser': z.union([
+		responseUserRestResponseForAdmins,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'remediationAgent.createPullRequestJob': z.union([
+		responseJob,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'remediationAgent.createBacklogJob': z.union([
+		responseJob,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'fixSuggestions.createAiFixSuggestion': z.union([
+		responseFixSuggestionResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'dashboards.list': z.union([responseDashboardsResponse, z.strictObject({})]),
 	'dashboards.create': responseDashboardResponse,
-	'authorizations.searchGroups': responseGroupsSearchRestResponse,
-	'authorizations.createGroup': responseGroupRestResponse,
-	'authorizations.searchGroupMemberships':
+	'authorizations.searchGroups': z.union([
+		responseGroupsSearchRestResponse,
+		z.strictObject({}),
+	]),
+	'authorizations.createGroup': z.union([
+		responseGroupRestResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'authorizations.searchGroupMemberships': z.union([
 		responseGroupsMembershipSearchRestResponse,
-	'authorizations.addGroupMembership': responseGroupMembershipRestResponse,
+		z.strictObject({}),
+	]),
+	'authorizations.addGroupMembership': z.union([
+		responseGroupMembershipRestResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'architecture.getSdks': responseSdkListResponse,
 	'architecture.createSdks': responseSdk,
 	'architecture.getProjectRelationships':
@@ -4205,8 +4267,10 @@ export const sonarqubeEndpointOutputSchemas = {
 	'architecture.createBoundaryDescriptors': responseBoundaryDescriptor,
 	'architecture.getAssertions': responseAssertionListResponse,
 	'architecture.createAssertions': responseAssertion,
-	'architecture.createAnalysis': z.string(),
-	'a3s.createPrivateAnalysis': responseAnalysis,
+	'architecture.createAnalysis': z.union([
+		z.string(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'usersManagement.fetchUser': responseUserRestResponseForAdmins,
 	'usersManagement.deactivateUser': z.null(),
 	'usersManagement.updateUser': responseUserRestResponseForAdmins,
@@ -4267,7 +4331,10 @@ export const sonarqubeEndpointOutputSchemas = {
 		responseFixSuggestionIssueResponse,
 	'dopTranslation.getJFrogEvidence': responseSonarQubeStatement,
 	'dopTranslation.fetchAllDopSettings': responseDopSettingsRestResponse,
-	'dashboards.listBuiltInDashboards': responseBuiltInDashboardsResponse,
+	'dashboards.listBuiltInDashboards': z.union([
+		responseBuiltInDashboardsResponse,
+		z.strictObject({}),
+	]),
 	'dashboards.getBuiltInDashboard': responseBuiltInDashboardResponse,
 	'components.getProjects': responseProjectsSearchRestResponse,
 	'architecture.getUdgBundles': responseUdgBundlesResponse,
@@ -4291,17 +4358,34 @@ export const sonarqubeEndpointOutputSchemas = {
 	'analysis.downloadJre': responseJreInfoRestResponse,
 	'analysis.downloadScannerEngine': responseEngineInfoRestResponse,
 	'analysis.getActiveRules': z.array(jsonObject),
-	'agentic.searchJobs': responseAgenticJobsSearchRestResponse,
+	'agentic.searchJobs': z.union([
+		responseAgenticJobsSearchRestResponse,
+		z.strictObject({}),
+	]),
 	'agentic.downloadJobLogs': jsonObject,
-	'a3s.getPrivateOrgEntitlement': responseOrgEntitlement,
 	'mcpOauth.revokeMcpOAuthAuthorizations': z.null(),
 	'authorizations.removeGroupMembership': z.null(),
-	'almIntegrations.listAzureProjects': jsonObject,
-	'almIntegrations.listBitbucketserverProjects': jsonObject,
-	'almIntegrations.searchAzureRepos': jsonObject,
-	'almIntegrations.searchBitbucketcloudRepos': jsonObject,
-	'almIntegrations.searchBitbucketserverRepos': jsonObject,
-	'almIntegrations.searchGitlabRepos': jsonObject,
+	'almIntegrations.listAzureProjects': z.union([
+		jsonObject,
+		z.strictObject({}),
+	]),
+	'almIntegrations.listBitbucketserverProjects': z.union([
+		jsonObject,
+		z.strictObject({}),
+	]),
+	'almIntegrations.searchAzureRepos': z.union([jsonObject, z.strictObject({})]),
+	'almIntegrations.searchBitbucketcloudRepos': z.union([
+		jsonObject,
+		z.strictObject({}),
+	]),
+	'almIntegrations.searchBitbucketserverRepos': z.union([
+		jsonObject,
+		z.strictObject({}),
+	]),
+	'almIntegrations.searchGitlabRepos': z.union([
+		jsonObject,
+		z.strictObject({}),
+	]),
 	'almIntegrations.setPat': z.null(),
 	'almSettings.countBinding': jsonObject,
 	'almSettings.createAzure': z.null(),
@@ -4312,8 +4396,8 @@ export const sonarqubeEndpointOutputSchemas = {
 	'almSettings.delete': z.null(),
 	'almSettings.deleteBinding': z.null(),
 	'almSettings.getBinding': jsonObject,
-	'almSettings.list': jsonObject,
-	'almSettings.listDefinitions': jsonObject,
+	'almSettings.list': z.union([jsonObject, z.strictObject({})]),
+	'almSettings.listDefinitions': z.union([jsonObject, z.strictObject({})]),
 	'almSettings.updateAzure': z.null(),
 	'almSettings.updateBitbucket': z.null(),
 	'almSettings.updateBitbucketcloud': z.null(),
@@ -4335,16 +4419,22 @@ export const sonarqubeEndpointOutputSchemas = {
 	'editions.activateGracePeriod': z.null(),
 	'favorites.add': z.null(),
 	'favorites.remove': z.null(),
-	'issues.bulkChange': jsonObject,
+	'issues.bulkChange': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'issues.gitlabSastExport': jsonObject,
 	'issues.reindex': z.null(),
-	'issues.setSeverity': jsonObject,
-	'newCodePeriods.list': jsonObject,
+	'issues.setSeverity': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'newCodePeriods.list': z.union([jsonObject, z.strictObject({})]),
 	'newCodePeriods.set': z.null(),
 	'newCodePeriods.show': jsonObject,
 	'newCodePeriods.unset': z.null(),
 	'notifications.add': z.null(),
-	'notifications.list': jsonObject,
+	'notifications.list': z.union([jsonObject, z.strictObject({})]),
 	'notifications.remove': z.null(),
 	'permissions.addGroup': z.null(),
 	'permissions.addGroupToTemplate': z.null(),
@@ -4353,16 +4443,22 @@ export const sonarqubeEndpointOutputSchemas = {
 	'permissions.addUserToTemplate': z.null(),
 	'permissions.applyTemplate': z.null(),
 	'permissions.bulkApplyTemplate': z.null(),
-	'permissions.createTemplate': jsonObject,
+	'permissions.createTemplate': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'permissions.deleteTemplate': z.null(),
 	'permissions.removeGroup': z.null(),
 	'permissions.removeGroupFromTemplate': z.null(),
 	'permissions.removeProjectCreatorFromTemplate': z.null(),
 	'permissions.removeUser': z.null(),
 	'permissions.removeUserFromTemplate': z.null(),
-	'permissions.searchTemplates': jsonObject,
+	'permissions.searchTemplates': z.union([jsonObject, z.strictObject({})]),
 	'permissions.setDefaultTemplate': z.null(),
-	'permissions.updateTemplate': jsonObject,
+	'permissions.updateTemplate': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'projectAnalyses.createEvent': jsonObject,
 	'projectAnalyses.delete': z.null(),
 	'projectAnalyses.deleteEvent': z.null(),
@@ -4373,7 +4469,7 @@ export const sonarqubeEndpointOutputSchemas = {
 	'projectBranches.setMain': z.null(),
 	'projectLinks.create': jsonObject,
 	'projectLinks.delete': z.null(),
-	'projectLinks.search': jsonObject,
+	'projectLinks.search': z.union([jsonObject, z.strictObject({})]),
 	'projectPullRequests.delete': z.null(),
 	'projectTags.set': z.null(),
 	'projects.bulkDelete': z.null(),
@@ -4394,38 +4490,44 @@ export const sonarqubeEndpointOutputSchemas = {
 	'qualityGates.deselect': z.null(),
 	'qualityGates.destroy': z.null(),
 	'qualityGates.getByProject': jsonObject,
-	'qualityGates.list': jsonObject,
+	'qualityGates.list': z.union([jsonObject, z.strictObject({})]),
 	'qualityGates.projectStatus': jsonObject,
 	'qualityGates.removeGroup': z.null(),
 	'qualityGates.removeUser': z.null(),
 	'qualityGates.rename': z.null(),
-	'qualityGates.search': jsonObject,
-	'qualityGates.searchGroups': jsonObject,
-	'qualityGates.searchUsers': jsonObject,
+	'qualityGates.search': z.union([jsonObject, z.strictObject({})]),
+	'qualityGates.searchGroups': z.union([jsonObject, z.strictObject({})]),
+	'qualityGates.searchUsers': z.union([jsonObject, z.strictObject({})]),
 	'qualityGates.select': z.null(),
 	'qualityGates.setAsDefault': z.null(),
 	'qualityGates.show': jsonObject,
 	'qualityGates.updateCondition': z.null(),
 	'qualityProfiles.activateRule': z.null(),
-	'qualityProfiles.activateRules': z
-		.looseObject({
-			succeeded: numeric.nullish(),
-			failed: numeric.nullish(),
-			errors: z.array(z.json()).nullish(),
-		})
-		.nullable(),
+	'qualityProfiles.activateRules': z.union([
+		z
+			.looseObject({
+				succeeded: numeric.nullish(),
+				failed: numeric.nullish(),
+				errors: z.array(z.json()).nullish(),
+			})
+			.nullable(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'qualityProfiles.addProject': z.null(),
 	'qualityProfiles.changeParent': z.null(),
 	'qualityProfiles.copy': jsonObject,
 	'qualityProfiles.create': jsonObject,
 	'qualityProfiles.deactivateRule': z.null(),
-	'qualityProfiles.deactivateRules': z
-		.looseObject({
-			succeeded: numeric.nullish(),
-			failed: numeric.nullish(),
-			errors: z.array(z.json()).nullish(),
-		})
-		.nullable(),
+	'qualityProfiles.deactivateRules': z.union([
+		z
+			.looseObject({
+				succeeded: numeric.nullish(),
+				failed: numeric.nullish(),
+				errors: z.array(z.json()).nullish(),
+			})
+			.nullable(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'qualityProfiles.delete': z.null(),
 	'qualityProfiles.removeProject': z.null(),
 	'qualityProfiles.rename': z.null(),
@@ -4441,7 +4543,7 @@ export const sonarqubeEndpointOutputSchemas = {
 	'views.applications': jsonObject,
 	'views.create': z.null(),
 	'views.delete': z.null(),
-	'views.list': jsonObject,
+	'views.list': z.union([jsonObject, z.strictObject({})]),
 	'views.move': z.null(),
 	'views.moveOptions': jsonObject,
 	'views.portfolios': jsonObject,
@@ -4457,10 +4559,19 @@ export const sonarqubeEndpointOutputSchemas = {
 	'views.setTagsMode': z.null(),
 	'views.show': jsonObject,
 	'views.update': z.null(),
-	'webhooks.create': jsonObject,
+	'webhooks.create': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'webhooks.delete': z.null(),
-	'webhooks.list': jsonObject,
+	'webhooks.list': z.union([jsonObject, z.strictObject({})]),
 	'webhooks.update': z.null(),
-	'applications.createWithVisibility': jsonObject,
-	'projects.createWithVisibility': jsonObject,
+	'applications.createWithVisibility': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'projects.createWithVisibility': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 };

@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.sonarqube.api.favorites.search({"p": 1, "ps": 10});
 ```
 
-The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
+The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. New applications and projects use private visibility by default. Use the matching creation operation with visibility to choose a different setting. Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
 
 [API reference](https://sonarcloud.io/web_api)
 
@@ -97,7 +97,6 @@ The connection reads your favorites. For Cloud, supply the organization key wher
 | `architecture.getAssertions` | read | Return the architecture assertions defined for the given organization. |
 | `architecture.createAssertions` | write | Create a new architecture assertion for the given organization. |
 | `architecture.createAnalysis` | destructive | Store analysis data. |
-| `a3s.createPrivateAnalysis` | destructive | Create a new analysis. |
 | `usersManagement.fetchUser` | read | Fetch a single user. |
 | `usersManagement.deactivateUser` | destructive | Deactivates a user. |
 | `usersManagement.updateUser` | destructive | Update users attributes. |
@@ -177,7 +176,6 @@ The connection reads your favorites. For Cloud, supply the organization key wher
 | `analysis.getActiveRules` | read | Used by the scanner-engine to get all active rules for a given project. |
 | `agentic.searchJobs` | read | List agentic orchestration jobs (Hunter and Remediation agents), most recent first. |
 | `agentic.downloadJobLogs` | read | Download the stdout/stderr logs archive for a Hunter/Remediation agent job, as a zip file. |
-| `a3s.getPrivateOrgEntitlement` | read | Get the A3S entitlement for an organization (internal). |
 | `mcpOauth.revokeMcpOAuthAuthorizations` | destructive | Revoke all the MCP OAuth authorizations of a user, whatever the MCP client: the access tokens stop being accepted. |
 | `authorizations.removeGroupMembership` | destructive | Remove a user from a group. |
 | `almIntegrations.listAzureProjects` | read | List Azure projects Requires the 'Create Projects' permission. |
