@@ -16,7 +16,13 @@ async function filePart(input: unknown) {
 					filename: 'fileName' in input ? input.fileName : undefined,
 					contentType: 'contentType' in input ? input.contentType : undefined,
 				}
-			: input;
+			: input &&
+					typeof input === 'object' &&
+					'filename' in input &&
+					input.filename === ''
+				? // An empty name would hide the one in the link.
+					{ ...input, filename: undefined }
+				: input;
 	return resolveFileInput(FileInputSchema.parse(file), {
 		maxBytes: 80_000_000,
 	});
@@ -64,8 +70,17 @@ async function encodePayload(id: string, body: unknown, headers: Headers) {
 						const target = new URL(link);
 						if (target.password || target.username)
 							throw new Error('Audio URL must not include credentials');
-						form.append(key, link);
-						continue;
+						// Together AI fetches a plain link itself, so a long recording is not
+						// copied. A link can't carry a file name or type, so when the caller
+						// gives one the file is downloaded and uploaded with it.
+						const named =
+							typeof value === 'object' &&
+							(('filename' in value && value.filename) ||
+								('contentType' in value && value.contentType));
+						if (!named) {
+							form.append(key, link);
+							continue;
+						}
 					}
 				}
 				const file = await filePart(value);

@@ -556,7 +556,11 @@ it('downloads once from a resource root without forwarding credentials', async (
 			}),
 		)
 		.mockResolvedValueOnce(new Response('file'));
-	expect(await call(c.id, c.args)).toMatchObject({ byteLength: 4 });
+	const args = { ...c.args, filePath: 'reports/junit.xml' };
+	expect(await call(c.id, args)).toMatchObject({
+		byteLength: 4,
+		filename: 'junit.xml',
+	});
 	const init = mock.mock.calls[1]![1]!;
 	expect(new Headers(init.headers).has('Authorization')).toBe(false);
 	expect(init.redirect).toBe('manual');
