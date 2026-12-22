@@ -748,6 +748,12 @@ it('replaces the key and every form of the transfer code in the reason', async (
 		// The same values as XML character references and as form data.
 		each(key, (char) => `&#${char.charCodeAt(0)};`),
 		each(code, (char) => `&#x${char.charCodeAt(0).toString(16)};`),
+		each(key, (char) => `&#${String(char.charCodeAt(0)).padStart(12, '0')};`),
+		each(
+			code,
+			(char) => `&#x${char.charCodeAt(0).toString(16).padStart(12, '0')};`,
+		),
+		each(code, (char) => `%${char.charCodeAt(0).toString(16)}`),
 		encodeURIComponent(code),
 		new URLSearchParams([['', code]]).toString().slice(1),
 	]) {
@@ -757,6 +763,17 @@ it('replaces the key and every form of the transfer code in the reason', async (
 		});
 		expect(String(failure)).toContain('Refused [redacted] here');
 	}
+	// Given in base64, the plain code is just as secret.
+	mock.mockResolvedValueOnce(
+		new Response(
+			`<ApiResponse Status="ERROR"><Errors><Error Number="2011170">Refused ${code} here</Error></Errors></ApiResponse>`,
+		),
+	);
+	expect(
+		await call(c.id, { ...c.args, EPPCode: 'base64:' + encoded }).catch(
+			(error: unknown) => error,
+		),
+	).toMatchObject({ body: { message: 'Refused [redacted] here' } });
 	// A reference to no character is dropped, not an error of its own.
 	expect(await reason('Bad &#9999999; name')).toMatchObject({
 		body: { message: 'Bad name' },
@@ -764,6 +781,31 @@ it('replaces the key and every form of the transfer code in the reason', async (
 	// Redacted before it is cut, so the limit can't leave the start of a key.
 	const long = await reason('x'.repeat(190) + ' ' + key);
 	expect(JSON.stringify(long) + String(long)).not.toContain(key.slice(0, 6));
+});
+it('reports the refusal even when the transfer code is not valid text', async () => {
+	const c = cases.find((x) => x.id === 'transfer.create')!;
+	for (const [status, text] of [
+		[
+			502,
+			'<Errors><Error Number="5050900">Unhandled exception</Error></Errors>',
+		],
+		[
+			200,
+			'<ApiResponse Status="ERROR"><Errors><Error Number="5050900">Unhandled exception</Error></Errors></ApiResponse>',
+		],
+	] as const) {
+		mock.mockResolvedValueOnce(new Response(text, { status }));
+		const failure = await call(c.id, {
+			...c.args,
+			EPPCode: 'code \ud800 half a character',
+		}).catch((error: unknown) => error);
+		expect(failure).toBeInstanceOf(ApiError);
+		expect(failure).toMatchObject({
+			body: {
+				message: 'Unhandled exception. Check the outcome before retrying.',
+			},
+		});
+	}
 });
 it('keeps the retry warning where a host that shows only the body can see it', async () => {
 	const c = cases.find((x) => x.id === 'domains.create')!;

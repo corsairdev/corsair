@@ -16,16 +16,21 @@ const entities: Record<string, string> = {
 	quot: '"',
 	apos: "'",
 };
-// Every way XML can write a character, so a secret can't pass in another spelling.
-function decodeEntities(text: string) {
-	return text.replace(
-		/&(?:#x([0-9a-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/gi,
-		(_, hex?: string, decimal?: string, name?: string) => {
-			if (name) return entities[name.toLowerCase()] ?? '';
-			const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
-			return code <= 0x10ffff ? String.fromCodePoint(code) : '';
-		},
-	);
+// Undoes XML references and form encoding, however they are written. A secret then
+// has one spelling to look for. Nothing here can throw and hide the real error.
+function plainText(text: string) {
+	return text
+		.replace(
+			/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi,
+			(_, hex?: string, decimal?: string, name?: string) => {
+				if (name) return entities[name.toLowerCase()] ?? '';
+				const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+				return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+			},
+		)
+		.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) =>
+			Buffer.from(bytes.replaceAll('%', ''), 'hex').toString('utf8'),
+		);
 }
 // Namecheap's own words, so the caller knows what to change. It can repeat what it
 // was sent, so the key and a transfer code are removed before the text is cut.
@@ -34,17 +39,15 @@ function errorDetail(text: string, secrets: readonly string[]) {
 		text,
 	)?.[1];
 	if (!said) return '';
-	let detail = decodeEntities(said);
-	// The request is form-encoded, so an echo of it can be too.
-	const spellings = secrets.flatMap((secret) => [
-		secret,
-		encodeURIComponent(secret),
-		new URLSearchParams([['', secret]]).toString().slice(1),
-	]);
-	for (const secret of spellings) {
+	let detail = plainText(said);
+	// Form encoding writes a space as a plus sign.
+	for (const secret of secrets.flatMap((s) => [s, s.replaceAll(' ', '+')])) {
 		const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 		if (escaped)
-			detail = detail.replace(new RegExp(escaped, 'gi'), '[redacted]');
+			detail = detail.replace(
+				new RegExp('(?:base64:)?' + escaped, 'gi'),
+				'[redacted]',
+			);
 	}
 	return detail
 		.replace(/[\s\u0000-\u001f\u007f]+/g, ' ')
@@ -454,12 +457,16 @@ export async function send(
 				typeof item === 'object' ? JSON.stringify(item) : String(item),
 			);
 	}
-	const transferCode = form.get('EPPCode') ?? '';
+	// Namecheap takes a transfer code as it is or in base64, and could answer in either.
+	const given = typeof args.EPPCode === 'string' ? args.EPPCode : '';
+	const code = given.startsWith('base64:')
+		? Buffer.from(given.slice(7), 'base64').toString('utf8')
+		: given;
 	const secrets = [
 		key,
-		transferCode,
-		transferCode.replace(/^base64:/, ''),
-		...(typeof args.EPPCode === 'string' ? [args.EPPCode] : []),
+		given.replace(/^base64:/, ''),
+		code,
+		Buffer.from(code).toString('base64'),
 	];
 	let response: Response;
 	try {
