@@ -695,3 +695,15 @@ it('does not ask to check the outcome when Namecheap refused the address of a pu
 	expect(String(failure)).not.toContain('999.1.1.1');
 	expect(String(failure)).not.toContain('Check the outcome');
 });
+it('names the address error when Namecheap lists another error first', async () => {
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="2010324">Other</Error><Error Number="1011150">Invalid request IP: 203.0.113.9</Error></Errors></ApiResponse>',
+		),
+	);
+	const failure = await call('users.getBalances', {}).catch(
+		(error: unknown) => error,
+	);
+	expect(String(failure)).toContain('1011150');
+	expect(String(failure)).not.toContain('2010324');
+});

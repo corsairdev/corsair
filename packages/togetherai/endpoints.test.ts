@@ -545,6 +545,13 @@ it.each(['audio.translate', 'audio.transcribe'] as const)(
 		const sent = (mock.mock.calls[0]?.[1]?.body as FormData).get('file');
 		expect(sent).toMatchObject({ name: 'track.wav', type: 'audio/wav' });
 
+		// A login in the link is refused whether or not a name comes with it.
+		const secret = 'https://user:pass@example.org/track.wav';
+		for (const file of [{ url: secret }, { ...input, url: secret }])
+			await expect(call(id, { body: { file } })).rejects.toThrow(
+				'must not include credentials',
+			);
+
 		// Nothing to keep, so Together AI fetches the link itself.
 		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
 		await call(id, { body: { file: { url } } });

@@ -25,14 +25,20 @@ function addressRefusal(text: string) {
 		const kind = addressRefusals.get(number);
 		if (!kind) continue;
 		if (kind === 'client')
-			return "Namecheap refused the client IP setting because it must be a public IPv4 address on the account's API allowlist (Profile → Tools → API Access)";
+			return {
+				number,
+				message:
+					"Namecheap refused the client IP setting because it must be a public IPv4 address on the account's API allowlist (Profile → Tools → API Access)",
+			};
 		// Only an address is copied. The rest of the text could echo a credential.
 		const seen = detail.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/)?.[0];
-		return (
-			'Namecheap refused this call because its IP address' +
-			(seen && isIPv4(seen) ? ' ' + seen : '') +
-			" isn't on the account's API allowlist (Profile → Tools → API Access)"
-		);
+		return {
+			number,
+			message:
+				'Namecheap refused this call because its IP address' +
+				(seen && isIPv4(seen) ? ' ' + seen : '') +
+				" isn't on the account's API allowlist (Profile → Tools → API Access)",
+		};
 	}
 	return undefined;
 }
@@ -437,9 +443,9 @@ export async function send(
 						ok: false,
 						statusText: 'Forbidden',
 						url: id,
-						body: { message: address },
+						body: { message: address.message },
 					},
-					address + errorCode(text),
+					address.message + ' ' + address.number,
 				);
 			const uncertain =
 				route.riskLevel !== 'read' &&
