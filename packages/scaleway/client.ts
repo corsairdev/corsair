@@ -6,12 +6,8 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			code?: unknown;
-			id?: unknown;
-			status?: unknown;
+			// The provider error type is used only after scalar validation.
 			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.type;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -33,7 +29,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
+async function read(response: Response, strictText = false) {
 	if (!response.body) return '';
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -49,7 +45,17 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		const bytes = Buffer.concat(parts);
+		if (!strictText) return bytes.toString('utf8');
+		try {
+			return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+				bytes,
+			);
+		} catch {
+			throw new RangeError(
+				'Scaleway user data is not valid UTF-8. Compressed and binary user data cannot be read as text.',
+			);
+		}
 	} finally {
 		reader.releaseLock();
 	}
@@ -61,6 +67,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -87,6 +94,17 @@ export async function send(
 		id === 'images.create'
 			? { ...(fields.body as object), public: false }
 			: fields.body;
+	// dest_ip_range is a response-only field in the Instance API.
+	if (
+		id === 'securityGroups.setRules' &&
+		body &&
+		typeof body === 'object' &&
+		'rules' in body &&
+		Array.isArray(body.rules)
+	) {
+		for (const rule of body.rules)
+			Reflect.deleteProperty(rule, 'dest_ip_range');
+	}
 	fields.body = undefined;
 	if (body !== undefined)
 		headers.set(
@@ -152,8 +170,9 @@ export async function send(
 			await response.body?.cancel();
 			return null;
 		}
-		const text = await read(response);
+		const text = await read(response, id === 'userData.get');
 		if (id === 'userData.get') return text;
+		// The provider JSON has not been checked against its schema yet.
 		const decoded: unknown = JSON.parse(text);
 		const total = response.headers.get('X-Total-Count');
 		if (

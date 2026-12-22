@@ -3,6 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
@@ -12,7 +13,9 @@ import { scaleway } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,6 +38,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -42,6 +46,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -51,6 +56,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// The session, build and release APIs return different unvalidated envelopes.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -162,6 +168,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -211,6 +218,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -302,6 +310,7 @@ it('isolates images.changeVisibility inputs from ordinary edits', () => {
 	expect(endpointMeta['images.changeVisibility'].riskLevel).toBe('destructive');
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -336,6 +345,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ type: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -493,6 +503,7 @@ it.each([
 			authorization: 'three',
 			webhook_url: 'four',
 		};
+		// The field can contain a tag list, a string or a customer-defined map.
 		const payload: unknown =
 			String(field) === 'tags'
 				? Object.keys(customer)
@@ -501,6 +512,7 @@ it.each([
 					: customer;
 		const data = structuredClone(load.response) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const target = resource ? data[resource]! : data;
@@ -510,6 +522,7 @@ it.each([
 			.mockResolvedValueOnce(reply(save.response, save.status));
 		const result = (await call(read, load.args)) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const value = (resource ? result[resource]! : result)[field];
@@ -550,5 +563,238 @@ it('returns total counts and the Windows encrypted password', async () => {
 	});
 	await expect(call('servers.list', { zone: 'fr-par' })).rejects.toThrow(
 		'zone',
+	);
+});
+
+// Recorded responses from scaleway/terraform-provider-scaleway under
+// internal/services/instance/testdata/security-group-{rules-position,with-no-port}.cassette.yaml.
+it.each([
+	{
+		rules: [
+			{
+				id: '11111111-2222-4333-8444-000000000001',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 25,
+				dest_port_to: null,
+				position: 1,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000002',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 465,
+				dest_port_to: null,
+				position: 2,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000003',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 587,
+				dest_port_to: null,
+				position: 3,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000004',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 25,
+				dest_port_to: null,
+				position: 4,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000005',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 465,
+				dest_port_to: null,
+				position: 5,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000006',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 587,
+				dest_port_to: null,
+				position: 6,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '07ec3e4d-326f-4e57-a3cd-6f0109ae63c3',
+				protocol: 'TCP',
+				direction: 'inbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 8080,
+				dest_port_to: null,
+				position: 1,
+				editable: true,
+				action: 'accept',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '94b2dc8f-f286-4490-923c-5cc8421e194c',
+				protocol: 'TCP',
+				direction: 'inbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 80,
+				dest_port_to: null,
+				position: 2,
+				editable: true,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+		],
+	},
+	{
+		rules: [
+			{
+				id: '11111111-2222-4333-8444-000000000001',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 25,
+				dest_port_to: null,
+				position: 1,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000002',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 465,
+				dest_port_to: null,
+				position: 2,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000003',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: 587,
+				dest_port_to: null,
+				position: 3,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000004',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 25,
+				dest_port_to: null,
+				position: 4,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000005',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 465,
+				dest_port_to: null,
+				position: 5,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '11111111-2222-4333-8444-000000000006',
+				protocol: 'TCP',
+				direction: 'outbound',
+				ip_range: '::/0',
+				dest_ip_range: null,
+				dest_port_from: 587,
+				dest_port_to: null,
+				position: 6,
+				editable: false,
+				action: 'drop',
+				zone: 'fr-par-1',
+			},
+			{
+				id: '514d15f9-9077-4195-8a69-6b35873c18fc',
+				protocol: 'TCP',
+				direction: 'inbound',
+				ip_range: '0.0.0.0/0',
+				dest_ip_range: null,
+				dest_port_from: null,
+				dest_port_to: null,
+				position: 1,
+				editable: true,
+				action: 'accept',
+				zone: 'fr-par-1',
+			},
+		],
+	},
+])('can edit and replace recorded security group rules', async (recorded) => {
+	const request = cases.find((x) => x.id === 'securityGroups.listRules')!;
+	const save = cases.find((x) => x.id === 'securityGroups.setRules')!;
+	mock
+		.mockResolvedValueOnce(Response.json(recorded))
+		.mockResolvedValueOnce(Response.json(recorded));
+	const result = (await call(request.id, request.args)) as typeof recorded;
+	expect(result.rules).toEqual(recorded.rules);
+	const rules = result.rules.map((rule) =>
+		rule.editable ? { ...rule, action: 'drop' } : rule,
+	);
+	await call(save.id, { ...save.args, body: { rules } });
+	const sent = JSON.parse(String(mock.mock.calls[1]![1]?.body));
+	expect(sent.rules).toEqual(
+		rules.map(({ dest_ip_range: ignored, ...rest }) => rest),
+	);
+});
+it('refuses compressed user data instead of decoding replacement characters', async () => {
+	const fixture = cases.find((x) => x.id === 'userData.get')!;
+	mock.mockResolvedValueOnce(
+		new Response(new Uint8Array(gzipSync('cloud-init'))),
+	);
+	await expect(call(fixture.id, fixture.args)).rejects.toThrow(
+		'not valid UTF-8',
 	);
 });

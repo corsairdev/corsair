@@ -543,7 +543,7 @@ export const routes = {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/user_data/{key}',
 		description:
-			'Read the original text of a user data key, including a cloud-init script.',
+			'Read UTF-8 text for a user data key, including a cloud-init script. Compressed and binary values are unsupported.',
 		riskLevel: 'read',
 		empty: false,
 	},
