@@ -77,3 +77,26 @@ it('passes approved webhook callbacks through the factory', () => {
 	});
 	expect(plugin.webhookHooks?.events?.received?.after).toBe(after);
 });
+
+it('retains usable secondary IDs even when another identifier is malformed', async () => {
+	const result = await webhooks.events.received.handler({} as never, {
+		hubVerified: true,
+		headers: { 'svix-id': 'delivery' },
+		payload: {
+			data: {
+				id: 'event',
+				type: 'event',
+				attributes: { key: 'submission.updated' },
+				relationships: {
+					resource: { data: { id: 's1' } },
+					program: { data: { id: 3 } },
+					actor: { data: { id: {} } },
+				},
+			},
+		},
+	});
+	expect(result).toMatchObject({
+		success: true,
+		data: { programId: '3', resourceId: 's1' },
+	});
+});

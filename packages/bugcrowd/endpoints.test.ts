@@ -286,6 +286,57 @@ it('returns the claim link once and sanitizes included tickets on reads', async 
 	expect(JSON.stringify(result)).not.toContain(key);
 	expect(JSON.stringify(result)).not.toContain(ticket.attributes.claim_url);
 });
+it('reads and saves the original remediation text including templates and examples', async () => {
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const data = {
+		type: 'submission' as const,
+		id: 's',
+		attributes: { remediation_advice: text },
+	};
+	mock.mockResolvedValueOnce(Response.json({ data }));
+	const result = await api.submissions.get({ id: 's' });
+	expect(result).toMatchObject({ data });
+	const attrs = result.data?.attributes as { remediation_advice: string };
+	mock.mockResolvedValueOnce(Response.json({ data }));
+	await api.submissions.update({
+		id: 's',
+		body: {
+			data: {
+				type: 'submission',
+				attributes: { remediation_advice: attrs.remediation_advice },
+			},
+		},
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes
+			.remediation_advice,
+	).toBe(text);
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'organizations.listMembers',
+		'organizations.listProgramRoles',
+		'organizations.list',
+		'teams.list',
+		'teams.listMembers',
+		'authorizationLogs.list',
+		'disclosureRequests.list',
+		'engagements.list',
+		'engagements.listBriefs',
+		'authenticationLogs.list',
+		'programs.list',
+		'submissions.listComments',
+		'submissions.listActivities',
+		'submissions.search',
+		'submissions.list',
+		'accessInvitations.list',
+		'programs.listTargets',
+		'engagements.listTargets',
+		'targets.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.get')!;
 	const wire = {
@@ -340,4 +391,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'programs.list')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'organizations.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		['id']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('id');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

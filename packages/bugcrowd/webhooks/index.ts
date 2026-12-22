@@ -8,13 +8,17 @@ import { z } from 'zod';
 import type { BugcrowdContext } from '../index';
 
 // Route all signed deliveries through one handler. Only the delivery category leaves the receiver.
-const opaque = z
-	.union([z.string().min(1).max(512), z.number().int()])
-	.transform(String);
+const opaque = z.union([z.string().min(1), z.number().int()]).transform(String);
 const eventSchema = z.object({
 	eventType: z.string().min(1).max(128),
 	deliveryId: opaque,
 	resourceId: opaque,
+	submissionId: opaque.optional().catch(undefined),
+	programId: opaque.optional().catch(undefined),
+	organizationId: opaque.optional().catch(undefined),
+	actorId: opaque.optional().catch(undefined),
+	blockerId: opaque.optional().catch(undefined),
+	targetId: opaque.optional().catch(undefined),
 });
 function header(headers: RawWebhookRequest['headers'], key: string) {
 	const values = Object.entries(headers).filter(
@@ -39,6 +43,12 @@ function parse(raw: unknown, headers?: RawWebhookRequest['headers']) {
 		)
 			return;
 		const data = {
+			submissionId: event.relationships?.submission?.data?.id,
+			programId: event.relationships?.program?.data?.id,
+			organizationId: event.relationships?.organization?.data?.id,
+			actorId: event.relationships?.actor?.data?.id,
+			blockerId: event.relationships?.blocker?.data?.id,
+			targetId: event.relationships?.target?.data?.id,
 			eventType: event.attributes.key,
 			resourceId: event.relationships?.resource?.data?.id,
 			deliveryId: event.id,
