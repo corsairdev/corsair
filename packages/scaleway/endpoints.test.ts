@@ -241,3 +241,66 @@ it.each([
 		[field]: null,
 	});
 });
+
+it.each(cases.filter((item) => item.response === null))(
+	'accepts a documented empty $id reply',
+	async (c) => {
+		mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		expect(await call(c.id, c.args)).toBeNull();
+	},
+);
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates images.createWithVisibility inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'images.createWithVisibility',
+	)!.args;
+	expect(endpointSchemas['images.create'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['images.createWithVisibility'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('isolates images.changeVisibility inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'images.changeVisibility',
+	)!.args;
+	expect(endpointSchemas['images.update'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['images.changeVisibility'].riskLevel).toBe('destructive');
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

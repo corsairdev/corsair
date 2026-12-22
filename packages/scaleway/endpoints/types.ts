@@ -1,7 +1,7 @@
 // https://www.scaleway.com/en/developers/api/instance/v1/
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +14,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const scalewayEndpointInputSchemas = {
 	'blockMigration.checkOrganizationQuotas': z.strictObject({
 		zone: pathId,
@@ -45,7 +46,7 @@ export const scalewayEndpointInputSchemas = {
 				.record(
 					z.string(),
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						name: z.string().optional(),
 						size: z.number().int().optional(),
 						volume_type: z
@@ -58,15 +59,14 @@ export const scalewayEndpointInputSchemas = {
 								'sbs_snapshot',
 							])
 							.optional(),
-						organization: z.string().optional(),
-						project: z.string().optional(),
+						organization: z.string().nullish(),
+						project: z.string().nullish(),
 					}),
 				)
 				.optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
-			public: z.boolean().optional(),
 		}),
 	}),
 	'images.set': z.strictObject({
@@ -75,8 +75,8 @@ export const scalewayEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().optional(),
 			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']).optional(),
-			creation_date: z.string().optional(),
-			modification_date: z.string().optional(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
 			default_bootscript: z
 				.strictObject({
 					architecture: z
@@ -85,7 +85,7 @@ export const scalewayEndpointInputSchemas = {
 					bootcmdargs: z.string().optional(),
 					default: z.boolean().optional(),
 					dtb: z.string().optional(),
-					id: z.string().optional(),
+					id: z.union([z.string(), z.number().int()]).optional(),
 					initrd: z.string().optional(),
 					kernel: z.string().optional(),
 					organization: z.string().optional(),
@@ -99,7 +99,7 @@ export const scalewayEndpointInputSchemas = {
 				.record(
 					z.string(),
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						name: z.string().optional(),
 						export_uri: z.string().optional(),
 						size: z.number().int().optional(),
@@ -113,14 +113,14 @@ export const scalewayEndpointInputSchemas = {
 								'sbs_snapshot',
 							])
 							.optional(),
-						creation_date: z.string().optional(),
-						modification_date: z.string().optional(),
+						creation_date: z.string().nullish(),
+						modification_date: z.string().nullish(),
 						organization: z.string().optional(),
 						project: z.string().optional(),
-						tags: z.array(z.string()).optional(),
+						tags: z.array(z.string()).nullish(),
 						server: z
 							.strictObject({
-								id: z.string().optional(),
+								id: z.union([z.string(), z.number().int()]).optional(),
 								name: z.string().optional(),
 							})
 							.optional(),
@@ -145,7 +145,7 @@ export const scalewayEndpointInputSchemas = {
 			public: z.boolean().optional(),
 			root_volume: z
 				.strictObject({
-					id: z.string().optional(),
+					id: z.union([z.string(), z.number().int()]).optional(),
 					name: z.string().optional(),
 					size: z.number().int().optional(),
 					volume_type: z
@@ -162,7 +162,7 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 			state: z.enum(['available', 'creating', 'error']).optional(),
 			project: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 		}),
 	}),
 	'images.get': z.strictObject({ zone: pathId, image_id: pathId }),
@@ -170,13 +170,15 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		image_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
+			name: z.string().nullish(),
 			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']).optional(),
 			extra_volumes: z
-				.record(z.string(), z.strictObject({ id: z.string() }))
+				.record(
+					z.string(),
+					z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+				)
 				.optional(),
-			tags: z.array(z.json()).optional(),
-			public: z.boolean().optional(),
+			tags: z.array(z.json()).nullish(),
 		}),
 	}),
 	'images.delete': z.strictObject({ zone: pathId, image_id: pathId }),
@@ -195,10 +197,10 @@ export const scalewayEndpointInputSchemas = {
 	'ips.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
-			server: z.string().optional(),
+			server: z.string().nullish(),
 			type: z.enum(['unknown_iptype', 'routed_ipv4', 'routed_ipv6']).optional(),
 		}),
 	}),
@@ -212,9 +214,9 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		ip: pathId,
 		body: z.strictObject({
-			reverse: z.string().optional(),
+			reverse: z.string().nullish(),
 			type: z.enum(['unknown_iptype', 'routed_ipv4', 'routed_ipv6']).optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 			server: z.string().nullish(),
 		}),
 	}),
@@ -232,8 +234,8 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
 			policy_mode: z.enum(['optional', 'enforced']).optional(),
 			policy_type: z.enum(['max_availability', 'low_latency']).optional(),
@@ -252,15 +254,15 @@ export const scalewayEndpointInputSchemas = {
 			policy_mode: z.enum(['optional', 'enforced']).optional(),
 			policy_type: z.enum(['max_availability', 'low_latency']).optional(),
 			project: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 		}),
 	}),
 	'placementGroups.update': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			name: z.string().nullish(),
+			tags: z.array(z.json()).nullish(),
 			policy_mode: z.enum(['optional', 'enforced']).optional(),
 			policy_type: z.enum(['max_availability', 'low_latency']).optional(),
 		}),
@@ -313,11 +315,11 @@ export const scalewayEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string(),
 			description: z.string().optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
-			organization_default: z.boolean().optional(),
-			project_default: z.boolean().optional(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
 			stateful: z.boolean().optional(),
 			inbound_default_policy: z
 				.enum(['unknown_policy', 'accept', 'drop'])
@@ -325,7 +327,7 @@ export const scalewayEndpointInputSchemas = {
 			outbound_default_policy: z
 				.enum(['unknown_policy', 'accept', 'drop'])
 				.optional(),
-			enable_default_security: z.boolean().optional(),
+			enable_default_security: z.boolean().nullish(),
 		}),
 	}),
 	'securityGroups.set': z.strictObject({
@@ -333,9 +335,9 @@ export const scalewayEndpointInputSchemas = {
 		id: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			tags: z.array(z.json()).optional(),
-			creation_date: z.string().optional(),
-			modification_date: z.string().optional(),
+			tags: z.array(z.json()).nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
 			description: z.string().optional(),
 			enable_default_security: z.boolean().optional(),
 			inbound_default_policy: z
@@ -351,7 +353,7 @@ export const scalewayEndpointInputSchemas = {
 			servers: z
 				.array(
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						name: z.string().optional(),
 					}),
 				)
@@ -367,19 +369,19 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		security_group_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
-			description: z.string().optional(),
-			enable_default_security: z.boolean().optional(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+			enable_default_security: z.boolean().nullish(),
 			inbound_default_policy: z
 				.enum(['unknown_policy', 'accept', 'drop'])
 				.optional(),
-			tags: z.array(z.json()).optional(),
-			organization_default: z.boolean().optional(),
-			project_default: z.boolean().optional(),
+			tags: z.array(z.json()).nullish(),
+			organization_default: z.boolean().nullish(),
+			project_default: z.boolean().nullish(),
 			outbound_default_policy: z
 				.enum(['unknown_policy', 'accept', 'drop'])
 				.optional(),
-			stateful: z.boolean().optional(),
+			stateful: z.boolean().nullish(),
 		}),
 	}),
 	'securityGroups.delete': z.strictObject({
@@ -400,8 +402,8 @@ export const scalewayEndpointInputSchemas = {
 			direction: z.enum(['unknown_direction', 'inbound', 'outbound']),
 			action: z.enum(['unknown_action', 'accept', 'drop']),
 			ip_range: z.string(),
-			dest_port_from: z.number().int().optional(),
-			dest_port_to: z.number().int().optional(),
+			dest_port_from: z.number().int().nullish(),
+			dest_port_to: z.number().int().nullish(),
 			position: z.number().int().optional(),
 			editable: z.boolean().optional(),
 		}),
@@ -413,7 +415,7 @@ export const scalewayEndpointInputSchemas = {
 			rules: z
 				.array(
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						action: z.enum(['unknown_action', 'accept', 'drop']).optional(),
 						protocol: z
 							.enum(['unknown_protocol', 'TCP', 'UDP', 'ICMP', 'ANY'])
@@ -442,7 +444,7 @@ export const scalewayEndpointInputSchemas = {
 		security_group_id: pathId,
 		security_group_rule_id: pathId,
 		body: z.strictObject({
-			id: z.string().optional(),
+			id: z.union([z.string(), z.number().int()]).optional(),
 			protocol: z
 				.enum(['unknown_protocol', 'TCP', 'UDP', 'ICMP', 'ANY'])
 				.optional(),
@@ -451,8 +453,8 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 			action: z.enum(['unknown_action', 'accept', 'drop']).optional(),
 			ip_range: z.string().optional(),
-			dest_port_from: z.number().int().optional(),
-			dest_port_to: z.number().int().optional(),
+			dest_port_from: z.number().int().nullish(),
+			dest_port_to: z.number().int().nullish(),
 			position: z.number().int().optional(),
 			editable: z.boolean().optional(),
 		}),
@@ -469,10 +471,10 @@ export const scalewayEndpointInputSchemas = {
 				.enum(['unknown_direction', 'inbound', 'outbound'])
 				.optional(),
 			action: z.enum(['unknown_action', 'accept', 'drop']).optional(),
-			ip_range: z.string().optional(),
-			dest_port_from: z.number().int().optional(),
-			dest_port_to: z.number().int().optional(),
-			position: z.number().int().optional(),
+			ip_range: z.string().nullish(),
+			dest_port_from: z.number().int().nullish(),
+			dest_port_to: z.number().int().nullish(),
+			position: z.number().int().nullish(),
 		}),
 	}),
 	'securityGroups.deleteRule': z.strictObject({
@@ -522,15 +524,15 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string(),
-			dynamic_ip_required: z.boolean().optional(),
-			routed_ip_enabled: z.boolean().optional(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
 			commercial_type: z.string(),
-			image: z.string().optional(),
+			image: z.string().nullish(),
 			volumes: z
 				.record(
 					z.string(),
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						boot: z.boolean().optional(),
 						name: z.string().optional(),
 						size: z.number().int().optional(),
@@ -545,21 +547,23 @@ export const scalewayEndpointInputSchemas = {
 							])
 							.optional(),
 						base_snapshot: z.string().optional(),
-						organization: z.string().optional(),
-						project: z.string().optional(),
+						organization: z.string().nullish(),
+						project: z.string().nullish(),
 					}),
 				)
 				.optional(),
 			enable_ipv6: z.boolean().optional(),
-			public_ip: z.string().optional(),
-			public_ips: z.array(z.json()).optional(),
+			public_ip: z.string().nullish(),
+			public_ips: z.array(z.json()).nullish(),
 			boot_type: z.enum(['local', 'bootscript', 'rescue']).optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
-			security_group: z.string().optional(),
-			placement_group: z.string().optional(),
-			admin_password_encryption_ssh_key_id: z.string().optional(),
+			security_group: z.string().nullish(),
+			placement_group: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number().int()])
+				.optional(),
 			protected: z.boolean().optional(),
 		}),
 	}),
@@ -568,16 +572,16 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
+			name: z.string().nullish(),
 			boot_type: z.enum(['local', 'bootscript', 'rescue']).optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 			volumes: z
 				.record(
 					z.string(),
 					z.strictObject({
-						id: z.string().optional(),
+						id: z.union([z.string(), z.number().int()]).optional(),
 						boot: z.boolean().optional(),
-						name: z.string().optional(),
+						name: z.string().nullish(),
 						size: z.number().int().optional(),
 						volume_type: z
 							.enum([
@@ -595,21 +599,23 @@ export const scalewayEndpointInputSchemas = {
 					}),
 				)
 				.optional(),
-			dynamic_ip_required: z.boolean().optional(),
-			routed_ip_enabled: z.boolean().optional(),
-			public_ips: z.array(z.json()).optional(),
-			enable_ipv6: z.boolean().optional(),
-			protected: z.boolean().optional(),
+			dynamic_ip_required: z.boolean().nullish(),
+			routed_ip_enabled: z.boolean().nullish(),
+			public_ips: z.array(z.json()).nullish(),
+			enable_ipv6: z.boolean().nullish(),
+			protected: z.boolean().nullish(),
 			security_group: z
 				.strictObject({
-					id: z.string().optional(),
-					name: z.string().optional(),
+					id: z.union([z.string(), z.number().int()]).optional(),
+					name: z.string().nullish(),
 				})
 				.optional(),
 			placement_group: z.string().nullish(),
-			private_nics: z.array(z.json()).optional(),
-			commercial_type: z.string().optional(),
-			admin_password_encryption_ssh_key_id: z.string().optional(),
+			private_nics: z.array(z.json()).nullish(),
+			commercial_type: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number().int()])
+				.optional(),
 		}),
 	}),
 	'servers.delete': z.strictObject({ zone: pathId, server_id: pathId }),
@@ -632,7 +638,7 @@ export const scalewayEndpointInputSchemas = {
 					'enable_routed_ip',
 				])
 				.optional(),
-			name: z.string().optional(),
+			name: z.string().nullish(),
 			volumes: z
 				.record(
 					z.string(),
@@ -643,23 +649,25 @@ export const scalewayEndpointInputSchemas = {
 					}),
 				)
 				.optional(),
-			disable_ipv6: z.boolean().optional(),
+			disable_ipv6: z.boolean().nullish(),
 		}),
 	}),
 	'servers.attachFileSystem': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
-		body: z.strictObject({ filesystem_id: z.string().optional() }),
+		body: z.strictObject({
+			filesystem_id: z.union([z.string(), z.number().int()]).optional(),
+		}),
 	}),
 	'servers.attachVolume': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
-			volume_id: z.string().optional(),
+			volume_id: z.union([z.string(), z.number().int()]).optional(),
 			volume_type: z
 				.enum(['unknown_volume_type', 'l_ssd', 'b_ssd', 'sbs_volume'])
 				.optional(),
-			boot: z.boolean().optional(),
+			boot: z.boolean().nullish(),
 		}),
 	}),
 	'servers.listCompatibleTypes': z.strictObject({
@@ -669,12 +677,16 @@ export const scalewayEndpointInputSchemas = {
 	'servers.detachFileSystem': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
-		body: z.strictObject({ filesystem_id: z.string().optional() }),
+		body: z.strictObject({
+			filesystem_id: z.union([z.string(), z.number().int()]).optional(),
+		}),
 	}),
 	'servers.detachVolume': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
-		body: z.strictObject({ volume_id: z.string().optional() }),
+		body: z.strictObject({
+			volume_id: z.union([z.string(), z.number().int()]).optional(),
+		}),
 	}),
 	'servers.listPrivateNics': z.strictObject({
 		zone: pathId,
@@ -687,7 +699,7 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
-			private_network_id: z.string(),
+			private_network_id: z.union([z.string(), z.number().int()]),
 			tags: z.array(z.string()).optional(),
 			ipam_ip_ids: z.array(z.string()).optional(),
 		}),
@@ -701,7 +713,7 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		server_id: pathId,
 		private_nic_id: pathId,
-		body: z.strictObject({ tags: z.array(z.json()).optional() }),
+		body: z.strictObject({ tags: z.array(z.json()).nullish() }),
 	}),
 	'servers.deletePrivateNic': z.strictObject({
 		zone: pathId,
@@ -716,22 +728,22 @@ export const scalewayEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		name: z.string().optional(),
 		tags: z.string().optional(),
-		base_volume_id: z.string().optional(),
+		base_volume_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'snapshots.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			volume_id: z.string().optional(),
-			tags: z.array(z.json()).optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			volume_id: z.union([z.string(), z.number().int()]).optional(),
+			tags: z.array(z.json()).nullish(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			volume_type: z
 				.enum(['unknown_volume_type', 'l_ssd', 'b_ssd', 'unified'])
 				.optional(),
-			bucket: z.string().optional(),
-			key: z.string().optional(),
-			size: z.number().int().optional(),
+			bucket: z.string().nullish(),
+			key: z.string().nullish(),
+			size: z.number().int().nullish(),
 		}),
 	}),
 	'snapshots.get': z.strictObject({
@@ -742,7 +754,7 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		snapshot_id: pathId,
 		body: z.strictObject({
-			id: z.string().optional(),
+			id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			organization: z.string().optional(),
 			volume_type: z
@@ -768,22 +780,22 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 			base_volume: z
 				.strictObject({
-					id: z.string().optional(),
+					id: z.union([z.string(), z.number().int()]).optional(),
 					name: z.string().optional(),
 				})
 				.optional(),
-			creation_date: z.string().optional(),
-			modification_date: z.string().optional(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
 			project: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 		}),
 	}),
 	'snapshots.update': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			name: z.string().nullish(),
+			tags: z.array(z.json()).nullish(),
 		}),
 	}),
 	'snapshots.delete': z.strictObject({
@@ -821,8 +833,8 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			organization: z.string().optional(),
-			project: z.string().optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
 			tags: z.array(z.string()).optional(),
 			volume_type: z
 				.enum([
@@ -834,8 +846,8 @@ export const scalewayEndpointInputSchemas = {
 					'sbs_snapshot',
 				])
 				.optional(),
-			size: z.number().int().optional(),
-			base_snapshot: z.string().optional(),
+			size: z.number().int().nullish(),
+			base_snapshot: z.string().nullish(),
 		}),
 	}),
 	'volumes.set': z.strictObject({
@@ -843,7 +855,7 @@ export const scalewayEndpointInputSchemas = {
 		id: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
-			tags: z.array(z.json()).optional(),
+			tags: z.array(z.json()).nullish(),
 			export_uri: z.string().optional(),
 			size: z.number().int().optional(),
 			volume_type: z
@@ -856,13 +868,13 @@ export const scalewayEndpointInputSchemas = {
 					'sbs_snapshot',
 				])
 				.optional(),
-			creation_date: z.string().optional(),
-			modification_date: z.string().optional(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
 			organization: z.string().optional(),
 			project: z.string().optional(),
 			server: z
 				.strictObject({
-					id: z.string().optional(),
+					id: z.union([z.string(), z.number().int()]).optional(),
 					name: z.string().optional(),
 				})
 				.optional(),
@@ -885,12 +897,62 @@ export const scalewayEndpointInputSchemas = {
 		zone: pathId,
 		volume_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
-			tags: z.array(z.json()).optional(),
-			size: z.number().int().optional(),
+			name: z.string().nullish(),
+			tags: z.array(z.json()).nullish(),
+			size: z.number().int().nullish(),
 		}),
 	}),
 	'volumes.delete': z.strictObject({ zone: pathId, volume_id: pathId }),
+	'images.createWithVisibility': z.strictObject({
+		zone: pathId,
+		body: z.strictObject({
+			name: z.string().optional(),
+			root_volume: z.string(),
+			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']),
+			extra_volumes: z
+				.record(
+					z.string(),
+					z.strictObject({
+						id: z.union([z.string(), z.number().int()]).optional(),
+						name: z.string().optional(),
+						size: z.number().int().optional(),
+						volume_type: z
+							.enum([
+								'l_ssd',
+								'b_ssd',
+								'unified',
+								'scratch',
+								'sbs_volume',
+								'sbs_snapshot',
+							])
+							.optional(),
+						organization: z.string().nullish(),
+						project: z.string().nullish(),
+					}),
+				)
+				.optional(),
+			organization: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).optional(),
+			public: z.boolean().nullish(),
+		}),
+	}),
+	'images.changeVisibility': z.strictObject({
+		zone: pathId,
+		image_id: pathId,
+		body: z.strictObject({
+			name: z.string().nullish(),
+			arch: z.enum(['unknown_arch', 'x86_64', 'arm', 'arm64']).optional(),
+			extra_volumes: z
+				.record(
+					z.string(),
+					z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+				)
+				.optional(),
+			tags: z.array(z.json()).nullish(),
+			public: z.boolean().nullish(),
+		}),
+	}),
 };
 export const scalewayEndpointOutputSchemas = {
 	'blockMigration.checkOrganizationQuotas': z.null(),
@@ -915,7 +977,7 @@ export const scalewayEndpointOutputSchemas = {
 	'images.list': z.looseObject({
 		images: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 			}),
@@ -923,18 +985,23 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'images.create': z.looseObject({
 		image: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			arch: z.string().nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
-			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			extra_volumes: z.looseObject({}).nullish(),
 			from_server: z.string().nullish(),
 			organization: z.string().nullish(),
 			public: z.boolean().nullish(),
 			root_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			project: z.string().nullish(),
@@ -944,18 +1011,23 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'images.set': z.looseObject({
 		image: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			arch: z.string().nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
-			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			extra_volumes: z.looseObject({}).nullish(),
 			from_server: z.string().nullish(),
 			organization: z.string().nullish(),
 			public: z.boolean().nullish(),
 			root_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			project: z.string().nullish(),
@@ -965,18 +1037,23 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'images.get': z.looseObject({
 		image: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			arch: z.string().nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
-			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			extra_volumes: z.looseObject({}).nullish(),
 			from_server: z.string().nullish(),
 			organization: z.string().nullish(),
 			public: z.boolean().nullish(),
 			root_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			project: z.string().nullish(),
@@ -986,18 +1063,23 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'images.update': z.looseObject({
 		image: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			arch: z.string().nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
-			default_bootscript: z.looseObject({ id: z.string().nullish() }).nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			extra_volumes: z.looseObject({}).nullish(),
 			from_server: z.string().nullish(),
 			organization: z.string().nullish(),
 			public: z.boolean().nullish(),
 			root_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1009,7 +1091,7 @@ export const scalewayEndpointOutputSchemas = {
 	'ips.list': z.looseObject({
 		ips: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				address: z.string().nullish(),
 				type: z.string().nullish(),
 				state: z.string().nullish(),
@@ -1018,11 +1100,14 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'ips.create': z.looseObject({
 		ip: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			address: z.string().nullish(),
 			reverse: z.string().nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			organization: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
@@ -1030,18 +1115,21 @@ export const scalewayEndpointOutputSchemas = {
 			type: z.string().nullish(),
 			state: z.string().nullish(),
 			prefix: z.string().nullish(),
-			ipam_id: z.string().nullish(),
+			ipam_id: z.union([z.string(), z.number()]).nullish(),
 			zone: z.string().nullish(),
 		}),
 	}),
 	'ips.releaseToIpam': z.null(),
 	'ips.get': z.looseObject({
 		ip: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			address: z.string().nullish(),
 			reverse: z.string().nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			organization: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
@@ -1049,17 +1137,20 @@ export const scalewayEndpointOutputSchemas = {
 			type: z.string().nullish(),
 			state: z.string().nullish(),
 			prefix: z.string().nullish(),
-			ipam_id: z.string().nullish(),
+			ipam_id: z.union([z.string(), z.number()]).nullish(),
 			zone: z.string().nullish(),
 		}),
 	}),
 	'ips.update': z.looseObject({
 		ip: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			address: z.string().nullish(),
 			reverse: z.string().nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			organization: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
@@ -1067,19 +1158,22 @@ export const scalewayEndpointOutputSchemas = {
 			type: z.string().nullish(),
 			state: z.string().nullish(),
 			prefix: z.string().nullish(),
-			ipam_id: z.string().nullish(),
+			ipam_id: z.union([z.string(), z.number()]).nullish(),
 			zone: z.string().nullish(),
 		}),
 	}),
 	'ips.delete': z.null(),
 	'placementGroups.list': z.looseObject({
 		placement_groups: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1092,7 +1186,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'placementGroups.get': z.looseObject({
 		placement_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1105,7 +1199,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'placementGroups.set': z.looseObject({
 		placement_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1118,7 +1212,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'placementGroups.update': z.looseObject({
 		placement_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1132,17 +1226,26 @@ export const scalewayEndpointOutputSchemas = {
 	'placementGroups.delete': z.null(),
 	'placementGroups.getServers': z.looseObject({
 		servers: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'placementGroups.replaceServers': z.looseObject({
 		servers: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'placementGroups.updateServers': z.looseObject({
 		servers: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'products.listServerTypes': z.looseObject({
@@ -1157,7 +1260,7 @@ export const scalewayEndpointOutputSchemas = {
 	'securityGroups.list': z.looseObject({
 		security_groups: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 			}),
@@ -1165,7 +1268,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.create': z.looseObject({
 		security_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			enable_default_security: z.boolean().nullish(),
@@ -1186,7 +1289,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.set': z.looseObject({
 		security_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			enable_default_security: z.boolean().nullish(),
@@ -1207,7 +1310,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.get': z.looseObject({
 		security_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			enable_default_security: z.boolean().nullish(),
@@ -1228,7 +1331,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.update': z.looseObject({
 		security_group: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			enable_default_security: z.boolean().nullish(),
@@ -1249,11 +1352,13 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.delete': z.null(),
 	'securityGroups.listRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.string().nullish() })),
+		rules: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 	}),
 	'securityGroups.createRule': z.looseObject({
 		rule: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			protocol: z.string().nullish(),
 			direction: z.string().nullish(),
 			action: z.string().nullish(),
@@ -1266,11 +1371,13 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'securityGroups.setRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.string().nullish() })),
+		rules: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 	}),
 	'securityGroups.getRule': z.looseObject({
 		rule: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			protocol: z.string().nullish(),
 			direction: z.string().nullish(),
 			action: z.string().nullish(),
@@ -1284,7 +1391,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.setRule': z.looseObject({
 		rule: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			protocol: z.string().nullish(),
 			direction: z.string().nullish(),
 			action: z.string().nullish(),
@@ -1298,7 +1405,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.updateRule': z.looseObject({
 		rule: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			protocol: z.string().nullish(),
 			direction: z.string().nullish(),
 			action: z.string().nullish(),
@@ -1312,12 +1419,14 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'securityGroups.deleteRule': z.null(),
 	'securityGroups.listDefaultRules': z.looseObject({
-		rules: z.array(z.looseObject({ id: z.string().nullish() })),
+		rules: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 	}),
 	'servers.list': z.looseObject({
 		servers: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 			}),
@@ -1325,7 +1434,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.create': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1339,7 +1448,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1348,7 +1457,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1362,17 +1471,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1380,7 +1497,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.get': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1394,7 +1511,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1403,7 +1520,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1417,17 +1534,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1435,7 +1560,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.update': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1449,7 +1574,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1458,7 +1583,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1472,17 +1597,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1492,7 +1625,7 @@ export const scalewayEndpointOutputSchemas = {
 	'servers.listActions': z.looseObject({ actions: z.array(z.string()) }),
 	'servers.runAction': z.looseObject({
 		task: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
 			progress: numeric.nullish(),
 			started_at: z.string().nullish(),
@@ -1505,7 +1638,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.attachFileSystem': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1519,7 +1652,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1528,7 +1661,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1542,17 +1675,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1560,7 +1701,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.attachVolume': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1574,7 +1715,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1583,7 +1724,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1597,17 +1738,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1618,7 +1767,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.detachFileSystem': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1632,7 +1781,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1641,7 +1790,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1655,17 +1804,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1673,7 +1830,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.detachVolume': z.looseObject({
 		server: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1687,7 +1844,7 @@ export const scalewayEndpointOutputSchemas = {
 			hostname: z.string().nullish(),
 			image: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1696,7 +1853,7 @@ export const scalewayEndpointOutputSchemas = {
 			private_ip: z.string().nullish(),
 			public_ip: z
 				.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					address: z.string().nullish(),
 					state: z.string().nullish(),
 				})
@@ -1710,17 +1867,25 @@ export const scalewayEndpointOutputSchemas = {
 			boot_type: z.string().nullish(),
 			volumes: z.looseObject({}).nullish(),
 			security_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			maintenances: z.array(z.json()).nullish(),
 			state_detail: z.string().nullish(),
 			arch: z.string().nullish(),
 			placement_group: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			private_nics: z.array(z.json()).nullish(),
 			zone: z.string().nullish(),
-			admin_password_encryption_ssh_key_id: z.string().nullish(),
+			admin_password_encryption_ssh_key_id: z
+				.union([z.string(), z.number()])
+				.nullish(),
 			filesystems: z.array(z.json()).nullish(),
 			end_of_service: z.boolean().nullish(),
 			dns: z.string().nullish(),
@@ -1728,15 +1893,18 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.listPrivateNics': z.looseObject({
 		private_nics: z.array(
-			z.looseObject({ id: z.string().nullish(), state: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				state: z.string().nullish(),
+			}),
 		),
 		total_count: numeric.nullish(),
 	}),
 	'servers.createPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
-			id: z.string().nullish(),
-			server_id: z.string().nullish(),
-			private_network_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			server_id: z.union([z.string(), z.number()]).nullish(),
+			private_network_id: z.union([z.string(), z.number()]).nullish(),
 			mac_address: z.string().nullish(),
 			state: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
@@ -1747,9 +1915,9 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'servers.getPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
-			id: z.string().nullish(),
-			server_id: z.string().nullish(),
-			private_network_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			server_id: z.union([z.string(), z.number()]).nullish(),
+			private_network_id: z.union([z.string(), z.number()]).nullish(),
 			mac_address: z.string().nullish(),
 			state: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
@@ -1759,9 +1927,9 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 	}),
 	'servers.updatePrivateNic': z.looseObject({
-		id: z.string(),
-		server_id: z.string().nullish(),
-		private_network_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		server_id: z.union([z.string(), z.number()]).nullish(),
+		private_network_id: z.union([z.string(), z.number()]).nullish(),
 		mac_address: z.string().nullish(),
 		state: z.string().nullish(),
 		tags: z.array(z.string()).nullish(),
@@ -1773,7 +1941,7 @@ export const scalewayEndpointOutputSchemas = {
 	'snapshots.list': z.looseObject({
 		snapshots: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 			}),
@@ -1781,7 +1949,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1790,7 +1958,10 @@ export const scalewayEndpointOutputSchemas = {
 			size: numeric.nullish(),
 			state: z.string().nullish(),
 			base_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
@@ -1799,7 +1970,7 @@ export const scalewayEndpointOutputSchemas = {
 		}),
 		task: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				description: z.string().nullish(),
 				progress: numeric.nullish(),
 				started_at: z.string().nullish(),
@@ -1813,7 +1984,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'snapshots.get': z.looseObject({
 		snapshot: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1822,7 +1993,10 @@ export const scalewayEndpointOutputSchemas = {
 			size: numeric.nullish(),
 			state: z.string().nullish(),
 			base_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
@@ -1832,7 +2006,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'snapshots.set': z.looseObject({
 		snapshot: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1841,7 +2015,10 @@ export const scalewayEndpointOutputSchemas = {
 			size: numeric.nullish(),
 			state: z.string().nullish(),
 			base_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
@@ -1851,7 +2028,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'snapshots.update': z.looseObject({
 		snapshot: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			organization: z.string().nullish(),
 			project: z.string().nullish(),
@@ -1860,7 +2037,10 @@ export const scalewayEndpointOutputSchemas = {
 			size: numeric.nullish(),
 			state: z.string().nullish(),
 			base_volume: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			creation_date: z.string().nullish(),
 			modification_date: z.string().nullish(),
@@ -1871,7 +2051,7 @@ export const scalewayEndpointOutputSchemas = {
 	'snapshots.delete': z.null(),
 	'snapshots.export': z.looseObject({
 		task: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
 			progress: numeric.nullish(),
 			started_at: z.string().nullish(),
@@ -1885,7 +2065,7 @@ export const scalewayEndpointOutputSchemas = {
 	'volumes.list': z.looseObject({
 		volumes: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 			}),
@@ -1893,7 +2073,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'volumes.create': z.looseObject({
 		volume: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			export_uri: z.string().nullish(),
 			size: numeric.nullish(),
@@ -1904,7 +2084,10 @@ export const scalewayEndpointOutputSchemas = {
 			project: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			zone: z.string().nullish(),
@@ -1912,7 +2095,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'volumes.set': z.looseObject({
 		volume: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			export_uri: z.string().nullish(),
 			size: numeric.nullish(),
@@ -1923,7 +2106,10 @@ export const scalewayEndpointOutputSchemas = {
 			project: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			zone: z.string().nullish(),
@@ -1931,7 +2117,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'volumes.get': z.looseObject({
 		volume: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			export_uri: z.string().nullish(),
 			size: numeric.nullish(),
@@ -1942,7 +2128,10 @@ export const scalewayEndpointOutputSchemas = {
 			project: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			zone: z.string().nullish(),
@@ -1950,7 +2139,7 @@ export const scalewayEndpointOutputSchemas = {
 	}),
 	'volumes.update': z.looseObject({
 		volume: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			export_uri: z.string().nullish(),
 			size: numeric.nullish(),
@@ -1961,11 +2150,66 @@ export const scalewayEndpointOutputSchemas = {
 			project: z.string().nullish(),
 			tags: z.array(z.string()).nullish(),
 			server: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			state: z.string().nullish(),
 			zone: z.string().nullish(),
 		}),
 	}),
 	'volumes.delete': z.null(),
+	'images.createWithVisibility': z.looseObject({
+		image: z.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
+	}),
+	'images.changeVisibility': z.looseObject({
+		image: z.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			arch: z.string().nullish(),
+			creation_date: z.string().nullish(),
+			modification_date: z.string().nullish(),
+			default_bootscript: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
+			extra_volumes: z.looseObject({}).nullish(),
+			from_server: z.string().nullish(),
+			organization: z.string().nullish(),
+			public: z.boolean().nullish(),
+			root_volume: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
+				.nullish(),
+			state: z.string().nullish(),
+			project: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			zone: z.string().nullish(),
+		}),
+	}),
 };

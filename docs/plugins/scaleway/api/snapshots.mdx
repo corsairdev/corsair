@@ -13,7 +13,7 @@ Part of the [Scaleway API reference](/plugins/scaleway/api), which lists every o
 
 `snapshots.create`
 
-Create a snapshot from a specified volume or from a QCOW2 file.
+Create a snapshot from a specified volume or from a QCOW2 file in a specified Availability Zone.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.scaleway.api.snapshots.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -37,14 +37,14 @@ await corsair.scaleway.api.snapshots.create({
 ```text
 {
   name?: string,
-  volume_id?: string,
-  tags?: JsonValue[],
-  organization?: string,
-  project?: string,
+  volume_id?: string | number,
+  tags?: JsonValue[] | null,
+  organization?: string | null,
+  project?: string | null,
   volume_type?: unknown_volume_type | l_ssd | b_ssd | unified,
-  bucket?: string,
-  key?: string,
-  size?: number
+  bucket?: string | null,
+  key?: string | null,
+  size?: number | null
 }
 ```
 </Accordion>
@@ -64,7 +64,7 @@ await corsair.scaleway.api.snapshots.create({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   organization?: string | null,
   project?: string | null,
@@ -73,7 +73,7 @@ await corsair.scaleway.api.snapshots.create({
   size?: number | string | null,
   state?: string | null,
   base_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   creation_date?: string | null,
@@ -88,7 +88,7 @@ await corsair.scaleway.api.snapshots.create({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   description?: string | null,
   progress?: number | string | null,
   started_at?: string | null,
@@ -110,7 +110,7 @@ await corsair.scaleway.api.snapshots.create({
 
 `snapshots.delete`
 
-Delete a snapshot.
+Delete the snapshot with the specified ID.
 
 **Risk:** `destructive`
 
@@ -122,8 +122,8 @@ await corsair.scaleway.api.snapshots.delete({ zone: 'fr-par-1', snapshot_id: '01
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `snapshot_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `snapshot_id` | `string \| number` | Yes | — |
 
 
 
@@ -136,7 +136,7 @@ await corsair.scaleway.api.snapshots.delete({ zone: 'fr-par-1', snapshot_id: '01
 
 `snapshots.export`
 
-Export a snapshot.
+Export a snapshot to a specified Object Storage bucket in the same region.
 
 **Risk:** `destructive`
 
@@ -152,8 +152,8 @@ await corsair.scaleway.api.snapshots.export({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `snapshot_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `snapshot_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -181,7 +181,7 @@ await corsair.scaleway.api.snapshots.export({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   description?: string | null,
   progress?: number | string | null,
   started_at?: string | null,
@@ -203,7 +203,7 @@ await corsair.scaleway.api.snapshots.export({
 
 `snapshots.get`
 
-Get a snapshot.
+Get details of a snapshot with the specified ID.
 
 **Risk:** `read`
 
@@ -215,8 +215,8 @@ await corsair.scaleway.api.snapshots.get({ zone: 'fr-par-1', snapshot_id: '01234
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `snapshot_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `snapshot_id` | `string \| number` | Yes | — |
 
 
 
@@ -231,7 +231,7 @@ await corsair.scaleway.api.snapshots.get({ zone: 'fr-par-1', snapshot_id: '01234
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   organization?: string | null,
   project?: string | null,
@@ -240,7 +240,7 @@ await corsair.scaleway.api.snapshots.get({ zone: 'fr-par-1', snapshot_id: '01234
   size?: number | string | null,
   state?: string | null,
   base_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   creation_date?: string | null,
@@ -260,7 +260,7 @@ await corsair.scaleway.api.snapshots.get({ zone: 'fr-par-1', snapshot_id: '01234
 
 `snapshots.list`
 
-List snapshots.
+List all snapshots of an Organization in a specified Availability Zone.
 
 **Risk:** `read`
 
@@ -272,14 +272,14 @@ await corsair.scaleway.api.snapshots.list({ zone: 'fr-par-1', per_page: 1, page:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
 | `organization` | `string` | No | — |
 | `project` | `string` | No | — |
 | `per_page` | `number` | No | — |
 | `page` | `number` | No | — |
 | `name` | `string` | No | — |
 | `tags` | `string` | No | — |
-| `base_volume_id` | `string` | No | — |
+| `base_volume_id` | `string \| number` | No | — |
 
 
 
@@ -294,7 +294,7 @@ await corsair.scaleway.api.snapshots.list({ zone: 'fr-par-1', per_page: 1, page:
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   state?: string | null
 }[]
@@ -310,7 +310,7 @@ await corsair.scaleway.api.snapshots.list({ zone: 'fr-par-1', per_page: 1, page:
 
 `snapshots.set`
 
-Set snapshot.
+Replace all the properties of a snapshot.
 
 **Risk:** `destructive`
 
@@ -326,8 +326,8 @@ await corsair.scaleway.api.snapshots.set({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `snapshot_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `snapshot_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -335,20 +335,20 @@ await corsair.scaleway.api.snapshots.set({
 
 ```text
 {
-  id?: string,
+  id?: string | number,
   name?: string,
   organization?: string,
   volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
   size?: number,
   state?: available | snapshotting | error | invalid_data | importing | exporting,
   base_volume?: {
-    id?: string,
+    id?: string | number,
     name?: string
   },
-  creation_date?: string,
-  modification_date?: string,
+  creation_date?: string | null,
+  modification_date?: string | null,
   project?: string,
-  tags?: JsonValue[]
+  tags?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -367,7 +367,7 @@ await corsair.scaleway.api.snapshots.set({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   organization?: string | null,
   project?: string | null,
@@ -376,7 +376,7 @@ await corsair.scaleway.api.snapshots.set({
   size?: number | string | null,
   state?: string | null,
   base_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   creation_date?: string | null,
@@ -396,7 +396,7 @@ await corsair.scaleway.api.snapshots.set({
 
 `snapshots.update`
 
-Update a snapshot.
+Update the properties of a snapshot.
 
 **Risk:** `write`
 
@@ -412,8 +412,8 @@ await corsair.scaleway.api.snapshots.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `snapshot_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `snapshot_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -421,8 +421,8 @@ await corsair.scaleway.api.snapshots.update({
 
 ```text
 {
-  name?: string,
-  tags?: JsonValue[]
+  name?: string | null,
+  tags?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -441,7 +441,7 @@ await corsair.scaleway.api.snapshots.update({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   organization?: string | null,
   project?: string | null,
@@ -450,7 +450,7 @@ await corsair.scaleway.api.snapshots.update({
   size?: number | string | null,
   state?: string | null,
   base_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   creation_date?: string | null,

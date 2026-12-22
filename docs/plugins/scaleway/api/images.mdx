@@ -1,7 +1,7 @@
 ---
 title: "Scaleway API: Images"
 sidebarTitle: "Images"
-description: "Scaleway API reference for Images: 6 `scaleway.api.*` operations with input and output types."
+description: "Scaleway API reference for Images: 8 `scaleway.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,18 +9,19 @@ robots: "noindex"
 Part of the [Scaleway API reference](/plugins/scaleway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## create
+## changeVisibility
 
-`images.create`
+`images.changeVisibility`
 
-Create an Instance image.
+Set image visibility. A public image can be used outside the project.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.scaleway.api.images.create({
+await corsair.scaleway.api.images.changeVisibility({
 	zone: 'fr-par-1',
-	body: { root_volume: 'example', arch: 'unknown_arch' },
+	image_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'archive', public: true },
 });
 ```
 
@@ -28,7 +29,8 @@ await corsair.scaleway.api.images.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `image_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -36,21 +38,13 @@ await corsair.scaleway.api.images.create({
 
 ```text
 {
-  name?: string,
-  root_volume: string,
-  arch: unknown_arch | x86_64 | arm | arm64,
+  name?: string | null,
+  arch?: unknown_arch | x86_64 | arm | arm64,
   extra_volumes?: Record<string, {
-    id?: string,
-    name?: string,
-    size?: number,
-    volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
-    organization?: string,
-    project?: string
+    id: string | number
   }>,
-  organization?: string,
-  project?: string,
-  tags?: string[],
-  public?: boolean
+  tags?: JsonValue[] | null,
+  public?: boolean | null
 }
 ```
 </Accordion>
@@ -69,13 +63,13 @@ await corsair.scaleway.api.images.create({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   arch?: string | null,
   creation_date?: string | null,
   modification_date?: string | null,
   default_bootscript?: {
-    id?: string | null
+    id?: string | number | null
   } | null,
   extra_volumes?: {
   } | null,
@@ -83,7 +77,191 @@ await corsair.scaleway.api.images.create({
   organization?: string | null,
   public?: boolean | null,
   root_volume?: {
-    id?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`images.create`
+
+Create an image from a snapshot without making it public.
+
+**Risk:** `write`
+
+```ts
+await corsair.scaleway.api.images.create({
+	zone: 'fr-par-1',
+	body: { root_volume: 'example', arch: 'unknown_arch', name: 'archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  root_volume: string,
+  arch: unknown_arch | x86_64 | arm | arm64,
+  extra_volumes?: Record<string, {
+    id?: string | number,
+    name?: string,
+    size?: number,
+    volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
+    organization?: string | null,
+    project?: string | null
+  }>,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  arch?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  default_bootscript?: {
+    id?: string | number | null
+  } | null,
+  extra_volumes?: {
+  } | null,
+  from_server?: string | null,
+  organization?: string | null,
+  public?: boolean | null,
+  root_volume?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  state?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithVisibility
+
+`images.createWithVisibility`
+
+Set image visibility. A public image can be used outside the project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.images.createWithVisibility({
+	zone: 'fr-par-1',
+	body: {
+		root_volume: 'example',
+		arch: 'unknown_arch',
+		name: 'archive',
+		public: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  root_volume: string,
+  arch: unknown_arch | x86_64 | arm | arm64,
+  extra_volumes?: Record<string, {
+    id?: string | number,
+    name?: string,
+    size?: number,
+    volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
+    organization?: string | null,
+    project?: string | null
+  }>,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[],
+  public?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  arch?: string | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  default_bootscript?: {
+    id?: string | number | null
+  } | null,
+  extra_volumes?: {
+  } | null,
+  from_server?: string | null,
+  organization?: string | null,
+  public?: boolean | null,
+  root_volume?: {
+    id?: string | number | null,
     name?: string | null
   } | null,
   state?: string | null,
@@ -103,7 +281,7 @@ await corsair.scaleway.api.images.create({
 
 `images.delete`
 
-Delete an Instance image.
+Delete the image with the specified ID.
 
 **Risk:** `destructive`
 
@@ -115,8 +293,8 @@ await corsair.scaleway.api.images.delete({ zone: 'fr-par-1', image_id: '01234567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `image_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `image_id` | `string \| number` | Yes | — |
 
 
 
@@ -129,7 +307,7 @@ await corsair.scaleway.api.images.delete({ zone: 'fr-par-1', image_id: '01234567
 
 `images.get`
 
-Get an Instance image.
+Get details of an image with the specified ID.
 
 **Risk:** `read`
 
@@ -141,8 +319,8 @@ await corsair.scaleway.api.images.get({ zone: 'fr-par-1', image_id: '01234567-89
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `image_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `image_id` | `string \| number` | Yes | — |
 
 
 
@@ -157,13 +335,13 @@ await corsair.scaleway.api.images.get({ zone: 'fr-par-1', image_id: '01234567-89
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   arch?: string | null,
   creation_date?: string | null,
   modification_date?: string | null,
   default_bootscript?: {
-    id?: string | null
+    id?: string | number | null
   } | null,
   extra_volumes?: {
   } | null,
@@ -171,7 +349,7 @@ await corsair.scaleway.api.images.get({ zone: 'fr-par-1', image_id: '01234567-89
   organization?: string | null,
   public?: boolean | null,
   root_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   state?: string | null,
@@ -191,7 +369,7 @@ await corsair.scaleway.api.images.get({ zone: 'fr-par-1', image_id: '01234567-89
 
 `images.list`
 
-List Instance images.
+List all existing Instance images.
 
 **Risk:** `read`
 
@@ -203,7 +381,7 @@ await corsair.scaleway.api.images.list({ zone: 'fr-par-1', per_page: 1, page: 1 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
 | `organization` | `string` | No | — |
 | `per_page` | `number` | No | — |
 | `page` | `number` | No | — |
@@ -226,7 +404,7 @@ await corsair.scaleway.api.images.list({ zone: 'fr-par-1', per_page: 1, page: 1 
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   state?: string | null
 }[]
@@ -242,7 +420,7 @@ await corsair.scaleway.api.images.list({ zone: 'fr-par-1', per_page: 1, page: 1 
 
 `images.set`
 
-Update image.
+Replace all image properties with an image message.
 
 **Risk:** `destructive`
 
@@ -258,8 +436,8 @@ await corsair.scaleway.api.images.set({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -269,14 +447,14 @@ await corsair.scaleway.api.images.set({
 {
   name?: string,
   arch?: unknown_arch | x86_64 | arm | arm64,
-  creation_date?: string,
-  modification_date?: string,
+  creation_date?: string | null,
+  modification_date?: string | null,
   default_bootscript?: {
     architecture?: unknown_arch | x86_64 | arm | arm64,
     bootcmdargs?: string,
     default?: boolean,
     dtb?: string,
-    id?: string,
+    id?: string | number,
     initrd?: string,
     kernel?: string,
     organization?: string,
@@ -286,18 +464,18 @@ await corsair.scaleway.api.images.set({
     zone?: string
   },
   extra_volumes?: Record<string, {
-    id?: string,
+    id?: string | number,
     name?: string,
     export_uri?: string,
     size?: number,
     volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot,
-    creation_date?: string,
-    modification_date?: string,
+    creation_date?: string | null,
+    modification_date?: string | null,
     organization?: string,
     project?: string,
-    tags?: string[],
+    tags?: string[] | null,
     server?: {
-      id?: string,
+      id?: string | number,
       name?: string
     },
     state?: available | snapshotting | fetching | saving | attaching | resizing | hotsyncing | error,
@@ -307,14 +485,14 @@ await corsair.scaleway.api.images.set({
   organization?: string,
   public?: boolean,
   root_volume?: {
-    id?: string,
+    id?: string | number,
     name?: string,
     size?: number,
     volume_type?: l_ssd | b_ssd | unified | scratch | sbs_volume | sbs_snapshot
   },
   state?: available | creating | error,
   project?: string,
-  tags?: JsonValue[]
+  tags?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -333,13 +511,13 @@ await corsair.scaleway.api.images.set({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   arch?: string | null,
   creation_date?: string | null,
   modification_date?: string | null,
   default_bootscript?: {
-    id?: string | null
+    id?: string | number | null
   } | null,
   extra_volumes?: {
   } | null,
@@ -347,7 +525,7 @@ await corsair.scaleway.api.images.set({
   organization?: string | null,
   public?: boolean | null,
   root_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   state?: string | null,
@@ -367,7 +545,7 @@ await corsair.scaleway.api.images.set({
 
 `images.update`
 
-Update image.
+Edit image metadata without changing its visibility.
 
 **Risk:** `write`
 
@@ -375,7 +553,7 @@ Update image.
 await corsair.scaleway.api.images.update({
 	zone: 'fr-par-1',
 	image_id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: { name: 'archive' },
 });
 ```
 
@@ -383,8 +561,8 @@ await corsair.scaleway.api.images.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `zone` | `string` | Yes | — |
-| `image_id` | `string` | Yes | — |
+| `zone` | `string \| number` | Yes | — |
+| `image_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -392,13 +570,12 @@ await corsair.scaleway.api.images.update({
 
 ```text
 {
-  name?: string,
+  name?: string | null,
   arch?: unknown_arch | x86_64 | arm | arm64,
   extra_volumes?: Record<string, {
-    id: string
+    id: string | number
   }>,
-  tags?: JsonValue[],
-  public?: boolean
+  tags?: JsonValue[] | null
 }
 ```
 </Accordion>
@@ -417,13 +594,13 @@ await corsair.scaleway.api.images.update({
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   arch?: string | null,
   creation_date?: string | null,
   modification_date?: string | null,
   default_bootscript?: {
-    id?: string | null
+    id?: string | number | null
   } | null,
   extra_volumes?: {
   } | null,
@@ -431,7 +608,7 @@ await corsair.scaleway.api.images.update({
   organization?: string | null,
   public?: boolean | null,
   root_volume?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   state?: string | null,

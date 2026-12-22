@@ -52,7 +52,9 @@ export const endpoints = {
 			'blockMigration.checkOrganizationQuotas',
 		),
 	},
-	dashboard: { get: operation('dashboard.get') },
+	dashboard: {
+		get: operation('dashboard.get'),
+	},
 	images: {
 		list: operation('images.list'),
 		create: operation('images.create'),
@@ -60,6 +62,8 @@ export const endpoints = {
 		get: operation('images.get'),
 		update: operation('images.update'),
 		delete: operation('images.delete'),
+		createWithVisibility: operation('images.createWithVisibility'),
+		changeVisibility: operation('images.changeVisibility'),
 	},
 	ips: {
 		list: operation('ips.list'),
