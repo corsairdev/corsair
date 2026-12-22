@@ -55,6 +55,8 @@ async function readBytes(response: Response) {
 	}
 }
 
+// Each route has its own input and response schema. The shared transport
+// handles their values as unknown until the selected schema validates them.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -64,6 +66,7 @@ export async function send(
 
 	const route = routes[id];
 	if (
+		/webhook/i.test(id) ||
 		/^(connections|webhooks|repositories|writeRepositories|subscriptions)\./.test(
 			id,
 		)
@@ -172,28 +175,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -272,6 +261,8 @@ export async function send(
 		if (format === 'text') {
 			const value = await read(response);
 			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
+			if (id === 'esc.readEnvironment')
+				return { yaml: value, etag: response.headers.get('etag') ?? undefined };
 			return value;
 		}
 		if (format === 'binary') {
@@ -446,7 +437,7 @@ function checkDestinations(value: unknown, op: string, depth = 0) {
 			typeof item === 'string' &&
 			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
 		)
-			throw new Error('Enter the real password for ' + field);
+			throw new Error('Enter the real address and password for ' + field);
 		if (
 			![
 				'labels',

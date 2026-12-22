@@ -4629,7 +4629,7 @@ export const routes = {
 		method: 'GET',
 		riskLevel: 'read',
 		description:
-			'Read the YAML definition. Pulumi keeps secret values encrypted.',
+			'Read the encrypted YAML and the optional etag to pass as ifMatch on esc.updateEnvironment.',
 		fixed: {},
 		status: 200,
 		form: false,

@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { pulumi } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -570,10 +571,18 @@ it('reads encrypted YAML and sends the same definition with a revision precondit
 		update = fixture('esc.updateEnvironment');
 	const yaml = 'values:\\n  tag: example\\n';
 	mock
-		.mockResolvedValueOnce(new Response(yaml))
+		.mockResolvedValueOnce(new Response(yaml, { headers: { ETag: 'rev-1' } }))
 		.mockResolvedValueOnce(reply(update));
-	const definition = await call(get.id, get.args);
-	await call(update.id, { ...update.args, ifMatch: 'rev-1', body: definition });
+	const definition = (await call(get.id, get.args)) as {
+		yaml: string;
+		etag: string;
+	};
+	expect(definition.etag).toBe('rev-1');
+	await call(update.id, {
+		...update.args,
+		ifMatch: definition.etag,
+		body: definition.yaml,
+	});
 	const init = mock.mock.calls.at(-1)![1]!;
 	expect(new Headers(init.headers).get('If-Match')).toBe('rev-1');
 	expect(init.body).toBe(yaml);
@@ -602,4 +611,44 @@ it('keeps customer-defined fields nested in an editable record', async () => {
 			customerAttributes: customerFields,
 		}),
 	).toMatchObject({ customerAttributes: customerFields });
+});
+
+it('preserves the cursor without new deployment lines', async () => {
+	expect(
+		await receive('stacks.getDeploymentLogs', { nextToken: 'next' }),
+	).toEqual({ nextToken: 'next' });
+});
+it('requires a deployment operation and accepts ordinary environment strings', () => {
+	const c = fixture('deployments.create');
+	const body = { operationContext: { environmentVariables: { REGION: 'eu' } } };
+	expect(
+		endpointSchemas['deployments.create'].input.safeParse({ ...c.args, body })
+			.success,
+	).toBe(false);
+	expect(
+		endpointSchemas['deployments.create'].input.parse({
+			...c.args,
+			body: { ...body, operation: 'preview' },
+		}),
+	).toMatchObject({ body });
+});
+it.each([
+	'stacks.updateWebhook',
+	'hooks.updateOrganizationWebhook',
+	'esc.updateWebhook',
+	'stacks.createWebhook',
+	'hooks.createOrganizationWebhook',
+	'esc.createWebhook',
+] as const)('requires a real password before %s', async (id) => {
+	const c = fixture(id);
+	await expect(
+		call(id, {
+			...c.args,
+			body: {
+				...(c.args.body as object),
+				payloadUrl: 'https://receiver:***@example.org/event',
+			},
+		}),
+	).rejects.toThrow(/real address/);
+	expect(mock).not.toHaveBeenCalled();
 });

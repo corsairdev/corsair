@@ -1,3 +1,4 @@
+// Stack resources and outputs include provider-defined properties.
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -2740,11 +2741,14 @@ export const pulumiEndpointInputSchemas = {
 					environmentVariables: z
 						.record(
 							z.string(),
-							z.strictObject({
-								ciphertext: z.array(z.string()).optional(),
-								plaintext: z.string().optional(),
-								secret: z.string(),
-							}),
+							z.union([
+								z.string(),
+								z.strictObject({
+									ciphertext: z.array(z.string()).optional(),
+									plaintext: z.string().optional(),
+									secret: z.string(),
+								}),
+							]),
 						)
 						.optional(),
 					oidc: z
@@ -3030,16 +3034,14 @@ export const pulumiEndpointInputSchemas = {
 				})
 				.optional(),
 			inheritSettings: z.boolean().optional(),
-			operation: z
-				.enum([
-					'update',
-					'preview',
-					'destroy',
-					'refresh',
-					'detect-drift',
-					'remediate-drift',
-				])
-				.optional(),
+			operation: z.enum([
+				'update',
+				'preview',
+				'destroy',
+				'refresh',
+				'detect-drift',
+				'remediate-drift',
+			]),
 		}),
 	}),
 	'capabilities.get': z.strictObject({}),
@@ -3831,12 +3833,18 @@ export const pulumiEndpointInputSchemas = {
 		teamName: z.string().min(1),
 		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'template.getProjectTemplate': z.strictObject({ orgName: z.string().min(1) }),
+	'template.getProjectTemplate': z.strictObject({
+		orgName: z.string().min(1),
+		url: z.string().min(1).optional(),
+		project: z.string().min(1).optional(),
+	}),
 	'template.getOrgTemplateDownload': z.strictObject({
 		orgName: z.string().min(1),
+		url: z.string().min(1),
 	}),
 	'template.getOrgTemplateReadme': z.strictObject({
 		orgName: z.string().min(1),
+		url: z.string().min(1),
 	}),
 	'templates.createOrgTemplateCollection': z.strictObject({
 		orgName: z.string().min(1),
@@ -5619,7 +5627,22 @@ export const pulumiEndpointOutputSchemas = {
 		responsePermissionDescriptorRecord,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'roles.listAvailableScopes': z.record(z.string(), z.array(z.string())),
+	'roles.listAvailableScopes': z.record(
+		z.string(),
+		z.array(
+			z.looseObject({
+				name: z.string(),
+				scopes: z.array(
+					z.looseObject({
+						name: z.string(),
+						metadata: z
+							.looseObject({ description: z.string().optional() })
+							.optional(),
+					}),
+				),
+			}),
+		),
+	),
 	'roles.delete': z.null(),
 	'roles.update': responsePermissionDescriptorRecord,
 	'roles.updateOrganizationDefaultRole': z.null(),
@@ -6015,16 +6038,21 @@ export const pulumiEndpointOutputSchemas = {
 		outputs: z.record(z.string(), z.json()).optional(),
 	}),
 	'stacks.getDeploymentLogs': z.looseObject({
-		lines: z.array(
-			z.looseObject({
-				line: z.string().optional(),
-				header: z.string().optional(),
-			}),
-		),
+		lines: z
+			.array(
+				z.looseObject({
+					line: z.string().optional(),
+					header: z.string().optional(),
+				}),
+			)
+			.optional(),
 		nextToken: z.string().nullish(),
 		nextOffset: z.number().nullish(),
 	}),
-	'esc.readEnvironment': z.string(),
+	'esc.readEnvironment': z.object({
+		yaml: z.string(),
+		etag: z.string().optional(),
+	}),
 	'esc.updateEnvironment': z.looseObject({
 		diagnostics: z.array(z.json()).optional(),
 	}),

@@ -63,6 +63,7 @@ const kinds: Record<string, Event> = {
 	drift_remediation: 'remediation',
 	policy_finding: 'findings',
 };
+// Webhooks arrive as JSON text or an unvalidated object. Both need wire validation.
 function parse(body: unknown, headers: RawWebhookRequest['headers']) {
 	const name = header(headers, 'pulumi-webhook-kind');
 	if (!name || !Object.hasOwn(kinds, name)) return;
