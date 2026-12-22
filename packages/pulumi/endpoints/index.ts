@@ -20,14 +20,18 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
+				throw new Error(issue.message);
 			const path =
 				issue?.path
-					.map((part) =>
+					.map((part, index) =>
 						typeof part === 'number'
 							? String(part)
-							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
-								? String(part)
-								: 'field',
+							: index > 0
+								? 'field'
+								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+									? String(part)
+									: 'field',
 					)
 					.join('.') || 'request';
 			throw new Error('Invalid ' + id + ' input at ' + path);
@@ -110,7 +114,6 @@ export const endpoints = {
 		delete: operation('stacks.delete'),
 		getAnnotation: operation('stacks.getAnnotation'),
 		upsertStacksAnnotations: operation('stacks.upsertStacksAnnotations'),
-		beginUpdate: operation('stacks.beginUpdate'),
 		deletePermission: operation('stacks.deletePermission'),
 		clearProjectCache: operation('stacks.clearProjectCache'),
 		createScheduledDriftDeployment: operation(
@@ -133,16 +136,7 @@ export const endpoints = {
 			'stacks.updateScheduledTtlDeployment',
 		),
 		cancelDeployment: operation('stacks.cancelDeployment'),
-		createUpdateForDestroy: operation('stacks.createUpdateForDestroy'),
-		startUpdateForDestroy: operation('stacks.startUpdateForDestroy'),
 		cancelUpdateDestroy: operation('stacks.cancelUpdateDestroy'),
-		completeUpdateDestroy: operation('stacks.completeUpdateDestroy'),
-		createJournalEntriesDestroy: operation(
-			'stacks.createJournalEntriesDestroy',
-		),
-		appendUpdateLogEntryDestroy: operation(
-			'stacks.appendUpdateLogEntryDestroy',
-		),
 		listWebhooks: operation('stacks.listWebhooks'),
 		createWebhook: operation('stacks.createWebhook'),
 		deleteWebhook: operation('stacks.deleteWebhook'),
@@ -152,41 +146,20 @@ export const endpoints = {
 		redeliverStackWebhookEvent: operation('stacks.redeliverStackWebhookEvent'),
 		pingStackWebhook: operation('stacks.pingStackWebhook'),
 		reassignStackOwnership: operation('stacks.reassignStackOwnership'),
-		createUpdateForPreview: operation('stacks.createUpdateForPreview'),
-		startUpdateForPreview: operation('stacks.startUpdateForPreview'),
 		cancelUpdatePreview: operation('stacks.cancelUpdatePreview'),
-		completeUpdatePreview: operation('stacks.completeUpdatePreview'),
-		createJournalEntriesPreview: operation(
-			'stacks.createJournalEntriesPreview',
-		),
-		appendUpdateLogEntryPreview: operation(
-			'stacks.appendUpdateLogEntryPreview',
-		),
-		createUpdateForRefresh: operation('stacks.createUpdateForRefresh'),
-		startUpdateForRefresh: operation('stacks.startUpdateForRefresh'),
 		cancelUpdateRefresh: operation('stacks.cancelUpdateRefresh'),
-		completeUpdateRefresh: operation('stacks.completeUpdateRefresh'),
-		createJournalEntriesRefresh: operation(
-			'stacks.createJournalEntriesRefresh',
-		),
-		appendUpdateLogEntryRefresh: operation(
-			'stacks.appendUpdateLogEntryRefresh',
-		),
 		rename: operation('stacks.rename'),
 		updateTags: operation('stacks.updateTags'),
 		addTag: operation('stacks.addTag'),
 		deleteTag: operation('stacks.deleteTag'),
 		updateTag: operation('stacks.updateTag'),
 		transferStack: operation('stacks.transferStack'),
-		createUpdateForUpdate: operation('stacks.createUpdateForUpdate'),
-		startUpdateForUpdate: operation('stacks.startUpdateForUpdate'),
 		cancelUpdateUpdate: operation('stacks.cancelUpdateUpdate'),
-		completeUpdateUpdate: operation('stacks.completeUpdateUpdate'),
-		createJournalEntriesUpdate: operation('stacks.createJournalEntriesUpdate'),
-		appendUpdateLogEntryUpdate: operation('stacks.appendUpdateLogEntryUpdate'),
 		getUpdates: operation('stacks.getUpdates'),
 		getStarterWorkflow: operation('stacks.getStarterWorkflow'),
 		createWithAccess: operation('stacks.createWithAccess'),
+		getOutputs: operation('stacks.getOutputs'),
+		getDeploymentLogs: operation('stacks.getDeploymentLogs'),
 	},
 	changes: {
 		listRequests: operation('changes.listRequests'),
@@ -352,6 +325,8 @@ export const endpoints = {
 		getProviderSchemaEsc: operation('esc.getProviderSchemaEsc'),
 		listRotators: operation('esc.listRotators'),
 		getRotatorSchema: operation('esc.getRotatorSchema'),
+		readEnvironment: operation('esc.readEnvironment'),
+		updateEnvironment: operation('esc.updateEnvironment'),
 	},
 	insights: {
 		getGraphQuerySchema: operation('insights.getGraphQuerySchema'),

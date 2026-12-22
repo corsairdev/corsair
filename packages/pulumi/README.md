@@ -18,7 +18,7 @@ const app = createCorsair({
 const result = await app.pulumi.api.account.current({});
 ```
 
-Use `stacks.list` to find the organization, project and stack names. Send continuationToken from the previous response to get another page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history before retrying. Run update-engine calls in the same process and tenant as begin or start. Update leases are kept in memory until expiry, eviction or completion. They are not returned or persisted. If a lease is unavailable, check the update in Pulumi before continuing. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Publication starts take the files up front. The plugin uploads them to the signed storage destinations without forwarding the account token. Active engine leases renew in this process until completion, cancellation, eviction or 15 minutes without activity. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32 MiB. Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate updates.
+Use `stacks.list` to find the organization, project and stack names. Send continuationToken from the previous response to get another page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history before retrying. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Publication starts take the files up front. The plugin uploads them to the signed storage destinations without forwarding the account token. Active engine leases renew in this process until completion, cancellation, eviction or 15 minutes without activity. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32 MiB. Use deployments.create to start a deployment. Use stacks.getDeploymentLogs with nextToken as continuationToken to read the next page. ESC reads return YAML with encrypted secrets. Deduplicate webhooks by resource ID and status. Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate updates.
 
 [API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/)
 
@@ -101,7 +101,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.getUpdateSummary` | read | Returns a concise summary of a specific stack update by version number, including the update kind, result status, start and end times, and resource change counts. |
 | `stacks.getUpdateTimeline` | read | Returns the timeline of all relevant events culminating with a specific stack update version. |
 | `stacks.listUpstreamStackReferences` | read | Returns all stacks that the specified stack references as dependencies in its Pulumi program (via StackReference). |
-| `deployments.create` | destructive | Initiates a new Pulumi Deployments execution for a stack. |
+| `deployments.create` | destructive | Run a deployment using the saved settings or a supplied source and execution context. Destroy removes resources. Use the returned id to follow the deployment. |
 | `capabilities.get` | read | Read the capabilities available to the current Pulumi account. |
 | `changeGates.listGates` | read | Lists change gates for an entity within the organization. |
 | `changeGates.createGate` | destructive | Creates a new change gate for an entity in the organization. |
@@ -113,7 +113,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `changeRequests.unapprove` | destructive | Withdraws a previously given approval for a change request. |
 | `changeRequests.approve` | destructive | Records an approval for a change request from the authenticated user. |
 | `changeRequests.close` | write | Closes a change request without applying it. |
-| `changeRequests.addComment` | destructive | Adds a comment to a change request without approving or closing it. |
+| `changeRequests.addComment` | write | Adds a comment to a change request without approving or closing it. |
 | `changeRequests.submit` | destructive | Submits a draft change request for approval. |
 | `deployments.getStatus` | read | Returns the current execution status of a Pulumi Deployments run. |
 | `esc.configureAws` | destructive | Sets up AWS infrastructure using provided static credentials. |
@@ -153,10 +153,10 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `esc.getEnvironmentTag` | read | Returns a single user-defined tag for a Pulumi ESC environment, identified by the tag name in the URL path. |
 | `esc.updateEnvironmentTag` | write | Modifies the value of an existing user-defined tag on a Pulumi ESC environment. |
 | `esc.listRevisionTagsRevision` | read | Returns a paginated list of revision tags for a Pulumi ESC environment. |
-| `esc.createRevisionTagRevisionTags` | destructive | Creates a new revision tag for a Pulumi ESC environment. |
+| `esc.createRevisionTagRevisionTags` | write | Creates a new revision tag for a Pulumi ESC environment. |
 | `esc.deleteRevisionTag` | destructive | Deletes a named revision tag from a Pulumi ESC environment. |
 | `esc.readRevisionTag` | read | Returns the details of a specific revision tag for a Pulumi ESC environment. |
-| `esc.updateRevisionTag` | destructive | Updates an existing revision tag for a Pulumi ESC environment to point to a different revision number. |
+| `esc.updateRevisionTag` | write | Updates an existing revision tag for a Pulumi ESC environment to point to a different revision number. |
 | `esc.checkEnvironmentRevision` | read | Checks a Pulumi ESC environment definition for errors without applying changes. |
 | `esc.retractEnvironmentRevision` | destructive | Retracts a specific revision of a Pulumi ESC environment, marking it as withdrawn. |
 | `esc.listRevisionTagsRevisionByVersion` | read | Returns a paginated list of revision tags for a Pulumi ESC environment. |
@@ -261,10 +261,10 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `servicePrincipals.create` | destructive | Creates a user-defined service principal: a non-human member of the organization that automation authenticates as, with access tokens created by CreateServicePrincipalToken. |
 | `servicePrincipals.listRoles` | read | Lists the organization-wide roles of a user-defined service principal: the custom roles and built-in roles it holds. |
 | `servicePrincipals.updateRoles` | destructive | Sets the organization-wide roles of a user-defined service principal, named by its login or ID, and returns them. |
-| `services.create` | destructive | Creates a new service in an organization. |
+| `services.create` | write | Creates a new service in an organization. |
 | `services.delete` | destructive | Deletes a service from an organization. |
 | `services.update` | write | Updates the metadata of an existing service, such as its name, description, and properties. |
-| `services.addItems` | destructive | Adds items, such as stacks or ESC environments, to an existing service. |
+| `services.addItems` | write | Adds items, such as stacks or ESC environments, to an existing service. |
 | `services.removeItem` | destructive | Removes a specific item (such as a stack or ESC environment) from a service. |
 | `teams.createGitHubTeam` | destructive | Creates a new Pulumi team backed by a GitHub team. |
 | `teams.createPulumiTeam` | destructive | Creates a "Pulumi" team, i.e. |
@@ -304,7 +304,6 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.delete` | destructive | Removes a stack from Pulumi Cloud. |
 | `stacks.getAnnotation` | read | Retrieves an annotation for a stack, identified by the annotation kind. |
 | `stacks.upsertStacksAnnotations` | write | Creates or updates an annotation for a stack, identified by the annotation kind. |
-| `stacks.beginUpdate` | destructive | BeginUpdate combines CreateUpdate, StartUpdate, ExportStackDeployment, and GetStack into a single endpoint for improved performance. |
 | `stacks.deletePermission` | destructive | Removes a specific user's direct permission to access a stack. |
 | `stacks.clearProjectCache` | destructive | Clears all cached dependency and build artifacts associated with the project for Pulumi Deployments. |
 | `stacks.createScheduledDriftDeployment` | destructive | Creates a drift detection schedule for a stack using Pulumi Deployments. |
@@ -319,12 +318,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.createScheduledTtlDeployment` | destructive | Creates a TTL (time-to-live) schedule for a stack using Pulumi Deployments. |
 | `stacks.updateScheduledTtlDeployment` | destructive | Updates the configuration of an existing TTL (time-to-live) schedule. |
 | `stacks.cancelDeployment` | destructive | Terminates an in-progress Pulumi Deployments execution for a specific stack. |
-| `stacks.createUpdateForDestroy` | destructive | Creates a new destroy update for the given stack. |
-| `stacks.startUpdateForDestroy` | destructive | Starts execution of a previously created destroy update. |
 | `stacks.cancelUpdateDestroy` | destructive | Requests cancellation of a service-managed update that is currently in progress. |
-| `stacks.completeUpdateDestroy` | destructive | Marks a service-managed update as complete. |
-| `stacks.createJournalEntriesDestroy` | destructive | Creates new journal entries for the specified update. |
-| `stacks.appendUpdateLogEntryDestroy` | destructive | Appends a log entry to the specified update's log stream. |
 | `stacks.listWebhooks` | read | Returns all webhooks configured for the specified stack. |
 | `stacks.createWebhook` | destructive | Creates a new webhook for the specified stack. |
 | `stacks.deleteWebhook` | destructive | Deletes a webhook from the specified stack. |
@@ -334,35 +328,20 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `stacks.redeliverStackWebhookEvent` | destructive | Triggers the Pulumi Service to redeliver a specific event to a webhook. |
 | `stacks.pingStackWebhook` | destructive | Issues a test ping event to the specified webhook to verify it is properly configured and reachable. |
 | `stacks.reassignStackOwnership` | destructive | Changes the ownership of the specified stack to the provided user. |
-| `stacks.createUpdateForPreview` | destructive | Creates a new preview update for the given stack. |
-| `stacks.startUpdateForPreview` | destructive | Starts execution of a previously created preview update. |
 | `stacks.cancelUpdatePreview` | destructive | Requests cancellation of a service-managed update that is currently in progress. |
-| `stacks.completeUpdatePreview` | destructive | Marks a service-managed update as complete. |
-| `stacks.createJournalEntriesPreview` | destructive | Creates new journal entries for the specified update. |
-| `stacks.appendUpdateLogEntryPreview` | destructive | Appends a log entry to the specified update's log stream. |
-| `stacks.createUpdateForRefresh` | destructive | Creates a new refresh update for the given stack. |
-| `stacks.startUpdateForRefresh` | destructive | Starts execution of a previously created refresh update. |
 | `stacks.cancelUpdateRefresh` | destructive | Requests cancellation of a service-managed update that is currently in progress. |
-| `stacks.completeUpdateRefresh` | destructive | Marks a service-managed update as complete. |
-| `stacks.createJournalEntriesRefresh` | destructive | Creates new journal entries for the specified update. |
-| `stacks.appendUpdateLogEntryRefresh` | destructive | Appends a log entry to the specified update's log stream. |
-| `stacks.rename` | write | Changes an existing stack's name, its project name, or both. |
+| `stacks.rename` | destructive | Changes an existing stack's name, its project name, or both. |
 | `stacks.updateTags` | destructive | Replaces all tags on the specified stack with the tags provided in the request body. |
 | `stacks.addTag` | write | Creates a new tag on the specified stack. |
 | `stacks.deleteTag` | destructive | Removes a specific tag from the stack, identified by the tag name in the URL path. |
 | `stacks.updateTag` | write | Updates the value of an existing tag on the specified stack. |
 | `stacks.transferStack` | destructive | Transfers a stack from one organization to another. |
-| `stacks.createUpdateForUpdate` | destructive | Creates a new standard update (pulumi up) for the given stack. |
-| `stacks.startUpdateForUpdate` | destructive | Starts execution of a previously created standard (pulumi up) update. |
 | `stacks.cancelUpdateUpdate` | destructive | Requests cancellation of a service-managed update that is currently in progress. |
-| `stacks.completeUpdateUpdate` | destructive | Marks a service-managed update as complete. |
-| `stacks.createJournalEntriesUpdate` | destructive | Creates new journal entries for the specified update. |
-| `stacks.appendUpdateLogEntryUpdate` | destructive | Appends a log entry to the specified update's log stream. |
 | `stacks.getUpdates` | read | Returns the update history for a stack. |
 | `stacks.getStarterWorkflow` | read | Generates a customized CI/CD workflow template for the specified stack. |
 | `user.listGitHubOrganizationTeams` | read | Returns all GitHub teams the requesting user has access to see. |
 | `user.getDefaultOrganization` | read | Returns the default organization for the current user. |
-| `user.updateDefaultOrganization` | destructive | UpdateDefaultOrganization sets the default organization for the current user. |
+| `user.updateDefaultOrganization` | write | UpdateDefaultOrganization sets the default organization for the current user. |
 | `user.deletePendingEmailChange` | destructive | Removes the pending email change for the currently logged-in user. |
 | `user.getLatestPendingEmailChange` | read | Returns only the latest email change,. |
 | `user.listOrgInvites` | read | Lists the pending invites for the requesting user. |
@@ -380,3 +359,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `automations.listAgentAutomationTasks` | read | Lists tasks created by a specific organization-owned agent automation. |
 | `automations.rotateAgentAutomationTriggerSecret` | destructive | Invalidates the previous webhook trigger secret and returns a replacement. |
 | `stacks.createWithAccess` | destructive | Creates a new stack within a project in the organization. Can change teams, state, config, createManagedEnvironment. |
+| `stacks.getOutputs` | read | Read stack outputs. Encrypted values return a secret marker. Cluster credentials and connection strings are omitted. |
+| `stacks.getDeploymentLogs` | read | Read deployment logs. Pass nextToken as continuationToken or select a job and step with an offset. |
+| `esc.readEnvironment` | read | Read the YAML definition. Pulumi keeps secret values encrypted. |
+| `esc.updateEnvironment` | destructive | Replace the entire YAML definition. Send ifMatch with an ETag to prevent overwriting a newer revision. |

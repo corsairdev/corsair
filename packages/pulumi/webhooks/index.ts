@@ -22,7 +22,9 @@ const normalized = z.object({
 	stackName: z.string().optional(),
 	deliveryId: z.string().optional(),
 	resourceId: z.string().optional(),
-	kind: z.enum([
+	kind: z.string().optional(),
+	isPreview: z.boolean().optional(),
+	eventKind: z.enum([
 		'stack',
 		'update',
 		'deployment',
@@ -34,6 +36,8 @@ const normalized = z.object({
 	version: z.number().nullish(),
 });
 const wireSchema = z.object({
+	kind: z.string().optional(),
+	isPreview: z.boolean().optional(),
 	organization: z.object({
 		githubLogin: z.string().optional().catch(undefined),
 	}),
@@ -50,46 +54,42 @@ const wireSchema = z.object({
 	transition: z.string().optional(),
 	referenceUrl: z.string().optional(),
 });
-const eventSchema = wireSchema.transform((v, ctx) => {
-	const kind = v.transition
-		? 'findings'
-		: v.driftRunId
-			? 'drift'
-			: v.deploymentUrl
-				? 'deployment'
-				: v.result
-					? 'update'
-					: v.action
-						? 'stack'
-						: v.referenceUrl
-							? 'remediation'
-							: undefined;
-	if (!kind || (kind !== 'findings' && (!v.projectName || !v.stackName))) {
-		ctx.addIssue({ code: 'custom', message: 'Unknown notification' });
-		return z.NEVER;
-	}
-	const suffix = (v.updateUrl ?? v.deploymentUrl ?? v.referenceUrl)
-		?.split('/')
-		.at(-1);
-	const ref = v.driftRunId ?? suffix ?? v.updateVersion ?? v.version;
-	const resourceId = ref === undefined ? undefined : String(ref);
-	return normalized.parse({
-		kind,
-		orgName: v.organization.githubLogin,
-		projectName: v.projectName,
-		stackName: v.stackName,
-		resourceId,
-		status: v.status ?? v.result ?? v.action ?? v.transition,
-		version: v.version,
-	});
-});
-function parse(body: unknown) {
+const kinds: Record<string, Event> = {
+	stack: 'stack',
+	stack_update: 'update',
+	stack_preview: 'update',
+	deployment: 'deployment',
+	drift_detection: 'drift',
+	drift_remediation: 'remediation',
+	policy_finding: 'findings',
+};
+function parse(body: unknown, headers: RawWebhookRequest['headers']) {
+	const name = header(headers, 'pulumi-webhook-kind');
+	if (!name || !Object.hasOwn(kinds, name)) return;
+	const eventKind = kinds[name];
 	try {
-		return eventSchema.parse(
+		const v = wireSchema.parse(
 			typeof body === 'string' ? JSON.parse(body) : body,
 		);
+		if (eventKind !== 'findings' && (!v.projectName || !v.stackName)) return;
+		const ref =
+			v.driftRunId ??
+			(v.updateUrl ?? v.deploymentUrl ?? v.referenceUrl)?.split('/').at(-1) ??
+			v.updateVersion ??
+			v.version;
+		return normalized.parse({
+			eventKind,
+			kind: v.kind,
+			isPreview: name === 'stack_preview' || v.isPreview === true,
+			orgName: v.organization.githubLogin,
+			projectName: v.projectName,
+			stackName: v.stackName,
+			resourceId: ref === undefined ? undefined : String(ref),
+			status: v.status ?? v.result ?? v.action ?? v.transition,
+			version: v.version,
+		});
 	} catch {
-		return undefined;
+		return;
 	}
 }
 function header(headers: RawWebhookRequest['headers'], key: string) {
@@ -101,7 +101,8 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 }
 export function match(request: RawWebhookRequest) {
 	return Boolean(
-		header(request.headers, 'pulumi-webhook-signature') && parse(request.body),
+		header(request.headers, 'pulumi-webhook-signature') &&
+			parse(request.body, request.headers),
 	);
 }
 function verify(
@@ -110,7 +111,7 @@ function verify(
 ) {
 	const { rawBody, headers } = request;
 	const supplied = header(headers, 'pulumi-webhook-signature');
-	if (!secret?.trim() || !supplied || !rawBody || !parse(rawBody)) return false;
+	if (!secret?.trim() || !supplied || !rawBody) return false;
 	const digest = /^([a-f0-9]{64})$/i.exec(supplied)?.[1];
 	if (!digest) return false;
 	return timingSafeEqual(
@@ -121,19 +122,19 @@ function verify(
 export const webhookContract: PluginWebhookContract = {
 	verify,
 	eventName(req) {
-		const payload = parse(req.rawBody);
-		return payload ? events[payload.kind] : null;
+		const payload = parse(req.rawBody, req.headers);
+		return payload ? events[payload.eventKind] : null;
 	},
 };
 function receive(
 	event: Event,
 ): CorsairWebhook<
 	PulumiContext,
-	z.input<typeof eventSchema>,
-	z.output<typeof eventSchema>
+	z.input<typeof wireSchema>,
+	z.output<typeof normalized>
 > {
 	return {
-		match: (req) => parse(req.body)?.kind === event,
+		match: (req) => parse(req.body, req.headers)?.eventKind === event,
 		handler: async (ctx, req) => {
 			if (req.hubVerified !== true && !verify(req, ctx.key))
 				return {
@@ -141,8 +142,8 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Pulumi signature',
 				};
-			const data = parse(req.rawBody ?? req.payload);
-			if (!data || data.kind !== event)
+			const data = parse(req.rawBody ?? req.payload, req.headers);
+			if (!data || data.eventKind !== event)
 				return {
 					success: false,
 					statusCode: 400,
@@ -198,12 +199,12 @@ export function guardHooks(hooks: Hooks): Hooks {
 							...hook,
 							before(
 								ctx: PulumiContext,
-								req: WebhookRequest<z.input<typeof eventSchema>>,
+								req: WebhookRequest<z.input<typeof wireSchema>>,
 							) {
 								if (req.hubVerified !== true && !verify(req, ctx.key))
 									return { ctx, args: req, continue: true };
-								const data = parse(req.rawBody ?? req.payload);
-								if (!data || events[data.kind] !== group + '.' + name)
+								const data = parse(req.rawBody ?? req.payload, req.headers);
+								if (!data || events[data.eventKind] !== group + '.' + name)
 									return { ctx, args: req, continue: true };
 								return before(ctx, req);
 							},

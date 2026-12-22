@@ -1,4 +1,4 @@
-import { FileInputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
@@ -2248,6 +2248,18 @@ const responseAgentAutomationV2TriggerSecretResponse = z.looseObject({
 	automation: jsonObject.nullish(),
 });
 
+const responseStackOutputsResponse = z.looseObject({
+	outputs: jsonObject.nullish(),
+	state: z.string().nullish(),
+	unknown: z.boolean().nullish(),
+});
+
+const responseDeploymentLogsBase = z.looseObject({
+	__type: z.string().nullish(),
+});
+
+const textId = z.string().min(1);
+
 export const pulumiEndpointInputSchemas = {
 	'account.current': z.strictObject({}),
 	'stacks.list': z.strictObject({
@@ -2681,7 +2693,353 @@ export const pulumiEndpointInputSchemas = {
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: z.strictObject({
-			operation: z.enum(['preview', 'update', 'refresh', 'destroy']),
+			agentPoolID: z.union([z.string().min(1), z.number().int()]).optional(),
+			cacheOptions: z
+				.strictObject({ enable: z.boolean().optional() })
+				.optional(),
+			executorContext: z
+				.strictObject({
+					executorImage: z
+						.strictObject({
+							credentials: z
+								.strictObject({
+									password: z
+										.strictObject({
+											ciphertext: z.array(z.string()).optional(),
+											plaintext: z.string().optional(),
+											secret: z.string(),
+										})
+										.optional(),
+									username: z.string().optional(),
+								})
+								.optional(),
+							reference: z.string().optional(),
+						})
+						.optional(),
+					executorRootPath: z.string().optional(),
+				})
+				.optional(),
+			gitHub: z
+				.strictObject({
+					deployCommits: z.boolean().optional(),
+					deployPullRequest: z.number().int().optional(),
+					deployTags: z.boolean().optional(),
+					installationId: z
+						.union([z.string().min(1), z.number().int()])
+						.optional(),
+					paths: z.array(z.string()).optional(),
+					previewPullRequests: z.boolean().optional(),
+					pullRequestTemplate: z.boolean(),
+					repository: z.string().optional(),
+					reviewStackLabels: z.array(z.string()).optional(),
+					tagFilters: z.array(z.string()).optional(),
+				})
+				.optional(),
+			operationContext: z
+				.strictObject({
+					environmentVariables: z
+						.record(
+							z.string(),
+							z.strictObject({
+								ciphertext: z.array(z.string()).optional(),
+								plaintext: z.string().optional(),
+								secret: z.string(),
+							}),
+						)
+						.optional(),
+					oidc: z
+						.strictObject({
+							aws: z
+								.strictObject({
+									duration: z.string().optional(),
+									policyArns: z.array(z.string()).optional(),
+									roleArn: z.string().optional(),
+									sessionName: z.string().optional(),
+								})
+								.optional(),
+							azure: z
+								.strictObject({
+									clientId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+									subscriptionId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+									tenantId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+								})
+								.optional(),
+							gcp: z
+								.strictObject({
+									projectId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+									providerId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+									region: z.string().optional(),
+									serviceAccount: z.string().optional(),
+									tokenLifetime: z.string().optional(),
+									workloadPoolId: z
+										.union([z.string().min(1), z.number().int()])
+										.optional(),
+								})
+								.optional(),
+						})
+						.optional(),
+					operation: z
+						.enum([
+							'update',
+							'preview',
+							'destroy',
+							'refresh',
+							'detect-drift',
+							'remediate-drift',
+						])
+						.optional(),
+					options: z
+						.strictObject({
+							deleteAfterDestroy: z.boolean().optional(),
+							remediateIfDriftDetected: z.boolean().optional(),
+							shell: z.string().optional(),
+							skipInstallDependencies: z.boolean().optional(),
+							skipIntermediateDeployments: z.boolean().optional(),
+						})
+						.optional(),
+					preRunCommands: z.array(z.string()).optional(),
+					role: z
+						.strictObject({
+							defaultIdentifier: z
+								.enum([
+									'member',
+									'admin',
+									'billing-manager',
+									'reader',
+									'builder',
+									'maintainer',
+									'stack-read',
+									'stack-write',
+									'stack-admin',
+									'environment-read',
+									'environment-write',
+									'environment-admin',
+									'environment-open',
+									'insights-account-read',
+									'insights-account-write',
+									'insights-account-admin',
+									'org-settings-billing',
+									'org-settings-standard',
+									'org-settings-read-only',
+								])
+								.optional(),
+							id: z.union([z.string().min(1), z.number().int()]).optional(),
+							name: z.string().optional(),
+						})
+						.optional(),
+					servicePrincipal: z
+						.strictObject({
+							teamName: z.string().optional(),
+							userId: z.union([z.string().min(1), z.number().int()]).optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+			sourceContext: z
+				.strictObject({
+					git: z
+						.strictObject({
+							branch: z.string().optional(),
+							commit: z.string().optional(),
+							gitAuth: z
+								.strictObject({
+									accessToken: z
+										.strictObject({
+											ciphertext: z.array(z.string()).optional(),
+											plaintext: z.string().optional(),
+											secret: z.string(),
+										})
+										.optional(),
+									basicAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											userName: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+									sshAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											sshPrivateKey: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+								})
+								.optional(),
+							repoDir: z.string().optional(),
+							repoUrl: z.string().optional(),
+							tag: z.string().optional(),
+						})
+						.optional(),
+					hg: z
+						.strictObject({
+							branch: z.string().optional(),
+							hgAuth: z
+								.strictObject({
+									accessToken: z
+										.strictObject({
+											ciphertext: z.array(z.string()).optional(),
+											plaintext: z.string().optional(),
+											secret: z.string(),
+										})
+										.optional(),
+									basicAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											userName: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+									sshAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											sshPrivateKey: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+								})
+								.optional(),
+							repoDir: z.string().optional(),
+							repoUrl: z.string().optional(),
+							revision: z.string().optional(),
+						})
+						.optional(),
+					template: z
+						.strictObject({
+							gitAuth: z
+								.strictObject({
+									accessToken: z
+										.strictObject({
+											ciphertext: z.array(z.string()).optional(),
+											plaintext: z.string().optional(),
+											secret: z.string(),
+										})
+										.optional(),
+									basicAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											userName: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+									sshAuth: z
+										.strictObject({
+											password: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+											sshPrivateKey: z
+												.strictObject({
+													ciphertext: z.array(z.string()).optional(),
+													plaintext: z.string().optional(),
+													secret: z.string(),
+												})
+												.optional(),
+										})
+										.optional(),
+								})
+								.optional(),
+							sourceUrl: z.string().optional(),
+						})
+						.optional(),
+				})
+				.optional(),
+			tag: z.string().optional(),
+			vcs: z
+				.strictObject({
+					deployCommits: z.boolean().optional(),
+					deployPullRequest: z.number().int().optional(),
+					deployTags: z.boolean().optional(),
+					installationId: z
+						.union([z.string().min(1), z.number().int()])
+						.optional(),
+					paths: z.array(z.string()).optional(),
+					previewPullRequests: z.boolean().optional(),
+					provider: z.string(),
+					pullRequestTemplate: z.boolean().optional(),
+					repository: z.string().optional(),
+					tagFilters: z.array(z.string()).optional(),
+				})
+				.optional(),
+			inheritSettings: z.boolean().optional(),
+			operation: z
+				.enum([
+					'update',
+					'preview',
+					'destroy',
+					'refresh',
+					'detect-drift',
+					'remediate-drift',
+				])
+				.optional(),
 		}),
 	}),
 	'capabilities.get': z.strictObject({}),
@@ -3747,12 +4105,6 @@ export const pulumiEndpointInputSchemas = {
 		version: z.number().int().optional(),
 		body: jsonObject,
 	}),
-	'stacks.beginUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppBeginUpdateRequest,
-	}),
 	'stacks.deletePermission': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
@@ -3837,46 +4189,11 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		deploymentId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'stacks.createUpdateForDestroy': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppUpdateProgramRequest,
-	}),
-	'stacks.startUpdateForDestroy': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppStartUpdateRequest,
-	}),
 	'stacks.cancelUpdateDestroy': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		updateID: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'stacks.completeUpdateDestroy': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppCompleteUpdateRequest,
-	}),
-	'stacks.createJournalEntriesDestroy': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		include_non_activated: z.boolean().optional(),
-		body: requestAppJournalEntries,
-	}),
-	'stacks.appendUpdateLogEntryDestroy': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.listWebhooks': z.strictObject({
 		orgName: z.string().min(1),
@@ -3933,87 +4250,17 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		body: requestUserInfo,
 	}),
-	'stacks.createUpdateForPreview': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppUpdateProgramRequest,
-	}),
-	'stacks.startUpdateForPreview': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppStartUpdateRequest,
-	}),
 	'stacks.cancelUpdatePreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'stacks.completeUpdatePreview': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppCompleteUpdateRequest,
-	}),
-	'stacks.createJournalEntriesPreview': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		include_non_activated: z.boolean().optional(),
-		body: requestAppJournalEntries,
-	}),
-	'stacks.appendUpdateLogEntryPreview': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppAppendUpdateLogEntryRequest,
-	}),
-	'stacks.createUpdateForRefresh': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppUpdateProgramRequest,
-	}),
-	'stacks.startUpdateForRefresh': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppStartUpdateRequest,
-	}),
 	'stacks.cancelUpdateRefresh': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		updateID: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'stacks.completeUpdateRefresh': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppCompleteUpdateRequest,
-	}),
-	'stacks.createJournalEntriesRefresh': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		include_non_activated: z.boolean().optional(),
-		body: requestAppJournalEntries,
-	}),
-	'stacks.appendUpdateLogEntryRefresh': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.rename': z.strictObject({
 		orgName: z.string().min(1),
@@ -4052,46 +4299,11 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		body: requestTransferStackRequest,
 	}),
-	'stacks.createUpdateForUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppUpdateProgramRequest,
-	}),
-	'stacks.startUpdateForUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppStartUpdateRequest,
-	}),
 	'stacks.cancelUpdateUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		updateID: z.union([z.string().min(1), z.number().int()]),
-	}),
-	'stacks.completeUpdateUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppCompleteUpdateRequest,
-	}),
-	'stacks.createJournalEntriesUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		include_non_activated: z.boolean().optional(),
-		body: requestAppJournalEntries,
-	}),
-	'stacks.appendUpdateLogEntryUpdate': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		updateID: z.union([z.string().min(1), z.number().int()]),
-		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.getUpdates': z.strictObject({
 		orgName: z.string().min(1),
@@ -4178,268 +4390,685 @@ export const pulumiEndpointInputSchemas = {
 		projectName: z.string().min(1),
 		body: requestAppCreateStackRequest,
 	}),
+	'stacks.getOutputs': z.strictObject({
+		orgName: z.string().min(1),
+		projectName: z.string().min(1),
+		stackName: z.string().min(1),
+		readingUpdateID: z.union([z.string().min(1), z.number().int()]).optional(),
+	}),
+	'stacks.getDeploymentLogs': z.strictObject({
+		orgName: z.string().min(1),
+		projectName: z.string().min(1),
+		stackName: z.string().min(1),
+		deploymentId: z.union([z.string().min(1), z.number().int()]),
+		continuationToken: z.string().optional(),
+		count: z.number().int().optional(),
+		job: z.number().int().optional(),
+		offset: z.number().int().optional(),
+		step: z.number().int().optional(),
+	}),
+	'esc.readEnvironment': z.strictObject({
+		orgName: textId,
+		projectName: textId,
+		envName: textId,
+	}),
+	'esc.updateEnvironment': z.strictObject({
+		orgName: textId,
+		projectName: textId,
+		envName: textId,
+		body: z.string().min(1),
+		ifMatch: z.string().optional(),
+	}),
 };
 export const pulumiEndpointOutputSchemas = {
-	'account.current': modelUser,
-	'stacks.list': modelAppListStacksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'stacks') != null,
-		'Missing stacks list',
+	'account.current': modelUser.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['identities', 'organizations'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
 	),
-	'changes.listRequests': modelListChangeRequestsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'changes.get': modelGetChangeRequestResponse,
-	'organizations.get': modelOrganization,
-	'organizations.listOrgAgentPool': modelListAgentPoolsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getAgentPool': modelAgentPoolDetail,
-	'organizations.listAgentPoolStacks': modelListAgentPoolStacksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'stacks') != null,
-		'Missing stacks list',
-	),
-	'organizations.listOrgDeployments': modelListDeploymentResponseV2.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.orgDeploymentsMetadata': modelOrgDeploymentsMetadataResponse,
-	'organizations.getUsageSummaryDeployCompute':
-		modelGetResourceCountSummaryResponse.nullable().nullable(),
-	'organizations.getDeployUsageReport': z.array(modelUsageRecord),
-	'organizations.getUsageSummaryDiscoveredResourceHours':
-		modelGetResourceCountSummaryResponse.nullable().nullable(),
-	'organizations.listOrgInvites': modelListOrganizationInvitesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getOrgInvite': modelOrganizationSummaryWithRole,
-	'organizations.listMembers': modelListOrganizationMembersResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getMemberTeams': modelGetOrganizationMemberTeamsResponse,
-	'organizations.getPackageUsedByStacks': modelPackageUsageResponse,
-	'organizations.listPolicyGroups': modelAppListPolicyGroupsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getPolicyGroupMetadata': modelPolicyGroupMetadata,
-	'organizations.getPolicyGroup': modelPolicyGroup,
-	'organizations.listPolicyGroupAccounts':
-		modelListPolicyGroupAccountsResponse.refine(
-			(value) =>
-				value !== null &&
-				typeof value === 'object' &&
-				(Array.isArray(value) || Object.keys(value).length > 0),
-			'Missing collection response',
-		),
-	'organizations.listPolicyGroupStacks':
-		modelListPolicyGroupStacksResponse.refine(
+	'stacks.list': modelAppListStacksResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				Reflect.get(value, 'stacks') != null,
 			'Missing stacks list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['stacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
-	'organizations.listPolicyPacksOrgs': modelAppListPolicyPacksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getPolicyPack': modelAppGetPolicyPackResponse,
-	'organizations.getUsageSummaryResourceHours':
-		modelGetResourceCountSummaryResponse.nullable().nullable(),
-	'organizations.listRoles': modelListRolesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getRole': modelPermissionDescriptorRecord,
-	'organizations.listTeamsWithRole': modelListTeamsWithRoleResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.listUsersWithRole': modelListUsersWithRoleResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.listServices': modelListServicesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getService': modelGetServiceResponse,
-	'organizations.listTeams': modelListTeamsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getTeam': modelTeam,
-	'organizations.listTeamRoles': modelListTeamRolesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'organizations.getOrgTemplates': modelGetOrgTemplatesResponse,
-	'organizations.getOrgTemplateCollections': modelGetOrgTemplateSourcesResponse,
-	'registry.listPackages': modelListPackagesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'registry.listTemplates': modelListTemplatesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'registry.listTerraformModules': modelListTerraformModulesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'stacks.get': modelAppStack,
-	'stacks.getActivity': modelGetStackActivityResponse,
-	'stacks.listDeployments': modelListDeploymentResponseV2.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'stacks.getDeploymentMetadata': modelStackDeploymentsMetadataResponse,
-	'stacks.listScheduledDeployment': modelListScheduledActionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'stacks.readScheduledDeployment': modelScheduledAction,
-	'stacks.listScheduledDeploymentHistory':
-		modelListScheduledActionHistoryResponse.refine(
+	'changes.listRequests': modelListChangeRequestsResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['changeRequests'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
 		),
+	'changes.get': modelGetChangeRequestResponse,
+	'organizations.get': modelOrganization.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['repos'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'organizations.listOrgAgentPool': modelListAgentPoolsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['agentPools'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getAgentPool': modelAgentPoolDetail.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['agents'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'organizations.listAgentPoolStacks': modelListAgentPoolStacksResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'stacks') != null,
+			'Missing stacks list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['stacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listOrgDeployments': modelListDeploymentResponseV2
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['deployments'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.orgDeploymentsMetadata': modelOrgDeploymentsMetadataResponse,
+	'organizations.getUsageSummaryDeployCompute':
+		modelGetResourceCountSummaryResponse
+			.nullable()
+			.nullable()
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['summary'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
+	'organizations.getDeployUsageReport': z.array(modelUsageRecord),
+	'organizations.getUsageSummaryDiscoveredResourceHours':
+		modelGetResourceCountSummaryResponse
+			.nullable()
+			.nullable()
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['summary'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
+	'organizations.listOrgInvites': modelListOrganizationInvitesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['invites'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getOrgInvite': modelOrganizationSummaryWithRole,
+	'organizations.listMembers': modelListOrganizationMembersResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['members'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getMemberTeams': modelGetOrganizationMemberTeamsResponse,
+	'organizations.getPackageUsedByStacks': modelPackageUsageResponse,
+	'organizations.listPolicyGroups': modelAppListPolicyGroupsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['policyGroups'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'organizations.getPolicyGroupMetadata': modelPolicyGroupMetadata,
+	'organizations.getPolicyGroup': modelPolicyGroup.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['accounts', 'appliedPolicyPacks', 'stacks'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'organizations.listPolicyGroupAccounts': modelListPolicyGroupAccountsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['accounts'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listPolicyGroupStacks': modelListPolicyGroupStacksResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'stacks') != null,
+			'Missing stacks list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['stacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listPolicyPacksOrgs': modelAppListPolicyPacksResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['policyPacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getPolicyPack': modelAppGetPolicyPackResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['policies'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'organizations.getUsageSummaryResourceHours':
+		modelGetResourceCountSummaryResponse
+			.nullable()
+			.nullable()
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['summary'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
+	'organizations.listRoles': modelListRolesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['roles'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getRole': modelPermissionDescriptorRecord,
+	'organizations.listTeamsWithRole': modelListTeamsWithRoleResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['teams'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listUsersWithRole': modelListUsersWithRoleResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['users'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.listServices': modelListServicesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['services'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getService': modelGetServiceResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['items'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'organizations.listTeams': modelListTeamsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['teams'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getTeam': modelTeam,
+	'organizations.listTeamRoles': modelListTeamRolesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['roles'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'organizations.getOrgTemplates': modelGetOrgTemplatesResponse,
+	'organizations.getOrgTemplateCollections':
+		modelGetOrgTemplateSourcesResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['sources'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'registry.listPackages': modelListPackagesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['packages'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'registry.listTemplates': modelListTemplatesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['templates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'registry.listTerraformModules': modelListTerraformModulesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['modules'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'stacks.get': modelAppStack,
+	'stacks.getActivity': modelGetStackActivityResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['activity'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.listDeployments': modelListDeploymentResponseV2
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['deployments'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'stacks.getDeploymentMetadata': modelStackDeploymentsMetadataResponse,
+	'stacks.listScheduledDeployment': modelListScheduledActionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['schedules'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'stacks.readScheduledDeployment': modelScheduledAction,
+	'stacks.listScheduledDeploymentHistory':
+		modelListScheduledActionHistoryResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['scheduleHistoryEvents'].every((name) =>
+							Array.isArray(Reflect.get(v, name)),
+						)),
+				'Missing required collection',
+			),
 	'stacks.getDeploymentVersion': modelGetDeploymentResponse,
 	'stacks.getDeployment': modelGetDeploymentResponse,
 	'stacks.getDeploymentUpdates': z.array(modelUpdateInfo),
-	'stacks.getUpdateStatusForDestroy': modelAppUpdateResults,
+	'stacks.getUpdateStatusForDestroy': modelAppUpdateResults.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['events'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'stacks.listDownstreamStackReferences':
-		modelListDownstreamStackReferencesResponse.refine(
+		modelListDownstreamStackReferencesResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['referencedStacks'].every((name) =>
+							Array.isArray(Reflect.get(v, name)),
+						)),
+				'Missing required collection',
+			),
+	'stacks.listDriftRuns': modelListDriftRunsResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['driftRuns'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
-	'stacks.listDriftRuns': modelListDriftRunsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
 	'stacks.getDriftRun': modelDriftRun,
 	'stacks.getDriftStatus': modelStackDriftStatus,
 	'stacks.getMetadata': modelStackMetadata,
-	'stacks.getPolicyGroups': modelAppListPolicyGroupsResponse,
+	'stacks.getPolicyGroups': modelAppListPolicyGroupsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['policyGroups'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'stacks.getPolicyPacks': modelAppGetStackPolicyPacksResponse,
-	'stacks.getUpdateStatusForPreview': modelAppUpdateResults,
+	'stacks.getUpdateStatusForPreview': modelAppUpdateResults.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['events'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'stacks.getPreview': modelUpdateInfo,
 	'stacks.getPreviewSummary': modelUpdateSummary,
-	'stacks.getUpdateStatusForRefresh': modelAppUpdateResults,
-	'stacks.getResourceCount': modelGetStackResourceCountResponse,
-	'stacks.getLatestStackResources': modelGetStackResourcesResponse,
-	'stacks.getLatestStackResource': modelGetStackResourceResponse,
-	'stacks.getResources': modelGetStackResourcesResponse,
-	'stacks.getResource': modelGetStackResourceResponse,
-	'stacks.listTeams': modelListTeamsByStackResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
+	'stacks.getUpdateStatusForRefresh': modelAppUpdateResults.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['events'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'stacks.getUpdateStatusForUpdate': modelAppUpdateResults,
-	'stacks.getLatestStackUpdate': modelUpdateInfo,
-	'stacks.getLatestStackPreviews': modelGetStackUpdatesResponse,
-	'stacks.getLatestUpdateTimeline': modelGetUpdateTimelineResponse,
-	'stacks.getUpdate': modelUpdateInfo,
-	'stacks.getPreviews': modelGetStackUpdatesResponse,
-	'stacks.getUpdateSummary': modelUpdateSummary,
-	'stacks.getUpdateTimeline': modelGetUpdateTimelineResponse,
-	'stacks.listUpstreamStackReferences':
-		modelListDownstreamStackReferencesResponse.refine(
+	'stacks.getResourceCount': modelGetStackResourceCountResponse,
+	'stacks.getLatestStackResources': modelGetStackResourcesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['resources'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.getLatestStackResource': modelGetStackResourceResponse,
+	'stacks.getResources': modelGetStackResourcesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['resources'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.getResource': modelGetStackResourceResponse,
+	'stacks.listTeams': modelListTeamsByStackResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['teams'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
+	'stacks.getUpdateStatusForUpdate': modelAppUpdateResults.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['events'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.getLatestStackUpdate': modelUpdateInfo,
+	'stacks.getLatestStackPreviews': modelGetStackUpdatesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['updates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.getLatestUpdateTimeline': modelGetUpdateTimelineResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['collatedUpdateEvents', 'previews'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'stacks.getUpdate': modelUpdateInfo,
+	'stacks.getPreviews': modelGetStackUpdatesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['updates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'stacks.getUpdateSummary': modelUpdateSummary,
+	'stacks.getUpdateTimeline': modelGetUpdateTimelineResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['collatedUpdateEvents', 'previews'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'stacks.listUpstreamStackReferences':
+		modelListDownstreamStackReferencesResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['referencedStacks'].every((name) =>
+							Array.isArray(Reflect.get(v, name)),
+						)),
+				'Missing required collection',
+			),
 	'deployments.create': z.looseObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 		version: numeric.nullish(),
 		consoleUrl: z.string().nullish(),
 	}),
-	'capabilities.get': responseAppCapabilitiesResponse,
-	'changeGates.listGates': responseListChangeGatesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
+	'capabilities.get': responseAppCapabilitiesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['capabilities'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
+	'changeGates.listGates': responseListChangeGatesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['gates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'changeGates.createGate': z.union([
 		responseChangeGate,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4462,45 +5091,77 @@ export const pulumiEndpointOutputSchemas = {
 		responseCloudSetupResult,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'esc.configureAwsSsoListAccounts': responseListCloudAccountsResponse,
+	'esc.configureAwsSsoListAccounts': responseListCloudAccountsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['accounts'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'esc.configureAwsSso': z.union([
 		responseCloudSetupResult,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'esc.azureListAccounts': responseListCloudAccountsResponse,
+	'esc.azureListAccounts': responseListCloudAccountsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['accounts'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'esc.azureSetup': z.union([
 		responseCloudSetupResult,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'esc.configureGcpListAccounts': responseListCloudAccountsResponse,
+	'esc.configureGcpListAccounts': responseListCloudAccountsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['accounts'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'esc.configureGcp': z.union([
 		responseCloudSetupResult,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'esc.getContextSchema': responseContextSchema,
-	'esc.listEnvironmentsEsc': responseListEnvironmentsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'esc.listOrgEnvironmentsEsc': responseListEnvironmentsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'esc.listEnvironmentsEsc': responseListEnvironmentsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['environments'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'esc.listOrgEnvironmentsEsc': responseListEnvironmentsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['environments'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'esc.createEnvironment': z.null(),
 	'esc.restoreEnvironment': z.null(),
-	'esc.listAllEnvironmentTagsEsc': jsonObject.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'items') != null,
-		'Missing items list',
-	),
+	'esc.listAllEnvironmentTagsEsc': z.record(z.string(), z.array(z.string())),
 	'esc.deleteEnvironment': z.null(),
 	'esc.checkEnvironment': responseCheckEnvironmentResponse,
 	'esc.cloneEnvironment': z.null(),
@@ -4532,13 +5193,23 @@ export const pulumiEndpointOutputSchemas = {
 	'esc.deleteEnvironmentSchedule': z.null(),
 	'esc.updateEnvironmentSchedule': responseScheduledAction,
 	'esc.listEnvironmentScheduleHistory':
-		responseListScheduledActionHistoryResponse.refine(
-			(value) =>
-				value !== null &&
-				typeof value === 'object' &&
-				(Array.isArray(value) || Object.keys(value).length > 0),
-			'Missing collection response',
-		),
+		responseListScheduledActionHistoryResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['scheduleHistoryEvents'].every((name) =>
+							Array.isArray(Reflect.get(v, name)),
+						)),
+				'Missing required collection',
+			),
 	'esc.pauseEnvironmentSchedule': z.null(),
 	'esc.resumeEnvironmentSchedule': z.null(),
 	'esc.listEnvironmentTags': responseListEnvironmentTagsResponse.refine(
@@ -4552,13 +5223,20 @@ export const pulumiEndpointOutputSchemas = {
 	'esc.deleteEnvironmentTag': z.null(),
 	'esc.getEnvironmentTag': responseEnvironmentTag,
 	'esc.updateEnvironmentTag': responseEnvironmentTag,
-	'esc.listRevisionTagsRevision':
-		responseListEnvironmentRevisionTagsResponse.refine(
+	'esc.listRevisionTagsRevision': responseListEnvironmentRevisionTagsResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['tags'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'esc.createRevisionTagRevisionTags': z.null(),
 	'esc.deleteRevisionTag': z.null(),
@@ -4567,31 +5245,71 @@ export const pulumiEndpointOutputSchemas = {
 	'esc.checkEnvironmentRevision': responseCheckEnvironmentResponse,
 	'esc.retractEnvironmentRevision': z.null(),
 	'esc.listRevisionTagsRevisionByVersion':
-		responseListEnvironmentRevisionTagsResponse.refine(
+		responseListEnvironmentRevisionTagsResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['tags'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
+	'esc.listProvidersEsc': responseListProvidersResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['providers'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
-	'esc.listProvidersEsc': responseListProvidersResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
 	'esc.getProviderSchemaEsc': responseProviderSchema,
-	'esc.listRotators': responseListRotatorsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'esc.listRotators': responseListRotatorsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['rotators'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'esc.getRotatorSchema': responseProviderSchema,
-	'insights.getGraphQuerySchema': responseGraphSchemaResponse,
-	'insights.graphQuery': responseGraphQueryResponse,
+	'insights.getGraphQuerySchema': responseGraphSchemaResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['edgeTypes', 'metricOps', 'nodeTypes'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'insights.graphQuery': responseGraphQueryResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['edges', 'nodes'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'orgs.updateOrganizationSettings': responseOrganizationMetadata,
 	'agentPools.createOrgAgentPool': z.union([
 		responseCreateAccessTokenResponse,
@@ -4599,35 +5317,76 @@ export const pulumiEndpointOutputSchemas = {
 	]),
 	'agentPools.deleteOrgAgentPool': z.null(),
 	'agentPools.patchOrgAgentPool': responsePatchOrgAgentPoolResponse,
-	'assignments.listEntityAssignments': responseEntityAssignmentsResponse,
+	'assignments.listEntityAssignments': responseEntityAssignmentsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['assignments', 'availablePermissionSets'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'assignments.updateEntityAssignment': z.union([
 		responseUpdateEntityAssignmentResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'auditlogs.listAuditLogEvents': responseResponseAuditLogs.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'auditlogs.listAuditLogEventTypes':
-		responseListAuditLogEventTypesResponse.refine(
+	'auditlogs.listAuditLogEvents': responseResponseAuditLogs
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['auditLogEvents'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'auditlogs.listAuditLogEventTypes': responseListAuditLogEventTypesResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['eventTypes'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'auditlogs.getAuditLogsReaderKind': z.string(),
-	'auditlogs.listAuditLogEventsByOrgName': responseResponseAuditLogs.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
+	'auditlogs.listAuditLogEventsByOrgName': responseResponseAuditLogs
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['auditLogEvents'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'auth.getPolicy': responseAuthPolicy.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['policies'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'auth.getPolicy': responseAuthPolicy,
 	'auth.updatePolicy': responseAuthPolicy,
 	'billing.startOrganizationTrial': z.union([
 		responseStartOrganizationTrialResponse,
@@ -4672,7 +5431,16 @@ export const pulumiEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'insightsScans.getUsageSummaryInsightsScans':
-		responseGetResourceCountSummaryResponse.nullable().nullable(),
+		responseGetResourceCountSummaryResponse
+			.nullable()
+			.nullable()
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['summary'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
 	'invites.batchCreateOrgInviteEmail': z.union([
 		responseBatchCreateOrganizationInviteResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4692,21 +5460,38 @@ export const pulumiEndpointOutputSchemas = {
 	'neo.deleteUsageCap': z.null(),
 	'neo.getUsageCap': responseNeoUsageCap.nullable().nullable(),
 	'neo.updateUsageCap': responseNeoUsageCap,
-	'notifications.listDestinations':
-		responseListNotificationDestinationsResponse.refine(
+	'notifications.listDestinations': responseListNotificationDestinationsResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['destinations'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
 		),
-	'oidc.listOrgsOidcIssuers': responseListOidcIssuersResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'oidc.listOrgsOidcIssuers': responseListOidcIssuersResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['oidcIssuers'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'oidc.registerOidcIssuer': z.union([
 		responseOidcIssuerRegistrationResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4718,30 +5503,86 @@ export const pulumiEndpointOutputSchemas = {
 		responseOidcIssuerRegistrationResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'policy.listExceptions': responseListPolicyExceptionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'policy.listExceptions': responseListPolicyExceptionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['exceptions'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'policy.createException': z.union([
 		responsePolicyException,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'policy.removeException': responsePolicyException,
-	'policy.getException': responsePolicyException,
-	'policy.listFindings': responseListPolicyIssuesResponse,
-	'policy.getFindingsCompliance': responseGetPolicyComplianceResultsResponse,
-	'policy.getFindingsFilters': responsePolicyIssueFiltersResponse,
+	'policy.getException': responsePolicyException.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['match'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'policy.listFindings': responseListPolicyIssuesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['groupData', 'policyIssues'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
+	'policy.getFindingsCompliance':
+		responseGetPolicyComplianceResultsResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['columns', 'rows'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'policy.getFindingsFilters': responsePolicyIssueFiltersResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['values'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'policy.getFindingsMetadata': responsePolicyResultsMetadata,
-	'policy.listFindingsPolicies': responseListPoliciesComplianceResponse,
+	'policy.listFindingsPolicies': responseListPoliciesComplianceResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['policies'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'policy.getFinding': responseGetPolicyIssueResponse,
 	'policy.updateFinding': responseGetPolicyIssueResponse,
 	'policygroups.newPolicyGroup': z.null(),
 	'policygroups.previewAccountMatchRule':
-		responsePreviewAccountMatchRuleResponse,
-	'policygroups.previewStackMatchRule': responsePreviewStackMatchRuleResponse,
+		responsePreviewAccountMatchRuleResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['accounts'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'policygroups.previewStackMatchRule':
+		responsePreviewStackMatchRuleResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['stacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'policygroups.deletePolicyGroup': z.null(),
 	'policygroups.updatePolicyGroup': z.null(),
 	'policygroups.batchUpdatePolicyGroup': z.null(),
@@ -4756,37 +5597,48 @@ export const pulumiEndpointOutputSchemas = {
 		responseAppGetPolicyPackConfigSchemaResponse,
 	'registry.getOrgRegistryPolicyPack':
 		responseGetRegistryPolicyPackVersionResponse,
-	'restoreStack.listDeletedStacks': responseListDeletedStacksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'restoreStack.restoreDeletedStack': z.null(),
-	'roles.create': z.union([
-		responsePermissionDescriptorRecord,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
-	'roles.listAvailableScopes': jsonObject.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'items') != null,
-		'Missing items list',
-	),
-	'roles.delete': z.null(),
-	'roles.update': responsePermissionDescriptorRecord,
-	'roles.updateOrganizationDefaultRole': z.null(),
-	'saml.getSamlOrganization': responseSAMLOrganization,
-	'saml.updateSamlOrganization': responseSAMLOrganization,
-	'saml.listSamlOrganizationAdmins':
-		responseListSAMLOrganizationAdminsResponse.refine(
+	'restoreStack.listDeletedStacks': responseListDeletedStacksResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['deletedStacks'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
+	'restoreStack.restoreDeletedStack': z.null(),
+	'roles.create': z.union([
+		responsePermissionDescriptorRecord,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'roles.listAvailableScopes': z.record(z.string(), z.array(z.string())),
+	'roles.delete': z.null(),
+	'roles.update': responsePermissionDescriptorRecord,
+	'roles.updateOrganizationDefaultRole': z.null(),
+	'saml.getSamlOrganization': responseSAMLOrganization,
+	'saml.updateSamlOrganization': responseSAMLOrganization,
+	'saml.listSamlOrganizationAdmins': responseListSAMLOrganizationAdminsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['samlAdmins'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'saml.updateSamlOrganizationAdmins': z.null(),
 	'search.getResourceColumnFilterSet': jsonObject,
@@ -4797,13 +5649,20 @@ export const pulumiEndpointOutputSchemas = {
 		responseOrganizationMember,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'servicePrincipals.listRoles':
-		responseListServicePrincipalRolesResponse.refine(
+	'servicePrincipals.listRoles': responseListServicePrincipalRolesResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['roles'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'servicePrincipals.updateRoles': responseListServicePrincipalRolesResponse,
 	'services.create': z.union([
@@ -4831,8 +5690,8 @@ export const pulumiEndpointOutputSchemas = {
 	'teams.deleteRole': z.null(),
 	'teams.updateRoles': z.null(),
 	'template.getProjectTemplate': jsonObject,
-	'template.getOrgTemplateDownload': jsonObject,
-	'template.getOrgTemplateReadme': jsonObject,
+	'template.getOrgTemplateDownload': FileOutputSchema,
+	'template.getOrgTemplateReadme': z.string(),
 	'templates.createOrgTemplateCollection': z.union([
 		responseTemplateSource,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4849,27 +5708,80 @@ export const pulumiEndpointOutputSchemas = {
 		jsonObject,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'registry.getPackageDocs': responseGetPackageDocsResponse,
-	'registry.getPackageExamples': responseGetPackageExamplesResponse,
-	'registry.getPackageInstallation': responseGetPackageInstallationResponse,
-	'registry.getPackageNav': responseGetPackageNavResponse,
-	'registry.getPackageReadme': responseGetPackageReadmeResponse,
-	'registry.listPolicyPacksPost': responseListPolicyPacksResponse,
-	'registry.listPolicyPackVersions': responseListPolicyPacksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
+	'registry.getPackageDocs': responseGetPackageDocsResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['description'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
+	'registry.getPackageExamples': responseGetPackageExamplesResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['examples'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'registry.getPackageInstallation':
+		responseGetPackageInstallationResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['content'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'registry.getPackageNav': responseGetPackageNavResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['modules'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'registry.getPackageReadme': responseGetPackageReadmeResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['content'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'registry.listPolicyPacksPost': responseListPolicyPacksResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['policyPacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'registry.listPolicyPackVersions': responseListPolicyPacksResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['policyPacks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'registry.getPolicyPackVersion': responseGetRegistryPolicyPackVersionResponse,
-	'registry.listTemplateVersions': responseListTemplateVersionsResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'registry.listTemplateVersions': responseListTemplateVersionsResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['templates'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'registry.postPublishTemplateVersion': z.union([
 		responseStartTemplatePublishResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4880,25 +5792,35 @@ export const pulumiEndpointOutputSchemas = {
 		jsonObject,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'registry.getTemplateReadme': responseGetTemplateReadmeResponse,
+	'registry.getTemplateReadme': responseGetTemplateReadmeResponse.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['content'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'registry.listTerraformModuleVersions':
-		responseListTerraformModuleVersionsResponse.refine(
-			(value) =>
-				value !== null &&
-				typeof value === 'object' &&
-				(Array.isArray(value) || Object.keys(value).length > 0),
-			'Missing collection response',
-		),
+		responseListTerraformModuleVersionsResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['versions'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
 	'registry.deleteTerraformModuleVersion': z.null(),
 	'registry.getTerraformModuleVersion': responseGetTerraformModuleResponse,
 	'stacks.create': responseAppCreateStackResponse,
 	'stacks.delete': z.null(),
 	'stacks.getAnnotation': jsonObject,
 	'stacks.upsertStacksAnnotations': z.null(),
-	'stacks.beginUpdate': z.union([
-		responseAppBeginUpdateResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
 	'stacks.deletePermission': z.null(),
 	'stacks.clearProjectCache': z.null(),
 	'stacks.createScheduledDriftDeployment': z.union([
@@ -4931,18 +5853,7 @@ export const pulumiEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'stacks.cancelDeployment': z.null(),
-	'stacks.createUpdateForDestroy': z.union([
-		responseAppUpdateProgramResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
-	'stacks.startUpdateForDestroy': z.union([
-		responseAppStartUpdateResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
 	'stacks.cancelUpdateDestroy': z.null(),
-	'stacks.completeUpdateDestroy': z.null(),
-	'stacks.createJournalEntriesDestroy': z.null(),
-	'stacks.appendUpdateLogEntryDestroy': z.null(),
 	'stacks.listWebhooks': z.array(jsonObject),
 	'stacks.createWebhook': z.union([
 		responseWebhookResponse,
@@ -4964,111 +5875,134 @@ export const pulumiEndpointOutputSchemas = {
 		responseUserInfo,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'stacks.createUpdateForPreview': z.union([
-		responseAppUpdateProgramResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
-	'stacks.startUpdateForPreview': z.union([
-		responseAppStartUpdateResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
 	'stacks.cancelUpdatePreview': z.null(),
-	'stacks.completeUpdatePreview': z.null(),
-	'stacks.createJournalEntriesPreview': z.null(),
-	'stacks.appendUpdateLogEntryPreview': z.null(),
-	'stacks.createUpdateForRefresh': z.union([
-		responseAppUpdateProgramResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
-	'stacks.startUpdateForRefresh': z.union([
-		responseAppStartUpdateResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
 	'stacks.cancelUpdateRefresh': z.null(),
-	'stacks.completeUpdateRefresh': z.null(),
-	'stacks.createJournalEntriesRefresh': z.null(),
-	'stacks.appendUpdateLogEntryRefresh': z.null(),
 	'stacks.rename': responseAppImportStackResponse,
 	'stacks.updateTags': z.null(),
 	'stacks.addTag': z.null(),
 	'stacks.deleteTag': z.null(),
 	'stacks.updateTag': z.null(),
 	'stacks.transferStack': z.null(),
-	'stacks.createUpdateForUpdate': z.union([
-		responseAppUpdateProgramResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
-	'stacks.startUpdateForUpdate': z.union([
-		responseAppStartUpdateResponse,
-		z.looseObject({ status: z.literal('accepted') }),
-	]),
 	'stacks.cancelUpdateUpdate': z.null(),
-	'stacks.completeUpdateUpdate': z.null(),
-	'stacks.createJournalEntriesUpdate': z.null(),
-	'stacks.appendUpdateLogEntryUpdate': z.null(),
 	'stacks.getUpdates': jsonObject,
 	'stacks.getStarterWorkflow': responseGetStackStarterWorkflowResponse,
 	'user.listGitHubOrganizationTeams':
-		responseListGitHubOrganizationTeamsResponse.refine(
-			(value) =>
-				value !== null &&
-				typeof value === 'object' &&
-				(Array.isArray(value) || Object.keys(value).length > 0),
-			'Missing collection response',
+		responseListGitHubOrganizationTeamsResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['teams'].every((name) => Array.isArray(Reflect.get(v, name)))),
+				'Missing required collection',
+			),
+	'user.getDefaultOrganization':
+		responseAppGetDefaultOrganizationResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Messages'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
-	'user.getDefaultOrganization': responseAppGetDefaultOrganizationResponse,
 	'user.updateDefaultOrganization': z.null(),
 	'user.deletePendingEmailChange': z.null(),
 	'user.getLatestPendingEmailChange':
 		responseGetPendingEmailVerificationResponse.nullable().nullable(),
-	'user.listOrgInvites': responseListOrganizationInvitesResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
-	'user.deleteIdentityProvider': responseUser,
-	'user.listIdentityProviderOrganizations':
-		responseListGitHubOrganizationsResponse.refine(
+	'user.listOrgInvites': responseListOrganizationInvitesResponse
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['invites'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
+	'user.deleteIdentityProvider': responseUser,
+	'user.listIdentityProviderOrganizations':
+		responseListGitHubOrganizationsResponse
+			.refine(
+				(value) =>
+					value !== null &&
+					typeof value === 'object' &&
+					(Array.isArray(value) || Object.keys(value).length > 0),
+				'Missing collection response',
+			)
+			.refine(
+				(v) =>
+					v === null ||
+					(typeof v === 'object' &&
+						['organizations'].every((name) =>
+							Array.isArray(Reflect.get(v, name)),
+						)),
+				'Missing required collection',
+			),
 	'user.syncWithIdentityProvider': z.union([
 		responseUser,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'user.getHasVerifiedEmail': z.boolean(),
-	'automations.listAgentAutomations':
-		responseListAgentAutomationsV2Response.refine(
+	'automations.listAgentAutomations': responseListAgentAutomationsV2Response
+		.refine(
 			(value) =>
 				value !== null &&
 				typeof value === 'object' &&
 				(Array.isArray(value) || Object.keys(value).length > 0),
 			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['automations'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
 		),
 	'automations.createAgentAutomation': z.union([
 		responseAgentAutomationV2,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'automations.deleteAgentAutomation': z.null(),
-	'automations.getAgentAutomation': responseAgentAutomationV2,
+	'automations.getAgentAutomation': responseAgentAutomationV2.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['notificationTargets'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'automations.updateAgentAutomation': responseAgentAutomationV2,
 	'automations.updateAgentAutomationPaused': responseAgentAutomationV2,
 	'automations.runAgentAutomationOnce': z.union([
 		responseAgentAutomationV2,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'automations.listAgentAutomationTasks': responseListAgentTasksResponse.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			(Array.isArray(value) || Object.keys(value).length > 0),
-		'Missing collection response',
-	),
+	'automations.listAgentAutomationTasks': responseListAgentTasksResponse
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['tasks'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'automations.rotateAgentAutomationTriggerSecret': z.union([
 		responseAgentAutomationV2TriggerSecretResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -5077,4 +6011,21 @@ export const pulumiEndpointOutputSchemas = {
 		responseAppCreateStackResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
+	'stacks.getOutputs': z.looseObject({
+		outputs: z.record(z.string(), z.json()).optional(),
+	}),
+	'stacks.getDeploymentLogs': z.looseObject({
+		lines: z.array(
+			z.looseObject({
+				line: z.string().optional(),
+				header: z.string().optional(),
+			}),
+		),
+		nextToken: z.string().nullish(),
+		nextOffset: z.number().nullish(),
+	}),
+	'esc.readEnvironment': z.string(),
+	'esc.updateEnvironment': z.looseObject({
+		diagnostics: z.array(z.json()).optional(),
+	}),
 };

@@ -142,6 +142,14 @@ function delivery(event: keyof typeof deliveries) {
 		privateField: 'private@example.org',
 	});
 	const headers = {
+		'Pulumi-Webhook-Kind': {
+			stack: 'stack',
+			update: 'stack_update',
+			deployment: 'deployment',
+			drift: 'drift_detection',
+			remediation: 'drift_remediation',
+			findings: 'policy_finding',
+		}[event],
 		'pulumi-webhook-signature':
 			'' + createHmac('sha256', secret).update(rawBody).digest('hex'),
 	};
@@ -156,7 +164,7 @@ it.each(Object.entries(events))(
 		const incoming = webhookSchemas[action]!.payload.parse(
 			JSON.parse(req.rawBody),
 		);
-		expect(incoming).not.toHaveProperty('kind');
+		expect(incoming).not.toHaveProperty('eventKind');
 		const result = await processWebhook(client, req.headers, req.rawBody);
 		expect(result).toMatchObject({
 			plugin: 'pulumi',
@@ -217,6 +225,7 @@ it('accepts signed Discovery findings without stack identity', async () => {
 		findings: [],
 	});
 	const headers = {
+		'Pulumi-Webhook-Kind': 'policy_finding',
 		'Pulumi-Webhook-Signature': createHmac('sha256', secret)
 			.update(rawBody)
 			.digest('hex'),
@@ -260,4 +269,49 @@ it('rejects forged deliveries before a caller can skip the handler', async () =>
 	expect(before).not.toHaveBeenCalled();
 	await processWebhook(hooked, req.headers, req.rawBody);
 	expect(before).toHaveBeenCalledTimes(1);
+});
+
+it.each(['ping', 'policy_violation', 'environment'])(
+	'verifies but does not route signed %s',
+	async (kind) => {
+		const rawBody = '{}';
+		const headers = {
+			'Pulumi-Webhook-Kind': kind,
+			'Pulumi-Webhook-Signature': createHmac('sha256', secret)
+				.update(rawBody)
+				.digest('hex'),
+		};
+		const request = { ...delivery('update'), headers, rawBody };
+		expect(await contract.verify(request, secret)).toBe(true);
+		expect(contract.eventName(request)).toBeNull();
+	},
+);
+it('distinguishes a preview from an update', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			pulumi({
+				webhookSecret: secret,
+				webhookHooks: { stack: { update: { after } } },
+			}),
+		],
+	});
+	const rawBody = JSON.stringify({
+		...deliveries.update,
+		kind: 'refresh',
+		isPreview: true,
+	});
+	await processWebhook(
+		app,
+		{
+			'Pulumi-Webhook-Kind': 'stack_preview',
+			'Pulumi-Webhook-Signature': createHmac('sha256', secret)
+				.update(rawBody)
+				.digest('hex'),
+		},
+		rawBody,
+	);
+	expect(after.mock.calls[0]![1]).toMatchObject({
+		data: { kind: 'refresh', isPreview: true },
+	});
 });

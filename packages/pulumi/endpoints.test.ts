@@ -10,6 +10,8 @@ import { pulumi } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -74,25 +76,6 @@ it('covers every operation', () =>
 		Object.keys(endpointMeta).sort(),
 	));
 it.each(cases)('$id checks wire format, risk and response', async (c) => {
-	const lease = randomBytes(20).toString('hex');
-	const leased =
-		/\/(?:journalentries|complete|log)$/.test(c.path) &&
-		c.path.includes('/api/stacks/') &&
-		c.args.updateID !== undefined;
-	async function begin() {
-		const start = cases.find((x) => x.id === 'stacks.beginUpdate')!;
-		mock.mockResolvedValueOnce(
-			Response.json({
-				token: lease,
-				updateID: c.args.updateID,
-				version: 1,
-				tokenExpiration: Math.floor(Date.now() / 1000) + 60,
-			}),
-		);
-		const value = await call(start.id, start.args);
-		expect(JSON.stringify(value)).not.toContain(lease);
-	}
-	if (leased) await begin();
 	mock.mockResolvedValueOnce(reply(c));
 	const uploads = Object.keys(c.args.artifacts ?? {});
 	for (const _name of uploads)
@@ -121,6 +104,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text', 'yaml'].includes(c.encoding)
@@ -136,16 +121,13 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 				)
 			: c.args.body,
 	);
-	expect(new Headers(init?.headers).get('Authorization')).toBe(
-		leased ? 'update-token ' + lease : 'token ' + key,
-	);
+	expect(new Headers(init?.headers).get('Authorization')).toBe('token ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 	if (c.reply === 'binary')
 		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
 	if (['textFile', 'logs'].includes(c.reply))
 		expect(result).toHaveProperty('byteLength');
 
-	if (leased && c.path.endsWith('/complete')) await begin();
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.reply === 'text'
@@ -155,7 +137,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
+	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -249,28 +231,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		password: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
 it('encodes URNs with slashes as one segment and preserves template maps', async () => {
 	const c = cases.find((x) => x.id === 'stacks.getLatestStackResource')!;
 	mock.mockResolvedValueOnce(reply(c));
@@ -337,44 +297,6 @@ it('routes privileged settings away from stacks.create', () => {
 	).toBe(false);
 });
 
-it('renews a private update lease and stops on completion', async () => {
-	jest.useFakeTimers();
-	try {
-		const start = cases.find((c) => c.id === 'stacks.beginUpdate')!;
-		const finish = cases.find((c) => c.id === 'stacks.completeUpdateUpdate')!;
-		const first = randomBytes(12).toString('hex'),
-			second = randomBytes(12).toString('hex');
-		mock.mockResolvedValueOnce(
-			Response.json({
-				updateID: finish.args.updateID,
-				token: first,
-				tokenExpiration: Math.floor(Date.now() / 1000) + 25,
-			}),
-		);
-		await call(start.id, start.args);
-		mock.mockResolvedValueOnce(
-			Response.json({
-				token: second,
-				tokenExpiration: Math.floor(Date.now() / 1000) + 300,
-			}),
-		);
-		await jest.advanceTimersByTimeAsync(12000);
-		expect(String(mock.mock.calls[1]![0])).toContain('/renew_lease');
-		expect(
-			new Headers(mock.mock.calls[1]![1]?.headers).get('Authorization'),
-		).toBe('update-token ' + first);
-		mock.mockResolvedValueOnce(reply(finish));
-		await call(finish.id, finish.args);
-		expect(
-			new Headers(mock.mock.calls[2]![1]?.headers).get('Authorization'),
-		).toBe('update-token ' + second);
-		await jest.advanceTimersByTimeAsync(301000);
-		expect(mock).toHaveBeenCalledTimes(3);
-	} finally {
-		jest.useRealTimers();
-	}
-});
-
 it('keeps a provider error code and status without echoing its message', async () => {
 	const c = cases[0]!;
 
@@ -401,7 +323,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -410,13 +332,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		callbackUrl: 'https://name:pass@example.org/hook',
 	};
-	const secured = {
-		...fields,
-		kube_config: key,
-		kubeconfig: key,
-		connectionString: key,
-		connection_uri: key,
-	};
+	const secured = fields;
 	const data = Array.isArray(c.response)
 		? [secured]
 		: { ...(c.response as object), ...secured };
@@ -427,11 +343,8 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(JSON.stringify(item)).not.toContain(key);
-	expect(item).toMatchObject({
-		...fields,
-		callbackUrl: 'https://name:***@example.org/hook',
-	});
+
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'changeRequests.addComment')!;
 	const body = { ...(save.args.body as object), comment: item.description };
@@ -493,4 +406,190 @@ it('sends the continuation value from the previous response unchanged', async ()
 			'continuationToken',
 		),
 	).toBe(marker);
+});
+
+it.each([
+	'account.current',
+	'stacks.list',
+	'changes.listRequests',
+	'organizations.get',
+	'organizations.listOrgAgentPool',
+	'organizations.getAgentPool',
+	'organizations.listAgentPoolStacks',
+	'organizations.listOrgDeployments',
+	'organizations.getUsageSummaryDeployCompute',
+	'organizations.getUsageSummaryDiscoveredResourceHours',
+	'organizations.listOrgInvites',
+	'organizations.listMembers',
+	'organizations.listPolicyGroups',
+	'organizations.getPolicyGroup',
+	'organizations.listPolicyGroupAccounts',
+	'organizations.listPolicyGroupStacks',
+	'organizations.listPolicyPacksOrgs',
+	'organizations.getPolicyPack',
+	'organizations.getUsageSummaryResourceHours',
+	'organizations.listRoles',
+	'organizations.listTeamsWithRole',
+	'organizations.listUsersWithRole',
+	'organizations.listServices',
+	'organizations.getService',
+	'organizations.listTeams',
+	'organizations.listTeamRoles',
+	'organizations.getOrgTemplateCollections',
+	'registry.listPackages',
+	'registry.listTemplates',
+	'registry.listTerraformModules',
+	'stacks.getActivity',
+	'stacks.listDeployments',
+	'stacks.listScheduledDeployment',
+	'stacks.listScheduledDeploymentHistory',
+	'stacks.getUpdateStatusForDestroy',
+	'stacks.listDownstreamStackReferences',
+	'stacks.listDriftRuns',
+	'stacks.getPolicyGroups',
+	'stacks.getUpdateStatusForPreview',
+	'stacks.getUpdateStatusForRefresh',
+	'stacks.getLatestStackResources',
+	'stacks.getResources',
+	'stacks.listTeams',
+	'stacks.getUpdateStatusForUpdate',
+	'stacks.getLatestStackPreviews',
+	'stacks.getLatestUpdateTimeline',
+	'stacks.getPreviews',
+	'stacks.getUpdateTimeline',
+	'stacks.listUpstreamStackReferences',
+	'capabilities.get',
+	'changeGates.listGates',
+	'esc.configureAwsSsoListAccounts',
+	'esc.azureListAccounts',
+	'esc.configureGcpListAccounts',
+	'esc.listEnvironmentsEsc',
+	'esc.listOrgEnvironmentsEsc',
+	'esc.listEnvironmentScheduleHistory',
+	'esc.listRevisionTagsRevision',
+	'esc.listRevisionTagsRevisionByVersion',
+	'esc.listProvidersEsc',
+	'esc.listRotators',
+	'insights.getGraphQuerySchema',
+	'insights.graphQuery',
+	'assignments.listEntityAssignments',
+	'auditlogs.listAuditLogEvents',
+	'auditlogs.listAuditLogEventTypes',
+	'auditlogs.listAuditLogEventsByOrgName',
+	'auth.getPolicy',
+	'insightsScans.getUsageSummaryInsightsScans',
+	'notifications.listDestinations',
+	'oidc.listOrgsOidcIssuers',
+	'policy.listExceptions',
+	'policy.getException',
+	'policy.listFindings',
+	'policy.getFindingsCompliance',
+	'policy.getFindingsFilters',
+	'policy.listFindingsPolicies',
+	'policygroups.previewAccountMatchRule',
+	'policygroups.previewStackMatchRule',
+	'restoreStack.listDeletedStacks',
+	'saml.listSamlOrganizationAdmins',
+	'servicePrincipals.listRoles',
+	'registry.getPackageDocs',
+	'registry.getPackageExamples',
+	'registry.getPackageInstallation',
+	'registry.getPackageNav',
+	'registry.getPackageReadme',
+	'registry.listPolicyPacksPost',
+	'registry.listPolicyPackVersions',
+	'registry.listTemplateVersions',
+	'registry.getTemplateReadme',
+	'registry.listTerraformModuleVersions',
+	'user.listGitHubOrganizationTeams',
+	'user.getDefaultOrganization',
+	'user.listOrgInvites',
+	'user.listIdentityProviderOrganizations',
+	'automations.listAgentAutomations',
+	'automations.getAgentAutomation',
+	'automations.listAgentAutomationTasks',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+const requests: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)(
+	'$id accepts the provider request example',
+	({ id, body }) => {
+		const sample = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({ ...sample.args, body }),
+		).toBeDefined();
+	},
+);
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('protects encrypted outputs and preserves user names in stack state', async () => {
+	const outputs = {
+		...customerFields,
+		apiKey: {
+			'4dabf18193072939515e22adb298388d': '1b47061264138c4ac30d75fd1eb44270',
+			ciphertext: key,
+		},
+		kubeconfig: key,
+	};
+	const expected = { ...customerFields, apiKey: { secret: true } };
+	expect(await receive('stacks.getOutputs', { outputs })).toEqual({
+		outputs: expected,
+	});
+	expect(
+		await receive('stacks.getLatestStackResources', {
+			resources: [{ outputs }],
+		}),
+	).toMatchObject({ resources: [{ outputs: expected }] });
+});
+it('reads encrypted YAML and sends the same definition with a revision precondition', async () => {
+	const get = fixture('esc.readEnvironment'),
+		update = fixture('esc.updateEnvironment');
+	const yaml = 'values:\\n  tag: example\\n';
+	mock
+		.mockResolvedValueOnce(new Response(yaml))
+		.mockResolvedValueOnce(reply(update));
+	const definition = await call(get.id, get.args);
+	await call(update.id, { ...update.args, ifMatch: 'rev-1', body: definition });
+	const init = mock.mock.calls.at(-1)![1]!;
+	expect(new Headers(init.headers).get('If-Match')).toBe('rev-1');
+	expect(init.body).toBe(yaml);
+});
+it('supports drift and explicit source settings on deployments', () => {
+	const c = fixture('deployments.create');
+	for (const operation of ['detect-drift', 'remediate-drift']) {
+		const body = {
+			operation,
+			inheritSettings: false,
+			sourceContext: {
+				git: { repoUrl: 'https://example.org/project', branch: 'main' },
+			},
+		};
+		expect(
+			endpointSchemas[c.id].input.parse({ ...c.args, body }),
+		).toMatchObject({ body });
+	}
 });

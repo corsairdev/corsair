@@ -1,86 +1,9 @@
-import { createHmac, randomBytes } from 'node:crypto';
-import { FileInputSchema, resolveFileInput } from 'corsair/http';
-
-// The provider issues a different credential for the lifetime of each update.
-// Neither the credential nor account secrets are included in the map key.
-const salt = randomBytes(32);
-type Lease = {
-	token: string;
-	expires: number;
-	lastActivity: number;
-	timer?: NodeJS.Timeout;
-};
-const leases = new Map<string, Lease>();
-function drop(id: string) {
-	clearTimeout(leases.get(id)?.timer);
-	leases.delete(id);
-}
-function schedule(id: string, lease: Lease, endpoint: string) {
-	const wait = Math.max(1000, lease.expires - Date.now() - 15000);
-	lease.timer = setTimeout(async () => {
-		if (leases.get(id) !== lease) return;
-		if (
-			lease.expires <= Date.now() ||
-			Date.now() - lease.lastActivity >= 900000
-		) {
-			drop(id);
-			return;
-		}
-		try {
-			const res = await fetch(endpoint, {
-				method: 'POST',
-				redirect: 'manual',
-				credentials: 'omit',
-				signal: AbortSignal.timeout(10000),
-				headers: {
-					Authorization: 'update-token ' + lease.token,
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
-				body: JSON.stringify({ duration: 300 }),
-			});
-			if (!res.ok) {
-				await res.body?.cancel();
-				throw new Error('Lease renewal declined');
-			}
-			const data = JSON.parse(await read(res));
-			if (leases.get(id) !== lease) return;
-			if (
-				typeof data.token !== 'string' ||
-				!/^[!-~]+$/.test(data.token) ||
-				!Number.isFinite(data.tokenExpiration) ||
-				data.tokenExpiration * 1000 <= Date.now() + 15000
-			)
-				throw new Error('Invalid lease');
-			lease.token = data.token;
-			lease.expires = data.tokenExpiration * 1000;
-			schedule(id, lease, endpoint);
-		} catch {
-			if (leases.get(id) === lease) drop(id);
-		}
-	}, wait);
-	lease.timer.unref?.();
-}
-
-function leaseKey(
-	account: string,
-	args: Record<string, unknown>,
-	update: unknown,
-) {
-	return createHmac('sha256', salt)
-		.update(
-			JSON.stringify([
-				account,
-				args.orgName,
-				args.projectName,
-				args.stackName,
-				update,
-			]),
-		)
-		.digest('hex');
-}
-
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -140,7 +63,12 @@ export async function send(
 	const { key }: { key: string } = JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+	if (
+		/^(connections|webhooks|repositories|writeRepositories|subscriptions)\./.test(
+			id,
+		)
+	)
+		checkDestinations(args, id);
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const files = new Map<string, File>();
@@ -179,32 +107,15 @@ export async function send(
 	const url = new URL('https://api.pulumi.com' + target);
 	if (/[^\x21-\x7e]/.test(key)) throw new Error('Invalid credential format');
 	const headers = new Headers({ Accept: 'application/json' });
-	const protectedUpdate = /\/{updateID}\/(?:log|journalentries|complete)$/.test(
-		path,
-	);
-	const cacheId = leaseKey(resolved, args, args.updateID);
-	if (protectedUpdate) {
-		const lease = leases.get(cacheId);
-		if (!lease || Date.now() >= lease.expires) {
-			drop(cacheId);
-			throw new Error('Pulumi update lease missing or expired');
-		}
-		lease.lastActivity = Date.now();
-		headers.set('Authorization', 'update-token ' + lease.token);
-	} else headers.set('Authorization', 'token ' + key);
+	headers.set('Authorization', 'token ' + key);
+	if (typeof fields.ifMatch === 'string') {
+		if (/[^\x20-\x7e]/.test(fields.ifMatch)) throw new Error('Invalid ifMatch');
+		headers.set('If-Match', fields.ifMatch);
+		fields.ifMatch = undefined;
+	}
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
@@ -239,7 +150,7 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
 			effective >= 500 && route.riskLevel !== 'read'
 				? '. Check the outcome before retrying.'
@@ -286,6 +197,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -330,11 +244,6 @@ export async function send(
 	}
 	try {
 		if (
-			(protectedUpdate && path.endsWith('/complete')) ||
-			path.endsWith('/cancel')
-		)
-			drop(cacheId);
-		if (
 			String(route.reply) === 'json' &&
 			method === 'POST' &&
 			response.status === 202 &&
@@ -367,51 +276,15 @@ export async function send(
 		}
 		if (format === 'binary') {
 			const data = await readBytes(response);
-			if (data.byteLength === 0 || data.byteLength > 25 * 1024 * 1024) return;
-			return { base64: Buffer.from(data).toString('base64') };
+			if (!data.byteLength) return;
+			return toFileOutput(
+				data,
+				response.headers.get('Content-Type') ?? 'application/x-tar',
+				{ text: false, maxBytes: 680000 },
+			);
 		}
 
 		const data = decode(await read(response));
-		if (id === 'stacks.beginUpdate' || id.startsWith('stacks.startUpdateFor')) {
-			const update = args.updateID ?? data.updateID;
-			if (
-				typeof update === 'string' &&
-				typeof data.token === 'string' &&
-				/^[!-~]+$/.test(data.token)
-			) {
-				const expires =
-					typeof data.tokenExpiration === 'number'
-						? data.tokenExpiration * 1000
-						: Date.now() + 60000;
-				if (leases.size >= 256) drop(leases.keys().next().value ?? '');
-				const ref = leaseKey(resolved, args, update);
-				drop(ref);
-				const current = {
-					token: data.token,
-					expires,
-					lastActivity: Date.now(),
-				};
-				leases.set(ref, current);
-				const kind =
-					typeof args.body === 'object' && args.body
-						? Reflect.get(args.body, 'kind')
-						: undefined;
-				const action =
-					typeof kind === 'string' &&
-					['preview', 'refresh', 'destroy', 'update'].includes(kind)
-						? kind
-						: 'update';
-				const base = path.endsWith('/begin-update')
-					? url.href.slice(0, -'/begin-update'.length) +
-						'/' +
-						action +
-						'/' +
-						encodeURIComponent(update)
-					: url.href.split('?')[0];
-				schedule(ref, current, base + '/renew_lease');
-			}
-			data.deployment = undefined;
-		}
 		if (files.size) {
 			for (const [name, file] of files) {
 				const address = data.uploadURLs?.[name] ?? data.uploadURI;
@@ -458,59 +331,93 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+function publicOutputs(value: unknown, depth = 0): unknown {
+	if (depth > 48)
+		throw new Error('Stack outputs exceed the supported nesting depth');
+	if (Array.isArray(value))
+		return value.map((v) => publicOutputs(v, depth + 1));
+	if (!value || typeof value !== 'object') return value;
+	if (
+		Reflect.get(value, '4dabf18193072939515e22adb298388d') ===
+			'1b47061264138c4ac30d75fd1eb44270' ||
+		Object.hasOwn(value, 'ciphertext') ||
+		Reflect.get(value, 'secret') === true
+	)
+		return { secret: true };
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (
-					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+		Object.entries(value)
+			.filter(
+				([k]) =>
+					!/^(kube_?config|connection_?string|connection_?uri|database_?url|private_?key|client_?key_?data)$/i.test(
 						k,
-					)
+					),
+			)
+			.map(([k, v]) => [k, publicOutputs(v, depth + 1)]),
+	);
+}
+function sanitize(value: unknown, depth = 0, op = ''): unknown {
+	if (
+		op === 'stacks.getDeploymentLogs' ||
+		op === 'esc.listAllEnvironmentTagsEsc' ||
+		op === 'roles.listAvailableScopes'
+	)
+		return value;
+	if (depth > 48) throw new Error('Response nesting limit exceeded');
+	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([k]) => {
+				if (
+					op.startsWith('stacks.') &&
+					[
+						'secretsProviders',
+						'requestedByToken',
+						'environmentVariables',
+						'ciphertext',
+						'privateKey',
+						'accessToken',
+					].includes(k)
 				)
 					return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
+				if (
+					/webhook/i.test(op) &&
+					['secret', 'signingSecret', 'sharedSecret'].includes(k)
+				)
+					return false;
+				if (/invit/i.test(op) && k === 'acceptInviteUrl') return false;
 				if (
 					[
 						'organizations.getOrgTemplates',
 						'registry.listTemplates',
 						'template.getProjectTemplate',
 					].includes(op) &&
-					(k === 'config' || k === 'downloadURL')
+					['config', 'downloadURL'].includes(k)
 				)
 					return false;
-				if (
-					['value', 'plaintext', 'default'].includes(k) &&
-					Reflect.get(value, 'secret') === true
-				)
-					return false;
-				return !/^(?:acceptInviteUrl|password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken)$/i.test(
-					k,
-				);
+				return true;
 			})
-			.map(([k, v]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
-					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
+			.map(([k, v]) => {
+				if (
+					op.startsWith('stacks.') &&
+					['outputs', 'inputs', 'config'].includes(k)
+				)
+					return [k, publicOutputs(v)];
+				if (
+					['tags', 'metadata', 'properties', 'labels', 'attributes'].includes(k)
+				)
+					return [k, v];
+				return [
+					k,
+					sanitize(
+						/webhook|template|repositories/i.test(op)
+							? protectDestination(k, v, op)
+							: v,
+						depth + 1,
+						op,
+					),
+				];
+			}),
 	);
 }
 
@@ -545,6 +452,13 @@ function checkDestinations(value: unknown, op: string, depth = 0) {
 				'metadata',
 				'attributes',
 				'preferences',
+				'manifest',
+				'params',
+				'configuration',
+				'spec',
+				'status',
+				'Properties',
+				'conf',
 			].includes(field)
 		)
 			checkDestinations(item, op, depth + 1);
