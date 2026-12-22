@@ -211,7 +211,7 @@ export const routes = {
 	'calendar.updateEventStartDay': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update the start day (but not time) for an event. Calls core_calendar_update_event_start_day.',
 		empty: false,
@@ -220,7 +220,7 @@ export const routes = {
 	'calendar.createCalendarEvents': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create calendar events. Calls core_calendar_create_calendar_events.',
 		empty: false,
@@ -318,7 +318,7 @@ export const routes = {
 	'cohort.createCohorts': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Creates new cohorts. Calls core_cohort_create_cohorts.',
 		empty: false,
 		fn: 'core_cohort_create_cohorts',
@@ -369,7 +369,7 @@ export const routes = {
 	'cohort.updateCohorts': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Updates existing cohorts. Calls core_cohort_update_cohorts.',
 		empty: true,
 		fn: 'core_cohort_update_cohorts',
@@ -386,7 +386,7 @@ export const routes = {
 	'course.createCourses': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create new courses. Calls core_course_create_courses.',
 		empty: false,
 		fn: 'core_course_create_courses',
@@ -421,7 +421,7 @@ export const routes = {
 	'course.duplicateCourse': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Duplicate an existing course (creating a new one). Calls core_course_duplicate_course.',
 		empty: false,
@@ -439,7 +439,7 @@ export const routes = {
 	'course.editModule': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Performs an action on course module (change visibility, duplicate, delete, etc.). Calls core_course_edit_module.',
 		empty: false,
@@ -448,7 +448,7 @@ export const routes = {
 	'course.editSection': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Performs an action on course section (change visibility, set marker, delete). Calls core_course_edit_section.',
 		empty: false,
@@ -466,7 +466,7 @@ export const routes = {
 	'course.updateCategories': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update categories. Calls core_course_update_categories.',
 		empty: true,
 		fn: 'core_course_update_categories',
@@ -474,7 +474,7 @@ export const routes = {
 	'course.updateCourses': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update courses. Calls core_course_update_courses.',
 		empty: false,
 		fn: 'core_course_update_courses',
@@ -482,7 +482,7 @@ export const routes = {
 	'course.viewCourse': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Log that the course was viewed. Calls core_course_view_course.',
 		empty: false,
@@ -500,7 +500,7 @@ export const routes = {
 	'course.checkUpdates': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Check if there is updates affecting the user for the given course and contexts. Calls core_course_check_updates.',
 		empty: false,
@@ -527,7 +527,7 @@ export const routes = {
 	'course.setFavouriteCourses': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Add a list of courses to the list of favourite courses. Calls core_course_set_favourite_courses.',
 		empty: false,
@@ -545,7 +545,7 @@ export const routes = {
 	'course.addContentItemToUserFavourites': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Adds a content item (activity, resource or their subtypes) to the favourites for the user. Calls core_course_add_content_item_to_user_favourites.',
 		empty: false,
@@ -554,7 +554,7 @@ export const routes = {
 	'course.removeContentItemFromUserFavourites': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Removes a content item (activity, resource or their subtypes) from the favourites for the user. Calls core_course_remove_content_item_from_user_favourites.',
 		empty: false,
@@ -572,7 +572,7 @@ export const routes = {
 	'course.toggleActivityRecommendation': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Adds or removes an activity as a recommendation in the activity chooser. Calls core_course_toggle_activity_recommendation.',
 		empty: false,
@@ -623,15 +623,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_enrol_unenrol_user_enrolment',
 	},
-	'fetch.fetchNotifications': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Return a list of notifications for the current session. Calls core_fetch_notifications.',
-		empty: false,
-		fn: 'core_fetch_notifications',
-	},
 	'files.getFiles': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -643,59 +634,15 @@ export const routes = {
 	'files.upload': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'upload a file to moodle. Calls core_files_upload.',
 		empty: false,
 		fn: 'core_files_upload',
 	},
-	'get.getComponentStrings': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Return all raw strings (with {$a->xxx}), for a specific component. Calls core_get_component_strings.',
-		empty: false,
-		fn: 'core_get_component_strings',
-	},
-	'get.getFragment': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Return a fragment for inclusion, such as a JavaScript page. Calls core_get_fragment.',
-		empty: false,
-		fn: 'core_get_fragment',
-	},
-	'get.getString': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Return a translated string - similar to core get_string(), call. Calls core_get_string.',
-		empty: false,
-		fn: 'core_get_string',
-	},
-	'get.getStrings': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Return some translated strings - like several core get_string(), calls. Calls core_get_strings.',
-		empty: false,
-		fn: 'core_get_strings',
-	},
-	'get.getUserDates': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description: 'Return formatted timestamps. Calls core_get_user_dates.',
-		empty: false,
-		fn: 'core_get_user_dates',
-	},
 	'group.assignGrouping': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Assing groups from groupings. Calls core_group_assign_grouping.',
 		empty: true,
@@ -765,7 +712,7 @@ export const routes = {
 	'group.unassignGrouping': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Unassing groups from groupings. Calls core_group_unassign_grouping.',
 		empty: true,
@@ -774,7 +721,7 @@ export const routes = {
 	'group.updateGroupings': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Updates existing groupings. Calls core_group_update_groupings.',
 		empty: true,
@@ -953,7 +900,7 @@ export const routes = {
 	'message.markAllNotificationsAsRead': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Mark all notifications as read for a given user. Calls core_message_mark_all_notifications_as_read.',
 		empty: false,
@@ -962,7 +909,7 @@ export const routes = {
 	'message.markAllConversationMessagesAsRead': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Mark all conversation messages as read for a given user. Calls core_message_mark_all_conversation_messages_as_read.',
 		empty: true,
@@ -971,7 +918,7 @@ export const routes = {
 	'message.markMessageRead': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Mark a single message as read, trigger message_viewed event. Calls core_message_mark_message_read.',
 		empty: false,
@@ -980,7 +927,7 @@ export const routes = {
 	'message.markNotificationRead': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Mark a single notification as read, trigger notification_viewed event. Calls core_message_mark_notification_read.',
 		empty: false,
@@ -1051,7 +998,7 @@ export const routes = {
 	'notes.createNotes': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create notes. Calls core_notes_create_notes.',
 		empty: false,
 		fn: 'core_notes_create_notes',
@@ -1076,7 +1023,7 @@ export const routes = {
 	'notes.viewNotes': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Simulates the web interface view of notes/index.php: trigger events. Calls core_notes_view_notes.',
 		empty: false,
@@ -1118,7 +1065,7 @@ export const routes = {
 	'tag.updateTags': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Updates tags. Calls core_tag_update_tags.',
 		empty: false,
 		fn: 'core_tag_update_tags',
@@ -1158,19 +1105,10 @@ export const routes = {
 		empty: false,
 		fn: 'core_tag_get_tag_cloud',
 	},
-	'update.updateInplaceEditable': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Generic service to update title. Calls core_update_inplace_editable.',
-		empty: false,
-		fn: 'core_update_inplace_editable',
-	},
 	'user.addUserPrivateFiles': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Copy files from a draft area to users private files area. Calls core_user_add_user_private_files.',
 		empty: true,
@@ -1197,7 +1135,7 @@ export const routes = {
 	'user.updateUserPreferences': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a user\\. Calls core_user_update_user_preferences.',
 		empty: true,
 		fn: 'core_user_update_user_preferences',
@@ -1205,7 +1143,7 @@ export const routes = {
 	'user.viewUserList': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Simulates the web-interface view of user/index.php (triggering events),. Calls core_user_view_user_list.',
 		empty: false,
@@ -1214,7 +1152,7 @@ export const routes = {
 	'user.viewUserProfile': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Simulates the web-interface view of user/view.php and user/profile.php (triggering events),. Calls core_user_view_user_profile.',
 		empty: false,
@@ -1232,7 +1170,7 @@ export const routes = {
 	'user.updatePicture': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update or delete the user picture in the site. Calls core_user_update_picture.',
 		empty: false,
@@ -1241,7 +1179,7 @@ export const routes = {
 	'user.setUserPreferences': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Set user preferences. Calls core_user_set_user_preferences.',
 		empty: false,
 		fn: 'core_user_set_user_preferences',
@@ -1285,7 +1223,7 @@ export const routes = {
 	'competency.duplicateCompetencyFramework': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework.',
 		empty: false,
@@ -1303,7 +1241,7 @@ export const routes = {
 	'competency.updateCompetencyFramework': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update a competency framework. Calls core_competency_update_competency_framework.',
 		empty: false,
@@ -1375,7 +1313,7 @@ export const routes = {
 	'competency.updateCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update a competency. Calls core_competency_update_competency.',
 		empty: false,
@@ -1411,7 +1349,7 @@ export const routes = {
 	'competency.setParentCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Set a new parent for a competency. Calls core_competency_set_parent_competency.',
 		empty: false,
@@ -1438,7 +1376,7 @@ export const routes = {
 	'competency.addCompetencyToCourse': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Add the competency to a course. Calls core_competency_add_competency_to_course.',
 		empty: false,
@@ -1447,7 +1385,7 @@ export const routes = {
 	'competency.addCompetencyToTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Add the competency to a template. Calls core_competency_add_competency_to_template.',
 		empty: false,
@@ -1456,7 +1394,7 @@ export const routes = {
 	'competency.removeCompetencyFromCourse': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a competency from a course. Calls core_competency_remove_competency_from_course.',
 		empty: false,
@@ -1465,7 +1403,7 @@ export const routes = {
 	'competency.setCourseCompetencyRuleoutcome': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Modify the ruleoutcome value for course competency. Calls core_competency_set_course_competency_ruleoutcome.',
 		empty: false,
@@ -1474,7 +1412,7 @@ export const routes = {
 	'competency.removeCompetencyFromTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a competency from a template. Calls core_competency_remove_competency_from_template.',
 		empty: false,
@@ -1483,7 +1421,7 @@ export const routes = {
 	'competency.reorderCourseCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Move a course competency to a new relative sort order. Calls core_competency_reorder_course_competency.',
 		empty: false,
@@ -1492,7 +1430,7 @@ export const routes = {
 	'competency.reorderTemplateCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Move a template competency to a new relative sort order. Calls core_competency_reorder_template_competency.',
 		empty: false,
@@ -1510,7 +1448,7 @@ export const routes = {
 	'competency.duplicateTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Duplicate learning plan template. Calls core_competency_duplicate_template.',
 		empty: false,
@@ -1537,7 +1475,7 @@ export const routes = {
 	'competency.updateTemplate': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update a learning plan template. Calls core_competency_update_template.',
 		empty: false,
@@ -1572,7 +1510,7 @@ export const routes = {
 	'competency.updatePlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Updates a learning plan. Calls core_competency_update_plan.',
 		empty: false,
 		fn: 'core_competency_update_plan',
@@ -1580,7 +1518,7 @@ export const routes = {
 	'competency.completePlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Complete learning plan. Calls core_competency_complete_plan.',
 		empty: false,
 		fn: 'core_competency_complete_plan',
@@ -1588,7 +1526,7 @@ export const routes = {
 	'competency.reopenPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Reopen learning plan. Calls core_competency_reopen_plan.',
 		empty: false,
 		fn: 'core_competency_reopen_plan',
@@ -1629,7 +1567,7 @@ export const routes = {
 	'competency.addCompetencyToPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Add the competency to a learning plan. Calls core_competency_add_competency_to_plan.',
 		empty: false,
@@ -1638,7 +1576,7 @@ export const routes = {
 	'competency.removeCompetencyFromPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove the competency from a learning plan. Calls core_competency_remove_competency_from_plan.',
 		empty: false,
@@ -1647,7 +1585,7 @@ export const routes = {
 	'competency.reorderPlanCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Move a plan competency to a new relative sort order. Calls core_competency_reorder_plan_competency.',
 		empty: false,
@@ -1709,7 +1647,7 @@ export const routes = {
 	'competency.addRelatedCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Adds a related competency. Calls core_competency_add_related_competency.',
 		empty: false,
@@ -1718,7 +1656,7 @@ export const routes = {
 	'competency.removeRelatedCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a related competency. Calls core_competency_remove_related_competency.',
 		empty: false,
@@ -1745,7 +1683,7 @@ export const routes = {
 	'competency.createUserEvidenceCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create an evidence of prior learning relationship with a competency. Calls core_competency_create_user_evidence_competency.',
 		empty: false,
@@ -1888,7 +1826,7 @@ export const routes = {
 	'competency.updateCourseCompetencySettings': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update the course competency settings. Calls core_competency_update_course_competency_settings.',
 		empty: false,
@@ -1901,5 +1839,67 @@ export const routes = {
 		description: 'Delete an evidence. Calls core_competency_delete_evidence.',
 		empty: false,
 		fn: 'core_competency_delete_evidence',
+	},
+	'notifications.list': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Return a list of notifications for the current session. Calls core_fetch_notifications.',
+		empty: false,
+		fn: 'core_fetch_notifications',
+	},
+	'site.getComponentStrings': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Return all raw strings (with {$a->xxx}), for a specific component. Calls core_get_component_strings.',
+		empty: false,
+		fn: 'core_get_component_strings',
+	},
+	'site.getFragment': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Return a fragment for inclusion, such as a JavaScript page. Calls core_get_fragment.',
+		empty: false,
+		fn: 'core_get_fragment',
+	},
+	'site.getString': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Return a translated string - similar to core get_string(), call. Calls core_get_string.',
+		empty: false,
+		fn: 'core_get_string',
+	},
+	'site.getStrings': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Return some translated strings - like several core get_string(), calls. Calls core_get_strings.',
+		empty: false,
+		fn: 'core_get_strings',
+	},
+	'site.getUserDates': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description: 'Return formatted timestamps. Calls core_get_user_dates.',
+		empty: false,
+		fn: 'core_get_user_dates',
+	},
+	'site.updateInplaceEditable': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Generic service to update title. Calls core_update_inplace_editable.',
+		empty: false,
+		fn: 'core_update_inplace_editable',
 	},
 } as const;

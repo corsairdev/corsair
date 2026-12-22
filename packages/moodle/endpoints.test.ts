@@ -162,6 +162,30 @@ it('removes the private file key and rejects application errors in HTTP 200', as
 	);
 	await expect(call(c.id, {})).rejects.toThrow('Invalid or empty');
 });
+it('rejects missing Moodle arguments and incorrect scalar response types', () => {
+	for (const key of [
+		'course.getModule',
+		'course.editModule',
+		'course.editSection',
+		'tag.getTagindex',
+		'tag.getTagindexPerArea',
+		'tag.getTags',
+		'tag.updateTags',
+		'site.updateInplaceEditable',
+	] as const)
+		expect(endpointSchemas[key].input.safeParse({}).success).toBe(false);
+	expect(
+		endpointSchemas['course.duplicateCourse'].output.safeParse({
+			id: [],
+			shortname: 'Stats',
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['site.updateInplaceEditable'].output.safeParse({
+			displayvalue: [],
+		}).success,
+	).toBe(false);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'site.info')!;
 	const content = {

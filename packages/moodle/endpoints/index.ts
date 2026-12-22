@@ -47,7 +47,15 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
-	site: { info: operation('site.info') },
+	site: {
+		info: operation('site.info'),
+		getComponentStrings: operation('site.getComponentStrings'),
+		getFragment: operation('site.getFragment'),
+		getString: operation('site.getString'),
+		getStrings: operation('site.getStrings'),
+		getUserDates: operation('site.getUserDates'),
+		updateInplaceEditable: operation('site.updateInplaceEditable'),
+	},
 	courses: {
 		list: operation('courses.list'),
 		find: operation('courses.find'),
@@ -151,17 +159,10 @@ export const endpoints = {
 		submitUserEnrolmentForm: operation('enrol.submitUserEnrolmentForm'),
 		unenrolUserEnrolment: operation('enrol.unenrolUserEnrolment'),
 	},
-	fetch: { fetchNotifications: operation('fetch.fetchNotifications') },
+	notifications: { list: operation('notifications.list') },
 	files: {
 		getFiles: operation('files.getFiles'),
 		upload: operation('files.upload'),
-	},
-	get: {
-		getComponentStrings: operation('get.getComponentStrings'),
-		getFragment: operation('get.getFragment'),
-		getString: operation('get.getString'),
-		getStrings: operation('get.getStrings'),
-		getUserDates: operation('get.getUserDates'),
 	},
 	group: {
 		assignGrouping: operation('group.assignGrouping'),
@@ -240,7 +241,6 @@ export const endpoints = {
 		getTagCollections: operation('tag.getTagCollections'),
 		getTagCloud: operation('tag.getTagCloud'),
 	},
-	update: { updateInplaceEditable: operation('update.updateInplaceEditable') },
 	user: {
 		addUserPrivateFiles: operation('user.addUserPrivateFiles'),
 		getCourseUserProfiles: operation('user.getCourseUserProfiles'),
