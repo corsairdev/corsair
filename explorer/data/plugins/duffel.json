@@ -1,0 +1,4257 @@
+{
+  "id": "duffel",
+  "displayName": "Duffel",
+  "description": "Look up airlines and airports, search Duffel flight offers, book stays, manage orders and payments and receive signed travel events.",
+  "npmPackageName": "@corsair-dev/duffel",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 100,
+    "webhooks": 21,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Access token from Dashboard, Developers, Access tokens"
+      }
+    },
+    "check": {
+      "op": "airlines.list",
+      "args": {
+        "limit": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "duffel.api.accommodation.get",
+      "shortPath": "accommodation.get",
+      "description": "Get accommodation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.accommodation.list",
+      "shortPath": "accommodation.list",
+      "description": "List accommodation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "radius",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "accommodation_type_includes[]",
+            "optional": true,
+            "type": "(aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[]"
+          },
+          {
+            "key": "accommodation_type_excludes[]",
+            "optional": true,
+            "type": "(aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, name?: string | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.accommodation.suggest",
+      "shortPath": "accommodation.suggest",
+      "description": "Search for accommodation suggestions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { accommodation_type_excludes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[], accommodation_type_includes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[], location?: { geographic_coordinates: { latitude: number, longitude: number }, radius?: number } | null, query: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.accommodationLoyaltyProgrammes.list",
+      "shortPath": "accommodationLoyaltyProgrammes.list",
+      "description": "List loyalty programmes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.accommodationReviews.list",
+      "shortPath": "accommodationReviews.list",
+      "description": "Get accommodation reviews.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.aircraft.get",
+      "shortPath": "aircraft.get",
+      "description": "Get a single aircraft.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.aircraft.list",
+      "shortPath": "aircraft.list",
+      "description": "List aircraft.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineCredits.create",
+      "shortPath": "airlineCredits.create",
+      "description": "Create an airline credit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { airline_iata_code: string, amount: string, amount_currency: string, code: string, expires_at: string, family_name?: string, given_name?: string, issued_on: string, type: eticket | mco | emd, user_id?: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineCredits.get",
+      "shortPath": "airlineCredits.get",
+      "description": "Get a single airline credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineCredits.list",
+      "shortPath": "airlineCredits.list",
+      "description": "List airline credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineInitiatedChanges.accept",
+      "shortPath": "airlineInitiatedChanges.accept",
+      "description": "Accept the airline-initiated change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, order_id?: string | null, id: string, created_at?: string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineInitiatedChanges.list",
+      "shortPath": "airlineInitiatedChanges.list",
+      "description": "List airline-initiated changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, order_id?: string | null, id: string, created_at?: string | null, available_actions?: JsonValue | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlineInitiatedChanges.update",
+      "shortPath": "airlineInitiatedChanges.update",
+      "description": "Update an airline-initiated change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { action_taken: accepted | cancelled | changed | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, order_id?: string | null, id: string, created_at?: string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlines.get",
+      "shortPath": "airlines.get",
+      "description": "Get a single airline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airlines.list",
+      "shortPath": "airlines.list",
+      "description": "List airlines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airports.get",
+      "shortPath": "airports.get",
+      "description": "Get a single airport.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.airports.list",
+      "shortPath": "airports.list",
+      "description": "List airports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "iata_country_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.batchOfferRequests.create",
+      "shortPath": "batchOfferRequests.create",
+      "description": "Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "supplier_timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { airline_credit_ids?: (string | number)[], cabin_class?: first | business | premium_economy | economy | null, include_split_ticket?: boolean, max_connections?: number, passengers: Record<string, JsonValue>[], private_fares?: JsonValue, slices: { arrival_time?: Record<string, JsonValue> | null, departure_date: string, departure_time?: Record<string, JsonValue> | null, destination: string, origin: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.batchOfferRequests.get",
+      "shortPath": "batchOfferRequests.get",
+      "description": "Get a single batch offer request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "offers | itineraries"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.bookings.cancel",
+      "shortPath": "bookings.cancel",
+      "description": "Cancel booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string | null, metadata?: JsonValue | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.bookings.create",
+      "shortPath": "bookings.create",
+      "description": "Creating a booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { accommodation_special_requests?: string | null, email: string, guests: { family_name: string, given_name: string, user_id?: string | number | null }[], loyalty_programme_account_number?: string | null, metadata?: Record<string, JsonValue> | null, payment?: { three_d_secure_session_id?: string | number } | null, phone_number: string, quote_id: string | number, users?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { status?: string | null, metadata?: JsonValue | null, id: string }, meta?: { after?: string | null, before?: string | null, limit?: number | string | null } | null } | { status: pending | confirmed, data: { message?: string } }"
+      }
+    },
+    {
+      "path": "duffel.api.bookings.get",
+      "shortPath": "bookings.get",
+      "description": "Get booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string | null, metadata?: JsonValue | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.bookings.list",
+      "shortPath": "bookings.list",
+      "description": "List bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string | null, metadata?: JsonValue | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.bookings.update",
+      "shortPath": "bookings.update",
+      "description": "Update booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { users: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string | null, metadata?: JsonValue | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.brands.getBrand",
+      "shortPath": "brands.getBrand",
+      "description": "Get hotel brand.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.brands.list",
+      "shortPath": "brands.list",
+      "description": "List hotel brands.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsBookings.cancel",
+      "shortPath": "carsBookings.cancel",
+      "description": "Cancel a Booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, status?: string | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsBookings.create",
+      "shortPath": "carsBookings.create",
+      "description": "Create a Booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { driver: { date_of_birth: string, email: string, family_name: string, given_name: string, phone_number: string, user_id?: string | number | null }, inbound_flight_number?: string | null, metadata?: Record<string, JsonValue> | null, payment?: { method: card, three_d_secure_session_id: string | number } | null, quote_id: string | number, supplier_loyalty_programme_account_number?: string | null, users?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { total_currency?: string | null, total_amount?: number | string | null, status?: string | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }, meta?: { after?: string | null, before?: string | null, limit?: number | string | null } | null } | { status: pending | confirmed, data: { message?: string } }"
+      }
+    },
+    {
+      "path": "duffel.api.carsBookings.get",
+      "shortPath": "carsBookings.get",
+      "description": "Get a Booking.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, status?: string | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsBookings.list",
+      "shortPath": "carsBookings.list",
+      "description": "List Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "quote_id[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, status?: string | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsBookings.update",
+      "shortPath": "carsBookings.update",
+      "description": "Update a Booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { users: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, status?: string | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsQuotes.create",
+      "shortPath": "carsQuotes.create",
+      "description": "Prepare a quote for the selected car without making a booking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { rate_id: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, live_mode?: boolean | null, id: string, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.carsSearch.create",
+      "shortPath": "carsSearch.create",
+      "description": "Search available hire cars by time and location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { driver: { age: number, residence_country_code: string }, dropoff_date: string, dropoff_location: { geographic_coordinates: { latitude: number, longitude: number }, radius?: number }, dropoff_time: string, pickup_date: string, pickup_location: { geographic_coordinates: { latitude: number, longitude: number }, radius?: number }, pickup_time: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.cities.getCityById",
+      "shortPath": "cities.getCityById",
+      "description": "Get a single city.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.cities.list",
+      "shortPath": "cities.list",
+      "description": "List cities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string, iata_code?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUserGroups.create",
+      "shortPath": "customerUserGroups.create",
+      "description": "Create a Customer User Group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { name: string, user_ids?: (string | number)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUserGroups.delete",
+      "shortPath": "customerUserGroups.delete",
+      "description": "Delete a customer user group and its membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "duffel.api.customerUserGroups.get",
+      "shortPath": "customerUserGroups.get",
+      "description": "Get a single customer user group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUserGroups.list",
+      "shortPath": "customerUserGroups.list",
+      "description": "List Customer User Groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUserGroups.update",
+      "shortPath": "customerUserGroups.update",
+      "description": "Update a single customer user group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { name?: string, user_ids?: (string | number)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUsers.create",
+      "shortPath": "customerUsers.create",
+      "description": "Create a Customer User.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { email: string, family_name: string, given_name: string, group_id?: string | number, phone_number?: string, preferred_language?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUsers.get",
+      "shortPath": "customerUsers.get",
+      "description": "Get a single customer user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUsers.list",
+      "shortPath": "customerUsers.list",
+      "description": "List customer users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.customerUsers.update",
+      "shortPath": "customerUsers.update",
+      "description": "Update a single customer user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { email: string, family_name: string, given_name: string, group_id?: string | number, phone_number?: string, preferred_language?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.loyaltyProgrammes.get",
+      "shortPath": "loyaltyProgrammes.get",
+      "description": "Get a single loyalty programme.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.loyaltyProgrammes.list",
+      "shortPath": "loyaltyProgrammes.list",
+      "description": "List loyalty programmes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.negotiatedRates.create",
+      "shortPath": "negotiatedRates.create",
+      "description": "Creating a negotiated rate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { accommodation_ids: (string | number)[] | null, chain_id: string | number | null, display_name: string, rate_access_code: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.negotiatedRates.deleteNegotiatedRate",
+      "shortPath": "negotiatedRates.deleteNegotiatedRate",
+      "description": "Delete a negotiated rate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.negotiatedRates.get",
+      "shortPath": "negotiatedRates.get",
+      "description": "Get a negotiated rate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.negotiatedRates.list",
+      "shortPath": "negotiatedRates.list",
+      "description": "List negotiated rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.negotiatedRates.updateNegotiatedRate",
+      "shortPath": "negotiatedRates.updateNegotiatedRate",
+      "description": "Update a negotiated rate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { accommodation_ids: (string | number)[] | null, chain_id: string | number | null, display_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ live_mode?: boolean | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offerRequests.create",
+      "shortPath": "offerRequests.create",
+      "description": "Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "return_offers",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "supplier_timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "offers | itineraries"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { airline_credit_ids?: (string | number)[], cabin_class?: first | business | premium_economy | economy | null, include_split_ticket?: boolean, max_connections?: number, passengers: Record<string, JsonValue>[], private_fares?: JsonValue, slices: { arrival_time?: Record<string, JsonValue> | null, departure_date: string, departure_time?: Record<string, JsonValue> | null, destination: string, origin: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offerRequests.get",
+      "shortPath": "offerRequests.get",
+      "description": "Get a single offer request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "offers | itineraries"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offerRequests.list",
+      "shortPath": "offerRequests.list",
+      "description": "List offer requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offers.get",
+      "shortPath": "offers.get",
+      "description": "Get a single offer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "return_available_services",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offers.getUpsellOffers",
+      "shortPath": "offers.getUpsellOffers",
+      "description": "Get upsell offers for an offer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null, base_amount?: number | string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offers.list",
+      "shortPath": "offers.list",
+      "description": "List offers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offer_request_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "total_amount | total_duration | -total_amount | -total_duration"
+          },
+          {
+            "key": "max_connections",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null, base_amount?: number | string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offers.price",
+      "shortPath": "offers.price",
+      "description": "Price an offer with intended payment methods.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { intended_payment_methods: Record<string, JsonValue>[], intended_services: { id: string | number, quantity: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.offers.updateOfferPassengerById",
+      "shortPath": "offers.updateOfferPassengerById",
+      "description": "Update a single offer passenger.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offer_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "offer_passenger_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { family_name: string, given_name: string, loyalty_programme_accounts?: { account_number?: string, airline_iata_code?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, id: string }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderCancellations.confirm",
+      "shortPath": "orderCancellations.confirm",
+      "description": "Confirm an order cancellation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ refund_currency?: string | null, refund_amount?: number | string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderCancellations.create",
+      "shortPath": "orderCancellations.create",
+      "description": "Create a pending order cancellation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order_id: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ refund_currency?: string | null, refund_amount?: number | string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderCancellations.get",
+      "shortPath": "orderCancellations.get",
+      "description": "Get a single order cancellation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ refund_currency?: string | null, refund_amount?: number | string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderCancellations.list",
+      "shortPath": "orderCancellations.list",
+      "description": "List order cancellations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ refund_currency?: string | null, refund_amount?: number | string | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChangeOffers.get",
+      "shortPath": "orderChangeOffers.get",
+      "description": "Get a single order change offer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, slices?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChangeOffers.listForRequest",
+      "shortPath": "orderChangeOffers.listForRequest",
+      "description": "List order change offers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_change_request_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "change_total_amount | total_duration | -change_total_amount | -total_duration"
+          },
+          {
+            "key": "max_connections",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, slices?: JsonValue | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null, conditions?: JsonValue | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChangeRequests.create",
+      "shortPath": "orderChangeRequests.create",
+      "description": "Create an order change request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order_id: string | number, private_fares?: JsonValue, slices?: { add?: Record<string, JsonValue>[], remove?: Record<string, JsonValue>[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, slices?: JsonValue | null, order_id?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChangeRequests.get",
+      "shortPath": "orderChangeRequests.get",
+      "description": "Get a single order change request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, slices?: JsonValue | null, order_id?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChanges.confirm",
+      "shortPath": "orderChanges.confirm",
+      "description": "Confirm an order change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { payment?: { amount: string, currency: string, three_d_secure_session_id?: string | number, type: arc_bsp_cash | balance | card } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChanges.create",
+      "shortPath": "orderChanges.create",
+      "description": "Create a pending order change.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { selected_order_change_offer: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orderChanges.get",
+      "shortPath": "orderChanges.get",
+      "description": "Get a single order change.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, order_id?: string | null, live_mode?: boolean | null, id: string, expires_at?: string | null, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.addServices",
+      "shortPath": "orders.addServices",
+      "description": "Add a service to an order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { add_services: { id: string | number, quantity: number }[], payment?: { amount: string, currency: string, type: balance } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Create a hold without payments or pay immediately with an instant order. Do not resubmit a confirmed or pending booking.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { metadata?: Record<string, JsonValue>, passengers: { born_on: string, email: string, family_name: string, gender: m | f, given_name: string, id: string | number, identity_documents?: Record<string, JsonValue>[] | null, infant_passenger_id?: string | number, phone_number: string, title: mr | ms | mrs | miss | dr, user_id?: string | number }[], payments?: { amount: string, currency: string, three_d_secure_session_id?: string | number, type: arc_bsp_cash | balance | card }[], selected_offers: string[], services?: { id: string | number, quantity: number }[], type?: instant | hold, users?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }, meta?: { after?: string | null, before?: string | null, limit?: number | string | null } | null } | { status: pending | confirmed, data: { message?: string } }"
+      }
+    },
+    {
+      "path": "duffel.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get a single order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "booking_reference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offer_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "awaiting_payment",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "payment_required_by | total_amount | created_at | next_departure | -payment_required_by | -total_amount | -created_at | -next_departure"
+          },
+          {
+            "key": "owner_id[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "origin_id[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "destination_id[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "departing_at",
+            "optional": true,
+            "type": "{ after?: string, before?: string }"
+          },
+          {
+            "key": "arriving_at",
+            "optional": true,
+            "type": "{ after?: string, before?: string }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "{ after?: string, before?: string }"
+          },
+          {
+            "key": "passenger_name[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "requires_action",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.listAvailableServices",
+      "shortPath": "orders.listAvailableServices",
+      "description": "List available services for an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.price",
+      "shortPath": "orders.price",
+      "description": "Price an order with an intended payment method.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { intended_payment_methods: Record<string, JsonValue>[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.update",
+      "shortPath": "orders.update",
+      "description": "Edit order metadata. Use orders.updateUsers to change access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { metadata: Record<string, string> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.orders.updateUsers",
+      "shortPath": "orders.updateUsers",
+      "description": "Replace the list of users who may manage this order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { users: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, total_currency?: string | null, total_amount?: number | string | null, slices?: JsonValue | null, services?: JsonValue | null, passengers?: JsonValue | null, owner?: JsonValue | null, metadata?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null, conditions?: JsonValue | null, booking_reference?: string | null, base_amount?: number | string | null, available_actions?: JsonValue | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.partialOfferRequests.create",
+      "shortPath": "partialOfferRequests.create",
+      "description": "Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "supplier_timeout",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { airline_credit_ids?: (string | number)[], cabin_class?: first | business | premium_economy | economy | null, include_split_ticket?: boolean, max_connections?: number, passengers: Record<string, JsonValue>[], private_fares?: JsonValue, slices: { arrival_time?: Record<string, JsonValue> | null, departure_date: string, departure_time?: Record<string, JsonValue> | null, destination: string, origin: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.partialOfferRequests.get",
+      "shortPath": "partialOfferRequests.get",
+      "description": "Get a single partial offer request. Supply selected_partial_offer[] as a list of offer IDs in slice order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "selected_partial_offer[]",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.partialOfferRequests.getFares",
+      "shortPath": "partialOfferRequests.getFares",
+      "description": "Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "selected_partial_offer[]",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slices?: JsonValue | null, passengers?: JsonValue | null, offers?: JsonValue | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.payments.create",
+      "shortPath": "payments.create",
+      "description": "Create a payment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { order_id: string | number, payment: { amount: string, currency: string, three_d_secure_session_id?: string | number, type: arc_bsp_cash | balance | card } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, status?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.payments.get",
+      "shortPath": "payments.get",
+      "description": "Get a single payment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, status?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.payments.list",
+      "shortPath": "payments.list",
+      "description": "List payments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, status?: string | null, order_id?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.places.suggest",
+      "shortPath": "places.suggest",
+      "description": "List Place suggestions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rad",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lng",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, name?: string | null, id: string, iata_code?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.quotes.create",
+      "shortPath": "quotes.create",
+      "description": "Create a quote for a rate.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { rate_id: string | number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, id: string, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.quotes.get",
+      "shortPath": "quotes.get",
+      "description": "Get quote.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ total_currency?: string | null, total_amount?: number | string | null, id: string, base_amount?: number | string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.search.staysSearch",
+      "shortPath": "search.staysSearch",
+      "description": "Find accommodation by location and travel dates. Use a result ID with searchResult.fetchAllRates to see available rooms and rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { accommodation?: { fetch_rates?: boolean, ids: string[] } | null, accommodation_type_excludes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[], accommodation_type_includes?: (aparthotel | apartment | cabin | campsite | capsule_hotel | farm_stay | glamping | guest_house | holiday_park | hostel | hotel | houseboat | lodge | love_hotel | motel | resort | ryokan | vacation_home | villa)[], check_in_date: string, check_out_date: string, eligible_deal_types?: (government | military)[] | null, free_cancellation_only?: boolean, guests: { age?: number | null, type?: child | adult }[], instant_payment?: boolean, location?: { geographic_coordinates: { latitude: number, longitude: number }, radius?: number } | null, mobile?: boolean, negotiated_rate_ids?: (string | number)[], rooms: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ results: { id: string, accommodation: { id?: string, name?: string, rooms?: { name?: string, rates?: { id: string, total_amount?: string, total_currency?: string }[] }[] }, check_in_date?: string, check_out_date?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.searchResult.fetchAllRates",
+      "shortPath": "searchResult.fetchAllRates",
+      "description": "Fetch all rates for a Stays search result. Use a rate ID to create a quote.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search_result_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, accommodation: { id?: string, name?: string, rooms?: { name?: string, rates?: { id: string, total_amount?: string, total_currency?: string }[] }[] }, check_in_date?: string, check_out_date?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.seatMaps.list",
+      "shortPath": "seatMaps.list",
+      "description": "Get seat maps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offer_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhookDeliveries.getWebhookDeliveryById",
+      "shortPath": "webhookDeliveries.getWebhookDeliveryById",
+      "description": "Get a single webhook delivery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhookDeliveries.list",
+      "shortPath": "webhookDeliveries.list",
+      "description": "List webhook deliveries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "{ after?: string, before?: string }"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delivery_success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "endpoint_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhookEvents.get",
+      "shortPath": "webhookEvents.get",
+      "description": "Get a single webhook event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhookEvents.list",
+      "shortPath": "webhookEvents.list",
+      "description": "List webhook events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "{ after?: string, before?: string }"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "delivery_success",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhookEvents.redeliver",
+      "shortPath": "webhookEvents.redeliver",
+      "description": "Send an event to the webhook again. This may trigger another action.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "duffel.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { events: string[], url: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Stop delivery and remove a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "duffel.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duffel.api.webhooks.ping",
+      "shortPath": "webhooks.ping",
+      "description": "Send a test event to a configured webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "duffel.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { active?: boolean, events?: string[], url?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ updated_at?: string | null, live_mode?: boolean | null, id: string, created_at?: string | null }"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ after?: string | null, before?: string | null, limit?: number | string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "duffel.webhooks.events.airAirlineCreditCreated",
+      "shortPath": "events.airAirlineCreditCreated",
+      "description": "Duffel air.airline_credit.created notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.airline_credit.created"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airAirlineCreditCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airAirlineCreditInvalidated",
+      "shortPath": "events.airAirlineCreditInvalidated",
+      "description": "Duffel air.airline_credit.invalidated notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.airline_credit.invalidated"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airAirlineCreditInvalidated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airAirlineCreditSpent",
+      "shortPath": "events.airAirlineCreditSpent",
+      "description": "Duffel air.airline_credit.spent notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.airline_credit.spent"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airAirlineCreditSpent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airOrderChanged",
+      "shortPath": "events.airOrderChanged",
+      "description": "Duffel air.order.changed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.order.changed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airOrderChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airPaymentCancelled",
+      "shortPath": "events.airPaymentCancelled",
+      "description": "Duffel air.payment.cancelled notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.payment.cancelled"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airPaymentCancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airPaymentFailed",
+      "shortPath": "events.airPaymentFailed",
+      "description": "Duffel air.payment.failed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.payment.failed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airPaymentFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airPaymentPending",
+      "shortPath": "events.airPaymentPending",
+      "description": "Duffel air.payment.pending notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.payment.pending"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airPaymentPending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.airPaymentSucceeded",
+      "shortPath": "events.airPaymentSucceeded",
+      "description": "Duffel air.payment.succeeded notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "air.payment.succeeded"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            airPaymentSucceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.assistantConversationUpdated",
+      "shortPath": "events.assistantConversationUpdated",
+      "description": "Duffel assistant.conversation.updated notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "assistant.conversation.updated"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            assistantConversationUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.carsBookingCancelled",
+      "shortPath": "events.carsBookingCancelled",
+      "description": "Duffel cars.booking.cancelled notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "cars.booking.cancelled"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            carsBookingCancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.carsBookingCreated",
+      "shortPath": "events.carsBookingCreated",
+      "description": "Duffel cars.booking.created notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "cars.booking.created"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            carsBookingCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.carsBookingCreationFailed",
+      "shortPath": "events.carsBookingCreationFailed",
+      "description": "Duffel cars.booking_creation_failed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "cars.booking_creation_failed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            carsBookingCreationFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.orderAirlineInitiatedChangeDetected",
+      "shortPath": "events.orderAirlineInitiatedChangeDetected",
+      "description": "Duffel order.airline_initiated_change_detected notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "order.airline_initiated_change_detected"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            orderAirlineInitiatedChangeDetected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.orderCancellationConfirmed",
+      "shortPath": "events.orderCancellationConfirmed",
+      "description": "Duffel order_cancellation.confirmed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "order_cancellation.confirmed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            orderCancellationConfirmed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.orderCancellationCreated",
+      "shortPath": "events.orderCancellationCreated",
+      "description": "Duffel order_cancellation.created notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "order_cancellation.created"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            orderCancellationCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.orderCreated",
+      "shortPath": "events.orderCreated",
+      "description": "Duffel order.created notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "order.created"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            orderCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.orderCreationFailed",
+      "shortPath": "events.orderCreationFailed",
+      "description": "Duffel order.creation_failed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "order.creation_failed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            orderCreationFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.pingTriggered",
+      "shortPath": "events.pingTriggered",
+      "description": "Duffel ping.triggered notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "ping.triggered"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            pingTriggered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.staysBookingCancelled",
+      "shortPath": "events.staysBookingCancelled",
+      "description": "Duffel stays.booking.cancelled notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "stays.booking.cancelled"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            staysBookingCancelled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.staysBookingCreated",
+      "shortPath": "events.staysBookingCreated",
+      "description": "Duffel stays.booking.created notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "stays.booking.created"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            staysBookingCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "duffel.webhooks.events.staysBookingCreationFailed",
+      "shortPath": "events.staysBookingCreationFailed",
+      "description": "Duffel stays.booking_creation_failed notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "stays.booking_creation_failed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "responseType": "{ event_type: air.airline_credit.created | air.airline_credit.spent | air.airline_credit.invalidated | air.payment.failed | air.payment.succeeded | air.payment.cancelled | air.payment.pending | order.airline_initiated_change_detected | order.created | order.creation_failed | air.order.changed | order_cancellation.created | order_cancellation.confirmed | cars.booking.created | cars.booking.cancelled | cars.booking_creation_failed | stays.booking_creation_failed | stays.booking.created | stays.booking.cancelled | assistant.conversation.updated | ping.triggered, idempotencyKey: string, quoteId: string, offerId: string, eventId: string, objectId: string }",
+      "usageExample": "duffel({\n    webhookHooks: {\n        events: {\n            staysBookingCreationFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

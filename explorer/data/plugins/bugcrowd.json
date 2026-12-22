@@ -1,0 +1,2688 @@
+{
+  "id": "bugcrowd",
+  "displayName": "Bugcrowd",
+  "description": "Triage Bugcrowd submissions, comment, issue rewards and manage targets, teams, engagements and program access.",
+  "npmPackageName": "@corsair-dev/bugcrowd",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 60,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Token password from Bugcrowd API credentials"
+      },
+      "username": {
+        "required": true,
+        "label": "Token username issued with the password",
+        "example": "example-team"
+      }
+    },
+    "check": {
+      "op": "programs.list",
+      "args": {
+        "page[limit]": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "bugcrowd.api.accessInvitations.create",
+      "shortPath": "accessInvitations.create",
+      "description": "Create access invite.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: access_invitation, attributes: { grantee_email: string }, relationships: { organization: { data: { type: organization, id: string } } } }, included: { type: resource_role, attributes: { role: owner | org_admin | member | test_operator | asset_owner | asset_viewer | admin | analyst | viewer }, relationships: { resource: { data: { type: organization | program, id: string } } } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.accessInvitations.delete",
+      "shortPath": "accessInvitations.delete",
+      "description": "Delete an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.accessInvitations.list",
+      "shortPath": "accessInvitations.list",
+      "description": "Index invitations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[access_invitation]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[organization_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[resource_role]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[grantee_email]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.authenticationLogs.list",
+      "shortPath": "authenticationLogs.list",
+      "description": "List authentication attempts and sign-in activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[authentication_log]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[organization_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[start_date]",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter[end_date]",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.authorizationLogs.list",
+      "shortPath": "authorizationLogs.list",
+      "description": "List authorization decisions about access to Bugcrowd resources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[authorization_log]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[organization_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[start_date]",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter[end_date]",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.claimTickets.create",
+      "shortPath": "claimTickets.create",
+      "description": "Create a single-use link for a reporter to claim a submission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: claim_ticket, attributes?: {}, relationships: { submissions: { data: { type: submission, id: string }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Create a comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: comment, attributes: { body: string, visibility_scope: everyone | bugcrowd_and_researcher | bugcrowd_and_customer | customer | bugcrowd }, relationships: { submission: { data: { type: submission, id: string } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.disclosureRequests.list",
+      "shortPath": "disclosureRequests.list",
+      "description": "Index requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[disclosure_request]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.engagementBriefs.get",
+      "shortPath": "engagementBriefs.get",
+      "description": "Fetch engagement brief.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.engagements.get",
+      "shortPath": "engagements.get",
+      "description": "Fetch engagement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[reward_range]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target_group]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.engagements.list",
+      "shortPath": "engagements.list",
+      "description": "Index engagements.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[reward_range]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target_group]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.engagements.listBriefs",
+      "shortPath": "engagements.listBriefs",
+      "description": "Index engagement briefs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engagement_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.engagements.listTargets",
+      "shortPath": "engagements.listTargets",
+      "description": "List engagement targets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "engagement_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.monetaryRewards.create",
+      "shortPath": "monetaryRewards.create",
+      "description": "Create reward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: monetary_reward, attributes?: { amount_cents: number, comment?: string | null }, relationships?: { submission: { data: { id: string, type: submission } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.monetaryRewards.get",
+      "shortPath": "monetaryRewards.get",
+      "description": "Fetch reward.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[monetary_reward]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[payment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[funding_pool]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.monetaryRewards.update",
+      "shortPath": "monetaryRewards.update",
+      "description": "Update reward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: monetary_reward, attributes: { cancelled: boolean, cancellation_comment?: string, cancellation_reason: amount_incorrect | bounty_incorrect | expired | handled_outside_platform | other | researcher_incorrect } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.createProgramRole",
+      "shortPath": "organizations.createProgramRole",
+      "description": "Create program role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: program_role, attributes: { role: admin | analyst | viewer }, relationships: { program: { data: { id: string, type: program } }, user: { data: { id: string, type: user } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.deleteMember",
+      "shortPath": "organizations.deleteMember",
+      "description": "Delete org member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.deleteProgramRole",
+      "shortPath": "organizations.deleteProgramRole",
+      "description": "Delete program role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "program_role_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Fetch organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.getMember",
+      "shortPath": "organizations.getMember",
+      "description": "Fetch org Member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[organization_member]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[member_access_grant]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Index organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.listMembers",
+      "shortPath": "organizations.listMembers",
+      "description": "Index org Members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[organization_member]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[member_access_grant]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[], links?: Record<string, any> | null } | {}"
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.listProgramRoles",
+      "shortPath": "organizations.listProgramRoles",
+      "description": "Index program roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[organization_program_role]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[user_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[program_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.organizations.updateMemberRole",
+      "shortPath": "organizations.updateMemberRole",
+      "description": "Update member role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: organization_member, attributes: { role: owner | org_admin | member | test_operator | asset_owner | asset_viewer | admin | analyst | viewer } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.archiveTarget",
+      "shortPath": "programs.archiveTarget",
+      "description": "Archive program target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "override_engagement_validation",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.createTarget",
+      "shortPath": "programs.createTarget",
+      "description": "Create program target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: program_target, attributes: { name: string, category: website | api | ios | android | iot | hardware | network | other | ip_address | collection, url_location?: string | null, description?: string | null }, relationships?: { tags?: { data: { id: string, type: tag }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.get",
+      "shortPath": "programs.get",
+      "description": "Fetch program.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.list",
+      "shortPath": "programs.list",
+      "description": "Index programs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[organization_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.listTargets",
+      "shortPath": "programs.listTargets",
+      "description": "List program targets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[category]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[priority]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[coverage]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[search]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.unarchiveTarget",
+      "shortPath": "programs.unarchiveTarget",
+      "description": "Unarchive program target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.programs.updateTarget",
+      "shortPath": "programs.updateTarget",
+      "description": "Update program target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: program_target, attributes?: { name?: string, category?: website | api | ios | android | iot | hardware | network | other | ip_address | collection, url_location?: string | null, description?: string | null }, relationships?: { tags?: { data: { id: string, type: tag }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.create",
+      "shortPath": "submissions.create",
+      "description": "Create submission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: submission, attributes: { bug_url?: string | null, custom_fields?: Record<string, any>, description: string, extra_info?: string | null, http_request?: string | null, researcher_email?: string | null, severity?: number | null, state?: new | out_of_scope | not_applicable | not_reproducible | triaged | unresolved | resolved | informational, submitted_at?: string, title: string, cvss_string?: string | null, vrt_id?: string | null }, relationships: { program: { data: { id: string, type: program } }, engagement?: { data: { id: string, type: engagement } }, target?: { data: { id: string, type: target } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.get",
+      "shortPath": "submissions.get",
+      "description": "Fetch submission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[activity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[blocker]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[researcher_request_response]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[claim_ticket]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[comment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[cvss_vector]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target_group]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[external_issue]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[file_attachment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[monetary_reward]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[payment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[event]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "Index submissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[activity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[blocker]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[researcher_request_response]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[claim_ticket]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[comment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[cvss_vector]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[engagement_brief]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target_group]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[external_issue]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[file_attachment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[monetary_reward]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[payment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields[event]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[assignees]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[assignee]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[engagement]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[blocked_by]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[duplicate]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[payments]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[points]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[program]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[researcher]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[retest]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[search]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[severity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[source]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[state]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[submitted]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[target_type]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[updated]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_activity_feed_item_created_at]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[vrt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.listActivities",
+      "shortPath": "submissions.listActivities",
+      "description": "Fetch Activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission_activity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission_activity_event]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[key]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.listComments",
+      "shortPath": "submissions.listComments",
+      "description": "Fetch comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[submission_comment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[identity]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[file_attachment]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[visibility_scope]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.search",
+      "shortPath": "submissions.search",
+      "description": "Search submissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter?: { assignees?: string[], assignee?: string[], engagement?: string[], blocked_by?: (present | none | bugcrowd-operations | customer | researcher)[], duplicate?: boolean, payments?: (none | present)[], points?: (none | present)[], program?: string[], researcher?: string[], retest?: (pending | completed | patched | failed | present | none)[], search?: string, severity?: number[], source?: (api | csv | platform | qualys | external_form | email | jira | customer_source)[], state?: (new | out-of-scope | not-applicable | not-reproducible | triaged | unresolved | resolved | informational)[], submitted?: string, target?: string[], target_type?: (website | api | ios | android | iot | hardware | network | other | ip_address | collection)[], updated?: string, last_activity_feed_item_created_at?: string, vrt?: string }, sort?: (submitted-asc | submitted-desc | severity-asc | severity-desc | updated-asc | updated-desc)[], page?: { limit?: number, offset?: number }, include?: (activities | activities.actor | activities.event | active_blocker | active_researcher_request_response | assignee | assignees | claim_ticket | comments | comments.author | comments.file_attachments | cvss_vector | duplicates | duplicate_of | external_issues | file_attachments | monetary_rewards | monetary_rewards.payments | program | program.organization | engagement | engagement_brief | engagement_brief.engagement_brief_target_groups | researcher | target)[], fields?: { activity?: (created_at | key | actor | event | program | submission)[], blocker?: (unblocked_at | blocked_by | reason | resource)[], researcher_request_response?: (reason | requested_to | description | created_at | replied_at)[], claim_ticket?: (claimed_at | expires_at | status | token | claim_url | submissions)[], comment?: (body | created_at | visibility_scope | author | file_attachments)[], cvss_vector?: (attack_complexity | attack_requirements | attack_vector | authorization_scope | availability_impact | confidentiality_impact | integrity_impact | privileges_required | score | subsequent_availability | subsequent_confidentiality | subsequent_integrity | user_interaction | version | vulnerable_availability | vulnerable_confidentiality | vulnerable_integrity)[], engagement?: (id | cancellation_reason | code | ends_at | expected_completed_at | last_transition_at | paused_reason | starts_at | state | created_at | updated_at | engagement_type | engagement_brief | bounty | submissions)[], engagement_brief?: (id | additional_information | collaboration_enabled | coordinated_disclosure | crowdstream_visible | description | name | safe_harbor_status | share_known_issues | tagline | targets_overview | engagement | engagement_brief_target_groups)[], target_group?: (name | description | in_scope | reward_range | engagement_brief | targets)[], external_issue?: (remote_id | remote_url | integration | resource)[], file_attachment?: (file_name | file_size | file_type | s3_signed_url | download_url | parent)[], identity?: (name | email | staff | user_id)[], monetary_reward?: (amount_cents | cancellation_comment | cancellation_reason | cancelled_at | comment | created_at | reason | rewarded_at | formatted_amount | cancelled | submission | rewarded_by | cancelled_by | payments | funding_pool)[], organization?: (name | programs | targets)[], payment?: (amount_cents | created_at | remitted_at | monetary_reward | researcher)[], program?: (code | name | organization | engagements | submissions)[], submission?: (bug_url | custom_fields | description | duplicate | extra_info | http_request | last_activity_feed_item_created_at | last_transitioned_to_informational_at | last_transitioned_to_not_applicable_at | last_transitioned_to_not_reproducible_at | last_transitioned_to_out_of_scope_at | last_transitioned_to_resolved_at | last_transitioned_to_triaged_at | last_transitioned_to_unresolved_at | remediation_advice | severity | source | state | submitted_at | title | vrt_id | vrt_version | vulnerability_references | active_blocker | active_researcher_request_response | activities | assignee | assignees | claim_ticket | comments | cvss_vector | duplicate_of | duplicates | engagement | engagement_brief | external_issues | file_attachments | monetary_rewards | program | researcher | target)[], target?: (name | category | organization | submissions)[], event?: (created_at | key | data | resource | actor)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.submissions.update",
+      "shortPath": "submissions.update",
+      "description": "Update submission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: submission, attributes?: { bug_url?: string | null, custom_fields?: Record<string, any>, http_request?: string | null, remediation_advice?: string | null, severity?: number | null, state?: new | out_of_scope | not_applicable | not_reproducible | triaged | unresolved | resolved | informational, title?: string, cvss_string?: string | null, vrt_id?: string | null, vulnerability_references?: string | null }, relationships?: { assignee?: { data: { id: string, type: identity } | null }, assignees?: { data: { id: string | number, type: identity }[] | null } | null, cvss_vector?: { data: { id: string, type: cvss_vector } }, duplicate_of?: { data: { id: string, type: submission } | null } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.create",
+      "shortPath": "targetGroups.create",
+      "description": "Add a target group to the engagement, potentially changing the live scope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target_group, attributes: { name: string, description?: string | null, in_scope: boolean }, relationships: { engagement: { data: { id: string, type: engagement } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.createTarget",
+      "shortPath": "targetGroups.createTarget",
+      "description": "Add a target to a scope group that researchers may be using.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target, attributes: { name: string, category: website | api | ios | android | iot | hardware | network | other | ip_address | collection, url_location?: string | null, description?: string | null, tags?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.delete",
+      "shortPath": "targetGroups.delete",
+      "description": "Delete target group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.deleteTarget",
+      "shortPath": "targetGroups.deleteTarget",
+      "description": "Remove target from target group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.update",
+      "shortPath": "targetGroups.update",
+      "description": "Edit the scope of a target group on an engagement that may already be live.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target_group, attributes?: { name?: string, description?: string | null, in_scope?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targetGroups.updateTarget",
+      "shortPath": "targetGroups.updateTarget",
+      "description": "Change how an existing target is included in the engagement scope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "target_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target, attributes?: { name?: string, category?: website | api | ios | android | iot | hardware | network | other | ip_address | collection, url_location?: string | null, description?: string | null, tags?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targets.create",
+      "shortPath": "targets.create",
+      "description": "Create organization target.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target, attributes: { name: string, category: website | api | ios | android | iot | hardware | network | other | ip_address | collection, description?: string, uri?: string, ip_address?: string }, relationships: { organization: { data: { id: string, type: organization } }, tags?: { data: { id: string, type: tag }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targets.delete",
+      "shortPath": "targets.delete",
+      "description": "Delete organization target.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.targets.get",
+      "shortPath": "targets.get",
+      "description": "Show organization target.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targets.list",
+      "shortPath": "targets.list",
+      "description": "Index organization targets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields[organization]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[target]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[organization_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.targets.update",
+      "shortPath": "targets.update",
+      "description": "Change a shared target. Existing engagement briefs may use the same record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: target, attributes?: { name?: string, category?: website | api | ios | android | iot | hardware | network | other | ip_address | collection, description?: string, uri?: string, ip_address?: string }, relationships?: { tags?: { data: { id: string, type: tag }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: team, attributes: { name: string, description: string }, relationships: { organization: { data: { id: string, type: organization } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.createMember",
+      "shortPath": "teams.createMember",
+      "description": "Create team member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: team_member, attributes: Record<string, any>, relationships: { user: { data: { id: string, type: user } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.createRole",
+      "shortPath": "teams.createRole",
+      "description": "Create team role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: team_role, attributes: { role: admin | analyst | viewer }, relationships: { program: { data: { id: string, type: program } } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Delete team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.deleteMember",
+      "shortPath": "teams.deleteMember",
+      "description": "Delete team member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.deleteRole",
+      "shortPath": "teams.deleteRole",
+      "description": "Delete team role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Fetch team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[role]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team_member]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.getMember",
+      "shortPath": "teams.getMember",
+      "description": "Fetch team member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "member_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team_member]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[member_access_grant]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "Index teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[role]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team_member]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[], links?: Record<string, any> | null } | {}"
+      }
+    },
+    {
+      "path": "bugcrowd.api.teams.listMembers",
+      "shortPath": "teams.listMembers",
+      "description": "Index team members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[team_member]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields[member_access_grant]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[limit]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[offset]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id?: string | null, type: string, attributes?: { body?: string | null, priority?: number | string | null, title?: string | null, name?: string | null, created_at?: string | null, updated_at?: string | null } | null }[], links?: Record<string, any> | null } | {}"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "bugcrowd.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Signed Bugcrowd delivery. Customer content is omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, type: event, attributes: { key: string }, relationships: { resource: { data: { id: string | number } } } }"
+          }
+        ]
+      },
+      "responseType": "{ eventType: string, deliveryId: string | number, resourceId: string | number, submissionId: string | number, programId: string | number, organizationId: string | number, actorId: string | number, blockerId: string | number, targetId: string | number }",
+      "usageExample": "bugcrowd({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
