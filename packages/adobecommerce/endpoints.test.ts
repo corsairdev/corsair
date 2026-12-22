@@ -92,9 +92,11 @@ it.each(cases)(
 				([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
 			)
 			.flatMap(([k, v]) =>
-				(Array.isArray(v) ? v : [v]).map((x) => [k, String(x)]),
+				Array.isArray(v)
+					? v.map((x, i) => [k + '[' + i + ']', String(x)])
+					: [[k, String(v)]],
 			);
-		expect([...url.searchParams]).toEqual(query);
+		expect([...url.searchParams].sort()).toEqual(query.sort());
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
@@ -161,6 +163,26 @@ it.each([
 	).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
 });
+it('supplies default search criteria for a product list', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {});
+	expect(
+		new URL(String(mock.mock.calls[0]?.[0])).searchParams.get(
+			'searchCriteria[pageSize]',
+		),
+	).toBe('20');
+});
+it('allows multi-value product attributes', () => {
+	expect(
+		endpointSchemas['products.get'].output.safeParse({
+			sku: 'A',
+			custom_attributes: [
+				{ attribute_code: 'category_ids', value: ['1', '2'] },
+			],
+		}).success,
+	).toBe(true);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
 	const content = {
@@ -182,9 +204,7 @@ it('keeps vendor content and customer map keys while removing credential fields'
 	expect(JSON.stringify(result)).not.toContain(key);
 });
 it('encodes punctuation in a single resource ID', async () => {
-	const c = cases.find(
-		(x) => x.id === 'attributeMetadata.getCustomerAttributeAttributeCode',
-	)!;
+	const c = cases.find((x) => x.id === 'attributeMetadata.getCustomerField')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, attributeCode: 'part%?#' });
 	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');

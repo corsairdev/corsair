@@ -5,1027 +5,13 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Get product list.',
 		empty: false,
-	},
-	'products.postAll': {
-		method: 'POST',
-		path: '/V1/products',
-		riskLevel: 'write',
-		description: 'Create product.',
-		empty: false,
-	},
-	'addresses.deleteAddressId': {
-		method: 'DELETE',
-		path: '/V1/addresses/{addressId}',
-		riskLevel: 'destructive',
-		description: 'Delete customer address by ID.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomer': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customer',
-		riskLevel: 'read',
-		description: 'Get all attribute metadata.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerAttributeAttributeCode': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customer/attribute/{attributeCode}',
-		riskLevel: 'read',
-		description: 'Retrieve attribute metadata.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerCustom': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customer/custom',
-		riskLevel: 'read',
-		description: 'Get custom attributes metadata for the given data interface.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerFormFormCode': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customer/form/{formCode}',
-		riskLevel: 'read',
-		description: 'Retrieve all attributes filtered by form code.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerAddress': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customerAddress',
-		riskLevel: 'read',
-		description: 'Get all attribute metadata.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerAddressAttributeAttributeCode': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customerAddress/attribute/{attributeCode}',
-		riskLevel: 'read',
-		description: 'Retrieve attribute metadata.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerAddressCustom': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customerAddress/custom',
-		riskLevel: 'read',
-		description: 'Get custom attributes metadata for the given data interface.',
-		empty: false,
-	},
-	'attributeMetadata.getCustomerAddressFormFormCode': {
-		method: 'GET',
-		path: '/V1/attributeMetadata/customerAddress/form/{formCode}',
-		riskLevel: 'read',
-		description: 'Retrieve all attributes filtered by form code.',
-		empty: false,
-	},
-	'bundleProducts.postOptionsAdd': {
-		method: 'POST',
-		path: '/V1/bundle-products/options/add',
-		riskLevel: 'destructive',
-		description: 'Add new option for bundle product.',
-		empty: false,
-	},
-	'bundleProducts.getOptionsTypes': {
-		method: 'GET',
-		path: '/V1/bundle-products/options/types',
-		riskLevel: 'read',
-		description: 'Get all types for options for bundle products.',
-		empty: false,
-	},
-	'bundleProducts.putOptionsOptionId': {
-		method: 'PUT',
-		path: '/V1/bundle-products/options/{optionId}',
-		riskLevel: 'destructive',
-		description: 'Add new option for bundle product.',
-		empty: false,
-	},
-	'bundleProducts.getProductSkuChildren': {
-		method: 'GET',
-		path: '/V1/bundle-products/{productSku}/children',
-		riskLevel: 'read',
-		description: 'Get all children for Bundle product.',
-		empty: false,
-	},
-	'bundleProducts.putSkuLinksId': {
-		method: 'PUT',
-		path: '/V1/bundle-products/{sku}/links/{id}',
-		riskLevel: 'destructive',
-		description: 'Bundle-products/{sku}/links/{id}.',
-		empty: false,
-	},
-	'bundleProducts.postSkuLinksOptionId': {
-		method: 'POST',
-		path: '/V1/bundle-products/{sku}/links/{optionId}',
-		riskLevel: 'destructive',
-		description: 'Add child product to specified Bundle option by product sku.',
-		empty: false,
-	},
-	'bundleProducts.getSkuOptionsAll': {
-		method: 'GET',
-		path: '/V1/bundle-products/{sku}/options/all',
-		riskLevel: 'read',
-		description: 'Get all options for bundle product.',
-		empty: false,
-	},
-	'bundleProducts.getSkuOptionsOptionId': {
-		method: 'GET',
-		path: '/V1/bundle-products/{sku}/options/{optionId}',
-		riskLevel: 'read',
-		description: 'Get option for bundle product.',
-		empty: false,
-	},
-	'bundleProducts.deleteSkuOptionsOptionId': {
-		method: 'DELETE',
-		path: '/V1/bundle-products/{sku}/options/{optionId}',
-		riskLevel: 'destructive',
-		description: 'Remove bundle option.',
-		empty: false,
-	},
-	'bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku': {
-		method: 'DELETE',
-		path: '/V1/bundle-products/{sku}/options/{optionId}/children/{childSku}',
-		riskLevel: 'destructive',
-		description: 'Remove product from Bundle product option.',
-		empty: false,
-	},
-	'carts.postAll': {
-		method: 'POST',
-		path: '/V1/carts/',
-		riskLevel: 'destructive',
-		description: 'Creates an empty cart and quote for a guest.',
-		empty: false,
-	},
-	'carts.getSearch': {
-		method: 'GET',
-		path: '/V1/carts/search',
-		riskLevel: 'read',
-		description: 'Get search.',
-		empty: false,
-	},
-	'carts.getCartId': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}',
-		riskLevel: 'read',
-		description:
-			'Enables an administrative user to return information for a specified cart.',
-		empty: false,
-	},
-	'carts.putCartId': {
-		method: 'PUT',
-		path: '/V1/carts/{cartId}',
-		riskLevel: 'destructive',
-		description: 'Assigns a specified customer to a specified shopping cart.',
-		empty: false,
-	},
-	'carts.postCartIdBalanceApply': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/balance/apply',
-		riskLevel: 'destructive',
-		description: 'Apply store credit.',
-		empty: false,
-	},
-	'carts.deleteCartIdBalanceUnapply': {
-		method: 'DELETE',
-		path: '/V1/carts/{cartId}/balance/unapply',
-		riskLevel: 'destructive',
-		description: 'Remove store credit from cart.',
-		empty: false,
-	},
-	'carts.getCartIdBillingaddress': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/billing-address',
-		riskLevel: 'read',
-		description: 'Returns the billing address for a specified quote.',
-		empty: false,
-	},
-	'carts.postCartIdBillingaddress': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/billing-address',
-		riskLevel: 'destructive',
-		description: 'Assigns a specified billing address to a specified cart.',
-		empty: false,
-	},
-	'carts.getCartIdCoupons': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/coupons',
-		riskLevel: 'read',
-		description: 'Returns information for a coupon in a specified cart.',
-		empty: false,
-	},
-	'carts.deleteCartIdCoupons': {
-		method: 'DELETE',
-		path: '/V1/carts/{cartId}/coupons',
-		riskLevel: 'destructive',
-		description: 'Deletes a coupon from a specified cart.',
-		empty: false,
-	},
-	'carts.putCartIdCouponsCouponCode': {
-		method: 'PUT',
-		path: '/V1/carts/{cartId}/coupons/{couponCode}',
-		riskLevel: 'destructive',
-		description: 'Adds a coupon by code to a specified cart.',
-		empty: false,
-	},
-	'carts.postCartIdEstimateshippingmethods': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/estimate-shipping-methods',
-		riskLevel: 'destructive',
-		description:
-			'Estimate shipping by address and return list of available shipping methods.',
-		empty: false,
-	},
-	'carts.postCartIdEstimateshippingmethodsbyaddressid': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/estimate-shipping-methods-by-address-id',
-		riskLevel: 'destructive',
-		description: 'Estimate shipping.',
-		empty: false,
-	},
-	'carts.getCartIdGiftmessage': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/gift-message',
-		riskLevel: 'read',
-		description: 'Return the gift message for a specified order.',
-		empty: false,
-	},
-	'carts.postCartIdGiftmessage': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/gift-message',
-		riskLevel: 'destructive',
-		description: 'Set the gift message for an entire order.',
-		empty: false,
-	},
-	'carts.getCartIdGiftmessageItemId': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/gift-message/{itemId}',
-		riskLevel: 'read',
-		description:
-			'Return the gift message for a specified item in a specified shopping cart.',
-		empty: false,
-	},
-	'carts.postCartIdGiftmessageItemId': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/gift-message/{itemId}',
-		riskLevel: 'destructive',
-		description:
-			'Set the gift message for a specified item in a specified shopping cart.',
-		empty: false,
-	},
-	'carts.getCartIdItems': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/items',
-		riskLevel: 'read',
-		description: 'Lists items that are assigned to a specified cart.',
-		empty: false,
-	},
-	'carts.putCartIdItemsItemId': {
-		method: 'PUT',
-		path: '/V1/carts/{cartId}/items/{itemId}',
-		riskLevel: 'destructive',
-		description: 'Add/update the specified cart item.',
-		empty: false,
-	},
-	'carts.deleteCartIdItemsItemId': {
-		method: 'DELETE',
-		path: '/V1/carts/{cartId}/items/{itemId}',
-		riskLevel: 'destructive',
-		description: 'Removes the specified item from the specified cart.',
-		empty: false,
-	},
-	'carts.putCartIdOrder': {
-		method: 'PUT',
-		path: '/V1/carts/{cartId}/order',
-		riskLevel: 'destructive',
-		description: 'Places an order for a specified cart.',
-		empty: false,
-	},
-	'carts.postCartIdShippinginformation': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/shipping-information',
-		riskLevel: 'destructive',
-		description: 'Carts/{cartId}/shipping-information.',
-		empty: false,
-	},
-	'carts.getCartIdShippingmethods': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/shipping-methods',
-		riskLevel: 'read',
-		description: 'Lists applicable shipping methods for a specified quote.',
-		empty: false,
-	},
-	'carts.getCartIdTotals': {
-		method: 'GET',
-		path: '/V1/carts/{cartId}/totals',
-		riskLevel: 'read',
-		description: 'Returns quote totals data for a specified cart.',
-		empty: false,
-	},
-	'carts.postCartIdTotalsinformation': {
-		method: 'POST',
-		path: '/V1/carts/{cartId}/totals-information',
-		riskLevel: 'destructive',
-		description: 'Calculate quote totals based on address and shipping method.',
-		empty: false,
-	},
-	'carts.postQuoteIdItems': {
-		method: 'POST',
-		path: '/V1/carts/{quoteId}/items',
-		riskLevel: 'destructive',
-		description: 'Add/update the specified cart item.',
-		empty: false,
-	},
-	'categories.postAll': {
-		method: 'POST',
-		path: '/V1/categories',
-		riskLevel: 'write',
-		description: 'Create category service.',
-		empty: false,
-	},
-	'categories.getAll': {
-		method: 'GET',
-		path: '/V1/categories',
-		riskLevel: 'read',
-		description: 'Retrieve list of categories.',
-		empty: false,
-	},
-	'categories.getAttributes': {
-		method: 'GET',
-		path: '/V1/categories/attributes',
-		riskLevel: 'read',
-		description: 'Retrieve all attributes for entity type.',
-		empty: false,
-	},
-	'categories.getAttributesAttributeCode': {
-		method: 'GET',
-		path: '/V1/categories/attributes/{attributeCode}',
-		riskLevel: 'read',
-		description: 'Retrieve specific attribute.',
-		empty: false,
-	},
-	'categories.getAttributesAttributeCodeOptions': {
-		method: 'GET',
-		path: '/V1/categories/attributes/{attributeCode}/options',
-		riskLevel: 'read',
-		description: 'Retrieve list of attribute options.',
-		empty: false,
-	},
-	'categories.getList': {
-		method: 'GET',
-		path: '/V1/categories/list',
-		riskLevel: 'read',
-		description: 'Get category list.',
-		empty: false,
-	},
-	'categories.deleteCategoryId': {
-		method: 'DELETE',
-		path: '/V1/categories/{categoryId}',
-		riskLevel: 'destructive',
-		description: 'Delete category by identifier.',
-		empty: false,
-	},
-	'categories.getCategoryId': {
-		method: 'GET',
-		path: '/V1/categories/{categoryId}',
-		riskLevel: 'read',
-		description: 'Get info about category by category id.',
-		empty: false,
-	},
-	'categories.putCategoryIdMove': {
-		method: 'PUT',
-		path: '/V1/categories/{categoryId}/move',
-		riskLevel: 'destructive',
-		description: 'Move category.',
-		empty: false,
-	},
-	'categories.getCategoryIdProducts': {
-		method: 'GET',
-		path: '/V1/categories/{categoryId}/products',
-		riskLevel: 'read',
-		description: 'Get products assigned to category.',
-		empty: false,
-	},
-	'categories.postCategoryIdProducts': {
-		method: 'POST',
-		path: '/V1/categories/{categoryId}/products',
-		riskLevel: 'destructive',
-		description: 'Assign a product to the required category.',
-		empty: false,
-	},
-	'categories.putCategoryIdProducts': {
-		method: 'PUT',
-		path: '/V1/categories/{categoryId}/products',
-		riskLevel: 'destructive',
-		description: 'Assign a product to the required category.',
-		empty: false,
-	},
-	'categories.deleteCategoryIdProductsSku': {
-		method: 'DELETE',
-		path: '/V1/categories/{categoryId}/products/{sku}',
-		riskLevel: 'destructive',
-		description:
-			'Remove the product assignment from the category by category id and sku.',
-		empty: false,
-	},
-	'categories.putId': {
-		method: 'PUT',
-		path: '/V1/categories/{id}',
-		riskLevel: 'write',
-		description: 'Create category service.',
-		empty: false,
-	},
-	'cmsBlock.postAll': {
-		method: 'POST',
-		path: '/V1/cmsBlock',
-		riskLevel: 'write',
-		description: 'Save block.',
-		empty: false,
-	},
-	'cmsBlock.getSearch': {
-		method: 'GET',
-		path: '/V1/cmsBlock/search',
-		riskLevel: 'read',
-		description: 'Retrieve blocks matching the specified criteria.',
-		empty: false,
-	},
-	'cmsBlock.getBlockId': {
-		method: 'GET',
-		path: '/V1/cmsBlock/{blockId}',
-		riskLevel: 'read',
-		description: 'Retrieve block.',
-		empty: false,
-	},
-	'cmsBlock.deleteBlockId': {
-		method: 'DELETE',
-		path: '/V1/cmsBlock/{blockId}',
-		riskLevel: 'destructive',
-		description: 'Delete block by ID.',
-		empty: false,
-	},
-	'cmsBlock.putId': {
-		method: 'PUT',
-		path: '/V1/cmsBlock/{id}',
-		riskLevel: 'destructive',
-		description: 'Save block.',
-		empty: false,
-	},
-	'cmsPage.postAll': {
-		method: 'POST',
-		path: '/V1/cmsPage',
-		riskLevel: 'write',
-		description: 'Save page.',
-		empty: false,
-	},
-	'cmsPage.getSearch': {
-		method: 'GET',
-		path: '/V1/cmsPage/search',
-		riskLevel: 'read',
-		description: 'Retrieve pages matching the specified criteria.',
-		empty: false,
-	},
-	'cmsPage.putId': {
-		method: 'PUT',
-		path: '/V1/cmsPage/{id}',
-		riskLevel: 'destructive',
-		description: 'Save page.',
-		empty: false,
-	},
-	'cmsPage.getPageId': {
-		method: 'GET',
-		path: '/V1/cmsPage/{pageId}',
-		riskLevel: 'read',
-		description: 'Retrieve page.',
-		empty: false,
-	},
-	'cmsPage.deletePageId': {
-		method: 'DELETE',
-		path: '/V1/cmsPage/{pageId}',
-		riskLevel: 'destructive',
-		description: 'Delete page by ID.',
-		empty: false,
-	},
-	'company.getAll': {
-		method: 'GET',
-		path: '/V1/company/',
-		riskLevel: 'read',
-		description:
-			'Returns the list of companies. The list is an array of objects, and detailed information about item attributes might not be included.',
-		empty: false,
-	},
-	'company.postAll': {
-		method: 'POST',
-		path: '/V1/company/',
-		riskLevel: 'destructive',
-		description: 'Create or update a company account.',
-		empty: false,
-	},
-	'company.putAssignRoles': {
-		method: 'PUT',
-		path: '/V1/company/assignRoles',
-		riskLevel: 'destructive',
-		description: 'Change a role for a company user.',
-		empty: false,
-	},
-	'company.getRelations': {
-		method: 'GET',
-		path: '/V1/company/relations',
-		riskLevel: 'read',
-		description: 'Get existing company relation(s).',
-		empty: false,
-	},
-	'company.getRole': {
-		method: 'GET',
-		path: '/V1/company/role/',
-		riskLevel: 'read',
-		description:
-			'Returns the list of roles and permissions for a specified company.',
-		empty: false,
-	},
-	'company.postRole': {
-		method: 'POST',
-		path: '/V1/company/role/',
-		riskLevel: 'destructive',
-		description: 'Create or update a role for a selected company.',
-		empty: false,
-	},
-	'company.putRoleId': {
-		method: 'PUT',
-		path: '/V1/company/role/{id}',
-		riskLevel: 'destructive',
-		description: 'Create or update a role for a selected company.',
-		empty: false,
-	},
-	'company.getRoleRoleId': {
-		method: 'GET',
-		path: '/V1/company/role/{roleId}',
-		riskLevel: 'read',
-		description: 'Returns the list of permissions for a specified role.',
-		empty: false,
-	},
-	'company.deleteRoleRoleId': {
-		method: 'DELETE',
-		path: '/V1/company/role/{roleId}',
-		riskLevel: 'destructive',
-		description: 'Delete a role.',
-		empty: false,
-	},
-	'company.getRoleRoleIdUsers': {
-		method: 'GET',
-		path: '/V1/company/role/{roleId}/users',
-		riskLevel: 'read',
-		description: 'View the list of company users assigned to a specified role.',
-		empty: false,
-	},
-	'company.getCompanyId': {
-		method: 'GET',
-		path: '/V1/company/{companyId}',
-		riskLevel: 'read',
-		description: 'Returns company details.',
-		empty: false,
-	},
-	'company.deleteCompanyId': {
-		method: 'DELETE',
-		path: '/V1/company/{companyId}',
-		riskLevel: 'destructive',
-		description:
-			'Delete a company. Customers belonging to a company are not deleted with this request.',
-		empty: false,
-	},
-	'company.putCompanyId': {
-		method: 'PUT',
-		path: '/V1/company/{companyId}',
-		riskLevel: 'destructive',
-		description: 'Create or update a company account.',
-		empty: false,
-	},
-	'companyCredits.getAll': {
-		method: 'GET',
-		path: '/V1/companyCredits/',
-		riskLevel: 'read',
-		description: 'Returns the list of credits for specified companies.',
-		empty: false,
-	},
-	'companyCredits.getCompanyCompanyId': {
-		method: 'GET',
-		path: '/V1/companyCredits/company/{companyId}',
-		riskLevel: 'read',
-		description: 'Returns data on the credit limit for a specified company.',
-		empty: false,
-	},
-	'companyCredits.getHistory': {
-		method: 'GET',
-		path: '/V1/companyCredits/history',
-		riskLevel: 'read',
-		description: 'Returns the credit history for one or more companies.',
-		empty: false,
-	},
-	'companyCredits.putHistoryHistoryId': {
-		method: 'PUT',
-		path: '/V1/companyCredits/history/{historyId}',
-		riskLevel: 'destructive',
-		description:
-			'Update the PO Number and/or comment for a Reimburse transaction.',
-		empty: false,
-	},
-	'companyCredits.getCreditId': {
-		method: 'GET',
-		path: '/V1/companyCredits/{creditId}',
-		riskLevel: 'read',
-		description:
-			'Returns data on the credit limit for a specified credit limit ID.',
-		empty: false,
-	},
-	'companyCredits.postCreditIdDecreaseBalance': {
-		method: 'POST',
-		path: '/V1/companyCredits/{creditId}/decreaseBalance',
-		riskLevel: 'destructive',
-		description: 'Post credit id decrease balance.',
-		empty: false,
-	},
-	'companyCredits.postCreditIdIncreaseBalance': {
-		method: 'POST',
-		path: '/V1/companyCredits/{creditId}/increaseBalance',
-		riskLevel: 'destructive',
-		description: 'Post credit id increase balance.',
-		empty: false,
-	},
-	'companyCredits.putId': {
-		method: 'PUT',
-		path: '/V1/companyCredits/{id}',
-		riskLevel: 'destructive',
-		description:
-			'Update the following company credit attributes: credit currency, credit limit and setting to exceed credit.',
-		empty: false,
-	},
-	'configurableProducts.putVariation': {
-		method: 'PUT',
-		path: '/V1/configurable-products/variation',
-		riskLevel: 'destructive',
-		description: 'Generate variation based on same product.',
-		empty: false,
-	},
-	'configurableProducts.postSkuChild': {
-		method: 'POST',
-		path: '/V1/configurable-products/{sku}/child',
-		riskLevel: 'destructive',
-		description: 'Configurable-products/{sku}/child.',
-		empty: false,
-	},
-	'configurableProducts.getSkuChildren': {
-		method: 'GET',
-		path: '/V1/configurable-products/{sku}/children',
-		riskLevel: 'read',
-		description: 'Get all children for Configurable product.',
-		empty: false,
-	},
-	'configurableProducts.deleteSkuChildrenChildSku': {
-		method: 'DELETE',
-		path: '/V1/configurable-products/{sku}/children/{childSku}',
-		riskLevel: 'destructive',
-		description: 'Remove configurable product option.',
-		empty: false,
-	},
-	'configurableProducts.postSkuOptions': {
-		method: 'POST',
-		path: '/V1/configurable-products/{sku}/options',
-		riskLevel: 'destructive',
-		description: 'Save option.',
-		empty: false,
-	},
-	'configurableProducts.getSkuOptionsAll': {
-		method: 'GET',
-		path: '/V1/configurable-products/{sku}/options/all',
-		riskLevel: 'read',
-		description: 'Get all options for configurable product.',
-		empty: false,
-	},
-	'configurableProducts.getSkuOptionsId': {
-		method: 'GET',
-		path: '/V1/configurable-products/{sku}/options/{id}',
-		riskLevel: 'read',
-		description: 'Get option for configurable product.',
-		empty: false,
-	},
-	'configurableProducts.putSkuOptionsId': {
-		method: 'PUT',
-		path: '/V1/configurable-products/{sku}/options/{id}',
-		riskLevel: 'destructive',
-		description: 'Save option.',
-		empty: false,
-	},
-	'configurableProducts.deleteSkuOptionsId': {
-		method: 'DELETE',
-		path: '/V1/configurable-products/{sku}/options/{id}',
-		riskLevel: 'destructive',
-		description: 'Remove option from configurable product.',
-		empty: false,
-	},
-	'coupons.postAll': {
-		method: 'POST',
-		path: '/V1/coupons',
-		riskLevel: 'destructive',
-		description: 'Save a coupon.',
-		empty: false,
-	},
-	'coupons.postDeleteByCodes': {
-		method: 'POST',
-		path: '/V1/coupons/deleteByCodes',
-		riskLevel: 'destructive',
-		description: 'Delete coupon by coupon codes.',
-		empty: false,
-	},
-	'coupons.postDeleteByIds': {
-		method: 'POST',
-		path: '/V1/coupons/deleteByIds',
-		riskLevel: 'destructive',
-		description: 'Delete coupon by coupon ids.',
-		empty: false,
-	},
-	'coupons.postGenerate': {
-		method: 'POST',
-		path: '/V1/coupons/generate',
-		riskLevel: 'destructive',
-		description: 'Generate coupon for a rule.',
-		empty: false,
-	},
-	'coupons.getSearch': {
-		method: 'GET',
-		path: '/V1/coupons/search',
-		riskLevel: 'read',
-		description: 'Get search.',
-		empty: false,
-	},
-	'coupons.getCouponId': {
-		method: 'GET',
-		path: '/V1/coupons/{couponId}',
-		riskLevel: 'read',
-		description: 'Get coupon by coupon id.',
-		empty: false,
-	},
-	'coupons.putCouponId': {
-		method: 'PUT',
-		path: '/V1/coupons/{couponId}',
-		riskLevel: 'destructive',
-		description: 'Save a coupon.',
-		empty: false,
-	},
-	'coupons.deleteCouponId': {
-		method: 'DELETE',
-		path: '/V1/coupons/{couponId}',
-		riskLevel: 'destructive',
-		description: 'Delete coupon by coupon id.',
-		empty: false,
-	},
-	'creditmemo.postAll': {
-		method: 'POST',
-		path: '/V1/creditmemo',
-		riskLevel: 'destructive',
-		description: 'Performs persist operations for a specified credit memo.',
-		empty: false,
-	},
-	'creditmemo.postRefund': {
-		method: 'POST',
-		path: '/V1/creditmemo/refund',
-		riskLevel: 'destructive',
-		description: 'Prepare creditmemo to refund and save it.',
-		empty: false,
-	},
-	'creditmemo.putId': {
-		method: 'PUT',
-		path: '/V1/creditmemo/{id}',
-		riskLevel: 'destructive',
-		description: 'Cancels a specified credit memo.',
-		empty: false,
-	},
-	'creditmemo.getId': {
-		method: 'GET',
-		path: '/V1/creditmemo/{id}',
-		riskLevel: 'read',
-		description: 'Loads a specified credit memo.',
-		empty: false,
-	},
-	'creditmemo.getIdComments': {
-		method: 'GET',
-		path: '/V1/creditmemo/{id}/comments',
-		riskLevel: 'read',
-		description: 'Lists comments for a specified credit memo.',
-		empty: false,
-	},
-	'creditmemo.postIdComments': {
-		method: 'POST',
-		path: '/V1/creditmemo/{id}/comments',
-		riskLevel: 'destructive',
-		description: 'Performs persist operations for a specified entity.',
-		empty: false,
-	},
-	'creditmemos.getAll': {
-		method: 'GET',
-		path: '/V1/creditmemos',
-		riskLevel: 'read',
-		description: 'Get all.',
-		empty: false,
-	},
-	'customerGroups.postAll': {
-		method: 'POST',
-		path: '/V1/customerGroups',
-		riskLevel: 'destructive',
-		description: 'Save customer group.',
-		empty: false,
+		collection: true,
 	},
 	'customerGroups.getDefault': {
 		method: 'GET',
 		path: '/V1/customerGroups/default',
 		riskLevel: 'read',
 		description: 'Get default customer group.',
-		empty: false,
-	},
-	'customerGroups.putDefaultId': {
-		method: 'PUT',
-		path: '/V1/customerGroups/default/{id}',
-		riskLevel: 'destructive',
-		description: 'Set system default customer group.',
-		empty: false,
-	},
-	'customerGroups.getDefaultStoreId': {
-		method: 'GET',
-		path: '/V1/customerGroups/default/{storeId}',
-		riskLevel: 'read',
-		description: 'Get default customer group.',
-		empty: false,
-	},
-	'customerGroups.getSearch': {
-		method: 'GET',
-		path: '/V1/customerGroups/search',
-		riskLevel: 'read',
-		description: 'Get search.',
-		empty: false,
-	},
-	'customerGroups.getId': {
-		method: 'GET',
-		path: '/V1/customerGroups/{id}',
-		riskLevel: 'read',
-		description: 'Get customer group by group ID.',
-		empty: false,
-	},
-	'customerGroups.putId': {
-		method: 'PUT',
-		path: '/V1/customerGroups/{id}',
-		riskLevel: 'destructive',
-		description: 'Save customer group.',
-		empty: false,
-	},
-	'customerGroups.deleteId': {
-		method: 'DELETE',
-		path: '/V1/customerGroups/{id}',
-		riskLevel: 'destructive',
-		description: 'Delete customer group by ID.',
-		empty: false,
-	},
-	'customerGroups.getIdPermissions': {
-		method: 'GET',
-		path: '/V1/customerGroups/{id}/permissions',
-		riskLevel: 'read',
-		description: 'Check if customer group can be deleted.',
-		empty: false,
-	},
-	'customers.postAll': {
-		method: 'POST',
-		path: '/V1/customers',
-		riskLevel: 'destructive',
-		description:
-			'Create customer account. Perform necessary business operations like sending email.',
-		empty: false,
-	},
-	'customers.postActivate': {
-		method: 'POST',
-		path: '/V1/customers/activate',
-		riskLevel: 'destructive',
-		description:
-			'Activate a customer account using a key that was sent in a confirmation email.',
-		empty: false,
-	},
-	'customers.getAddressesAddressId': {
-		method: 'GET',
-		path: '/V1/customers/addresses/{addressId}',
-		riskLevel: 'read',
-		description: 'Retrieve customer address.',
-		empty: false,
-	},
-	'customers.getCompanies': {
-		method: 'GET',
-		path: '/V1/customers/companies',
-		riskLevel: 'read',
-		description: 'Returns the list of company customer attributes.',
-		empty: false,
-	},
-	'customers.postConfirm': {
-		method: 'POST',
-		path: '/V1/customers/confirm',
-		riskLevel: 'destructive',
-		description: 'Resend confirmation email.',
-		empty: false,
-	},
-	'customers.getSearch': {
-		method: 'GET',
-		path: '/V1/customers/search',
-		riskLevel: 'read',
-		description: 'Get search.',
-		empty: false,
-	},
-	'customers.putValidate': {
-		method: 'PUT',
-		path: '/V1/customers/validate',
-		riskLevel: 'destructive',
-		description: 'Validate customer data.',
-		empty: false,
-	},
-	'customers.getCustomerId': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}',
-		riskLevel: 'read',
-		description: 'Get customer by Customer ID.',
-		empty: false,
-	},
-	'customers.putCustomerId': {
-		method: 'PUT',
-		path: '/V1/customers/{customerId}',
-		riskLevel: 'destructive',
-		description: 'Create or update a customer.',
-		empty: false,
-	},
-	'customers.deleteCustomerId': {
-		method: 'DELETE',
-		path: '/V1/customers/{customerId}',
-		riskLevel: 'destructive',
-		description: 'Delete customer by Customer ID.',
-		empty: false,
-	},
-	'customers.getCustomerIdBalanceWebsiteId': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/balance/{websiteId}',
-		riskLevel: 'read',
-		description: 'Get customer store credit balance for a given website.',
-		empty: false,
-	},
-	'customers.getCustomerIdBillingAddress': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/billingAddress',
-		riskLevel: 'read',
-		description: 'Retrieve default billing address for the given customerId.',
-		empty: false,
-	},
-	'customers.postCustomerIdCarts': {
-		method: 'POST',
-		path: '/V1/customers/{customerId}/carts',
-		riskLevel: 'destructive',
-		description:
-			'Creates an empty cart and quote for a specified customer if customer does not have a cart yet.',
-		empty: false,
-	},
-	'customers.getCustomerIdCompanies': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/companies',
-		riskLevel: 'read',
-		description: 'Returns a list of companies the customer is assigned to.',
-		empty: false,
-	},
-	'customers.getCustomerIdCompaniesCompanyId': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/companies/{companyId}',
-		riskLevel: 'read',
-		description: 'Returns customer attributes for company by ID.',
-		empty: false,
-	},
-	'customers.getCustomerIdConfirm': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/confirm',
-		riskLevel: 'read',
-		description: 'Gets the account confirmation status.',
-		empty: false,
-	},
-	'customers.getCustomerIdPermissionsReadonly': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/permissions/readonly',
-		riskLevel: 'read',
-		description: 'Check if customer can be deleted.',
-		empty: false,
-	},
-	'customers.getCustomerIdShippingAddress': {
-		method: 'GET',
-		path: '/V1/customers/{customerId}/shippingAddress',
-		riskLevel: 'read',
-		description: 'Retrieve default shipping address for the given customerId.',
-		empty: false,
-	},
-	'directory.getCountries': {
-		method: 'GET',
-		path: '/V1/directory/countries',
-		riskLevel: 'read',
-		description: 'Get all countries and regions information for the store.',
-		empty: false,
-	},
-	'directory.getCountriesCountryId': {
-		method: 'GET',
-		path: '/V1/directory/countries/{countryId}',
-		riskLevel: 'read',
-		description: 'Get country and region information for the store.',
 		empty: false,
 	},
 	'directory.getCurrency': {
@@ -1035,78 +21,1109 @@ export const routes = {
 		description: 'Get currency information for the store.',
 		empty: false,
 	},
-	'eav.postAttributesets': {
+	'products.create': {
+		method: 'POST',
+		path: '/V1/products',
+		riskLevel: 'write',
+		description: 'Create product.',
+		empty: false,
+	},
+	'addresses.delete': {
+		method: 'DELETE',
+		path: '/V1/addresses/{addressId}',
+		riskLevel: 'destructive',
+		description: 'Delete customer address by ID.',
+		empty: false,
+	},
+	'attributeMetadata.listCustomerFields': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customer',
+		riskLevel: 'read',
+		description: 'Get all attribute metadata.',
+		empty: false,
+	},
+	'attributeMetadata.getCustomerField': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customer/attribute/{attributeCode}',
+		riskLevel: 'read',
+		description: 'Retrieve attribute metadata.',
+		empty: false,
+	},
+	'attributeMetadata.listCustomCustomerFields': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customer/custom',
+		riskLevel: 'read',
+		description: 'Get custom attributes metadata for the given data interface.',
+		empty: false,
+	},
+	'attributeMetadata.getCustomerForm': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customer/form/{formCode}',
+		riskLevel: 'read',
+		description: 'Retrieve all attributes filtered by form code.',
+		empty: false,
+	},
+	'attributeMetadata.listAddressFields': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customerAddress',
+		riskLevel: 'read',
+		description: 'Get all attribute metadata.',
+		empty: false,
+	},
+	'attributeMetadata.getAddressField': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customerAddress/attribute/{attributeCode}',
+		riskLevel: 'read',
+		description: 'Retrieve attribute metadata.',
+		empty: false,
+	},
+	'attributeMetadata.listCustomAddressFields': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customerAddress/custom',
+		riskLevel: 'read',
+		description: 'Get custom attributes metadata for the given data interface.',
+		empty: false,
+	},
+	'attributeMetadata.getAddressForm': {
+		method: 'GET',
+		path: '/V1/attributeMetadata/customerAddress/form/{formCode}',
+		riskLevel: 'read',
+		description: 'Retrieve all attributes filtered by form code.',
+		empty: false,
+	},
+	'bundleProducts.addOption': {
+		method: 'POST',
+		path: '/V1/bundle-products/options/add',
+		riskLevel: 'write',
+		description: 'Add new option for bundle product.',
+		empty: false,
+	},
+	'bundleProducts.listOptionTypes': {
+		method: 'GET',
+		path: '/V1/bundle-products/options/types',
+		riskLevel: 'read',
+		description: 'Get all types for options for bundle products.',
+		empty: false,
+	},
+	'bundleProducts.updateOption': {
+		method: 'PUT',
+		path: '/V1/bundle-products/options/{optionId}',
+		riskLevel: 'write',
+		description: 'Add new option for bundle product.',
+		empty: false,
+	},
+	'bundleProducts.listChildren': {
+		method: 'GET',
+		path: '/V1/bundle-products/{productSku}/children',
+		riskLevel: 'read',
+		description: 'Get all children for Bundle product.',
+		empty: false,
+	},
+	'bundleProducts.updateLink': {
+		method: 'PUT',
+		path: '/V1/bundle-products/{sku}/links/{id}',
+		riskLevel: 'write',
+		description: 'Bundle-products/{sku}/links/{id}.',
+		empty: false,
+	},
+	'bundleProducts.addLink': {
+		method: 'POST',
+		path: '/V1/bundle-products/{sku}/links/{optionId}',
+		riskLevel: 'write',
+		description: 'Add child product to specified Bundle option by product sku.',
+		empty: false,
+	},
+	'bundleProducts.listOptions': {
+		method: 'GET',
+		path: '/V1/bundle-products/{sku}/options/all',
+		riskLevel: 'read',
+		description: 'Get all options for bundle product.',
+		empty: false,
+	},
+	'bundleProducts.getOption': {
+		method: 'GET',
+		path: '/V1/bundle-products/{sku}/options/{optionId}',
+		riskLevel: 'read',
+		description: 'Get option for bundle product.',
+		empty: false,
+	},
+	'bundleProducts.deleteOption': {
+		method: 'DELETE',
+		path: '/V1/bundle-products/{sku}/options/{optionId}',
+		riskLevel: 'destructive',
+		description: 'Remove bundle option.',
+		empty: false,
+	},
+	'bundleProducts.removeChild': {
+		method: 'DELETE',
+		path: '/V1/bundle-products/{sku}/options/{optionId}/children/{childSku}',
+		riskLevel: 'destructive',
+		description: 'Remove product from Bundle product option.',
+		empty: false,
+	},
+	'carts.create': {
+		method: 'POST',
+		path: '/V1/carts/',
+		riskLevel: 'write',
+		description: 'Creates an empty cart and quote for a guest.',
+		empty: false,
+	},
+	'carts.search': {
+		method: 'GET',
+		path: '/V1/carts/search',
+		riskLevel: 'read',
+		description: 'Get search.',
+		empty: false,
+		collection: true,
+	},
+	'carts.get': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}',
+		riskLevel: 'read',
+		description:
+			'Enables an administrative user to return information for a specified cart.',
+		empty: false,
+	},
+	'carts.update': {
+		method: 'PUT',
+		path: '/V1/carts/{cartId}',
+		riskLevel: 'write',
+		description: 'Assigns a specified customer to a specified shopping cart.',
+		empty: false,
+	},
+	'carts.applyBalance': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/balance/apply',
+		riskLevel: 'destructive',
+		description: 'Apply store credit.',
+		empty: false,
+	},
+	'carts.unapplyBalance': {
+		method: 'DELETE',
+		path: '/V1/carts/{cartId}/balance/unapply',
+		riskLevel: 'destructive',
+		description: 'Remove store credit from cart.',
+		empty: false,
+	},
+	'carts.getBillingAddress': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/billing-address',
+		riskLevel: 'read',
+		description: 'Returns the billing address for a specified quote.',
+		empty: false,
+	},
+	'carts.setBillingAddress': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/billing-address',
+		riskLevel: 'write',
+		description: 'Assigns a specified billing address to a specified cart.',
+		empty: false,
+	},
+	'carts.getCoupon': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/coupons',
+		riskLevel: 'read',
+		description: 'Returns information for a coupon in a specified cart.',
+		empty: false,
+	},
+	'carts.removeCoupon': {
+		method: 'DELETE',
+		path: '/V1/carts/{cartId}/coupons',
+		riskLevel: 'destructive',
+		description: 'Deletes a coupon from a specified cart.',
+		empty: false,
+	},
+	'carts.applyCoupon': {
+		method: 'PUT',
+		path: '/V1/carts/{cartId}/coupons/{couponCode}',
+		riskLevel: 'write',
+		description: 'Adds a coupon by code to a specified cart.',
+		empty: false,
+	},
+	'carts.estimateShippingMethods': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/estimate-shipping-methods',
+		riskLevel: 'read',
+		description:
+			'Estimate shipping by address and return list of available shipping methods.',
+		empty: false,
+	},
+	'carts.estimateShippingMethodsByAddress': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/estimate-shipping-methods-by-address-id',
+		riskLevel: 'read',
+		description: 'Estimate shipping.',
+		empty: false,
+	},
+	'carts.getGiftMessage': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/gift-message',
+		riskLevel: 'read',
+		description: 'Return the gift message for a specified order.',
+		empty: false,
+	},
+	'carts.setGiftMessage': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/gift-message',
+		riskLevel: 'write',
+		description: 'Set the gift message for an entire order.',
+		empty: false,
+	},
+	'carts.getItemGiftMessage': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/gift-message/{itemId}',
+		riskLevel: 'read',
+		description:
+			'Return the gift message for a specified item in a specified shopping cart.',
+		empty: false,
+	},
+	'carts.setItemGiftMessage': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/gift-message/{itemId}',
+		riskLevel: 'write',
+		description:
+			'Set the gift message for a specified item in a specified shopping cart.',
+		empty: false,
+	},
+	'carts.listItems': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/items',
+		riskLevel: 'read',
+		description: 'Lists items that are assigned to a specified cart.',
+		empty: false,
+	},
+	'carts.updateItem': {
+		method: 'PUT',
+		path: '/V1/carts/{cartId}/items/{itemId}',
+		riskLevel: 'write',
+		description: 'Add/update the specified cart item.',
+		empty: false,
+	},
+	'carts.deleteItem': {
+		method: 'DELETE',
+		path: '/V1/carts/{cartId}/items/{itemId}',
+		riskLevel: 'destructive',
+		description: 'Removes the specified item from the specified cart.',
+		empty: false,
+	},
+	'carts.placeOrder': {
+		method: 'PUT',
+		path: '/V1/carts/{cartId}/order',
+		riskLevel: 'destructive',
+		description: 'Places an order for a specified cart.',
+		empty: false,
+	},
+	'carts.setShippingInformation': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/shipping-information',
+		riskLevel: 'write',
+		description: 'Carts/{cartId}/shipping-information.',
+		empty: false,
+	},
+	'carts.listShippingMethods': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/shipping-methods',
+		riskLevel: 'read',
+		description: 'Lists applicable shipping methods for a specified quote.',
+		empty: false,
+	},
+	'carts.getTotals': {
+		method: 'GET',
+		path: '/V1/carts/{cartId}/totals',
+		riskLevel: 'read',
+		description: 'Returns quote totals data for a specified cart.',
+		empty: false,
+	},
+	'carts.calculateTotals': {
+		method: 'POST',
+		path: '/V1/carts/{cartId}/totals-information',
+		riskLevel: 'read',
+		description: 'Calculate quote totals based on address and shipping method.',
+		empty: false,
+	},
+	'carts.addItem': {
+		method: 'POST',
+		path: '/V1/carts/{quoteId}/items',
+		riskLevel: 'write',
+		description: 'Add/update the specified cart item.',
+		empty: false,
+	},
+	'categories.create': {
+		method: 'POST',
+		path: '/V1/categories',
+		riskLevel: 'write',
+		description: 'Create category service.',
+		empty: false,
+	},
+	'categories.getTree': {
+		method: 'GET',
+		path: '/V1/categories',
+		riskLevel: 'read',
+		description: 'Retrieve list of categories.',
+		empty: false,
+	},
+	'categories.listAttributes': {
+		method: 'GET',
+		path: '/V1/categories/attributes',
+		riskLevel: 'read',
+		description: 'Retrieve all attributes for entity type.',
+		empty: false,
+		collection: true,
+	},
+	'categories.getAttribute': {
+		method: 'GET',
+		path: '/V1/categories/attributes/{attributeCode}',
+		riskLevel: 'read',
+		description: 'Retrieve specific attribute.',
+		empty: false,
+	},
+	'categories.listAttributeOptions': {
+		method: 'GET',
+		path: '/V1/categories/attributes/{attributeCode}/options',
+		riskLevel: 'read',
+		description: 'Retrieve list of attribute options.',
+		empty: false,
+	},
+	'categories.list': {
+		method: 'GET',
+		path: '/V1/categories/list',
+		riskLevel: 'read',
+		description: 'Get category list.',
+		empty: false,
+		collection: true,
+	},
+	'categories.delete': {
+		method: 'DELETE',
+		path: '/V1/categories/{categoryId}',
+		riskLevel: 'destructive',
+		description: 'Delete category by identifier.',
+		empty: false,
+	},
+	'categories.get': {
+		method: 'GET',
+		path: '/V1/categories/{categoryId}',
+		riskLevel: 'read',
+		description: 'Get info about category by category id.',
+		empty: false,
+	},
+	'categories.move': {
+		method: 'PUT',
+		path: '/V1/categories/{categoryId}/move',
+		riskLevel: 'write',
+		description: 'Move category.',
+		empty: false,
+	},
+	'categories.listProducts': {
+		method: 'GET',
+		path: '/V1/categories/{categoryId}/products',
+		riskLevel: 'read',
+		description: 'Get products assigned to category.',
+		empty: false,
+	},
+	'categories.addProduct': {
+		method: 'POST',
+		path: '/V1/categories/{categoryId}/products',
+		riskLevel: 'write',
+		description: 'Assign a product to the required category.',
+		empty: false,
+	},
+	'categories.updateProduct': {
+		method: 'PUT',
+		path: '/V1/categories/{categoryId}/products',
+		riskLevel: 'write',
+		description: 'Assign a product to the required category.',
+		empty: false,
+	},
+	'categories.removeProduct': {
+		method: 'DELETE',
+		path: '/V1/categories/{categoryId}/products/{sku}',
+		riskLevel: 'destructive',
+		description:
+			'Remove the product assignment from the category by category id and sku.',
+		empty: false,
+	},
+	'categories.update': {
+		method: 'PUT',
+		path: '/V1/categories/{id}',
+		riskLevel: 'write',
+		description: 'Create category service.',
+		empty: false,
+	},
+	'cmsBlocks.create': {
+		method: 'POST',
+		path: '/V1/cmsBlock',
+		riskLevel: 'write',
+		description: 'Save block.',
+		empty: false,
+	},
+	'cmsBlocks.search': {
+		method: 'GET',
+		path: '/V1/cmsBlock/search',
+		riskLevel: 'read',
+		description: 'Retrieve blocks matching the specified criteria.',
+		empty: false,
+		collection: true,
+	},
+	'cmsBlocks.get': {
+		method: 'GET',
+		path: '/V1/cmsBlock/{blockId}',
+		riskLevel: 'read',
+		description: 'Retrieve block.',
+		empty: false,
+	},
+	'cmsBlocks.delete': {
+		method: 'DELETE',
+		path: '/V1/cmsBlock/{blockId}',
+		riskLevel: 'destructive',
+		description: 'Delete block by ID.',
+		empty: false,
+	},
+	'cmsBlocks.update': {
+		method: 'PUT',
+		path: '/V1/cmsBlock/{id}',
+		riskLevel: 'write',
+		description: 'Save block.',
+		empty: false,
+	},
+	'cmsPages.create': {
+		method: 'POST',
+		path: '/V1/cmsPage',
+		riskLevel: 'write',
+		description: 'Save page.',
+		empty: false,
+	},
+	'cmsPages.search': {
+		method: 'GET',
+		path: '/V1/cmsPage/search',
+		riskLevel: 'read',
+		description: 'Retrieve pages matching the specified criteria.',
+		empty: false,
+		collection: true,
+	},
+	'cmsPages.update': {
+		method: 'PUT',
+		path: '/V1/cmsPage/{id}',
+		riskLevel: 'write',
+		description: 'Save page.',
+		empty: false,
+	},
+	'cmsPages.get': {
+		method: 'GET',
+		path: '/V1/cmsPage/{pageId}',
+		riskLevel: 'read',
+		description: 'Retrieve page.',
+		empty: false,
+	},
+	'cmsPages.delete': {
+		method: 'DELETE',
+		path: '/V1/cmsPage/{pageId}',
+		riskLevel: 'destructive',
+		description: 'Delete page by ID.',
+		empty: false,
+	},
+	'companies.list': {
+		method: 'GET',
+		path: '/V1/company/',
+		riskLevel: 'read',
+		description:
+			'Returns the list of companies. The list is an array of objects, and detailed information about item attributes might not be included.',
+		empty: false,
+		collection: true,
+	},
+	'companies.create': {
+		method: 'POST',
+		path: '/V1/company/',
+		riskLevel: 'destructive',
+		description: 'Create or update a company account.',
+		empty: false,
+	},
+	'companies.assignRoles': {
+		method: 'PUT',
+		path: '/V1/company/assignRoles',
+		riskLevel: 'destructive',
+		description: 'Change a role for a company user.',
+		empty: false,
+	},
+	'companies.listRelations': {
+		method: 'GET',
+		path: '/V1/company/relations',
+		riskLevel: 'read',
+		description: 'Get existing company relation(s).',
+		empty: false,
+		collection: true,
+	},
+	'companies.listRoles': {
+		method: 'GET',
+		path: '/V1/company/role/',
+		riskLevel: 'read',
+		description:
+			'Returns the list of roles and permissions for a specified company.',
+		empty: false,
+		collection: true,
+	},
+	'companies.createRole': {
+		method: 'POST',
+		path: '/V1/company/role/',
+		riskLevel: 'destructive',
+		description: 'Create or update a role for a selected company.',
+		empty: false,
+	},
+	'companies.updateRole': {
+		method: 'PUT',
+		path: '/V1/company/role/{id}',
+		riskLevel: 'destructive',
+		description: 'Create or update a role for a selected company.',
+		empty: false,
+	},
+	'companies.getRole': {
+		method: 'GET',
+		path: '/V1/company/role/{roleId}',
+		riskLevel: 'read',
+		description: 'Returns the list of permissions for a specified role.',
+		empty: false,
+	},
+	'companies.deleteRole': {
+		method: 'DELETE',
+		path: '/V1/company/role/{roleId}',
+		riskLevel: 'destructive',
+		description: 'Delete a role.',
+		empty: false,
+	},
+	'companies.listRoleUsers': {
+		method: 'GET',
+		path: '/V1/company/role/{roleId}/users',
+		riskLevel: 'read',
+		description: 'View the list of company users assigned to a specified role.',
+		empty: false,
+	},
+	'companies.get': {
+		method: 'GET',
+		path: '/V1/company/{companyId}',
+		riskLevel: 'read',
+		description: 'Returns company details.',
+		empty: false,
+	},
+	'companies.delete': {
+		method: 'DELETE',
+		path: '/V1/company/{companyId}',
+		riskLevel: 'destructive',
+		description:
+			'Delete a company. Customers belonging to a company are not deleted with this request.',
+		empty: false,
+	},
+	'companies.update': {
+		method: 'PUT',
+		path: '/V1/company/{companyId}',
+		riskLevel: 'destructive',
+		description: 'Create or update a company account.',
+		empty: false,
+	},
+	'companyCredits.list': {
+		method: 'GET',
+		path: '/V1/companyCredits/',
+		riskLevel: 'read',
+		description: 'Returns the list of credits for specified companies.',
+		empty: false,
+		collection: true,
+	},
+	'companyCredits.getForCompany': {
+		method: 'GET',
+		path: '/V1/companyCredits/company/{companyId}',
+		riskLevel: 'read',
+		description: 'Returns data on the credit limit for a specified company.',
+		empty: false,
+	},
+	'companyCredits.listHistory': {
+		method: 'GET',
+		path: '/V1/companyCredits/history',
+		riskLevel: 'read',
+		description: 'Returns the credit history for one or more companies.',
+		empty: false,
+		collection: true,
+	},
+	'companyCredits.updateHistory': {
+		method: 'PUT',
+		path: '/V1/companyCredits/history/{historyId}',
+		riskLevel: 'destructive',
+		description:
+			'Update the PO Number and/or comment for a Reimburse transaction.',
+		empty: false,
+	},
+	'companyCredits.get': {
+		method: 'GET',
+		path: '/V1/companyCredits/{creditId}',
+		riskLevel: 'read',
+		description:
+			'Returns data on the credit limit for a specified credit limit ID.',
+		empty: false,
+	},
+	'companyCredits.decreaseBalance': {
+		method: 'POST',
+		path: '/V1/companyCredits/{creditId}/decreaseBalance',
+		riskLevel: 'destructive',
+		description: 'Post credit id decrease balance.',
+		empty: false,
+	},
+	'companyCredits.increaseBalance': {
+		method: 'POST',
+		path: '/V1/companyCredits/{creditId}/increaseBalance',
+		riskLevel: 'destructive',
+		description: 'Post credit id increase balance.',
+		empty: false,
+	},
+	'companyCredits.update': {
+		method: 'PUT',
+		path: '/V1/companyCredits/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update the following company credit attributes: credit currency, credit limit and setting to exceed credit.',
+		empty: false,
+	},
+	'configurableProducts.generateVariation': {
+		method: 'PUT',
+		path: '/V1/configurable-products/variation',
+		riskLevel: 'write',
+		description: 'Generate variation based on same product.',
+		empty: false,
+	},
+	'configurableProducts.addChild': {
+		method: 'POST',
+		path: '/V1/configurable-products/{sku}/child',
+		riskLevel: 'write',
+		description: 'Configurable-products/{sku}/child.',
+		empty: false,
+	},
+	'configurableProducts.listChildren': {
+		method: 'GET',
+		path: '/V1/configurable-products/{sku}/children',
+		riskLevel: 'read',
+		description: 'Get all children for Configurable product.',
+		empty: false,
+	},
+	'configurableProducts.removeChild': {
+		method: 'DELETE',
+		path: '/V1/configurable-products/{sku}/children/{childSku}',
+		riskLevel: 'destructive',
+		description: 'Remove configurable product option.',
+		empty: false,
+	},
+	'configurableProducts.addOption': {
+		method: 'POST',
+		path: '/V1/configurable-products/{sku}/options',
+		riskLevel: 'write',
+		description: 'Save option.',
+		empty: false,
+	},
+	'configurableProducts.listOptions': {
+		method: 'GET',
+		path: '/V1/configurable-products/{sku}/options/all',
+		riskLevel: 'read',
+		description: 'Get all options for configurable product.',
+		empty: false,
+	},
+	'configurableProducts.getOption': {
+		method: 'GET',
+		path: '/V1/configurable-products/{sku}/options/{id}',
+		riskLevel: 'read',
+		description: 'Get option for configurable product.',
+		empty: false,
+	},
+	'configurableProducts.updateOption': {
+		method: 'PUT',
+		path: '/V1/configurable-products/{sku}/options/{id}',
+		riskLevel: 'write',
+		description: 'Save option.',
+		empty: false,
+	},
+	'configurableProducts.deleteOption': {
+		method: 'DELETE',
+		path: '/V1/configurable-products/{sku}/options/{id}',
+		riskLevel: 'destructive',
+		description: 'Remove option from configurable product.',
+		empty: false,
+	},
+	'coupons.create': {
+		method: 'POST',
+		path: '/V1/coupons',
+		riskLevel: 'write',
+		description: 'Save a coupon.',
+		empty: false,
+	},
+	'coupons.deleteByCodes': {
+		method: 'POST',
+		path: '/V1/coupons/deleteByCodes',
+		riskLevel: 'destructive',
+		description: 'Delete coupon by coupon codes.',
+		empty: false,
+	},
+	'coupons.deleteByIds': {
+		method: 'POST',
+		path: '/V1/coupons/deleteByIds',
+		riskLevel: 'destructive',
+		description: 'Delete coupon by coupon ids.',
+		empty: false,
+	},
+	'coupons.generate': {
+		method: 'POST',
+		path: '/V1/coupons/generate',
+		riskLevel: 'write',
+		description: 'Generate coupon for a rule.',
+		empty: false,
+	},
+	'coupons.search': {
+		method: 'GET',
+		path: '/V1/coupons/search',
+		riskLevel: 'read',
+		description: 'Get search.',
+		empty: false,
+		collection: true,
+	},
+	'coupons.get': {
+		method: 'GET',
+		path: '/V1/coupons/{couponId}',
+		riskLevel: 'read',
+		description: 'Get coupon by coupon id.',
+		empty: false,
+	},
+	'coupons.update': {
+		method: 'PUT',
+		path: '/V1/coupons/{couponId}',
+		riskLevel: 'write',
+		description: 'Save a coupon.',
+		empty: false,
+	},
+	'coupons.delete': {
+		method: 'DELETE',
+		path: '/V1/coupons/{couponId}',
+		riskLevel: 'destructive',
+		description: 'Delete coupon by coupon id.',
+		empty: false,
+	},
+	'creditMemos.create': {
+		method: 'POST',
+		path: '/V1/creditmemo',
+		riskLevel: 'destructive',
+		description: 'Performs persist operations for a specified credit memo.',
+		empty: false,
+	},
+	'creditMemos.refund': {
+		method: 'POST',
+		path: '/V1/creditmemo/refund',
+		riskLevel: 'destructive',
+		description: 'Prepare creditmemo to refund and save it.',
+		empty: false,
+	},
+	'creditMemos.update': {
+		method: 'PUT',
+		path: '/V1/creditmemo/{id}',
+		riskLevel: 'destructive',
+		description: 'Cancels a specified credit memo.',
+		empty: false,
+	},
+	'creditMemos.get': {
+		method: 'GET',
+		path: '/V1/creditmemo/{id}',
+		riskLevel: 'read',
+		description: 'Loads a specified credit memo.',
+		empty: false,
+	},
+	'creditMemos.listComments': {
+		method: 'GET',
+		path: '/V1/creditmemo/{id}/comments',
+		riskLevel: 'read',
+		description: 'Lists comments for a specified credit memo.',
+		empty: false,
+	},
+	'creditMemos.addComment': {
+		method: 'POST',
+		path: '/V1/creditmemo/{id}/comments',
+		riskLevel: 'destructive',
+		description: 'Performs persist operations for a specified entity.',
+		empty: false,
+	},
+	'creditMemos.list': {
+		method: 'GET',
+		path: '/V1/creditmemos',
+		riskLevel: 'read',
+		description: 'Get all.',
+		empty: false,
+		collection: true,
+	},
+	'customerGroups.create': {
+		method: 'POST',
+		path: '/V1/customerGroups',
+		riskLevel: 'destructive',
+		description: 'Save customer group.',
+		empty: false,
+	},
+	'customerGroups.setDefault': {
+		method: 'PUT',
+		path: '/V1/customerGroups/default/{id}',
+		riskLevel: 'destructive',
+		description: 'Set system default customer group.',
+		empty: false,
+	},
+	'customerGroups.getStoreDefault': {
+		method: 'GET',
+		path: '/V1/customerGroups/default/{storeId}',
+		riskLevel: 'read',
+		description: 'Get default customer group.',
+		empty: false,
+	},
+	'customerGroups.search': {
+		method: 'GET',
+		path: '/V1/customerGroups/search',
+		riskLevel: 'read',
+		description: 'Get search.',
+		empty: false,
+		collection: true,
+	},
+	'customerGroups.get': {
+		method: 'GET',
+		path: '/V1/customerGroups/{id}',
+		riskLevel: 'read',
+		description: 'Get customer group by group ID.',
+		empty: false,
+	},
+	'customerGroups.update': {
+		method: 'PUT',
+		path: '/V1/customerGroups/{id}',
+		riskLevel: 'destructive',
+		description: 'Save customer group.',
+		empty: false,
+	},
+	'customerGroups.delete': {
+		method: 'DELETE',
+		path: '/V1/customerGroups/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete customer group by ID.',
+		empty: false,
+	},
+	'customerGroups.listPermissions': {
+		method: 'GET',
+		path: '/V1/customerGroups/{id}/permissions',
+		riskLevel: 'read',
+		description: 'Check if customer group can be deleted.',
+		empty: false,
+	},
+	'customers.create': {
+		method: 'POST',
+		path: '/V1/customers',
+		riskLevel: 'destructive',
+		description:
+			'Create customer account. Perform necessary business operations like sending email.',
+		empty: false,
+	},
+	'customers.activate': {
+		method: 'POST',
+		path: '/V1/customers/activate',
+		riskLevel: 'destructive',
+		description:
+			'Activate a customer account using a key that was sent in a confirmation email.',
+		empty: false,
+	},
+	'customers.getAddress': {
+		method: 'GET',
+		path: '/V1/customers/addresses/{addressId}',
+		riskLevel: 'read',
+		description: 'Retrieve customer address.',
+		empty: false,
+	},
+	'customers.listCompanies': {
+		method: 'GET',
+		path: '/V1/customers/companies',
+		riskLevel: 'read',
+		description: 'Returns the list of company customer attributes.',
+		empty: false,
+	},
+	'customers.confirm': {
+		method: 'POST',
+		path: '/V1/customers/confirm',
+		riskLevel: 'destructive',
+		description: 'Resend confirmation email.',
+		empty: false,
+	},
+	'customers.search': {
+		method: 'GET',
+		path: '/V1/customers/search',
+		riskLevel: 'read',
+		description: 'Get search.',
+		empty: false,
+		collection: true,
+	},
+	'customers.validate': {
+		method: 'PUT',
+		path: '/V1/customers/validate',
+		riskLevel: 'read',
+		description: 'Validate customer data.',
+		empty: false,
+	},
+	'customers.get': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}',
+		riskLevel: 'read',
+		description: 'Get customer by Customer ID.',
+		empty: false,
+	},
+	'customers.update': {
+		method: 'PUT',
+		path: '/V1/customers/{customerId}',
+		riskLevel: 'destructive',
+		description: 'Create or update a customer.',
+		empty: false,
+	},
+	'customers.delete': {
+		method: 'DELETE',
+		path: '/V1/customers/{customerId}',
+		riskLevel: 'destructive',
+		description: 'Delete customer by Customer ID.',
+		empty: false,
+	},
+	'customers.getBalance': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/balance/{websiteId}',
+		riskLevel: 'read',
+		description: 'Get customer store credit balance for a given website.',
+		empty: false,
+	},
+	'customers.getBillingAddress': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/billingAddress',
+		riskLevel: 'read',
+		description: 'Retrieve default billing address for the given customerId.',
+		empty: false,
+	},
+	'customers.createCart': {
+		method: 'POST',
+		path: '/V1/customers/{customerId}/carts',
+		riskLevel: 'destructive',
+		description:
+			'Creates an empty cart and quote for a specified customer if customer does not have a cart yet.',
+		empty: false,
+	},
+	'customers.listAssignedCompanies': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/companies',
+		riskLevel: 'read',
+		description: 'Returns a list of companies the customer is assigned to.',
+		empty: false,
+	},
+	'customers.getAssignedCompany': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/companies/{companyId}',
+		riskLevel: 'read',
+		description: 'Returns customer attributes for company by ID.',
+		empty: false,
+	},
+	'customers.getConfirmationStatus': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/confirm',
+		riskLevel: 'read',
+		description: 'Gets the account confirmation status.',
+		empty: false,
+	},
+	'customers.getReadOnlyPermissions': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/permissions/readonly',
+		riskLevel: 'read',
+		description: 'Check if customer can be deleted.',
+		empty: false,
+	},
+	'customers.getShippingAddress': {
+		method: 'GET',
+		path: '/V1/customers/{customerId}/shippingAddress',
+		riskLevel: 'read',
+		description: 'Retrieve default shipping address for the given customerId.',
+		empty: false,
+	},
+	'directory.listCountries': {
+		method: 'GET',
+		path: '/V1/directory/countries',
+		riskLevel: 'read',
+		description: 'Get all countries and regions information for the store.',
+		empty: false,
+	},
+	'directory.getCountry': {
+		method: 'GET',
+		path: '/V1/directory/countries/{countryId}',
+		riskLevel: 'read',
+		description: 'Get country and region information for the store.',
+		empty: false,
+	},
+	'eav.createAttributeSet': {
 		method: 'POST',
 		path: '/V1/eav/attribute-sets',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create attribute set from data.',
 		empty: false,
 	},
-	'eav.getAttributesetsList': {
+	'eav.listAttributeSets': {
 		method: 'GET',
 		path: '/V1/eav/attribute-sets/list',
 		riskLevel: 'read',
 		description: 'Get attributesets list.',
 		empty: false,
+		collection: true,
 	},
-	'eav.getAttributesetsAttributeSetId': {
+	'eav.getAttributeSet': {
 		method: 'GET',
 		path: '/V1/eav/attribute-sets/{attributeSetId}',
 		riskLevel: 'read',
 		description: 'Retrieve attribute set information based on given ID.',
 		empty: false,
 	},
-	'eav.deleteAttributesetsAttributeSetId': {
+	'eav.deleteAttributeSet': {
 		method: 'DELETE',
 		path: '/V1/eav/attribute-sets/{attributeSetId}',
 		riskLevel: 'destructive',
 		description: 'Remove attribute set by given ID.',
 		empty: false,
 	},
-	'eav.putAttributesetsAttributeSetId': {
+	'eav.updateAttributeSet': {
 		method: 'PUT',
 		path: '/V1/eav/attribute-sets/{attributeSetId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save attribute set data.',
 		empty: false,
 	},
-	'giftWrappings.postAll': {
+	'giftWrappings.create': {
 		method: 'POST',
 		path: '/V1/gift-wrappings',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create/Update new gift wrapping with data object values.',
 		empty: false,
 	},
-	'giftWrappings.getAll': {
+	'giftWrappings.list': {
 		method: 'GET',
 		path: '/V1/gift-wrappings',
 		riskLevel: 'read',
 		description:
 			'Return list of gift wrapping data objects based on search criteria.',
 		empty: false,
+		collection: true,
 	},
-	'giftWrappings.getId': {
+	'giftWrappings.get': {
 		method: 'GET',
 		path: '/V1/gift-wrappings/{id}',
 		riskLevel: 'read',
 		description: 'Return data object for specified wrapping ID and store.',
 		empty: false,
 	},
-	'giftWrappings.deleteId': {
+	'giftWrappings.delete': {
 		method: 'DELETE',
 		path: '/V1/gift-wrappings/{id}',
 		riskLevel: 'destructive',
 		description: 'Delete gift wrapping.',
 		empty: false,
 	},
-	'giftWrappings.putWrappingId': {
+	'giftWrappings.update': {
 		method: 'PUT',
 		path: '/V1/gift-wrappings/{wrappingId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create/Update new gift wrapping with data object values.',
 		empty: false,
 	},
-	'hierarchy.getId': {
+	'hierarchy.get': {
 		method: 'GET',
 		path: '/V1/hierarchy/{id}',
 		riskLevel: 'read',
@@ -1114,7 +1131,7 @@ export const routes = {
 			'Returns the list of teams and company users in the company structure.',
 		empty: false,
 	},
-	'inventory.getAreproductsalableforrequestedqty': {
+	'inventory.checkRequestedQuantities': {
 		method: 'GET',
 		path: '/V1/inventory/are-product-salable-for-requested-qty/',
 		riskLevel: 'read',
@@ -1122,70 +1139,71 @@ export const routes = {
 			'Get whether products are salable in requested Qty for given set of SKUs in specified stock.',
 		empty: false,
 	},
-	'inventory.getAreproductssalable': {
+	'inventory.checkSalability': {
 		method: 'GET',
 		path: '/V1/inventory/are-products-salable',
 		riskLevel: 'read',
 		description: 'Get products salable status for given SKUs and given Stock.',
 		empty: false,
 	},
-	'inventory.postBulkproductsourceassign': {
+	'inventory.assignSources': {
 		method: 'POST',
 		path: '/V1/inventory/bulk-product-source-assign',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Run mass product to source assignment.',
 		empty: false,
 	},
-	'inventory.postBulkproductsourcetransfer': {
+	'inventory.transferSources': {
 		method: 'POST',
 		path: '/V1/inventory/bulk-product-source-transfer',
 		riskLevel: 'destructive',
 		description: 'Run bulk inventory transfer.',
 		empty: false,
 	},
-	'inventory.postBulkproductsourceunassign': {
+	'inventory.unassignSources': {
 		method: 'POST',
 		path: '/V1/inventory/bulk-product-source-unassign',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Run mass product to source un-assignment.',
 		empty: false,
 	},
-	'inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode': {
+	'inventory.getStockIndex': {
 		method: 'GET',
 		path: '/V1/inventory/dump-stock-index-data/{salesChannelType}/{salesChannelCode}',
 		riskLevel: 'read',
 		description: 'Provides stock index export from inventory_stock_% table.',
 		empty: false,
 	},
-	'inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode': {
+	'inventory.exportSalableQuantity': {
 		method: 'GET',
 		path: '/V1/inventory/export-stock-salable-qty/{salesChannelType}/{salesChannelCode}',
 		riskLevel: 'read',
 		description: 'Export product stock data filtered by search criteria.',
 		empty: false,
+		collection: true,
 	},
-	'inventory.getGetdistance': {
+	'inventory.getDistance': {
 		method: 'GET',
 		path: '/V1/inventory/get-distance',
 		riskLevel: 'read',
 		description: 'Get distance between two points.',
 		empty: false,
 	},
-	'inventory.getGetdistanceprovidercode': {
+	'inventory.getDistanceProvider': {
 		method: 'GET',
 		path: '/V1/inventory/get-distance-provider-code',
 		riskLevel: 'read',
 		description: 'Get Default distance provider code.',
 		empty: false,
 	},
-	'inventory.getGetlatlngfromaddress': {
+	'inventory.geocodeAddress': {
 		method: 'GET',
 		path: '/V1/inventory/get-latlng-from-address',
 		riskLevel: 'read',
 		description: 'Get latitude and longitude object from address.',
 		empty: false,
 	},
-	'inventory.getGetlatslngsfromaddress': {
+	'inventory.geocodeAddresses': {
 		method: 'GET',
 		path: '/V1/inventory/get-latslngs-from-address',
 		riskLevel: 'read',
@@ -1193,14 +1211,14 @@ export const routes = {
 			'Get all available latitude and longitude objects from address.',
 		empty: false,
 	},
-	'inventory.getGetproductsalablequantitySkuStockId': {
+	'inventory.getSalableQuantity': {
 		method: 'GET',
 		path: '/V1/inventory/get-product-salable-quantity/{sku}/{stockId}',
 		riskLevel: 'read',
 		description: 'Get Product Quantity for given SKU and Stock.',
 		empty: false,
 	},
-	'inventory.getGetsourcesassignedtostockorderedbypriorityStockId': {
+	'inventory.listSourcesByPriority': {
 		method: 'GET',
 		path: '/V1/inventory/get-sources-assigned-to-stock-ordered-by-priority/{stockId}',
 		riskLevel: 'read',
@@ -1208,7 +1226,7 @@ export const routes = {
 			"Get Sources assigned to Stock ordered by priority If Stock with given id doesn't exist then return an empty array.",
 		empty: false,
 	},
-	'inventory.getInstorepickupPickuplocations': {
+	'inventory.listPickupLocations': {
 		method: 'GET',
 		path: '/V1/inventory/in-store-pickup/pickup-locations/',
 		riskLevel: 'read',
@@ -1216,7 +1234,7 @@ export const routes = {
 			'Get Pickup Locations according to the results of filtration by Search Request.',
 		empty: false,
 	},
-	'inventory.postInstorepickupPickuplocations': {
+	'inventory.searchPickupLocations': {
 		method: 'POST',
 		path: '/V1/inventory/in-store-pickup/pickup-locations/',
 		riskLevel: 'read',
@@ -1224,7 +1242,7 @@ export const routes = {
 			'Get Pickup Locations according to the results of filtration by Search Request.',
 		empty: false,
 	},
-	'inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty': {
+	'inventory.checkRequestedQuantity': {
 		method: 'GET',
 		path: '/V1/inventory/is-product-salable-for-requested-qty/{sku}/{stockId}/{requestedQty}',
 		riskLevel: 'read',
@@ -1232,28 +1250,29 @@ export const routes = {
 			'Get is product salable for given SKU in a given Stock for a certain Qty.',
 		empty: false,
 	},
-	'inventory.getIsproductsalableSkuStockId': {
+	'inventory.checkProduct': {
 		method: 'GET',
 		path: '/V1/inventory/is-product-salable/{sku}/{stockId}',
 		riskLevel: 'read',
 		description: 'Get is product in salable for given SKU in a given Stock.',
 		empty: false,
 	},
-	'inventory.getLowquantitynotificationSourceCodeSku': {
+	'inventory.getLowStockThreshold': {
 		method: 'GET',
 		path: '/V1/inventory/low-quantity-notification/{sourceCode}/{sku}',
 		riskLevel: 'read',
 		description: 'Get the source item configuration.',
 		empty: false,
 	},
-	'inventory.getSourceitems': {
+	'inventory.listSourceItems': {
 		method: 'GET',
 		path: '/V1/inventory/source-items',
 		riskLevel: 'read',
 		description: 'Get sourceitems.',
 		empty: false,
+		collection: true,
 	},
-	'inventory.getSourceselectionalgorithmlist': {
+	'inventory.listSelectionAlgorithms': {
 		method: 'GET',
 		path: '/V1/inventory/source-selection-algorithm-list',
 		riskLevel: 'read',
@@ -1261,7 +1280,7 @@ export const routes = {
 			'Returns a list of registered Source Selection Algorithm (SSA) data interfaces available in the system.',
 		empty: false,
 	},
-	'inventory.postSourceselectionalgorithmresult': {
+	'inventory.selectSources': {
 		method: 'POST',
 		path: '/V1/inventory/source-selection-algorithm-result',
 		riskLevel: 'read',
@@ -1269,178 +1288,182 @@ export const routes = {
 			'Executes the source selection service using the provided inventory request and algorithm code.',
 		empty: false,
 	},
-	'inventory.getSources': {
+	'inventory.listSources': {
 		method: 'GET',
 		path: '/V1/inventory/sources',
 		riskLevel: 'read',
 		description:
 			'Find Sources by SearchCriteria SearchCriteria is not required because load all stocks is useful case.',
 		empty: false,
+		collection: true,
 	},
-	'inventory.getSourcesSourceCode': {
+	'inventory.getSource': {
 		method: 'GET',
 		path: '/V1/inventory/sources/{sourceCode}',
 		riskLevel: 'read',
 		description: 'Get sources source code.',
 		empty: false,
 	},
-	'inventory.getStockresolverTypeCode': {
+	'inventory.resolveStock': {
 		method: 'GET',
 		path: '/V1/inventory/stock-resolver/{type}/{code}',
 		riskLevel: 'read',
 		description: 'Resolve Stock by Sales Channel type and code.',
 		empty: false,
 	},
-	'inventory.getStocksourcelinks': {
+	'inventory.listSourceLinks': {
 		method: 'GET',
 		path: '/V1/inventory/stock-source-links',
 		riskLevel: 'read',
 		description: 'Find StockSourceLink list by given SearchCriteria.',
 		empty: false,
+		collection: true,
 	},
-	'inventory.getStocks': {
+	'inventory.listStocks': {
 		method: 'GET',
 		path: '/V1/inventory/stocks',
 		riskLevel: 'read',
 		description:
 			'Find Stocks by given SearchCriteria SearchCriteria is not required because load all stocks is useful case.',
 		empty: false,
+		collection: true,
 	},
-	'inventory.postStocks': {
+	'inventory.createStock': {
 		method: 'POST',
 		path: '/V1/inventory/stocks',
 		riskLevel: 'write',
 		description: 'Save Stock data.',
 		empty: false,
 	},
-	'inventory.getStocksStockId': {
+	'inventory.getStock': {
 		method: 'GET',
 		path: '/V1/inventory/stocks/{stockId}',
 		riskLevel: 'read',
 		description: 'Get stocks stock id.',
 		empty: false,
 	},
-	'inventory.putStocksStockId': {
+	'inventory.updateStock': {
 		method: 'PUT',
 		path: '/V1/inventory/stocks/{stockId}',
 		riskLevel: 'write',
 		description: 'Save Stock data.',
 		empty: false,
 	},
-	'invoice.postInvoiceIdRefund': {
+	'invoices.refundInvoice': {
 		method: 'POST',
 		path: '/V1/invoice/{invoiceId}/refund',
 		riskLevel: 'destructive',
 		description: 'Create refund for invoice.',
 		empty: false,
 	},
-	'invoices.getAll': {
+	'invoices.list': {
 		method: 'GET',
 		path: '/V1/invoices',
 		riskLevel: 'read',
 		description: 'Get all.',
 		empty: false,
+		collection: true,
 	},
-	'invoices.postAll': {
+	'invoices.create': {
 		method: 'POST',
 		path: '/V1/invoices/',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified invoice.',
 		empty: false,
 	},
-	'invoices.postComments': {
+	'invoices.addComment': {
 		method: 'POST',
 		path: '/V1/invoices/comments',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified invoice comment.',
 		empty: false,
 	},
-	'invoices.getId': {
+	'invoices.get': {
 		method: 'GET',
 		path: '/V1/invoices/{id}',
 		riskLevel: 'read',
 		description: 'Loads a specified invoice.',
 		empty: false,
 	},
-	'invoices.postIdCapture': {
+	'invoices.capture': {
 		method: 'POST',
 		path: '/V1/invoices/{id}/capture',
 		riskLevel: 'destructive',
 		description: 'Sets invoice capture.',
 		empty: false,
 	},
-	'invoices.getIdComments': {
+	'invoices.listComments': {
 		method: 'GET',
 		path: '/V1/invoices/{id}/comments',
 		riskLevel: 'read',
 		description: 'Lists comments for a specified invoice.',
 		empty: false,
 	},
-	'invoices.postIdVoid': {
+	'invoices.void': {
 		method: 'POST',
 		path: '/V1/invoices/{id}/void',
 		riskLevel: 'destructive',
 		description: 'Voids a specified invoice.',
 		empty: false,
 	},
-	'negotiableCarts.getCartIdBillingaddress': {
+	'negotiableCarts.getBillingAddress': {
 		method: 'GET',
 		path: '/V1/negotiable-carts/{cartId}/billing-address',
 		riskLevel: 'read',
 		description: 'Returns the billing address for a specified quote.',
 		empty: false,
 	},
-	'negotiableCarts.postCartIdBillingaddress': {
+	'negotiableCarts.setBillingAddress': {
 		method: 'POST',
 		path: '/V1/negotiable-carts/{cartId}/billing-address',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Assigns a specified billing address to a specified cart.',
 		empty: false,
 	},
-	'negotiableCarts.deleteCartIdCoupons': {
+	'negotiableCarts.removeCoupon': {
 		method: 'DELETE',
 		path: '/V1/negotiable-carts/{cartId}/coupons',
 		riskLevel: 'destructive',
 		description: 'Deletes a coupon from a specified cart.',
 		empty: false,
 	},
-	'negotiableCarts.putCartIdCouponsCouponCode': {
+	'negotiableCarts.applyCoupon': {
 		method: 'PUT',
 		path: '/V1/negotiable-carts/{cartId}/coupons/{couponCode}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Adds a coupon by code to a specified cart.',
 		empty: false,
 	},
-	'negotiableCarts.postCartIdEstimateshippingmethods': {
+	'negotiableCarts.estimateShippingMethods': {
 		method: 'POST',
 		path: '/V1/negotiable-carts/{cartId}/estimate-shipping-methods',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Estimate shipping by address and return list of available shipping methods.',
 		empty: false,
 	},
-	'negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid': {
+	'negotiableCarts.estimateShippingMethodsByAddress': {
 		method: 'POST',
 		path: '/V1/negotiable-carts/{cartId}/estimate-shipping-methods-by-address-id',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Estimate shipping.',
 		empty: false,
 	},
-	'negotiableCarts.postCartIdShippinginformation': {
+	'negotiableCarts.setShippingInformation': {
 		method: 'POST',
 		path: '/V1/negotiable-carts/{cartId}/shipping-information',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Negotiable-carts/{cartId}/shipping-information.',
 		empty: false,
 	},
-	'negotiableCarts.getCartIdTotals': {
+	'negotiableCarts.getTotals': {
 		method: 'GET',
 		path: '/V1/negotiable-carts/{cartId}/totals',
 		riskLevel: 'read',
 		description: 'Returns quote totals data for a specified cart.',
 		empty: false,
 	},
-	'negotiableQuote.getAttachmentContent': {
+	'negotiableQuote.getAttachment': {
 		method: 'GET',
 		path: '/V1/negotiableQuote/attachmentContent',
 		riskLevel: 'read',
@@ -1448,7 +1471,7 @@ export const routes = {
 			'Returns content for one or more files attached on the quote comment.',
 		empty: false,
 	},
-	'negotiableQuote.postDecline': {
+	'negotiableQuote.decline': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/decline',
 		riskLevel: 'destructive',
@@ -1456,29 +1479,29 @@ export const routes = {
 			'Decline the B2B quote. All custom pricing will be removed from this quote. The buyer will be able to place an order using their standard catalog prices and discounts.',
 		empty: false,
 	},
-	'negotiableQuote.postDraft': {
+	'negotiableQuote.createDraft': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/draft',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create a new empty B2B quote with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status.',
 		empty: false,
 	},
-	'negotiableQuote.postPricesUpdated': {
+	'negotiableQuote.refreshPrices': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/pricesUpdated',
 		riskLevel: 'destructive',
 		description: 'Post prices updated.',
 		empty: false,
 	},
-	'negotiableQuote.postRequest': {
+	'negotiableQuote.request': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/request',
 		riskLevel: 'destructive',
 		description: 'Post request.',
 		empty: false,
 	},
-	'negotiableQuote.postSubmitToCustomer': {
+	'negotiableQuote.submitToCustomer': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/submitToCustomer',
 		riskLevel: 'destructive',
@@ -1486,72 +1509,74 @@ export const routes = {
 			"Submit the B2B quote to the customer. The quote status for the customer will be changed to 'Updated', and the customer can work with the quote.",
 		empty: false,
 	},
-	'negotiableQuote.postNegotiableQuoteIdDuplicate': {
+	'negotiableQuote.duplicate': {
 		method: 'POST',
 		path: '/V1/negotiableQuote/{negotiableQuoteId}/duplicate',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Duplicate Negotiable Quote based on the ID of existing negotiable quote. Returns ID of a duplicated quote.',
 		empty: false,
 	},
-	'negotiableQuote.getQuoteIdComments': {
+	'negotiableQuote.listComments': {
 		method: 'GET',
 		path: '/V1/negotiableQuote/{quoteId}/comments',
 		riskLevel: 'read',
 		description: 'Returns comments for a specified negotiable quote.',
 		empty: false,
 	},
-	'negotiableQuote.putQuoteIdShippingMethod': {
+	'negotiableQuote.setShippingMethod': {
 		method: 'PUT',
 		path: '/V1/negotiableQuote/{quoteId}/shippingMethod',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Updates the shipping method on a negotiable quote.',
 		empty: false,
 	},
-	'negotiableQuoteTemplate.getAll': {
+	'negotiableQuoteTemplate.list': {
 		method: 'GET',
 		path: '/V1/negotiableQuoteTemplate',
 		riskLevel: 'read',
 		description: 'Get list of quote templates.',
 		empty: false,
+		collection: true,
 	},
-	'negotiableQuoteTemplate.postDraft': {
+	'negotiableQuoteTemplate.createDraft': {
 		method: 'POST',
 		path: '/V1/negotiableQuoteTemplate/draft',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create a new empty B2B quote template with NegotiableQuoteInterface::STATUS_DRAFT_BY_ADMIN status.',
 		empty: false,
 	},
-	'negotiableQuoteTemplate.postGenerateQuote': {
+	'negotiableQuoteTemplate.generateQuote': {
 		method: 'POST',
 		path: '/V1/negotiableQuoteTemplate/generateQuote',
 		riskLevel: 'destructive',
 		description: 'Generate quote from template.',
 		empty: false,
 	},
-	'negotiableQuoteTemplate.getReferenceDocumentLink': {
+	'negotiableQuoteTemplate.listReferenceLinks': {
 		method: 'GET',
 		path: '/V1/negotiableQuoteTemplate/referenceDocumentLink',
 		riskLevel: 'read',
 		description: 'Get list of reference document links.',
 		empty: false,
+		collection: true,
 	},
-	'negotiableQuoteTemplate.getReferenceDocumentLinkLinkId': {
+	'negotiableQuoteTemplate.getReferenceLink': {
 		method: 'GET',
 		path: '/V1/negotiableQuoteTemplate/referenceDocumentLink/{linkId}',
 		riskLevel: 'read',
 		description: 'Get reference document link by id.',
 		empty: false,
 	},
-	'negotiableQuoteTemplate.postRequest': {
+	'negotiableQuoteTemplate.request': {
 		method: 'POST',
 		path: '/V1/negotiableQuoteTemplate/request',
 		riskLevel: 'destructive',
 		description: 'Create a template for a quote.',
 		empty: false,
 	},
-	'negotiableQuoteTemplate.getTemplateId': {
+	'negotiableQuoteTemplate.get': {
 		method: 'GET',
 		path: '/V1/negotiableQuoteTemplate/{templateId}',
 		riskLevel: 'read',
@@ -1559,260 +1584,266 @@ export const routes = {
 			'Return the negotiable quote template for a specified quote ID.',
 		empty: false,
 	},
-	'order.postNotifyordersarereadyforpickup': {
+	'orders.notifyReadyForPickup': {
 		method: 'POST',
 		path: '/V1/order/notify-orders-are-ready-for-pickup',
 		riskLevel: 'destructive',
 		description: 'Notify customer that the orders is ready for pickup.',
 		empty: false,
 	},
-	'order.postOrderIdInvoice': {
+	'orders.createInvoice': {
 		method: 'POST',
 		path: '/V1/order/{orderId}/invoice',
 		riskLevel: 'destructive',
 		description: 'Order/{orderId}/invoice.',
 		empty: false,
 	},
-	'order.postOrderIdRefund': {
+	'orders.refund': {
 		method: 'POST',
 		path: '/V1/order/{orderId}/refund',
 		riskLevel: 'destructive',
 		description: 'Create offline refund for order.',
 		empty: false,
 	},
-	'order.postOrderIdShip': {
+	'orders.ship': {
 		method: 'POST',
 		path: '/V1/order/{orderId}/ship',
 		riskLevel: 'destructive',
 		description: 'Creates new Shipment for given Order.',
 		empty: false,
 	},
-	'orders.getAll': {
+	'orders.list': {
 		method: 'GET',
 		path: '/V1/orders',
 		riskLevel: 'read',
 		description: 'Get all.',
 		empty: false,
+		collection: true,
 	},
-	'orders.postAll': {
+	'orders.create': {
 		method: 'POST',
 		path: '/V1/orders',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified order.',
 		empty: false,
 	},
-	'orders.putCreate': {
+	'orders.place': {
 		method: 'PUT',
 		path: '/V1/orders/create',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified order.',
 		empty: false,
 	},
-	'orders.getItems': {
+	'orders.listItems': {
 		method: 'GET',
 		path: '/V1/orders/items',
 		riskLevel: 'read',
 		description: 'Get items.',
 		empty: false,
+		collection: true,
 	},
-	'orders.getItemsId': {
+	'orders.getItem': {
 		method: 'GET',
 		path: '/V1/orders/items/{id}',
 		riskLevel: 'read',
 		description: 'Loads a specified order item.',
 		empty: false,
 	},
-	'orders.getId': {
+	'orders.get': {
 		method: 'GET',
 		path: '/V1/orders/{id}',
 		riskLevel: 'read',
 		description: 'Loads a specified order.',
 		empty: false,
 	},
-	'orders.postIdCancel': {
+	'orders.cancel': {
 		method: 'POST',
 		path: '/V1/orders/{id}/cancel',
 		riskLevel: 'destructive',
 		description: 'Cancels a specified order.',
 		empty: false,
 	},
-	'orders.postIdComments': {
+	'orders.addComment': {
 		method: 'POST',
 		path: '/V1/orders/{id}/comments',
 		riskLevel: 'destructive',
 		description: 'Adds a comment to a specified order.',
 		empty: false,
 	},
-	'orders.getIdComments': {
+	'orders.listComments': {
 		method: 'GET',
 		path: '/V1/orders/{id}/comments',
 		riskLevel: 'read',
 		description: 'Lists comments for a specified order.',
 		empty: false,
 	},
-	'orders.postIdHold': {
+	'orders.hold': {
 		method: 'POST',
 		path: '/V1/orders/{id}/hold',
 		riskLevel: 'destructive',
 		description: 'Holds a specified order.',
 		empty: false,
 	},
-	'orders.getIdStatuses': {
+	'orders.listStatuses': {
 		method: 'GET',
 		path: '/V1/orders/{id}/statuses',
 		riskLevel: 'read',
 		description: 'Gets the status for a specified order.',
 		empty: false,
 	},
-	'orders.postIdUnhold': {
+	'orders.unhold': {
 		method: 'POST',
 		path: '/V1/orders/{id}/unhold',
 		riskLevel: 'destructive',
 		description: 'Releases a specified order from hold status.',
 		empty: false,
 	},
-	'orders.putParentId': {
+	'orders.update': {
 		method: 'PUT',
 		path: '/V1/orders/{parent_id}',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified order address.',
 		empty: false,
 	},
-	'productsRenderInfo.getAll': {
+	'productsRenderInfo.list': {
 		method: 'GET',
 		path: '/V1/products-render-info',
 		riskLevel: 'read',
 		description:
 			'Collect and retrieve the list of product render info. This info contains raw prices and formatted prices, product name, stock status, store_id, etc.',
 		empty: false,
+		collection: true,
 	},
-	'products.postAttributesets': {
+	'products.createAttributeSet': {
 		method: 'POST',
 		path: '/V1/products/attribute-sets',
 		riskLevel: 'write',
 		description: 'Create attribute set from data.',
 		empty: false,
 	},
-	'products.postAttributesetsAttributes': {
+	'products.assignAttribute': {
 		method: 'POST',
 		path: '/V1/products/attribute-sets/attributes',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Assign attribute to attribute set.',
 		empty: false,
 	},
-	'products.postAttributesetsGroups': {
+	'products.createAttributeGroup': {
 		method: 'POST',
 		path: '/V1/products/attribute-sets/groups',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save attribute group.',
 		empty: false,
 	},
-	'products.getAttributesetsGroupsList': {
+	'products.listAttributeGroups': {
 		method: 'GET',
 		path: '/V1/products/attribute-sets/groups/list',
 		riskLevel: 'read',
 		description: 'Retrieve list of attribute groups.',
 		empty: false,
+		collection: true,
 	},
-	'products.deleteAttributesetsGroupsGroupId': {
+	'products.deleteAttributeGroup': {
 		method: 'DELETE',
 		path: '/V1/products/attribute-sets/groups/{groupId}',
 		riskLevel: 'destructive',
 		description: 'Remove attribute group by id.',
 		empty: false,
 	},
-	'products.getAttributesetsSetsList': {
+	'products.listAttributeSets': {
 		method: 'GET',
 		path: '/V1/products/attribute-sets/sets/list',
 		riskLevel: 'read',
 		description: 'Retrieve list of Attribute Sets.',
 		empty: false,
+		collection: true,
 	},
-	'products.getAttributesetsAttributeSetId': {
+	'products.getAttributeSet': {
 		method: 'GET',
 		path: '/V1/products/attribute-sets/{attributeSetId}',
 		riskLevel: 'read',
 		description: 'Retrieve attribute set information based on given ID.',
 		empty: false,
 	},
-	'products.deleteAttributesetsAttributeSetId': {
+	'products.deleteAttributeSet': {
 		method: 'DELETE',
 		path: '/V1/products/attribute-sets/{attributeSetId}',
 		riskLevel: 'destructive',
 		description: 'Remove attribute set by given ID.',
 		empty: false,
 	},
-	'products.putAttributesetsAttributeSetId': {
+	'products.updateAttributeSet': {
 		method: 'PUT',
 		path: '/V1/products/attribute-sets/{attributeSetId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save attribute set data.',
 		empty: false,
 	},
-	'products.getAttributesetsAttributeSetIdAttributes': {
+	'products.listSetAttributes': {
 		method: 'GET',
 		path: '/V1/products/attribute-sets/{attributeSetId}/attributes',
 		riskLevel: 'read',
 		description: 'Retrieve related attributes based on given attribute set ID.',
 		empty: false,
 	},
-	'products.deleteAttributesetsAttributeSetIdAttributesAttributeCode': {
+	'products.removeAttributeFromSet': {
 		method: 'DELETE',
 		path: '/V1/products/attribute-sets/{attributeSetId}/attributes/{attributeCode}',
 		riskLevel: 'destructive',
 		description: 'Remove attribute from attribute set.',
 		empty: false,
 	},
-	'products.putAttributesetsAttributeSetIdGroups': {
+	'products.updateAttributeGroup': {
 		method: 'PUT',
 		path: '/V1/products/attribute-sets/{attributeSetId}/groups',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save attribute group.',
 		empty: false,
 	},
-	'products.getAttributes': {
+	'products.listAttributes': {
 		method: 'GET',
 		path: '/V1/products/attributes',
 		riskLevel: 'read',
 		description: 'Retrieve all attributes for entity type.',
 		empty: false,
+		collection: true,
 	},
-	'products.postAttributes': {
+	'products.createAttribute': {
 		method: 'POST',
 		path: '/V1/products/attributes',
 		riskLevel: 'write',
 		description: 'Save attribute data.',
 		empty: false,
 	},
-	'products.getAttributesTypes': {
+	'products.listAttributeTypes': {
 		method: 'GET',
 		path: '/V1/products/attributes/types',
 		riskLevel: 'read',
 		description: 'Retrieve list of product attribute types.',
 		empty: false,
 	},
-	'products.getAttributesAttributeCode': {
+	'products.getAttribute': {
 		method: 'GET',
 		path: '/V1/products/attributes/{attributeCode}',
 		riskLevel: 'read',
 		description: 'Retrieve specific attribute.',
 		empty: false,
 	},
-	'products.putAttributesAttributeCode': {
+	'products.updateAttribute': {
 		method: 'PUT',
 		path: '/V1/products/attributes/{attributeCode}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save attribute data.',
 		empty: false,
 	},
-	'products.deleteAttributesAttributeCode': {
+	'products.deleteAttribute': {
 		method: 'DELETE',
 		path: '/V1/products/attributes/{attributeCode}',
 		riskLevel: 'destructive',
 		description: 'Delete Attribute by id.',
 		empty: false,
 	},
-	'products.getAttributesAttributeCodeIsfilterable': {
+	'products.getFilterability': {
 		method: 'GET',
 		path: '/V1/products/attributes/{attributeCode}/is-filterable',
 		riskLevel: 'read',
@@ -1820,50 +1851,50 @@ export const routes = {
 			"Retrieve 'is_filterable' property for specific attribute as integer.",
 		empty: false,
 	},
-	'products.putAttributesAttributeCodeIsfilterableIsFilterable': {
+	'products.setFilterability': {
 		method: 'PUT',
 		path: '/V1/products/attributes/{attributeCode}/is-filterable/{isFilterable}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			"Set 'is_filterable' property for specific attribute as integer.",
 		empty: false,
 	},
-	'products.getAttributesAttributeCodeOptions': {
+	'products.listAttributeOptions': {
 		method: 'GET',
 		path: '/V1/products/attributes/{attributeCode}/options',
 		riskLevel: 'read',
 		description: 'Retrieve list of attribute options.',
 		empty: false,
 	},
-	'products.postAttributesAttributeCodeOptions': {
+	'products.addAttributeOption': {
 		method: 'POST',
 		path: '/V1/products/attributes/{attributeCode}/options',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add option to attribute.',
 		empty: false,
 	},
-	'products.deleteAttributesAttributeCodeOptionsOptionId': {
+	'products.deleteAttributeOption': {
 		method: 'DELETE',
 		path: '/V1/products/attributes/{attributeCode}/options/{optionId}',
 		riskLevel: 'destructive',
 		description: 'Delete option from attribute.',
 		empty: false,
 	},
-	'products.putAttributesAttributeCodeOptionsOptionId': {
+	'products.updateAttributeOption': {
 		method: 'PUT',
 		path: '/V1/products/attributes/{attributeCode}/options/{optionId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update attribute option.',
 		empty: false,
 	},
-	'products.postBaseprices': {
+	'products.setBasePrices': {
 		method: 'POST',
 		path: '/V1/products/base-prices',
 		riskLevel: 'destructive',
 		description: 'Post baseprices.',
 		empty: false,
 	},
-	'products.postBasepricesinformation': {
+	'products.getBasePrices': {
 		method: 'POST',
 		path: '/V1/products/base-prices-information',
 		riskLevel: 'read',
@@ -1871,14 +1902,14 @@ export const routes = {
 			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
 		empty: false,
 	},
-	'products.postCost': {
+	'products.setCosts': {
 		method: 'POST',
 		path: '/V1/products/cost',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Post cost.',
 		empty: false,
 	},
-	'products.postCostdelete': {
+	'products.deleteCosts': {
 		method: 'POST',
 		path: '/V1/products/cost-delete',
 		riskLevel: 'destructive',
@@ -1886,7 +1917,7 @@ export const routes = {
 			'Delete product cost. In case of at least one of skus is not found exception will be thrown. If error occurred during the delete exception will be thrown.',
 		empty: false,
 	},
-	'products.postCostinformation': {
+	'products.getCosts': {
 		method: 'POST',
 		path: '/V1/products/cost-information',
 		riskLevel: 'read',
@@ -1894,56 +1925,56 @@ export const routes = {
 			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
 		empty: false,
 	},
-	'products.getLinksTypes': {
+	'products.listLinkTypes': {
 		method: 'GET',
 		path: '/V1/products/links/types',
 		riskLevel: 'read',
 		description: 'Retrieve information about available product link types.',
 		empty: false,
 	},
-	'products.getLinksTypeAttributes': {
+	'products.listLinkAttributes': {
 		method: 'GET',
 		path: '/V1/products/links/{type}/attributes',
 		riskLevel: 'read',
 		description: 'Provide a list of the product link type attributes.',
 		empty: false,
 	},
-	'products.postOptions': {
+	'products.createOption': {
 		method: 'POST',
 		path: '/V1/products/options',
 		riskLevel: 'write',
 		description: 'Save Custom Option.',
 		empty: false,
 	},
-	'products.getOptionsTypes': {
+	'products.listOptionTypes': {
 		method: 'GET',
 		path: '/V1/products/options/types',
 		riskLevel: 'read',
 		description: 'Get custom option types.',
 		empty: false,
 	},
-	'products.putOptionsOptionId': {
+	'products.updateOption': {
 		method: 'PUT',
 		path: '/V1/products/options/{optionId}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save Custom Option.',
 		empty: false,
 	},
-	'products.postSpecialprice': {
+	'products.setSpecialPrices': {
 		method: 'POST',
 		path: '/V1/products/special-price',
 		riskLevel: 'destructive',
 		description: 'Post specialprice.',
 		empty: false,
 	},
-	'products.postSpecialpricedelete': {
+	'products.deleteSpecialPrices': {
 		method: 'POST',
 		path: '/V1/products/special-price-delete',
 		riskLevel: 'destructive',
 		description: 'Post specialpricedelete.',
 		empty: false,
 	},
-	'products.postSpecialpriceinformation': {
+	'products.getSpecialPrices': {
 		method: 'POST',
 		path: '/V1/products/special-price-information',
 		riskLevel: 'read',
@@ -1951,28 +1982,28 @@ export const routes = {
 			"Return product's special price. In case of at least one of skus is not found exception will be thrown.",
 		empty: false,
 	},
-	'products.postTierprices': {
+	'products.setTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices',
 		riskLevel: 'destructive',
 		description: 'Post tierprices.',
 		empty: false,
 	},
-	'products.putTierprices': {
+	'products.replaceTierPrices': {
 		method: 'PUT',
 		path: '/V1/products/tier-prices',
 		riskLevel: 'destructive',
 		description: 'Put tierprices.',
 		empty: false,
 	},
-	'products.postTierpricesdelete': {
+	'products.deleteTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices-delete',
 		riskLevel: 'destructive',
 		description: 'Post tierpricesdelete.',
 		empty: false,
 	},
-	'products.postTierpricesinformation': {
+	'products.getTierPrices': {
 		method: 'POST',
 		path: '/V1/products/tier-prices-information',
 		riskLevel: 'read',
@@ -1980,126 +2011,126 @@ export const routes = {
 			'Return product prices. In case of at least one of skus is not found exception will be thrown.',
 		empty: false,
 	},
-	'products.getTypes': {
+	'products.listTypes': {
 		method: 'GET',
 		path: '/V1/products/types',
 		riskLevel: 'read',
 		description: 'Retrieve available product types.',
 		empty: false,
 	},
-	'products.putProductSkuStockItemsItemId': {
+	'products.updateStockItem': {
 		method: 'PUT',
 		path: '/V1/products/{productSku}/stockItems/{itemId}',
 		riskLevel: 'destructive',
 		description: 'Products/{productSku}/stockItems/{itemId}.',
 		empty: false,
 	},
-	'products.putSku': {
+	'products.update': {
 		method: 'PUT',
 		path: '/V1/products/{sku}',
 		riskLevel: 'write',
 		description: 'Create product.',
 		empty: false,
 	},
-	'products.deleteSku': {
+	'products.delete': {
 		method: 'DELETE',
 		path: '/V1/products/{sku}',
 		riskLevel: 'destructive',
 		description: 'Products/{sku}.',
 		empty: false,
 	},
-	'products.getSku': {
+	'products.get': {
 		method: 'GET',
 		path: '/V1/products/{sku}',
 		riskLevel: 'read',
 		description: 'Get info about product by product SKU.',
 		empty: false,
 	},
-	'products.getSkuGrouppricesCustomerGroupIdTiers': {
+	'products.listTierPrices': {
 		method: 'GET',
 		path: '/V1/products/{sku}/group-prices/{customerGroupId}/tiers',
 		riskLevel: 'read',
 		description: 'Get tier price of product.',
 		empty: false,
 	},
-	'products.deleteSkuGrouppricesCustomerGroupIdTiersQty': {
+	'products.deleteTierPrice': {
 		method: 'DELETE',
 		path: '/V1/products/{sku}/group-prices/{customerGroupId}/tiers/{qty}',
 		riskLevel: 'destructive',
 		description: 'Remove tier price from product.',
 		empty: false,
 	},
-	'products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice': {
+	'products.setTierPrice': {
 		method: 'POST',
 		path: '/V1/products/{sku}/group-prices/{customerGroupId}/tiers/{qty}/price/{price}',
 		riskLevel: 'destructive',
 		description: 'Create tier price for product.',
 		empty: false,
 	},
-	'products.postSkuLinks': {
+	'products.addLinks': {
 		method: 'POST',
 		path: '/V1/products/{sku}/links',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Assign a product link to another product.',
 		empty: false,
 	},
-	'products.putSkuLinks': {
+	'products.replaceLinks': {
 		method: 'PUT',
 		path: '/V1/products/{sku}/links',
 		riskLevel: 'destructive',
 		description: 'Save product link.',
 		empty: false,
 	},
-	'products.getSkuLinksType': {
+	'products.listLinks': {
 		method: 'GET',
 		path: '/V1/products/{sku}/links/{type}',
 		riskLevel: 'read',
 		description: 'Provide the list of links for a specific product.',
 		empty: false,
 	},
-	'products.deleteSkuLinksTypeLinkedProductSku': {
+	'products.deleteLink': {
 		method: 'DELETE',
 		path: '/V1/products/{sku}/links/{type}/{linkedProductSku}',
 		riskLevel: 'destructive',
 		description: 'Products/{sku}/links/{type}/{linkedProductSku}.',
 		empty: false,
 	},
-	'products.getSkuOptions': {
+	'products.listOptions': {
 		method: 'GET',
 		path: '/V1/products/{sku}/options',
 		riskLevel: 'read',
 		description: 'Get the list of custom options for a specific product.',
 		empty: false,
 	},
-	'products.getSkuOptionsOptionId': {
+	'products.getOption': {
 		method: 'GET',
 		path: '/V1/products/{sku}/options/{optionId}',
 		riskLevel: 'read',
 		description: 'Get custom option for a specific product.',
 		empty: false,
 	},
-	'products.deleteSkuOptionsOptionId': {
+	'products.deleteOption': {
 		method: 'DELETE',
 		path: '/V1/products/{sku}/options/{optionId}',
 		riskLevel: 'destructive',
 		description: 'Products/{sku}/options/{optionId}.',
 		empty: false,
 	},
-	'products.postSkuWebsites': {
+	'products.addWebsite': {
 		method: 'POST',
 		path: '/V1/products/{sku}/websites',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Assign a product to the website.',
 		empty: false,
 	},
-	'products.putSkuWebsites': {
+	'products.replaceWebsites': {
 		method: 'PUT',
 		path: '/V1/products/{sku}/websites',
 		riskLevel: 'destructive',
 		description: 'Assign a product to the website.',
 		empty: false,
 	},
-	'products.deleteSkuWebsitesWebsiteId': {
+	'products.removeWebsite': {
 		method: 'DELETE',
 		path: '/V1/products/{sku}/websites/{websiteId}',
 		riskLevel: 'destructive',
@@ -2107,127 +2138,128 @@ export const routes = {
 			'Remove the website assignment from the product by product sku.',
 		empty: false,
 	},
-	'purchaseOrderCarts.postCartIdBillingaddress': {
+	'purchaseOrderCarts.setBillingAddress': {
 		method: 'POST',
 		path: '/V1/purchase-order-carts/{cartId}/billing-address',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Assigns a specified billing address to a specified cart.',
 		empty: false,
 	},
-	'purchaseOrderCarts.postCartIdEstimateshippingmethods': {
+	'purchaseOrderCarts.estimateShippingMethods': {
 		method: 'POST',
 		path: '/V1/purchase-order-carts/{cartId}/estimate-shipping-methods',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Estimate shipping by address and return list of available shipping methods.',
 		empty: false,
 	},
-	'purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid': {
+	'purchaseOrderCarts.estimateShippingMethodsByAddress': {
 		method: 'POST',
 		path: '/V1/purchase-order-carts/{cartId}/estimate-shipping-methods-by-address-id',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Estimate shipping.',
 		empty: false,
 	},
-	'purchaseOrderCarts.getCartIdTotals': {
+	'purchaseOrderCarts.getTotals': {
 		method: 'GET',
 		path: '/V1/purchase-order-carts/{cartId}/totals',
 		riskLevel: 'read',
 		description: 'Returns quote totals data for a specified cart.',
 		empty: false,
 	},
-	'requisitionLists.postRequisitionLists': {
+	'requisitionLists.create': {
 		method: 'POST',
 		path: '/V1/requisition_lists',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Save Requisition List.',
 		empty: false,
 	},
-	'returns.postAll': {
+	'returns.create': {
 		method: 'POST',
 		path: '/V1/returns',
 		riskLevel: 'destructive',
 		description: 'Save RMA.',
 		empty: false,
 	},
-	'returns.getAll': {
+	'returns.list': {
 		method: 'GET',
 		path: '/V1/returns',
 		riskLevel: 'read',
 		description: 'Return list of rma data objects based on search criteria.',
 		empty: false,
+		collection: true,
 	},
-	'returns.getId': {
+	'returns.get': {
 		method: 'GET',
 		path: '/V1/returns/{id}',
 		riskLevel: 'read',
 		description: 'Return data object for specified RMA id.',
 		empty: false,
 	},
-	'returns.deleteId': {
+	'returns.delete': {
 		method: 'DELETE',
 		path: '/V1/returns/{id}',
 		riskLevel: 'destructive',
 		description: 'Delete RMA.',
 		empty: false,
 	},
-	'returns.putId': {
+	'returns.update': {
 		method: 'PUT',
 		path: '/V1/returns/{id}',
 		riskLevel: 'destructive',
 		description: 'Save RMA.',
 		empty: false,
 	},
-	'returns.postIdComments': {
+	'returns.addComment': {
 		method: 'POST',
 		path: '/V1/returns/{id}/comments',
 		riskLevel: 'destructive',
 		description: 'Add comment.',
 		empty: false,
 	},
-	'returns.getIdComments': {
+	'returns.listComments': {
 		method: 'GET',
 		path: '/V1/returns/{id}/comments',
 		riskLevel: 'read',
 		description: 'Comments list.',
 		empty: false,
 	},
-	'returns.getIdLabels': {
+	'returns.listLabels': {
 		method: 'GET',
 		path: '/V1/returns/{id}/labels',
 		riskLevel: 'read',
 		description: 'Get shipping label int the PDF format.',
 		empty: false,
 	},
-	'returns.postIdTrackingnumbers': {
+	'returns.addTrackingNumber': {
 		method: 'POST',
 		path: '/V1/returns/{id}/tracking-numbers',
 		riskLevel: 'destructive',
 		description: 'Add track.',
 		empty: false,
 	},
-	'returns.getIdTrackingnumbers': {
+	'returns.listTrackingNumbers': {
 		method: 'GET',
 		path: '/V1/returns/{id}/tracking-numbers',
 		riskLevel: 'read',
 		description: 'Get track list.',
 		empty: false,
 	},
-	'returns.deleteIdTrackingnumbersTrackId': {
+	'returns.deleteTrackingNumber': {
 		method: 'DELETE',
 		path: '/V1/returns/{id}/tracking-numbers/{trackId}',
 		riskLevel: 'destructive',
 		description: 'Remove track by id.',
 		empty: false,
 	},
-	'returnsAttributeMetadata.getAll': {
+	'returnsAttributeMetadata.list': {
 		method: 'GET',
 		path: '/V1/returnsAttributeMetadata',
 		riskLevel: 'read',
 		description: 'Get all attribute metadata.',
 		empty: false,
 	},
-	'returnsAttributeMetadata.getCustom': {
+	'returnsAttributeMetadata.listCustomFields': {
 		method: 'GET',
 		path: '/V1/returnsAttributeMetadata/custom',
 		riskLevel: 'read',
@@ -2235,99 +2267,102 @@ export const routes = {
 			"Get custom attribute metadata for the given Data object's attribute set.",
 		empty: false,
 	},
-	'returnsAttributeMetadata.getFormFormCode': {
+	'returnsAttributeMetadata.getForm': {
 		method: 'GET',
 		path: '/V1/returnsAttributeMetadata/form/{formCode}',
 		riskLevel: 'read',
 		description: 'Retrieve all attributes filtered by form code.',
 		empty: false,
 	},
-	'returnsAttributeMetadata.getAttributeCode': {
+	'returnsAttributeMetadata.get': {
 		method: 'GET',
 		path: '/V1/returnsAttributeMetadata/{attributeCode}',
 		riskLevel: 'read',
 		description: 'Retrieve attribute metadata.',
 		empty: false,
 	},
-	'salesRules.postAll': {
+	'salesRules.create': {
 		method: 'POST',
 		path: '/V1/salesRules',
 		riskLevel: 'destructive',
 		description: 'Save sales rule.',
 		empty: false,
 	},
-	'salesRules.getSearch': {
+	'salesRules.search': {
 		method: 'GET',
 		path: '/V1/salesRules/search',
 		riskLevel: 'read',
 		description: 'Get search.',
 		empty: false,
+		collection: true,
 	},
-	'salesRules.getRuleId': {
+	'salesRules.get': {
 		method: 'GET',
 		path: '/V1/salesRules/{ruleId}',
 		riskLevel: 'read',
 		description: 'Get rule by ID.',
 		empty: false,
 	},
-	'salesRules.putRuleId': {
+	'salesRules.update': {
 		method: 'PUT',
 		path: '/V1/salesRules/{ruleId}',
 		riskLevel: 'destructive',
 		description: 'Save sales rule.',
 		empty: false,
 	},
-	'salesRules.deleteRuleId': {
+	'salesRules.delete': {
 		method: 'DELETE',
 		path: '/V1/salesRules/{ruleId}',
 		riskLevel: 'destructive',
 		description: 'Delete rule by ID.',
 		empty: false,
 	},
-	'search.getAll': {
+	'search.query': {
 		method: 'GET',
 		path: '/V1/search',
 		riskLevel: 'read',
 		description: 'Make Full Text Search and return found Documents.',
 		empty: false,
+		collection: true,
 	},
-	'sharedCatalog.postAll': {
+	'sharedCatalog.create': {
 		method: 'POST',
 		path: '/V1/sharedCatalog',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create or update Shared Catalog service.',
 		empty: false,
 	},
-	'sharedCatalog.getAll': {
+	'sharedCatalog.list': {
 		method: 'GET',
 		path: '/V1/sharedCatalog/',
 		riskLevel: 'read',
 		description:
 			'Return the list of shared catalogs and basic properties for each catalog.',
 		empty: false,
+		collection: true,
 	},
-	'sharedCatalog.putId': {
+	'sharedCatalog.update': {
 		method: 'PUT',
 		path: '/V1/sharedCatalog/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create or update Shared Catalog service.',
 		empty: false,
 	},
-	'sharedCatalog.postIdAssignCategories': {
+	'sharedCatalog.assignCategories': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/assignCategories',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add categories into the shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.postIdAssignProducts': {
+	'sharedCatalog.assignProducts': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/assignProducts',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add products into the shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.getIdCategories': {
+	'sharedCatalog.listCategories': {
 		method: 'GET',
 		path: '/V1/sharedCatalog/{id}/categories',
 		riskLevel: 'read',
@@ -2335,7 +2370,7 @@ export const routes = {
 			'Return the list of categories in the selected shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.getIdProducts': {
+	'sharedCatalog.listProducts': {
 		method: 'GET',
 		path: '/V1/sharedCatalog/{id}/products',
 		riskLevel: 'read',
@@ -2343,21 +2378,21 @@ export const routes = {
 			'Return the list of product SKUs in the selected shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.postIdUnassignCategories': {
+	'sharedCatalog.unassignCategories': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/unassignCategories',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Remove the specified categories from the shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.postIdUnassignProducts': {
+	'sharedCatalog.unassignProducts': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{id}/unassignProducts',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Remove the specified products from the shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.getSharedCatalogId': {
+	'sharedCatalog.get': {
 		method: 'GET',
 		path: '/V1/sharedCatalog/{sharedCatalogId}',
 		riskLevel: 'read',
@@ -2365,21 +2400,21 @@ export const routes = {
 			'Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class.',
 		empty: false,
 	},
-	'sharedCatalog.deleteSharedCatalogId': {
+	'sharedCatalog.delete': {
 		method: 'DELETE',
 		path: '/V1/sharedCatalog/{sharedCatalogId}',
 		riskLevel: 'destructive',
 		description: 'Delete a shared catalog by ID.',
 		empty: false,
 	},
-	'sharedCatalog.postSharedCatalogIdAssignCompanies': {
+	'sharedCatalog.assignCompanies': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{sharedCatalogId}/assignCompanies',
 		riskLevel: 'destructive',
 		description: 'Assign companies to a shared catalog.',
 		empty: false,
 	},
-	'sharedCatalog.getSharedCatalogIdCompanies': {
+	'sharedCatalog.listCompanies': {
 		method: 'GET',
 		path: '/V1/sharedCatalog/{sharedCatalogId}/companies',
 		riskLevel: 'read',
@@ -2387,49 +2422,49 @@ export const routes = {
 			'Return the list of company IDs for the companies assigned to the selected catalog.',
 		empty: false,
 	},
-	'sharedCatalog.postSharedCatalogIdUnassignCompanies': {
+	'sharedCatalog.unassignCompanies': {
 		method: 'POST',
 		path: '/V1/sharedCatalog/{sharedCatalogId}/unassignCompanies',
 		riskLevel: 'destructive',
 		description: 'Unassign companies from a shared catalog.',
 		empty: false,
 	},
-	'shipment.postAll': {
+	'shipments.create': {
 		method: 'POST',
 		path: '/V1/shipment/',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified shipment.',
 		empty: false,
 	},
-	'shipment.postTrack': {
+	'shipments.addTracking': {
 		method: 'POST',
 		path: '/V1/shipment/track',
 		riskLevel: 'destructive',
 		description: 'Performs persist operations for a specified shipment track.',
 		empty: false,
 	},
-	'shipment.deleteTrackId': {
+	'shipments.deleteTracking': {
 		method: 'DELETE',
 		path: '/V1/shipment/track/{id}',
 		riskLevel: 'destructive',
 		description: 'Deletes a specified shipment track by ID.',
 		empty: false,
 	},
-	'shipment.getId': {
+	'shipments.get': {
 		method: 'GET',
 		path: '/V1/shipment/{id}',
 		riskLevel: 'read',
 		description: 'Loads a specified shipment.',
 		empty: false,
 	},
-	'shipment.getIdComments': {
+	'shipments.listComments': {
 		method: 'GET',
 		path: '/V1/shipment/{id}/comments',
 		riskLevel: 'read',
 		description: 'Lists comments for a specified shipment.',
 		empty: false,
 	},
-	'shipment.postIdComments': {
+	'shipments.addComment': {
 		method: 'POST',
 		path: '/V1/shipment/{id}/comments',
 		riskLevel: 'destructive',
@@ -2437,211 +2472,217 @@ export const routes = {
 			'Performs persist operations for a specified shipment comment.',
 		empty: false,
 	},
-	'shipment.getIdLabel': {
+	'shipments.getLabel': {
 		method: 'GET',
 		path: '/V1/shipment/{id}/label',
 		riskLevel: 'read',
 		description: 'Gets a specified shipment label.',
 		empty: false,
 	},
-	'shipments.getAll': {
+	'shipments.list': {
 		method: 'GET',
 		path: '/V1/shipments',
 		riskLevel: 'read',
 		description: 'Get all.',
 		empty: false,
+		collection: true,
 	},
-	'stockItems.getLowStock': {
+	'stockItems.listLowStock': {
 		method: 'GET',
 		path: '/V1/stockItems/lowStock/',
 		riskLevel: 'read',
 		description: "Retrieves a list of SKU's with low inventory qty.",
 		empty: false,
 	},
-	'stockItems.getProductSku': {
+	'stockItems.get': {
 		method: 'GET',
 		path: '/V1/stockItems/{productSku}',
 		riskLevel: 'read',
 		description: 'StockItems/{productSku}.',
 		empty: false,
 	},
-	'stockStatuses.getProductSku': {
+	'stockStatuses.get': {
 		method: 'GET',
 		path: '/V1/stockStatuses/{productSku}',
 		riskLevel: 'read',
 		description: 'StockStatuses/{productSku}.',
 		empty: false,
 	},
-	'store.getStoreConfigs': {
+	'store.listConfigs': {
 		method: 'GET',
 		path: '/V1/store/storeConfigs',
 		riskLevel: 'read',
 		description: 'Store/storeConfigs.',
 		empty: false,
 	},
-	'store.getStoreGroups': {
+	'store.listGroups': {
 		method: 'GET',
 		path: '/V1/store/storeGroups',
 		riskLevel: 'read',
 		description: 'Retrieve list of all groups.',
 		empty: false,
 	},
-	'store.getStoreViews': {
+	'store.listViews': {
 		method: 'GET',
 		path: '/V1/store/storeViews',
 		riskLevel: 'read',
 		description: 'Retrieve list of all stores.',
 		empty: false,
 	},
-	'store.getWebsites': {
+	'store.listWebsites': {
 		method: 'GET',
 		path: '/V1/store/websites',
 		riskLevel: 'read',
 		description: 'Retrieve list of all websites.',
 		empty: false,
 	},
-	'taxClasses.postAll': {
+	'taxClasses.create': {
 		method: 'POST',
 		path: '/V1/taxClasses',
 		riskLevel: 'destructive',
 		description: 'Create a Tax Class.',
 		empty: false,
 	},
-	'taxClasses.getSearch': {
+	'taxClasses.search': {
 		method: 'GET',
 		path: '/V1/taxClasses/search',
 		riskLevel: 'read',
 		description: 'Get search.',
 		empty: false,
+		collection: true,
 	},
-	'taxClasses.putClassId': {
+	'taxClasses.update': {
 		method: 'PUT',
 		path: '/V1/taxClasses/{classId}',
 		riskLevel: 'destructive',
 		description: 'Create a Tax Class.',
 		empty: false,
 	},
-	'taxClasses.getTaxClassId': {
+	'taxClasses.get': {
 		method: 'GET',
 		path: '/V1/taxClasses/{taxClassId}',
 		riskLevel: 'read',
 		description: 'Get a tax class with the given tax class id.',
 		empty: false,
 	},
-	'taxClasses.deleteTaxClassId': {
+	'taxClasses.delete': {
 		method: 'DELETE',
 		path: '/V1/taxClasses/{taxClassId}',
 		riskLevel: 'destructive',
 		description: 'Delete a tax class with the given tax class id.',
 		empty: false,
 	},
-	'taxRates.postAll': {
+	'taxRates.create': {
 		method: 'POST',
 		path: '/V1/taxRates',
 		riskLevel: 'destructive',
 		description: 'Create or update tax rate.',
 		empty: false,
 	},
-	'taxRates.putAll': {
+	'taxRates.update': {
 		method: 'PUT',
 		path: '/V1/taxRates',
 		riskLevel: 'destructive',
 		description: 'Create or update tax rate.',
 		empty: false,
 	},
-	'taxRates.getSearch': {
+	'taxRates.search': {
 		method: 'GET',
 		path: '/V1/taxRates/search',
 		riskLevel: 'read',
 		description: 'Get search.',
 		empty: false,
+		collection: true,
 	},
-	'taxRates.getRateId': {
+	'taxRates.get': {
 		method: 'GET',
 		path: '/V1/taxRates/{rateId}',
 		riskLevel: 'read',
 		description: 'Get tax rate.',
 		empty: false,
 	},
-	'taxRates.deleteRateId': {
+	'taxRates.delete': {
 		method: 'DELETE',
 		path: '/V1/taxRates/{rateId}',
 		riskLevel: 'destructive',
 		description: 'Delete tax rate.',
 		empty: false,
 	},
-	'taxRules.postAll': {
+	'taxRules.create': {
 		method: 'POST',
 		path: '/V1/taxRules',
 		riskLevel: 'destructive',
 		description: 'Save TaxRule.',
 		empty: false,
 	},
-	'taxRules.putAll': {
+	'taxRules.update': {
 		method: 'PUT',
 		path: '/V1/taxRules',
 		riskLevel: 'destructive',
 		description: 'Save TaxRule.',
 		empty: false,
 	},
-	'taxRules.getSearch': {
+	'taxRules.search': {
 		method: 'GET',
 		path: '/V1/taxRules/search',
 		riskLevel: 'read',
 		description: 'Get search.',
 		empty: false,
+		collection: true,
 	},
-	'taxRules.deleteRuleId': {
+	'taxRules.delete': {
 		method: 'DELETE',
 		path: '/V1/taxRules/{ruleId}',
 		riskLevel: 'destructive',
 		description: 'Delete TaxRule.',
 		empty: false,
 	},
-	'taxRules.getRuleId': {
+	'taxRules.get': {
 		method: 'GET',
 		path: '/V1/taxRules/{ruleId}',
 		riskLevel: 'read',
 		description: 'Get TaxRule.',
 		empty: false,
 	},
-	'team.getAll': {
+	'team.list': {
 		method: 'GET',
 		path: '/V1/team/',
 		riskLevel: 'read',
 		description:
 			'Returns the list of teams for the specified search criteria (team name or description).',
 		empty: false,
+		collection: true,
 	},
-	'team.getTeamId': {
+	'team.get': {
 		method: 'GET',
 		path: '/V1/team/{teamId}',
 		riskLevel: 'read',
 		description: 'Returns data for a team in the company, by entity id.',
 		empty: false,
 	},
-	'team.putTeamId': {
+	'team.update': {
 		method: 'PUT',
 		path: '/V1/team/{teamId}',
 		riskLevel: 'destructive',
 		description: 'Update a team in the company structure.',
 		empty: false,
 	},
-	'transactions.getAll': {
+	'transactions.list': {
 		method: 'GET',
 		path: '/V1/transactions',
 		riskLevel: 'read',
 		description: 'Get all.',
 		empty: false,
+		collection: true,
 	},
-	'transactions.getId': {
+	'transactions.get': {
 		method: 'GET',
 		path: '/V1/transactions/{id}',
 		riskLevel: 'read',
 		description: 'Loads a specified transaction.',
 		empty: false,
 	},
-	'carts.getGetV2CartsCartIdCoupons': {
+	'carts.listCoupons': {
 		method: 'GET',
 		path: '/V2/carts/{cartId}/coupons',
 		riskLevel: 'read',

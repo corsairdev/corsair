@@ -19,7 +19,11 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'products.postAll': z.strictObject({
+	'customerGroups.getDefault': z.strictObject({
+		storeId: z.number().int().optional(),
+	}),
+	'directory.getCurrency': z.strictObject({}),
+	'products.create': z.strictObject({
 		body: z.strictObject({
 			product: z.strictObject({
 				id: z.number().int().optional(),
@@ -68,28 +72,28 @@ export const adobecommerceEndpointInputSchemas = {
 			saveOptions: z.boolean().optional(),
 		}),
 	}),
-	'addresses.deleteAddressId': z.strictObject({ addressId: z.number().int() }),
-	'attributeMetadata.getCustomer': z.strictObject({}),
-	'attributeMetadata.getCustomerAttributeAttributeCode': z.strictObject({
+	'addresses.delete': z.strictObject({ addressId: z.number().int() }),
+	'attributeMetadata.listCustomerFields': z.strictObject({}),
+	'attributeMetadata.getCustomerField': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'attributeMetadata.getCustomerCustom': z.strictObject({
+	'attributeMetadata.listCustomCustomerFields': z.strictObject({
 		dataInterfaceName: z.string().min(1).optional(),
 	}),
-	'attributeMetadata.getCustomerFormFormCode': z.strictObject({
+	'attributeMetadata.getCustomerForm': z.strictObject({
 		formCode: z.string().min(1),
 	}),
-	'attributeMetadata.getCustomerAddress': z.strictObject({}),
-	'attributeMetadata.getCustomerAddressAttributeAttributeCode': z.strictObject({
+	'attributeMetadata.listAddressFields': z.strictObject({}),
+	'attributeMetadata.getAddressField': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'attributeMetadata.getCustomerAddressCustom': z.strictObject({
+	'attributeMetadata.listCustomAddressFields': z.strictObject({
 		dataInterfaceName: z.string().min(1).optional(),
 	}),
-	'attributeMetadata.getCustomerAddressFormFormCode': z.strictObject({
+	'attributeMetadata.getAddressForm': z.strictObject({
 		formCode: z.string().min(1),
 	}),
-	'bundleProducts.postOptionsAdd': z.strictObject({
+	'bundleProducts.addOption': z.strictObject({
 		body: z.strictObject({
 			option: z.strictObject({
 				option_id: z.number().int().optional(),
@@ -103,8 +107,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'bundleProducts.getOptionsTypes': z.strictObject({}),
-	'bundleProducts.putOptionsOptionId': z.strictObject({
+	'bundleProducts.listOptionTypes': z.strictObject({}),
+	'bundleProducts.updateOption': z.strictObject({
 		optionId: z.string().min(1),
 		body: z.strictObject({
 			option: z.strictObject({
@@ -119,11 +123,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'bundleProducts.getProductSkuChildren': z.strictObject({
+	'bundleProducts.listChildren': z.strictObject({
 		productSku: z.string().min(1),
 		optionId: z.number().int().optional(),
 	}),
-	'bundleProducts.putSkuLinksId': z.strictObject({
+	'bundleProducts.updateLink': z.strictObject({
 		sku: z.string().min(1),
 		id: z.string().min(1),
 		body: z.strictObject({
@@ -141,7 +145,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'bundleProducts.postSkuLinksOptionId': z.strictObject({
+	'bundleProducts.addLink': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 		body: z.strictObject({
@@ -159,22 +163,22 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'bundleProducts.getSkuOptionsAll': z.strictObject({ sku: z.string().min(1) }),
-	'bundleProducts.getSkuOptionsOptionId': z.strictObject({
+	'bundleProducts.listOptions': z.strictObject({ sku: z.string().min(1) }),
+	'bundleProducts.getOption': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 	}),
-	'bundleProducts.deleteSkuOptionsOptionId': z.strictObject({
+	'bundleProducts.deleteOption': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 	}),
-	'bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku': z.strictObject({
+	'bundleProducts.removeChild': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 		childSku: z.string().min(1),
 	}),
-	'carts.postAll': z.strictObject({}),
-	'carts.getSearch': z.strictObject({
+	'carts.create': z.strictObject({}),
+	'carts.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -192,20 +196,18 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'carts.getCartId': z.strictObject({ cartId: z.number().int() }),
-	'carts.putCartId': z.strictObject({
+	'carts.get': z.strictObject({ cartId: z.number().int() }),
+	'carts.update': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			customerId: z.number().int(),
 			storeId: z.number().int(),
 		}),
 	}),
-	'carts.postCartIdBalanceApply': z.strictObject({ cartId: z.number().int() }),
-	'carts.deleteCartIdBalanceUnapply': z.strictObject({
-		cartId: z.number().int(),
-	}),
-	'carts.getCartIdBillingaddress': z.strictObject({ cartId: z.number().int() }),
-	'carts.postCartIdBillingaddress': z.strictObject({
+	'carts.applyBalance': z.strictObject({ cartId: z.number().int() }),
+	'carts.unapplyBalance': z.strictObject({ cartId: z.number().int() }),
+	'carts.getBillingAddress': z.strictObject({ cartId: z.number().int() }),
+	'carts.setBillingAddress': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -243,13 +245,13 @@ export const adobecommerceEndpointInputSchemas = {
 			useForShipping: z.boolean().optional(),
 		}),
 	}),
-	'carts.getCartIdCoupons': z.strictObject({ cartId: z.number().int() }),
-	'carts.deleteCartIdCoupons': z.strictObject({ cartId: z.number().int() }),
-	'carts.putCartIdCouponsCouponCode': z.strictObject({
+	'carts.getCoupon': z.strictObject({ cartId: z.number().int() }),
+	'carts.removeCoupon': z.strictObject({ cartId: z.number().int() }),
+	'carts.applyCoupon': z.strictObject({
 		cartId: z.number().int(),
 		couponCode: z.string().min(1),
 	}),
-	'carts.postCartIdEstimateshippingmethods': z.strictObject({
+	'carts.estimateShippingMethods': z.strictObject({
 		cartId: z.string().min(1),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -286,12 +288,12 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.postCartIdEstimateshippingmethodsbyaddressid': z.strictObject({
+	'carts.estimateShippingMethodsByAddress': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({ addressId: z.number().int() }),
 	}),
-	'carts.getCartIdGiftmessage': z.strictObject({ cartId: z.number().int() }),
-	'carts.postCartIdGiftmessage': z.strictObject({
+	'carts.getGiftMessage': z.strictObject({ cartId: z.number().int() }),
+	'carts.setGiftMessage': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			giftMessage: z.strictObject({
@@ -312,11 +314,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.getCartIdGiftmessageItemId': z.strictObject({
+	'carts.getItemGiftMessage': z.strictObject({
 		cartId: z.number().int(),
 		itemId: z.number().int(),
 	}),
-	'carts.postCartIdGiftmessageItemId': z.strictObject({
+	'carts.setItemGiftMessage': z.strictObject({
 		cartId: z.number().int(),
 		itemId: z.number().int(),
 		body: z.strictObject({
@@ -338,8 +340,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.getCartIdItems': z.strictObject({ cartId: z.number().int() }),
-	'carts.putCartIdItemsItemId': z.strictObject({
+	'carts.listItems': z.strictObject({ cartId: z.number().int() }),
+	'carts.updateItem': z.strictObject({
 		cartId: z.string().min(1),
 		itemId: z.string().min(1),
 		body: z.strictObject({
@@ -365,11 +367,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.deleteCartIdItemsItemId': z.strictObject({
+	'carts.deleteItem': z.strictObject({
 		cartId: z.number().int(),
 		itemId: z.number().int(),
 	}),
-	'carts.putCartIdOrder': z.strictObject({
+	'carts.placeOrder': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			paymentMethod: z
@@ -384,7 +386,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'carts.postCartIdShippinginformation': z.strictObject({
+	'carts.setShippingInformation': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
@@ -451,11 +453,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.getCartIdShippingmethods': z.strictObject({
-		cartId: z.number().int(),
-	}),
-	'carts.getCartIdTotals': z.strictObject({ cartId: z.number().int() }),
-	'carts.postCartIdTotalsinformation': z.strictObject({
+	'carts.listShippingMethods': z.strictObject({ cartId: z.number().int() }),
+	'carts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'carts.calculateTotals': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
@@ -492,7 +492,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'carts.postQuoteIdItems': z.strictObject({
+	'carts.addItem': z.strictObject({
 		quoteId: z.string().min(1),
 		body: z.strictObject({
 			cartItem: z.strictObject({
@@ -517,7 +517,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'categories.postAll': z.strictObject({
+	'categories.create': z.strictObject({
 		body: z.strictObject({
 			category: z.strictObject({
 				id: z.number().int().optional(),
@@ -537,11 +537,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'categories.getAll': z.strictObject({
+	'categories.getTree': z.strictObject({
 		rootCategoryId: z.number().int().optional(),
 		depth: z.number().int().optional(),
 	}),
-	'categories.getAttributes': z.strictObject({
+	'categories.listAttributes': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -559,13 +559,13 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'categories.getAttributesAttributeCode': z.strictObject({
+	'categories.getAttribute': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'categories.getAttributesAttributeCodeOptions': z.strictObject({
+	'categories.listAttributeOptions': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'categories.getList': z.strictObject({
+	'categories.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -583,24 +583,20 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'categories.deleteCategoryId': z.strictObject({
-		categoryId: z.number().int(),
-	}),
-	'categories.getCategoryId': z.strictObject({
+	'categories.delete': z.strictObject({ categoryId: z.number().int() }),
+	'categories.get': z.strictObject({
 		categoryId: z.number().int(),
 		storeId: z.number().int().optional(),
 	}),
-	'categories.putCategoryIdMove': z.strictObject({
+	'categories.move': z.strictObject({
 		categoryId: z.number().int(),
 		body: z.strictObject({
 			parentId: z.number().int(),
 			afterId: z.number().int().optional(),
 		}),
 	}),
-	'categories.getCategoryIdProducts': z.strictObject({
-		categoryId: z.number().int(),
-	}),
-	'categories.postCategoryIdProducts': z.strictObject({
+	'categories.listProducts': z.strictObject({ categoryId: z.number().int() }),
+	'categories.addProduct': z.strictObject({
 		categoryId: z.string().min(1),
 		body: z.strictObject({
 			productLink: z.strictObject({
@@ -611,7 +607,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'categories.putCategoryIdProducts': z.strictObject({
+	'categories.updateProduct': z.strictObject({
 		categoryId: z.string().min(1),
 		body: z.strictObject({
 			productLink: z.strictObject({
@@ -622,11 +618,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'categories.deleteCategoryIdProductsSku': z.strictObject({
+	'categories.removeProduct': z.strictObject({
 		categoryId: z.number().int(),
 		sku: z.string().min(1),
 	}),
-	'categories.putId': z.strictObject({
+	'categories.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			category: z.strictObject({
@@ -647,7 +643,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'cmsBlock.postAll': z.strictObject({
+	'cmsBlocks.create': z.strictObject({
 		body: z.strictObject({
 			block: z.strictObject({
 				id: z.number().int().optional(),
@@ -660,7 +656,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'cmsBlock.getSearch': z.strictObject({
+	'cmsBlocks.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -678,9 +674,9 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'cmsBlock.getBlockId': z.strictObject({ blockId: z.string().min(1) }),
-	'cmsBlock.deleteBlockId': z.strictObject({ blockId: z.string().min(1) }),
-	'cmsBlock.putId': z.strictObject({
+	'cmsBlocks.get': z.strictObject({ blockId: z.string().min(1) }),
+	'cmsBlocks.delete': z.strictObject({ blockId: z.string().min(1) }),
+	'cmsBlocks.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			block: z.strictObject({
@@ -694,7 +690,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'cmsPage.postAll': z.strictObject({
+	'cmsPages.create': z.strictObject({
 		body: z.strictObject({
 			page: z.strictObject({
 				id: z.number().int().optional(),
@@ -719,7 +715,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'cmsPage.getSearch': z.strictObject({
+	'cmsPages.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -737,7 +733,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'cmsPage.putId': z.strictObject({
+	'cmsPages.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			page: z.strictObject({
@@ -763,9 +759,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'cmsPage.getPageId': z.strictObject({ pageId: z.number().int() }),
-	'cmsPage.deletePageId': z.strictObject({ pageId: z.number().int() }),
-	'company.getAll': z.strictObject({
+	'cmsPages.get': z.strictObject({ pageId: z.number().int() }),
+	'cmsPages.delete': z.strictObject({ pageId: z.number().int() }),
+	'companies.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -783,7 +779,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'company.postAll': z.strictObject({
+	'companies.create': z.strictObject({
 		body: z.strictObject({
 			company: z.strictObject({
 				id: z.number().int().optional(),
@@ -821,7 +817,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'company.putAssignRoles': z.strictObject({
+	'companies.assignRoles': z.strictObject({
 		body: z.strictObject({
 			userId: z.number().int(),
 			roles: z.array(
@@ -835,7 +831,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'company.getRelations': z.strictObject({
+	'companies.listRelations': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -853,7 +849,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'company.getRole': z.strictObject({
+	'companies.listRoles': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -871,7 +867,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'company.postRole': z.strictObject({
+	'companies.createRole': z.strictObject({
 		body: z.strictObject({
 			role: z.strictObject({
 				id: z.number().int().optional(),
@@ -882,7 +878,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'company.putRoleId': z.strictObject({
+	'companies.updateRole': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			role: z.strictObject({
@@ -894,12 +890,12 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'company.getRoleRoleId': z.strictObject({ roleId: z.number().int() }),
-	'company.deleteRoleRoleId': z.strictObject({ roleId: z.number().int() }),
-	'company.getRoleRoleIdUsers': z.strictObject({ roleId: z.number().int() }),
-	'company.getCompanyId': z.strictObject({ companyId: z.number().int() }),
-	'company.deleteCompanyId': z.strictObject({ companyId: z.number().int() }),
-	'company.putCompanyId': z.strictObject({
+	'companies.getRole': z.strictObject({ roleId: z.number().int() }),
+	'companies.deleteRole': z.strictObject({ roleId: z.number().int() }),
+	'companies.listRoleUsers': z.strictObject({ roleId: z.number().int() }),
+	'companies.get': z.strictObject({ companyId: z.number().int() }),
+	'companies.delete': z.strictObject({ companyId: z.number().int() }),
+	'companies.update': z.strictObject({
 		companyId: z.string().min(1),
 		body: z.strictObject({
 			company: z.strictObject({
@@ -938,7 +934,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'companyCredits.getAll': z.strictObject({
+	'companyCredits.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -956,10 +952,10 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'companyCredits.getCompanyCompanyId': z.strictObject({
+	'companyCredits.getForCompany': z.strictObject({
 		companyId: z.number().int(),
 	}),
-	'companyCredits.getHistory': z.strictObject({
+	'companyCredits.listHistory': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -977,18 +973,18 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'companyCredits.putHistoryHistoryId': z.strictObject({
+	'companyCredits.updateHistory': z.strictObject({
 		historyId: z.number().int(),
 		body: z.strictObject({
 			purchaseOrder: z.string().min(1).optional(),
 			comment: z.string().min(1).optional(),
 		}),
 	}),
-	'companyCredits.getCreditId': z.strictObject({
+	'companyCredits.get': z.strictObject({
 		creditId: z.number().int(),
 		reload: z.boolean().optional(),
 	}),
-	'companyCredits.postCreditIdDecreaseBalance': z.strictObject({
+	'companyCredits.decreaseBalance': z.strictObject({
 		creditId: z.number().int(),
 		body: z.strictObject({
 			value: z.number(),
@@ -1006,7 +1002,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'companyCredits.postCreditIdIncreaseBalance': z.strictObject({
+	'companyCredits.increaseBalance': z.strictObject({
 		creditId: z.number().int(),
 		body: z.strictObject({
 			value: z.number(),
@@ -1024,7 +1020,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'companyCredits.putId': z.strictObject({
+	'companyCredits.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			creditLimit: z.strictObject({
@@ -1040,7 +1036,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'configurableProducts.putVariation': z.strictObject({
+	'configurableProducts.generateVariation': z.strictObject({
 		body: z.strictObject({
 			product: z.strictObject({
 				id: z.number().int().optional(),
@@ -1100,18 +1096,18 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'configurableProducts.postSkuChild': z.strictObject({
+	'configurableProducts.addChild': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({ childSku: z.string().min(1) }),
 	}),
-	'configurableProducts.getSkuChildren': z.strictObject({
+	'configurableProducts.listChildren': z.strictObject({
 		sku: z.string().min(1),
 	}),
-	'configurableProducts.deleteSkuChildrenChildSku': z.strictObject({
+	'configurableProducts.removeChild': z.strictObject({
 		sku: z.string().min(1),
 		childSku: z.string().min(1),
 	}),
-	'configurableProducts.postSkuOptions': z.strictObject({
+	'configurableProducts.addOption': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			option: z.strictObject({
@@ -1126,14 +1122,14 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'configurableProducts.getSkuOptionsAll': z.strictObject({
+	'configurableProducts.listOptions': z.strictObject({
 		sku: z.string().min(1),
 	}),
-	'configurableProducts.getSkuOptionsId': z.strictObject({
+	'configurableProducts.getOption': z.strictObject({
 		sku: z.string().min(1),
 		id: z.number().int(),
 	}),
-	'configurableProducts.putSkuOptionsId': z.strictObject({
+	'configurableProducts.updateOption': z.strictObject({
 		sku: z.string().min(1),
 		id: z.string().min(1),
 		body: z.strictObject({
@@ -1149,11 +1145,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'configurableProducts.deleteSkuOptionsId': z.strictObject({
+	'configurableProducts.deleteOption': z.strictObject({
 		sku: z.string().min(1),
 		id: z.number().int(),
 	}),
-	'coupons.postAll': z.strictObject({
+	'coupons.create': z.strictObject({
 		body: z.strictObject({
 			coupon: z.strictObject({
 				coupon_id: z.number().int().optional(),
@@ -1170,19 +1166,19 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'coupons.postDeleteByCodes': z.strictObject({
+	'coupons.deleteByCodes': z.strictObject({
 		body: z.strictObject({
 			codes: z.array(z.string().min(1)),
 			ignoreInvalidCoupons: z.boolean().optional(),
 		}),
 	}),
-	'coupons.postDeleteByIds': z.strictObject({
+	'coupons.deleteByIds': z.strictObject({
 		body: z.strictObject({
 			ids: z.array(z.number().int()),
 			ignoreInvalidCoupons: z.boolean().optional(),
 		}),
 	}),
-	'coupons.postGenerate': z.strictObject({
+	'coupons.generate': z.strictObject({
 		body: z.strictObject({
 			couponSpec: z.strictObject({
 				rule_id: z.number().int(),
@@ -1197,7 +1193,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'coupons.getSearch': z.strictObject({
+	'coupons.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1215,8 +1211,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'coupons.getCouponId': z.strictObject({ couponId: z.number().int() }),
-	'coupons.putCouponId': z.strictObject({
+	'coupons.get': z.strictObject({ couponId: z.number().int() }),
+	'coupons.update': z.strictObject({
 		couponId: z.string().min(1),
 		body: z.strictObject({
 			coupon: z.strictObject({
@@ -1234,8 +1230,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'coupons.deleteCouponId': z.strictObject({ couponId: z.number().int() }),
-	'creditmemo.postAll': z.strictObject({
+	'coupons.delete': z.strictObject({ couponId: z.number().int() }),
+	'creditMemos.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				adjustment: z.number().optional(),
@@ -1311,7 +1307,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'creditmemo.postRefund': z.strictObject({
+	'creditMemos.refund': z.strictObject({
 		body: z.strictObject({
 			creditmemo: z.strictObject({
 				adjustment: z.number().optional(),
@@ -1388,10 +1384,10 @@ export const adobecommerceEndpointInputSchemas = {
 			offlineRequested: z.boolean().optional(),
 		}),
 	}),
-	'creditmemo.putId': z.strictObject({ id: z.number().int() }),
-	'creditmemo.getId': z.strictObject({ id: z.number().int() }),
-	'creditmemo.getIdComments': z.strictObject({ id: z.number().int() }),
-	'creditmemo.postIdComments': z.strictObject({
+	'creditMemos.update': z.strictObject({ id: z.number().int() }),
+	'creditMemos.get': z.strictObject({ id: z.number().int() }),
+	'creditMemos.listComments': z.strictObject({ id: z.number().int() }),
+	'creditMemos.addComment': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			entity: z.strictObject({
@@ -1405,7 +1401,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'creditmemos.getAll': z.strictObject({
+	'creditMemos.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1423,7 +1419,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'customerGroups.postAll': z.strictObject({
+	'customerGroups.create': z.strictObject({
 		body: z.strictObject({
 			group: z.strictObject({
 				id: z.number().int().optional(),
@@ -1436,14 +1432,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customerGroups.getDefault': z.strictObject({
-		storeId: z.number().int().optional(),
-	}),
-	'customerGroups.putDefaultId': z.strictObject({ id: z.number().int() }),
-	'customerGroups.getDefaultStoreId': z.strictObject({
+	'customerGroups.setDefault': z.strictObject({ id: z.number().int() }),
+	'customerGroups.getStoreDefault': z.strictObject({
 		storeId: z.number().int(),
 	}),
-	'customerGroups.getSearch': z.strictObject({
+	'customerGroups.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1461,8 +1454,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'customerGroups.getId': z.strictObject({ id: z.number().int() }),
-	'customerGroups.putId': z.strictObject({
+	'customerGroups.get': z.strictObject({ id: z.number().int() }),
+	'customerGroups.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			group: z.strictObject({
@@ -1476,9 +1469,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customerGroups.deleteId': z.strictObject({ id: z.number().int() }),
-	'customerGroups.getIdPermissions': z.strictObject({ id: z.number().int() }),
-	'customers.postAll': z.strictObject({
+	'customerGroups.delete': z.strictObject({ id: z.number().int() }),
+	'customerGroups.listPermissions': z.strictObject({ id: z.number().int() }),
+	'customers.create': z.strictObject({
 		body: z.strictObject({
 			customer: z.strictObject({
 				id: z.number().int().optional(),
@@ -1518,16 +1511,14 @@ export const adobecommerceEndpointInputSchemas = {
 			redirectUrl: z.string().min(1).optional(),
 		}),
 	}),
-	'customers.postActivate': z.strictObject({
+	'customers.activate': z.strictObject({
 		body: z.strictObject({
 			email: z.string().min(1),
 			confirmationKey: z.string().min(1),
 		}),
 	}),
-	'customers.getAddressesAddressId': z.strictObject({
-		addressId: z.number().int(),
-	}),
-	'customers.getCompanies': z.strictObject({
+	'customers.getAddress': z.strictObject({ addressId: z.number().int() }),
+	'customers.listCompanies': z.strictObject({
 		'criteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1545,14 +1536,14 @@ export const adobecommerceEndpointInputSchemas = {
 		'criteria[pageSize]': z.number().int().optional(),
 		'criteria[currentPage]': z.number().int().optional(),
 	}),
-	'customers.postConfirm': z.strictObject({
+	'customers.confirm': z.strictObject({
 		body: z.strictObject({
 			email: z.string().min(1),
 			websiteId: z.number().int(),
 			redirectUrl: z.string().min(1).optional(),
 		}),
 	}),
-	'customers.getSearch': z.strictObject({
+	'customers.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1570,7 +1561,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'customers.putValidate': z.strictObject({
+	'customers.validate': z.strictObject({
 		body: z.strictObject({
 			customer: z.strictObject({
 				id: z.number().int().optional(),
@@ -1608,8 +1599,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'customers.getCustomerId': z.strictObject({ customerId: z.number().int() }),
-	'customers.putCustomerId': z.strictObject({
+	'customers.get': z.strictObject({ customerId: z.number().int() }),
+	'customers.update': z.strictObject({
 		customerId: z.string().min(1),
 		body: z.strictObject({
 			customer: z.strictObject({
@@ -1649,41 +1640,34 @@ export const adobecommerceEndpointInputSchemas = {
 			passwordHash: z.string().min(1).optional(),
 		}),
 	}),
-	'customers.deleteCustomerId': z.strictObject({
-		customerId: z.number().int(),
-	}),
-	'customers.getCustomerIdBalanceWebsiteId': z.strictObject({
+	'customers.delete': z.strictObject({ customerId: z.number().int() }),
+	'customers.getBalance': z.strictObject({
 		customerId: z.number().int(),
 		websiteId: z.number().int(),
 	}),
-	'customers.getCustomerIdBillingAddress': z.strictObject({
+	'customers.getBillingAddress': z.strictObject({
 		customerId: z.number().int(),
 	}),
-	'customers.postCustomerIdCarts': z.strictObject({
+	'customers.createCart': z.strictObject({ customerId: z.number().int() }),
+	'customers.listAssignedCompanies': z.strictObject({
 		customerId: z.number().int(),
 	}),
-	'customers.getCustomerIdCompanies': z.strictObject({
-		customerId: z.number().int(),
-	}),
-	'customers.getCustomerIdCompaniesCompanyId': z.strictObject({
+	'customers.getAssignedCompany': z.strictObject({
 		customerId: z.number().int(),
 		companyId: z.number().int(),
 	}),
-	'customers.getCustomerIdConfirm': z.strictObject({
+	'customers.getConfirmationStatus': z.strictObject({
 		customerId: z.number().int(),
 	}),
-	'customers.getCustomerIdPermissionsReadonly': z.strictObject({
+	'customers.getReadOnlyPermissions': z.strictObject({
 		customerId: z.number().int(),
 	}),
-	'customers.getCustomerIdShippingAddress': z.strictObject({
+	'customers.getShippingAddress': z.strictObject({
 		customerId: z.number().int(),
 	}),
-	'directory.getCountries': z.strictObject({}),
-	'directory.getCountriesCountryId': z.strictObject({
-		countryId: z.string().min(1),
-	}),
-	'directory.getCurrency': z.strictObject({}),
-	'eav.postAttributesets': z.strictObject({
+	'directory.listCountries': z.strictObject({}),
+	'directory.getCountry': z.strictObject({ countryId: z.string().min(1) }),
+	'eav.createAttributeSet': z.strictObject({
 		body: z.strictObject({
 			entityTypeCode: z.string().min(1),
 			attributeSet: z.strictObject({
@@ -1696,7 +1680,7 @@ export const adobecommerceEndpointInputSchemas = {
 			skeletonId: z.number().int(),
 		}),
 	}),
-	'eav.getAttributesetsList': z.strictObject({
+	'eav.listAttributeSets': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1714,13 +1698,11 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'eav.getAttributesetsAttributeSetId': z.strictObject({
+	'eav.getAttributeSet': z.strictObject({ attributeSetId: z.number().int() }),
+	'eav.deleteAttributeSet': z.strictObject({
 		attributeSetId: z.number().int(),
 	}),
-	'eav.deleteAttributesetsAttributeSetId': z.strictObject({
-		attributeSetId: z.number().int(),
-	}),
-	'eav.putAttributesetsAttributeSetId': z.strictObject({
+	'eav.updateAttributeSet': z.strictObject({
 		attributeSetId: z.string().min(1),
 		body: z.strictObject({
 			attributeSet: z.strictObject({
@@ -1732,7 +1714,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'giftWrappings.postAll': z.strictObject({
+	'giftWrappings.create': z.strictObject({
 		body: z.strictObject({
 			data: z.strictObject({
 				wrapping_id: z.number().int(),
@@ -1749,7 +1731,7 @@ export const adobecommerceEndpointInputSchemas = {
 			storeId: z.number().int().optional(),
 		}),
 	}),
-	'giftWrappings.getAll': z.strictObject({
+	'giftWrappings.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1767,12 +1749,12 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'giftWrappings.getId': z.strictObject({
+	'giftWrappings.get': z.strictObject({
 		id: z.number().int(),
 		storeId: z.number().int().optional(),
 	}),
-	'giftWrappings.deleteId': z.strictObject({ id: z.number().int() }),
-	'giftWrappings.putWrappingId': z.strictObject({
+	'giftWrappings.delete': z.strictObject({ id: z.number().int() }),
+	'giftWrappings.update': z.strictObject({
 		wrappingId: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -1790,23 +1772,23 @@ export const adobecommerceEndpointInputSchemas = {
 			storeId: z.number().int().optional(),
 		}),
 	}),
-	'hierarchy.getId': z.strictObject({ id: z.number().int() }),
-	'inventory.getAreproductsalableforrequestedqty': z.strictObject({
+	'hierarchy.get': z.strictObject({ id: z.number().int() }),
+	'inventory.checkRequestedQuantities': z.strictObject({
 		'skuRequests[0][sku]': z.string().min(1).optional(),
 		'skuRequests[0][qty]': z.number().optional(),
 		stockId: z.number().int(),
 	}),
-	'inventory.getAreproductssalable': z.strictObject({
+	'inventory.checkSalability': z.strictObject({
 		skus: z.array(z.string().min(1)),
 		stockId: z.number().int(),
 	}),
-	'inventory.postBulkproductsourceassign': z.strictObject({
+	'inventory.assignSources': z.strictObject({
 		body: z.strictObject({
 			skus: z.array(z.string().min(1)),
 			sourceCodes: z.array(z.string().min(1)),
 		}),
 	}),
-	'inventory.postBulkproductsourcetransfer': z.strictObject({
+	'inventory.transferSources': z.strictObject({
 		body: z.strictObject({
 			skus: z.array(z.string().min(1)),
 			originSource: z.string().min(1),
@@ -1814,66 +1796,65 @@ export const adobecommerceEndpointInputSchemas = {
 			unassignFromOrigin: z.boolean(),
 		}),
 	}),
-	'inventory.postBulkproductsourceunassign': z.strictObject({
+	'inventory.unassignSources': z.strictObject({
 		body: z.strictObject({
 			skus: z.array(z.string().min(1)),
 			sourceCodes: z.array(z.string().min(1)),
 		}),
 	}),
-	'inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode':
-		z.strictObject({
-			salesChannelType: z.string().min(1),
-			salesChannelCode: z.string().min(1),
-		}),
-	'inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode':
-		z.strictObject({
-			salesChannelType: z.string().min(1),
-			salesChannelCode: z.string().min(1),
-			'searchCriteria[filterGroups][0][filters][0][field]': z
-				.string()
-				.min(1)
-				.optional(),
-			'searchCriteria[filterGroups][0][filters][0][value]': z
-				.string()
-				.min(1)
-				.optional(),
-			'searchCriteria[filterGroups][0][filters][0][conditionType]': z
-				.string()
-				.min(1)
-				.optional(),
-			'searchCriteria[sortOrders][0][field]': z.string().min(1).optional(),
-			'searchCriteria[sortOrders][0][direction]': z.string().min(1).optional(),
-			'searchCriteria[pageSize]': z.number().int().optional(),
-			'searchCriteria[currentPage]': z.number().int().optional(),
-		}),
-	'inventory.getGetdistance': z.strictObject({
+	'inventory.getStockIndex': z.strictObject({
+		salesChannelType: z.string().min(1),
+		salesChannelCode: z.string().min(1),
+	}),
+	'inventory.exportSalableQuantity': z.strictObject({
+		salesChannelType: z.string().min(1),
+		salesChannelCode: z.string().min(1),
+		'searchCriteria[filterGroups][0][filters][0][field]': z
+			.string()
+			.min(1)
+			.optional(),
+		'searchCriteria[filterGroups][0][filters][0][value]': z
+			.string()
+			.min(1)
+			.optional(),
+		'searchCriteria[filterGroups][0][filters][0][conditionType]': z
+			.string()
+			.min(1)
+			.optional(),
+		'searchCriteria[sortOrders][0][field]': z.string().min(1).optional(),
+		'searchCriteria[sortOrders][0][direction]': z.string().min(1).optional(),
+		'searchCriteria[pageSize]': z.number().int().optional(),
+		'searchCriteria[currentPage]': z.number().int().optional(),
+	}),
+	'inventory.getDistance': z.strictObject({
 		'source[lat]': z.number().optional(),
 		'source[lng]': z.number().optional(),
 		'destination[lat]': z.number().optional(),
 		'destination[lng]': z.number().optional(),
 	}),
-	'inventory.getGetdistanceprovidercode': z.strictObject({}),
-	'inventory.getGetlatlngfromaddress': z.strictObject({
+	'inventory.getDistanceProvider': z.strictObject({}),
+	'inventory.geocodeAddress': z.strictObject({
 		'address[country]': z.string().min(1).optional(),
 		'address[postcode]': z.string().min(1).optional(),
 		'address[street]': z.string().min(1).optional(),
 		'address[region]': z.string().min(1).optional(),
 		'address[city]': z.string().min(1).optional(),
 	}),
-	'inventory.getGetlatslngsfromaddress': z.strictObject({
+	'inventory.geocodeAddresses': z.strictObject({
 		'address[country]': z.string().min(1).optional(),
 		'address[postcode]': z.string().min(1).optional(),
 		'address[street]': z.string().min(1).optional(),
 		'address[region]': z.string().min(1).optional(),
 		'address[city]': z.string().min(1).optional(),
 	}),
-	'inventory.getGetproductsalablequantitySkuStockId': z.strictObject({
+	'inventory.getSalableQuantity': z.strictObject({
 		sku: z.string().min(1),
 		stockId: z.number().int(),
 	}),
-	'inventory.getGetsourcesassignedtostockorderedbypriorityStockId':
-		z.strictObject({ stockId: z.number().int() }),
-	'inventory.getInstorepickupPickuplocations': z.strictObject({
+	'inventory.listSourcesByPriority': z.strictObject({
+		stockId: z.number().int(),
+	}),
+	'inventory.listPickupLocations': z.strictObject({
 		'searchRequest[area][radius]': z.number().int().optional(),
 		'searchRequest[area][searchTerm]': z.string().min(1).optional(),
 		'searchRequest[filters][country][value]': z.string().min(1).optional(),
@@ -1924,7 +1905,7 @@ export const adobecommerceEndpointInputSchemas = {
 			.min(1)
 			.optional(),
 	}),
-	'inventory.postInstorepickupPickuplocations': z.strictObject({
+	'inventory.searchPickupLocations': z.strictObject({
 		body: z.strictObject({
 			searchRequest: z.strictObject({
 				area: z
@@ -1958,21 +1939,20 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty':
-		z.strictObject({
-			sku: z.string().min(1),
-			stockId: z.number().int(),
-			requestedQty: z.number(),
-		}),
-	'inventory.getIsproductsalableSkuStockId': z.strictObject({
+	'inventory.checkRequestedQuantity': z.strictObject({
+		sku: z.string().min(1),
+		stockId: z.number().int(),
+		requestedQty: z.number(),
+	}),
+	'inventory.checkProduct': z.strictObject({
 		sku: z.string().min(1),
 		stockId: z.number().int(),
 	}),
-	'inventory.getLowquantitynotificationSourceCodeSku': z.strictObject({
+	'inventory.getLowStockThreshold': z.strictObject({
 		sourceCode: z.string().min(1),
 		sku: z.string().min(1),
 	}),
-	'inventory.getSourceitems': z.strictObject({
+	'inventory.listSourceItems': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -1990,8 +1970,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'inventory.getSourceselectionalgorithmlist': z.strictObject({}),
-	'inventory.postSourceselectionalgorithmresult': z.strictObject({
+	'inventory.listSelectionAlgorithms': z.strictObject({}),
+	'inventory.selectSources': z.strictObject({
 		body: z.strictObject({
 			inventoryRequest: z.strictObject({
 				stock_id: z.number().int(),
@@ -2005,7 +1985,7 @@ export const adobecommerceEndpointInputSchemas = {
 			algorithmCode: z.string().min(1),
 		}),
 	}),
-	'inventory.getSources': z.strictObject({
+	'inventory.listSources': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2023,14 +2003,12 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'inventory.getSourcesSourceCode': z.strictObject({
-		sourceCode: z.string().min(1),
-	}),
-	'inventory.getStockresolverTypeCode': z.strictObject({
+	'inventory.getSource': z.strictObject({ sourceCode: z.string().min(1) }),
+	'inventory.resolveStock': z.strictObject({
 		type: z.string().min(1),
 		code: z.string().min(1),
 	}),
-	'inventory.getStocksourcelinks': z.strictObject({
+	'inventory.listSourceLinks': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2048,7 +2026,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'inventory.getStocks': z.strictObject({
+	'inventory.listStocks': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2066,7 +2044,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'inventory.postStocks': z.strictObject({
+	'inventory.createStock': z.strictObject({
 		body: z.strictObject({
 			stock: z.strictObject({
 				stock_id: z.number().int().optional(),
@@ -2079,8 +2057,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'inventory.getStocksStockId': z.strictObject({ stockId: z.number().int() }),
-	'inventory.putStocksStockId': z.strictObject({
+	'inventory.getStock': z.strictObject({ stockId: z.number().int() }),
+	'inventory.updateStock': z.strictObject({
 		stockId: z.string().min(1),
 		body: z.strictObject({
 			stock: z.strictObject({
@@ -2094,7 +2072,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'invoice.postInvoiceIdRefund': z.strictObject({
+	'invoices.refundInvoice': z.strictObject({
 		invoiceId: z.number().int(),
 		body: z.strictObject({
 			items: z
@@ -2130,7 +2108,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'invoices.getAll': z.strictObject({
+	'invoices.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2148,7 +2126,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'invoices.postAll': z.strictObject({
+	'invoices.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				base_currency_code: z.string().min(1).optional(),
@@ -2220,7 +2198,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'invoices.postComments': z.strictObject({
+	'invoices.addComment': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				is_customer_notified: z.number().int(),
@@ -2233,14 +2211,14 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'invoices.getId': z.strictObject({ id: z.number().int() }),
-	'invoices.postIdCapture': z.strictObject({ id: z.number().int() }),
-	'invoices.getIdComments': z.strictObject({ id: z.number().int() }),
-	'invoices.postIdVoid': z.strictObject({ id: z.number().int() }),
-	'negotiableCarts.getCartIdBillingaddress': z.strictObject({
+	'invoices.get': z.strictObject({ id: z.number().int() }),
+	'invoices.capture': z.strictObject({ id: z.number().int() }),
+	'invoices.listComments': z.strictObject({ id: z.number().int() }),
+	'invoices.void': z.strictObject({ id: z.number().int() }),
+	'negotiableCarts.getBillingAddress': z.strictObject({
 		cartId: z.number().int(),
 	}),
-	'negotiableCarts.postCartIdBillingaddress': z.strictObject({
+	'negotiableCarts.setBillingAddress': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -2278,14 +2256,12 @@ export const adobecommerceEndpointInputSchemas = {
 			useForShipping: z.boolean().optional(),
 		}),
 	}),
-	'negotiableCarts.deleteCartIdCoupons': z.strictObject({
-		cartId: z.number().int(),
-	}),
-	'negotiableCarts.putCartIdCouponsCouponCode': z.strictObject({
+	'negotiableCarts.removeCoupon': z.strictObject({ cartId: z.number().int() }),
+	'negotiableCarts.applyCoupon': z.strictObject({
 		cartId: z.number().int(),
 		couponCode: z.string().min(1),
 	}),
-	'negotiableCarts.postCartIdEstimateshippingmethods': z.strictObject({
+	'negotiableCarts.estimateShippingMethods': z.strictObject({
 		cartId: z.string().min(1),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -2322,12 +2298,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid':
-		z.strictObject({
-			cartId: z.number().int(),
-			body: z.strictObject({ addressId: z.number().int() }),
-		}),
-	'negotiableCarts.postCartIdShippinginformation': z.strictObject({
+	'negotiableCarts.estimateShippingMethodsByAddress': z.strictObject({
+		cartId: z.number().int(),
+		body: z.strictObject({ addressId: z.number().int() }),
+	}),
+	'negotiableCarts.setShippingInformation': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			addressInformation: z.strictObject({
@@ -2394,25 +2369,23 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'negotiableCarts.getCartIdTotals': z.strictObject({
-		cartId: z.number().int(),
-	}),
-	'negotiableQuote.getAttachmentContent': z.strictObject({
+	'negotiableCarts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'negotiableQuote.getAttachment': z.strictObject({
 		attachmentIds: z.array(z.number().int()),
 	}),
-	'negotiableQuote.postDecline': z.strictObject({
+	'negotiableQuote.decline': z.strictObject({
 		body: z.strictObject({
 			quoteId: z.number().int(),
 			reason: z.string().min(1),
 		}),
 	}),
-	'negotiableQuote.postDraft': z.strictObject({
+	'negotiableQuote.createDraft': z.strictObject({
 		body: z.strictObject({ customerId: z.number().int() }),
 	}),
-	'negotiableQuote.postPricesUpdated': z.strictObject({
+	'negotiableQuote.refreshPrices': z.strictObject({
 		body: z.strictObject({ quoteIds: z.array(z.number().int()) }),
 	}),
-	'negotiableQuote.postRequest': z.strictObject({
+	'negotiableQuote.request': z.strictObject({
 		body: z.strictObject({
 			quoteId: z.number().int(),
 			quoteName: z.string().min(1),
@@ -2429,7 +2402,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'negotiableQuote.postSubmitToCustomer': z.strictObject({
+	'negotiableQuote.submitToCustomer': z.strictObject({
 		body: z.strictObject({
 			quoteId: z.number().int(),
 			comment: z.string().min(1).optional(),
@@ -2445,17 +2418,15 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'negotiableQuote.postNegotiableQuoteIdDuplicate': z.strictObject({
+	'negotiableQuote.duplicate': z.strictObject({
 		negotiableQuoteId: z.number().int(),
 	}),
-	'negotiableQuote.getQuoteIdComments': z.strictObject({
-		quoteId: z.number().int(),
-	}),
-	'negotiableQuote.putQuoteIdShippingMethod': z.strictObject({
+	'negotiableQuote.listComments': z.strictObject({ quoteId: z.number().int() }),
+	'negotiableQuote.setShippingMethod': z.strictObject({
 		quoteId: z.number().int(),
 		body: z.strictObject({ shippingMethod: z.string().min(1) }),
 	}),
-	'negotiableQuoteTemplate.getAll': z.strictObject({
+	'negotiableQuoteTemplate.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2473,13 +2444,13 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'negotiableQuoteTemplate.postDraft': z.strictObject({
+	'negotiableQuoteTemplate.createDraft': z.strictObject({
 		body: z.strictObject({ customerId: z.number().int() }),
 	}),
-	'negotiableQuoteTemplate.postGenerateQuote': z.strictObject({
+	'negotiableQuoteTemplate.generateQuote': z.strictObject({
 		body: z.strictObject({ templateId: z.number().int() }),
 	}),
-	'negotiableQuoteTemplate.getReferenceDocumentLink': z.strictObject({
+	'negotiableQuoteTemplate.listReferenceLinks': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2497,19 +2468,19 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'negotiableQuoteTemplate.getReferenceDocumentLinkLinkId': z.strictObject({
+	'negotiableQuoteTemplate.getReferenceLink': z.strictObject({
 		linkId: z.number().int(),
 	}),
-	'negotiableQuoteTemplate.postRequest': z.strictObject({
+	'negotiableQuoteTemplate.request': z.strictObject({
 		body: z.strictObject({ quoteId: z.number().int() }),
 	}),
-	'negotiableQuoteTemplate.getTemplateId': z.strictObject({
+	'negotiableQuoteTemplate.get': z.strictObject({
 		templateId: z.number().int(),
 	}),
-	'order.postNotifyordersarereadyforpickup': z.strictObject({
+	'orders.notifyReadyForPickup': z.strictObject({
 		body: z.strictObject({ orderIds: z.array(z.number().int()) }),
 	}),
-	'order.postOrderIdInvoice': z.strictObject({
+	'orders.createInvoice': z.strictObject({
 		orderId: z.number().int(),
 		body: z.strictObject({
 			capture: z.boolean().optional(),
@@ -2538,7 +2509,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'order.postOrderIdRefund': z.strictObject({
+	'orders.refund': z.strictObject({
 		orderId: z.number().int(),
 		body: z.strictObject({
 			items: z
@@ -2573,7 +2544,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'order.postOrderIdShip': z.strictObject({
+	'orders.ship': z.strictObject({
 		orderId: z.number().int(),
 		body: z.strictObject({
 			items: z
@@ -2620,7 +2591,7 @@ export const adobecommerceEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'orders.getAll': z.strictObject({
+	'orders.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -2638,7 +2609,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'orders.postAll': z.strictObject({
+	'orders.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				adjustment_negative: z.number().optional(),
@@ -2958,7 +2929,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.putCreate': z.strictObject({
+	'orders.place': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				adjustment_negative: z.number().optional(),
@@ -3278,7 +3249,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.getItems': z.strictObject({
+	'orders.listItems': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3296,10 +3267,10 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'orders.getItemsId': z.strictObject({ id: z.number().int() }),
-	'orders.getId': z.strictObject({ id: z.number().int() }),
-	'orders.postIdCancel': z.strictObject({ id: z.number().int() }),
-	'orders.postIdComments': z.strictObject({
+	'orders.getItem': z.strictObject({ id: z.number().int() }),
+	'orders.get': z.strictObject({ id: z.number().int() }),
+	'orders.cancel': z.strictObject({ id: z.number().int() }),
+	'orders.addComment': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			statusHistory: z.strictObject({
@@ -3315,11 +3286,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'orders.getIdComments': z.strictObject({ id: z.number().int() }),
-	'orders.postIdHold': z.strictObject({ id: z.number().int() }),
-	'orders.getIdStatuses': z.strictObject({ id: z.number().int() }),
-	'orders.postIdUnhold': z.strictObject({ id: z.number().int() }),
-	'orders.putParentId': z.strictObject({
+	'orders.listComments': z.strictObject({ id: z.number().int() }),
+	'orders.hold': z.strictObject({ id: z.number().int() }),
+	'orders.listStatuses': z.strictObject({ id: z.number().int() }),
+	'orders.unhold': z.strictObject({ id: z.number().int() }),
+	'orders.update': z.strictObject({
 		parent_id: z.string().min(1),
 		body: z.strictObject({
 			entity: z.strictObject({
@@ -3353,7 +3324,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'productsRenderInfo.getAll': z.strictObject({
+	'productsRenderInfo.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3373,7 +3344,7 @@ export const adobecommerceEndpointInputSchemas = {
 		storeId: z.number().int(),
 		currencyCode: z.string().min(1),
 	}),
-	'products.postAttributesets': z.strictObject({
+	'products.createAttributeSet': z.strictObject({
 		body: z.strictObject({
 			attributeSet: z.strictObject({
 				attribute_set_id: z.number().int().optional(),
@@ -3385,7 +3356,7 @@ export const adobecommerceEndpointInputSchemas = {
 			skeletonId: z.number().int(),
 		}),
 	}),
-	'products.postAttributesetsAttributes': z.strictObject({
+	'products.assignAttribute': z.strictObject({
 		body: z.strictObject({
 			attributeSetId: z.number().int(),
 			attributeGroupId: z.number().int(),
@@ -3393,7 +3364,7 @@ export const adobecommerceEndpointInputSchemas = {
 			sortOrder: z.number().int(),
 		}),
 	}),
-	'products.postAttributesetsGroups': z.strictObject({
+	'products.createAttributeGroup': z.strictObject({
 		body: z.strictObject({
 			group: z.strictObject({
 				attribute_group_id: z.string().min(1).optional(),
@@ -3408,7 +3379,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getAttributesetsGroupsList': z.strictObject({
+	'products.listAttributeGroups': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3426,10 +3397,10 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'products.deleteAttributesetsGroupsGroupId': z.strictObject({
+	'products.deleteAttributeGroup': z.strictObject({
 		groupId: z.number().int(),
 	}),
-	'products.getAttributesetsSetsList': z.strictObject({
+	'products.listAttributeSets': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3447,13 +3418,13 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'products.getAttributesetsAttributeSetId': z.strictObject({
+	'products.getAttributeSet': z.strictObject({
 		attributeSetId: z.number().int(),
 	}),
-	'products.deleteAttributesetsAttributeSetId': z.strictObject({
+	'products.deleteAttributeSet': z.strictObject({
 		attributeSetId: z.number().int(),
 	}),
-	'products.putAttributesetsAttributeSetId': z.strictObject({
+	'products.updateAttributeSet': z.strictObject({
 		attributeSetId: z.string().min(1),
 		body: z.strictObject({
 			attributeSet: z.strictObject({
@@ -3465,15 +3436,14 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getAttributesetsAttributeSetIdAttributes': z.strictObject({
+	'products.listSetAttributes': z.strictObject({
 		attributeSetId: z.string().min(1),
 	}),
-	'products.deleteAttributesetsAttributeSetIdAttributesAttributeCode':
-		z.strictObject({
-			attributeSetId: z.string().min(1),
-			attributeCode: z.string().min(1),
-		}),
-	'products.putAttributesetsAttributeSetIdGroups': z.strictObject({
+	'products.removeAttributeFromSet': z.strictObject({
+		attributeSetId: z.string().min(1),
+		attributeCode: z.string().min(1),
+	}),
+	'products.updateAttributeGroup': z.strictObject({
 		attributeSetId: z.string().min(1),
 		body: z.strictObject({
 			group: z.strictObject({
@@ -3489,7 +3459,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getAttributes': z.strictObject({
+	'products.listAttributes': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -3507,7 +3477,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'products.postAttributes': z.strictObject({
+	'products.createAttribute': z.strictObject({
 		body: z.strictObject({
 			attribute: z.strictObject({
 				extension_attributes: z
@@ -3552,11 +3522,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getAttributesTypes': z.strictObject({}),
-	'products.getAttributesAttributeCode': z.strictObject({
-		attributeCode: z.string().min(1),
-	}),
-	'products.putAttributesAttributeCode': z.strictObject({
+	'products.listAttributeTypes': z.strictObject({}),
+	'products.getAttribute': z.strictObject({ attributeCode: z.string().min(1) }),
+	'products.updateAttribute': z.strictObject({
 		attributeCode: z.string().min(1),
 		body: z.strictObject({
 			attribute: z.strictObject({
@@ -3602,19 +3570,20 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.deleteAttributesAttributeCode': z.strictObject({
+	'products.deleteAttribute': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'products.getAttributesAttributeCodeIsfilterable': z.strictObject({
+	'products.getFilterability': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'products.putAttributesAttributeCodeIsfilterableIsFilterable': z.strictObject(
-		{ attributeCode: z.string().min(1), isFilterable: z.number().int() },
-	),
-	'products.getAttributesAttributeCodeOptions': z.strictObject({
+	'products.setFilterability': z.strictObject({
+		attributeCode: z.string().min(1),
+		isFilterable: z.number().int(),
+	}),
+	'products.listAttributeOptions': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'products.postAttributesAttributeCodeOptions': z.strictObject({
+	'products.addAttributeOption': z.strictObject({
 		attributeCode: z.string().min(1),
 		body: z.strictObject({
 			option: z.strictObject({
@@ -3626,11 +3595,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.deleteAttributesAttributeCodeOptionsOptionId': z.strictObject({
+	'products.deleteAttributeOption': z.strictObject({
 		attributeCode: z.string().min(1),
 		optionId: z.string().min(1),
 	}),
-	'products.putAttributesAttributeCodeOptionsOptionId': z.strictObject({
+	'products.updateAttributeOption': z.strictObject({
 		attributeCode: z.string().min(1),
 		optionId: z.number().int(),
 		body: z.strictObject({
@@ -3643,7 +3612,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.postBaseprices': z.strictObject({
+	'products.setBasePrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3655,10 +3624,10 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postBasepricesinformation': z.strictObject({
+	'products.getBasePrices': z.strictObject({
 		body: z.strictObject({ skus: z.array(z.string().min(1)) }),
 	}),
-	'products.postCost': z.strictObject({
+	'products.setCosts': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3670,17 +3639,15 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postCostdelete': z.strictObject({
+	'products.deleteCosts': z.strictObject({
 		body: z.strictObject({ skus: z.array(z.string().min(1)) }),
 	}),
-	'products.postCostinformation': z.strictObject({
+	'products.getCosts': z.strictObject({
 		body: z.strictObject({ skus: z.array(z.string().min(1)) }),
 	}),
-	'products.getLinksTypes': z.strictObject({}),
-	'products.getLinksTypeAttributes': z.strictObject({
-		type: z.string().min(1),
-	}),
-	'products.postOptions': z.strictObject({
+	'products.listLinkTypes': z.strictObject({}),
+	'products.listLinkAttributes': z.strictObject({ type: z.string().min(1) }),
+	'products.createOption': z.strictObject({
 		body: z.strictObject({
 			option: z.strictObject({
 				product_sku: z.string().min(1),
@@ -3701,8 +3668,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getOptionsTypes': z.strictObject({}),
-	'products.putOptionsOptionId': z.strictObject({
+	'products.listOptionTypes': z.strictObject({}),
+	'products.updateOption': z.strictObject({
 		optionId: z.string().min(1),
 		body: z.strictObject({
 			option: z.strictObject({
@@ -3724,7 +3691,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.postSpecialprice': z.strictObject({
+	'products.setSpecialPrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3738,7 +3705,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postSpecialpricedelete': z.strictObject({
+	'products.deleteSpecialPrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3752,10 +3719,10 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postSpecialpriceinformation': z.strictObject({
+	'products.getSpecialPrices': z.strictObject({
 		body: z.strictObject({ skus: z.array(z.string().min(1)) }),
 	}),
-	'products.postTierprices': z.strictObject({
+	'products.setTierPrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3770,7 +3737,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.putTierprices': z.strictObject({
+	'products.replaceTierPrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3785,7 +3752,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postTierpricesdelete': z.strictObject({
+	'products.deleteTierPrices': z.strictObject({
 		body: z.strictObject({
 			prices: z.array(
 				z.strictObject({
@@ -3800,11 +3767,11 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.postTierpricesinformation': z.strictObject({
+	'products.getTierPrices': z.strictObject({
 		body: z.strictObject({ skus: z.array(z.string().min(1)) }),
 	}),
-	'products.getTypes': z.strictObject({}),
-	'products.putProductSkuStockItemsItemId': z.strictObject({
+	'products.listTypes': z.strictObject({}),
+	'products.updateStockItem': z.strictObject({
 		productSku: z.string().min(1),
 		itemId: z.string().min(1),
 		body: z.strictObject({
@@ -3839,7 +3806,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.putSku': z.strictObject({
+	'products.update': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			product: z.strictObject({
@@ -3889,30 +3856,29 @@ export const adobecommerceEndpointInputSchemas = {
 			saveOptions: z.boolean().optional(),
 		}),
 	}),
-	'products.deleteSku': z.strictObject({ sku: z.string().min(1) }),
-	'products.getSku': z.strictObject({
+	'products.delete': z.strictObject({ sku: z.string().min(1) }),
+	'products.get': z.strictObject({
 		sku: z.string().min(1),
 		editMode: z.boolean().optional(),
 		storeId: z.number().int().optional(),
 		forceReload: z.boolean().optional(),
 	}),
-	'products.getSkuGrouppricesCustomerGroupIdTiers': z.strictObject({
+	'products.listTierPrices': z.strictObject({
 		sku: z.string().min(1),
 		customerGroupId: z.string().min(1),
 	}),
-	'products.deleteSkuGrouppricesCustomerGroupIdTiersQty': z.strictObject({
+	'products.deleteTierPrice': z.strictObject({
 		sku: z.string().min(1),
 		customerGroupId: z.string().min(1),
 		qty: z.number(),
 	}),
-	'products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice':
-		z.strictObject({
-			sku: z.string().min(1),
-			customerGroupId: z.string().min(1),
-			price: z.number(),
-			qty: z.number(),
-		}),
-	'products.postSkuLinks': z.strictObject({
+	'products.setTierPrice': z.strictObject({
+		sku: z.string().min(1),
+		customerGroupId: z.string().min(1),
+		price: z.number(),
+		qty: z.number(),
+	}),
+	'products.addLinks': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			items: z.array(
@@ -3927,7 +3893,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'products.putSkuLinks': z.strictObject({
+	'products.replaceLinks': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			entity: z.strictObject({
@@ -3942,25 +3908,25 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.getSkuLinksType': z.strictObject({
+	'products.listLinks': z.strictObject({
 		sku: z.string().min(1),
 		type: z.string().min(1),
 	}),
-	'products.deleteSkuLinksTypeLinkedProductSku': z.strictObject({
+	'products.deleteLink': z.strictObject({
 		sku: z.string().min(1),
 		type: z.string().min(1),
 		linkedProductSku: z.string().min(1),
 	}),
-	'products.getSkuOptions': z.strictObject({ sku: z.string().min(1) }),
-	'products.getSkuOptionsOptionId': z.strictObject({
+	'products.listOptions': z.strictObject({ sku: z.string().min(1) }),
+	'products.getOption': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 	}),
-	'products.deleteSkuOptionsOptionId': z.strictObject({
+	'products.deleteOption': z.strictObject({
 		sku: z.string().min(1),
 		optionId: z.number().int(),
 	}),
-	'products.postSkuWebsites': z.strictObject({
+	'products.addWebsite': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			productWebsiteLink: z.strictObject({
@@ -3969,7 +3935,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.putSkuWebsites': z.strictObject({
+	'products.replaceWebsites': z.strictObject({
 		sku: z.string().min(1),
 		body: z.strictObject({
 			productWebsiteLink: z.strictObject({
@@ -3978,11 +3944,11 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'products.deleteSkuWebsitesWebsiteId': z.strictObject({
+	'products.removeWebsite': z.strictObject({
 		sku: z.string().min(1),
 		websiteId: z.number().int(),
 	}),
-	'purchaseOrderCarts.postCartIdBillingaddress': z.strictObject({
+	'purchaseOrderCarts.setBillingAddress': z.strictObject({
 		cartId: z.number().int(),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -4020,7 +3986,7 @@ export const adobecommerceEndpointInputSchemas = {
 			useForShipping: z.boolean().optional(),
 		}),
 	}),
-	'purchaseOrderCarts.postCartIdEstimateshippingmethods': z.strictObject({
+	'purchaseOrderCarts.estimateShippingMethods': z.strictObject({
 		cartId: z.string().min(1),
 		body: z.strictObject({
 			address: z.strictObject({
@@ -4057,15 +4023,12 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid':
-		z.strictObject({
-			cartId: z.number().int(),
-			body: z.strictObject({ addressId: z.number().int() }),
-		}),
-	'purchaseOrderCarts.getCartIdTotals': z.strictObject({
+	'purchaseOrderCarts.estimateShippingMethodsByAddress': z.strictObject({
 		cartId: z.number().int(),
+		body: z.strictObject({ addressId: z.number().int() }),
 	}),
-	'requisitionLists.postRequisitionLists': z.strictObject({
+	'purchaseOrderCarts.getTotals': z.strictObject({ cartId: z.number().int() }),
+	'requisitionLists.create': z.strictObject({
 		body: z.strictObject({
 			requisitionList: z.strictObject({
 				id: z.number().int(),
@@ -4078,7 +4041,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.postAll': z.strictObject({
+	'returns.create': z.strictObject({
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
 				increment_id: z.string().min(1),
@@ -4098,7 +4061,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.getAll': z.strictObject({
+	'returns.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4116,8 +4079,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'returns.getId': z.strictObject({ id: z.number().int() }),
-	'returns.deleteId': z.strictObject({
+	'returns.get': z.strictObject({ id: z.number().int() }),
+	'returns.delete': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
@@ -4138,7 +4101,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.putId': z.strictObject({
+	'returns.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			rmaDataObject: z.strictObject({
@@ -4159,7 +4122,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.postIdComments': z.strictObject({
+	'returns.addComment': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			data: z.strictObject({
@@ -4176,9 +4139,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.getIdComments': z.strictObject({ id: z.number().int() }),
-	'returns.getIdLabels': z.strictObject({ id: z.number().int() }),
-	'returns.postIdTrackingnumbers': z.strictObject({
+	'returns.listComments': z.strictObject({ id: z.number().int() }),
+	'returns.listLabels': z.strictObject({ id: z.number().int() }),
+	'returns.addTrackingNumber': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			track: z.strictObject({
@@ -4191,22 +4154,22 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'returns.getIdTrackingnumbers': z.strictObject({ id: z.number().int() }),
-	'returns.deleteIdTrackingnumbersTrackId': z.strictObject({
+	'returns.listTrackingNumbers': z.strictObject({ id: z.number().int() }),
+	'returns.deleteTrackingNumber': z.strictObject({
 		id: z.number().int(),
 		trackId: z.number().int(),
 	}),
-	'returnsAttributeMetadata.getAll': z.strictObject({}),
-	'returnsAttributeMetadata.getCustom': z.strictObject({
+	'returnsAttributeMetadata.list': z.strictObject({}),
+	'returnsAttributeMetadata.listCustomFields': z.strictObject({
 		dataObjectClassName: z.string().min(1).optional(),
 	}),
-	'returnsAttributeMetadata.getFormFormCode': z.strictObject({
+	'returnsAttributeMetadata.getForm': z.strictObject({
 		formCode: z.string().min(1),
 	}),
-	'returnsAttributeMetadata.getAttributeCode': z.strictObject({
+	'returnsAttributeMetadata.get': z.strictObject({
 		attributeCode: z.string().min(1),
 	}),
-	'salesRules.postAll': z.strictObject({
+	'salesRules.create': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
 				rule_id: z.number().int().optional(),
@@ -4262,7 +4225,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'salesRules.getSearch': z.strictObject({
+	'salesRules.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4280,8 +4243,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'salesRules.getRuleId': z.strictObject({ ruleId: z.number().int() }),
-	'salesRules.putRuleId': z.strictObject({
+	'salesRules.get': z.strictObject({ ruleId: z.number().int() }),
+	'salesRules.update': z.strictObject({
 		ruleId: z.string().min(1),
 		body: z.strictObject({
 			rule: z.strictObject({
@@ -4338,8 +4301,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'salesRules.deleteRuleId': z.strictObject({ ruleId: z.number().int() }),
-	'search.getAll': z.strictObject({
+	'salesRules.delete': z.strictObject({ ruleId: z.number().int() }),
+	'search.query': z.strictObject({
 		'searchCriteria[requestName]': z.string().min(1).optional(),
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
@@ -4358,7 +4321,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'sharedCatalog.postAll': z.strictObject({
+	'sharedCatalog.create': z.strictObject({
 		body: z.strictObject({
 			sharedCatalog: z.strictObject({
 				id: z.number().int().optional(),
@@ -4373,7 +4336,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'sharedCatalog.getAll': z.strictObject({
+	'sharedCatalog.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4391,7 +4354,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'sharedCatalog.putId': z.strictObject({
+	'sharedCatalog.update': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			sharedCatalog: z.strictObject({
@@ -4407,7 +4370,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'sharedCatalog.postIdAssignCategories': z.strictObject({
+	'sharedCatalog.assignCategories': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			categories: z.array(
@@ -4430,7 +4393,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.postIdAssignProducts': z.strictObject({
+	'sharedCatalog.assignProducts': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			products: z.array(
@@ -4458,9 +4421,9 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.getIdCategories': z.strictObject({ id: z.number().int() }),
-	'sharedCatalog.getIdProducts': z.strictObject({ id: z.number().int() }),
-	'sharedCatalog.postIdUnassignCategories': z.strictObject({
+	'sharedCatalog.listCategories': z.strictObject({ id: z.number().int() }),
+	'sharedCatalog.listProducts': z.strictObject({ id: z.number().int() }),
+	'sharedCatalog.unassignCategories': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			categories: z.array(
@@ -4483,7 +4446,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.postIdUnassignProducts': z.strictObject({
+	'sharedCatalog.unassignProducts': z.strictObject({
 		id: z.number().int(),
 		body: z.strictObject({
 			products: z.array(
@@ -4511,13 +4474,9 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.getSharedCatalogId': z.strictObject({
-		sharedCatalogId: z.number().int(),
-	}),
-	'sharedCatalog.deleteSharedCatalogId': z.strictObject({
-		sharedCatalogId: z.number().int(),
-	}),
-	'sharedCatalog.postSharedCatalogIdAssignCompanies': z.strictObject({
+	'sharedCatalog.get': z.strictObject({ sharedCatalogId: z.number().int() }),
+	'sharedCatalog.delete': z.strictObject({ sharedCatalogId: z.number().int() }),
+	'sharedCatalog.assignCompanies': z.strictObject({
 		sharedCatalogId: z.number().int(),
 		body: z.strictObject({
 			companies: z.array(
@@ -4547,10 +4506,10 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'sharedCatalog.getSharedCatalogIdCompanies': z.strictObject({
+	'sharedCatalog.listCompanies': z.strictObject({
 		sharedCatalogId: z.number().int(),
 	}),
-	'sharedCatalog.postSharedCatalogIdUnassignCompanies': z.strictObject({
+	'sharedCatalog.unassignCompanies': z.strictObject({
 		sharedCatalogId: z.number().int(),
 		body: z.strictObject({
 			companies: z.array(
@@ -4580,7 +4539,7 @@ export const adobecommerceEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'shipment.postAll': z.strictObject({
+	'shipments.create': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				billing_address_id: z.number().int().optional(),
@@ -4607,7 +4566,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'shipment.postTrack': z.strictObject({
+	'shipments.addTracking': z.strictObject({
 		body: z.strictObject({
 			entity: z.strictObject({
 				order_id: z.number().int(),
@@ -4625,10 +4584,10 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'shipment.deleteTrackId': z.strictObject({ id: z.number().int() }),
-	'shipment.getId': z.strictObject({ id: z.number().int() }),
-	'shipment.getIdComments': z.strictObject({ id: z.number().int() }),
-	'shipment.postIdComments': z.strictObject({
+	'shipments.deleteTracking': z.strictObject({ id: z.number().int() }),
+	'shipments.get': z.strictObject({ id: z.number().int() }),
+	'shipments.listComments': z.strictObject({ id: z.number().int() }),
+	'shipments.addComment': z.strictObject({
 		id: z.string().min(1),
 		body: z.strictObject({
 			entity: z.strictObject({
@@ -4642,8 +4601,8 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'shipment.getIdLabel': z.strictObject({ id: z.number().int() }),
-	'shipments.getAll': z.strictObject({
+	'shipments.getLabel': z.strictObject({ id: z.number().int() }),
+	'shipments.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4661,27 +4620,27 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'stockItems.getLowStock': z.strictObject({
+	'stockItems.listLowStock': z.strictObject({
 		scopeId: z.number().int(),
 		qty: z.number(),
 		currentPage: z.number().int().optional(),
 		pageSize: z.number().int().optional(),
 	}),
-	'stockItems.getProductSku': z.strictObject({
+	'stockItems.get': z.strictObject({
 		productSku: z.string().min(1),
 		scopeId: z.number().int().optional(),
 	}),
-	'stockStatuses.getProductSku': z.strictObject({
+	'stockStatuses.get': z.strictObject({
 		productSku: z.string().min(1),
 		scopeId: z.number().int().optional(),
 	}),
-	'store.getStoreConfigs': z.strictObject({
+	'store.listConfigs': z.strictObject({
 		storeCodes: z.array(z.string().min(1)).optional(),
 	}),
-	'store.getStoreGroups': z.strictObject({}),
-	'store.getStoreViews': z.strictObject({}),
-	'store.getWebsites': z.strictObject({}),
-	'taxClasses.postAll': z.strictObject({
+	'store.listGroups': z.strictObject({}),
+	'store.listViews': z.strictObject({}),
+	'store.listWebsites': z.strictObject({}),
+	'taxClasses.create': z.strictObject({
 		body: z.strictObject({
 			taxClass: z.strictObject({
 				class_id: z.number().int().optional(),
@@ -4691,7 +4650,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxClasses.getSearch': z.strictObject({
+	'taxClasses.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4709,7 +4668,7 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'taxClasses.putClassId': z.strictObject({
+	'taxClasses.update': z.strictObject({
 		classId: z.string().min(1),
 		body: z.strictObject({
 			taxClass: z.strictObject({
@@ -4720,11 +4679,9 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxClasses.getTaxClassId': z.strictObject({ taxClassId: z.number().int() }),
-	'taxClasses.deleteTaxClassId': z.strictObject({
-		taxClassId: z.number().int(),
-	}),
-	'taxRates.postAll': z.strictObject({
+	'taxClasses.get': z.strictObject({ taxClassId: z.number().int() }),
+	'taxClasses.delete': z.strictObject({ taxClassId: z.number().int() }),
+	'taxRates.create': z.strictObject({
 		body: z.strictObject({
 			taxRate: z.strictObject({
 				id: z.number().int().optional(),
@@ -4742,7 +4699,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxRates.putAll': z.strictObject({
+	'taxRates.update': z.strictObject({
 		body: z.strictObject({
 			taxRate: z.strictObject({
 				id: z.number().int().optional(),
@@ -4760,7 +4717,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxRates.getSearch': z.strictObject({
+	'taxRates.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4778,9 +4735,9 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'taxRates.getRateId': z.strictObject({ rateId: z.number().int() }),
-	'taxRates.deleteRateId': z.strictObject({ rateId: z.number().int() }),
-	'taxRules.postAll': z.strictObject({
+	'taxRates.get': z.strictObject({ rateId: z.number().int() }),
+	'taxRates.delete': z.strictObject({ rateId: z.number().int() }),
+	'taxRules.create': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
 				id: z.number().int().optional(),
@@ -4795,7 +4752,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxRules.putAll': z.strictObject({
+	'taxRules.update': z.strictObject({
 		body: z.strictObject({
 			rule: z.strictObject({
 				id: z.number().int().optional(),
@@ -4810,7 +4767,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'taxRules.getSearch': z.strictObject({
+	'taxRules.search': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4828,9 +4785,9 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'taxRules.deleteRuleId': z.strictObject({ ruleId: z.number().int() }),
-	'taxRules.getRuleId': z.strictObject({ ruleId: z.number().int() }),
-	'team.getAll': z.strictObject({
+	'taxRules.delete': z.strictObject({ ruleId: z.number().int() }),
+	'taxRules.get': z.strictObject({ ruleId: z.number().int() }),
+	'team.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4848,8 +4805,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'team.getTeamId': z.strictObject({ teamId: z.number().int() }),
-	'team.putTeamId': z.strictObject({
+	'team.get': z.strictObject({ teamId: z.number().int() }),
+	'team.update': z.strictObject({
 		teamId: z.string().min(1),
 		body: z.strictObject({
 			team: z.strictObject({
@@ -4861,7 +4818,7 @@ export const adobecommerceEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'transactions.getAll': z.strictObject({
+	'transactions.list': z.strictObject({
 		'searchCriteria[filterGroups][0][filters][0][field]': z
 			.string()
 			.min(1)
@@ -4879,10 +4836,8 @@ export const adobecommerceEndpointInputSchemas = {
 		'searchCriteria[pageSize]': z.number().int().optional(),
 		'searchCriteria[currentPage]': z.number().int().optional(),
 	}),
-	'transactions.getId': z.strictObject({ id: z.number().int() }),
-	'carts.getGetV2CartsCartIdCoupons': z.strictObject({
-		cartId: z.number().int(),
-	}),
+	'transactions.get': z.strictObject({ id: z.number().int() }),
+	'carts.listCoupons': z.strictObject({ cartId: z.number().int() }),
 };
 export const adobecommerceEndpointOutputSchemas = {
 	'products.list': z.looseObject({
@@ -4902,7 +4857,29 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'products.postAll': z.looseObject({
+	'customerGroups.getDefault': z.looseObject({
+		id: z.union([z.string(), z.number()]).nullish(),
+		code: z.string(),
+		tax_class_id: z.union([z.string(), z.number()]),
+		tax_class_name: z.string().nullish(),
+		extension_attributes: z
+			.looseObject({
+				exclude_website_ids: z
+					.array(z.union([z.string(), z.number()]))
+					.nullish(),
+			})
+			.nullish(),
+	}),
+	'directory.getCurrency': z.looseObject({
+		base_currency_code: z.string(),
+		base_currency_symbol: z.string(),
+		default_display_currency_code: z.string(),
+		default_display_currency_symbol: z.string(),
+		available_currency_codes: z.array(z.string()),
+		exchange_rates: z.array(z.looseObject({})),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
+	}),
+	'products.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string(),
 		name: z.string().nullish(),
@@ -4956,11 +4933,16 @@ export const adobecommerceEndpointOutputSchemas = {
 			)
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'addresses.deleteAddressId': z.boolean(),
-	'attributeMetadata.getCustomer': z.array(
+	'addresses.delete': z.boolean(),
+	'attributeMetadata.listCustomerFields': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -4985,7 +4967,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'attributeMetadata.getCustomerAttributeAttributeCode': z.looseObject({
+	'attributeMetadata.getCustomerField': z.looseObject({
 		frontend_input: z.string(),
 		input_filter: z.string(),
 		store_label: z.string(),
@@ -5013,7 +4995,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_searchable_in_grid: z.boolean().nullish(),
 		attribute_code: z.string(),
 	}),
-	'attributeMetadata.getCustomerCustom': z.array(
+	'attributeMetadata.listCustomCustomerFields': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -5038,7 +5020,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'attributeMetadata.getCustomerFormFormCode': z.array(
+	'attributeMetadata.getCustomerForm': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -5063,7 +5045,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'attributeMetadata.getCustomerAddress': z.array(
+	'attributeMetadata.listAddressFields': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -5088,7 +5070,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'attributeMetadata.getCustomerAddressAttributeAttributeCode': z.looseObject({
+	'attributeMetadata.getAddressField': z.looseObject({
 		frontend_input: z.string(),
 		input_filter: z.string(),
 		store_label: z.string(),
@@ -5116,7 +5098,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_searchable_in_grid: z.boolean().nullish(),
 		attribute_code: z.string(),
 	}),
-	'attributeMetadata.getCustomerAddressCustom': z.array(
+	'attributeMetadata.listCustomAddressFields': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -5141,7 +5123,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'attributeMetadata.getCustomerAddressFormFormCode': z.array(
+	'attributeMetadata.getAddressForm': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -5166,16 +5148,16 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'bundleProducts.postOptionsAdd': z.union([z.string(), z.number()]),
-	'bundleProducts.getOptionsTypes': z.array(
+	'bundleProducts.addOption': z.union([z.string(), z.number()]),
+	'bundleProducts.listOptionTypes': z.array(
 		z.looseObject({
 			label: z.string().nullish(),
 			code: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'bundleProducts.putOptionsOptionId': z.union([z.string(), z.number()]),
-	'bundleProducts.getProductSkuChildren': z.array(
+	'bundleProducts.updateOption': z.union([z.string(), z.number()]),
+	'bundleProducts.listChildren': z.array(
 		z.looseObject({
 			id: z.string().nullish(),
 			sku: z.string().nullish(),
@@ -5189,9 +5171,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'bundleProducts.putSkuLinksId': z.boolean(),
-	'bundleProducts.postSkuLinksOptionId': z.union([z.string(), z.number()]),
-	'bundleProducts.getSkuOptionsAll': z.array(
+	'bundleProducts.updateLink': z.boolean(),
+	'bundleProducts.addLink': z.union([z.string(), z.number()]),
+	'bundleProducts.listOptions': z.array(
 		z.looseObject({
 			option_id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
@@ -5203,7 +5185,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'bundleProducts.getSkuOptionsOptionId': z.looseObject({
+	'bundleProducts.getOption': z.looseObject({
 		option_id: z.union([z.string(), z.number()]).nullish(),
 		title: z.string().nullish(),
 		required: z.boolean().nullish(),
@@ -5215,10 +5197,10 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'bundleProducts.deleteSkuOptionsOptionId': z.boolean(),
-	'bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku': z.boolean(),
-	'carts.postAll': z.union([z.string(), z.number()]),
-	'carts.getSearch': z.looseObject({
+	'bundleProducts.deleteOption': z.boolean(),
+	'bundleProducts.removeChild': z.boolean(),
+	'carts.create': z.union([z.string(), z.number()]),
+	'carts.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -5233,7 +5215,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'carts.getCartId': z.looseObject({
+	'carts.get': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -5327,10 +5309,10 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.putCartId': z.boolean(),
-	'carts.postCartIdBalanceApply': z.boolean(),
-	'carts.deleteCartIdBalanceUnapply': z.boolean(),
-	'carts.getCartIdBillingaddress': z.looseObject({
+	'carts.update': z.boolean(),
+	'carts.applyBalance': z.boolean(),
+	'carts.unapplyBalance': z.boolean(),
+	'carts.getBillingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string(),
 		region_id: z.union([z.string(), z.number()]),
@@ -5361,14 +5343,19 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'carts.postCartIdBillingaddress': z.union([z.string(), z.number()]),
-	'carts.getCartIdCoupons': z.string(),
-	'carts.deleteCartIdCoupons': z.boolean(),
-	'carts.putCartIdCouponsCouponCode': z.boolean(),
-	'carts.postCartIdEstimateshippingmethods': z.array(
+	'carts.setBillingAddress': z.union([z.string(), z.number()]),
+	'carts.getCoupon': z.string(),
+	'carts.removeCoupon': z.boolean(),
+	'carts.applyCoupon': z.boolean(),
+	'carts.estimateShippingMethods': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -5383,7 +5370,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'carts.postCartIdEstimateshippingmethodsbyaddressid': z.array(
+	'carts.estimateShippingMethodsByAddress': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -5398,7 +5385,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'carts.getCartIdGiftmessage': z.looseObject({
+	'carts.getGiftMessage': z.looseObject({
 		gift_message_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		sender: z.string(),
@@ -5414,8 +5401,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.postCartIdGiftmessage': z.boolean(),
-	'carts.getCartIdGiftmessageItemId': z.looseObject({
+	'carts.setGiftMessage': z.boolean(),
+	'carts.getItemGiftMessage': z.looseObject({
 		gift_message_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		sender: z.string(),
@@ -5431,8 +5418,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.postCartIdGiftmessageItemId': z.boolean(),
-	'carts.getCartIdItems': z.array(
+	'carts.setItemGiftMessage': z.boolean(),
+	'carts.listItems': z.array(
 		z.looseObject({
 			item_id: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
@@ -5445,7 +5432,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
 	),
-	'carts.putCartIdItemsItemId': z.looseObject({
+	'carts.updateItem': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
 		qty: z.union([z.string(), z.number()]),
@@ -5463,9 +5450,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.deleteCartIdItemsItemId': z.boolean(),
-	'carts.putCartIdOrder': z.union([z.string(), z.number()]),
-	'carts.postCartIdShippinginformation': z.looseObject({
+	'carts.deleteItem': z.boolean(),
+	'carts.placeOrder': z.union([z.string(), z.number()]),
+	'carts.setShippingInformation': z.looseObject({
 		payment_methods: z.array(z.looseObject({ title: z.string().nullish() })),
 		totals: z.looseObject({
 			grand_total: z.union([z.string(), z.number()]).nullish(),
@@ -5501,7 +5488,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'carts.getCartIdShippingmethods': z.array(
+	'carts.listShippingMethods': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -5516,7 +5503,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'carts.getCartIdTotals': z.looseObject({
+	'carts.getTotals': z.looseObject({
 		grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		subtotal: z.union([z.string(), z.number()]).nullish(),
@@ -5569,7 +5556,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.postCartIdTotalsinformation': z.looseObject({
+	'carts.calculateTotals': z.looseObject({
 		grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		subtotal: z.union([z.string(), z.number()]).nullish(),
@@ -5622,7 +5609,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'carts.postQuoteIdItems': z.looseObject({
+	'carts.addItem': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
 		qty: z.union([z.string(), z.number()]),
@@ -5640,7 +5627,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'categories.postAll': z.looseObject({
+	'categories.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -5655,10 +5642,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		include_in_menu: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'categories.getAll': z.looseObject({
+	'categories.getTree': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		parent_id: z.union([z.string(), z.number()]),
 		name: z.string(),
@@ -5673,7 +5665,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'categories.getAttributes': z.looseObject({
+	'categories.listAttributes': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -5683,7 +5675,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'categories.getAttributesAttributeCode': z.looseObject({
+	'categories.getAttribute': z.looseObject({
 		is_wysiwyg_enabled: z.boolean().nullish(),
 		is_html_allowed_on_front: z.boolean().nullish(),
 		used_for_sort_by: z.boolean().nullish(),
@@ -5723,10 +5715,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			.array(z.looseObject({ value: z.string().nullish() }))
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'categories.getAttributesAttributeCodeOptions': z.array(
+	'categories.listAttributeOptions': z.array(
 		z.looseObject({
 			label: z.string().nullish(),
 			value: z.string().nullish(),
@@ -5735,7 +5732,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			store_labels: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'categories.getList': z.looseObject({
+	'categories.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -5751,8 +5748,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'categories.deleteCategoryId': z.boolean(),
-	'categories.getCategoryId': z.looseObject({
+	'categories.delete': z.boolean(),
+	'categories.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -5767,11 +5764,16 @@ export const adobecommerceEndpointOutputSchemas = {
 		include_in_menu: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'categories.putCategoryIdMove': z.boolean(),
-	'categories.getCategoryIdProducts': z.array(
+	'categories.move': z.boolean(),
+	'categories.listProducts': z.array(
 		z.looseObject({
 			sku: z.string().nullish(),
 			position: z.union([z.string(), z.number()]).nullish(),
@@ -5779,10 +5781,10 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'categories.postCategoryIdProducts': z.boolean(),
-	'categories.putCategoryIdProducts': z.boolean(),
-	'categories.deleteCategoryIdProductsSku': z.boolean(),
-	'categories.putId': z.looseObject({
+	'categories.addProduct': z.boolean(),
+	'categories.updateProduct': z.boolean(),
+	'categories.removeProduct': z.boolean(),
+	'categories.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
@@ -5797,10 +5799,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		include_in_menu: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'cmsBlock.postAll': z.looseObject({
+	'cmsBlocks.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5809,7 +5816,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		update_time: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsBlock.getSearch': z.looseObject({
+	'cmsBlocks.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -5824,7 +5831,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'cmsBlock.getBlockId': z.looseObject({
+	'cmsBlocks.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5833,8 +5840,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		update_time: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsBlock.deleteBlockId': z.boolean(),
-	'cmsBlock.putId': z.looseObject({
+	'cmsBlocks.delete': z.boolean(),
+	'cmsBlocks.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5843,7 +5850,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		update_time: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsPage.postAll': z.looseObject({
+	'cmsPages.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5864,7 +5871,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		custom_theme_to: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsPage.getSearch': z.looseObject({
+	'cmsPages.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -5879,7 +5886,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'cmsPage.putId': z.looseObject({
+	'cmsPages.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5900,7 +5907,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		custom_theme_to: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsPage.getPageId': z.looseObject({
+	'cmsPages.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		identifier: z.string(),
 		title: z.string().nullish(),
@@ -5921,8 +5928,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		custom_theme_to: z.string().nullish(),
 		active: z.boolean().nullish(),
 	}),
-	'cmsPage.deletePageId': z.boolean(),
-	'company.getAll': z.looseObject({
+	'cmsPages.delete': z.boolean(),
+	'companies.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -5937,7 +5944,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'company.postAll': z.looseObject({
+	'companies.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		company_name: z.string().nullish(),
@@ -5973,8 +5980,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'company.putAssignRoles': z.boolean(),
-	'company.getRelations': z.looseObject({
+	'companies.assignRoles': z.boolean(),
+	'companies.listRelations': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -5984,7 +5991,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'company.getRole': z.looseObject({
+	'companies.listRoles': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -5996,7 +6003,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'company.postRole': z.looseObject({
+	'companies.createRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
 		permissions: z.array(
@@ -6005,7 +6012,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'company.putRoleId': z.looseObject({
+	'companies.updateRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
 		permissions: z.array(
@@ -6014,7 +6021,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'company.getRoleRoleId': z.looseObject({
+	'companies.getRole': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		role_name: z.string().nullish(),
 		permissions: z.array(
@@ -6023,8 +6030,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'company.deleteRoleRoleId': z.boolean(),
-	'company.getRoleRoleIdUsers': z.array(
+	'companies.deleteRole': z.boolean(),
+	'companies.listRoleUsers': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			group_id: z.union([z.string(), z.number()]).nullish(),
@@ -6051,7 +6058,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'company.getCompanyId': z.looseObject({
+	'companies.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		company_name: z.string().nullish(),
@@ -6087,8 +6094,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'company.deleteCompanyId': z.boolean(),
-	'company.putCompanyId': z.looseObject({
+	'companies.delete': z.boolean(),
+	'companies.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		status: z.union([z.string(), z.number()]).nullish(),
 		company_name: z.string().nullish(),
@@ -6124,7 +6131,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'companyCredits.getAll': z.looseObject({
+	'companyCredits.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -6136,7 +6143,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'companyCredits.getCompanyCompanyId': z.looseObject({
+	'companyCredits.getForCompany': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
@@ -6147,7 +6154,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'companyCredits.getHistory': z.looseObject({
+	'companyCredits.listHistory': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -6162,8 +6169,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'companyCredits.putHistoryHistoryId': z.boolean(),
-	'companyCredits.getCreditId': z.looseObject({
+	'companyCredits.updateHistory': z.boolean(),
+	'companyCredits.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
@@ -6174,9 +6181,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'companyCredits.postCreditIdDecreaseBalance': z.boolean(),
-	'companyCredits.postCreditIdIncreaseBalance': z.boolean(),
-	'companyCredits.putId': z.looseObject({
+	'companyCredits.decreaseBalance': z.boolean(),
+	'companyCredits.increaseBalance': z.boolean(),
+	'companyCredits.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
@@ -6187,7 +6194,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		credit_comment: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'configurableProducts.putVariation': z.array(
+	'configurableProducts.generateVariation': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
@@ -6208,8 +6215,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'configurableProducts.postSkuChild': z.boolean(),
-	'configurableProducts.getSkuChildren': z.array(
+	'configurableProducts.addChild': z.boolean(),
+	'configurableProducts.listChildren': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			sku: z.string().nullish(),
@@ -6230,9 +6237,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'configurableProducts.deleteSkuChildrenChildSku': z.boolean(),
-	'configurableProducts.postSkuOptions': z.union([z.string(), z.number()]),
-	'configurableProducts.getSkuOptionsAll': z.array(
+	'configurableProducts.removeChild': z.boolean(),
+	'configurableProducts.addOption': z.union([z.string(), z.number()]),
+	'configurableProducts.listOptions': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			attribute_id: z.string().nullish(),
@@ -6244,7 +6251,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			product_id: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'configurableProducts.getSkuOptionsId': z.looseObject({
+	'configurableProducts.getOption': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		attribute_id: z.string().nullish(),
 		label: z.string().nullish(),
@@ -6254,9 +6261,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		product_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'configurableProducts.putSkuOptionsId': z.union([z.string(), z.number()]),
-	'configurableProducts.deleteSkuOptionsId': z.boolean(),
-	'coupons.postAll': z.looseObject({
+	'configurableProducts.updateOption': z.union([z.string(), z.number()]),
+	'configurableProducts.deleteOption': z.boolean(),
+	'coupons.create': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
 		rule_id: z.union([z.string(), z.number()]),
 		code: z.string().nullish(),
@@ -6269,16 +6276,16 @@ export const adobecommerceEndpointOutputSchemas = {
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'coupons.postDeleteByCodes': z.looseObject({
+	'coupons.deleteByCodes': z.looseObject({
 		failed_items: z.array(z.string()),
 		missing_items: z.array(z.string()),
 	}),
-	'coupons.postDeleteByIds': z.looseObject({
+	'coupons.deleteByIds': z.looseObject({
 		failed_items: z.array(z.string()),
 		missing_items: z.array(z.string()),
 	}),
-	'coupons.postGenerate': z.array(z.string()),
-	'coupons.getSearch': z.looseObject({
+	'coupons.generate': z.array(z.string()),
+	'coupons.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -6293,7 +6300,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'coupons.getCouponId': z.looseObject({
+	'coupons.get': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
 		rule_id: z.union([z.string(), z.number()]),
 		code: z.string().nullish(),
@@ -6306,7 +6313,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'coupons.putCouponId': z.looseObject({
+	'coupons.update': z.looseObject({
 		coupon_id: z.union([z.string(), z.number()]).nullish(),
 		rule_id: z.union([z.string(), z.number()]),
 		code: z.string().nullish(),
@@ -6319,8 +6326,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		type: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'coupons.deleteCouponId': z.boolean(),
-	'creditmemo.postAll': z.looseObject({
+	'coupons.delete': z.boolean(),
+	'creditMemos.create': z.looseObject({
 		adjustment: z.union([z.string(), z.number()]).nullish(),
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
@@ -6404,7 +6411,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'creditmemo.postRefund': z.looseObject({
+	'creditMemos.refund': z.looseObject({
 		adjustment: z.union([z.string(), z.number()]).nullish(),
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
@@ -6488,8 +6495,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'creditmemo.putId': z.boolean(),
-	'creditmemo.getId': z.looseObject({
+	'creditMemos.update': z.boolean(),
+	'creditMemos.get': z.looseObject({
 		adjustment: z.union([z.string(), z.number()]).nullish(),
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
@@ -6573,7 +6580,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'creditmemo.getIdComments': z.looseObject({
+	'creditMemos.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -6583,7 +6590,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'creditmemo.postIdComments': z.looseObject({
+	'creditMemos.addComment': z.looseObject({
 		comment: z.string(),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
@@ -6592,7 +6599,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		parent_id: z.union([z.string(), z.number()]),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'creditmemos.getAll': z.looseObject({
+	'creditMemos.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -6602,7 +6609,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'customerGroups.postAll': z.looseObject({
+	'customerGroups.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		tax_class_id: z.union([z.string(), z.number()]),
@@ -6615,7 +6622,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'customerGroups.getDefault': z.looseObject({
+	'customerGroups.setDefault': z.union([z.string(), z.number()]),
+	'customerGroups.getStoreDefault': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		tax_class_id: z.union([z.string(), z.number()]),
@@ -6628,21 +6636,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'customerGroups.putDefaultId': z.union([z.string(), z.number()]),
-	'customerGroups.getDefaultStoreId': z.looseObject({
-		id: z.union([z.string(), z.number()]).nullish(),
-		code: z.string(),
-		tax_class_id: z.union([z.string(), z.number()]),
-		tax_class_name: z.string().nullish(),
-		extension_attributes: z
-			.looseObject({
-				exclude_website_ids: z
-					.array(z.union([z.string(), z.number()]))
-					.nullish(),
-			})
-			.nullish(),
-	}),
-	'customerGroups.getSearch': z.looseObject({
+	'customerGroups.search': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -6654,7 +6648,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'customerGroups.getId': z.looseObject({
+	'customerGroups.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		tax_class_id: z.union([z.string(), z.number()]),
@@ -6667,7 +6661,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'customerGroups.putId': z.looseObject({
+	'customerGroups.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		tax_class_id: z.union([z.string(), z.number()]),
@@ -6680,9 +6674,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'customerGroups.deleteId': z.boolean(),
-	'customerGroups.getIdPermissions': z.boolean(),
-	'customers.postAll': z.looseObject({
+	'customerGroups.delete': z.boolean(),
+	'customerGroups.listPermissions': z.boolean(),
+	'customers.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		group_id: z.union([z.string(), z.number()]).nullish(),
 		default_billing: z.string().nullish(),
@@ -6719,10 +6713,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.postActivate': z.looseObject({
+	'customers.activate': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		group_id: z.union([z.string(), z.number()]).nullish(),
 		default_billing: z.string().nullish(),
@@ -6759,10 +6758,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.getAddressesAddressId': z.looseObject({
+	'customers.getAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		region: z
@@ -6791,10 +6795,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.getCompanies': z.looseObject({
+	'customers.listCompanies': z.looseObject({
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -6806,8 +6815,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'customers.postConfirm': z.boolean(),
-	'customers.getSearch': z.looseObject({
+	'customers.confirm': z.boolean(),
+	'customers.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -6822,11 +6831,11 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'customers.putValidate': z.looseObject({
+	'customers.validate': z.looseObject({
 		valid: z.boolean(),
 		messages: z.array(z.string()),
 	}),
-	'customers.getCustomerId': z.looseObject({
+	'customers.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		group_id: z.union([z.string(), z.number()]).nullish(),
 		default_billing: z.string().nullish(),
@@ -6863,10 +6872,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.putCustomerId': z.looseObject({
+	'customers.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		group_id: z.union([z.string(), z.number()]).nullish(),
 		default_billing: z.string().nullish(),
@@ -6903,18 +6917,23 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.deleteCustomerId': z.boolean(),
-	'customers.getCustomerIdBalanceWebsiteId': z.looseObject({
+	'customers.delete': z.boolean(),
+	'customers.getBalance': z.looseObject({
 		balance_id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]),
 		website_id: z.union([z.string(), z.number()]),
 		amount: z.union([z.string(), z.number()]),
 		base_currency_code: z.string().nullish(),
 	}),
-	'customers.getCustomerIdBillingAddress': z.looseObject({
+	'customers.getBillingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		region: z
@@ -6943,11 +6962,16 @@ export const adobecommerceEndpointOutputSchemas = {
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'customers.postCustomerIdCarts': z.union([z.string(), z.number()]),
-	'customers.getCustomerIdCompanies': z.array(
+	'customers.createCart': z.union([z.string(), z.number()]),
+	'customers.listAssignedCompanies': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			status: z.union([z.string(), z.number()]).nullish(),
@@ -6972,7 +6996,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
 	),
-	'customers.getCustomerIdCompaniesCompanyId': z.looseObject({
+	'customers.getAssignedCompany': z.looseObject({
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		company_id: z.union([z.string(), z.number()]).nullish(),
 		job_title: z.string().nullish(),
@@ -6981,9 +7005,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_default: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'customers.getCustomerIdConfirm': z.string(),
-	'customers.getCustomerIdPermissionsReadonly': z.boolean(),
-	'customers.getCustomerIdShippingAddress': z.looseObject({
+	'customers.getConfirmationStatus': z.string(),
+	'customers.getReadOnlyPermissions': z.boolean(),
+	'customers.getShippingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
 		region: z
@@ -7012,10 +7036,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		default_billing: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'directory.getCountries': z.array(
+	'directory.listCountries': z.array(
 		z.looseObject({
 			id: z.string().nullish(),
 			two_letter_abbreviation: z.string().nullish(),
@@ -7026,7 +7055,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'directory.getCountriesCountryId': z.looseObject({
+	'directory.getCountry': z.looseObject({
 		id: z.string(),
 		two_letter_abbreviation: z.string(),
 		three_letter_abbreviation: z.string(),
@@ -7039,23 +7068,14 @@ export const adobecommerceEndpointOutputSchemas = {
 			.nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'directory.getCurrency': z.looseObject({
-		base_currency_code: z.string(),
-		base_currency_symbol: z.string(),
-		default_display_currency_code: z.string(),
-		default_display_currency_symbol: z.string(),
-		available_currency_codes: z.array(z.string()),
-		exchange_rates: z.array(z.looseObject({})),
-		extension_attributes: z.record(z.string(), z.json()).nullish(),
-	}),
-	'eav.postAttributesets': z.looseObject({
+	'eav.createAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'eav.getAttributesetsList': z.looseObject({
+	'eav.listAttributeSets': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7065,22 +7085,22 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'eav.getAttributesetsAttributeSetId': z.looseObject({
+	'eav.getAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'eav.deleteAttributesetsAttributeSetId': z.boolean(),
-	'eav.putAttributesetsAttributeSetId': z.looseObject({
+	'eav.deleteAttributeSet': z.boolean(),
+	'eav.updateAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'giftWrappings.postAll': z.looseObject({
+	'giftWrappings.create': z.looseObject({
 		wrapping_id: z.union([z.string(), z.number()]),
 		design: z.string(),
 		status: z.union([z.string(), z.number()]),
@@ -7092,7 +7112,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		image_url: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'giftWrappings.getAll': z.looseObject({
+	'giftWrappings.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -7104,7 +7124,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'giftWrappings.getId': z.looseObject({
+	'giftWrappings.get': z.looseObject({
 		wrapping_id: z.union([z.string(), z.number()]),
 		design: z.string(),
 		status: z.union([z.string(), z.number()]),
@@ -7116,8 +7136,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		image_url: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'giftWrappings.deleteId': z.boolean(),
-	'giftWrappings.putWrappingId': z.looseObject({
+	'giftWrappings.delete': z.boolean(),
+	'giftWrappings.update': z.looseObject({
 		wrapping_id: z.union([z.string(), z.number()]),
 		design: z.string(),
 		status: z.union([z.string(), z.number()]),
@@ -7129,7 +7149,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		image_url: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'hierarchy.getId': z.array(
+	'hierarchy.get': z.array(
 		z.looseObject({
 			structure_id: z.union([z.string(), z.number()]).nullish(),
 			entity_id: z.union([z.string(), z.number()]).nullish(),
@@ -7138,7 +7158,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'inventory.getAreproductsalableforrequestedqty': z.array(
+	'inventory.checkRequestedQuantities': z.array(
 		z.looseObject({
 			sku: z.string().nullish(),
 			stock_id: z.union([z.string(), z.number()]).nullish(),
@@ -7147,7 +7167,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'inventory.getAreproductssalable': z.array(
+	'inventory.checkSalability': z.array(
 		z.looseObject({
 			sku: z.string().nullish(),
 			stock_id: z.union([z.string(), z.number()]).nullish(),
@@ -7155,44 +7175,40 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'inventory.postBulkproductsourceassign': z.union([z.string(), z.number()]),
-	'inventory.postBulkproductsourcetransfer': z.boolean(),
-	'inventory.postBulkproductsourceunassign': z.union([z.string(), z.number()]),
-	'inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode': z.array(
+	'inventory.assignSources': z.union([z.string(), z.number()]),
+	'inventory.transferSources': z.boolean(),
+	'inventory.unassignSources': z.union([z.string(), z.number()]),
+	'inventory.getStockIndex': z.array(
 		z.looseObject({
 			sku: z.string().nullish(),
 			qty: z.union([z.string(), z.number()]).nullish(),
 			is_salable: z.boolean().nullish(),
 		}),
 	),
-	'inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode':
-		z.looseObject({
-			items: z.array(z.record(z.string(), z.json())),
-			search_criteria: z.looseObject({
-				filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
-				sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-				current_page: z.union([z.string(), z.number()]).nullish(),
-			}),
-			total_count: z.union([z.string(), z.number()]),
+	'inventory.exportSalableQuantity': z.looseObject({
+		items: z.array(z.record(z.string(), z.json())),
+		search_criteria: z.looseObject({
+			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
+			sort_orders: z.array(z.record(z.string(), z.json())).nullish(),
+			page_size: z.union([z.string(), z.number()]).nullish(),
+			current_page: z.union([z.string(), z.number()]).nullish(),
 		}),
-	'inventory.getGetdistance': z.union([z.string(), z.number()]),
-	'inventory.getGetdistanceprovidercode': z.string(),
-	'inventory.getGetlatlngfromaddress': z.looseObject({
+		total_count: z.union([z.string(), z.number()]),
+	}),
+	'inventory.getDistance': z.union([z.string(), z.number()]),
+	'inventory.getDistanceProvider': z.string(),
+	'inventory.geocodeAddress': z.looseObject({
 		lat: z.union([z.string(), z.number()]),
 		lng: z.union([z.string(), z.number()]),
 	}),
-	'inventory.getGetlatslngsfromaddress': z.array(
+	'inventory.geocodeAddresses': z.array(
 		z.looseObject({
 			lat: z.union([z.string(), z.number()]).nullish(),
 			lng: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'inventory.getGetproductsalablequantitySkuStockId': z.union([
-		z.string(),
-		z.number(),
-	]),
-	'inventory.getGetsourcesassignedtostockorderedbypriorityStockId': z.array(
+	'inventory.getSalableQuantity': z.union([z.string(), z.number()]),
+	'inventory.listSourcesByPriority': z.array(
 		z.looseObject({
 			source_code: z.string().nullish(),
 			name: z.string().nullish(),
@@ -7215,7 +7231,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
 	),
-	'inventory.getInstorepickupPickuplocations': z.looseObject({
+	'inventory.listPickupLocations': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		search_request: z.looseObject({
 			area: z.looseObject({}).nullish(),
@@ -7231,7 +7247,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.postInstorepickupPickuplocations': z.looseObject({
+	'inventory.searchPickupLocations': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		search_request: z.looseObject({
 			area: z.looseObject({}).nullish(),
@@ -7247,20 +7263,19 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty':
-		z.looseObject({
-			salable: z.boolean(),
-			errors: z.array(z.looseObject({ message: z.string().nullish() })),
-			extension_attributes: z.record(z.string(), z.json()).nullish(),
-		}),
-	'inventory.getIsproductsalableSkuStockId': z.boolean(),
-	'inventory.getLowquantitynotificationSourceCodeSku': z.looseObject({
+	'inventory.checkRequestedQuantity': z.looseObject({
+		salable: z.boolean(),
+		errors: z.array(z.looseObject({ message: z.string().nullish() })),
+		extension_attributes: z.record(z.string(), z.json()).nullish(),
+	}),
+	'inventory.checkProduct': z.boolean(),
+	'inventory.getLowStockThreshold': z.looseObject({
 		source_code: z.string().nullish(),
 		notify_stock_qty: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'inventory.getSourceitems': z.looseObject({
+	'inventory.listSourceItems': z.looseObject({
 		items: z.array(
 			z.looseObject({ status: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -7272,7 +7287,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.getSourceselectionalgorithmlist': z.array(
+	'inventory.listSelectionAlgorithms': z.array(
 		z.looseObject({
 			code: z.string().nullish(),
 			title: z.string().nullish(),
@@ -7280,12 +7295,12 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'inventory.postSourceselectionalgorithmresult': z.looseObject({
+	'inventory.selectSources': z.looseObject({
 		source_selection_items: z.array(z.looseObject({})),
 		shippable: z.boolean(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'inventory.getSources': z.looseObject({
+	'inventory.listSources': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7295,7 +7310,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.getSourcesSourceCode': z.looseObject({
+	'inventory.getSource': z.looseObject({
 		source_code: z.string().nullish(),
 		name: z.string().nullish(),
 		email: z.string().nullish(),
@@ -7322,7 +7337,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'inventory.getStockresolverTypeCode': z.looseObject({
+	'inventory.resolveStock': z.looseObject({
 		stock_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		extension_attributes: z
@@ -7331,7 +7346,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'inventory.getStocksourcelinks': z.looseObject({
+	'inventory.listSourceLinks': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7341,7 +7356,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.getStocks': z.looseObject({
+	'inventory.listStocks': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7351,8 +7366,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'inventory.postStocks': z.union([z.string(), z.number()]),
-	'inventory.getStocksStockId': z.looseObject({
+	'inventory.createStock': z.union([z.string(), z.number()]),
+	'inventory.getStock': z.looseObject({
 		stock_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		extension_attributes: z
@@ -7361,9 +7376,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'inventory.putStocksStockId': z.union([z.string(), z.number()]),
-	'invoice.postInvoiceIdRefund': z.union([z.string(), z.number()]),
-	'invoices.getAll': z.looseObject({
+	'inventory.updateStock': z.union([z.string(), z.number()]),
+	'invoices.refundInvoice': z.union([z.string(), z.number()]),
+	'invoices.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7373,7 +7388,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'invoices.postAll': z.looseObject({
+	'invoices.create': z.looseObject({
 		base_currency_code: z.string().nullish(),
 		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
@@ -7453,7 +7468,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'invoices.postComments': z.looseObject({
+	'invoices.addComment': z.looseObject({
 		is_customer_notified: z.union([z.string(), z.number()]),
 		parent_id: z.union([z.string(), z.number()]),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -7462,7 +7477,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'invoices.getId': z.looseObject({
+	'invoices.get': z.looseObject({
 		base_currency_code: z.string().nullish(),
 		base_discount_amount: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
@@ -7542,8 +7557,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'invoices.postIdCapture': z.string(),
-	'invoices.getIdComments': z.looseObject({
+	'invoices.capture': z.string(),
+	'invoices.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7553,8 +7568,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'invoices.postIdVoid': z.boolean(),
-	'negotiableCarts.getCartIdBillingaddress': z.looseObject({
+	'invoices.void': z.boolean(),
+	'negotiableCarts.getBillingAddress': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		region: z.string(),
 		region_id: z.union([z.string(), z.number()]),
@@ -7585,13 +7600,18 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'negotiableCarts.postCartIdBillingaddress': z.union([z.string(), z.number()]),
-	'negotiableCarts.deleteCartIdCoupons': z.boolean(),
-	'negotiableCarts.putCartIdCouponsCouponCode': z.boolean(),
-	'negotiableCarts.postCartIdEstimateshippingmethods': z.array(
+	'negotiableCarts.setBillingAddress': z.union([z.string(), z.number()]),
+	'negotiableCarts.removeCoupon': z.boolean(),
+	'negotiableCarts.applyCoupon': z.boolean(),
+	'negotiableCarts.estimateShippingMethods': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -7606,7 +7626,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid': z.array(
+	'negotiableCarts.estimateShippingMethodsByAddress': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -7621,7 +7641,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'negotiableCarts.postCartIdShippinginformation': z.looseObject({
+	'negotiableCarts.setShippingInformation': z.looseObject({
 		payment_methods: z.array(z.looseObject({ title: z.string().nullish() })),
 		totals: z.looseObject({
 			grand_total: z.union([z.string(), z.number()]).nullish(),
@@ -7657,7 +7677,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'negotiableCarts.getCartIdTotals': z.looseObject({
+	'negotiableCarts.getTotals': z.looseObject({
 		grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		subtotal: z.union([z.string(), z.number()]).nullish(),
@@ -7710,7 +7730,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'negotiableQuote.getAttachmentContent': z.array(
+	'negotiableQuote.getAttachment': z.array(
 		z.looseObject({
 			base64_encoded_data: z.string().nullish(),
 			type: z.string().nullish(),
@@ -7718,16 +7738,13 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'negotiableQuote.postDecline': z.boolean(),
-	'negotiableQuote.postDraft': z.union([z.string(), z.number()]),
-	'negotiableQuote.postPricesUpdated': z.boolean(),
-	'negotiableQuote.postRequest': z.boolean(),
-	'negotiableQuote.postSubmitToCustomer': z.boolean(),
-	'negotiableQuote.postNegotiableQuoteIdDuplicate': z.union([
-		z.string(),
-		z.number(),
-	]),
-	'negotiableQuote.getQuoteIdComments': z.array(
+	'negotiableQuote.decline': z.boolean(),
+	'negotiableQuote.createDraft': z.union([z.string(), z.number()]),
+	'negotiableQuote.refreshPrices': z.boolean(),
+	'negotiableQuote.request': z.boolean(),
+	'negotiableQuote.submitToCustomer': z.boolean(),
+	'negotiableQuote.duplicate': z.union([z.string(), z.number()]),
+	'negotiableQuote.listComments': z.array(
 		z.looseObject({
 			entity_id: z.union([z.string(), z.number()]).nullish(),
 			parent_id: z.union([z.string(), z.number()]).nullish(),
@@ -7741,8 +7758,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			attachments: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'negotiableQuote.putQuoteIdShippingMethod': z.boolean(),
-	'negotiableQuoteTemplate.getAll': z.looseObject({
+	'negotiableQuote.setShippingMethod': z.boolean(),
+	'negotiableQuoteTemplate.list': z.looseObject({
 		items: z.array(z.record(z.string(), z.json())),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7752,7 +7769,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'negotiableQuoteTemplate.postDraft': z.looseObject({
+	'negotiableQuoteTemplate.createDraft': z.looseObject({
 		template_id: z.union([z.string(), z.number()]),
 		parent_quote_id: z.union([z.string(), z.number()]),
 		template_name: z.string(),
@@ -7770,11 +7787,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string(),
 		extension_attributes: z.record(z.string(), z.json()),
 	}),
-	'negotiableQuoteTemplate.postGenerateQuote': z.union([
-		z.string(),
-		z.number(),
-	]),
-	'negotiableQuoteTemplate.getReferenceDocumentLink': z.looseObject({
+	'negotiableQuoteTemplate.generateQuote': z.union([z.string(), z.number()]),
+	'negotiableQuoteTemplate.listReferenceLinks': z.looseObject({
 		items: z.array(z.record(z.string(), z.json())),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -7784,7 +7798,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'negotiableQuoteTemplate.getReferenceDocumentLinkLinkId': z.looseObject({
+	'negotiableQuoteTemplate.getReferenceLink': z.looseObject({
 		link_id: z.union([z.string(), z.number()]),
 		template_id: z.union([z.string(), z.number()]),
 		document_name: z.string(),
@@ -7793,7 +7807,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		created_at: z.string(),
 		extension_attributes: z.record(z.string(), z.json()),
 	}),
-	'negotiableQuoteTemplate.postRequest': z.looseObject({
+	'negotiableQuoteTemplate.request': z.looseObject({
 		template_id: z.union([z.string(), z.number()]),
 		parent_quote_id: z.union([z.string(), z.number()]),
 		template_name: z.string(),
@@ -7811,7 +7825,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string(),
 		extension_attributes: z.record(z.string(), z.json()),
 	}),
-	'negotiableQuoteTemplate.getTemplateId': z.looseObject({
+	'negotiableQuoteTemplate.get': z.looseObject({
 		template_id: z.union([z.string(), z.number()]),
 		parent_quote_id: z.union([z.string(), z.number()]),
 		template_name: z.string(),
@@ -7829,15 +7843,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		updated_at: z.string(),
 		extension_attributes: z.record(z.string(), z.json()),
 	}),
-	'order.postNotifyordersarereadyforpickup': z.looseObject({
+	'orders.notifyReadyForPickup': z.looseObject({
 		successful: z.boolean(),
 		errors: z.array(z.string()),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'order.postOrderIdInvoice': z.union([z.string(), z.number()]),
-	'order.postOrderIdRefund': z.union([z.string(), z.number()]),
-	'order.postOrderIdShip': z.union([z.string(), z.number()]),
-	'orders.getAll': z.looseObject({
+	'orders.createInvoice': z.union([z.string(), z.number()]),
+	'orders.refund': z.union([z.string(), z.number()]),
+	'orders.ship': z.union([z.string(), z.number()]),
+	'orders.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -7852,7 +7866,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'orders.postAll': z.looseObject({
+	'orders.create': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		applied_rule_ids: z.string().nullish(),
@@ -8208,7 +8222,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.putCreate': z.looseObject({
+	'orders.place': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		applied_rule_ids: z.string().nullish(),
@@ -8564,7 +8578,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.getItems': z.looseObject({
+	'orders.listItems': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -8579,7 +8593,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'orders.getItemsId': z.looseObject({
+	'orders.getItem': z.looseObject({
 		additional_data: z.string().nullish(),
 		amount_refunded: z.union([z.string(), z.number()]).nullish(),
 		applied_rule_ids: z.string().nullish(),
@@ -8841,7 +8855,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.getId': z.looseObject({
+	'orders.get': z.looseObject({
 		adjustment_negative: z.union([z.string(), z.number()]).nullish(),
 		adjustment_positive: z.union([z.string(), z.number()]).nullish(),
 		applied_rule_ids: z.string().nullish(),
@@ -9197,9 +9211,9 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'orders.postIdCancel': z.boolean(),
-	'orders.postIdComments': z.boolean(),
-	'orders.getIdComments': z.looseObject({
+	'orders.cancel': z.boolean(),
+	'orders.addComment': z.boolean(),
+	'orders.listComments': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -9214,10 +9228,10 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'orders.postIdHold': z.boolean(),
-	'orders.getIdStatuses': z.string(),
-	'orders.postIdUnhold': z.boolean(),
-	'orders.putParentId': z.looseObject({
+	'orders.hold': z.boolean(),
+	'orders.listStatuses': z.string(),
+	'orders.unhold': z.boolean(),
+	'orders.update': z.looseObject({
 		address_type: z.string(),
 		city: z.string(),
 		company: z.string().nullish(),
@@ -9246,7 +9260,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		vat_request_success: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'productsRenderInfo.getAll': z.looseObject({
+	'productsRenderInfo.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -9255,15 +9269,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'products.postAttributesets': z.looseObject({
+	'products.createAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.postAttributesetsAttributes': z.union([z.string(), z.number()]),
-	'products.postAttributesetsGroups': z.looseObject({
+	'products.assignAttribute': z.union([z.string(), z.number()]),
+	'products.createAttributeGroup': z.looseObject({
 		attribute_group_id: z.string().nullish(),
 		attribute_group_name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
@@ -9274,7 +9288,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'products.getAttributesetsGroupsList': z.looseObject({
+	'products.listAttributeGroups': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -9284,8 +9298,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'products.deleteAttributesetsGroupsGroupId': z.boolean(),
-	'products.getAttributesetsSetsList': z.looseObject({
+	'products.deleteAttributeGroup': z.boolean(),
+	'products.listAttributeSets': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -9295,22 +9309,22 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'products.getAttributesetsAttributeSetId': z.looseObject({
+	'products.getAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.deleteAttributesetsAttributeSetId': z.boolean(),
-	'products.putAttributesetsAttributeSetId': z.looseObject({
+	'products.deleteAttributeSet': z.boolean(),
+	'products.updateAttributeSet': z.looseObject({
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
 		attribute_set_name: z.string(),
 		sort_order: z.union([z.string(), z.number()]),
 		entity_type_id: z.union([z.string(), z.number()]).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.getAttributesetsAttributeSetIdAttributes': z.array(
+	'products.listSetAttributes': z.array(
 		z.looseObject({
 			extension_attributes: z.looseObject({}).nullish(),
 			is_wysiwyg_enabled: z.boolean().nullish(),
@@ -9351,9 +9365,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			custom_attributes: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'products.deleteAttributesetsAttributeSetIdAttributesAttributeCode':
-		z.boolean(),
-	'products.putAttributesetsAttributeSetIdGroups': z.looseObject({
+	'products.removeAttributeFromSet': z.boolean(),
+	'products.updateAttributeGroup': z.looseObject({
 		attribute_group_id: z.string().nullish(),
 		attribute_group_name: z.string().nullish(),
 		attribute_set_id: z.union([z.string(), z.number()]).nullish(),
@@ -9364,7 +9377,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'products.getAttributes': z.looseObject({
+	'products.listAttributes': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -9374,7 +9387,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'products.postAttributes': z.looseObject({
+	'products.createAttribute': z.looseObject({
 		extension_attributes: z
 			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
 			.nullish(),
@@ -9416,17 +9429,22 @@ export const adobecommerceEndpointOutputSchemas = {
 			.array(z.looseObject({ value: z.string().nullish() }))
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'products.getAttributesTypes': z.array(
+	'products.listAttributeTypes': z.array(
 		z.looseObject({
 			value: z.string().nullish(),
 			label: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.getAttributesAttributeCode': z.looseObject({
+	'products.getAttribute': z.looseObject({
 		extension_attributes: z
 			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
 			.nullish(),
@@ -9468,10 +9486,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			.array(z.looseObject({ value: z.string().nullish() }))
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'products.putAttributesAttributeCode': z.looseObject({
+	'products.updateAttribute': z.looseObject({
 		extension_attributes: z
 			.looseObject({ is_pagebuilder_enabled: z.boolean().nullish() })
 			.nullish(),
@@ -9513,16 +9536,18 @@ export const adobecommerceEndpointOutputSchemas = {
 			.array(z.looseObject({ value: z.string().nullish() }))
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'products.deleteAttributesAttributeCode': z.boolean(),
-	'products.getAttributesAttributeCodeIsfilterable': z.union([
-		z.string(),
-		z.number(),
-	]),
-	'products.putAttributesAttributeCodeIsfilterableIsFilterable': z.boolean(),
-	'products.getAttributesAttributeCodeOptions': z.array(
+	'products.deleteAttribute': z.boolean(),
+	'products.getFilterability': z.union([z.string(), z.number()]),
+	'products.setFilterability': z.boolean(),
+	'products.listAttributeOptions': z.array(
 		z.looseObject({
 			label: z.string().nullish(),
 			value: z.string().nullish(),
@@ -9531,17 +9556,17 @@ export const adobecommerceEndpointOutputSchemas = {
 			store_labels: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'products.postAttributesAttributeCodeOptions': z.string(),
-	'products.deleteAttributesAttributeCodeOptionsOptionId': z.boolean(),
-	'products.putAttributesAttributeCodeOptionsOptionId': z.boolean(),
-	'products.postBaseprices': z.array(
+	'products.addAttributeOption': z.string(),
+	'products.deleteAttributeOption': z.boolean(),
+	'products.updateAttributeOption': z.boolean(),
+	'products.setBasePrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postBasepricesinformation': z.array(
+	'products.getBasePrices': z.array(
 		z.looseObject({
 			price: z.union([z.string(), z.number()]).nullish(),
 			store_id: z.union([z.string(), z.number()]).nullish(),
@@ -9549,15 +9574,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postCost': z.array(
+	'products.setCosts': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postCostdelete': z.boolean(),
-	'products.postCostinformation': z.array(
+	'products.deleteCosts': z.boolean(),
+	'products.getCosts': z.array(
 		z.looseObject({
 			cost: z.union([z.string(), z.number()]).nullish(),
 			store_id: z.union([z.string(), z.number()]).nullish(),
@@ -9565,21 +9590,21 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.getLinksTypes': z.array(
+	'products.listLinkTypes': z.array(
 		z.looseObject({
 			code: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.getLinksTypeAttributes': z.array(
+	'products.listLinkAttributes': z.array(
 		z.looseObject({
 			code: z.string().nullish(),
 			type: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postOptions': z.looseObject({
+	'products.createOption': z.looseObject({
 		product_sku: z.string(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
 		title: z.string(),
@@ -9596,7 +9621,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.getOptionsTypes': z.array(
+	'products.listOptionTypes': z.array(
 		z.looseObject({
 			label: z.string().nullish(),
 			code: z.string().nullish(),
@@ -9604,7 +9629,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.putOptionsOptionId': z.looseObject({
+	'products.updateOption': z.looseObject({
 		product_sku: z.string(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
 		title: z.string(),
@@ -9621,21 +9646,21 @@ export const adobecommerceEndpointOutputSchemas = {
 		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.postSpecialprice': z.array(
+	'products.setSpecialPrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postSpecialpricedelete': z.array(
+	'products.deleteSpecialPrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postSpecialpriceinformation': z.array(
+	'products.getSpecialPrices': z.array(
 		z.looseObject({
 			price: z.union([z.string(), z.number()]).nullish(),
 			store_id: z.union([z.string(), z.number()]).nullish(),
@@ -9645,28 +9670,28 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postTierprices': z.array(
+	'products.setTierPrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.putTierprices': z.array(
+	'products.replaceTierPrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postTierpricesdelete': z.array(
+	'products.deleteTierPrices': z.array(
 		z.looseObject({
 			message: z.string().nullish(),
 			parameters: z.array(z.string()).nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.postTierpricesinformation': z.array(
+	'products.getTierPrices': z.array(
 		z.looseObject({
 			price: z.union([z.string(), z.number()]).nullish(),
 			price_type: z.string().nullish(),
@@ -9677,15 +9702,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.getTypes': z.array(
+	'products.listTypes': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			label: z.string().nullish(),
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.putProductSkuStockItemsItemId': z.union([z.string(), z.number()]),
-	'products.putSku': z.looseObject({
+	'products.updateStockItem': z.union([z.string(), z.number()]),
+	'products.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string(),
 		name: z.string().nullish(),
@@ -9739,11 +9764,16 @@ export const adobecommerceEndpointOutputSchemas = {
 			)
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'products.deleteSku': z.boolean(),
-	'products.getSku': z.looseObject({
+	'products.delete': z.boolean(),
+	'products.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		sku: z.string(),
 		name: z.string().nullish(),
@@ -9797,10 +9827,15 @@ export const adobecommerceEndpointOutputSchemas = {
 			)
 			.nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'products.getSkuGrouppricesCustomerGroupIdTiers': z.array(
+	'products.listTierPrices': z.array(
 		z.looseObject({
 			customer_group_id: z.union([z.string(), z.number()]).nullish(),
 			qty: z.union([z.string(), z.number()]).nullish(),
@@ -9808,11 +9843,11 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
 	),
-	'products.deleteSkuGrouppricesCustomerGroupIdTiersQty': z.boolean(),
-	'products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice': z.boolean(),
-	'products.postSkuLinks': z.boolean(),
-	'products.putSkuLinks': z.boolean(),
-	'products.getSkuLinksType': z.array(
+	'products.deleteTierPrice': z.boolean(),
+	'products.setTierPrice': z.boolean(),
+	'products.addLinks': z.boolean(),
+	'products.replaceLinks': z.boolean(),
+	'products.listLinks': z.array(
 		z.looseObject({
 			sku: z.string().nullish(),
 			link_type: z.string().nullish(),
@@ -9822,8 +9857,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.looseObject({}).nullish(),
 		}),
 	),
-	'products.deleteSkuLinksTypeLinkedProductSku': z.boolean(),
-	'products.getSkuOptions': z.array(
+	'products.deleteLink': z.boolean(),
+	'products.listOptions': z.array(
 		z.looseObject({
 			product_sku: z.string().nullish(),
 			option_id: z.union([z.string(), z.number()]).nullish(),
@@ -9842,7 +9877,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'products.getSkuOptionsOptionId': z.looseObject({
+	'products.getOption': z.looseObject({
 		product_sku: z.string(),
 		option_id: z.union([z.string(), z.number()]).nullish(),
 		title: z.string(),
@@ -9859,15 +9894,12 @@ export const adobecommerceEndpointOutputSchemas = {
 		values: z.array(z.looseObject({ title: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'products.deleteSkuOptionsOptionId': z.boolean(),
-	'products.postSkuWebsites': z.boolean(),
-	'products.putSkuWebsites': z.boolean(),
-	'products.deleteSkuWebsitesWebsiteId': z.boolean(),
-	'purchaseOrderCarts.postCartIdBillingaddress': z.union([
-		z.string(),
-		z.number(),
-	]),
-	'purchaseOrderCarts.postCartIdEstimateshippingmethods': z.array(
+	'products.deleteOption': z.boolean(),
+	'products.addWebsite': z.boolean(),
+	'products.replaceWebsites': z.boolean(),
+	'products.removeWebsite': z.boolean(),
+	'purchaseOrderCarts.setBillingAddress': z.union([z.string(), z.number()]),
+	'purchaseOrderCarts.estimateShippingMethods': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -9882,7 +9914,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid': z.array(
+	'purchaseOrderCarts.estimateShippingMethodsByAddress': z.array(
 		z.looseObject({
 			carrier_code: z.string().nullish(),
 			method_code: z.string().nullish(),
@@ -9897,7 +9929,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			price_incl_tax: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
-	'purchaseOrderCarts.getCartIdTotals': z.looseObject({
+	'purchaseOrderCarts.getTotals': z.looseObject({
 		grand_total: z.union([z.string(), z.number()]).nullish(),
 		base_grand_total: z.union([z.string(), z.number()]).nullish(),
 		subtotal: z.union([z.string(), z.number()]).nullish(),
@@ -9950,7 +9982,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'requisitionLists.postRequisitionLists': z.looseObject({
+	'requisitionLists.create': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		customer_id: z.union([z.string(), z.number()]),
 		name: z.string(),
@@ -9961,7 +9993,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'returns.postAll': z.looseObject({
+	'returns.create': z.looseObject({
 		increment_id: z.string(),
 		entity_id: z.union([z.string(), z.number()]),
 		order_id: z.union([z.string(), z.number()]),
@@ -9981,10 +10013,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		tracks: z.array(z.looseObject({})),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'returns.getAll': z.looseObject({
+	'returns.list': z.looseObject({
 		items: z.array(z.looseObject({ status: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -9994,7 +10031,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'returns.getId': z.looseObject({
+	'returns.get': z.looseObject({
 		increment_id: z.string(),
 		entity_id: z.union([z.string(), z.number()]),
 		order_id: z.union([z.string(), z.number()]),
@@ -10014,11 +10051,16 @@ export const adobecommerceEndpointOutputSchemas = {
 		tracks: z.array(z.looseObject({})),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'returns.deleteId': z.boolean(),
-	'returns.putId': z.looseObject({
+	'returns.delete': z.boolean(),
+	'returns.update': z.looseObject({
 		increment_id: z.string(),
 		entity_id: z.union([z.string(), z.number()]),
 		order_id: z.union([z.string(), z.number()]),
@@ -10038,11 +10080,16 @@ export const adobecommerceEndpointOutputSchemas = {
 		tracks: z.array(z.looseObject({})),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'returns.postIdComments': z.boolean(),
-	'returns.getIdComments': z.looseObject({
+	'returns.addComment': z.boolean(),
+	'returns.listComments': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				created_at: z.string().nullish(),
@@ -10057,9 +10104,9 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'returns.getIdLabels': z.string(),
-	'returns.postIdTrackingnumbers': z.boolean(),
-	'returns.getIdTrackingnumbers': z.looseObject({
+	'returns.listLabels': z.string(),
+	'returns.addTrackingNumber': z.boolean(),
+	'returns.listTrackingNumbers': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10069,8 +10116,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'returns.deleteIdTrackingnumbersTrackId': z.boolean(),
-	'returnsAttributeMetadata.getAll': z.array(
+	'returns.deleteTrackingNumber': z.boolean(),
+	'returnsAttributeMetadata.list': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -10095,10 +10142,10 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'returnsAttributeMetadata.getCustom': z.array(
+	'returnsAttributeMetadata.listCustomFields': z.array(
 		z.looseObject({ attribute_code: z.string().nullish() }),
 	),
-	'returnsAttributeMetadata.getFormFormCode': z.array(
+	'returnsAttributeMetadata.getForm': z.array(
 		z.looseObject({
 			frontend_input: z.string().nullish(),
 			input_filter: z.string().nullish(),
@@ -10123,7 +10170,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			attribute_code: z.string().nullish(),
 		}),
 	),
-	'returnsAttributeMetadata.getAttributeCode': z.looseObject({
+	'returnsAttributeMetadata.get': z.looseObject({
 		frontend_input: z.string(),
 		input_filter: z.string(),
 		store_label: z.string(),
@@ -10151,7 +10198,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		is_searchable_in_grid: z.boolean().nullish(),
 		attribute_code: z.string(),
 	}),
-	'salesRules.postAll': z.looseObject({
+	'salesRules.create': z.looseObject({
 		rule_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
@@ -10205,7 +10252,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'salesRules.getSearch': z.looseObject({
+	'salesRules.search': z.looseObject({
 		items: z.array(z.looseObject({ name: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10215,7 +10262,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'salesRules.getRuleId': z.looseObject({
+	'salesRules.get': z.looseObject({
 		rule_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
@@ -10269,7 +10316,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'salesRules.putRuleId': z.looseObject({
+	'salesRules.update': z.looseObject({
 		rule_id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		store_labels: z.array(z.looseObject({})).nullish(),
@@ -10323,8 +10370,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'salesRules.deleteRuleId': z.boolean(),
-	'search.getAll': z.looseObject({
+	'salesRules.delete': z.boolean(),
+	'search.query': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -10341,8 +10388,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'sharedCatalog.postAll': z.union([z.string(), z.number()]),
-	'sharedCatalog.getAll': z.looseObject({
+	'sharedCatalog.create': z.union([z.string(), z.number()]),
+	'sharedCatalog.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -10359,14 +10406,14 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'sharedCatalog.putId': z.union([z.string(), z.number()]),
-	'sharedCatalog.postIdAssignCategories': z.boolean(),
-	'sharedCatalog.postIdAssignProducts': z.boolean(),
-	'sharedCatalog.getIdCategories': z.array(z.union([z.string(), z.number()])),
-	'sharedCatalog.getIdProducts': z.array(z.string()),
-	'sharedCatalog.postIdUnassignCategories': z.boolean(),
-	'sharedCatalog.postIdUnassignProducts': z.boolean(),
-	'sharedCatalog.getSharedCatalogId': z.looseObject({
+	'sharedCatalog.update': z.union([z.string(), z.number()]),
+	'sharedCatalog.assignCategories': z.boolean(),
+	'sharedCatalog.assignProducts': z.boolean(),
+	'sharedCatalog.listCategories': z.array(z.union([z.string(), z.number()])),
+	'sharedCatalog.listProducts': z.array(z.string()),
+	'sharedCatalog.unassignCategories': z.boolean(),
+	'sharedCatalog.unassignProducts': z.boolean(),
+	'sharedCatalog.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string(),
 		description: z.string(),
@@ -10377,11 +10424,11 @@ export const adobecommerceEndpointOutputSchemas = {
 		store_id: z.union([z.string(), z.number()]),
 		tax_class_id: z.union([z.string(), z.number()]),
 	}),
-	'sharedCatalog.deleteSharedCatalogId': z.boolean(),
-	'sharedCatalog.postSharedCatalogIdAssignCompanies': z.boolean(),
-	'sharedCatalog.getSharedCatalogIdCompanies': z.string(),
-	'sharedCatalog.postSharedCatalogIdUnassignCompanies': z.boolean(),
-	'shipment.postAll': z.looseObject({
+	'sharedCatalog.delete': z.boolean(),
+	'sharedCatalog.assignCompanies': z.boolean(),
+	'sharedCatalog.listCompanies': z.string(),
+	'sharedCatalog.unassignCompanies': z.boolean(),
+	'shipments.create': z.looseObject({
 		billing_address_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
@@ -10409,7 +10456,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			.looseObject({ source_code: z.string().nullish() })
 			.nullish(),
 	}),
-	'shipment.postTrack': z.looseObject({
+	'shipments.addTracking': z.looseObject({
 		order_id: z.union([z.string(), z.number()]),
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
@@ -10423,8 +10470,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		title: z.string(),
 		carrier_code: z.string(),
 	}),
-	'shipment.deleteTrackId': z.boolean(),
-	'shipment.getId': z.looseObject({
+	'shipments.deleteTracking': z.boolean(),
+	'shipments.get': z.looseObject({
 		billing_address_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		customer_id: z.union([z.string(), z.number()]).nullish(),
@@ -10452,7 +10499,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			.looseObject({ source_code: z.string().nullish() })
 			.nullish(),
 	}),
-	'shipment.getIdComments': z.looseObject({
+	'shipments.listComments': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10462,7 +10509,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'shipment.postIdComments': z.looseObject({
+	'shipments.addComment': z.looseObject({
 		is_customer_notified: z.union([z.string(), z.number()]),
 		parent_id: z.union([z.string(), z.number()]),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
@@ -10471,8 +10518,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		entity_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'shipment.getIdLabel': z.string(),
-	'shipments.getAll': z.looseObject({
+	'shipments.getLabel': z.string(),
+	'shipments.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10482,7 +10529,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'stockItems.getLowStock': z.looseObject({
+	'stockItems.listLowStock': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			mapper_interface_name: z.string().nullish(),
@@ -10493,7 +10540,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'stockItems.getProductSku': z.looseObject({
+	'stockItems.get': z.looseObject({
 		item_id: z.union([z.string(), z.number()]).nullish(),
 		product_id: z.union([z.string(), z.number()]).nullish(),
 		stock_id: z.union([z.string(), z.number()]).nullish(),
@@ -10522,7 +10569,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		stock_status_changed_auto: z.union([z.string(), z.number()]),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'stockStatuses.getProductSku': z.looseObject({
+	'stockStatuses.get': z.looseObject({
 		product_id: z.union([z.string(), z.number()]),
 		stock_id: z.union([z.string(), z.number()]),
 		qty: z.union([z.string(), z.number()]),
@@ -10558,7 +10605,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'store.getStoreConfigs': z.array(
+	'store.listConfigs': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
@@ -10579,7 +10626,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'store.getStoreGroups': z.array(
+	'store.listGroups': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			website_id: z.union([z.string(), z.number()]).nullish(),
@@ -10590,7 +10637,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'store.getStoreViews': z.array(
+	'store.listViews': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
@@ -10601,7 +10648,7 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'store.getWebsites': z.array(
+	'store.listWebsites': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
@@ -10610,8 +10657,8 @@ export const adobecommerceEndpointOutputSchemas = {
 			extension_attributes: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
-	'taxClasses.postAll': z.string(),
-	'taxClasses.getSearch': z.looseObject({
+	'taxClasses.create': z.string(),
+	'taxClasses.search': z.looseObject({
 		items: z.array(z.looseObject({})),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10621,15 +10668,15 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'taxClasses.putClassId': z.string(),
-	'taxClasses.getTaxClassId': z.looseObject({
+	'taxClasses.update': z.string(),
+	'taxClasses.get': z.looseObject({
 		class_id: z.union([z.string(), z.number()]).nullish(),
 		class_name: z.string(),
 		class_type: z.string(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxClasses.deleteTaxClassId': z.boolean(),
-	'taxRates.postAll': z.looseObject({
+	'taxClasses.delete': z.boolean(),
+	'taxRates.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		tax_country_id: z.string(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
@@ -10643,7 +10690,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxRates.putAll': z.looseObject({
+	'taxRates.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		tax_country_id: z.string(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
@@ -10657,7 +10704,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxRates.getSearch': z.looseObject({
+	'taxRates.search': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -10669,7 +10716,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'taxRates.getRateId': z.looseObject({
+	'taxRates.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		tax_country_id: z.string(),
 		tax_region_id: z.union([z.string(), z.number()]).nullish(),
@@ -10683,8 +10730,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		titles: z.array(z.looseObject({ value: z.string().nullish() })).nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxRates.deleteRateId': z.boolean(),
-	'taxRules.postAll': z.looseObject({
+	'taxRates.delete': z.boolean(),
+	'taxRules.create': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		priority: z.union([z.string(), z.number()]),
@@ -10695,7 +10742,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxRules.putAll': z.looseObject({
+	'taxRules.update': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		priority: z.union([z.string(), z.number()]),
@@ -10706,7 +10753,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'taxRules.getSearch': z.looseObject({
+	'taxRules.search': z.looseObject({
 		items: z.array(
 			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
 		),
@@ -10718,8 +10765,8 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'taxRules.deleteRuleId': z.boolean(),
-	'taxRules.getRuleId': z.looseObject({
+	'taxRules.delete': z.boolean(),
+	'taxRules.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string(),
 		priority: z.union([z.string(), z.number()]),
@@ -10730,7 +10777,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		calculate_subtotal: z.boolean().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'team.getAll': z.looseObject({
+	'team.list': z.looseObject({
 		items: z.array(
 			z.looseObject({
 				id: z.union([z.string(), z.number()]).nullish(),
@@ -10745,17 +10792,22 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'team.getTeamId': z.looseObject({
+	'team.get': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 		custom_attributes: z
-			.array(z.looseObject({ value: z.string().nullish() }))
+			.array(
+				z.looseObject({
+					attribute_code: z.string().nullish(),
+					value: z.json().nullish(),
+				}),
+			)
 			.nullish(),
 	}),
-	'team.putTeamId': z.boolean(),
-	'transactions.getAll': z.looseObject({
+	'team.update': z.boolean(),
+	'transactions.list': z.looseObject({
 		items: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		search_criteria: z.looseObject({
 			filter_groups: z.array(z.record(z.string(), z.json())).nullish(),
@@ -10765,7 +10817,7 @@ export const adobecommerceEndpointOutputSchemas = {
 		}),
 		total_count: z.union([z.string(), z.number()]),
 	}),
-	'transactions.getId': z.looseObject({
+	'transactions.get': z.looseObject({
 		transaction_id: z.union([z.string(), z.number()]),
 		parent_id: z.union([z.string(), z.number()]).nullish(),
 		order_id: z.union([z.string(), z.number()]),
@@ -10781,5 +10833,5 @@ export const adobecommerceEndpointOutputSchemas = {
 		),
 		extension_attributes: z.record(z.string(), z.json()).nullish(),
 	}),
-	'carts.getGetV2CartsCartIdCoupons': z.array(z.string()),
+	'carts.listCoupons': z.array(z.string()),
 };

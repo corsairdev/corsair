@@ -35,7 +35,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:password|password_hash|rp_token|reset_password_token|access_token|consumer_secret|token_secret|cc_number|cc_cid|cc_cvv|cc_owner|cc_number_enc|cc_ss_start_month|cc_ss_start_year|cc_ss_issue|cc_exp_month|cc_exp_year|cc_type|cc_last4|cc_trans_id|cc_number|additional_information|card_number|private_key|auth_token|gateway_token|payment_method_nonce|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
@@ -102,13 +102,22 @@ export async function send(
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	if (
+		'collection' in route &&
+		!Object.entries(fields).some(
+			([name, v]) => name.startsWith('searchCriteria[') && v !== undefined,
+		)
+	)
+		fields['searchCriteria[pageSize]'] = 20;
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
-		for (const item of Array.isArray(value) ? value : [value])
-			url.searchParams.append(
-				k,
-				typeof item === 'object' ? JSON.stringify(item) : String(item),
+		if (Array.isArray(value)) {
+			value.forEach((v, i) =>
+				url.searchParams.append(k + '[' + i + ']', String(v)),
 			);
+			continue;
+		}
+		url.searchParams.append(k, String(value));
 	}
 	let response: Response;
 	try {

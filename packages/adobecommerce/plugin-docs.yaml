@@ -12,7 +12,7 @@ connect:
     op: products.list
     args: {"searchCriteria[pageSize]": 1}
 overviewNote: |
-  Use Adobe Commerce on premises or Magento Open Source 2.4.9 or later. Supply the installation URL as baseUrl. The plugin uses the default store view. Use HTTPS except on loopback. Provide an existing admin bearer token with catalog read permission and replace it when it expires. An integration token only works if the merchant enables standalone bearer use. Use searchCriteria[pageSize] and searchCriteria[currentPage] to page through results. Check current stock and order status before changing either. For optional notifications in Adobe Commerce, enable signature verification under Stores, Configuration, Adobe Services, Webhooks. Store the public PEM as webhook_signature. Each RSA-SHA256 signature covers the base64 request body. The handler exposes only a notification and cannot return Commerce validation commands or patches. Deduplicate retries. Magento Open Source does not include the Adobe webhook module. See the [API reference](https://developer.adobe.com/commerce/webapi/rest/).
+  Use Adobe Commerce on premises or Magento Open Source 2.4.9 or later. Supply the installation URL as baseUrl. The plugin uses the default store view. Use HTTPS except on loopback. Provide an existing admin bearer token with catalog read permission and replace it when it expires. An integration token only works if the merchant enables standalone bearer use. Use searchCriteria[pageSize] and searchCriteria[currentPage] to page through results. Check current stock and order status before changing either. Lists that accept searchCriteria default to 20 results when you pass no criteria. Array query arguments such as skus are encoded with numbered brackets. For optional notifications in Adobe Commerce, enable signature verification under Stores, Configuration, Adobe Services, Webhooks. Store the public PEM as webhook_signature. Each RSA-SHA256 signature covers the base64 request body. The handler exposes only a notification and cannot return Commerce validation commands or patches. Deduplicate retries. Magento Open Source does not include the Adobe webhook module. See the [API reference](https://developer.adobe.com/commerce/webapi/rest/).
 examples:
   read:
     path: products.list
@@ -21,743 +21,743 @@ examples:
 apiExamples:
   products.list:
     args: {"searchCriteria[pageSize]": 1}
-  products.postAll:
+  products.create:
     args: {"body": {"product": {"sku": "sample"}}}
-  addresses.deleteAddressId:
+  addresses.delete:
     args: {"addressId": 1}
-  attributeMetadata.getCustomer:
+  attributeMetadata.listCustomerFields:
     args: {}
-  attributeMetadata.getCustomerAttributeAttributeCode:
+  attributeMetadata.getCustomerField:
     args: {"attributeCode": "sample"}
-  attributeMetadata.getCustomerCustom:
+  attributeMetadata.listCustomCustomerFields:
     args: {}
-  attributeMetadata.getCustomerFormFormCode:
+  attributeMetadata.getCustomerForm:
     args: {"formCode": "sample"}
-  attributeMetadata.getCustomerAddress:
+  attributeMetadata.listAddressFields:
     args: {}
-  attributeMetadata.getCustomerAddressAttributeAttributeCode:
+  attributeMetadata.getAddressField:
     args: {"attributeCode": "sample"}
-  attributeMetadata.getCustomerAddressCustom:
+  attributeMetadata.listCustomAddressFields:
     args: {}
-  attributeMetadata.getCustomerAddressFormFormCode:
+  attributeMetadata.getAddressForm:
     args: {"formCode": "sample"}
-  bundleProducts.postOptionsAdd:
+  bundleProducts.addOption:
     args: {"body": {"option": {}}}
-  bundleProducts.getOptionsTypes:
+  bundleProducts.listOptionTypes:
     args: {}
-  bundleProducts.putOptionsOptionId:
+  bundleProducts.updateOption:
     args: {"optionId": "123456789", "body": {"option": {}}}
-  bundleProducts.getProductSkuChildren:
+  bundleProducts.listChildren:
     args: {"productSku": "sample"}
-  bundleProducts.putSkuLinksId:
+  bundleProducts.updateLink:
     args: {"sku": "sample", "id": "123456789", "body": {"linkedProduct": {"is_default": true, "price": 1, "price_type": 1}}}
-  bundleProducts.postSkuLinksOptionId:
+  bundleProducts.addLink:
     args: {"sku": "sample", "optionId": 1, "body": {"linkedProduct": {"is_default": true, "price": 1, "price_type": 1}}}
-  bundleProducts.getSkuOptionsAll:
+  bundleProducts.listOptions:
     args: {"sku": "sample"}
-  bundleProducts.getSkuOptionsOptionId:
+  bundleProducts.getOption:
     args: {"sku": "sample", "optionId": 1}
-  bundleProducts.deleteSkuOptionsOptionId:
+  bundleProducts.deleteOption:
     args: {"sku": "sample", "optionId": 1}
-  bundleProducts.deleteSkuOptionsOptionIdChildrenChildSku:
+  bundleProducts.removeChild:
     args: {"sku": "sample", "optionId": 1, "childSku": "sample"}
-  carts.postAll:
+  carts.create:
     args: {}
-  carts.getSearch:
-    args: {}
-  carts.getCartId:
+  carts.search:
+    args: {"searchCriteria[pageSize]": 20}
+  carts.get:
     args: {"cartId": 1}
-  carts.putCartId:
+  carts.update:
     args: {"cartId": 1, "body": {"customerId": 1, "storeId": 1}}
-  carts.postCartIdBalanceApply:
+  carts.applyBalance:
     args: {"cartId": 1}
-  carts.deleteCartIdBalanceUnapply:
+  carts.unapplyBalance:
     args: {"cartId": 1}
-  carts.getCartIdBillingaddress:
+  carts.getBillingAddress:
     args: {"cartId": 1}
-  carts.postCartIdBillingaddress:
+  carts.setBillingAddress:
     args: {"cartId": 1, "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  carts.getCartIdCoupons:
+  carts.getCoupon:
     args: {"cartId": 1}
-  carts.deleteCartIdCoupons:
+  carts.removeCoupon:
     args: {"cartId": 1}
-  carts.putCartIdCouponsCouponCode:
+  carts.applyCoupon:
     args: {"cartId": 1, "couponCode": "sample"}
-  carts.postCartIdEstimateshippingmethods:
+  carts.estimateShippingMethods:
     args: {"cartId": "123456789", "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  carts.postCartIdEstimateshippingmethodsbyaddressid:
+  carts.estimateShippingMethodsByAddress:
     args: {"cartId": 1, "body": {"addressId": 1}}
-  carts.getCartIdGiftmessage:
+  carts.getGiftMessage:
     args: {"cartId": 1}
-  carts.postCartIdGiftmessage:
+  carts.setGiftMessage:
     args: {"cartId": 1, "body": {"giftMessage": {"sender": "sample", "recipient": "sample", "message": "sample"}}}
-  carts.getCartIdGiftmessageItemId:
+  carts.getItemGiftMessage:
     args: {"cartId": 1, "itemId": 1}
-  carts.postCartIdGiftmessageItemId:
+  carts.setItemGiftMessage:
     args: {"cartId": 1, "itemId": 1, "body": {"giftMessage": {"sender": "sample", "recipient": "sample", "message": "sample"}}}
-  carts.getCartIdItems:
+  carts.listItems:
     args: {"cartId": 1}
-  carts.putCartIdItemsItemId:
+  carts.updateItem:
     args: {"cartId": "123456789", "itemId": "123456789", "body": {"cartItem": {"qty": 1, "quote_id": "123456789"}}}
-  carts.deleteCartIdItemsItemId:
+  carts.deleteItem:
     args: {"cartId": 1, "itemId": 1}
-  carts.putCartIdOrder:
+  carts.placeOrder:
     args: {"cartId": 1, "body": {}}
-  carts.postCartIdShippinginformation:
+  carts.setShippingInformation:
     args: {"cartId": 1, "body": {"addressInformation": {"shipping_address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}, "shipping_method_code": "sample", "shipping_carrier_code": "sample"}}}
-  carts.getCartIdShippingmethods:
+  carts.listShippingMethods:
     args: {"cartId": 1}
-  carts.getCartIdTotals:
+  carts.getTotals:
     args: {"cartId": 1}
-  carts.postCartIdTotalsinformation:
+  carts.calculateTotals:
     args: {"cartId": 1, "body": {"addressInformation": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}}
-  carts.postQuoteIdItems:
+  carts.addItem:
     args: {"quoteId": "123456789", "body": {"cartItem": {"qty": 1, "quote_id": "123456789"}}}
-  categories.postAll:
+  categories.create:
     args: {"body": {"category": {}}}
-  categories.getAll:
+  categories.getTree:
     args: {}
-  categories.getAttributes:
-    args: {}
-  categories.getAttributesAttributeCode:
+  categories.listAttributes:
+    args: {"searchCriteria[pageSize]": 20}
+  categories.getAttribute:
     args: {"attributeCode": "sample"}
-  categories.getAttributesAttributeCodeOptions:
+  categories.listAttributeOptions:
     args: {"attributeCode": "sample"}
-  categories.getList:
-    args: {}
-  categories.deleteCategoryId:
+  categories.list:
+    args: {"searchCriteria[pageSize]": 20}
+  categories.delete:
     args: {"categoryId": 1}
-  categories.getCategoryId:
+  categories.get:
     args: {"categoryId": 1}
-  categories.putCategoryIdMove:
+  categories.move:
     args: {"categoryId": 1, "body": {"parentId": 1}}
-  categories.getCategoryIdProducts:
+  categories.listProducts:
     args: {"categoryId": 1}
-  categories.postCategoryIdProducts:
+  categories.addProduct:
     args: {"categoryId": "123456789", "body": {"productLink": {"category_id": "123456789"}}}
-  categories.putCategoryIdProducts:
+  categories.updateProduct:
     args: {"categoryId": "123456789", "body": {"productLink": {"category_id": "123456789"}}}
-  categories.deleteCategoryIdProductsSku:
+  categories.removeProduct:
     args: {"categoryId": 1, "sku": "sample"}
-  categories.putId:
+  categories.update:
     args: {"id": "123456789", "body": {"category": {}}}
-  cmsBlock.postAll:
+  cmsBlocks.create:
     args: {"body": {"block": {"identifier": "123456789"}}}
-  cmsBlock.getSearch:
-    args: {}
-  cmsBlock.getBlockId:
+  cmsBlocks.search:
+    args: {"searchCriteria[pageSize]": 20}
+  cmsBlocks.get:
     args: {"blockId": "123456789"}
-  cmsBlock.deleteBlockId:
+  cmsBlocks.delete:
     args: {"blockId": "123456789"}
-  cmsBlock.putId:
+  cmsBlocks.update:
     args: {"id": "123456789", "body": {"block": {"identifier": "123456789"}}}
-  cmsPage.postAll:
+  cmsPages.create:
     args: {"body": {"page": {"identifier": "123456789"}}}
-  cmsPage.getSearch:
-    args: {}
-  cmsPage.putId:
+  cmsPages.search:
+    args: {"searchCriteria[pageSize]": 20}
+  cmsPages.update:
     args: {"id": "123456789", "body": {"page": {"identifier": "123456789"}}}
-  cmsPage.getPageId:
+  cmsPages.get:
     args: {"pageId": 1}
-  cmsPage.deletePageId:
+  cmsPages.delete:
     args: {"pageId": 1}
-  company.getAll:
-    args: {}
-  company.postAll:
+  companies.list:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.create:
     args: {"body": {"company": {"street": ["sample"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "sample", "rejected_at": "sample", "super_user_id": 1}}}
-  company.putAssignRoles:
+  companies.assignRoles:
     args: {"body": {"userId": 1, "roles": [{"permissions": [{"resource_id": {}, "permission": {}}]}]}}
-  company.getRelations:
-    args: {}
-  company.getRole:
-    args: {}
-  company.postRole:
+  companies.listRelations:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.listRoles:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.createRole:
     args: {"body": {"role": {"permissions": [{"resource_id": "123456789", "permission": "sample"}]}}}
-  company.putRoleId:
+  companies.updateRole:
     args: {"id": "123456789", "body": {"role": {"permissions": [{"resource_id": "123456789", "permission": "sample"}]}}}
-  company.getRoleRoleId:
+  companies.getRole:
     args: {"roleId": 1}
-  company.deleteRoleRoleId:
+  companies.deleteRole:
     args: {"roleId": 1}
-  company.getRoleRoleIdUsers:
+  companies.listRoleUsers:
     args: {"roleId": 1}
-  company.getCompanyId:
+  companies.get:
     args: {"companyId": 1}
-  company.deleteCompanyId:
+  companies.delete:
     args: {"companyId": 1}
-  company.putCompanyId:
+  companies.update:
     args: {"companyId": "123456789", "body": {"company": {"street": ["sample"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "sample", "rejected_at": "sample", "super_user_id": 1}}}
-  companyCredits.getAll:
-    args: {}
-  companyCredits.getCompanyCompanyId:
+  companyCredits.list:
+    args: {"searchCriteria[pageSize]": 20}
+  companyCredits.getForCompany:
     args: {"companyId": 1}
-  companyCredits.getHistory:
-    args: {}
-  companyCredits.putHistoryHistoryId:
+  companyCredits.listHistory:
+    args: {"searchCriteria[pageSize]": 20}
+  companyCredits.updateHistory:
     args: {"historyId": 1, "body": {}}
-  companyCredits.getCreditId:
+  companyCredits.get:
     args: {"creditId": 1}
-  companyCredits.postCreditIdDecreaseBalance:
+  companyCredits.decreaseBalance:
     args: {"creditId": 1, "body": {"value": 1, "currency": "sample", "operationType": 1}}
-  companyCredits.postCreditIdIncreaseBalance:
+  companyCredits.increaseBalance:
     args: {"creditId": 1, "body": {"value": 1, "currency": "sample", "operationType": 1}}
-  companyCredits.putId:
+  companyCredits.update:
     args: {"id": "123456789", "body": {"creditLimit": {"exceed_limit": true}}}
-  configurableProducts.putVariation:
+  configurableProducts.generateVariation:
     args: {"body": {"product": {"sku": "sample"}, "options": [{}]}}
-  configurableProducts.postSkuChild:
+  configurableProducts.addChild:
     args: {"sku": "sample", "body": {"childSku": "sample"}}
-  configurableProducts.getSkuChildren:
+  configurableProducts.listChildren:
     args: {"sku": "sample"}
-  configurableProducts.deleteSkuChildrenChildSku:
+  configurableProducts.removeChild:
     args: {"sku": "sample", "childSku": "sample"}
-  configurableProducts.postSkuOptions:
+  configurableProducts.addOption:
     args: {"sku": "sample", "body": {"option": {}}}
-  configurableProducts.getSkuOptionsAll:
+  configurableProducts.listOptions:
     args: {"sku": "sample"}
-  configurableProducts.getSkuOptionsId:
+  configurableProducts.getOption:
     args: {"sku": "sample", "id": 1}
-  configurableProducts.putSkuOptionsId:
+  configurableProducts.updateOption:
     args: {"sku": "sample", "id": "123456789", "body": {"option": {}}}
-  configurableProducts.deleteSkuOptionsId:
+  configurableProducts.deleteOption:
     args: {"sku": "sample", "id": 1}
-  coupons.postAll:
+  coupons.create:
     args: {"body": {"coupon": {"rule_id": 1, "times_used": 1, "is_primary": true}}}
-  coupons.postDeleteByCodes:
+  coupons.deleteByCodes:
     args: {"body": {"codes": ["sample"]}}
-  coupons.postDeleteByIds:
+  coupons.deleteByIds:
     args: {"body": {"ids": [1]}}
-  coupons.postGenerate:
+  coupons.generate:
     args: {"body": {"couponSpec": {"rule_id": 1, "format": "sample", "quantity": 1, "length": 1}}}
-  coupons.getSearch:
-    args: {}
-  coupons.getCouponId:
+  coupons.search:
+    args: {"searchCriteria[pageSize]": 20}
+  coupons.get:
     args: {"couponId": 1}
-  coupons.putCouponId:
+  coupons.update:
     args: {"couponId": "123456789", "body": {"coupon": {"rule_id": 1, "times_used": 1, "is_primary": true}}}
-  coupons.deleteCouponId:
+  coupons.delete:
     args: {"couponId": 1}
-  creditmemo.postAll:
+  creditMemos.create:
     args: {"body": {"entity": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
-  creditmemo.postRefund:
+  creditMemos.refund:
     args: {"body": {"creditmemo": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
-  creditmemo.putId:
+  creditMemos.update:
     args: {"id": 1}
-  creditmemo.getId:
+  creditMemos.get:
     args: {"id": 1}
-  creditmemo.getIdComments:
+  creditMemos.listComments:
     args: {"id": 1}
-  creditmemo.postIdComments:
+  creditMemos.addComment:
     args: {"id": "123456789", "body": {"entity": {"comment": "sample", "is_customer_notified": 1, "is_visible_on_front": 1, "parent_id": 1}}}
-  creditmemos.getAll:
-    args: {}
-  customerGroups.postAll:
+  creditMemos.list:
+    args: {"searchCriteria[pageSize]": 20}
+  customerGroups.create:
     args: {"body": {"group": {"code": "sample", "tax_class_id": 1}}}
   customerGroups.getDefault:
     args: {}
-  customerGroups.putDefaultId:
+  customerGroups.setDefault:
     args: {"id": 1}
-  customerGroups.getDefaultStoreId:
+  customerGroups.getStoreDefault:
     args: {"storeId": 1}
-  customerGroups.getSearch:
-    args: {}
-  customerGroups.getId:
+  customerGroups.search:
+    args: {"searchCriteria[pageSize]": 20}
+  customerGroups.get:
     args: {"id": 1}
-  customerGroups.putId:
+  customerGroups.update:
     args: {"id": "123456789", "body": {"group": {"code": "sample", "tax_class_id": 1}}}
-  customerGroups.deleteId:
+  customerGroups.delete:
     args: {"id": 1}
-  customerGroups.getIdPermissions:
+  customerGroups.listPermissions:
     args: {"id": 1}
-  customers.postAll:
+  customers.create:
     args: {"body": {"customer": {"email": "customer@example.org", "firstname": "sample", "lastname": "sample"}}}
-  customers.postActivate:
+  customers.activate:
     args: {"body": {"email": "customer@example.org", "confirmationKey": "sample"}}
-  customers.getAddressesAddressId:
+  customers.getAddress:
     args: {"addressId": 1}
-  customers.getCompanies:
+  customers.listCompanies:
     args: {}
-  customers.postConfirm:
+  customers.confirm:
     args: {"body": {"email": "customer@example.org", "websiteId": 1}}
-  customers.getSearch:
-    args: {}
-  customers.putValidate:
+  customers.search:
+    args: {"searchCriteria[pageSize]": 20}
+  customers.validate:
     args: {"body": {"customer": {"email": "customer@example.org", "firstname": "sample", "lastname": "sample"}}}
-  customers.getCustomerId:
+  customers.get:
     args: {"customerId": 1}
-  customers.putCustomerId:
+  customers.update:
     args: {"customerId": "123456789", "body": {"customer": {"email": "customer@example.org", "firstname": "sample", "lastname": "sample"}}}
-  customers.deleteCustomerId:
+  customers.delete:
     args: {"customerId": 1}
-  customers.getCustomerIdBalanceWebsiteId:
+  customers.getBalance:
     args: {"customerId": 1, "websiteId": 1}
-  customers.getCustomerIdBillingAddress:
+  customers.getBillingAddress:
     args: {"customerId": 1}
-  customers.postCustomerIdCarts:
+  customers.createCart:
     args: {"customerId": 1}
-  customers.getCustomerIdCompanies:
+  customers.listAssignedCompanies:
     args: {"customerId": 1}
-  customers.getCustomerIdCompaniesCompanyId:
+  customers.getAssignedCompany:
     args: {"customerId": 1, "companyId": 1}
-  customers.getCustomerIdConfirm:
+  customers.getConfirmationStatus:
     args: {"customerId": 1}
-  customers.getCustomerIdPermissionsReadonly:
+  customers.getReadOnlyPermissions:
     args: {"customerId": 1}
-  customers.getCustomerIdShippingAddress:
+  customers.getShippingAddress:
     args: {"customerId": 1}
-  directory.getCountries:
+  directory.listCountries:
     args: {}
-  directory.getCountriesCountryId:
+  directory.getCountry:
     args: {"countryId": "123456789"}
   directory.getCurrency:
     args: {}
-  eav.postAttributesets:
+  eav.createAttributeSet:
     args: {"body": {"entityTypeCode": "sample", "attributeSet": {"attribute_set_name": "sample", "sort_order": 1}, "skeletonId": 1}}
-  eav.getAttributesetsList:
-    args: {}
-  eav.getAttributesetsAttributeSetId:
+  eav.listAttributeSets:
+    args: {"searchCriteria[pageSize]": 20}
+  eav.getAttributeSet:
     args: {"attributeSetId": 1}
-  eav.deleteAttributesetsAttributeSetId:
+  eav.deleteAttributeSet:
     args: {"attributeSetId": 1}
-  eav.putAttributesetsAttributeSetId:
+  eav.updateAttributeSet:
     args: {"attributeSetId": "123456789", "body": {"attributeSet": {"attribute_set_name": "sample", "sort_order": 1}}}
-  giftWrappings.postAll:
+  giftWrappings.create:
     args: {"body": {"data": {"wrapping_id": 1, "design": "sample", "status": 1, "base_price": 1}}}
-  giftWrappings.getAll:
-    args: {}
-  giftWrappings.getId:
+  giftWrappings.list:
+    args: {"searchCriteria[pageSize]": 20}
+  giftWrappings.get:
     args: {"id": 1}
-  giftWrappings.deleteId:
+  giftWrappings.delete:
     args: {"id": 1}
-  giftWrappings.putWrappingId:
+  giftWrappings.update:
     args: {"wrappingId": "123456789", "body": {"data": {"wrapping_id": 1, "design": "sample", "status": 1, "base_price": 1}}}
-  hierarchy.getId:
+  hierarchy.get:
     args: {"id": 1}
-  inventory.getAreproductsalableforrequestedqty:
+  inventory.checkRequestedQuantities:
     args: {"stockId": 1}
-  inventory.getAreproductssalable:
+  inventory.checkSalability:
     args: {"skus": ["sample"], "stockId": 1}
-  inventory.postBulkproductsourceassign:
+  inventory.assignSources:
     args: {"body": {"skus": ["sample"], "sourceCodes": ["sample"]}}
-  inventory.postBulkproductsourcetransfer:
+  inventory.transferSources:
     args: {"body": {"skus": ["sample"], "originSource": "sample", "destinationSource": "sample", "unassignFromOrigin": true}}
-  inventory.postBulkproductsourceunassign:
+  inventory.unassignSources:
     args: {"body": {"skus": ["sample"], "sourceCodes": ["sample"]}}
-  inventory.getDumpstockindexdataSalesChannelTypeSalesChannelCode:
+  inventory.getStockIndex:
     args: {"salesChannelType": "sample", "salesChannelCode": "sample"}
-  inventory.getExportstocksalableqtySalesChannelTypeSalesChannelCode:
-    args: {"salesChannelType": "sample", "salesChannelCode": "sample"}
-  inventory.getGetdistance:
+  inventory.exportSalableQuantity:
+    args: {"salesChannelType": "sample", "salesChannelCode": "sample", "searchCriteria[pageSize]": 20}
+  inventory.getDistance:
     args: {}
-  inventory.getGetdistanceprovidercode:
+  inventory.getDistanceProvider:
     args: {}
-  inventory.getGetlatlngfromaddress:
+  inventory.geocodeAddress:
     args: {}
-  inventory.getGetlatslngsfromaddress:
+  inventory.geocodeAddresses:
     args: {}
-  inventory.getGetproductsalablequantitySkuStockId:
+  inventory.getSalableQuantity:
     args: {"sku": "sample", "stockId": 1}
-  inventory.getGetsourcesassignedtostockorderedbypriorityStockId:
+  inventory.listSourcesByPriority:
     args: {"stockId": 1}
-  inventory.getInstorepickupPickuplocations:
+  inventory.listPickupLocations:
     args: {}
-  inventory.postInstorepickupPickuplocations:
+  inventory.searchPickupLocations:
     args: {"body": {"searchRequest": {"current_page": 1, "scope_type": "sample", "scope_code": "sample"}}}
-  inventory.getIsproductsalableforrequestedqtySkuStockIdRequestedQty:
+  inventory.checkRequestedQuantity:
     args: {"sku": "sample", "stockId": 1, "requestedQty": 1}
-  inventory.getIsproductsalableSkuStockId:
+  inventory.checkProduct:
     args: {"sku": "sample", "stockId": 1}
-  inventory.getLowquantitynotificationSourceCodeSku:
+  inventory.getLowStockThreshold:
     args: {"sourceCode": "sample", "sku": "sample"}
-  inventory.getSourceitems:
+  inventory.listSourceItems:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.listSelectionAlgorithms:
     args: {}
-  inventory.getSourceselectionalgorithmlist:
-    args: {}
-  inventory.postSourceselectionalgorithmresult:
+  inventory.selectSources:
     args: {"body": {"inventoryRequest": {"stock_id": 1, "items": [{"sku": "sample", "qty": 1}]}, "algorithmCode": "sample"}}
-  inventory.getSources:
-    args: {}
-  inventory.getSourcesSourceCode:
+  inventory.listSources:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.getSource:
     args: {"sourceCode": "sample"}
-  inventory.getStockresolverTypeCode:
+  inventory.resolveStock:
     args: {"type": "sample", "code": "sample"}
-  inventory.getStocksourcelinks:
-    args: {}
-  inventory.getStocks:
-    args: {}
-  inventory.postStocks:
+  inventory.listSourceLinks:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.listStocks:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.createStock:
     args: {"body": {"stock": {}}}
-  inventory.getStocksStockId:
+  inventory.getStock:
     args: {"stockId": 1}
-  inventory.putStocksStockId:
+  inventory.updateStock:
     args: {"stockId": "123456789", "body": {"stock": {}}}
-  invoice.postInvoiceIdRefund:
+  invoices.refundInvoice:
     args: {"invoiceId": 1, "body": {}}
-  invoices.getAll:
-    args: {}
-  invoices.postAll:
+  invoices.list:
+    args: {"searchCriteria[pageSize]": 20}
+  invoices.create:
     args: {"body": {"entity": {"order_id": 1, "total_qty": 1, "items": [{"sku": "sample", "order_item_id": 1, "qty": 1}]}}}
-  invoices.postComments:
+  invoices.addComment:
     args: {"body": {"entity": {"is_customer_notified": 1, "parent_id": 1, "comment": "sample", "is_visible_on_front": 1}}}
-  invoices.getId:
+  invoices.get:
     args: {"id": 1}
-  invoices.postIdCapture:
+  invoices.capture:
     args: {"id": 1}
-  invoices.getIdComments:
+  invoices.listComments:
     args: {"id": 1}
-  invoices.postIdVoid:
+  invoices.void:
     args: {"id": 1}
-  negotiableCarts.getCartIdBillingaddress:
+  negotiableCarts.getBillingAddress:
     args: {"cartId": 1}
-  negotiableCarts.postCartIdBillingaddress:
+  negotiableCarts.setBillingAddress:
     args: {"cartId": 1, "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  negotiableCarts.deleteCartIdCoupons:
+  negotiableCarts.removeCoupon:
     args: {"cartId": 1}
-  negotiableCarts.putCartIdCouponsCouponCode:
+  negotiableCarts.applyCoupon:
     args: {"cartId": 1, "couponCode": "sample"}
-  negotiableCarts.postCartIdEstimateshippingmethods:
+  negotiableCarts.estimateShippingMethods:
     args: {"cartId": "123456789", "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  negotiableCarts.postCartIdEstimateshippingmethodsbyaddressid:
+  negotiableCarts.estimateShippingMethodsByAddress:
     args: {"cartId": 1, "body": {"addressId": 1}}
-  negotiableCarts.postCartIdShippinginformation:
+  negotiableCarts.setShippingInformation:
     args: {"cartId": 1, "body": {"addressInformation": {"shipping_address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}, "shipping_method_code": "sample", "shipping_carrier_code": "sample"}}}
-  negotiableCarts.getCartIdTotals:
+  negotiableCarts.getTotals:
     args: {"cartId": 1}
-  negotiableQuote.getAttachmentContent:
+  negotiableQuote.getAttachment:
     args: {"attachmentIds": [1]}
-  negotiableQuote.postDecline:
+  negotiableQuote.decline:
     args: {"body": {"quoteId": 1, "reason": "sample"}}
-  negotiableQuote.postDraft:
+  negotiableQuote.createDraft:
     args: {"body": {"customerId": 1}}
-  negotiableQuote.postPricesUpdated:
+  negotiableQuote.refreshPrices:
     args: {"body": {"quoteIds": [1]}}
-  negotiableQuote.postRequest:
+  negotiableQuote.request:
     args: {"body": {"quoteId": 1, "quoteName": "sample"}}
-  negotiableQuote.postSubmitToCustomer:
+  negotiableQuote.submitToCustomer:
     args: {"body": {"quoteId": 1}}
-  negotiableQuote.postNegotiableQuoteIdDuplicate:
+  negotiableQuote.duplicate:
     args: {"negotiableQuoteId": 1}
-  negotiableQuote.getQuoteIdComments:
+  negotiableQuote.listComments:
     args: {"quoteId": 1}
-  negotiableQuote.putQuoteIdShippingMethod:
+  negotiableQuote.setShippingMethod:
     args: {"quoteId": 1, "body": {"shippingMethod": "sample"}}
-  negotiableQuoteTemplate.getAll:
-    args: {}
-  negotiableQuoteTemplate.postDraft:
+  negotiableQuoteTemplate.list:
+    args: {"searchCriteria[pageSize]": 20}
+  negotiableQuoteTemplate.createDraft:
     args: {"body": {"customerId": 1}}
-  negotiableQuoteTemplate.postGenerateQuote:
+  negotiableQuoteTemplate.generateQuote:
     args: {"body": {"templateId": 1}}
-  negotiableQuoteTemplate.getReferenceDocumentLink:
-    args: {}
-  negotiableQuoteTemplate.getReferenceDocumentLinkLinkId:
+  negotiableQuoteTemplate.listReferenceLinks:
+    args: {"searchCriteria[pageSize]": 20}
+  negotiableQuoteTemplate.getReferenceLink:
     args: {"linkId": 1}
-  negotiableQuoteTemplate.postRequest:
+  negotiableQuoteTemplate.request:
     args: {"body": {"quoteId": 1}}
-  negotiableQuoteTemplate.getTemplateId:
+  negotiableQuoteTemplate.get:
     args: {"templateId": 1}
-  order.postNotifyordersarereadyforpickup:
+  orders.notifyReadyForPickup:
     args: {"body": {"orderIds": [1]}}
-  order.postOrderIdInvoice:
+  orders.createInvoice:
     args: {"orderId": 1, "body": {}}
-  order.postOrderIdRefund:
+  orders.refund:
     args: {"orderId": 1, "body": {}}
-  order.postOrderIdShip:
+  orders.ship:
     args: {"orderId": 1, "body": {}}
-  orders.getAll:
-    args: {}
-  orders.postAll:
+  orders.list:
+    args: {"searchCriteria[pageSize]": 20}
+  orders.create:
     args: {"body": {"entity": {"base_grand_total": 1, "customer_email": "sample", "grand_total": 1, "items": [{"sku": "sample"}]}}}
-  orders.putCreate:
+  orders.place:
     args: {"body": {"entity": {"base_grand_total": 1, "customer_email": "sample", "grand_total": 1, "items": [{"sku": "sample"}]}}}
-  orders.getItems:
-    args: {}
-  orders.getItemsId:
+  orders.listItems:
+    args: {"searchCriteria[pageSize]": 20}
+  orders.getItem:
     args: {"id": 1}
-  orders.getId:
+  orders.get:
     args: {"id": 1}
-  orders.postIdCancel:
+  orders.cancel:
     args: {"id": 1}
-  orders.postIdComments:
+  orders.addComment:
     args: {"id": 1, "body": {"statusHistory": {"comment": "sample", "is_customer_notified": 1, "is_visible_on_front": 1, "parent_id": 1}}}
-  orders.getIdComments:
+  orders.listComments:
     args: {"id": 1}
-  orders.postIdHold:
+  orders.hold:
     args: {"id": 1}
-  orders.getIdStatuses:
+  orders.listStatuses:
     args: {"id": 1}
-  orders.postIdUnhold:
+  orders.unhold:
     args: {"id": 1}
-  orders.putParentId:
+  orders.update:
     args: {"parent_id": "123456789", "body": {"entity": {"address_type": "sample", "city": "sample", "country_id": "123456789", "firstname": "sample", "lastname": "sample", "postcode": "sample", "telephone": "sample"}}}
-  productsRenderInfo.getAll:
-    args: {"storeId": 1, "currencyCode": "sample"}
-  products.postAttributesets:
+  productsRenderInfo.list:
+    args: {"storeId": 1, "currencyCode": "sample", "searchCriteria[pageSize]": 20}
+  products.createAttributeSet:
     args: {"body": {"attributeSet": {"attribute_set_name": "sample", "sort_order": 1}, "skeletonId": 1}}
-  products.postAttributesetsAttributes:
+  products.assignAttribute:
     args: {"body": {"attributeSetId": 1, "attributeGroupId": 1, "attributeCode": "sample", "sortOrder": 1}}
-  products.postAttributesetsGroups:
+  products.createAttributeGroup:
     args: {"body": {"group": {}}}
-  products.getAttributesetsGroupsList:
-    args: {}
-  products.deleteAttributesetsGroupsGroupId:
+  products.listAttributeGroups:
+    args: {"searchCriteria[pageSize]": 20}
+  products.deleteAttributeGroup:
     args: {"groupId": 1}
-  products.getAttributesetsSetsList:
-    args: {}
-  products.getAttributesetsAttributeSetId:
+  products.listAttributeSets:
+    args: {"searchCriteria[pageSize]": 20}
+  products.getAttributeSet:
     args: {"attributeSetId": 1}
-  products.deleteAttributesetsAttributeSetId:
+  products.deleteAttributeSet:
     args: {"attributeSetId": 1}
-  products.putAttributesetsAttributeSetId:
+  products.updateAttributeSet:
     args: {"attributeSetId": "123456789", "body": {"attributeSet": {"attribute_set_name": "sample", "sort_order": 1}}}
-  products.getAttributesetsAttributeSetIdAttributes:
+  products.listSetAttributes:
     args: {"attributeSetId": "123456789"}
-  products.deleteAttributesetsAttributeSetIdAttributesAttributeCode:
+  products.removeAttributeFromSet:
     args: {"attributeSetId": "123456789", "attributeCode": "sample"}
-  products.putAttributesetsAttributeSetIdGroups:
+  products.updateAttributeGroup:
     args: {"attributeSetId": "123456789", "body": {"group": {}}}
-  products.getAttributes:
-    args: {}
-  products.postAttributes:
+  products.listAttributes:
+    args: {"searchCriteria[pageSize]": 20}
+  products.createAttribute:
     args: {"body": {"attribute": {"attribute_code": "sample", "frontend_input": "sample", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
-  products.getAttributesTypes:
+  products.listAttributeTypes:
     args: {}
-  products.getAttributesAttributeCode:
+  products.getAttribute:
     args: {"attributeCode": "sample"}
-  products.putAttributesAttributeCode:
+  products.updateAttribute:
     args: {"attributeCode": "sample", "body": {"attribute": {"attribute_code": "sample", "frontend_input": "sample", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
-  products.deleteAttributesAttributeCode:
+  products.deleteAttribute:
     args: {"attributeCode": "sample"}
-  products.getAttributesAttributeCodeIsfilterable:
+  products.getFilterability:
     args: {"attributeCode": "sample"}
-  products.putAttributesAttributeCodeIsfilterableIsFilterable:
+  products.setFilterability:
     args: {"attributeCode": "sample", "isFilterable": 1}
-  products.getAttributesAttributeCodeOptions:
+  products.listAttributeOptions:
     args: {"attributeCode": "sample"}
-  products.postAttributesAttributeCodeOptions:
+  products.addAttributeOption:
     args: {"attributeCode": "sample", "body": {"option": {"label": "sample", "value": "sample"}}}
-  products.deleteAttributesAttributeCodeOptionsOptionId:
+  products.deleteAttributeOption:
     args: {"attributeCode": "sample", "optionId": "123456789"}
-  products.putAttributesAttributeCodeOptionsOptionId:
+  products.updateAttributeOption:
     args: {"attributeCode": "sample", "optionId": 1, "body": {"option": {"label": "sample", "value": "sample"}}}
-  products.postBaseprices:
+  products.setBasePrices:
     args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "sample"}]}}
-  products.postBasepricesinformation:
+  products.getBasePrices:
     args: {"body": {"skus": ["sample"]}}
-  products.postCost:
+  products.setCosts:
     args: {"body": {"prices": [{"cost": 1, "store_id": 1, "sku": "sample"}]}}
-  products.postCostdelete:
+  products.deleteCosts:
     args: {"body": {"skus": ["sample"]}}
-  products.postCostinformation:
+  products.getCosts:
     args: {"body": {"skus": ["sample"]}}
-  products.getLinksTypes:
+  products.listLinkTypes:
     args: {}
-  products.getLinksTypeAttributes:
+  products.listLinkAttributes:
     args: {"type": "sample"}
-  products.postOptions:
+  products.createOption:
     args: {"body": {"option": {"product_sku": "sample", "title": "sample", "type": "sample", "sort_order": 1, "is_require": true}}}
-  products.getOptionsTypes:
+  products.listOptionTypes:
     args: {}
-  products.putOptionsOptionId:
+  products.updateOption:
     args: {"optionId": "123456789", "body": {"option": {"product_sku": "sample", "title": "sample", "type": "sample", "sort_order": 1, "is_require": true}}}
-  products.postSpecialprice:
+  products.setSpecialPrices:
     args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "sample", "price_from": "sample", "price_to": "sample"}]}}
-  products.postSpecialpricedelete:
+  products.deleteSpecialPrices:
     args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "sample", "price_from": "sample", "price_to": "sample"}]}}
-  products.postSpecialpriceinformation:
+  products.getSpecialPrices:
     args: {"body": {"skus": ["sample"]}}
-  products.postTierprices:
+  products.setTierPrices:
     args: {"body": {"prices": [{"price": 1, "price_type": "sample", "website_id": 1, "sku": "sample", "customer_group": "sample", "quantity": 1}]}}
-  products.putTierprices:
+  products.replaceTierPrices:
     args: {"body": {"prices": [{"price": 1, "price_type": "sample", "website_id": 1, "sku": "sample", "customer_group": "sample", "quantity": 1}]}}
-  products.postTierpricesdelete:
+  products.deleteTierPrices:
     args: {"body": {"prices": [{"price": 1, "price_type": "sample", "website_id": 1, "sku": "sample", "customer_group": "sample", "quantity": 1}]}}
-  products.postTierpricesinformation:
+  products.getTierPrices:
     args: {"body": {"skus": ["sample"]}}
-  products.getTypes:
+  products.listTypes:
     args: {}
-  products.putProductSkuStockItemsItemId:
+  products.updateStockItem:
     args: {"productSku": "sample", "itemId": "123456789", "body": {"stockItem": {"qty": 1, "is_in_stock": true, "is_qty_decimal": true, "show_default_notification_message": true, "use_config_min_qty": true, "min_qty": 1, "use_config_min_sale_qty": 1, "min_sale_qty": 1, "use_config_max_sale_qty": true, "max_sale_qty": 1, "use_config_backorders": true, "backorders": 1, "use_config_notify_stock_qty": true, "notify_stock_qty": 1, "use_config_qty_increments": true, "qty_increments": 1, "use_config_enable_qty_inc": true, "enable_qty_increments": true, "use_config_manage_stock": true, "manage_stock": true, "low_stock_date": "sample", "is_decimal_divided": true, "stock_status_changed_auto": 1}}}
-  products.putSku:
+  products.update:
     args: {"sku": "sample", "body": {"product": {"sku": "sample"}}}
-  products.deleteSku:
+  products.delete:
     args: {"sku": "sample"}
-  products.getSku:
+  products.get:
     args: {"sku": "sample"}
-  products.getSkuGrouppricesCustomerGroupIdTiers:
+  products.listTierPrices:
     args: {"sku": "sample", "customerGroupId": "123456789"}
-  products.deleteSkuGrouppricesCustomerGroupIdTiersQty:
+  products.deleteTierPrice:
     args: {"sku": "sample", "customerGroupId": "123456789", "qty": 1}
-  products.postSkuGrouppricesCustomerGroupIdTiersQtyPricePrice:
+  products.setTierPrice:
     args: {"sku": "sample", "customerGroupId": "123456789", "price": 1, "qty": 1}
-  products.postSkuLinks:
+  products.addLinks:
     args: {"sku": "sample", "body": {"items": [{"sku": "sample", "link_type": "sample", "linked_product_sku": "sample", "linked_product_type": "sample", "position": 1}]}}
-  products.putSkuLinks:
+  products.replaceLinks:
     args: {"sku": "sample", "body": {"entity": {"sku": "sample", "link_type": "sample", "linked_product_sku": "sample", "linked_product_type": "sample", "position": 1}}}
-  products.getSkuLinksType:
+  products.listLinks:
     args: {"sku": "sample", "type": "sample"}
-  products.deleteSkuLinksTypeLinkedProductSku:
+  products.deleteLink:
     args: {"sku": "sample", "type": "sample", "linkedProductSku": "sample"}
-  products.getSkuOptions:
+  products.listOptions:
     args: {"sku": "sample"}
-  products.getSkuOptionsOptionId:
+  products.getOption:
     args: {"sku": "sample", "optionId": 1}
-  products.deleteSkuOptionsOptionId:
+  products.deleteOption:
     args: {"sku": "sample", "optionId": 1}
-  products.postSkuWebsites:
+  products.addWebsite:
     args: {"sku": "sample", "body": {"productWebsiteLink": {"sku": "sample", "website_id": 1}}}
-  products.putSkuWebsites:
+  products.replaceWebsites:
     args: {"sku": "sample", "body": {"productWebsiteLink": {"sku": "sample", "website_id": 1}}}
-  products.deleteSkuWebsitesWebsiteId:
+  products.removeWebsite:
     args: {"sku": "sample", "websiteId": 1}
-  purchaseOrderCarts.postCartIdBillingaddress:
+  purchaseOrderCarts.setBillingAddress:
     args: {"cartId": 1, "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  purchaseOrderCarts.postCartIdEstimateshippingmethods:
+  purchaseOrderCarts.estimateShippingMethods:
     args: {"cartId": "123456789", "body": {"address": {"region": "sample", "region_id": 1, "region_code": "sample", "country_id": "123456789", "street": ["sample"], "telephone": "sample", "postcode": "sample", "city": "sample", "firstname": "sample", "lastname": "sample", "email": "customer@example.org"}}}
-  purchaseOrderCarts.postCartIdEstimateshippingmethodsbyaddressid:
+  purchaseOrderCarts.estimateShippingMethodsByAddress:
     args: {"cartId": 1, "body": {"addressId": 1}}
-  purchaseOrderCarts.getCartIdTotals:
+  purchaseOrderCarts.getTotals:
     args: {"cartId": 1}
-  requisitionLists.postRequisitionLists:
+  requisitionLists.create:
     args: {"body": {"requisitionList": {"id": 1, "customer_id": 1, "name": "sample", "updated_at": "sample", "description": "sample", "items": [{"id": 1, "sku": "sample", "requisition_list_id": 1, "qty": 1, "options": [{}], "store_id": 1, "added_at": "sample"}]}}}
-  returns.postAll:
+  returns.create:
     args: {"body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "sample", "customer_custom_email": "sample", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "sample", "condition": "sample", "resolution": "sample", "status": "sample"}], "status": "sample", "comments": [{"comment": "sample", "rma_entity_id": 1, "created_at": "sample", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "sample", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "sample", "carrier_title": "sample", "carrier_code": "sample"}]}}}
-  returns.getAll:
-    args: {}
-  returns.getId:
+  returns.list:
+    args: {"searchCriteria[pageSize]": 20}
+  returns.get:
     args: {"id": 1}
-  returns.deleteId:
+  returns.delete:
     args: {"id": "123456789", "body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "sample", "customer_custom_email": "sample", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "sample", "condition": "sample", "resolution": "sample", "status": "sample"}], "status": "sample", "comments": [{"comment": "sample", "rma_entity_id": 1, "created_at": "sample", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "sample", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "sample", "carrier_title": "sample", "carrier_code": "sample"}]}}}
-  returns.putId:
+  returns.update:
     args: {"id": "123456789", "body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "sample", "customer_custom_email": "sample", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "sample", "condition": "sample", "resolution": "sample", "status": "sample"}], "status": "sample", "comments": [{"comment": "sample", "rma_entity_id": 1, "created_at": "sample", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "sample", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "sample", "carrier_title": "sample", "carrier_code": "sample"}]}}}
-  returns.postIdComments:
+  returns.addComment:
     args: {"id": "123456789", "body": {"data": {"comment": "sample", "rma_entity_id": 1, "created_at": "sample", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "sample", "admin": true}}}
-  returns.getIdComments:
+  returns.listComments:
     args: {"id": 1}
-  returns.getIdLabels:
+  returns.listLabels:
     args: {"id": 1}
-  returns.postIdTrackingnumbers:
+  returns.addTrackingNumber:
     args: {"id": 1, "body": {"track": {"entity_id": 1, "rma_entity_id": 1, "track_number": "sample", "carrier_title": "sample", "carrier_code": "sample"}}}
-  returns.getIdTrackingnumbers:
+  returns.listTrackingNumbers:
     args: {"id": 1}
-  returns.deleteIdTrackingnumbersTrackId:
+  returns.deleteTrackingNumber:
     args: {"id": 1, "trackId": 1}
-  returnsAttributeMetadata.getAll:
+  returnsAttributeMetadata.list:
     args: {}
-  returnsAttributeMetadata.getCustom:
+  returnsAttributeMetadata.listCustomFields:
     args: {}
-  returnsAttributeMetadata.getFormFormCode:
+  returnsAttributeMetadata.getForm:
     args: {"formCode": "sample"}
-  returnsAttributeMetadata.getAttributeCode:
+  returnsAttributeMetadata.get:
     args: {"attributeCode": "sample"}
-  salesRules.postAll:
+  salesRules.create:
     args: {"body": {"rule": {"website_ids": [1], "customer_group_ids": [1], "uses_per_customer": 1, "is_active": true, "stop_rules_processing": true, "is_advanced": true, "sort_order": 1, "discount_amount": 1, "discount_step": 1, "apply_to_shipping": true, "times_used": 1, "is_rss": true, "coupon_type": "sample", "use_auto_generation": true, "uses_per_coupon": 1}}}
-  salesRules.getSearch:
-    args: {}
-  salesRules.getRuleId:
+  salesRules.search:
+    args: {"searchCriteria[pageSize]": 20}
+  salesRules.get:
     args: {"ruleId": 1}
-  salesRules.putRuleId:
+  salesRules.update:
     args: {"ruleId": "123456789", "body": {"rule": {"website_ids": [1], "customer_group_ids": [1], "uses_per_customer": 1, "is_active": true, "stop_rules_processing": true, "is_advanced": true, "sort_order": 1, "discount_amount": 1, "discount_step": 1, "apply_to_shipping": true, "times_used": 1, "is_rss": true, "coupon_type": "sample", "use_auto_generation": true, "uses_per_coupon": 1}}}
-  salesRules.deleteRuleId:
+  salesRules.delete:
     args: {"ruleId": 1}
-  search.getAll:
-    args: {}
-  sharedCatalog.postAll:
+  search.query:
+    args: {"searchCriteria[pageSize]": 20}
+  sharedCatalog.create:
     args: {"body": {"sharedCatalog": {"name": "sample", "description": "sample", "customer_group_id": 1, "type": 1, "created_at": "sample", "created_by": 1, "store_id": 1, "tax_class_id": 1}}}
-  sharedCatalog.getAll:
-    args: {}
-  sharedCatalog.putId:
+  sharedCatalog.list:
+    args: {"searchCriteria[pageSize]": 20}
+  sharedCatalog.update:
     args: {"id": "123456789", "body": {"sharedCatalog": {"name": "sample", "description": "sample", "customer_group_id": 1, "type": 1, "created_at": "sample", "created_by": 1, "store_id": 1, "tax_class_id": 1}}}
-  sharedCatalog.postIdAssignCategories:
+  sharedCatalog.assignCategories:
     args: {"id": 1, "body": {"categories": [{}]}}
-  sharedCatalog.postIdAssignProducts:
+  sharedCatalog.assignProducts:
     args: {"id": 1, "body": {"products": [{"sku": "sample"}]}}
-  sharedCatalog.getIdCategories:
+  sharedCatalog.listCategories:
     args: {"id": 1}
-  sharedCatalog.getIdProducts:
+  sharedCatalog.listProducts:
     args: {"id": 1}
-  sharedCatalog.postIdUnassignCategories:
+  sharedCatalog.unassignCategories:
     args: {"id": 1, "body": {"categories": [{}]}}
-  sharedCatalog.postIdUnassignProducts:
+  sharedCatalog.unassignProducts:
     args: {"id": 1, "body": {"products": [{"sku": "sample"}]}}
-  sharedCatalog.getSharedCatalogId:
+  sharedCatalog.get:
     args: {"sharedCatalogId": 1}
-  sharedCatalog.deleteSharedCatalogId:
+  sharedCatalog.delete:
     args: {"sharedCatalogId": 1}
-  sharedCatalog.postSharedCatalogIdAssignCompanies:
+  sharedCatalog.assignCompanies:
     args: {"sharedCatalogId": 1, "body": {"companies": [{"street": ["sample"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "sample", "rejected_at": "sample", "super_user_id": 1}]}}
-  sharedCatalog.getSharedCatalogIdCompanies:
+  sharedCatalog.listCompanies:
     args: {"sharedCatalogId": 1}
-  sharedCatalog.postSharedCatalogIdUnassignCompanies:
+  sharedCatalog.unassignCompanies:
     args: {"sharedCatalogId": 1, "body": {"companies": [{"street": ["sample"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "sample", "rejected_at": "sample", "super_user_id": 1}]}}
-  shipment.postAll:
+  shipments.create:
     args: {"body": {"entity": {"order_id": 1, "items": [{"order_item_id": 1, "qty": 1}], "tracks": [{"order_id": 1, "parent_id": 1, "weight": 1, "qty": 1, "description": "sample", "track_number": "sample", "title": "sample", "carrier_code": "sample"}], "comments": [{"is_customer_notified": 1, "parent_id": 1, "comment": "sample", "is_visible_on_front": 1}]}}}
-  shipment.postTrack:
+  shipments.addTracking:
     args: {"body": {"entity": {"order_id": 1, "parent_id": 1, "weight": 1, "qty": 1, "description": "sample", "track_number": "sample", "title": "sample", "carrier_code": "sample"}}}
-  shipment.deleteTrackId:
+  shipments.deleteTracking:
     args: {"id": 1}
-  shipment.getId:
+  shipments.get:
     args: {"id": 1}
-  shipment.getIdComments:
+  shipments.listComments:
     args: {"id": 1}
-  shipment.postIdComments:
+  shipments.addComment:
     args: {"id": "123456789", "body": {"entity": {"is_customer_notified": 1, "parent_id": 1, "comment": "sample", "is_visible_on_front": 1}}}
-  shipment.getIdLabel:
+  shipments.getLabel:
     args: {"id": 1}
-  shipments.getAll:
-    args: {}
-  stockItems.getLowStock:
+  shipments.list:
+    args: {"searchCriteria[pageSize]": 20}
+  stockItems.listLowStock:
     args: {"scopeId": 1, "qty": 1, "pageSize": 1}
-  stockItems.getProductSku:
+  stockItems.get:
     args: {"productSku": "sample"}
-  stockStatuses.getProductSku:
+  stockStatuses.get:
     args: {"productSku": "sample"}
-  store.getStoreConfigs:
+  store.listConfigs:
     args: {}
-  store.getStoreGroups:
+  store.listGroups:
     args: {}
-  store.getStoreViews:
+  store.listViews:
     args: {}
-  store.getWebsites:
+  store.listWebsites:
     args: {}
-  taxClasses.postAll:
+  taxClasses.create:
     args: {"body": {"taxClass": {"class_name": "sample", "class_type": "sample"}}}
-  taxClasses.getSearch:
-    args: {}
-  taxClasses.putClassId:
+  taxClasses.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxClasses.update:
     args: {"classId": "123456789", "body": {"taxClass": {"class_name": "sample", "class_type": "sample"}}}
-  taxClasses.getTaxClassId:
+  taxClasses.get:
     args: {"taxClassId": 1}
-  taxClasses.deleteTaxClassId:
+  taxClasses.delete:
     args: {"taxClassId": 1}
-  taxRates.postAll:
+  taxRates.create:
     args: {"body": {"taxRate": {"tax_country_id": "123456789", "rate": 1, "code": "sample"}}}
-  taxRates.putAll:
+  taxRates.update:
     args: {"body": {"taxRate": {"tax_country_id": "123456789", "rate": 1, "code": "sample"}}}
-  taxRates.getSearch:
-    args: {}
-  taxRates.getRateId:
+  taxRates.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxRates.get:
     args: {"rateId": 1}
-  taxRates.deleteRateId:
+  taxRates.delete:
     args: {"rateId": 1}
-  taxRules.postAll:
+  taxRules.create:
     args: {"body": {"rule": {"code": "sample", "priority": 1, "position": 1, "customer_tax_class_ids": [1], "product_tax_class_ids": [1], "tax_rate_ids": [1]}}}
-  taxRules.putAll:
+  taxRules.update:
     args: {"body": {"rule": {"code": "sample", "priority": 1, "position": 1, "customer_tax_class_ids": [1], "product_tax_class_ids": [1], "tax_rate_ids": [1]}}}
-  taxRules.getSearch:
-    args: {}
-  taxRules.deleteRuleId:
+  taxRules.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxRules.delete:
     args: {"ruleId": 1}
-  taxRules.getRuleId:
+  taxRules.get:
     args: {"ruleId": 1}
-  team.getAll:
-    args: {}
-  team.getTeamId:
+  team.list:
+    args: {"searchCriteria[pageSize]": 20}
+  team.get:
     args: {"teamId": 1}
-  team.putTeamId:
+  team.update:
     args: {"teamId": "123456789", "body": {"team": {}}}
-  transactions.getAll:
-    args: {}
-  transactions.getId:
+  transactions.list:
+    args: {"searchCriteria[pageSize]": 20}
+  transactions.get:
     args: {"id": 1}
-  carts.getGetV2CartsCartIdCoupons:
+  carts.listCoupons:
     args: {"cartId": 1}
