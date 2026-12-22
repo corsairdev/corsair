@@ -29,16 +29,16 @@ await corsair.socialfetch.api.steam.browseApps({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `game \| dlc \| demo \| software \| video \| hardware \| mod \| series \| music` | No | Only this kind of item. Without it, every kind is listed. |
-| `tags` | `number[]` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. |
-| `excludeTags` | `number[]` | No | Leave out apps with any of these tag ids, comma-separated. |
+| `tags` | `number[] \| string` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. |
+| `excludeTags` | `number[] \| string` | No | Leave out apps with any of these tag ids, comma-separated. |
 | `status` | `released \| coming_soon \| any` | No | `released` (default), `coming_soon` for apps not out yet, or `any`. |
 | `price` | `free \| paid` | No | Only free apps, or only apps that cost money. |
 | `minDiscount` | `number` | No | Only apps discounted by at least this many percent. |
 | `minReviewScore` | `number` | No | Only apps whose Steam review score is at least this, 1 to 9 (9 is overwhelmingly positive). Apps without reviews are left out. |
 | `releasedFrom` | `string` | No | Only apps released on or after this date (UTC). |
 | `releasedTo` | `string` | No | Only apps released on or before this date (UTC). |
-| `contentDescriptors` | `number[]` | No | Only apps with all of these content descriptor ids, e.g. `3` for adult sexual content. |
-| `excludeContentDescriptors` | `number[]` | No | Leave out apps with any of these content descriptor ids. |
+| `contentDescriptors` | `number[] \| string` | No | Only apps with all of these content descriptor ids, e.g. `3` for adult sexual content. |
+| `excludeContentDescriptors` | `number[] \| string` | No | Leave out apps with any of these content descriptor ids. |
 | `parentAppId` | `number \| string` | No | Only DLC and demos of this app. |
 | `sort` | `popular \| name \| appid` | No | `popular` (default) is Steam's popularity order; `name` is A to Z; `appid` is by app id, which is stable and lists the whole catalogue page by page. |
 | `fields` | `compact \| ids` | No | `compact` (default) returns app records; `ids` returns only app ids and allows up to 1,000 per page. |
@@ -907,7 +907,7 @@ await corsair.socialfetch.api.steam.getAppsBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(number \| string)[]` | Yes | Steam app ids, comma-separated, 1 to 100, e.g. `570,730,620`. Duplicates are dropped. |
+| `ids` | `(number \| string)[] \| string` | Yes | Steam app ids, comma-separated, 1 to 100, e.g. `570,730,620`. Duplicates are dropped. |
 | `fields` | `compact \| full` | No | `compact` (default) returns the fields lists use. `full` adds a short description, franchises, platforms, category ids, tags, languages, trailers, screenshots, purchase options and images. |
 | `country` | `string` | No | Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. An app not sold in this country returns `lookupStatus` `not_found` with `unavailableInCountry` true. |
 | `language` | `string` | No | Language of the text: a Steam language name or short code such as `german` or `de`. Default: `en`. |
@@ -1577,7 +1577,7 @@ await corsair.socialfetch.api.steam.searchApps({ query: 'portal' });
 |------|------|----------|-------------|
 | `query` | `string` | No | Words to search the store for, e.g. `portal`. |
 | `category` | `games \| software \| dlc \| demos \| mods \| hardware \| videos \| soundtracks` | No | Only this kind of item. Without it, search covers everything. |
-| `tags` | `number[]` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. Tag ids are in the tags endpoint. |
+| `tags` | `number[] \| string` | No | Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. Tag ids are in the tags endpoint. |
 | `developer` | `string` | No | Only apps by this developer, by name. |
 | `publisher` | `string` | No | Only apps by this publisher, by name. |
 | `sort` | `relevance \| released \| name \| price_low \| price_high \| reviews` | No | `relevance` (default) is Steam's ranking and can reorder between requests, so a walk can repeat rows across pages. `released` (newest first) and `name` (A to Z) are stable; the others are as named. |

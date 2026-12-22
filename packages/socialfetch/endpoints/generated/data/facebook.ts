@@ -263,10 +263,7 @@ export const facebookOperations: Record<string, () => unknown> = {
 					description: 'Public Facebook group URL.',
 				},
 				groupId: {
-					anyOf: [
-						{ type: 'string', minLength: 1, maxLength: 256, pattern: '^\\d+$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Numeric Facebook group id when you have it instead of a full URL.',
 				},
@@ -975,7 +972,7 @@ export const facebookOperations: Record<string, () => unknown> = {
 				allowLongTranscription: {
 					type: 'boolean',
 					description:
-						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base 1), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
+						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base price), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
 				},
 			},
 			required: ['url'],
@@ -1902,12 +1899,10 @@ export const facebookOperations: Record<string, () => unknown> = {
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional start date filter in YYYY-MM-DD format.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional end date filter in YYYY-MM-DD format.',
 				},
 				cursor: {
@@ -2244,8 +2239,6 @@ export const facebookOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 2,
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Optional ISO 639-1 language code (two letters, for example EN, ES or FR) to only return ads in that language.',
 				},
@@ -2261,12 +2254,10 @@ export const facebookOperations: Record<string, () => unknown> = {
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional start date filter in YYYY-MM-DD format.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional end date filter in YYYY-MM-DD format.',
 				},
 				cursor: {
@@ -2464,10 +2455,7 @@ export const facebookOperations: Record<string, () => unknown> = {
 					description: 'Search query text for marketplace listings.',
 				},
 				categoryId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,32}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Optional numeric Marketplace category id. Only listings in that category are returned. Listings report their category as `categoryId`.',
 				},
@@ -2533,15 +2521,20 @@ export const facebookOperations: Record<string, () => unknown> = {
 						'Optional item condition filter for marketplace listings.',
 				},
 				dateListed: {
-					type: 'string',
-					enum: [
-						'1',
-						'7',
-						'30',
-						'all',
-						'last24Hours',
-						'last7Days',
-						'last30Days',
+					anyOf: [
+						{
+							type: 'string',
+							enum: [
+								'1',
+								'7',
+								'30',
+								'all',
+								'last24Hours',
+								'last7Days',
+								'last30Days',
+							],
+						},
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Optional date-listed filter for marketplace listings. `1`/`last24Hours` both mean the last 24 hours, `7`/`last7Days` both mean the last 7 days, and `30`/`last30Days` both mean the last 30 days — these are separate values Facebook accepts for the same window; prefer the named variants (`last24Hours`, `last7Days`, `last30Days`) for clarity. `all` applies no date filter.',
@@ -2724,26 +2717,17 @@ export const facebookOperations: Record<string, () => unknown> = {
 						"Optional city, state, or country text to filter matches by (for example `Austin`, `Seattle, Washington`, or `Texas`). Matches against each candidate's current city, hometown, and profile subtitle across multiple search pages.",
 				},
 				cityId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,30}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Optional numeric Facebook city Page ID for native server-side location filtering (for example `106224666074625` for Austin, Texas or `108424279189115` for New York). Look up city Page IDs with `facebook.searchMarketplaceLocations`.',
 				},
 				employerId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,30}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Optional numeric Facebook employer Page ID for native server-side workplace filtering (for example `20531316728` for Facebook). Look up company Page IDs with `facebook.searchAdLibraryCompanies`.',
 				},
 				schoolId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,30}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Optional numeric Facebook school Page ID for native server-side education filtering (for example `105930651606` for Harvard University).',
 				},

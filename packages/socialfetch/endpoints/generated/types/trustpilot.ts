@@ -13,7 +13,7 @@ export type TrustpilotInputs = {
 		domain: string;
 		sort?: 'recency' | 'relevance';
 		language?: string;
-		stars?: Array<number>;
+		stars?: Array<number> | string;
 		date?: 'last30days' | 'last3months' | 'last6months' | 'last12months';
 		query?: string;
 		topic?: string;

@@ -20,20 +20,22 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				query: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1, maxLength: 100 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'One to five search terms, comma-separated or repeated when a term contains a comma. A topic is `id:` plus a Knowledge Graph id (`id:/m/02vqfm`), as the suggestions endpoint returns it.',
-					items: { type: 'string', minLength: 1, maxLength: 100 },
 				},
 				geo: {
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
-					anyOf: [
-						{ type: 'string', enum: [''] },
-						{ type: 'string', pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$' },
-					],
+					anyOf: [{ type: 'string', enum: [''] }, { type: 'string' }],
 				},
 				category: {
 					type: 'integer',
@@ -50,7 +52,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
@@ -129,20 +130,22 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				query: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1, maxLength: 100 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'One to five search terms, comma-separated or repeated when a term contains a comma. A topic is `id:` plus a Knowledge Graph id (`id:/m/02vqfm`), as the suggestions endpoint returns it.',
-					items: { type: 'string', minLength: 1, maxLength: 100 },
 				},
 				geo: {
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
-					anyOf: [
-						{ type: 'string', enum: [''] },
-						{ type: 'string', pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$' },
-					],
+					anyOf: [{ type: 'string', enum: [''] }, { type: 'string' }],
 				},
 				category: {
 					type: 'integer',
@@ -159,22 +162,26 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				time: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 2,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 2,
+							items: {
+								type: 'string',
+								maxLength: 64,
+								description:
+									'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted).',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'One or two ranges for one term; two must differ. Named `now 1-H`/`4-H`/`1-d`/`7-d`, `today 1-m`/`3-m`/`12-m`/`5-y`, `all`; custom `YYYY-MM-DD YYYY-MM-DD`; named pairs must match in length. Default: `today 12-m`.',
-					items: {
-						type: 'string',
-						maxLength: 64,
-						description:
-							'Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted).',
-					},
 				},
 			},
 			required: ['query'],
@@ -249,10 +256,7 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				geo: {
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
-					anyOf: [
-						{ type: 'string', enum: [''] },
-						{ type: 'string', pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$' },
-					],
+					anyOf: [{ type: 'string', enum: [''] }, { type: 'string' }],
 				},
 				category: {
 					type: 'integer',
@@ -269,7 +273,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
@@ -339,10 +342,7 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				geo: {
 					description:
 						'Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`.',
-					anyOf: [
-						{ type: 'string', enum: [''] },
-						{ type: 'string', pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$' },
-					],
+					anyOf: [{ type: 'string', enum: [''] }, { type: 'string' }],
 				},
 				category: {
 					type: 'integer',
@@ -359,7 +359,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
@@ -460,7 +459,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			properties: {
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
@@ -514,13 +512,11 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			properties: {
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description: 'Only the places of this country, e.g. `US`.',
 				},
 				level: {
@@ -594,7 +590,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$',
 					description:
 						'Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`.',
 				},
@@ -658,7 +653,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			properties: {
 				geo: {
 					type: 'string',
-					pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$',
 					description:
 						'Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 				},
@@ -793,7 +787,6 @@ export const googleTrendsOperations: Record<string, () => unknown> = {
 			properties: {
 				geo: {
 					type: 'string',
-					pattern: '^[A-Z]{2}(?:-[A-Z0-9]{1,3}){0,2}$',
 					description:
 						'Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`.',
 				},

@@ -16,7 +16,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				postId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Post id (a question or an answer) on the chosen site, e.g. `11227902`.',
@@ -53,17 +53,22 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: {
+								anyOf: [
+									{ type: 'integer', maximum: 2147483647 },
+									{ type: 'string', minLength: 1 },
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Post (question or answer) ids, comma-separated, 1 to 100, e.g. `11227809,11227902`. Duplicates are dropped.',
-					items: {
-						anyOf: [
-							{ type: 'integer', maximum: 2147483647 },
-							{ type: 'string', pattern: '^\\d+$' },
-						],
-					},
 				},
 				site: {
 					type: 'string',
@@ -130,7 +135,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				questionId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Question id on the chosen site, e.g. `11227809`.',
 				},
@@ -140,10 +145,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"Extra parts to return with the question: `answers`, `comments` (the question's comments, and each answer's when `answers` is also asked for), or both, comma-separated. Default: neither.",
-					items: { type: 'string' },
 				},
 			},
 			required: ['questionId'],
@@ -180,17 +187,22 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: {
+								anyOf: [
+									{ type: 'integer', maximum: 2147483647 },
+									{ type: 'string', minLength: 1 },
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Question ids, comma-separated, 1 to 100, e.g. `11227809,927358`. Duplicates are dropped.',
-					items: {
-						anyOf: [
-							{ type: 'integer', maximum: 2147483647 },
-							{ type: 'string', pattern: '^\\d+$' },
-						],
-					},
 				},
 				site: {
 					type: 'string',
@@ -198,10 +210,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Extra parts to return with each question: `answers`, `comments`, or both, comma-separated. Default: neither. With either, a request takes at most 10 ids.',
-					items: { type: 'string' },
 				},
 			},
 			required: ['ids'],
@@ -241,10 +255,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 35,
-					pattern: '^[^\\s;,%/?&=]+$',
-					description:
-						'Tag name, e.g. `python`. Encode `#` and `+` in the URL: `c%23`, `c%2B%2B`.',
+					description: 'Tag name, e.g. `python`. For example `c#` or `c++`.',
 				},
 				site: {
 					type: 'string',
@@ -252,10 +263,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"Which parts to return, comma-separated: `wiki` (the tag's description), `synonyms`, `related` (tags used together) and `topAnswerers` (best answerers of all time). Default: all four. Each adds to the response time.",
-					items: { type: 'string' },
 				},
 			},
 			required: ['tag'],
@@ -338,7 +351,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -372,17 +385,22 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: {
+								anyOf: [
+									{ type: 'integer', maximum: 2147483647 },
+									{ type: 'string', minLength: 1 },
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'User ids, comma-separated, 1 to 100, e.g. `22656,1144035`. Duplicates are dropped. `-1` is the Community user.',
-					items: {
-						anyOf: [
-							{ type: 'integer', maximum: 2147483647 },
-							{ type: 'string', pattern: '^\\d+$' },
-						],
-					},
 				},
 				site: {
 					type: 'string',
@@ -426,7 +444,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				postId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Post id (a question or an answer) on the chosen site, e.g. `11227902`.',
@@ -475,7 +493,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				postId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Post id (a question or an answer) on the chosen site, e.g. `11227902`.',
@@ -574,7 +592,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				postId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Post id (a question or an answer) on the chosen site, e.g. `11227902`.',
@@ -585,14 +603,26 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all.',
 				},
 				types: {
-					type: 'array',
-					maxItems: 6,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 6,
+							items: {
+								type: 'string',
+								enum: [
+									'answer',
+									'comment',
+									'history',
+									'review',
+									'vote',
+									'other',
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only these kinds of event, comma-separated: `answer`, `comment`, `history`, `review`, `vote`, `other`. Default: all.',
-					items: {
-						type: 'string',
-						enum: ['answer', 'comment', 'history', 'review', 'vote', 'other'],
-					},
 				},
 				limit: {
 					type: 'integer',
@@ -704,7 +734,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				questionId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Question id on the chosen site, e.g. `11227809`.',
 				},
@@ -725,9 +755,11 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 					description: 'Direction of the sort: `desc` (default) or `asc`.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description: "`comments` adds each answer's comments. Default: none.",
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',
@@ -811,17 +843,17 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 					description: 'Direction of the sort: `desc` (default) or `asc`.',
 				},
 				tagged: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only questions that carry all of these tags, comma-separated, up to 5, e.g. `python,pandas`.',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 35,
-						pattern: '^[^\\s;,%/?&=]+$',
-					},
 				},
 				unanswered: {
 					type: 'boolean',
@@ -851,10 +883,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Only questions asked before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`body` adds the question text (HTML and Markdown) to each row. Default: none.',
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',
@@ -1085,7 +1119,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1107,10 +1141,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 					description: 'Direction of the sort: `desc` (default) or `asc`.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`body` adds the answer text (HTML and Markdown) to each row. Default: none.',
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',
@@ -1174,7 +1210,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1278,7 +1314,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1362,7 +1398,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1384,10 +1420,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 					description: 'Direction of the sort: `desc` (default) or `asc`.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`body` adds the question text (HTML and Markdown) to each row. Default: none.',
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',
@@ -1449,7 +1487,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1536,7 +1574,7 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				memberId: {
 					anyOf: [
 						{ type: 'integer', minimum: -1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'User id on the chosen site, e.g. `22656`. `-1` is the Community user.',
@@ -1654,30 +1692,30 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 					description: 'Text that must be in the question body.',
 				},
 				tagged: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only questions that carry all of these tags, comma-separated, up to 5.',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 35,
-						pattern: '^[^\\s;,%/?&=]+$',
-					},
 				},
 				notTagged: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Leave out questions that carry any of these tags, comma-separated, up to 5.',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 35,
-						pattern: '^[^\\s;,%/?&=]+$',
-					},
 				},
 				user: {
 					type: 'integer',
@@ -1734,10 +1772,12 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'`full` (default) returns questions. `excerpt` returns the questions and answers that match, each with a highlighted snippet.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`body` adds the question text (HTML and Markdown) to each row in `full` mode. Default: none.',
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',
@@ -1843,8 +1883,6 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 				tagged: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 35,
-					pattern: '^[^\\s;,%/?&=]+$',
 					description: 'Only questions with this tag.',
 				},
 				site: {
@@ -1956,9 +1994,11 @@ export const stackOverflowOperations: Record<string, () => unknown> = {
 						'Only users with at most this reputation. Needs `sort` of `reputation`.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description: "`about` adds each user's profile text. Default: none.",
-					items: { type: 'string' },
 				},
 				limit: {
 					type: 'integer',

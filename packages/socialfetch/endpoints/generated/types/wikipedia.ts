@@ -178,7 +178,7 @@ export type WikipediaInputs = {
 	'wikipedia.getPage': {
 		title: string;
 		lang?: string;
-		include?: Array<'links' | 'assessments' | 'pageviews'>;
+		include?: Array<'links' | 'assessments' | 'pageviews'> | string;
 	};
 	'wikipedia.getPageContent': {
 		title: string;
@@ -200,7 +200,7 @@ export type WikipediaInputs = {
 		agent?: 'user' | 'spider' | 'automated' | 'all-agents';
 	};
 	'wikipedia.getPages': {
-		titles: Array<string>;
+		titles: Array<string> | string;
 		lang?: string;
 	};
 	'wikipedia.getSitePageviews': {
@@ -217,8 +217,8 @@ export type WikipediaInputs = {
 	'wikipedia.getWikidataEntity': {
 		id: string | number;
 		site?: string;
-		languages?: Array<string>;
-		props?: Array<string>;
+		languages?: Array<string> | string;
+		props?: Array<string> | string;
 	};
 	'wikipedia.listCategoryMembers': {
 		title: string;

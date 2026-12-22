@@ -14,16 +14,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				albumId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer album id, for example `302127`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -143,14 +139,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			properties: {
 				upc: {
 					type: 'string',
-					pattern: '^\\d{8,14}$',
 					description:
 						'UPC or EAN barcode of the album, for example `724384960650`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -266,16 +260,16 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Comma-separated Deezer album ids, 1 to 200.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['ids'],
@@ -346,16 +340,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -432,10 +422,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 			},
@@ -463,16 +450,16 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Comma-separated Deezer artist ids, 1 to 200.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['ids'],
@@ -534,17 +521,13 @@ export const deezerOperations: Record<string, () => unknown> = {
 					description: 'Which chart. Default: `tracks`.',
 				},
 				genreId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(0|[1-9]\\d{0,5})$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Genre id from the genres list; `0` (default) is all genres.',
 				},
 				country: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code for the tracks chart, for example `BR`. Only with `type=tracks` and all genres; the other charts follow Deezer's default region.",
 				},
@@ -616,10 +599,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				episodeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer podcast episode id, for example `871770701`.',
 				},
 			},
@@ -677,10 +657,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				eventId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Deezer event id, for example `13515852`. An event id stops resolving after its date, so take a current id from the events list.',
 				},
@@ -807,15 +784,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 				path: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^(home|channels\\/[A-Za-z0-9_\\-/]{1,100})$',
 					description:
 						"Which page: `home`, `channels/explore`, `channels/charts`, `channels/moods`, `channels/genres`, `channels/radios`, `channels/podcasts`, any `channels/{slug}` or a section's `moreTarget`. Default: `home`.",
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -888,16 +862,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				playlistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer playlist id, for example `908622995`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -951,16 +921,16 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Comma-separated Deezer playlist ids, 1 to 200.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['ids'],
@@ -1014,16 +984,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				showId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer podcast show id, for example `1000702442`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -1086,10 +1052,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				stationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer internet radio station id, for example `15202`.',
 				},
 			},
@@ -1136,16 +1099,12 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				trackId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer track id, for example `3135556`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -1173,13 +1132,11 @@ export const deezerOperations: Record<string, () => unknown> = {
 			properties: {
 				isrc: {
 					type: 'string',
-					pattern: '^[A-Z]{2}[A-Z0-9]{3}\\d{7}$',
 					description: 'ISRC of the recording, for example `GBDUW0000059`.',
 				},
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -1203,10 +1160,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				trackId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer track id, for example `3135556`.',
 				},
 			},
@@ -1283,16 +1237,16 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Comma-separated Deezer track ids, 1 to 200.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['ids'],
@@ -1322,10 +1276,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer account id, for example `753546365`.',
 				},
 			},
@@ -1357,10 +1308,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 				role: {
@@ -1434,10 +1382,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `119`.',
 				},
 				type: {
@@ -1447,7 +1392,6 @@ export const deezerOperations: Record<string, () => unknown> = {
 				},
 				near: {
 					type: 'string',
-					pattern: '^-?\\d{1,3}(\\.\\d+)?,-?\\d{1,3}(\\.\\d+)?$',
 					description:
 						'Sort by distance from this point, `latitude,longitude`. Default: soonest first. With `near`, `type` is applied to each page after Deezer sorts by distance, so a page can hold fewer than `limit` events.',
 				},
@@ -1495,10 +1439,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 				limit: {
@@ -1547,10 +1488,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 				limit: {
@@ -1645,10 +1583,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				genreId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(?:0|[1-9]\\d{0,5})$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Genre id from the genres list, or `0` for all genres.',
 				},
 			},
@@ -1678,7 +1613,6 @@ export const deezerOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					nullable: true,
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter language code for editorial text, such as `fr`. Titles and names are not translated. Default: `en`.',
 				},
@@ -1715,10 +1649,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				playlistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer playlist id, for example `908622995`.',
 				},
 				limit: {
@@ -1756,10 +1687,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				radioId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Deezer radio id from the radios list, for example `38305`.',
 				},
@@ -1788,10 +1716,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				genreId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,5}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only the radios of this genre.',
 				},
 			},
@@ -1825,10 +1750,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				artistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer artist id, for example `27`.',
 				},
 			},
@@ -1855,10 +1777,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				showId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer podcast show id, for example `1000702442`.',
 				},
 				limit: {
@@ -1907,10 +1826,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer account id, for example `753546365`.',
 				},
 				kind: {
@@ -1974,10 +1890,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer account id, for example `753546365`.',
 				},
 				kind: {
@@ -2044,10 +1957,7 @@ export const deezerOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Deezer account id, for example `753546365`.',
 				},
 				limit: {

@@ -17,24 +17,12 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				albumId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Album id, e.g. `72157634976795888`. The album must belong to `userId`.',
 				},
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Owner of the album, as an NSID (`8623220@N02`) or a path alias (`bees`). The album must belong to this user.',
 				},
@@ -90,10 +78,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				galleryId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(?:[0-9]+-)?[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Gallery id, e.g. `72157716271339617`.',
 				},
 				cursor: {
@@ -148,16 +133,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Group NSID (`34427469792@N01`) or path alias (`central`).',
 				},
@@ -269,10 +245,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				photoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Photo id, e.g. `2362225867`.',
 				},
 			},
@@ -300,10 +273,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				photoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Photo id, e.g. `2362225867`.',
 				},
 			},
@@ -367,10 +337,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				photoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Photo id, e.g. `2362225867`.',
 				},
 			},
@@ -419,16 +386,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 			},
@@ -662,10 +620,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				galleryId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(?:[0-9]+-)?[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Gallery id, e.g. `72157716271339617`.',
 				},
 				cursor: {
@@ -726,24 +681,12 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Group NSID (`34427469792@N01`) or path alias (`central`).',
 				},
 				topicId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Discussion topic id, e.g. `72157627531743181`.',
 				},
 				cursor: {
@@ -810,16 +753,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Group NSID (`34427469792@N01`) or path alias (`central`).',
 				},
@@ -884,16 +818,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Group NSID (`34427469792@N01`) or path alias (`central`).',
 				},
@@ -1033,10 +958,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				photoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Photo id, e.g. `2362225867`.',
 				},
 				cursor: {
@@ -1096,10 +1018,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				photoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Photo id, e.g. `2362225867`.',
 				},
 				cursor: {
@@ -1176,8 +1095,6 @@ export const flickrOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 140,
-					pattern: '^[^\\s,?#&]+$',
 					description: 'Tag, in any script, e.g. `sunset` or `日本`.',
 				},
 			},
@@ -1213,8 +1130,6 @@ export const flickrOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 140,
-					pattern: '^[^\\s,?#&]+$',
 					description: 'Tag, in any script, e.g. `sunset` or `日本`.',
 				},
 				cursor: {
@@ -1307,16 +1222,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1371,16 +1277,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1434,16 +1331,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1517,16 +1405,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1576,16 +1455,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 			},
@@ -1639,16 +1509,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1703,16 +1564,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -1761,16 +1613,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 			},
@@ -1957,16 +1800,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 						'Latest taken time as in `dates.takenAt`, ISO 8601 or a date (00:00; use `2024-01-31T23:59:59` for a whole day). A time zone or offset is ignored. Pages can hold fewer rows than `limit`.',
 				},
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Only this user photos.',
 				},
 				latitude: {
@@ -2024,16 +1858,7 @@ export const flickrOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				userId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 80,
-							pattern:
-								'^(?:[0-9]{1,20}@N[0-9]{2}|[A-Za-z0-9][A-Za-z0-9._-]{0,79})$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'NSID (`12037949754@N01`) or path alias (`bees`).',
 				},
 				cursor: {
@@ -2059,8 +1884,6 @@ export const flickrOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 140,
-					pattern: '^[^\\s,?#&]+$',
 					description: 'Only photos with this tag.',
 				},
 				query: {

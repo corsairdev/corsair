@@ -15,7 +15,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				include: {
@@ -121,12 +120,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the collection: a user or organization name.',
 				},
 				slug: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$',
 					description:
 						'Collection slug without the owner, e.g. `gemma-4-69ce8ad93186d46744cb42f1`.',
 				},
@@ -160,19 +157,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -280,12 +273,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				config: {
@@ -355,12 +346,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 			},
@@ -483,12 +472,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				number: {
@@ -604,12 +591,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 			},
@@ -638,19 +623,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -875,10 +856,7 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				arxivId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{4}\\.\\d{4,5}(?:v\\d+)?$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'arXiv id of the paper, e.g. `1706.03762`. A version suffix (`v2`) is ignored: Hugging Face keeps one page per paper.',
 				},
@@ -1024,10 +1002,7 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				arxivId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{4}\\.\\d{4,5}(?:v\\d+)?$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'arXiv id of the paper, e.g. `1706.03762`. A version suffix (`v2`) is ignored: Hugging Face keeps one page per paper.',
 				},
@@ -1060,7 +1035,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 			},
@@ -1156,19 +1130,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -1219,19 +1189,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -1351,7 +1317,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				type: {
@@ -1413,7 +1378,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				limit: {
@@ -1576,7 +1540,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				query: {
@@ -1678,19 +1641,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -1772,19 +1731,16 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				date: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'A day, `YYYY-MM-DD`. Not later than today (UTC). Use one of `date`, `week` or `month`.',
 				},
 				week: {
 					type: 'string',
-					pattern: '^\\d{4}-W(?:0[1-9]|[1-4]\\d|5[0-2])$',
 					description:
 						'An ISO week, `YYYY-Www` from `W01` to `W52`, e.g. `2026-W44`. Use one of `date`, `week` or `month`.',
 				},
 				month: {
 					type: 'string',
-					pattern: '^\\d{4}-(?:0[1-9]|1[0-2])$',
 					description:
 						'A month, `YYYY-MM`. Use one of `date`, `week` or `month`.',
 				},
@@ -1795,7 +1751,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				submitter: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only papers this account put on the daily list.',
 				},
 				limit: {
@@ -1840,12 +1795,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				config: {
@@ -1979,12 +1932,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				status: {
@@ -2005,7 +1956,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				author: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only discussions opened by this account.',
 				},
 				query: {
@@ -2100,19 +2050,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				revision: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._/-]*$',
 					description:
 						'Branch, tag or commit. Default: the default branch (`main`).',
 				},
@@ -2221,7 +2167,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				limit: {
@@ -2262,7 +2207,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				cursor: {
@@ -2303,7 +2247,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				provider: {
 					type: 'string',
-					pattern: '^[a-z0-9-]{1,40}$',
 					description: 'Only models this provider serves.',
 				},
 			},
@@ -2386,12 +2329,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Owner of the repository: a user or organization name.',
 				},
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Repository name, without the owner.',
 				},
 				limit: {
@@ -2443,7 +2384,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				limit: {
@@ -2512,7 +2452,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			properties: {
 				name: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Hugging Face user or organization name, e.g. `clem`.',
 				},
 				query: {
@@ -2555,10 +2494,7 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				arxivId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{4}\\.\\d{4,5}(?:v\\d+)?$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'arXiv id of the paper, e.g. `1706.03762`. A version suffix (`v2`) is ignored: Hugging Face keeps one page per paper.',
 				},
@@ -2669,7 +2605,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				group: {
 					type: 'string',
-					pattern: '^[a-z_]{2,30}$',
 					description:
 						'Tag group to list. Models accept groups such as `pipeline_tag`, `library` or `language`; datasets accept groups such as `task_categories`, `modality` or `format`. Unknown groups for the kind are refused.',
 				},
@@ -2819,13 +2754,10 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				owner: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only collections this account curates.',
 				},
 				item: {
 					type: 'string',
-					pattern:
-						'^(?:models|datasets|spaces)\\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$|^papers\\/[A-Za-z0-9./-]{1,40}$',
 					description:
 						'Only collections that contain this item, e.g. `models/openai-community/gpt2` or `papers/1706.03762`.',
 				},
@@ -2891,24 +2823,19 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				author: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only repositories owned by this user or organization.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_-]{1,20}$',
 					description: 'Language code tag, e.g. `en`.',
 				},
 				license: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_.+-]{1,60}$',
 					description: 'Licence id, e.g. `apache-2.0` or `cc-by-4.0`.',
 				},
 				tags: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 400,
-					pattern: '^[A-Za-z0-9_.:/+-]+(,[A-Za-z0-9_.:/+-]+)*$',
 					description:
 						'Comma-separated tags the repository must all have, e.g. `text-classification,pytorch` or `license:mit`.',
 				},
@@ -2984,7 +2911,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				author: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only kernels owned by this account.',
 				},
 				limit: {
@@ -3048,43 +2974,34 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				author: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only repositories owned by this user or organization.',
 				},
 				pipelineTag: {
 					type: 'string',
-					pattern: '^[a-z0-9-]{1,60}$',
 					description:
 						'Task, e.g. `text-generation` or `text-to-image`. List them with the tags endpoint.',
 				},
 				library: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_.-]{1,60}$',
 					description:
 						'Library tag, e.g. `transformers`, `diffusers` or `gguf`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_-]{1,20}$',
 					description: 'Language code tag, e.g. `en` or `ja`.',
 				},
 				license: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_.+-]{1,60}$',
 					description: 'Licence id, e.g. `apache-2.0` or `mit`.',
 				},
 				tags: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 400,
-					pattern: '^[A-Za-z0-9_.:/+-]+(,[A-Za-z0-9_.:/+-]+)*$',
 					description:
 						'Comma-separated tags the repository must all have, e.g. `text-classification,pytorch` or `license:mit`.',
 				},
 				baseModel: {
 					type: 'string',
-					pattern:
-						'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description:
 						'Only models built from this base model. Use with `relation`.',
 				},
@@ -3101,18 +3018,15 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				inferenceProvider: {
 					type: 'string',
-					pattern: '^[a-z0-9-]{1,40}$',
 					description:
 						'Only models a hosted inference provider serves: a provider id, or `all` for any provider.',
 				},
 				minParameters: {
 					type: 'string',
-					pattern: '^\\d+(?:\\.\\d+)?[KMBTkmbt]?$',
 					description: 'Smallest parameter count, e.g. `500M` or `7B`.',
 				},
 				maxParameters: {
 					type: 'string',
-					pattern: '^\\d+(?:\\.\\d+)?[KMBTkmbt]?$',
 					description: 'Largest parameter count, e.g. `500M` or `7B`.',
 				},
 				sort: {
@@ -3323,7 +3237,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				author: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
 					description: 'Only repositories owned by this user or organization.',
 				},
 				sdk: {
@@ -3334,8 +3247,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				tags: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 400,
-					pattern: '^[A-Za-z0-9_.:/+-]+(,[A-Za-z0-9_.:/+-]+)*$',
 					description:
 						'Comma-separated tags the repository must all have, e.g. `text-classification,pytorch` or `license:mit`.',
 				},
@@ -3405,7 +3316,6 @@ export const huggingFaceOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'string',
-					pattern: '^[a-z0-9-]{1,40}$',
 					description: 'Only Spaces in this category.',
 				},
 				sdk: {

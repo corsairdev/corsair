@@ -51,7 +51,7 @@ export type WebInputs = {
 		maxCredits?: number;
 	};
 	'web.crawl': {
-		url: Array<string>;
+		url: Array<string> | string;
 		scanFullPage?: boolean;
 		waitFor?: string;
 		proxy?: 'datacenter' | 'residential' | 'mobile';

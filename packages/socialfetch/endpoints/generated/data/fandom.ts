@@ -20,22 +20,16 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				threadId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,19}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Discussions thread id, e.g. `4400000000000172871` (from a thread URL `/f/p/<id>`).',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -148,8 +142,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
@@ -162,7 +154,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -309,14 +300,11 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -403,14 +391,11 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -558,8 +543,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
@@ -572,7 +555,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -767,8 +749,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
@@ -781,7 +761,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -860,14 +839,11 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -878,10 +854,7 @@ export const fandomOperations: Record<string, () => unknown> = {
 						'`newest` (by creation time) or `trending`. Default: `newest`.',
 				},
 				forumId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,24}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Only threads in this forum category (ids are in `forums`).',
 				},
@@ -960,14 +933,11 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -1059,14 +1029,11 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},
@@ -1173,8 +1140,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				wiki: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 63,
-					pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$',
 					description:
 						'Fandom wiki subdomain, e.g. `fortnite` for fortnite.fandom.com or `blox-fruits` for blox-fruits.fandom.com. A full wiki host or URL is also accepted.',
 				},
@@ -1186,7 +1151,6 @@ export const fandomOperations: Record<string, () => unknown> = {
 				},
 				lang: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(?:-[a-z]{2,4})?$',
 					description:
 						'Language edition of the wiki, e.g. `de` for fortnite.fandom.com/de. Omit for the main (usually English) edition.',
 				},

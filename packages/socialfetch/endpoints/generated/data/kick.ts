@@ -13,8 +13,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 160,
-					pattern: '^[A-Za-z0-9._:~-]+$',
 					description: 'Kick category slug (e.g. `just-chatting`).',
 				},
 			},
@@ -39,8 +37,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -182,8 +178,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -225,8 +219,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -277,10 +269,7 @@ export const kickOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				clipId: {
-					anyOf: [
-						{ type: 'string', pattern: '^clip_[A-Za-z0-9]{1,64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Kick clip id.',
 				},
 			},
@@ -306,16 +295,13 @@ export const kickOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				clipId: {
-					anyOf: [
-						{ type: 'string', pattern: '^clip_[A-Za-z0-9]{1,64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Kick clip id.',
 				},
 				allowLongTranscription: {
 					type: 'boolean',
 					description:
-						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base 1), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
+						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base price), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
 				},
 			},
 			required: ['clipId'],
@@ -356,8 +342,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_.-]+$',
 					description:
 						'Kick account name, with underscores where the channel slug has hyphens (e.g. `alfalfa_kid`).',
 				},
@@ -429,14 +413,7 @@ export const kickOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{
-							type: 'string',
-							pattern:
-								'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'VOD UUID, the id Kick pages use.',
 				},
 			},
@@ -516,8 +493,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -558,8 +533,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -610,8 +583,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -639,8 +610,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -697,8 +666,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -740,8 +707,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"Kick channel slug, case-insensitive. Most replace the username's underscores with hyphens (e.g. `alfalfa-kid`, not `alfalfa_kid`), but some keep an underscore (e.g. `pala_okey`).",
 				},
@@ -777,8 +742,6 @@ export const kickOperations: Record<string, () => unknown> = {
 				category: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 160,
-					pattern: '^[A-Za-z0-9._:~-]+$',
 					description: 'Kick category slug (e.g. `just-chatting`).',
 				},
 				sort: {
@@ -931,17 +894,20 @@ export const kickOperations: Record<string, () => unknown> = {
 				event: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 128,
-					pattern: '^[A-Za-z0-9._:~-]+$',
 					description: 'Event ULID or slug (e.g. `nopixel-v`).',
 				},
 				include: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 2,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 2,
+							items: { type: 'string', enum: ['streams', 'clips'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'When `event` is given: return its live streams or its clips instead of the event record. Send `streams` or `clips`, not both.',
-					items: { type: 'string', enum: ['streams', 'clips'] },
 				},
 				featured: {
 					type: 'boolean',
@@ -1047,21 +1013,19 @@ export const kickOperations: Record<string, () => unknown> = {
 				language: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 16,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Language code (e.g. `en`, `es`, `ja`).',
 				},
 				categoryId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Category id, 1 to 2147483647.',
 				},
 				groupId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Directory group id, 1 to 2147483647.',
 				},

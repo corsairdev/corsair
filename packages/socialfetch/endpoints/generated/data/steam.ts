@@ -51,20 +51,30 @@ export const steamOperations: Record<string, () => unknown> = {
 						'Only this kind of item. Without it, every kind is listed.',
 				},
 				tags: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: { type: 'integer', minimum: 1, maximum: 2147483647 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only apps with all of these tag ids, comma-separated, e.g. `1684,19`.',
-					items: { type: 'integer', minimum: 1, maximum: 2147483647 },
 				},
 				excludeTags: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 20,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 20,
+							items: { type: 'integer', minimum: 1, maximum: 2147483647 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Leave out apps with any of these tag ids, comma-separated.',
-					items: { type: 'integer', minimum: 1, maximum: 2147483647 },
 				},
 				status: {
 					type: 'string',
@@ -92,34 +102,42 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				releasedFrom: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Only apps released on or after this date (UTC).',
 				},
 				releasedTo: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Only apps released on or before this date (UTC).',
 				},
 				contentDescriptors: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: { type: 'integer', minimum: 1, maximum: 2147483647 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only apps with all of these content descriptor ids, e.g. `3` for adult sexual content.',
-					items: { type: 'integer', minimum: 1, maximum: 2147483647 },
 				},
 				excludeContentDescriptors: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: { type: 'integer', minimum: 1, maximum: 2147483647 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Leave out apps with any of these content descriptor ids.',
-					items: { type: 'integer', minimum: 1, maximum: 2147483647 },
 				},
 				parentAppId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Only DLC and demos of this app.',
 				},
@@ -137,7 +155,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`.',
 				},
@@ -189,14 +206,13 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. An app not sold in this country returns `lookupStatus` `not_found` with `unavailableInCountry` true.',
 				},
@@ -492,7 +508,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -546,7 +562,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -622,7 +638,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -641,8 +657,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				feeds: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: "^[\\w ,.\\-|']+$",
 					description:
 						"Only these feeds, comma-separated by feed name, e.g. `steam_community_announcements`. Each item's `feed.name` says which feed it came from.",
 				},
@@ -654,8 +668,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 512,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response, with the same filters, to get the next page.',
 				},
@@ -729,7 +741,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -780,7 +792,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -826,15 +838,11 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				from: {
 					type: 'string',
-					pattern:
-						'^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2}))?$',
 					description:
 						'Only reviews written on or after this date (UTC). Must be on or before `to`.',
 				},
 				to: {
 					type: 'string',
-					pattern:
-						'^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2}))?$',
 					description:
 						'Only reviews written on or before this date (UTC). Must be on or after `from`.',
 				},
@@ -854,8 +862,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 512,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response, with the same filters, to get the next page.',
 				},
@@ -1018,7 +1024,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -1067,7 +1073,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -1143,17 +1149,22 @@ export const steamOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: {
+								anyOf: [
+									{ type: 'integer', minimum: 1, maximum: 2147483647 },
+									{ type: 'string', minLength: 1 },
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Steam app ids, comma-separated, 1 to 100, e.g. `570,730,620`. Duplicates are dropped.',
-					items: {
-						anyOf: [
-							{ type: 'integer', minimum: 1, maximum: 2147483647 },
-							{ type: 'string', pattern: '^\\d+$' },
-						],
-					},
 				},
 				fields: {
 					type: 'string',
@@ -1163,7 +1174,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`. An app not sold in this country returns `lookupStatus` `not_found` with `unavailableInCountry` true.',
 				},
@@ -1314,13 +1324,11 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						"`top_sellers` uses this country's chart and prices; `most_played` and `daily_peak` ignore it and return `country` null. Must be a country Steam has a top-sellers chart for. Default: `US`.",
 				},
 				week: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						"With `top_sellers`: any date in the week you want; Steam snaps it to the week's start. Dates after today are refused. Default: the current week.",
 				},
@@ -1411,7 +1419,6 @@ export const steamOperations: Record<string, () => unknown> = {
 			properties: {
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`.',
 				},
@@ -1445,8 +1452,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				name: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"The group's URL name, the part after `steamcommunity.com/groups/`, e.g. `SteamDB`.",
 				},
@@ -1544,7 +1549,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Steam app id, the number in the store URL, e.g. `570` for Dota 2. A store app URL is also accepted.',
@@ -1672,12 +1677,17 @@ export const steamOperations: Record<string, () => unknown> = {
 						'Only this kind of item. Without it, search covers everything.',
 				},
 				tags: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: { type: 'integer', minimum: 1, maximum: 2147483647 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only apps with all of these tag ids, comma-separated, e.g. `1684,19`. Tag ids are in the tags endpoint.',
-					items: { type: 'integer', minimum: 1, maximum: 2147483647 },
 				},
 				developer: {
 					type: 'string',
@@ -1729,7 +1739,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`.',
 				},
@@ -1819,7 +1828,7 @@ export const steamOperations: Record<string, () => unknown> = {
 				appId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Only items of this app, e.g. `730` for Counter-Strike 2.',
@@ -1884,7 +1893,6 @@ export const steamOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the prices are shown for, as an ISO 3166-1 alpha-2 code. Default: `US`.',
 				},

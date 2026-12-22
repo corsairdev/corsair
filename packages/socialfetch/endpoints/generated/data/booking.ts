@@ -16,9 +16,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 			properties: {
 				url: {
 					type: 'string',
-					maxLength: 2048,
-					pattern:
-						'^(?:[Hh][Tt][Tt][Pp][Ss]?:\\/\\/)?(?:[A-Za-z0-9-]+\\.)?[Bb][Oo][Oo][Kk][Ii][Nn][Gg]\\.[Cc][Oo][Mm]\\/[Hh][Oo][Tt][Ee][Ll]\\/[A-Za-z]{2}\\/[A-Za-z0-9_.-]{1,200}\\.[Hh][Tt][Mm][Ll]?(?:[?#].*)?$',
 					description:
 						'Booking.com property page URL, e.g. `https://www.booking.com/hotel/gb/the-savoy.html`: `url` from the property search endpoint. A language suffix and query string are ignored.',
 				},
@@ -343,7 +340,7 @@ export const bookingOperations: Record<string, () => unknown> = {
 				propertyId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Booking.com property id, e.g. `280149` (The Savoy, London): `id` from the property search endpoint.',
@@ -362,7 +359,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}(?:-[A-Za-z]{2})?$',
 					description:
 						'Only reviews written in this language, as a code such as `en`, `fr`, `de` or `zh`. Omit for every language.',
 				},
@@ -400,8 +396,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -549,13 +543,11 @@ export const bookingOperations: Record<string, () => unknown> = {
 				},
 				checkIn: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Check-in date, `YYYY-MM-DD`, today or later. Default 14 days from today.',
 				},
 				checkOut: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Check-out date, `YYYY-MM-DD`, after `checkIn` and at most 90 nights later. Default one night after check-in.',
 				},
@@ -566,11 +558,16 @@ export const bookingOperations: Record<string, () => unknown> = {
 					description: 'Adults travelling, 1 to 30. Default 2.',
 				},
 				childrenAges: {
-					type: 'array',
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 10,
+							items: { type: 'integer', minimum: 0, maximum: 17 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Ages of the children travelling, comma-separated, each 0 to 17, e.g. `5,9`. Omit when no children travel.',
-					items: { type: 'integer', minimum: 0, maximum: 17 },
 				},
 				rooms: {
 					type: 'integer',
@@ -595,11 +592,12 @@ export const bookingOperations: Record<string, () => unknown> = {
 						'Visitor country, as a two-letter code such as `us`, `gb`, `de` or `jp`. The site decides from it whether prices include taxes. Default `us`, where prices are shown before taxes and charges.',
 				},
 				filters: {
-					type: 'array',
-					maxItems: 20,
+					anyOf: [
+						{ type: 'array', maxItems: 20, items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"The site's own filters, comma-separated, e.g. `class=5` (5 stars), `review_score=90` (9+), `ht_id=204` (hotels) or `fc=2` (free cancellation). A first page lists them all in `availableFilters`. A filter the site does not apply to this search is answered with a 400, not charged, never with unfiltered results.",
-					items: { type: 'string', pattern: '^[A-Za-z_]{1,40}=-?\\d{1,12}$' },
 				},
 				sort: {
 					type: 'string',
@@ -626,8 +624,6 @@ export const bookingOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},

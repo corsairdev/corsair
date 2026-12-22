@@ -33,12 +33,12 @@ export type BookingInputs = {
 		checkIn?: string;
 		checkOut?: string;
 		adults?: number;
-		childrenAges?: Array<number>;
+		childrenAges?: Array<number> | string;
 		rooms?: number;
 		currency?: string;
 		language?: string;
 		country?: string;
-		filters?: Array<string>;
+		filters?: Array<string> | string;
 		sort?:
 			| 'popularity'
 			| 'homes_first'

@@ -1093,7 +1093,6 @@ export const youtubeOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$',
 					description:
 						'Language code of the captions to read for spoken sponsor mentions, such as `en` or `es`.',
 				},
@@ -1202,7 +1201,6 @@ export const youtubeOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$',
 					description:
 						'Optional language code to prefer when multiple transcripts exist: a two- or three-letter code (`en`, `es`), optionally with a region or script (`en-US`, `pt-BR`, `zh-Hans`). See `availableLanguages` for the codes a video offers.',
 				},

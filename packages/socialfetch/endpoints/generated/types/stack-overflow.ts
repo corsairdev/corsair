@@ -184,30 +184,30 @@ export type StackOverflowInputs = {
 		site?: string;
 	};
 	'stackOverflow.getPostsComments': {
-		ids: Array<number | string>;
+		ids: Array<number | string> | string;
 		site?: string;
 	};
 	'stackOverflow.getQuestion': {
 		questionId: number | string;
 		site?: string;
-		include?: Array<string>;
+		include?: Array<string> | string;
 	};
 	'stackOverflow.getQuestionsBatch': {
-		ids: Array<number | string>;
+		ids: Array<number | string> | string;
 		site?: string;
-		include?: Array<string>;
+		include?: Array<string> | string;
 	};
 	'stackOverflow.getTag': {
 		tag: string;
 		site?: string;
-		include?: Array<string>;
+		include?: Array<string> | string;
 	};
 	'stackOverflow.getUser': {
 		memberId: number | string;
 		site?: string;
 	};
 	'stackOverflow.getUsersBatch': {
-		ids: Array<number | string>;
+		ids: Array<number | string> | string;
 		site?: string;
 	};
 	'stackOverflow.listPostComments': {
@@ -223,9 +223,9 @@ export type StackOverflowInputs = {
 	'stackOverflow.listPostTimeline': {
 		postId: number | string;
 		site?: string;
-		types?: Array<
-			'answer' | 'comment' | 'history' | 'review' | 'vote' | 'other'
-		>;
+		types?:
+			| Array<'answer' | 'comment' | 'history' | 'review' | 'vote' | 'other'>
+			| string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -234,7 +234,7 @@ export type StackOverflowInputs = {
 		site?: string;
 		sort?: 'votes' | 'activity' | 'creation';
 		order?: 'desc' | 'asc';
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -242,13 +242,13 @@ export type StackOverflowInputs = {
 		site?: string;
 		sort?: 'creation' | 'activity' | 'votes' | 'hot' | 'week' | 'month';
 		order?: 'desc' | 'asc';
-		tagged?: Array<string>;
+		tagged?: Array<string> | string;
 		unanswered?: boolean;
 		relatedTo?: number;
 		linkedTo?: number;
 		createdAfter?: string;
 		createdBefore?: string;
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -269,7 +269,7 @@ export type StackOverflowInputs = {
 		site?: string;
 		sort?: 'activity' | 'creation' | 'votes';
 		order?: 'desc' | 'asc';
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -294,7 +294,7 @@ export type StackOverflowInputs = {
 		site?: string;
 		sort?: 'activity' | 'creation' | 'votes';
 		order?: 'desc' | 'asc';
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -315,8 +315,8 @@ export type StackOverflowInputs = {
 		q?: string;
 		title?: string;
 		body?: string;
-		tagged?: Array<string>;
-		notTagged?: Array<string>;
+		tagged?: Array<string> | string;
+		notTagged?: Array<string> | string;
 		user?: number;
 		accepted?: boolean;
 		closed?: boolean;
@@ -327,7 +327,7 @@ export type StackOverflowInputs = {
 		sort?: 'relevance' | 'creation' | 'activity' | 'votes';
 		order?: 'desc' | 'asc';
 		mode?: 'full' | 'excerpt';
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};
@@ -345,7 +345,7 @@ export type StackOverflowInputs = {
 		joinedBefore?: string;
 		reputationMin?: number;
 		reputationMax?: number;
-		include?: Array<string>;
+		include?: Array<string> | string;
 		limit?: number;
 		cursor?: string;
 	};

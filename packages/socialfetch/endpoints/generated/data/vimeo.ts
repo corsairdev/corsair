@@ -24,7 +24,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 				},
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						"Browse a user's videos (handle, numeric id or `user<id>`).",
 				},
@@ -96,7 +95,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				channel: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo channel slug or numeric id, e.g. `staffpicks` or `927`.',
 				},
@@ -126,7 +124,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				group: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo group slug or numeric id, e.g. `creativeapps` or `18850`.',
 				},
@@ -156,7 +153,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				slug: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description: 'Vimeo On Demand slug or numeric id, e.g. `pariah`.',
 				},
 			},
@@ -265,10 +261,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				showcaseId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo showcase (album) id, e.g. `11959649`.',
 				},
 			},
@@ -297,7 +290,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -326,10 +318,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 			},
@@ -360,10 +349,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 				language: {
@@ -505,10 +491,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 				maxWidth: {
@@ -531,7 +514,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 				},
 				hash: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9]{4,64}$',
 					description:
 						'Unlisted-video hash, when the video was shared with one.',
 				},
@@ -558,7 +540,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 				},
 				color: {
 					type: 'string',
-					pattern: '^[0-9a-fA-F]{6}$',
 					description: 'Player colour as six hex digits, e.g. `00adef`.',
 				},
 			},
@@ -674,7 +655,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				channel: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo channel slug or numeric id, e.g. `staffpicks` or `927`.',
 				},
@@ -744,7 +724,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				channel: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo channel slug or numeric id, e.g. `staffpicks` or `927`.',
 				},
@@ -833,7 +812,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				group: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo group slug or numeric id, e.g. `creativeapps` or `18850`.',
 				},
@@ -901,7 +879,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				group: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo group slug or numeric id, e.g. `creativeapps` or `18850`.',
 				},
@@ -968,10 +945,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				showcaseId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo showcase (album) id, e.g. `11959649`.',
 				},
 				page: {
@@ -1118,7 +1092,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1186,7 +1159,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1247,7 +1219,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1320,7 +1291,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1388,7 +1358,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1449,7 +1418,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1517,7 +1485,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1580,7 +1547,6 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Vimeo user: a vanity handle (`staff`), a numeric id (`152184`), or `user<id>` (`user185091330`).',
 				},
@@ -1667,10 +1633,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 				page: {
@@ -1772,10 +1735,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 			},
@@ -1822,10 +1782,7 @@ export const vimeoOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Vimeo video id, e.g. `76979871`.',
 				},
 				page: {

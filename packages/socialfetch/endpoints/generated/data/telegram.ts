@@ -90,10 +90,7 @@ export const telegramOperations: Record<string, () => unknown> = {
 						'Telegram public username (channel or group), with or without leading @.',
 				},
 				postId: {
-					anyOf: [
-						{ type: 'string', maxLength: 20, pattern: '^\\d+$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric Telegram channel post ID from the public URL.',
 				},
 			},

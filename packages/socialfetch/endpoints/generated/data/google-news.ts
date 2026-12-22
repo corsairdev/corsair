@@ -76,15 +76,7 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				storyId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 20,
-							maxLength: 2048,
-							pattern: '^[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 20 }, { type: 'integer' }],
 					description:
 						'Google News Full Coverage story id, e.g. `CAAqNggKIjBDQklTSG...`.',
 				},
@@ -212,15 +204,7 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				publicationId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 10,
-							maxLength: 2048,
-							pattern: '^[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 10 }, { type: 'integer' }],
 					description:
 						"Google News publication id, from the `topics/resolve` endpoint or an article record's `source.publicationId`.",
 				},
@@ -384,15 +368,7 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				topicId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 10,
-							maxLength: 2048,
-							pattern: '^[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 10 }, { type: 'integer' }],
 					description:
 						'Google News topic id, from the `topics/resolve` endpoint, a section id or an article record.',
 				},
@@ -473,24 +449,21 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 						'Two-letter country of the edition, e.g. `US`, `GB` or `JP`. Default: `US`. Send it with `language`; an unsupported pair is rejected with every supported pair listed.',
 				},
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: {
+								anyOf: [{ type: 'string', minLength: 20 }, { type: 'integer' }],
+								description:
+									'Google News article id, as returned by another endpoint, e.g. `CBMi...`.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Article ids, comma-separated, 1 to 10. Duplicates are dropped.',
-					items: {
-						anyOf: [
-							{
-								type: 'string',
-								minLength: 20,
-								maxLength: 4096,
-								pattern: '^[A-Za-z0-9_-]+$',
-							},
-							{ type: 'integer' },
-						],
-						description:
-							'Google News article id, as returned by another endpoint, e.g. `CBMi...`.',
-					},
 				},
 			},
 			required: ['ids'],
@@ -571,7 +544,6 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 				},
 				mid: {
 					type: 'string',
-					pattern: '^\\/[mg]\\/[A-Za-z0-9_]+$',
 					description: 'Knowledge Graph MID to resolve, e.g. `/m/09nm_`.',
 				},
 				query: {
@@ -665,18 +637,15 @@ export const googleNewsOperations: Record<string, () => unknown> = {
 				},
 				when: {
 					type: 'string',
-					pattern: '^[1-9][0-9]{0,3}[hdy]$',
 					description:
 						'Only articles from this recent window, e.g. `1h`, `7d`, `1y`.',
 				},
 				after: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description: 'Only articles after this date, `YYYY-MM-DD`.',
 				},
 				before: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description: 'Only articles before this date, `YYYY-MM-DD`.',
 				},
 			},

@@ -1814,7 +1814,7 @@ await corsair.socialfetch.api.linkedin.getJobs({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string[]` | Yes | — |
+| `url` | `string[] \| string` | Yes | — |
 
 
 
@@ -2688,7 +2688,7 @@ await corsair.socialfetch.api.linkedin.getOrganizations({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string[]` | Yes | — |
+| `url` | `string[] \| string` | Yes | — |
 
 
 
@@ -4551,7 +4551,7 @@ await corsair.socialfetch.api.linkedin.getProfiles({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string[]` | Yes | — |
+| `url` | `string[] \| string` | Yes | — |
 
 
 
@@ -6521,17 +6521,17 @@ await corsair.socialfetch.api.linkedin.searchJobs({ keyword: 'software engineer'
 | `jobTypes` | `string` | No | Comma-separated, any of: `full_time`, `part_time`, `contract`, `temporary`, `internship`, `volunteer`, `other`. |
 | `workplaceTypes` | `string` | No | Comma-separated, any of: `onsite`, `remote`, `hybrid`. |
 | `salary` | `20k \| 30k \| 40k \| 50k \| 60k \| 70k \| 80k \| 90k \| 100k` | No | Minimum yearly pay in US dollars: `100k` means $100,000 or more. |
-| `companies` | `string` | No | Comma-separated numeric LinkedIn organization IDs of the hiring companies, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`. |
+| `companies` | `string` | No | Comma-separated numeric LinkedIn organization IDs of the hiring companies, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`. |
 | `industries` | `string` | No | Comma-separated numeric LinkedIn industry IDs, e.g. `4` (Software Development). Industry names are not accepted. |
 | `locations` | `string` | No | One numeric LinkedIn geo ID for where the job is, e.g. `103644278` (United States) or `102257491` (London). Place names are not accepted; send one request per location. [Find a geo ID](https://www.socialfetch.dev/docs/api/v2/linkedin/geo-ids). Cannot be combined with `functions`, `titles`, `benefits`, `commitments`, `verifiedJob=true`, `fairChance=true`, the `volunteer` and `other` job types, or salaries other than `40k`, `60k`, `80k`, `100k`. |
 | `functions` | `string` | No | Comma-separated LinkedIn job-function codes, e.g. `eng` (Engineering). |
 | `titles` | `string` | No | Comma-separated numeric LinkedIn job-title IDs, e.g. `9`. Title words are not accepted: put them in `keyword`. |
 | `benefits` | `string` | No | Comma-separated, any of: `medical_ins`, `dental_ins`, `vision_ins`, `401k`, `pension`, `paid_maternity`, `paid_paternity`, `commuter`, `student_loan`, `tuition`, `disability_ins`. |
 | `commitments` | `string` | No | Comma-separated, any of: `dei`, `environmental`, `work_life`, `social_impact`, `career_growth`. |
-| `easyApply` | `boolean` | No | `true` for jobs people can apply for on LinkedIn (Easy Apply) only. Accepts `true` or `false` (also `1` or `0`). |
-| `verifiedJob` | `boolean` | No | `true` for jobs whose posting LinkedIn has verified only. Accepts `true` or `false` (also `1` or `0`). |
-| `under10Applicants` | `boolean` | No | `true` for jobs with fewer than 10 applicants so far only. Accepts `true` or `false` (also `1` or `0`). |
-| `fairChance` | `boolean` | No | `true` for jobs from fair-chance employers only: those open to hiring people with a criminal record. Accepts `true` or `false` (also `1` or `0`). |
+| `easyApply` | `boolean` | No | `true` for jobs people can apply for on LinkedIn (Easy Apply) only. |
+| `verifiedJob` | `boolean` | No | `true` for jobs whose posting LinkedIn has verified only. |
+| `under10Applicants` | `boolean` | No | `true` for jobs with fewer than 10 applicants so far only. |
+| `fairChance` | `boolean` | No | `true` for jobs from fair-chance employers only: those open to hiring people with a criminal record. |
 
 
 
@@ -6736,7 +6736,7 @@ await corsair.socialfetch.api.linkedin.searchOrganizations({ keyword: 'technolog
 | `headcountRange` | `string` | No | Company size by employee count. Comma-separated, any of: `1-10`, `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. |
 | `industry` | `string` | No | Comma-separated numeric LinkedIn industry IDs, e.g. `4` (Software Development). Industry names are not accepted. |
 | `geoEntityId` | `string \| number` | No | Comma-separated numeric LinkedIn geo IDs, e.g. `105490917` (New Zealand). LinkedIn matches companies with any location there, so `location` (the headquarters) can be elsewhere. Place names are not accepted. [Find a geo ID](https://www.socialfetch.dev/docs/api/v2/linkedin/geo-ids). |
-| `hasJobs` | `boolean` | No | `true` for companies with open jobs only; `false` for companies with none. Accepts `true` or `false` (also `1` or `0`). |
+| `hasJobs` | `boolean` | No | `true` for companies with open jobs only; `false` for companies with none. |
 
 
 
@@ -7007,8 +7007,8 @@ await corsair.socialfetch.api.linkedin.searchPeople({ keyword: 'technology' });
 | `firstName` | `string` | No | First name, e.g. `Ryan`. Comma-separate several to match any of them. |
 | `lastName` | `string` | No | Last name, e.g. `Roslansky`. Comma-separate several to match any of them. |
 | `title` | `string` | No | Job title, e.g. `CFO` or `Head of Sales`. Multi-word titles are supported. One title per request: comma-separated titles are rejected. |
-| `currentCompany` | `string` | No | Comma-separated numeric LinkedIn organization IDs of people's current employer, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`. |
-| `pastCompany` | `string` | No | Comma-separated numeric LinkedIn organization IDs of people's past employers, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`. |
+| `currentCompany` | `string` | No | Comma-separated numeric LinkedIn organization IDs of people's current employer, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`. |
+| `pastCompany` | `string` | No | Comma-separated numeric LinkedIn organization IDs of people's past employers, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`. |
 | `school` | `string` | No | Comma-separated numeric LinkedIn school IDs, e.g. `1646`. School names are not accepted. |
 | `industry` | `string` | No | Comma-separated numeric LinkedIn industry IDs, e.g. `4`. Industry names are not accepted. |
 | `geoEntityId` | `string \| number` | No | Comma-separated numeric LinkedIn geo IDs for where people are based, e.g. `103644278` (United States). Place names are not accepted. [Find a geo ID](https://www.socialfetch.dev/docs/api/v2/linkedin/geo-ids). |

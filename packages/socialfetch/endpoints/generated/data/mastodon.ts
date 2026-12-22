@@ -177,17 +177,17 @@ export const mastodonOperations: Record<string, () => unknown> = {
 						'The Mastodon server to ask, e.g. `mastodon.social`. A server URL is also accepted. The server you name is the one that answers.',
 				},
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 20,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 20,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Comma-separated post ids on `host`, 1 to 20. Ids belong to that server.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[A-Za-z0-9_-]{1,64}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['host', 'ids'],
@@ -317,17 +317,17 @@ export const mastodonOperations: Record<string, () => unknown> = {
 						'The Mastodon server to ask, e.g. `mastodon.social`. A server URL is also accepted. The server you name is the one that answers.',
 				},
 				ids: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 40,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 40,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Comma-separated account ids on `host`, 1 to 40. Ids belong to that server.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[A-Za-z0-9_-]{1,64}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['host', 'ids'],
@@ -387,11 +387,16 @@ export const mastodonOperations: Record<string, () => unknown> = {
 						'The Mastodon server to ask, e.g. `mastodon.social`. A server URL is also accepted. The server you name is the one that answers.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 2,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 2,
+							items: { type: 'string', enum: ['rules', 'about'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"Comma-separated extras: `rules` (the server's rules) and `about` (its long description).",
-					items: { type: 'string', enum: ['rules', 'about'] },
 				},
 			},
 			required: ['host'],
@@ -665,22 +670,37 @@ export const mastodonOperations: Record<string, () => unknown> = {
 					description: 'Only posts with media attachments.',
 				},
 				any: {
-					type: 'array',
-					maxItems: 4,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 4,
+							items: { type: 'string', minLength: 1, maxLength: 101 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Also match any of these hashtags (comma-separated).',
-					items: { type: 'string', minLength: 1, maxLength: 101 },
 				},
 				all: {
-					type: 'array',
-					maxItems: 4,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 4,
+							items: { type: 'string', minLength: 1, maxLength: 101 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Also require all of these hashtags (comma-separated).',
-					items: { type: 'string', minLength: 1, maxLength: 101 },
 				},
 				none: {
-					type: 'array',
-					maxItems: 4,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 4,
+							items: { type: 'string', minLength: 1, maxLength: 101 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Exclude posts with these hashtags (comma-separated).',
-					items: { type: 'string', minLength: 1, maxLength: 101 },
 				},
 				cursor: {
 					type: 'string',

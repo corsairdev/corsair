@@ -88,7 +88,7 @@ await corsair.socialfetch.api.stackOverflow.getPostsComments({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(number \| string)[]` | Yes | Post (question or answer) ids, comma-separated, 1 to 100, e.g. `11227809,11227902`. Duplicates are dropped. |
+| `ids` | `(number \| string)[] \| string` | Yes | Post (question or answer) ids, comma-separated, 1 to 100, e.g. `11227809,11227902`. Duplicates are dropped. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 
 
@@ -189,7 +189,7 @@ await corsair.socialfetch.api.stackOverflow.getQuestion({
 |------|------|----------|-------------|
 | `questionId` | `number \| string` | Yes | Question id on the chosen site, e.g. `11227809`. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
-| `include` | `string[]` | No | Extra parts to return with the question: `answers`, `comments` (the question's comments, and each answer's when `answers` is also asked for), or both, comma-separated. Default: neither. |
+| `include` | `string[] \| string` | No | Extra parts to return with the question: `answers`, `comments` (the question's comments, and each answer's when `answers` is also asked for), or both, comma-separated. Default: neither. |
 
 
 
@@ -457,9 +457,9 @@ await corsair.socialfetch.api.stackOverflow.getQuestionsBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(number \| string)[]` | Yes | Question ids, comma-separated, 1 to 100, e.g. `11227809,927358`. Duplicates are dropped. |
+| `ids` | `(number \| string)[] \| string` | Yes | Question ids, comma-separated, 1 to 100, e.g. `11227809,927358`. Duplicates are dropped. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
-| `include` | `string[]` | No | Extra parts to return with each question: `answers`, `comments`, or both, comma-separated. Default: neither. With either, a request takes at most 10 ids. |
+| `include` | `string[] \| string` | No | Extra parts to return with each question: `answers`, `comments`, or both, comma-separated. Default: neither. With either, a request takes at most 10 ids. |
 
 
 
@@ -728,9 +728,9 @@ await corsair.socialfetch.api.stackOverflow.getTag({ tag: 'python' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tag` | `string` | Yes | Tag name, e.g. `python`. Encode `#` and `+` in the URL: `c%23`, `c%2B%2B`. |
+| `tag` | `string` | Yes | Tag name, e.g. `python`. For example `c#` or `c++`. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
-| `include` | `string[]` | No | Which parts to return, comma-separated: `wiki` (the tag's description), `synonyms`, `related` (tags used together) and `topAnswerers` (best answerers of all time). Default: all four. Each adds to the response time. |
+| `include` | `string[] \| string` | No | Which parts to return, comma-separated: `wiki` (the tag's description), `synonyms`, `related` (tags used together) and `topAnswerers` (best answerers of all time). Default: all four. Each adds to the response time. |
 
 
 
@@ -935,7 +935,7 @@ await corsair.socialfetch.api.stackOverflow.getUsersBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(number \| string)[]` | Yes | User ids, comma-separated, 1 to 100, e.g. `22656,1144035`. Duplicates are dropped. `-1` is the Community user. |
+| `ids` | `(number \| string)[] \| string` | Yes | User ids, comma-separated, 1 to 100, e.g. `22656,1144035`. Duplicates are dropped. `-1` is the Community user. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 
 
@@ -1228,7 +1228,7 @@ await corsair.socialfetch.api.stackOverflow.listPostTimeline({
 |------|------|----------|-------------|
 | `postId` | `number \| string` | Yes | Post id (a question or an answer) on the chosen site, e.g. `11227902`. |
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
-| `types` | `(answer \| comment \| history \| review \| vote \| other)[]` | No | Only these kinds of event, comma-separated: `answer`, `comment`, `history`, `review`, `vote`, `other`. Default: all. |
+| `types` | `(answer \| comment \| history \| review \| vote \| other)[] \| string` | No | Only these kinds of event, comma-separated: `answer`, `comment`, `history`, `review`, `vote`, `other`. Default: all. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -1312,7 +1312,7 @@ await corsair.socialfetch.api.stackOverflow.listQuestionAnswers({ questionId: 11
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 | `sort` | `votes \| activity \| creation` | No | Order of the answers: `votes` (default), `activity` or `creation`. Only `creation` pages without a ceiling. |
 | `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
-| `include` | `string[]` | No | `comments` adds each answer's comments. Default: none. |
+| `include` | `string[] \| string` | No | `comments` adds each answer's comments. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -1470,13 +1470,13 @@ await corsair.socialfetch.api.stackOverflow.listQuestions({
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 | `sort` | `creation \| activity \| votes \| hot \| week \| month` | No | Order: `creation` (default, no ceiling), `activity`, `votes`, `hot`, `week` or `month`. Ties can repeat or skip rows. `hot`, `week` and `month` take no date range, `unanswered`, `relatedTo` or `linkedTo`. |
 | `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
-| `tagged` | `string[]` | No | Only questions that carry all of these tags, comma-separated, up to 5, e.g. `python,pandas`. |
+| `tagged` | `string[] \| string` | No | Only questions that carry all of these tags, comma-separated, up to 5, e.g. `python,pandas`. |
 | `unanswered` | `boolean` | No | `true` for questions with no answers. Cannot be combined with `relatedTo` or `linkedTo`. |
 | `relatedTo` | `number` | No | Questions shown as related to this question id. |
 | `linkedTo` | `number` | No | Questions that link to this question id. |
 | `createdAfter` | `string` | No | Only questions asked at or after this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
 | `createdBefore` | `string` | No | Only questions asked before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
-| `include` | `string[]` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -1907,7 +1907,7 @@ await corsair.socialfetch.api.stackOverflow.listUserAnswers({ memberId: 22656 })
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 | `sort` | `activity \| creation \| votes` | No | Order: `activity` (default), `creation` or `votes`. Only `creation` pages without a ceiling; `activity` and `votes` stop at the list ceiling. Rows with equal scores can repeat or skip. |
 | `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
-| `include` | `string[]` | No | `body` adds the answer text (HTML and Markdown) to each row. Default: none. |
+| `include` | `string[] \| string` | No | `body` adds the answer text (HTML and Markdown) to each row. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -2238,7 +2238,7 @@ await corsair.socialfetch.api.stackOverflow.listUserQuestions({ memberId: 22656 
 | `site` | `string` | No | Stack Exchange site, by its API name (`askubuntu`, `serverfault`, `math`, `ru.stackoverflow`). Default: `stackoverflow`. The sites endpoint lists them all. |
 | `sort` | `activity \| creation \| votes` | No | Order: `activity` (default), `creation` (the only one that pages without a ceiling), `votes`. Ties can repeat or skip rows. |
 | `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
-| `include` | `string[]` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -2660,8 +2660,8 @@ await corsair.socialfetch.api.stackOverflow.searchQuestions({ q: 'segfault' });
 | `q` | `string` | No | Free text to find in titles, bodies and tags. |
 | `title` | `string` | No | Text that must be in the title. |
 | `body` | `string` | No | Text that must be in the question body. |
-| `tagged` | `string[]` | No | Only questions that carry all of these tags, comma-separated, up to 5. |
-| `notTagged` | `string[]` | No | Leave out questions that carry any of these tags, comma-separated, up to 5. |
+| `tagged` | `string[] \| string` | No | Only questions that carry all of these tags, comma-separated, up to 5. |
+| `notTagged` | `string[] \| string` | No | Leave out questions that carry any of these tags, comma-separated, up to 5. |
 | `user` | `number` | No | Only questions asked by this user id. |
 | `accepted` | `boolean` | No | `true` for questions with an accepted answer, `false` for those without. |
 | `closed` | `boolean` | No | `true` for closed questions, `false` for open ones. |
@@ -2672,7 +2672,7 @@ await corsair.socialfetch.api.stackOverflow.searchQuestions({ q: 'segfault' });
 | `sort` | `relevance \| creation \| activity \| votes` | No | Order: `relevance` (default), `creation` (the only one that pages without a ceiling), `activity` or `votes`. Ties can repeat or skip rows. |
 | `order` | `desc \| asc` | No | Direction of the sort: `desc` (default) or `asc`. |
 | `mode` | `full \| excerpt` | No | `full` (default) returns questions. `excerpt` returns the questions and answers that match, each with a highlighted snippet. |
-| `include` | `string[]` | No | `body` adds the question text (HTML and Markdown) to each row in `full` mode. Default: none. |
+| `include` | `string[] \| string` | No | `body` adds the question text (HTML and Markdown) to each row in `full` mode. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 
@@ -3043,7 +3043,7 @@ await corsair.socialfetch.api.stackOverflow.searchUsers({ name: 'skeet' });
 | `joinedBefore` | `string` | No | Only users who joined before this time, as an ISO 8601 date or time (such as `2026-01-31`) or epoch seconds. A time with no zone is UTC. |
 | `reputationMin` | `number` | No | Only users with at least this reputation. Needs `sort` of `reputation`. |
 | `reputationMax` | `number` | No | Only users with at most this reputation. Needs `sort` of `reputation`. |
-| `include` | `string[]` | No | `about` adds each user's profile text. Default: none. |
+| `include` | `string[] \| string` | No | `about` adds each user's profile text. Default: none. |
 | `limit` | `number` | No | Up to this many rows per page, 1 to 100. Default: 30. A page can hold fewer than `limit` rows where rows share a creation second or a block of 100 rows ends. Follow `page.nextCursor` until `hasMore` is false. |
 | `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
 

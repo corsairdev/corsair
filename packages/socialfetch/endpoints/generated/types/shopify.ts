@@ -153,7 +153,7 @@ export type ShopifyInputs = {
 	'shopify.getProductMetafields': {
 		handle: string;
 		store: string;
-		keys?: Array<string>;
+		keys?: Array<string> | string;
 	};
 	'shopify.getProductReviewSummary': {
 		handle: string;
@@ -161,7 +161,7 @@ export type ShopifyInputs = {
 	};
 	'shopify.getProductsBatch': {
 		store: string;
-		handles: Array<string>;
+		handles: Array<string> | string;
 		country?: string;
 		language?: string;
 	};

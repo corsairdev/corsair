@@ -749,25 +749,36 @@ export const twitterOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				handle: {
-					type: 'array',
-					nullable: true,
-					maxItems: 50,
+					anyOf: [
+						{
+							type: 'array',
+							nullable: true,
+							maxItems: 50,
+							items: {
+								type: 'string',
+								description:
+									'X (Twitter) profile handle without the leading @.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'X (Twitter) profile handle without the leading @. Repeat this parameter for multiple handles.',
-					items: {
-						type: 'string',
-						description: 'X (Twitter) profile handle without the leading @.',
-					},
 				},
 				id: {
-					type: 'array',
-					maxItems: 50,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 50,
+							items: {
+								anyOf: [{ type: 'string' }, { type: 'integer' }],
+								description: 'Numeric X (Twitter) user id.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Numeric X (Twitter) user id. Repeat this parameter for multiple ids.',
-					items: {
-						anyOf: [{ type: 'string' }, { type: 'integer' }],
-						description: 'Numeric X (Twitter) user id.',
-					},
 				},
 			},
 			required: [],
@@ -1026,7 +1037,7 @@ export const twitterOperations: Record<string, () => unknown> = {
 				allowLongTranscription: {
 					type: 'boolean',
 					description:
-						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base 1), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
+						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base price), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
 				},
 			},
 			required: ['url'],
@@ -1067,17 +1078,22 @@ export const twitterOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: {
+								type: 'string',
+								minLength: 1,
+								maxLength: 4096,
+								description: 'Tweet permalink or numeric id.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Tweet permalink or numeric id. Repeat `url` for each tweet (max 200).',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 4096,
-						description: 'Tweet permalink or numeric id.',
-					},
 				},
 			},
 			required: ['url'],
@@ -1989,7 +2005,7 @@ export const twitterOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 20,
 					description:
-						'Optional page size (1–20); a larger value is read as 20. Best effort: a page can hold more posts than asked for, up to 20, or fewer. Use the response cursor for later pages.',
+						'Optional page size (1–20). Best effort: a page can hold more posts than asked for, up to 20, or fewer. Use the response cursor for later pages.',
 				},
 				cursor: {
 					type: 'string',
@@ -2098,7 +2114,7 @@ export const twitterOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 20,
 					description:
-						'Optional page size (1–20). A larger value is read as 20; the actual page size may be smaller. Use the response cursor for subsequent pages.',
+						'Optional page size (1–20).; the actual page size may be smaller. Use the response cursor for subsequent pages.',
 				},
 				cursor: {
 					type: 'string',

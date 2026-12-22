@@ -360,7 +360,10 @@ describe('subscribing', () => {
 			data: { id: 'whe_1', url: target, status: 'disabled' },
 			meta,
 		});
-		http.reply(200, { data: { id: 'whe_1' }, meta });
+		http.reply(200, {
+			data: { id: 'whe_1', url: target, status: 'active' },
+			meta,
+		});
 		expect(
 			await webhookContract.subscribe?.(ctx, {
 				...ask,
@@ -372,6 +375,23 @@ describe('subscribing', () => {
 			'PATCH /v1/webhook-endpoints/whe_1',
 		]);
 	});
+
+	it.each([{}, { data: { id: 'whe_1', status: 'disabled' } }])(
+		'does not call it armed when switching on answers %j',
+		async (answer) => {
+			http.reply(200, {
+				data: { id: 'whe_1', url: target, status: 'disabled' },
+				meta,
+			});
+			http.reply(200, answer);
+			await expect(
+				webhookContract.subscribe?.(ctx, {
+					...ask,
+					current: { vendorId: 'whe_1' },
+				}),
+			).rejects.toThrow('Social Fetch did not');
+		},
+	);
 
 	it('makes a new one when the old one was deleted', async () => {
 		http.reply(404, { error: { code: 'not_found', message: 'Not found.' } });
@@ -399,6 +419,10 @@ describe('subscribing', () => {
 		await webhookContract.unsubscribe?.(ctx, gone);
 		http.reply(404, { error: { code: 'not_found', message: 'Not found.' } });
 		await webhookContract.unsubscribe?.(ctx, gone);
+		http.reply(200, {});
+		await expect(webhookContract.unsubscribe?.(ctx, gone)).rejects.toThrow(
+			'was removed',
+		);
 		http.reply(500, { error: { code: 'internal_error', message: 'No.' } });
 		await expect(webhookContract.unsubscribe?.(ctx, gone)).rejects.toThrow(
 			'internal_error',

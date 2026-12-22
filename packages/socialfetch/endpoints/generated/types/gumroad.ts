@@ -185,7 +185,7 @@ export type GumroadInputs = {
 		permalink?: string;
 	};
 	'gumroad.listProductRelated': {
-		productIds: Array<string | number>;
+		productIds: Array<string | number> | string;
 		limit?: number;
 	};
 	'gumroad.listProductReviews': {
@@ -215,12 +215,12 @@ export type GumroadInputs = {
 			| 'curated'
 			| 'hot_and_new';
 		category?: string;
-		tags?: Array<string>;
-		fileTypes?: Array<string>;
+		tags?: Array<string> | string;
+		fileTypes?: Array<string> | string;
 		minPrice?: number | null;
 		maxPrice?: number | null;
 		minRating?: number;
-		attributeFilters?: Array<string>;
+		attributeFilters?: Array<string> | string;
 		page?: number;
 		limit?: number;
 		cursor?: string;

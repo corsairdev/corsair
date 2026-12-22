@@ -408,17 +408,22 @@ export const npmOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				names: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 128,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 128,
+							items: {
+								type: 'string',
+								maxLength: 214,
+								description:
+									'npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Comma-separated package names, 1 to 128, with at most 20 scoped names because each one is looked up separately.',
-					items: {
-						type: 'string',
-						maxLength: 214,
-						description:
-							'npm package name, e.g. `express`, `lodash.merge`, `@types/node` or `--file--1`. Names are case-sensitive (`Express` is a different package) and keep legacy punctuation such as a leading `-`.',
-					},
 				},
 				period: {
 					type: 'string',

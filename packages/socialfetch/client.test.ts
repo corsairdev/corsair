@@ -25,6 +25,7 @@ const failure = async (
 	const error = await makeSocialfetchRequest('sfk_test', {
 		method,
 		url: '/v1/tiktok/profiles/private-person',
+		route: '/v1/tiktok/profiles/{handle}',
 		query: { email: 'private@example.com' },
 	}).then(
 		() => undefined,
@@ -58,11 +59,31 @@ it("passes on the API's reason and code, without what was looked up", async () =
 		'Social Fetch: Said by the API. (forbidden, key_owner_removed)',
 	);
 	expect(error.status).toBe(403);
-	expect(JSON.stringify(error.request)).not.toContain('private@example.com');
+	const shown = JSON.stringify([
+		error.request,
+		error.url,
+		error.body,
+		error.message,
+	]);
+	expect(shown).not.toContain('private@example.com');
+	expect(shown).not.toContain('private-person');
+	expect(error.url).toBe('/v1/tiktok/profiles/{handle}');
 	expect(await decide(error)).toMatchObject({
 		name: 'AUTH_ERROR',
 		maxRetries: 0,
 	});
+});
+
+it('hides the key if the API repeats it', async () => {
+	const error = await failure(401, {
+		error: {
+			code: 'unauthorized',
+			message: 'No key sfk_test.',
+			echo: 'sfk_test',
+		},
+	});
+	expect(error.message).toContain('No key [REDACTED].');
+	expect(JSON.stringify([error.message, error.body])).not.toContain('sfk_test');
 });
 
 it('stops at once when the credits are used up', async () => {

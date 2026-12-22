@@ -255,8 +255,6 @@ export const letterboxdOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._~:-]*$',
 					description:
 						'Letterboxd list slug: letters, digits, `-`, `_`, `.`, `~` or `:`, e.g. `letterboxds-top-500-films`. Required, no default; 1 to 200 characters.',
 				},

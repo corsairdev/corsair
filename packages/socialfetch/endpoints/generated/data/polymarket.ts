@@ -14,17 +14,17 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				tokenIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 150,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 150,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Outcome token ids, 1–150. Repeat the parameter or separate ids with commas. Token ids are the `tokenId` of a market outcome.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[0-9]{1,100}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 				depth: {
 					type: 'integer',
@@ -108,8 +108,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				eventIdOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 300,
-					pattern: '^[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*$',
 					description:
 						'Event id (digits) or slug, as in polymarket.com/event/{slug}.',
 				},
@@ -140,11 +138,16 @@ export const polymarketOperations: Record<string, () => unknown> = {
 						'Translate titles and market questions into this language. Descriptions stay in English.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 2,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 2,
+							items: { type: 'string', enum: ['insights', 'annotations'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Extras to add, comma separated: `insights` (the written market context) and `annotations` (dated explanations of price moves). Each is one extra lookup and can be absent, in which case it is null.',
-					items: { type: 'string', enum: ['insights', 'annotations'] },
 				},
 			},
 			required: ['eventIdOrSlug'],
@@ -257,8 +260,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				eventIdOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 300,
-					pattern: '^[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*$',
 					description:
 						'Event id (digits) or slug, as in polymarket.com/event/{slug}.',
 				},
@@ -286,16 +287,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				marketIdSlugOrConditionId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 300,
-							pattern:
-								'^(?:0x[0-9a-fA-F]{64}|[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*)$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Market id (digits), slug, or condition id (0x and 64 hex digits).',
 				},
@@ -355,10 +347,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				conditionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Condition id of the market: 0x followed by 64 hex digits.',
 				},
@@ -427,10 +416,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				conditionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Condition id of the market: 0x followed by 64 hex digits.',
 				},
@@ -474,30 +460,30 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				conditionIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Condition ids to look up. Repeat the parameter or separate ids with commas.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 				tokenIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Outcome token ids to look up. Repeat the parameter or separate ids with commas.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[0-9]{1,100}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 				locale: {
 					type: 'string',
@@ -571,10 +557,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				instrumentId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,6}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Perps instrument id from the instruments list.',
 				},
 				depth: {
@@ -629,17 +612,17 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				tokenIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 150,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 150,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Outcome token ids, 1–150. Repeat the parameter or separate ids with commas. Token ids are the `tokenId` of a market outcome.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[0-9]{1,100}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 			},
 			required: ['tokenIds'],
@@ -692,8 +675,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				idOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 300,
-					pattern: '^[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*$',
 					description: 'Series id (digits) or slug.',
 				},
 				includeEvents: {
@@ -733,8 +714,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				idOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 300,
-					pattern: '^[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*$',
 					description: 'Tag id (digits) or slug, for example `politics`.',
 				},
 				include: {
@@ -782,8 +761,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				idOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$',
 					description: 'US exchange event id (digits) or slug.',
 				},
 			},
@@ -811,15 +788,18 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				idOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$',
 					description: 'US exchange market id (digits) or slug.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 1,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 1,
+							items: { type: 'string', enum: ['book'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: '`book` adds the order book (one more lookup).',
-					items: { type: 'string', enum: ['book'] },
 				},
 			},
 			required: ['idOrSlug'],
@@ -899,8 +879,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				walletOrUsername: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^(?:0x[0-9a-fA-F]{40}|@?[A-Za-z0-9][A-Za-z0-9._-]{0,62})$',
 					description:
 						'Wallet address (0x and 40 hex digits) or username. A username costs one more lookup to find the wallet.',
 				},
@@ -946,7 +924,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description: 'Wallet address: 0x followed by 40 hex digits.',
 				},
 			},
@@ -982,7 +959,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'string',
-					pattern: '^[a-z0-9][a-z0-9_-]{0,40}$',
 					description:
 						'Only this category, for example `sports`, `crypto` or `politics`. An unknown category returns an empty list.',
 				},
@@ -1070,8 +1046,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				eventIdOrSlug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 300,
-					pattern: '^[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*$',
 					description:
 						'Event id (digits) or slug, as in polymarket.com/event/{slug}.',
 				},
@@ -1116,10 +1090,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				eventId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Event id (digits). Slugs are not accepted here.',
 				},
 				sort: {
@@ -1264,8 +1235,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description: 'Only events with this tag: a tag id or slug.',
 				},
 				query: {
@@ -1299,10 +1268,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 						'Only events Polymarket features (true) or only those it does not (false).',
 				},
 				seriesId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only events in this series.',
 				},
 				minVolume: {
@@ -1415,7 +1381,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'string',
-					pattern: '^[a-z0-9][a-z0-9_-]{0,40}$',
 					description:
 						'Only this category, for example `sports`, `crypto` or `politics`. An unknown category returns an empty list.',
 				},
@@ -1427,7 +1392,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 				},
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description:
 						"Return this wallet's rank instead of the board: one row with `rankPnl` and `rankVolume`. A wallet that is not on the board for this window and category returns an empty list.",
 				},
@@ -1519,10 +1483,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				conditionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Condition id of the market: 0x followed by 64 hex digits.',
 				},
@@ -1659,10 +1620,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				conditionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Condition id of the market: 0x followed by 64 hex digits.',
 				},
@@ -1775,10 +1733,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 						'Which markets to list: `open` (default) or `closed`. When you filter by `conditionIds` or `tokenIds` and omit this, open and closed markets are both searched.',
 				},
 				tagId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Only markets with this tag id. Find ids with the tags list.',
 				},
@@ -1827,34 +1782,33 @@ export const polymarketOperations: Record<string, () => unknown> = {
 					description: 'Only markets with at most this much liquidity.',
 				},
 				conditionIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 50,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 50,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only these markets, by condition id, up to 50. Repeat the parameter or separate ids with commas. For more ids use the batch endpoint.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 				tokenIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 30,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 30,
+							items: { anyOf: [{ type: 'string' }, { type: 'integer' }] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only the markets these outcome tokens belong to, up to 30. Repeat the parameter or separate ids with commas. For more ids use the batch endpoint.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[0-9]{1,100}$' },
-							{ type: 'integer' },
-						],
-					},
 				},
 				sportsMarketType: {
 					type: 'string',
-					pattern: '^[a-z0-9_]{1,60}$',
 					description: 'Only sports markets of this kind, such as `moneyline`.',
 				},
 				locale: {
@@ -2092,10 +2046,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				instrumentId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,6}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Perps instrument id from the instruments list.',
 				},
 				interval: {
@@ -2256,10 +2207,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				instrumentId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,6}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only this instrument. Default: all.',
 				},
 			},
@@ -2314,10 +2262,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				instrumentId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,6}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Perps instrument id from the instruments list.',
 				},
 				from: {
@@ -2396,10 +2341,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				tokenId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,100}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: "Outcome token id: a market outcome's `tokenId`.",
 				},
 				interval: {
@@ -2521,7 +2463,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				sport: {
 					type: 'string',
-					pattern: '^[a-z0-9_-]{1,40}$',
 					description: 'Only this league, by code such as `nfl` or `epl`.',
 				},
 			},
@@ -2602,7 +2543,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				league: {
 					type: 'string',
-					pattern: '^[a-z0-9_-]{1,40}$',
 					description: 'Only teams in this league, by code such as `nfl`.',
 				},
 				name: {
@@ -2672,15 +2612,11 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description:
 						"Only this wallet's trades. Without it the list is the live tape across all markets.",
 				},
 				eventId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only trades in this event.',
 				},
 				side: {
@@ -2871,7 +2807,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description: 'Wallet address: 0x followed by 40 hex digits.',
 				},
 				type: {
@@ -2889,10 +2824,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 					description: 'Only this kind of activity.',
 				},
 				conditionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^0x[0-9a-fA-F]{64}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only activity in this market.',
 				},
 				from: {
@@ -2987,7 +2919,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description: 'Wallet address: 0x followed by 40 hex digits.',
 				},
 				interval: {
@@ -3036,7 +2967,6 @@ export const polymarketOperations: Record<string, () => unknown> = {
 			properties: {
 				wallet: {
 					type: 'string',
-					pattern: '^0x[0-9a-fA-F]{40}$',
 					description: 'Wallet address: 0x followed by 40 hex digits.',
 				},
 				status: {
@@ -3057,10 +2987,7 @@ export const polymarketOperations: Record<string, () => unknown> = {
 					description: 'Sort field, largest first. Default: `currentValue`.',
 				},
 				eventId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description: 'Only positions in this event.',
 				},
 				limit: {
@@ -3232,12 +3159,17 @@ export const polymarketOperations: Record<string, () => unknown> = {
 						'Search text. The index is English: other scripts return nothing.',
 				},
 				types: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 3,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 3,
+							items: { type: 'string', enum: ['events', 'tags', 'profiles'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'What to search, comma separated: `events`, `tags`, `profiles`. Default: `events,tags`.',
-					items: { type: 'string', enum: ['events', 'tags', 'profiles'] },
 				},
 				page: {
 					type: 'integer',

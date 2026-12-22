@@ -15,10 +15,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				playlistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion playlist id, e.g. `x6lqos`. A playlist URL such as https://www.dailymotion.com/playlist/x6lqos is also accepted.',
 				},
@@ -75,7 +72,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Two-letter ISO 3166-1 country code, e.g. `US`, `GB`, `FR`. Default: `US`.',
 				},
@@ -105,7 +101,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Dailymotion user id (`x2znl3e`) or username (`abinashkathariya`). Usernames are not case-sensitive; ids are. A profile URL is also accepted.',
 				},
@@ -177,10 +172,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -443,10 +435,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -487,10 +476,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -639,10 +625,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -793,10 +776,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -868,7 +848,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Dailymotion user id (`x2znl3e`) or username (`abinashkathariya`). Usernames are not case-sensitive; ids are. A profile URL is also accepted.',
 				},
@@ -923,7 +902,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Dailymotion user id (`x2znl3e`) or username (`abinashkathariya`). Usernames are not case-sensitive; ids are. A profile URL is also accepted.',
 				},
@@ -983,7 +961,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Dailymotion user id (`x2znl3e`) or username (`abinashkathariya`). Usernames are not case-sensitive; ids are. A profile URL is also accepted.',
 				},
@@ -1041,7 +1018,6 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			properties: {
 				user: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$',
 					description:
 						'Dailymotion user id (`x2znl3e`) or username (`abinashkathariya`). Usernames are not case-sensitive; ids are. A profile URL is also accepted.',
 				},
@@ -1116,10 +1092,7 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				videoId: {
-					anyOf: [
-						{ type: 'string', pattern: '^x[0-9a-z]{1,11}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Dailymotion video id, e.g. `x9hffw2`. A video URL such as https://www.dailymotion.com/video/x9hffw2 is also accepted.',
 				},
@@ -1392,12 +1365,10 @@ export const dailymotionOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description: 'Two-letter language code the owner set, e.g. `en`.',
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description: 'Two-letter country code the owner set, e.g. `us`.',
 				},
 				tags: {

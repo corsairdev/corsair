@@ -831,8 +831,8 @@ export type TwitterInputs = {
 		labels?: boolean;
 	};
 	'twitter.getProfilesBatch': {
-		handle?: Array<string> | null;
-		id?: Array<string | number>;
+		handle?: (Array<string> | null) | string;
+		id?: Array<string | number> | string;
 	};
 	'twitter.getSpace': {
 		url: string;
@@ -849,7 +849,7 @@ export type TwitterInputs = {
 		allowLongTranscription?: boolean;
 	};
 	'twitter.getTweetsBatch': {
-		url: Array<string>;
+		url: Array<string> | string;
 	};
 	'twitter.listCommunityMembers': {
 		url: string;

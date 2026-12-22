@@ -100,10 +100,7 @@ export const weiboOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				commentId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9][0-9]{8,18}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						"The comment's id, as the comments endpoint returns it in `comments[].id`.",
 				},

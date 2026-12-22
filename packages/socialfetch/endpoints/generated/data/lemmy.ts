@@ -21,7 +21,7 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Comment id on the chosen instance, e.g. `1000`.',
 				},
@@ -78,7 +78,7 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Community id on the chosen instance, e.g. `2478`.',
 				},
@@ -127,11 +127,19 @@ export const lemmyOperations: Record<string, () => unknown> = {
 						'The Lemmy instance, e.g. `lemmy.world`. A URL on the instance is also accepted. Ids and counts belong to this instance.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 3,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 3,
+							items: {
+								type: 'string',
+								enum: ['emoji', 'blockedUrls', 'taglines'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Extra heavy parts to return: `emoji`, `blockedUrls`, `taglines`, comma-separated. Default: none; the site object can be megabytes of custom emoji.',
-					items: { type: 'string', enum: ['emoji', 'blockedUrls', 'taglines'] },
 				},
 			},
 			required: ['instance'],
@@ -329,14 +337,14 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Post id on the chosen instance, e.g. `53910627`.',
 				},
 				commentId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Find the post a comment belongs to.',
 				},
@@ -393,7 +401,7 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'User id on the chosen instance, e.g. `34`.',
 				},
@@ -764,12 +772,12 @@ export const lemmyOperations: Record<string, () => unknown> = {
 						'ModHideCommunity',
 					],
 					description:
-						'Kind of moderation action. `all` returns every kind in one answer; with it, `limit` applies to each kind and is at most 10. Omit it with `community` to get every kind for that community, up to 20 each.',
+						'Kind of moderation action. `all` returns every kind in one answer; with it, `limit` applies to each kind and is at most 10. Omit it with `communityId` to get every kind for that community, up to 20 each.',
 				},
 				communityId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Only this community's moderation log, by its numeric id.",
@@ -777,14 +785,14 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				modPersonId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Only actions taken by this moderator or administrator.',
 				},
 				otherPersonId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Only actions whose subject is this person.',
 				},
@@ -793,7 +801,7 @@ export const lemmyOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100. Default: 1. An instance refuses pages past 100. Lemmy pages by number over a live order, so new or re-ranked items can shift a row onto the next page. Remove repeats by `id`.',
+						'Page number, 1 to 100. Default: 1. An instance refuses pages past 100. The log keeps growing, so a later page can repeat rows from an earlier one.',
 				},
 				cursor: {
 					type: 'string',
@@ -914,14 +922,14 @@ export const lemmyOperations: Record<string, () => unknown> = {
 				postId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Post id on the chosen instance, e.g. `53910627`.',
 				},
 				parentId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'List this comment and its replies instead of the whole post. Walk a deeper branch by passing one of its reply ids here.',

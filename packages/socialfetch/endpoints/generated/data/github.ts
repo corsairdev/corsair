@@ -333,13 +333,11 @@ export const githubOperations: Record<string, () => unknown> = {
 				},
 				since: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Only return pull requests created on or after this date (YYYY-MM-DD).',
 				},
 				until: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Only return pull requests created on or before this date (YYYY-MM-DD).',
 				},

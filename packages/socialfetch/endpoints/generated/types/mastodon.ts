@@ -296,7 +296,7 @@ export type MastodonInputs = {
 	};
 	'mastodon.getPostsBatch': {
 		host: string;
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'mastodon.getProfile': {
 		handle: string;
@@ -304,11 +304,11 @@ export type MastodonInputs = {
 	};
 	'mastodon.getProfilesBatch': {
 		host: string;
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'mastodon.getServer': {
 		host: string;
-		include?: Array<'rules' | 'about'>;
+		include?: Array<'rules' | 'about'> | string;
 	};
 	'mastodon.listDirectory': {
 		host: string;
@@ -323,9 +323,9 @@ export type MastodonInputs = {
 		host: string;
 		scope?: 'all' | 'local' | 'remote';
 		mediaOnly?: boolean;
-		any?: Array<string>;
-		all?: Array<string>;
-		none?: Array<string>;
+		any?: Array<string> | string;
+		all?: Array<string> | string;
+		none?: Array<string> | string;
 		cursor?: string;
 		limit?: number;
 	};

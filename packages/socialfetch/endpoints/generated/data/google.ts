@@ -239,12 +239,10 @@ export const googleOperations: Record<string, () => unknown> = {
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional start date filter in YYYY-MM-DD format.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Optional end date filter in YYYY-MM-DD format.',
 				},
 				platform: {

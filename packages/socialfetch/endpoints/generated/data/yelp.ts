@@ -90,8 +90,6 @@ export const yelpOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 2048,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Cursor returned with the previous page.',
 				},
 			},

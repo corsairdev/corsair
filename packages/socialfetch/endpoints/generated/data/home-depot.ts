@@ -514,7 +514,6 @@ export const homeDepotOperations: Record<string, () => unknown> = {
 			properties: {
 				zipCode: {
 					type: 'string',
-					pattern: '^\\d{5}$',
 					description: 'US ZIP code to search around, e.g. `30339`.',
 				},
 				radius: {

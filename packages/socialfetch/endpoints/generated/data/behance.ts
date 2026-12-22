@@ -13,7 +13,7 @@ export const behanceOperations: Record<string, () => unknown> = {
 				briefId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 999999999999 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Brief id, e.g. `301549`. The example may have closed; use the briefs list for a current id.',
@@ -83,8 +83,6 @@ export const behanceOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^[^\\s/?#]+$',
 					description:
 						'Profile handle, e.g. `chrisd3b8`. Handles are case-insensitive and may contain non-ASCII letters.',
 				},
@@ -322,7 +320,7 @@ export const behanceOperations: Record<string, () => unknown> = {
 				projectId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 999999999999 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Project id, e.g. `77359879`.',
 				},
@@ -404,7 +402,7 @@ export const behanceOperations: Record<string, () => unknown> = {
 					minLength: 1,
 					maxLength: 100,
 					description:
-						'Tag slug or title, e.g. `2d-animation` or `UI/UX`. A title with spaces uses its hyphenated slug, e.g. `graphic-design`. In a URL path, encode the slash in `UI/UX` as `%2F`; send the tag itself unchanged.',
+						'Tag slug or title, e.g. `2d-animation` or `UI/UX`. A title with spaces uses its hyphenated slug, e.g. `graphic-design`.',
 				},
 			},
 			required: ['tag'],
@@ -612,8 +610,6 @@ export const behanceOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^[^\\s/?#]+$',
 					description:
 						'Profile handle, e.g. `chrisd3b8`. Handles are case-insensitive and may contain non-ASCII letters.',
 				},

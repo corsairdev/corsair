@@ -18,7 +18,7 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 							maximum: 9007199254740991,
 							exclusiveMinimum: true,
 						},
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Hacker News comment id.',
 				},
@@ -66,7 +66,7 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 							maximum: 9007199254740991,
 							exclusiveMinimum: true,
 						},
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Hacker News item id.',
 				},
@@ -111,7 +111,7 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 							maximum: 9007199254740991,
 							exclusiveMinimum: true,
 						},
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Hacker News story id.',
 				},
@@ -169,7 +169,7 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 							maximum: 9007199254740991,
 							exclusiveMinimum: true,
 						},
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Hacker News story id whose comment tree should be returned.',
@@ -345,8 +345,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Hacker News username (case-sensitive).',
 				},
 				page: {
@@ -398,8 +396,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Hacker News username (case-sensitive).',
 				},
 				page: {
@@ -462,8 +458,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Hacker News username (case-sensitive).',
 				},
 			},
@@ -504,8 +498,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Hacker News username (case-sensitive).',
 				},
 				page: {
@@ -624,7 +616,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 			properties: {
 				month: {
 					type: 'string',
-					pattern: '^\\d{4}-(0[1-9]|1[0-2])$',
 					description:
 						'Calendar month (YYYY-MM) to pin a Who is Hiring thread. Default: latest thread.',
 				},
@@ -796,8 +787,6 @@ export const hackerNewsOperations: Record<string, () => unknown> = {
 				author: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Restrict results to items by this Hacker News username.',
 				},

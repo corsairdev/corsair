@@ -19,15 +19,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 						"The company's slug, the part after /company/ in its LinkedIn URL, e.g. `stripe`. The company page URL is accepted too. A slug can change: prefer `id`. Give `slug` or `id`, not both.",
 				},
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^org_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The company's ID (`org_…`) from a Data company search, a position on a Data profile or a job change. It never changes. Give `id` or `slug`, not both.",
 				},
@@ -83,15 +75,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 						"The company's slug, the part after /company/ in its LinkedIn URL, e.g. `openai`. The company page URL is accepted too. A slug can change: prefer `companyId`. A slug that matches no company gives an empty list, charged like any completed list. Give `slug` or `companyId`, not both.",
 				},
 				companyId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^org_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The company's ID (`org_…`) from a Data company lookup or search, or from a position on a Data profile. It never changes. An ID that matches no company gives an empty list, charged like any completed list. Give `companyId` or `slug`, not both.",
 				},
@@ -109,7 +93,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				geoCountryCode: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.',
 				},
@@ -179,15 +162,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^org_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
 				},
@@ -278,15 +253,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^org_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
 				},
@@ -447,15 +414,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^org_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The organization's permanent Data identifier, `org_…`, as the Data company lookup and the other workforce endpoints return it. Prefer it to `slug`: it never changes.",
 				},
@@ -811,15 +770,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				cursor: { type: 'string', minLength: 1, maxLength: 16384 },
 				institutionId: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^inst_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The institution's ID (`inst_…`) from an institution search or a profile's education. Prefer it to `normalizedName`, which can match a different record than you expect. Give `institutionId` or `normalizedName`, not both.",
 				},
@@ -858,7 +809,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				geoCountryCode: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.',
 				},
@@ -1052,15 +1002,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 						"The person's LinkedIn handle, the part after /in/ in their profile URL, e.g. `ryanroslansky`. A /in/{handle} URL is accepted. A handle can change: prefer `id`. Give `handle` or `id`, not both.",
 				},
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^prsn_[A-Za-z0-9_-]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The person's ID (`prsn_…`) from any Data record: a search, an employee list, alumni or a job change. It never changes. Give `id` or `handle`, not both.",
 				},
@@ -1092,15 +1034,7 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 200,
-							pattern: '^skl_[0-9a-v]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						"The skill's identifier (`skl_…`), from a skill search or a skill on a profile.",
 				},
@@ -1141,7 +1075,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 			properties: {
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Index of organizations headquartered in this country: a 2-letter country code such as `GB`, any case. `list=countries` gives every accepted code. A value outside the `list` answer is a charged `not_found`; fetch the list first.',
 				},
@@ -1259,7 +1192,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Only organizations headquartered in this country: a 2-letter country code such as `US`, any case. Omit for the worldwide leaderboard. A country with no leaderboard is a charged `not_found`.',
 				},
@@ -1509,7 +1441,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				hqCountryCode: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						"Country of the company's headquarters, as a two-letter ISO code, e.g. `GB`. Any case.",
 				},
@@ -1655,7 +1586,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				geoCountryCode: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.',
 				},
@@ -1819,7 +1749,6 @@ export const linkedinDataOperations: Record<string, () => unknown> = {
 				},
 				geoCountryCode: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country the person lives in now, as a two-letter ISO code, e.g. `GB` or `US`. Any case.',
 				},

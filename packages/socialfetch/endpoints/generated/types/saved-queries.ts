@@ -716,7 +716,7 @@ export type SavedQueriesInputs = {
 		body: string;
 	};
 	'savedQueries.compareStats': {
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 		days?: number;
 		hours?: number;
 		now?: string;

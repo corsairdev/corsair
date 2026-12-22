@@ -104,7 +104,7 @@ export type NaverInputs = {
 	};
 	'naver.getPlaceRank': {
 		placeId: string | number;
-		query: Array<string>;
+		query: Array<string> | string;
 		depth?: number;
 		list?: 'mobile' | 'desktop';
 		latitude?: number;
@@ -115,25 +115,27 @@ export type NaverInputs = {
 		limit?: number;
 	};
 	'naver.getSearchTrend': {
-		query: Array<string>;
+		query: Array<string> | string;
 		startDate?: string;
 		endDate?: string;
 		timeUnit?: 'date' | 'week' | 'month';
 		device?: 'pc' | 'mobile';
 		gender?: 'female' | 'male';
-		ages?: Array<
-			| '0-12'
-			| '13-18'
-			| '19-24'
-			| '25-29'
-			| '30-34'
-			| '35-39'
-			| '40-44'
-			| '45-49'
-			| '50-54'
-			| '55-59'
-			| '60+'
-		>;
+		ages?:
+			| Array<
+					| '0-12'
+					| '13-18'
+					| '19-24'
+					| '25-29'
+					| '30-34'
+					| '35-39'
+					| '40-44'
+					| '45-49'
+					| '50-54'
+					| '55-59'
+					| '60+'
+			  >
+			| string;
 	};
 	'naver.getShoppingCategoryTrend': {
 		category: string;
@@ -142,7 +144,7 @@ export type NaverInputs = {
 		timeUnit?: 'date' | 'week' | 'month';
 		device?: 'pc' | 'mobile';
 		gender?: 'female' | 'male';
-		ages?: Array<'10s' | '20s' | '30s' | '40s' | '50s' | '60s'>;
+		ages?: Array<'10s' | '20s' | '30s' | '40s' | '50s' | '60s'> | string;
 	};
 	'naver.getShoppingKeywordTrend': {
 		category: string;
@@ -151,8 +153,8 @@ export type NaverInputs = {
 		timeUnit?: 'date' | 'week' | 'month';
 		device?: 'pc' | 'mobile';
 		gender?: 'female' | 'male';
-		ages?: Array<'10s' | '20s' | '30s' | '40s' | '50s' | '60s'>;
-		query: Array<string>;
+		ages?: Array<'10s' | '20s' | '30s' | '40s' | '50s' | '60s'> | string;
+		query: Array<string> | string;
 	};
 	'naver.listBlogPosts': {
 		blogId: string | number;

@@ -13,8 +13,6 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 				category: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 80,
-					pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
 					description:
 						'Category slug, e.g. `cars`, `bicycles` or `property-to-rent` (the `slug` from the categories endpoint).',
 				},
@@ -114,10 +112,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				listingId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{6,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Gumtree listing id, the number at the end of the listing URL (e.g. `1510635374`), or the full listing URL.',
 				},
@@ -249,7 +244,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 									type: 'string',
 									nullable: true,
 									description:
-										'The 32-character seller id the seller endpoints take (`/v1/gumtree/sellers/{sellerId}`); null when the listing shows no profile (job ads).',
+										'The 32-character seller id the seller endpoints take (`gumtree.getSeller`); null when the listing shows no profile (job ads).',
 								},
 								sellerUserId: {
 									type: 'string',
@@ -313,10 +308,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				sellerId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9a-f]{32}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						"Gumtree seller id: the 32-character id in the seller's profile URL (`gumtree.com/profile/account/<sellerId>`), also returned as `seller.sellerId` on a listing and as `sellerId` on a seller's listings. Not the numeric `sellerUserId`.",
 				},
@@ -419,10 +411,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				categoryId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Category whose subcategories to list, e.g. `2549` (For Sale). Default: `1`, the top level.',
 				},
@@ -447,10 +436,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				locationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Location whose areas to list, e.g. `10000393` (England). Default: `10000392`, the whole UK.',
 				},
@@ -478,10 +464,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				sellerId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9a-f]{32}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						"Gumtree seller id: the 32-character id in the seller's profile URL (`gumtree.com/profile/account/<sellerId>`), also returned as `seller.sellerId` on a listing and as `sellerId` on a seller's listings. Not the numeric `sellerUserId`.",
 				},
@@ -520,10 +503,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				listingId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{6,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Gumtree listing id, the number at the end of the listing URL (e.g. `1510635374`), or the full listing URL.',
 				},
@@ -553,10 +533,7 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				locationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Location id from the locations endpoint, e.g. `10000352` for Manchester. Default: `10000392`, the whole UK.',
 				},
@@ -609,16 +586,12 @@ export const gumtreeOperations: Record<string, () => unknown> = {
 				category: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 80,
-					pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$',
 					description:
 						'Category slug, e.g. `cars`, `bicycles` or `property-to-rent` (the `slug` from the categories endpoint). Default: all categories.',
 				},
 				location: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 60,
-					pattern: "^[A-Za-z0-9][A-Za-z0-9 '&.,-]*$",
 					description:
 						'Where to search: a place slug such as `london` or `manchester`, a postcode district such as `M1`, or a full postcode. Default: the whole UK.',
 				},

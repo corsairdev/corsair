@@ -261,6 +261,37 @@ describe('requests', () => {
 		expect(http.calls).toHaveLength(0);
 	});
 
+	it('takes the forms the API takes: links, slugs, other cases, one string for a list', async () => {
+		const book = 'https://www.goodreads.com/book/show/2767052-the-hunger-games';
+		http.reply(200, ok);
+		await run('goodreads.getBook', { bookId: book });
+		http.reply(200, ok);
+		await run('googleTrends.listTrending', { geo: 'us' });
+		http.reply(200, ok);
+		await run('economy.getConsumerSpend', { country: ['UK', 'EL'] });
+		http.reply(200, ok);
+		await run('steam.getAppsBatch', { ids: '570,730' });
+		expect(
+			http.calls.map(({ url }) =>
+				decodeURIComponent(url.replace('https://api.socialfetch.dev', '')),
+			),
+		).toEqual([
+			`/v1/goodreads/books/${book}`,
+			'/v1/google-trends/trending?geo=us',
+			'/v1/economy/consumer-spend?country=UK,EL',
+			'/v1/steam/apps?ids=570,730',
+		]);
+	});
+
+	it('describes plain values, not URL encoding or HTTP routes', () => {
+		for (const id of socialfetchOperationIds) {
+			const text =
+				JSON.stringify(operation(id).input) + JSON.stringify(meta[id]);
+			expect(text).not.toMatch(/percent-encod|URL-encode|%2B|%23/i);
+			expect(text).not.toMatch(/(?:GET|POST|PATCH|DELETE) \/v[12]\//);
+		}
+	});
+
 	it('takes ids as numbers', () => {
 		expect(
 			inputSchema('hackerNews.getStory').safeParse({ id: 8863 }).success,
@@ -289,6 +320,13 @@ describe('answers', () => {
 		expect(warn).toHaveBeenCalledWith(
 			expect.stringContaining('data.lookupStatus'),
 		);
+	});
+
+	it('keeps paid data of another kind', async () => {
+		jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const answer = { data: [{ handle: 'nasa' }], meta: { creditsCharged: 1 } };
+		http.reply(200, answer);
+		expect(await run('tiktok.getProfile', { handle: 'nasa' })).toEqual(answer);
 	});
 
 	it.each([{}, { data: null }, []])(

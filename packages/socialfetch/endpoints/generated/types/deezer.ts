@@ -271,7 +271,7 @@ export type DeezerInputs = {
 		language?: string | null;
 	};
 	'deezer.getAlbums': {
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'deezer.getArtist': {
 		artistId: string | number;
@@ -281,7 +281,7 @@ export type DeezerInputs = {
 		artistId: string | number;
 	};
 	'deezer.getArtists': {
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'deezer.getCharts': {
 		type?: 'tracks' | 'albums' | 'artists' | 'playlists' | 'podcasts';
@@ -307,7 +307,7 @@ export type DeezerInputs = {
 		language?: string | null;
 	};
 	'deezer.getPlaylists': {
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'deezer.getShow': {
 		showId: string | number;
@@ -328,7 +328,7 @@ export type DeezerInputs = {
 		trackId: string | number;
 	};
 	'deezer.getTracks': {
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'deezer.getUser': {
 		userId: string | number;

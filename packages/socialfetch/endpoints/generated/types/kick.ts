@@ -222,7 +222,7 @@ export type KickInputs = {
 	'kick.listDrops': Record<string, never>;
 	'kick.listEvents': {
 		event?: string;
-		include?: Array<'streams' | 'clips'>;
+		include?: Array<'streams' | 'clips'> | string;
 		featured?: boolean;
 	};
 	'kick.listLanguageCodes': Record<string, never>;

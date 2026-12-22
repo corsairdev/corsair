@@ -117,7 +117,7 @@ export type AppleAppStoreInputs = {
 		country?: string;
 	};
 	'appleAppStore.getApps': {
-		url: Array<string>;
+		url: Array<string> | string;
 		country?: string;
 		language?: string;
 	};

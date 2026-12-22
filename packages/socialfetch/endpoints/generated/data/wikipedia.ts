@@ -20,7 +20,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				date: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description: 'Day, `YYYY-MM-DD`. Default: yesterday, UTC.',
 				},
 			},
@@ -209,7 +208,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -217,14 +216,19 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 						'Wikimedia edition code, e.g. `en`, `de`, `ja`, `simple` or `zh-min-nan`. Default: `en`.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 3,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 3,
+							items: {
+								type: 'string',
+								enum: ['links', 'assessments', 'pageviews'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Extra parts: `links` (search-index lists), `assessments` (WikiProject classes and importance) and `pageviews` (the last 60 days), comma-separated. Default: none.',
-					items: {
-						type: 'string',
-						enum: ['links', 'assessments', 'pageviews'],
-					},
 				},
 			},
 			required: ['title'],
@@ -259,7 +263,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -447,7 +451,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -501,7 +505,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -583,16 +587,21 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				titles: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 20,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 20,
+							items: {
+								type: 'string',
+								description:
+									'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Category:Living people`. A `#fragment` is dropped. Pipes and control characters are refused.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Page titles separated by `|` (titles may contain commas), 1 to 20, e.g. `Albert Einstein|Barack Obama`. Duplicates are dropped.',
-					items: {
-						type: 'string',
-						description:
-							'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Category:Living people`. A `#fragment` is dropped. Pipes and control characters are refused.',
-					},
 				},
 				lang: {
 					type: 'string',
@@ -798,23 +807,32 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				site: {
 					type: 'string',
-					pattern: '^[a-z0-9-]{2,32}$',
 					description:
 						'Wikimedia site id (`enwiki`, `dewiki`, `commonswiki`). When set, `id` is a page title on that site and the entity it links to is returned; `props` is required.',
 				},
 				languages: {
-					type: 'array',
-					maxItems: 1000,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 1000,
+							items: { type: 'string', minLength: 1, maxLength: 64 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Languages to return labels, descriptions and aliases in, comma-separated, e.g. `en,de`. Default: every language.',
-					items: { type: 'string', minLength: 1, maxLength: 64 },
 				},
 				props: {
-					type: 'array',
-					maxItems: 1000,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 1000,
+							items: { type: 'string', minLength: 1, maxLength: 64 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Entity parts to return, comma- or pipe-separated: `info`, `sitelinks`, `labels`, `descriptions`, `aliases`, `claims`. Required with `site`. Default: all six; without `site` or `languages`, the full entity.',
-					items: { type: 'string', minLength: 1, maxLength: 64 },
 				},
 			},
 			required: ['id'],
@@ -948,7 +966,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1342,7 +1360,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1426,7 +1444,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1484,7 +1502,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1573,7 +1591,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1673,7 +1691,7 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				title: {
 					type: 'string',
 					description:
-						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`. URL-encode it in the path.',
+						'Page title on the chosen edition, e.g. `Albert Einstein`, `C++` or `Talk:Barack Obama`.',
 				},
 				lang: {
 					type: 'string',
@@ -1774,7 +1792,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Country code. With `mode=articles`, ranks that country's articles instead of the global list.",
 				},
@@ -2226,8 +2243,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				sort: {
 					type: 'string',
-					pattern:
-						'^(relevance|create_timestamp|incoming_links|last_edit|title_natural|just_match|none|random)(?:_(asc|desc))?$',
 					description:
 						'Result order: relevance (default), create_timestamp, incoming_links, last_edit, title_natural, just_match, none or random, optionally with `_asc` or `_desc`.',
 				},
@@ -2334,7 +2349,6 @@ export const wikipediaOperations: Record<string, () => unknown> = {
 				},
 				type: {
 					type: 'string',
-					pattern: '^[a-z]{2,20}$',
 					description:
 						'Entity type to search: `item` (default), `property`, `lexeme`, `form` or `sense`.',
 				},

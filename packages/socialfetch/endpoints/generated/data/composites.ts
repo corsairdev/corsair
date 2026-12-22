@@ -384,10 +384,18 @@ export const compositesOperations: Record<string, () => unknown> = {
 						'The handle to look up on every platform, with or without a leading @.',
 				},
 				platforms: {
-					type: 'array',
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								type: 'string',
+								enum: ['tiktok', 'instagram', 'youtube'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Platforms to look the handle up on, comma-separated: `tiktok`, `instagram`, `youtube`. All three when absent.',
-					items: { type: 'string', enum: ['tiktok', 'instagram', 'youtube'] },
 				},
 				dryRun: {
 					type: 'boolean',
@@ -449,15 +457,15 @@ export const compositesOperations: Record<string, () => unknown> = {
 						"The brand's name as people write it: `Notion`, `Liquid Death`. A mention counts when its text has the name as a whole word (or joined up, as in `#liquiddeath`), a handle or the domain. In Reddit comments, which come newest first, the name counts only with its capitals (`Notion` or `NOTION`, not `notion`), so a brand named for a word isn't lost among the word.",
 				},
 				handles: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"The brand's own handles, comma-separated, with or without @ (up to 5): `notionhq,notion`. Mentions of them (as `@handle`) count, X is searched for them too, and the brand's own posts from them are left out.",
-					items: { type: 'string' },
 				},
 				domain: {
 					type: 'string',
-					maxLength: 253,
-					pattern: '^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$',
 					description:
 						"The brand's website, like `notion.so`. Mentions of it count, and X is searched for links to it.",
 				},
@@ -468,13 +476,25 @@ export const compositesOperations: Record<string, () => unknown> = {
 					description: 'How many days back to look, 1 to 30. Default 7.',
 				},
 				platforms: {
-					type: 'array',
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								type: 'string',
+								enum: [
+									'reddit',
+									'x',
+									'youtube',
+									'tiktok',
+									'instagram',
+									'threads',
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Platforms to search, comma-separated: `reddit`, `x`, `youtube`, `tiktok`, `instagram`, `threads`. When absent: `reddit`, `x`, `youtube`, `tiktok`, `threads`. Instagram is searched only when asked for: its search has no date filter, so its results are often older than the window and recent mentions are often missing.',
-					items: {
-						type: 'string',
-						enum: ['reddit', 'x', 'youtube', 'tiktok', 'instagram', 'threads'],
-					},
 				},
 				dryRun: {
 					type: 'boolean',
@@ -721,10 +741,18 @@ export const compositesOperations: Record<string, () => unknown> = {
 						"Only creators based in this country, as a two-letter code (GB for the UK). A creator whose country can't be told is left out. Any country when absent.",
 				},
 				platforms: {
-					type: 'array',
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								type: 'string',
+								enum: ['tiktok', 'instagram', 'youtube'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Platforms to search, comma-separated: `tiktok`, `instagram`, `youtube`. All three when absent.',
-					items: { type: 'string', enum: ['tiktok', 'instagram', 'youtube'] },
 				},
 				minFollowers: {
 					type: 'integer',

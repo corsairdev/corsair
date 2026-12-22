@@ -25,8 +25,6 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				domain: {
 					type: 'string',
-					maxLength: 253,
-					pattern: '^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$',
 					description:
 						'The site to find, e.g. `halhigdon.com`. A URL is accepted and reduced to its host; `www.` and subdomains match too.',
 				},
@@ -44,13 +42,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},
@@ -279,13 +275,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},
@@ -361,13 +355,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},
@@ -437,13 +429,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},
@@ -516,13 +506,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},
@@ -573,13 +561,11 @@ export const duckDuckGoOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						"Two-letter country code of the results' region, e.g. `GB` or `DE`. Default: `US`.",
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for a country with several, e.g. `fr` with `CH`. Default: the region's first language.",
 				},

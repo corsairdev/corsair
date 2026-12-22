@@ -97,8 +97,6 @@ export const mediumOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$',
 					description:
 						'Medium handle, with or without the leading `@`, e.g. `ev`.',
 				},
@@ -156,8 +154,6 @@ export const mediumOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 253,
-					pattern: '^[a-z0-9][a-z0-9.-]*$',
 					description:
 						'Medium publication slug (`netflix-techblog`) or its own domain (`uxdesign.cc`).',
 				},
@@ -171,8 +167,6 @@ export const mediumOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[^\\s/?#&=\\u0000-\\u001f\\u007f-\\u009f]+$',
 					description:
 						'Only posts of the publication carrying this tag (medium.com publications only; not supported on a custom domain).',
 				},
@@ -347,8 +341,6 @@ export const mediumOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[^\\s/?#&=\\u0000-\\u001f\\u007f-\\u009f]+$',
 					description:
 						'Tag slug, e.g. `javascript`. Non-Latin tags are supported. An unused tag is still found, with no posts.',
 				},

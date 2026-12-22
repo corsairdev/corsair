@@ -6735,7 +6735,7 @@ export const socialfetchEndpointMeta = {
 	},
 	'savedQueries.startLookBack': {
 		description:
-			"Load a saved query's past posts: its next run searches 7 or 30 days back, paging deeper than a usual run, and keeps posts with the dates they were posted. A run starts now when it can. The run is charged as any run is, up to the look-back's own maxCredits (default 200, at most 1,000) and within the monthly cap. Asking is free. Spends credits.",
+			"Load a saved query's past posts: its next run searches 7 or 30 days back, or a background import reads 90 or 365, paging deeper than a usual run, and keeps posts with the dates they were posted. A run starts now when it can. The run is charged as any run is, up to the look-back's own maxCredits and within the monthly cap. Asking is free. Spends credits.",
 		riskLevel: 'destructive',
 		irreversible: true,
 	},
@@ -8054,7 +8054,8 @@ export const socialfetchEndpointMeta = {
 		riskLevel: 'write',
 	},
 	'webhookEndpoints.update': {
-		description: 'Update a webhook endpoint URL or status.',
+		description:
+			"Rename a webhook endpoint, or switch it on or off. Its URL can't be changed.",
 		riskLevel: 'destructive',
 	},
 	'weibo.getPost': {

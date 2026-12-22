@@ -24,7 +24,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},
@@ -231,7 +230,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},
@@ -339,7 +337,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 			properties: {
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},
@@ -469,7 +466,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},
@@ -633,7 +629,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},
@@ -690,7 +685,6 @@ export const googlePlayOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, charts and search results follow it. Default: `us`.',
 				},

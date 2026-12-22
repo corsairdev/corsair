@@ -139,10 +139,12 @@ export const instagramOperations: Record<string, () => unknown> = {
 					description: 'Shortcode, post or Reel URL, or numeric media id.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string', enum: ['files'] } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"Optional extra: `files` returns the post's image or video hosted on our media CDN (+10 credits per 16 MB).",
-					items: { type: 'string', enum: ['files'] },
 				},
 			},
 			required: ['media'],
@@ -214,7 +216,7 @@ export const instagramOperations: Record<string, () => unknown> = {
 				allowLongTranscription: {
 					type: 'boolean',
 					description:
-						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base 1), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
+						'Lifts the 2-minute limit on AI transcription. A transcript then costs 10 credits per started minute of video, short clips included (plus the base price), billed up to 60 minutes; a video with no transcript stays at the base price. Long videos can take a minute or more.',
 				},
 			},
 			required: ['media'],
@@ -275,10 +277,15 @@ export const instagramOperations: Record<string, () => unknown> = {
 					description: 'Handle, profile URL or numeric user id.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{
+							type: 'array',
+							items: { type: 'string', enum: ['recentMedia', 'about'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Optional extras, comma-separated: `recentMedia`, `about` (+1 credit each).',
-					items: { type: 'string', enum: ['recentMedia', 'about'] },
 				},
 			},
 			required: ['profile'],
@@ -1564,10 +1571,12 @@ export const instagramOperations: Record<string, () => unknown> = {
 					description: '`nextCursor` from the previous page.',
 				},
 				include: {
-					type: 'array',
+					anyOf: [
+						{ type: 'array', items: { type: 'string', enum: ['metrics'] } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						"Optional extras, comma-separated: `metrics` fills each account's follower, following and post counts (+1 credit per account filled).",
-					items: { type: 'string', enum: ['metrics'] },
 				},
 			},
 			required: ['query'],

@@ -24,13 +24,11 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}[-_][a-z]{2}$',
 					description:
 						"Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language.",
 				},
@@ -72,7 +70,6 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
@@ -636,25 +633,28 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: {
+								type: 'string',
+								description: 'App Store link, numeric app id or bundle id.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'An App Store link, numeric app id or bundle id. Repeat `url` for each app, up to 200. A repeated id or bundle id is billed once; an id and its bundle id are separate references. Every app is looked up in `country`.',
-					items: {
-						type: 'string',
-						description: 'App Store link, numeric app id or bundle id.',
-					},
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter App Store storefront (country) code, e.g. `us`, `gb`, `jp`. Every app in the request is looked up in this storefront, whatever storefront a pasted link names. Default: `us`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}[-_][a-z]{2}$',
 					description:
 						"Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language.",
 				},
@@ -711,22 +711,17 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				developerId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(?:[iI][dD])?\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'App Store developer id, e.g. `284882218` for Meta Platforms. It is the `developer.id` on every app.',
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}[-_][a-z]{2}$',
 					description:
 						"Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language.",
 				},
@@ -782,7 +777,6 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 			properties: {
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
@@ -880,7 +874,6 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
@@ -989,7 +982,6 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
@@ -1119,13 +1111,11 @@ export const appleAppStoreOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[a-zA-Z]{2}$',
 					description:
 						'Two-letter storefront code, e.g. `us`, `gb` or `jp`, case-insensitive. Prices, ratings, reviews and text are specific to it. A code Apple does not run a store for is refused. Default: `us`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}[-_][a-z]{2}$',
 					description:
 						"Language of the text, as `ll-cc`, e.g. `es-mx` or `ja-jp`. Changes the language of descriptions and price labels inside the storefront. Default: the storefront's own language.",
 				},

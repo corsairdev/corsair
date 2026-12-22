@@ -32,8 +32,12 @@ export async function makeSocialfetchRequest(
 	options: Pick<
 		ApiRequestOptions,
 		'method' | 'url' | 'query' | 'body' | 'headers'
-	>,
+	> & {
+		/** The path before its values were filled in, for errors. */
+		route?: string;
+	},
 ): Promise<unknown> {
+	const { route = options.url, ...call } = options;
 	// Without a key a paid route offers a crypto payment (402). A key with other
 	// characters would be printed whole by the header error.
 	if (!key || /[^\x21-\x7e]/.test(key))
@@ -50,16 +54,14 @@ export async function makeSocialfetchRequest(
 		return await request<unknown>(
 			config,
 			{
-				...options,
-				...(options.body === undefined
-					? {}
-					: { mediaType: 'application/json' }),
+				...call,
+				...(call.body === undefined ? {} : { mediaType: 'application/json' }),
 				includeServerRetryAfter: true,
 			},
 			{ rateLimitConfig: NO_CLIENT_RETRIES },
 		);
 	} catch (error) {
-		if (error instanceof ApiError) throw withoutRequestData(error, options.url);
+		if (error instanceof ApiError) throw withoutRequestData(error, route, key);
 		if (options.method === 'GET') throw error;
 		throw new Error(
 			'The connection to Social Fetch failed. Check the outcome before retrying.',
@@ -68,7 +70,12 @@ export async function makeSocialfetchRequest(
 	}
 }
 
-type ErrorDetails = { code?: string; message?: string; reason?: string };
+type ErrorDetails = {
+	code?: string;
+	message?: string;
+	reason?: string;
+	requestId?: string;
+};
 
 /** `{ "error": { "code", "message", "requestId", "reason"? } }` on every failed call. */
 export function errorDetails(error: ApiError): ErrorDetails {
@@ -86,25 +93,38 @@ export function errorDetails(error: ApiError): ErrorDetails {
 		code: text('code'),
 		message: text('message'),
 		reason: text('reason'),
+		requestId: text('requestId'),
 	};
 }
 
 /**
  * Handles, search terms and links people look up can be personal, so the error
- * keeps the route and field names without their values.
+ * names the route (`/v1/tiktok/profiles/{handle}`) without what was filled in.
  */
-function withoutRequestData(error: ApiError, route: string): ApiError {
-	const { code, message, reason } = errorDetails(error);
+function withoutRequestData(
+	error: ApiError,
+	route: string,
+	key: string,
+): ApiError {
+	// Core keeps the key out of its own message. This one is built from the API's
+	// answer again, so it has to do the same.
+	const hide = (text: string) => text.replaceAll(key, '[REDACTED]');
+	const { requestId, ...details } = errorDetails(error);
+	const [code, message, reason] = [
+		details.code,
+		details.message,
+		details.reason,
+	].map((text) => text && hide(text));
 	const note = [code, reason].filter(Boolean).join(', ');
 	const text = (message ?? error.statusText) || `HTTP ${error.status}`;
 	return new ApiError(
-		{ method: error.request.method, url: route.split('?')[0] ?? route },
+		{ method: error.request.method, url: route },
 		{
 			url: route,
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: error.body,
+			body: { error: { code, message, reason, requestId } },
 		},
 		`Social Fetch: ${text.slice(0, 400)}${note ? ` (${note})` : ''}`,
 		{ retryAfter: error.retryAfter },

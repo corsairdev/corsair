@@ -11,10 +11,7 @@ export const airbnbOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				listingId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,19}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`.',
 				},
@@ -258,16 +255,12 @@ export const airbnbOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				listingId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,19}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`.',
 				},
 				month: {
 					type: 'string',
-					pattern: '^(\\d{4})-(0[1-9]|1[0-2])$',
 					description:
 						'First month to show, `YYYY-MM`, from last month to 23 months ahead. Default: this month (UTC).',
 				},
@@ -334,10 +327,7 @@ export const airbnbOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				listingId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[1-9]\\d{0,19}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Airbnb listing id: the number in the listing URL (`airbnb.com/rooms/1900063`), e.g. `1900063`. The full listing URL also works. Search results return it as `listingId`.',
 				},
@@ -421,8 +411,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 4096,
-					pattern: '^[A-Za-z0-9_.-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. Omit it for the first page.',
 				},
@@ -712,8 +700,6 @@ export const airbnbOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 4096,
-					pattern: '^[A-Za-z0-9_.-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters. Omit it for the first page.',
 				},

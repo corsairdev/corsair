@@ -351,7 +351,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				organizationId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 			},
@@ -743,7 +743,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Numeric LinkedIn group ID, as in `linkedin.com/groups/1898033/`.',
 				},
@@ -812,7 +812,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				groupId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Numeric LinkedIn group ID, as in `linkedin.com/groups/1898033/`.',
 				},
@@ -1049,16 +1049,21 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 50,
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 4096,
-						description:
-							'Full LinkedIn job posting URL. Must include `/jobs/view/`.',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 50,
+							items: {
+								type: 'string',
+								minLength: 1,
+								maxLength: 4096,
+								description:
+									'Full LinkedIn job posting URL. Must include `/jobs/view/`.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 				},
 			},
 			required: ['url'],
@@ -1120,7 +1125,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 						'LinkedIn organization slug. A /company/{slug} or /school/{slug} URL is accepted.',
 				},
 				id: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 			},
@@ -1151,7 +1156,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				organizationId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 			},
@@ -1210,7 +1215,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				organizationId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 			},
@@ -1372,7 +1377,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				organizationId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 				start: {
@@ -1414,16 +1419,21 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 50,
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 4096,
-						description:
-							'LinkedIn organization page URL with a `/company/`, `/school/`, or `/organization-guest/company/` path.',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 50,
+							items: {
+								type: 'string',
+								minLength: 1,
+								maxLength: 4096,
+								description:
+									'LinkedIn organization page URL with a `/company/`, `/school/`, or `/organization-guest/company/` path.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 				},
 			},
 			required: ['url'],
@@ -1992,16 +2002,21 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 50,
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 4096,
-						description:
-							'LinkedIn profile URL, vanity handle, `@handle`, or `in/{handle}` path.',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 50,
+							items: {
+								type: 'string',
+								minLength: 1,
+								maxLength: 4096,
+								description:
+									'LinkedIn profile URL, vanity handle, `@handle`, or `in/{handle}` path.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 				},
 			},
 			required: ['url'],
@@ -2179,7 +2194,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				organizationId: {
-					anyOf: [{ type: 'string', pattern: '^\\d+$' }, { type: 'integer' }],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description: 'Numeric LinkedIn organization ID.',
 				},
 			},
@@ -2452,13 +2467,11 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Optional start date filter in YYYY-MM-DD format. Pass it with endDate.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'Optional end date filter in YYYY-MM-DD format. Pass it with startDate.',
 				},
@@ -2599,7 +2612,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					minLength: 1,
 					maxLength: 2000,
 					description:
-						'Comma-separated numeric LinkedIn organization IDs of the hiring companies, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`.',
+						'Comma-separated numeric LinkedIn organization IDs of the hiring companies, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`.',
 				},
 				industries: {
 					type: 'string',
@@ -2646,22 +2659,22 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				easyApply: {
 					type: 'boolean',
 					description:
-						'`true` for jobs people can apply for on LinkedIn (Easy Apply) only. Accepts `true` or `false` (also `1` or `0`).',
+						'`true` for jobs people can apply for on LinkedIn (Easy Apply) only.',
 				},
 				verifiedJob: {
 					type: 'boolean',
 					description:
-						'`true` for jobs whose posting LinkedIn has verified only. Accepts `true` or `false` (also `1` or `0`).',
+						'`true` for jobs whose posting LinkedIn has verified only.',
 				},
 				under10Applicants: {
 					type: 'boolean',
 					description:
-						'`true` for jobs with fewer than 10 applicants so far only. Accepts `true` or `false` (also `1` or `0`).',
+						'`true` for jobs with fewer than 10 applicants so far only.',
 				},
 				fairChance: {
 					type: 'boolean',
 					description:
-						'`true` for jobs from fair-chance employers only: those open to hiring people with a criminal record. Accepts `true` or `false` (also `1` or `0`).',
+						'`true` for jobs from fair-chance employers only: those open to hiring people with a criminal record.',
 				},
 			},
 			required: [],
@@ -2804,7 +2817,7 @@ export const linkedinOperations: Record<string, () => unknown> = {
 				hasJobs: {
 					type: 'boolean',
 					description:
-						'`true` for companies with open jobs only; `false` for companies with none. Accepts `true` or `false` (also `1` or `0`).',
+						'`true` for companies with open jobs only; `false` for companies with none.',
 				},
 			},
 			required: ['keyword'],
@@ -2899,14 +2912,14 @@ export const linkedinOperations: Record<string, () => unknown> = {
 					minLength: 1,
 					maxLength: 2000,
 					description:
-						"Comma-separated numeric LinkedIn organization IDs of people's current employer, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`.",
+						"Comma-separated numeric LinkedIn organization IDs of people's current employer, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`.",
 				},
 				pastCompany: {
 					type: 'string',
 					minLength: 1,
 					maxLength: 2000,
 					description:
-						"Comma-separated numeric LinkedIn organization IDs of people's past employers, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `/v2/linkedin/organizations/resolve`.",
+						"Comma-separated numeric LinkedIn organization IDs of people's past employers, e.g. `1035` (Microsoft). Company names are not accepted: get an ID from `linkedin.resolveOrganization`.",
 				},
 				school: {
 					type: 'string',

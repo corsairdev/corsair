@@ -19,16 +19,12 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				blogHandle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description:
 						'The blog handle, as it appears in its URL, e.g. `news`.',
 				},
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The article handle, as it appears in its URL.',
 				},
 				store: {
@@ -47,7 +43,7 @@ export const shopifyOperations: Record<string, () => unknown> = {
 					minLength: 1,
 					maxLength: 4096,
 					description:
-						'Cursor from `page.nextCursor` of the previous response. It only works with the same filters.',
+						'Cursor from `commentsPage.nextCursor` of the previous response, for the next page of comments.',
 				},
 			},
 			required: ['blogHandle', 'handle', 'store'],
@@ -91,8 +87,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The collection handle, as it appears in its URL.',
 				},
 				store: {
@@ -175,8 +169,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The page handle, as it appears in its URL.',
 				},
 				store: {
@@ -217,8 +209,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -552,8 +542,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -562,15 +550,17 @@ export const shopifyOperations: Record<string, () => unknown> = {
 						"The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted.",
 				},
 				keys: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 25,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 25,
+							items: { type: 'string' },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Metafield keys as `namespace.key`, comma-separated, up to 25. Defaults are `reviews.rating`, `reviews.rating_count`, `shopify.color-pattern`, `global.title_tag`, `global.description_tag` and `custom.color`.',
-					items: {
-						type: 'string',
-						pattern: '^[A-Za-z0-9_-]{1,64}\\.[A-Za-z0-9_-]{1,64}$',
-					},
 				},
 			},
 			required: ['handle', 'store'],
@@ -620,8 +610,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -690,18 +678,21 @@ export const shopifyOperations: Record<string, () => unknown> = {
 						"The store's domain, for example `allbirds.com`, `www.allbirds.com` or `weareallbirds.myshopify.com`. A full URL is accepted and reduced to its host. Only public storefront hosts are accepted.",
 				},
 				handles: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 25,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 25,
+							items: {
+								type: 'string',
+								minLength: 1,
+								description: 'The product handle, as it appears in its URL.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Product handles, comma-separated, 1 to 25. Duplicates are dropped and order is kept.',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 255,
-						pattern: '^[^\\s/?#]+$',
-						description: 'The product handle, as it appears in its URL.',
-					},
 				},
 				country: {
 					type: 'string',
@@ -925,8 +916,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description:
 						'The menu handle, as it appears in its URL, e.g. `main-menu`.',
 				},
@@ -1120,8 +1109,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				blogHandle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description:
 						'The blog handle, as it appears in its URL, e.g. `news`.',
 				},
@@ -1288,8 +1275,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The collection handle, as it appears in its URL.',
 				},
 				store: {
@@ -1557,8 +1542,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -1641,8 +1624,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -1708,8 +1689,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 255,
-					pattern: '^[^\\s/?#]+$',
 					description: 'The product handle, as it appears in its URL.',
 				},
 				store: {
@@ -2150,8 +2129,6 @@ export const shopifyOperations: Record<string, () => unknown> = {
 				},
 				locale: {
 					type: 'string',
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$',
 					description:
 						'The locale path prefix, e.g. `de-ch`. Omit for the root locale.',
 				},

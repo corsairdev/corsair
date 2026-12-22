@@ -215,10 +215,7 @@ export const sephoraOperations: Record<string, () => unknown> = {
 						'Sephora product id (`P442563`) or product page URL (`https://www.sephora.com/product/aha-30-bha-2-peeling-solution-P442563`).',
 				},
 				skuId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{4,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Shade or size to select (`2210607`); `selectedSkuId` echoes it. Default: the one the product page opens on.',
 				},
@@ -886,7 +883,7 @@ export const sephoraOperations: Record<string, () => unknown> = {
 					minLength: 2,
 					maxLength: 60,
 					description:
-						'Only stores in this state or province, by code (`CA`, `ON`) or name (`California`, `Ontario`), as `/v1/sephora/store` gives it. Case does not matter.',
+						'Only stores in this state or province, by code (`CA`, `ON`) or name (`California`, `Ontario`), as `sephora.getStore` gives it. Case does not matter.',
 				},
 				limit: {
 					type: 'integer',
@@ -922,7 +919,7 @@ export const sephoraOperations: Record<string, () => unknown> = {
 								type: 'string',
 								nullable: true,
 								description:
-									'State or province code, e.g. `CO`, as `/v1/sephora/store` gives it.',
+									'State or province code, e.g. `CO`, as `sephora.getStore` gives it.',
 							},
 							regionName: { type: 'string', nullable: true },
 							isInsideKohls: { type: 'boolean' },

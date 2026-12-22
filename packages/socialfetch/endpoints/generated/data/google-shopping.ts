@@ -268,13 +268,11 @@ export const googleShoppingOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Market as a two-letter country code (`US`, `GB`, `DE`). Default `US`. Prices, stores and currency follow it.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$',
 					description:
 						'Language of the results as a language code (`en`, `en-GB`, `de`). Default `en`.',
 				},

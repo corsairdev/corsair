@@ -204,17 +204,21 @@ export const trustpilotOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Only reviews written in this language, e.g. `en` or `de`. Omit for every language. The business endpoint's `languages` lists the codes with counts.",
 				},
 				stars: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'integer', minimum: 1, maximum: 5 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only reviews with these star ratings, e.g. `5` or `1,2`. Omit for every rating.',
-					items: { type: 'integer', minimum: 1, maximum: 5 },
 				},
 				date: {
 					type: 'string',
@@ -230,7 +234,6 @@ export const trustpilotOperations: Record<string, () => unknown> = {
 				},
 				topic: {
 					type: 'string',
-					pattern: '^[a-z0-9_]{1,64}$',
 					description:
 						"Only reviews about this topic, e.g. `delivery_service`: an `id` from the business endpoint's `topics`.",
 				},
@@ -246,8 +249,6 @@ export const trustpilotOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},
@@ -412,8 +413,6 @@ export const trustpilotOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},

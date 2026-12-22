@@ -13,7 +13,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -250,7 +250,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -324,7 +324,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -379,7 +379,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -462,7 +462,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -541,7 +541,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -596,7 +596,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -665,7 +665,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -722,7 +722,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -956,7 +956,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1011,7 +1011,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1077,7 +1077,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1228,7 +1228,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1275,8 +1275,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 32,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Public MyAnimeList member name, e.g. `TheLlama`.',
 				},
 			},
@@ -1350,7 +1348,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1387,7 +1385,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1446,7 +1444,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1488,7 +1486,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1551,7 +1549,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1663,7 +1661,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1766,7 +1764,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1812,7 +1810,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1846,7 +1844,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1888,7 +1886,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -1951,7 +1949,7 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 100000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'MyAnimeList numeric id.',
 				},
@@ -2247,8 +2245,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 32,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Public MyAnimeList member name, e.g. `TheLlama`.',
 				},
 				kind: {
@@ -2310,8 +2306,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 32,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Public MyAnimeList member name, e.g. `TheLlama`.',
 				},
 				status: {
@@ -2422,8 +2416,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 32,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Public MyAnimeList member name, e.g. `TheLlama`.',
 				},
 				status: {
@@ -2526,8 +2518,6 @@ export const myAnimeListOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 32,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Public MyAnimeList member name, e.g. `TheLlama`.',
 				},
 				cursor: {

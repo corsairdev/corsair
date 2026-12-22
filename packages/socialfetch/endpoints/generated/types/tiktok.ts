@@ -190,22 +190,25 @@ export type TiktokInputs = {
 		url?: string;
 		productId?: string | number;
 		region?:
-			| 'US'
-			| 'GB'
-			| 'DE'
-			| 'FR'
-			| 'IT'
-			| 'ID'
-			| 'MY'
-			| 'MX'
-			| 'PH'
-			| 'SG'
-			| 'ES'
-			| 'TH'
-			| 'VN'
-			| 'BR'
-			| 'JP'
-			| 'IE';
+			| (
+					| 'US'
+					| 'GB'
+					| 'DE'
+					| 'FR'
+					| 'IT'
+					| 'ID'
+					| 'MY'
+					| 'MX'
+					| 'PH'
+					| 'SG'
+					| 'ES'
+					| 'TH'
+					| 'VN'
+					| 'BR'
+					| 'JP'
+					| 'IE'
+			  )
+			| string;
 		page?: number;
 		labels?: boolean;
 	};
@@ -297,22 +300,25 @@ export type TiktokInputs = {
 		url: string;
 		cursor?: string;
 		region?:
-			| 'US'
-			| 'GB'
-			| 'DE'
-			| 'FR'
-			| 'IT'
-			| 'ID'
-			| 'MY'
-			| 'MX'
-			| 'PH'
-			| 'SG'
-			| 'ES'
-			| 'TH'
-			| 'VN'
-			| 'BR'
-			| 'JP'
-			| 'IE';
+			| (
+					| 'US'
+					| 'GB'
+					| 'DE'
+					| 'FR'
+					| 'IT'
+					| 'ID'
+					| 'MY'
+					| 'MX'
+					| 'PH'
+					| 'SG'
+					| 'ES'
+					| 'TH'
+					| 'VN'
+					| 'BR'
+					| 'JP'
+					| 'IE'
+			  )
+			| string;
 		sortBy?: 'top' | 'new-releases';
 	};
 	'tiktok.listTrendingFeed': {
@@ -324,41 +330,44 @@ export type TiktokInputs = {
 		advertiserName?: string;
 		advertiserBusinessId?: string | number;
 		country?:
-			| 'ALL'
-			| 'AT'
-			| 'BE'
-			| 'BG'
-			| 'BR'
-			| 'CH'
-			| 'CY'
-			| 'CZ'
-			| 'DE'
-			| 'DK'
-			| 'EE'
-			| 'ES'
-			| 'FI'
-			| 'FR'
-			| 'GB'
-			| 'GR'
-			| 'HR'
-			| 'HU'
-			| 'IE'
-			| 'IS'
-			| 'IT'
-			| 'LI'
-			| 'LT'
-			| 'LU'
-			| 'LV'
-			| 'MT'
-			| 'NL'
-			| 'NO'
-			| 'PL'
-			| 'PT'
-			| 'RO'
-			| 'SE'
-			| 'SI'
-			| 'SK'
-			| 'TR';
+			| (
+					| 'ALL'
+					| 'AT'
+					| 'BE'
+					| 'BG'
+					| 'BR'
+					| 'CH'
+					| 'CY'
+					| 'CZ'
+					| 'DE'
+					| 'DK'
+					| 'EE'
+					| 'ES'
+					| 'FI'
+					| 'FR'
+					| 'GB'
+					| 'GR'
+					| 'HR'
+					| 'HU'
+					| 'IE'
+					| 'IS'
+					| 'IT'
+					| 'LI'
+					| 'LT'
+					| 'LU'
+					| 'LV'
+					| 'MT'
+					| 'NL'
+					| 'NO'
+					| 'PL'
+					| 'PT'
+					| 'RO'
+					| 'SE'
+					| 'SI'
+					| 'SK'
+					| 'TR'
+			  )
+			| string;
 		startDate?: string;
 		endDate?: string;
 		sortBy?: 'relevance' | 'last-shown';
@@ -387,22 +396,25 @@ export type TiktokInputs = {
 		query: string;
 		page?: number;
 		region?:
-			| 'US'
-			| 'GB'
-			| 'DE'
-			| 'FR'
-			| 'IT'
-			| 'ID'
-			| 'MY'
-			| 'MX'
-			| 'PH'
-			| 'SG'
-			| 'ES'
-			| 'TH'
-			| 'VN'
-			| 'BR'
-			| 'JP'
-			| 'IE';
+			| (
+					| 'US'
+					| 'GB'
+					| 'DE'
+					| 'FR'
+					| 'IT'
+					| 'ID'
+					| 'MY'
+					| 'MX'
+					| 'PH'
+					| 'SG'
+					| 'ES'
+					| 'TH'
+					| 'VN'
+					| 'BR'
+					| 'JP'
+					| 'IE'
+			  )
+			| string;
 	};
 	'tiktok.searchSuggestions': {
 		query: string;

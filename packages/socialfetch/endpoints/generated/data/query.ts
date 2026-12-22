@@ -89,7 +89,6 @@ export const queryOperations: Record<string, () => unknown> = {
 			properties: {
 				idempotencyKey: {
 					type: 'string',
-					pattern: '^[\\x21-\\x7e]{1,255}$',
 					description:
 						'A key you choose for this search, such as a UUID. A retry with the same key and body returns the first response without charging again, for 24 hours.',
 				},

@@ -328,7 +328,7 @@ export type DiscordInputs = {
 	};
 	'discord.getServer': {
 		serverId: string | number;
-		include?: Array<'widget'>;
+		include?: Array<'widget'> | string;
 		announcements?: boolean;
 	};
 	'discord.getServerWidget': {
@@ -393,7 +393,7 @@ export type DiscordInputs = {
 			| 'strategy'
 			| 'survival'
 			| 'tactical';
-		include?: Array<'weeks'>;
+		include?: Array<'weeks'> | string;
 	};
 	'discord.searchServers': {
 		query: string;

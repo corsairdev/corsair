@@ -335,13 +335,8 @@ export type FacebookInputs = {
 		deliveryMethod?: 'all' | 'localPickup' | 'shipping';
 		condition?: 'new' | 'usedLikeNew' | 'usedGood' | 'usedFair';
 		dateListed?:
-			| '1'
-			| '7'
-			| '30'
-			| 'all'
-			| 'last24Hours'
-			| 'last7Days'
-			| 'last30Days';
+			| ('1' | '7' | '30' | 'all' | 'last24Hours' | 'last7Days' | 'last30Days')
+			| string;
 		availability?: 'available' | 'sold' | 'all';
 		cursor?: string;
 	};

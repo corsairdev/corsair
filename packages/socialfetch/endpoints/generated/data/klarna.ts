@@ -27,10 +27,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 						"Two-letter country code of the Klarna shopping site, e.g. `US`, `GB`, `DE` or `SE`. Default: `US`. Prices are in that country's currency.",
 				},
 				filterId: {
-					anyOf: [
-						{ type: 'string', pattern: '^(?:[A-Z_]{1,32}|\\d{1,12})$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						"A filter id from this endpoint's `filters`, e.g. `BRAND` or `59491809` (Platform in Game Consoles): lists that filter's options with counts.",
 				},
@@ -81,7 +78,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 							value: {
 								type: 'string',
 								description:
-									'What to pass in `filters` of `/v1/klarna/category`, after the filter id: `25`, `100_500` or `-90_-10`.',
+									'What to pass in `filters` of `klarna.listCategoryProducts`, after the filter id: `25`, `100_500` or `-90_-10`.',
 							},
 							name: { type: 'string', nullable: true },
 							count: { type: 'integer', nullable: true },
@@ -249,20 +246,14 @@ export const klarnaOperations: Record<string, () => unknown> = {
 						'Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`.',
 				},
 				brandId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them.',
+						'Klarna brand id, e.g. `310` (ASUS). `klarna.getDealFilters` lists them.',
 				},
 				storeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them.',
+						'Klarna store id, e.g. `252237` (Best Buy in the US). `klarna.listStores` lists them.',
 				},
 			},
 			required: [],
@@ -345,7 +336,6 @@ export const klarnaOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code for the product text, e.g. `en` or `de`. Default: the site's own language.",
 				},
@@ -816,7 +806,6 @@ export const klarnaOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code, e.g. `en` or `de`: only reviews written in that language. Default: reviews in every language the country's site shows, which is the set `totalResults` and the review summary count.",
 				},
@@ -1040,12 +1029,9 @@ export const klarnaOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				storeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them.',
+						'Klarna store id, e.g. `252237` (Best Buy in the US). `klarna.listStores` lists them.',
 				},
 				country: {
 					type: 'string',
@@ -1064,12 +1050,9 @@ export const klarnaOperations: Record<string, () => unknown> = {
 						'Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`.',
 				},
 				brandId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them.',
+						'Klarna brand id, e.g. `310` (ASUS). `klarna.getDealFilters` lists them.',
 				},
 				sort: {
 					type: 'string',
@@ -1191,7 +1174,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 								type: 'string',
 								enum: ['tree', 'list', 'subcategory'],
 								description:
-									'`tree` (pass it here for its categories), `list` (pass it as `category` to `/v1/klarna/category`) or `subcategory` (pass it as `subcategory` with its list).',
+									'`tree` (pass it here for its categories), `list` (pass it as `category` to `klarna.listCategoryProducts`) or `subcategory` (pass it as `subcategory` with its list).',
 							},
 							name: { type: 'string', nullable: true },
 							url: { type: 'string', nullable: true },
@@ -1211,7 +1194,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 											type: 'string',
 											enum: ['tree', 'list', 'subcategory'],
 											description:
-												'`tree` (pass it here for its categories), `list` (pass it as `category` to `/v1/klarna/category`) or `subcategory` (pass it as `subcategory` with its list).',
+												'`tree` (pass it here for its categories), `list` (pass it as `category` to `klarna.listCategoryProducts`) or `subcategory` (pass it as `subcategory` with its list).',
 										},
 										name: { type: 'string', nullable: true },
 										url: { type: 'string', nullable: true },
@@ -1309,23 +1292,19 @@ export const klarnaOperations: Record<string, () => unknown> = {
 				},
 				subcategory: {
 					type: 'string',
-					pattern: '^\\d{1,12}-\\d{1,12}$',
 					description:
-						'Sub-category id from `/v1/klarna/categories/children`, e.g. `100003492-100014243` (Gamepads in `cl165`, Game Controllers).',
+						'Sub-category id from `klarna.listCategoryChildren`, e.g. `100003492-100014243` (Gamepads in `cl165`, Game Controllers).',
 				},
 				brandId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them.',
+						'Klarna brand id, e.g. `310` (ASUS). `klarna.getDealFilters` lists them.',
 				},
 				filters: {
 					type: 'string',
 					maxLength: 400,
 					description:
-						'Filters from `/v1/klarna/category/filters`, comma-separated `filterId:value` pairs, the `value` an option gives: an option id, `min_max` for a range or an interval such as `-90_-10`, e.g. `59491809:60530148,PRICE:100_500` (PlayStation 5 consoles from 100 to 500).',
+						'Filters from `klarna.getCategoryFilters`, comma-separated `filterId:value` pairs, the `value` an option gives: an option id, `min_max` for a range or an interval such as `-90_-10`, e.g. `59491809:60530148,PRICE:100_500` (PlayStation 5 consoles from 100 to 500).',
 				},
 				sort: {
 					type: 'string',
@@ -1389,7 +1368,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 							type: 'boolean',
 							nullable: true,
 							description:
-								'Whether it has sub-categories; `/v1/klarna/categories/children` lists them.',
+								'Whether it has sub-categories; `klarna.listCategoryChildren` lists them.',
 						},
 					},
 				},
@@ -1434,20 +1413,14 @@ export const klarnaOperations: Record<string, () => unknown> = {
 						'Klarna category id, e.g. `cl52` (Game Consoles). Products and deals carry it as `category.id`.',
 				},
 				brandId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna brand id, e.g. `310` (ASUS). `/v1/klarna/deals/filters` lists them.',
+						'Klarna brand id, e.g. `310` (ASUS). `klarna.getDealFilters` lists them.',
 				},
 				storeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
-						'Klarna store id, e.g. `252237` (Best Buy in the US). `/v1/klarna/stores` lists them.',
+						'Klarna store id, e.g. `252237` (Best Buy in the US). `klarna.listStores` lists them.',
 				},
 				sort: {
 					type: 'string',
@@ -1639,7 +1612,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 								id: {
 									type: 'string',
 									description:
-										'Category id, e.g. `cl94`; pass it as `category` to `/v1/klarna/category`.',
+										'Category id, e.g. `cl94`; pass it as `category` to `klarna.listCategoryProducts`.',
 								},
 								name: { type: 'string', nullable: true },
 								url: { type: 'string', nullable: true },
@@ -1652,7 +1625,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 								id: {
 									type: 'string',
 									description:
-										'Sub-category id, e.g. `100003567-100014541`; pass it as `subcategory` to `/v1/klarna/category`.',
+										'Sub-category id, e.g. `100003567-100014541`; pass it as `subcategory` to `klarna.listCategoryProducts`.',
 								},
 								name: { type: 'string', nullable: true },
 							},
@@ -1675,7 +1648,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 									id: {
 										type: 'string',
 										description:
-											'Filter id, e.g. `BRAND`; pass it in `filters` of `/v1/klarna/category`.',
+											'Filter id, e.g. `BRAND`; pass it in `filters` of `klarna.listCategoryProducts`.',
 									},
 									name: { type: 'string', nullable: true },
 									options: {
@@ -1686,7 +1659,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 												value: {
 													type: 'string',
 													description:
-														'Option value, e.g. `25`: `filters=BRAND:25` in `/v1/klarna/category`.',
+														'Option value, e.g. `25`: `filters=BRAND:25` in `klarna.listCategoryProducts`.',
 												},
 												name: { type: 'string', nullable: true },
 											},
@@ -1724,7 +1697,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 				quickFilters: {
 					type: 'array',
 					description:
-						'Filters the site offers above the results to narrow them, on the first page. Each takes the shape `filters` of `/v1/klarna/category` takes.',
+						'Filters the site offers above the results to narrow them, on the first page. Each takes the shape `filters` of `klarna.listCategoryProducts` takes.',
 					items: {
 						type: 'object',
 						description:
@@ -1733,7 +1706,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 							id: {
 								type: 'string',
 								description:
-									'Filter id, e.g. `BRAND`; pass it in `filters` of `/v1/klarna/category`.',
+									'Filter id, e.g. `BRAND`; pass it in `filters` of `klarna.listCategoryProducts`.',
 							},
 							name: { type: 'string', nullable: true },
 							unit: { type: 'string', nullable: true },
@@ -1745,7 +1718,7 @@ export const klarnaOperations: Record<string, () => unknown> = {
 										value: {
 											type: 'string',
 											description:
-												'Option value, e.g. `25`: `filters=BRAND:25` in `/v1/klarna/category`.',
+												'Option value, e.g. `25`: `filters=BRAND:25` in `klarna.listCategoryProducts`.',
 										},
 										name: { type: 'string', nullable: true },
 										imageUrl: { type: 'string', nullable: true },

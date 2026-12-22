@@ -13,10 +13,8 @@ export const lnkBioOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 128,
-					pattern: '^[A-Za-z0-9._&+*@/-]+$',
 					description:
-						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. A percent-encoded handle is accepted in the public path.',
+						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`.',
 				},
 			},
 			required: ['handle'],
@@ -141,10 +139,8 @@ export const lnkBioOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 128,
-					pattern: '^[A-Za-z0-9._&+*@/-]+$',
 					description:
-						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. A percent-encoded handle is accepted in the public path.',
+						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`.',
 				},
 				cursor: {
 					type: 'string',
@@ -246,10 +242,8 @@ export const lnkBioOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 128,
-					pattern: '^[A-Za-z0-9._&+*@/-]+$',
 					description:
-						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`. A percent-encoded handle is accepted in the public path.',
+						'lnk.bio handle, case preserved, e.g. `sportsillustrated`, `Curate.in`, `S&S` or `@brastel.thai`.',
 				},
 				query: {
 					type: 'string',

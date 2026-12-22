@@ -198,8 +198,6 @@ export const etsyOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 256,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},

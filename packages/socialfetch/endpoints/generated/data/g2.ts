@@ -23,8 +23,6 @@ export const g2Operations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},
@@ -357,8 +355,6 @@ export const g2Operations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},
@@ -497,8 +493,6 @@ export const g2Operations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},
@@ -552,8 +546,6 @@ export const g2Operations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same parameters.',
 				},

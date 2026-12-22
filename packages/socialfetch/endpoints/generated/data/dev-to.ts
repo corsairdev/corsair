@@ -16,7 +16,7 @@ export const devToOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric post id.',
 				},
@@ -131,7 +131,7 @@ export const devToOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric post id.',
 				},
@@ -211,10 +211,7 @@ export const devToOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{ type: 'string', pattern: '^[a-z0-9]{1,12}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Comment id, the short code in comment URLs (`https://dev.to/ben/comment/3jnm7`). A comment URL is also accepted.',
 				},
@@ -238,13 +235,13 @@ export const devToOperations: Record<string, () => unknown> = {
 							type: 'string',
 							nullable: true,
 							description:
-								'Always null for a single comment lookup: the response does not say which comment this one replies to. Use `/v1/dev-to/article/comments` for its position in the full thread.',
+								'Always null for a single comment lookup: the response does not say which comment this one replies to. Use `devTo.listArticleComments` for its position in the full thread.',
 						},
 						depth: {
 							type: 'integer',
 							nullable: true,
 							description:
-								'Always null for a single comment lookup: the response does not say how deep this comment sits in the full thread. Use `/v1/dev-to/article/comments` for its position in the full thread.',
+								'Always null for a single comment lookup: the response does not say how deep this comment sits in the full thread. Use `devTo.listArticleComments` for its position in the full thread.',
 						},
 						createdAt: { type: 'string', nullable: true },
 						bodyHtml: { type: 'string' },
@@ -272,8 +269,6 @@ export const devToOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[a-z0-9_][a-z0-9_-]{0,39}$',
 					description:
 						'Dev.to organization username, e.g. `devteam`. An organization page URL is also accepted.',
 				},
@@ -373,11 +368,7 @@ export const devToOperations: Record<string, () => unknown> = {
 		input: {
 			type: 'object',
 			properties: {
-				name: {
-					type: 'string',
-					pattern: '^[a-z0-9_-]{1,64}$',
-					description: 'Tag name, e.g. `javascript`.',
-				},
+				name: { type: 'string', description: 'Tag name, e.g. `javascript`.' },
 			},
 			required: ['name'],
 		},
@@ -425,13 +416,12 @@ export const devToOperations: Record<string, () => unknown> = {
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric trend id.',
 				},
 				slug: {
 					type: 'string',
-					pattern: '^[a-z0-9][a-z0-9-]{0,199}$',
 					description:
 						'Trend slug to look up, e.g. `ghost-in-the-machine-ai-legacy-code`.',
 				},
@@ -516,15 +506,13 @@ export const devToOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[a-z0-9_][a-z0-9_-]{0,39}$',
 					description:
 						'Dev.to username, e.g. `ben`. A profile URL such as https://dev.to/ben is also accepted.',
 				},
 				id: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric user id.',
 				},
@@ -555,8 +543,6 @@ export const devToOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[a-z0-9_][a-z0-9_-]{0,39}$',
 					description:
 						'Dev.to username, e.g. `ben`. A profile URL such as https://dev.to/ben is also accepted.',
 				},
@@ -680,14 +666,14 @@ export const devToOperations: Record<string, () => unknown> = {
 				articleId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric post id.',
 				},
 				podcastEpisodeId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9007199254740991 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'Numeric podcast episode id.',
 				},
@@ -751,15 +737,12 @@ export const devToOperations: Record<string, () => unknown> = {
 				},
 				tag: {
 					type: 'string',
-					pattern: '^[a-z0-9_-]{1,64}$',
 					description:
 						'Posts with this one tag, e.g. `javascript`. Can be combined with `top`.',
 				},
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[a-z0-9_][a-z0-9_-]{0,39}$',
 					description:
 						'Posts by this user or organization, newest first. Cannot be combined with other filters.',
 				},
@@ -779,7 +762,7 @@ export const devToOperations: Record<string, () => unknown> = {
 				seriesId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Parts of this series, oldest first (the `seriesId` of a post). Cannot be combined with other filters.',
@@ -1032,8 +1015,6 @@ export const devToOperations: Record<string, () => unknown> = {
 				username: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[a-z0-9_][a-z0-9_-]{0,39}$',
 					description:
 						'Dev.to organization username, e.g. `devteam`. An organization page URL is also accepted.',
 				},
@@ -1140,7 +1121,6 @@ export const devToOperations: Record<string, () => unknown> = {
 			properties: {
 				podcast: {
 					type: 'string',
-					pattern: '^[a-z0-9_.-]{1,100}$',
 					description: 'Podcast slug, e.g. `codenewbie`.',
 				},
 				page: {

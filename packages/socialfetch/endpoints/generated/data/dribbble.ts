@@ -11,13 +11,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				briefId: {
-					anyOf: [
-						{
-							type: 'string',
-							pattern: '^[0-9]{1,12}(?:-[A-Za-z0-9._~%-]{1,200})?$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Brief id, e.g. `160006`: up to 12 digits, optionally followed by `-` and a slug.',
 				},
@@ -91,18 +85,11 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
 				collectionId: {
-					anyOf: [
-						{
-							type: 'string',
-							pattern: '^[0-9]{1,12}(?:-[A-Za-z0-9._~%-]{1,200})?$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Collection id as it appears in Dribbble URLs, e.g. `4582-Data-Viz`. The numeric id alone is also accepted.',
 				},
@@ -111,7 +98,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -188,13 +175,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				jobId: {
-					anyOf: [
-						{
-							type: 'string',
-							pattern: '^[0-9]{1,12}(?:-[A-Za-z0-9._~%-]{1,200})?$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Job id as it appears in Dribbble URLs, e.g. `183719-Graphic-Designer`. The numeric id alone is also accepted.',
 				},
@@ -251,7 +232,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -399,7 +379,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -408,7 +387,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -470,13 +449,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				serviceId: {
-					anyOf: [
-						{
-							type: 'string',
-							pattern: '^[0-9]{1,12}(?:-[A-Za-z0-9._~%-]{1,200})?$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Service id as it appears in Dribbble URLs, e.g. `165194-High-Converting-Landing-Page-Design`. The numeric id alone is also accepted.',
 				},
@@ -571,8 +544,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				slug: {
 					type: 'string',
-					pattern:
-						'^(?:19|20)[0-9]{2}\\/[0-9]{2}\\/[0-9]{2}\\/[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$',
 					description:
 						'Story path, e.g. `2026/10/31/ai-and-robotics-branding`, as returned in the stories list.',
 				},
@@ -632,7 +603,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -681,7 +651,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -690,7 +659,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -747,7 +716,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -756,7 +724,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -815,7 +783,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -856,7 +823,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				handle: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$',
 					description:
 						'Dribbble profile handle, e.g. `simplebits`. Not case-sensitive.',
 				},
@@ -865,7 +831,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -962,8 +928,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			properties: {
 				category: {
 					type: 'string',
-					maxLength: 100,
-					pattern: '^[a-z0-9-]+$',
 					description:
 						'Story category slug (`category`), one of community, hang-time, inspiration, interviews, meetups, podcast, process, updates. An unknown slug is not_found.',
 				},
@@ -972,7 +936,7 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -1025,27 +989,32 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				categories: {
-					type: 'array',
-					maxItems: 12,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 12,
+							items: {
+								type: 'string',
+								enum: [
+									'logo design',
+									'branding',
+									'landing page',
+									'website design',
+									'mobile app',
+									'ui ux design',
+									'illustration',
+									'animation',
+									'icons',
+									'social media',
+									'presentation',
+									'print',
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Categories, comma-separated (`branding,website design`) or repeated: logo design, branding, landing page, website design, mobile app, ui ux design, illustration, animation, icons, social media, presentation, print.',
-					items: {
-						type: 'string',
-						enum: [
-							'logo design',
-							'branding',
-							'landing page',
-							'website design',
-							'mobile app',
-							'ui ux design',
-							'illustration',
-							'animation',
-							'icons',
-							'social media',
-							'presentation',
-							'print',
-						],
-					},
 				},
 				projectScope: {
 					type: 'string',
@@ -1054,24 +1023,34 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 						'Design-only or development-required work: `projectScope=design_only` or `projectScope=dev_required`, e.g. `projectScope=design_only`.',
 				},
 				timeline: {
-					type: 'array',
-					maxItems: 4,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 4,
+							items: {
+								type: 'string',
+								enum: ['few_days', 'few_weeks', 'month_or_more', 'unsure'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Timeline values, comma-separated or repeated: `timeline=few_days`, `timeline=few_weeks`, `timeline=month_or_more` or `timeline=unsure`, e.g. `timeline=few_weeks`.',
-					items: {
-						type: 'string',
-						enum: ['few_days', 'few_weeks', 'month_or_more', 'unsure'],
-					},
 				},
 				clientType: {
-					type: 'array',
-					maxItems: 3,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 3,
+							items: {
+								type: 'string',
+								enum: ['verified', 'promising', 'returning'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Client-type values, comma-separated or repeated: `verified`, `promising` or `returning`, e.g. `clientType=verified`. The board does not apply this filter, so all client types are returned.',
-					items: {
-						type: 'string',
-						enum: ['verified', 'promising', 'returning'],
-					},
 				},
 			},
 			required: [],
@@ -1129,8 +1108,6 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'string',
-					maxLength: 100,
-					pattern: '^[a-z0-9-]+$',
 					description:
 						'Directory category slug (`category`), e.g. `brand-designers`. An unknown slug is answered as a keyword search. A category is one page; `page` above 1 and cursors are refused, so use `query` to page.',
 				},
@@ -1149,29 +1126,29 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 				availableForWork: {
 					type: 'boolean',
 					description:
-						'Set to `true` or `1` to return only designers marked available for work; `false` or `0` (the default) returns everyone.',
+						'Set to `true` to return only designers marked available for work; `false` (the default) returns everyone.',
 				},
 				proOnly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only Pro designers; omit for all designers.',
+						'Set to `true` to return only Pro designers; omit for all designers.',
 				},
 				respondsQuickly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only designers who respond quickly; omit for all designers.',
+						'Set to `true` to return only designers who respond quickly; omit for all designers.',
 				},
 				agenciesOnly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only agencies; omit for all designers.',
+						'Set to `true` to return only agencies; omit for all designers.',
 				},
 				page: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`. Dribbble reshuffles this list on every request, so numbered pages repeat designers; follow `page.nextCursor`.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`. Dribbble reshuffles this list on every request, so numbered pages repeat designers; follow `page.nextCursor`.',
 				},
 				cursor: {
 					type: 'string',
@@ -1269,14 +1246,19 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					description: 'Search text, e.g. `designer`. Up to 200 characters.',
 				},
 				specialtyIds: {
-					type: 'array',
-					maxItems: 9,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 9,
+							items: {
+								type: 'string',
+								enum: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Specialty ids, comma-separated (`1,2`) or repeated: 1 Animation, 2 Brand / Graphic Design, 3 Illustration, 4 Leadership, 5 Mobile Design, 6 UI / Visual Design, 7 Product Design, 8 UX Design / Research, 9 Web Design.',
-					items: {
-						type: 'string',
-						enum: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-					},
 				},
 				location: {
 					type: 'string',
@@ -1286,24 +1268,24 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 				anywhere: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only jobs open to remote candidates; omit for all jobs.',
+						'Set to `true` to return only jobs open to remote candidates; omit for all jobs.',
 				},
 				fulltime: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only full-time jobs; omit for all jobs.',
+						'Set to `true` to return only full-time jobs; omit for all jobs.',
 				},
 				freelanceOrContract: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only freelance or contract jobs; omit for all jobs.',
+						'Set to `true` to return only freelance or contract jobs; omit for all jobs.',
 				},
 				page: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 100,
 					description:
-						'Page number, 1 to 100; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`. A page past the last is an empty list with `page.hasMore` false.',
+						'Page number, 1 to 100. Defaults to 1. Cannot be combined with `cursor`. A page past the last is an empty list with `page.hasMore` false.',
 				},
 				cursor: {
 					type: 'string',
@@ -1374,22 +1356,27 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 					description: 'Search text, e.g. `logo`. Up to 200 characters.',
 				},
 				categories: {
-					type: 'array',
-					maxItems: 7,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 7,
+							items: {
+								type: 'string',
+								enum: [
+									'Branding',
+									'Web Design',
+									'Illustration',
+									'App & Product Design',
+									'Animation & Motion Graphics',
+									'Typography',
+									'Print Design',
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Category labels, comma-separated or repeated: Branding, Web Design, Illustration, App & Product Design, Animation & Motion Graphics, Typography, Print Design.',
-					items: {
-						type: 'string',
-						enum: [
-							'Branding',
-							'Web Design',
-							'Illustration',
-							'App & Product Design',
-							'Animation & Motion Graphics',
-							'Typography',
-							'Print Design',
-						],
-					},
 				},
 				budgetMin: {
 					type: 'integer',
@@ -1418,37 +1405,39 @@ export const dribbbleOperations: Record<string, () => unknown> = {
 						'Minimum rating in whole stars from 0 to 5, e.g. `4`. Any value, including `0`, limits results to entries that have a rating.',
 				},
 				duration: {
-					type: 'string',
-					enum: ['P3D', 'P1W', 'P1M'],
+					anyOf: [
+						{ type: 'string', enum: ['P3D', 'P1W', 'P1M'] },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Delivery time (`duration`): `P3D` (under 3 days), `P1W` (under a week) or `P1M` (under a month). `3d`, `1w` and `1m` are accepted too.',
 				},
 				instantCheckout: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only services with instant checkout; omit for all services.',
+						'Set to `true` to return only services with instant checkout; omit for all services.',
 				},
 				proOnly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only Pro sellers; omit for all sellers.',
+						'Set to `true` to return only Pro sellers; omit for all sellers.',
 				},
 				agenciesOnly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only agencies; omit for all sellers.',
+						'Set to `true` to return only agencies; omit for all sellers.',
 				},
 				respondsQuickly: {
 					type: 'boolean',
 					description:
-						'Set to `1` or `true` to return only sellers who respond quickly; omit for all sellers.',
+						'Set to `true` to return only sellers who respond quickly; omit for all sellers.',
 				},
 				page: {
 					type: 'integer',
 					minimum: 1,
 					maximum: 42,
 					description:
-						'Page number, 1 to 42; a numeric string is accepted too. Defaults to 1. Cannot be combined with `cursor`.',
+						'Page number, 1 to 42. Defaults to 1. Cannot be combined with `cursor`.',
 				},
 				cursor: {
 					type: 'string',

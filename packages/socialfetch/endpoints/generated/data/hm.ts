@@ -15,10 +15,7 @@ export const hmOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The 10-digit article id from the product page URL, e.g. `1240531009`. A product page URL is accepted too.',
 				},
@@ -29,7 +26,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},
@@ -202,10 +198,7 @@ export const hmOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The 10-digit article id from the product page URL, e.g. `1337544001`. A product page URL is accepted too.',
 				},
@@ -277,7 +270,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},
@@ -374,10 +366,7 @@ export const hmOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{10}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The 10-digit article id from the product page URL, e.g. `1240531009`. A product page URL is accepted too.',
 				},
@@ -407,7 +396,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},
@@ -574,7 +562,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},
@@ -724,7 +711,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},
@@ -877,7 +863,6 @@ export const hmOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2}$',
 					description:
 						"Two-letter language code of the market's site, e.g. `en` or `fr`. Default: the market's main language.",
 				},

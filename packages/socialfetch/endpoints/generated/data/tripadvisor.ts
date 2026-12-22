@@ -13,7 +13,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -139,7 +139,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -199,7 +199,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -450,7 +450,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -580,7 +580,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -588,8 +588,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -628,7 +626,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				geoId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Tripadvisor geo id of a city or region, e.g. `60763` (New York City): the `g` number in a Tripadvisor address, or `locationId` of a `geo` search result.',
@@ -670,7 +668,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				geoId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Tripadvisor geo id of a city or region, e.g. `60763` (New York City): the `g` number in a Tripadvisor address, or `locationId` of a `geo` search result.',
@@ -678,8 +676,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -767,7 +763,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -775,8 +771,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -824,7 +818,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -832,8 +826,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -875,7 +867,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				geoId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Tripadvisor geo id of a city or region, e.g. `60763` (New York City): the `g` number in a Tripadvisor address, or `locationId` of a `geo` search result.',
@@ -883,8 +875,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -972,7 +962,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -980,8 +970,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -1024,7 +1012,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				locationId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Tripadvisor location id, e.g. `93450`: the `d` number in a place's Tripadvisor address, or `locationId` from search.",
@@ -1032,8 +1020,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -1075,7 +1061,7 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				geoId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Tripadvisor geo id of a city or region, e.g. `60763` (New York City): the `g` number in a Tripadvisor address, or `locationId` of a `geo` search result.',
@@ -1083,8 +1069,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -1241,14 +1225,13 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				geoId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Tripadvisor geo id of the cruise destination, e.g. `147237` (Caribbean) or `28923` (Alaska): the `g` number in a Tripadvisor address, or `locationId` of a `geo` search result.',
 				},
 				departureMonth: {
 					type: 'string',
-					pattern: '^20\\d\\d-(0[1-9]|1[0-2])$',
 					description:
 						'Only cruises with a sailing that month, as `YYYY-MM`, e.g. `2027-01`.',
 				},
@@ -1267,8 +1250,6 @@ export const tripadvisorOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 1024,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},

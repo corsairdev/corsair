@@ -31,7 +31,7 @@ function pathValue(name: string, value: unknown): string {
 }
 
 function queryValue(value: unknown, list: ListEncoding | undefined): unknown {
-	// Core repeats the name for each item of a list.
+	// Core repeats the name for each item of a list. A plain string goes as it is.
 	if (!Array.isArray(value) || list === 'repeat') return value;
 	return value.length === 0
 		? undefined
@@ -55,7 +55,9 @@ export function requestFor(
 	id: SocialfetchOperationId,
 	target: SocialfetchOperation,
 	input: Record<string, unknown>,
-): Pick<ApiRequestOptions, 'method' | 'url' | 'query' | 'body' | 'headers'> {
+): Pick<ApiRequestOptions, 'method' | 'url' | 'query' | 'body' | 'headers'> & {
+	route: string;
+} {
 	const query: Record<string, unknown> = {};
 	const body: Record<string, unknown> = {};
 	const headers: Record<string, string> = {};
@@ -82,6 +84,7 @@ export function requestFor(
 	const hasBody = target.fields.some(([, location]) => location === 'body');
 	return {
 		method: target.method,
+		route: target.path,
 		url,
 		query,
 		headers,
@@ -136,7 +139,7 @@ export function createOperation<Id extends SocialfetchOperationId>(
 		const parsed = outputSchema(id).safeParse(answer);
 		if (!parsed.success) {
 			const envelope = asRecord(answer);
-			if (!envelope || !asRecord(envelope.data))
+			if (envelope?.data === undefined || envelope.data === null)
 				throw new Error(
 					`Social Fetch answered ${id} without its data.${target.method === 'GET' ? '' : ' Check the outcome before retrying.'}`,
 				);

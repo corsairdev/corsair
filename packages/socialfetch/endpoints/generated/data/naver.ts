@@ -73,10 +73,7 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				blogId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The blog id, as in `blog.naver.com/<id>`, e.g. `bit024`. A blog URL is accepted too.',
 				},
@@ -151,10 +148,7 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				placeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{3,15}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The place id, as in `map.naver.com/p/entry/place/<id>` or `m.place.naver.com/restaurant/<id>`, e.g. `1195271893`. A place URL is accepted too.',
 				},
@@ -300,20 +294,22 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				placeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{3,15}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The place id, as in `map.naver.com/p/entry/place/<id>` or `m.place.naver.com/restaurant/<id>`, e.g. `1195271893`. A place URL is accepted too.',
 				},
 				query: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1, maxLength: 200 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Keywords to check, comma-separated, up to 5, e.g. `제주 족발,연동 맛집`.',
-					items: { type: 'string', minLength: 1, maxLength: 200 },
 				},
 				depth: {
 					type: 'integer',
@@ -492,22 +488,25 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				query: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1, maxLength: 200 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Search terms to compare, comma-separated, up to 5, e.g. `아이폰,갤럭시`.',
-					items: { type: 'string', minLength: 1, maxLength: 200 },
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description:
 						'First day, `YYYY-MM-DD`. Default: one year before `endDate`.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description: 'Last day, `YYYY-MM-DD`. Default: yesterday in Korea.',
 				},
 				timeUnit: {
@@ -528,27 +527,32 @@ export const naverOperations: Record<string, () => unknown> = {
 					description: 'Only this gender. Default: both.',
 				},
 				ages: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 11,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 11,
+							items: {
+								type: 'string',
+								enum: [
+									'0-12',
+									'13-18',
+									'19-24',
+									'25-29',
+									'30-34',
+									'35-39',
+									'40-44',
+									'45-49',
+									'50-54',
+									'55-59',
+									'60+',
+								],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only these age groups, comma-separated: `0-12`, `13-18`, `19-24`, `25-29`, `30-34`, `35-39`, `40-44`, `45-49`, `50-54`, `55-59`, `60+`. Default: every age.',
-					items: {
-						type: 'string',
-						enum: [
-							'0-12',
-							'13-18',
-							'19-24',
-							'25-29',
-							'30-34',
-							'35-39',
-							'40-44',
-							'45-49',
-							'50-54',
-							'55-59',
-							'60+',
-						],
-					},
 				},
 			},
 			required: ['query'],
@@ -605,19 +609,16 @@ export const naverOperations: Record<string, () => unknown> = {
 			properties: {
 				category: {
 					type: 'string',
-					pattern: '^[0-9]{8}$',
 					description:
 						'Naver Shopping category id, e.g. `50000000` (패션의류). List them with the shopping categories endpoint.',
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description:
 						'First day, `YYYY-MM-DD`. Default: one year before `endDate`.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description: 'Last day, `YYYY-MM-DD`. Default: yesterday in Korea.',
 				},
 				timeUnit: {
@@ -638,15 +639,20 @@ export const naverOperations: Record<string, () => unknown> = {
 					description: 'Only this gender. Default: both.',
 				},
 				ages: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 6,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 6,
+							items: {
+								type: 'string',
+								enum: ['10s', '20s', '30s', '40s', '50s', '60s'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only these age groups, comma-separated: `10s`, `20s`, `30s`, `40s`, `50s`, `60s`. Default: every age.',
-					items: {
-						type: 'string',
-						enum: ['10s', '20s', '30s', '40s', '50s', '60s'],
-					},
 				},
 			},
 			required: ['category'],
@@ -698,19 +704,16 @@ export const naverOperations: Record<string, () => unknown> = {
 			properties: {
 				category: {
 					type: 'string',
-					pattern: '^[0-9]{8}$',
 					description:
 						'Naver Shopping category id, e.g. `50000000` (패션의류). List them with the shopping categories endpoint.',
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description:
 						'First day, `YYYY-MM-DD`. Default: one year before `endDate`.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 					description: 'Last day, `YYYY-MM-DD`. Default: yesterday in Korea.',
 				},
 				timeUnit: {
@@ -731,23 +734,33 @@ export const naverOperations: Record<string, () => unknown> = {
 					description: 'Only this gender. Default: both.',
 				},
 				ages: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 6,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 6,
+							items: {
+								type: 'string',
+								enum: ['10s', '20s', '30s', '40s', '50s', '60s'],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Only these age groups, comma-separated: `10s`, `20s`, `30s`, `40s`, `50s`, `60s`. Default: every age.',
-					items: {
-						type: 'string',
-						enum: ['10s', '20s', '30s', '40s', '50s', '60s'],
-					},
 				},
 				query: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: { type: 'string', minLength: 1, maxLength: 200 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Shopping keywords to compare inside the category, comma-separated, up to 5, e.g. `원피스,코트`.',
-					items: { type: 'string', minLength: 1, maxLength: 200 },
 				},
 			},
 			required: ['category', 'query'],
@@ -823,10 +836,7 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				blogId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The blog id, as in `blog.naver.com/<id>`, e.g. `bit024`. A blog URL is accepted too.',
 				},
@@ -845,7 +855,7 @@ export const naverOperations: Record<string, () => unknown> = {
 				categoryId: {
 					anyOf: [
 						{ type: 'integer', nullable: true, minimum: 0, maximum: 10000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						"Only posts in this blog category (the `categoryNo` in the blog's links); 0, the default, is every category.",
@@ -909,10 +919,7 @@ export const naverOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				placeId: {
-					anyOf: [
-						{ type: 'string', pattern: '^\\d{3,15}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'The place id, as in `map.naver.com/p/entry/place/<id>` or `m.place.naver.com/restaurant/<id>`, e.g. `1195271893`. A place URL is accepted too.',
 				},
@@ -1048,7 +1055,6 @@ export const naverOperations: Record<string, () => unknown> = {
 			properties: {
 				parent: {
 					type: 'string',
-					pattern: '^(0|[0-9]{8})$',
 					description:
 						'List the subcategories of this category; `0`, the default, lists the top level.',
 				},

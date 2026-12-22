@@ -23,7 +23,6 @@ export const xiaohongshuOperations: Record<string, () => unknown> = {
 				},
 				xsecToken: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_\\-+/=]{16,256}$',
 					description:
 						"The `xsec_token` from the note's link (the value after `xsec_token=`). Needed for most notes: without it Xiaohongshu shows logged-out visitors only notes it currently promotes. Read from the link when you pass a whole note link as `noteId`.",
 				},
@@ -289,7 +288,6 @@ export const xiaohongshuOperations: Record<string, () => unknown> = {
 				},
 				xsecToken: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_\\-+/=]{16,256}$',
 					description:
 						"The `xsec_token` from the note's link (the value after `xsec_token=`). Needed for most notes: without it Xiaohongshu shows logged-out visitors only notes it currently promotes. Read from the link when you pass a whole note link as `noteId`.",
 				},

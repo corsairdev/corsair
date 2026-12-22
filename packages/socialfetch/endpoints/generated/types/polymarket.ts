@@ -347,7 +347,7 @@ export type Volume = {
 };
 export type PolymarketInputs = {
 	'polymarket.getBooks': {
-		tokenIds: Array<string | number>;
+		tokenIds: Array<string | number> | string;
 		depth?: number;
 	};
 	'polymarket.getEvent': {
@@ -372,7 +372,7 @@ export type PolymarketInputs = {
 			| 'uk'
 			| 'zh-hant'
 			| 'tl';
-		include?: Array<'insights' | 'annotations'>;
+		include?: Array<'insights' | 'annotations'> | string;
 	};
 	'polymarket.getEventInsights': {
 		eventIdOrSlug: string;
@@ -407,8 +407,8 @@ export type PolymarketInputs = {
 		conditionId: string | number;
 	};
 	'polymarket.getMarketsBatch': {
-		conditionIds?: Array<string | number>;
-		tokenIds?: Array<string | number>;
+		conditionIds?: Array<string | number> | string;
+		tokenIds?: Array<string | number> | string;
 		locale?:
 			| 'es'
 			| 'fr'
@@ -435,7 +435,7 @@ export type PolymarketInputs = {
 		depth?: '10' | '100' | '500' | '1000';
 	};
 	'polymarket.getPrices': {
-		tokenIds: Array<string | number>;
+		tokenIds: Array<string | number> | string;
 	};
 	'polymarket.getSeries': {
 		idOrSlug: string;
@@ -450,7 +450,7 @@ export type PolymarketInputs = {
 	};
 	'polymarket.getUsMarket': {
 		idOrSlug: string;
-		include?: Array<'book'>;
+		include?: Array<'book'> | string;
 	};
 	'polymarket.getUser': {
 		walletOrUsername: string;
@@ -561,8 +561,8 @@ export type PolymarketInputs = {
 		maxVolume?: number;
 		minLiquidity?: number;
 		maxLiquidity?: number;
-		conditionIds?: Array<string | number>;
-		tokenIds?: Array<string | number>;
+		conditionIds?: Array<string | number> | string;
+		tokenIds?: Array<string | number> | string;
 		sportsMarketType?: string;
 		locale?:
 			| 'es'
@@ -742,7 +742,7 @@ export type PolymarketInputs = {
 	};
 	'polymarket.search': {
 		query: string;
-		types?: Array<'events' | 'tags' | 'profiles'>;
+		types?: Array<'events' | 'tags' | 'profiles'> | string;
 		page?: number;
 		limitPerType?: number;
 		locale?:

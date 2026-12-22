@@ -13,7 +13,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				authorId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads author id: the number in the page URL, e.g. `153394`. A slug such as `153394.Suzanne_Collins` or the full URL also works.',
@@ -93,7 +93,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				bookId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads book id: the number in the page URL, e.g. `2767052`. A slug such as `2767052-the-hunger-games` or the full URL also works.',
@@ -246,7 +246,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				listId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads list id: the number in the page URL, e.g. `1`. A slug such as `1.Best_Books_Ever` or the full URL also works.',
@@ -335,7 +335,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				seriesId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads series id: the number in the page URL, e.g. `73758`. A slug such as `73758-the-hunger-games` or the full URL also works.',
@@ -429,7 +429,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				authorId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads author id: the number in the page URL, e.g. `153394`. A slug such as `153394.Suzanne_Collins` or the full URL also works.',
@@ -489,7 +489,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				bookId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads book id: the number in the page URL, e.g. `2767052`. A slug such as `2767052-the-hunger-games` or the full URL also works.',
@@ -503,8 +503,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 512,
-					pattern: '^[A-Za-z0-9_.~=-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -572,7 +570,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				bookId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Goodreads book id: the number in the page URL, e.g. `2767052`. A slug such as `2767052-the-hunger-games` or the full URL also works.',
@@ -592,7 +590,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}$',
 					description:
 						'Only reviews in this language, as a two-letter code such as `en` or `es`.',
 				},
@@ -612,8 +609,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 512,
-					pattern: '^[A-Za-z0-9_.~=-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},
@@ -764,7 +759,7 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				authorId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 2147483647 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Quotes by this author: the number in the author page URL, e.g. `153394`. Give `tag` or `authorId`, not both.',
@@ -868,8 +863,6 @@ export const goodreadsOperations: Record<string, () => unknown> = {
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 512,
-					pattern: '^[A-Za-z0-9_.~=-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. Omit it for the first page.',
 				},

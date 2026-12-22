@@ -16,8 +16,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Album slug from `/album/{slug}`, e.g. `Belle-Cards-Y8Y616PKXL`.',
 				},
@@ -64,15 +62,7 @@ export const koFiOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				id: {
-					anyOf: [
-						{
-							type: 'string',
-							minLength: 1,
-							maxLength: 32,
-							pattern: '^[A-Za-z0-9]+$',
-						},
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
 					description:
 						'Gallery item id, e.g. `IN3G429XO7C` from `https://ko-fi.com/i/{id}`.',
 				},
@@ -140,8 +130,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Post slug from the post URL, e.g. `Shipping-profiles-digital-variants-and-more-D0K429XOFY`.',
 				},
@@ -219,8 +207,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -392,8 +378,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				alias: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description: 'Shop item alias from `https://ko-fi.com/s/{alias}`.',
 				},
 			},
@@ -480,8 +464,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -526,8 +508,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 200,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Post slug from the post URL, e.g. `Shipping-profiles-digital-variants-and-more-D0K429XOFY`.',
 				},
@@ -647,8 +627,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -766,8 +744,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -816,8 +792,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -836,8 +810,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				tag: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Only posts tagged with this tag, e.g. `build`. Letters, digits, underscores and hyphens only.',
 				},
@@ -937,8 +909,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -1036,8 +1006,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},
@@ -1081,8 +1049,6 @@ export const koFiOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						"A creator's Ko-fi handle (e.g. `ligianunes`) or page id (e.g. `A644275F`). Case-insensitive.",
 				},

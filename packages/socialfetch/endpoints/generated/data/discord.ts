@@ -14,18 +14,12 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				channelId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Channel id, 1 to 20 digits and at most 9223372036854775807, e.g. `267631170882240512`.',
 				},
 				messageId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Message id, 1 to 20 digits and at most 9223372036854775807, e.g. `267624335836053506`.',
 				},
@@ -65,10 +59,7 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				applicationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Application id, 1 to 20 digits and at most 9223372036854775807, e.g. `936929561302675456`.',
 				},
@@ -101,10 +92,7 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				applicationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Application id, 1 to 20 digits and at most 9223372036854775807, e.g. `457300488199733265`. Bots and applications without a game page return `not_found`.',
 				},
@@ -238,7 +226,6 @@ export const discordOperations: Record<string, () => unknown> = {
 			properties: {
 				code: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9_-]{2,32}$',
 					description:
 						'Invite code (a vanity code or a temporary code), 2 to 32 letters, digits, underscores or hyphens. Vanity codes are case-insensitive; temporary codes are case-sensitive.',
 				},
@@ -310,19 +297,21 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				serverId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{17,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Server id, 17 to 20 digits and at most 9223372036854775807, e.g. `267624335836053506`. A server with no public page or subscription store page returns `not_found`.',
 				},
 				include: {
-					type: 'array',
-					maxItems: 1,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 1,
+							items: { type: 'string', enum: ['widget'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`widget` adds the public guild widget summary. Default: none.',
-					items: { type: 'string', enum: ['widget'] },
 				},
 				announcements: {
 					type: 'boolean',
@@ -540,10 +529,7 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				serverId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{17,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Server id, 17 to 20 digits and at most 9223372036854775807, e.g. `267624335836053506`. A server whose owner disabled the widget returns `lookupStatus: restricted`.',
 				},
@@ -599,8 +585,6 @@ export const discordOperations: Record<string, () => unknown> = {
 				code: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 64,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Guild template code, 1 to 64 letters, digits, underscores or hyphens.',
 				},
@@ -787,10 +771,7 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				channelId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Channel id, 1 to 20 digits and at most 9223372036854775807, e.g. `267631170882240512`.',
 				},
@@ -1150,10 +1131,7 @@ export const discordOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				applicationId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[0-9]{1,20}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Application id, 1 to 20 digits and at most 9223372036854775807, e.g. `936929561302675456`.',
 				},
@@ -1245,11 +1223,16 @@ export const discordOperations: Record<string, () => unknown> = {
 						'Trending category, one of the 18 slugs Discord publishes (e.g. `shooter`, `rpg`, `survival`).',
 				},
 				include: {
-					type: 'array',
-					maxItems: 1,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 1,
+							items: { type: 'string', enum: ['weeks'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'`weeks` adds the published week list (overall and per category). Default: none.',
-					items: { type: 'string', enum: ['weeks'] },
 				},
 			},
 			required: [],

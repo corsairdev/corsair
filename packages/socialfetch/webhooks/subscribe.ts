@@ -24,6 +24,7 @@ const allEndpoints = z.object({
 const created = z.object({
 	data: z.object({ id: z.string().min(1), secret: z.string().min(1) }),
 });
+const removed = z.object({ data: z.object({ deleted: z.literal(true) }) });
 const rotated = z.object({ data: z.object({ secret: z.string().min(1) }) });
 
 type Context = { key: string };
@@ -44,11 +45,14 @@ const isMissing = (error: unknown) =>
 
 async function enable(ctx: Context, found: z.infer<typeof endpoint>) {
 	if (found.status === 'active') return;
-	await makeSocialfetchRequest(ctx.key, {
+	const answer = await makeSocialfetchRequest(ctx.key, {
 		method: 'PATCH',
 		url: pathOf(found.id),
 		body: { status: 'active' },
 	});
+	const { status } = read(oneEndpoint, answer, 'the updated endpoint').data;
+	if (status !== 'active')
+		throw new Error('Social Fetch did not switch the webhook endpoint on');
 }
 
 export async function subscribe(
@@ -106,10 +110,11 @@ export async function unsubscribe(
 	{ vendorId }: { vendorId: string },
 ): Promise<void> {
 	try {
-		await makeSocialfetchRequest(ctx.key, {
+		const answer = await makeSocialfetchRequest(ctx.key, {
 			method: 'DELETE',
 			url: pathOf(vendorId),
 		});
+		read(removed, answer, 'that the webhook endpoint was removed');
 	} catch (error) {
 		if (!isMissing(error)) throw error;
 	}

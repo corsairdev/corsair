@@ -492,17 +492,22 @@ export const webOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				url: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 5,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 5,
+							items: {
+								type: 'string',
+								minLength: 1,
+								maxLength: 2083,
+								description: 'Web page URL to fetch.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'URLs to crawl. Repeat the `url` query parameter for multiple pages (max 5).',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 2083,
-						description: 'Web page URL to fetch.',
-					},
 				},
 				scanFullPage: {
 					type: 'boolean',

@@ -52,7 +52,7 @@ export type YahooFinanceInputs = {
 			| 'max';
 		start?: string;
 		end?: string;
-		events?: Array<'div' | 'split' | 'capitalGain'>;
+		events?: Array<'div' | 'split' | 'capitalGain'> | string;
 		includeExtendedHours?: boolean;
 	};
 	'yahooFinance.getEarnings': {
@@ -128,7 +128,7 @@ export type YahooFinanceInputs = {
 	};
 	'yahooFinance.listFundamentals': {
 		symbol: string;
-		metrics: Array<string>;
+		metrics: Array<string> | string;
 		period?: 'annual' | 'quarterly' | 'trailing';
 	};
 	'yahooFinance.listNews': {
@@ -137,7 +137,7 @@ export type YahooFinanceInputs = {
 		language?: string;
 	};
 	'yahooFinance.listQuotes': {
-		symbols: Array<string>;
+		symbols: Array<string> | string;
 		region?: string;
 		language?: string;
 	};

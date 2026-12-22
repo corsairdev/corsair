@@ -174,14 +174,19 @@ export const savedQueriesOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				ids: {
-					type: 'array',
-					minItems: 2,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 2,
+							maxItems: 10,
+							items: {
+								anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'2 to 10 saved query ids of this workspace, comma-separated (`sq_a,sq_b`) or repeated. A repeated id counts once.',
-					items: {
-						anyOf: [{ type: 'string', minLength: 1 }, { type: 'integer' }],
-					},
 				},
 				days: {
 					type: 'integer',
@@ -3675,13 +3680,11 @@ export const savedQueriesOperations: Record<string, () => unknown> = {
 				},
 				language: {
 					type: 'string',
-					pattern: '^[a-z]{2,3}(-[a-z0-9]{2,8})?$',
 					description:
 						'Only posts in this language, as `language` gives it (`es`, or `es-mx`); `es` also matches `es-mx` and other regional forms.',
 				},
 				country: {
 					type: 'string',
-					pattern: '^([A-Za-z]{2}|unknown)$',
 					description:
 						'Only posts from this country, as `country` gives it: an ISO 3166-1 alpha-2 code such as `GB`, any case. `unknown`: only posts with no country known (most platforms name none).',
 				},

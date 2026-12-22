@@ -84,23 +84,27 @@ export type DribbbleInputs = {
 		cursor?: string;
 	};
 	'dribbble.searchBriefs': {
-		categories?: Array<
-			| 'logo design'
-			| 'branding'
-			| 'landing page'
-			| 'website design'
-			| 'mobile app'
-			| 'ui ux design'
-			| 'illustration'
-			| 'animation'
-			| 'icons'
-			| 'social media'
-			| 'presentation'
-			| 'print'
-		>;
+		categories?:
+			| Array<
+					| 'logo design'
+					| 'branding'
+					| 'landing page'
+					| 'website design'
+					| 'mobile app'
+					| 'ui ux design'
+					| 'illustration'
+					| 'animation'
+					| 'icons'
+					| 'social media'
+					| 'presentation'
+					| 'print'
+			  >
+			| string;
 		projectScope?: 'design_only' | 'dev_required';
-		timeline?: Array<'few_days' | 'few_weeks' | 'month_or_more' | 'unsure'>;
-		clientType?: Array<'verified' | 'promising' | 'returning'>;
+		timeline?:
+			| Array<'few_days' | 'few_weeks' | 'month_or_more' | 'unsure'>
+			| string;
+		clientType?: Array<'verified' | 'promising' | 'returning'> | string;
 	};
 	'dribbble.searchDesigners': {
 		query?: string;
@@ -116,7 +120,9 @@ export type DribbbleInputs = {
 	};
 	'dribbble.searchJobs': {
 		query?: string;
-		specialtyIds?: Array<'1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'>;
+		specialtyIds?:
+			| Array<'1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9'>
+			| string;
 		location?: string;
 		anywhere?: boolean;
 		fulltime?: boolean;
@@ -126,20 +132,22 @@ export type DribbbleInputs = {
 	};
 	'dribbble.searchServices': {
 		query?: string;
-		categories?: Array<
-			| 'Branding'
-			| 'Web Design'
-			| 'Illustration'
-			| 'App & Product Design'
-			| 'Animation & Motion Graphics'
-			| 'Typography'
-			| 'Print Design'
-		>;
+		categories?:
+			| Array<
+					| 'Branding'
+					| 'Web Design'
+					| 'Illustration'
+					| 'App & Product Design'
+					| 'Animation & Motion Graphics'
+					| 'Typography'
+					| 'Print Design'
+			  >
+			| string;
 		budgetMin?: number;
 		budgetMax?: number;
 		location?: string;
 		minimumRating?: number;
-		duration?: 'P3D' | 'P1W' | 'P1M';
+		duration?: ('P3D' | 'P1W' | 'P1M') | string;
 		instantCheckout?: boolean;
 		proOnly?: boolean;
 		agenciesOnly?: boolean;

@@ -219,7 +219,7 @@ export type InstagramInputs = {
 	};
 	'instagram.getMedia': {
 		media: string;
-		include?: Array<'files'>;
+		include?: Array<'files'> | string;
 	};
 	'instagram.getMediaTranscript': {
 		media: string;
@@ -227,7 +227,7 @@ export type InstagramInputs = {
 	};
 	'instagram.getProfile': {
 		profile: string;
-		include?: Array<'recentMedia' | 'about'>;
+		include?: Array<'recentMedia' | 'about'> | string;
 	};
 	'instagram.getProfileEngagement': {
 		profile: string;
@@ -322,7 +322,7 @@ export type InstagramInputs = {
 	'instagram.searchProfiles': {
 		query: string;
 		cursor?: string;
-		include?: Array<'metrics'>;
+		include?: Array<'metrics'> | string;
 	};
 	'instagram.searchReels': {
 		query: string;

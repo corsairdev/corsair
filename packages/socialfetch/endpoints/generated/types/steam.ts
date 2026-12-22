@@ -166,16 +166,16 @@ export type SteamInputs = {
 			| 'mod'
 			| 'series'
 			| 'music';
-		tags?: Array<number>;
-		excludeTags?: Array<number>;
+		tags?: Array<number> | string;
+		excludeTags?: Array<number> | string;
 		status?: 'released' | 'coming_soon' | 'any';
 		price?: 'free' | 'paid';
 		minDiscount?: number;
 		minReviewScore?: number;
 		releasedFrom?: string;
 		releasedTo?: string;
-		contentDescriptors?: Array<number>;
-		excludeContentDescriptors?: Array<number>;
+		contentDescriptors?: Array<number> | string;
+		excludeContentDescriptors?: Array<number> | string;
 		parentAppId?: number | string;
 		sort?: 'popular' | 'name' | 'appid';
 		fields?: 'compact' | 'ids';
@@ -231,7 +231,7 @@ export type SteamInputs = {
 		purchase?: 'all' | 'steam' | 'other';
 	};
 	'steam.getAppsBatch': {
-		ids: Array<number | string>;
+		ids: Array<number | string> | string;
 		fields?: 'compact' | 'full';
 		country?: string;
 		language?: string;
@@ -271,7 +271,7 @@ export type SteamInputs = {
 			| 'hardware'
 			| 'videos'
 			| 'soundtracks';
-		tags?: Array<number>;
+		tags?: Array<number> | string;
 		developer?: string;
 		publisher?: string;
 		sort?:

@@ -19,7 +19,6 @@ export const jobsOperations: Record<string, () => unknown> = {
 			properties: {
 				idempotencyKey: {
 					type: 'string',
-					pattern: '^[!-~]{1,255}$',
 					description:
 						'A key you choose for this job, such as a UUID. A retry with the same key and body returns the job the first request made, with `Idempotent-Replayed: true`, and holds nothing more. The key is kept as long as the job is (7 days); use a new key for each job.',
 				},
@@ -106,7 +105,6 @@ export const jobsOperations: Record<string, () => unknown> = {
 				},
 				cursor: {
 					type: 'string',
-					pattern: '^\\d{1,4}$',
 					description: '`data.page.nextCursor` from the previous page.',
 				},
 				limit: {

@@ -28,7 +28,7 @@ export type Rising = {
 };
 export type GoogleTrendsInputs = {
 	'googleTrends.getInterestByRegion': {
-		query: Array<string>;
+		query: Array<string> | string;
 		geo?: '' | string;
 		category?: number;
 		source?: 'web' | 'images' | 'news' | 'youtube' | 'shopping';
@@ -38,12 +38,12 @@ export type GoogleTrendsInputs = {
 		includeLowVolume?: boolean;
 	};
 	'googleTrends.getInterestOverTime': {
-		query: Array<string>;
+		query: Array<string> | string;
 		geo?: '' | string;
 		category?: number;
 		source?: 'web' | 'images' | 'news' | 'youtube' | 'shopping';
 		language?: string;
-		time?: Array<string>;
+		time?: Array<string> | string;
 	};
 	'googleTrends.getRelatedQueries': {
 		query: string;

@@ -44,67 +44,74 @@ export type Source = {
 };
 export type EconomyInputs = {
 	'economy.getConsumerSpend': {
-		country: Array<
-			| 'EU27'
-			| 'EA'
-			| 'AL'
-			| 'AT'
-			| 'BA'
-			| 'BE'
-			| 'BG'
-			| 'CH'
-			| 'CY'
-			| 'CZ'
-			| 'DE'
-			| 'DK'
-			| 'EE'
-			| 'ES'
-			| 'FI'
-			| 'FR'
-			| 'GB'
-			| 'GR'
-			| 'HR'
-			| 'HU'
-			| 'IE'
-			| 'IS'
-			| 'IT'
-			| 'LT'
-			| 'LU'
-			| 'LV'
-			| 'ME'
-			| 'MK'
-			| 'MT'
-			| 'NL'
-			| 'NO'
-			| 'PL'
-			| 'PT'
-			| 'RO'
-			| 'RS'
-			| 'SE'
-			| 'SI'
-			| 'SK'
-			| 'TR'
-			| 'XK'
-		>;
-		category?: Array<
-			| 'total'
-			| 'food'
-			| 'alcohol_tobacco'
-			| 'clothing'
-			| 'housing'
-			| 'furnishings'
-			| 'health'
-			| 'transport'
-			| 'information_communication'
-			| 'recreation'
-			| 'education'
-			| 'restaurants_hotels'
-			| 'insurance_financial_services'
-			| 'personal_care_miscellaneous'
-			| 'personal_care'
-			| 'insurance'
-			| 'financial_services'
-		>;
+		country:
+			| Array<
+					| (
+							| 'EU27'
+							| 'EA'
+							| 'AL'
+							| 'AT'
+							| 'BA'
+							| 'BE'
+							| 'BG'
+							| 'CH'
+							| 'CY'
+							| 'CZ'
+							| 'DE'
+							| 'DK'
+							| 'EE'
+							| 'ES'
+							| 'FI'
+							| 'FR'
+							| 'GB'
+							| 'GR'
+							| 'HR'
+							| 'HU'
+							| 'IE'
+							| 'IS'
+							| 'IT'
+							| 'LT'
+							| 'LU'
+							| 'LV'
+							| 'ME'
+							| 'MK'
+							| 'MT'
+							| 'NL'
+							| 'NO'
+							| 'PL'
+							| 'PT'
+							| 'RO'
+							| 'RS'
+							| 'SE'
+							| 'SI'
+							| 'SK'
+							| 'TR'
+							| 'XK'
+					  )
+					| string
+			  >
+			| string;
+		category?:
+			| Array<
+					| 'total'
+					| 'food'
+					| 'alcohol_tobacco'
+					| 'clothing'
+					| 'housing'
+					| 'furnishings'
+					| 'health'
+					| 'transport'
+					| 'information_communication'
+					| 'recreation'
+					| 'education'
+					| 'restaurants_hotels'
+					| 'insurance_financial_services'
+					| 'personal_care_miscellaneous'
+					| 'personal_care'
+					| 'insurance'
+					| 'financial_services'
+			  >
+			| string;
 		unit?:
 			| 'eur_millions'
 			| 'eur_per_capita'
@@ -183,8 +190,8 @@ export type EconomyInputs = {
 			| 'direct_payments'
 			| 'other'
 			| 'all';
-		naics?: Array<string>;
-		psc?: Array<string>;
+		naics?: Array<string> | string;
+		psc?: Array<string> | string;
 		keyword?: string;
 		from?: string;
 		to?: string;
@@ -193,57 +200,64 @@ export type EconomyInputs = {
 		company: string;
 	};
 	'economy.getTourismSpend': {
-		country: Array<
-			| 'EU27'
-			| 'EA'
-			| 'AL'
-			| 'AT'
-			| 'BA'
-			| 'BE'
-			| 'BG'
-			| 'CH'
-			| 'CY'
-			| 'CZ'
-			| 'DE'
-			| 'DK'
-			| 'EE'
-			| 'ES'
-			| 'FI'
-			| 'FR'
-			| 'GB'
-			| 'GR'
-			| 'HR'
-			| 'HU'
-			| 'IE'
-			| 'IS'
-			| 'IT'
-			| 'LT'
-			| 'LU'
-			| 'LV'
-			| 'ME'
-			| 'MK'
-			| 'MT'
-			| 'NL'
-			| 'NO'
-			| 'PL'
-			| 'PT'
-			| 'RO'
-			| 'RS'
-			| 'SE'
-			| 'SI'
-			| 'SK'
-			| 'TR'
-			| 'XK'
-		>;
-		category?: Array<
-			| 'total'
-			| 'transport'
-			| 'restaurants'
-			| 'accommodation'
-			| 'package'
-			| 'other'
-			| 'durables'
-		>;
+		country:
+			| Array<
+					| (
+							| 'EU27'
+							| 'EA'
+							| 'AL'
+							| 'AT'
+							| 'BA'
+							| 'BE'
+							| 'BG'
+							| 'CH'
+							| 'CY'
+							| 'CZ'
+							| 'DE'
+							| 'DK'
+							| 'EE'
+							| 'ES'
+							| 'FI'
+							| 'FR'
+							| 'GB'
+							| 'GR'
+							| 'HR'
+							| 'HU'
+							| 'IE'
+							| 'IS'
+							| 'IT'
+							| 'LT'
+							| 'LU'
+							| 'LV'
+							| 'ME'
+							| 'MK'
+							| 'MT'
+							| 'NL'
+							| 'NO'
+							| 'PL'
+							| 'PT'
+							| 'RO'
+							| 'RS'
+							| 'SE'
+							| 'SI'
+							| 'SK'
+							| 'TR'
+							| 'XK'
+					  )
+					| string
+			  >
+			| string;
+		category?:
+			| Array<
+					| 'total'
+					| 'transport'
+					| 'restaurants'
+					| 'accommodation'
+					| 'package'
+					| 'other'
+					| 'durables'
+			  >
+			| string;
 		purpose?: 'total' | 'personal' | 'business';
 		destination?: 'world' | 'domestic' | 'foreign' | 'eu' | 'non_eu';
 		measure?: 'total' | 'per_trip' | 'per_night';
@@ -254,8 +268,8 @@ export type EconomyInputs = {
 	'economy.searchGovernmentContracts': {
 		recipient?: string;
 		keyword?: string;
-		naics?: Array<string>;
-		psc?: Array<string>;
+		naics?: Array<string> | string;
+		psc?: Array<string> | string;
 		state?:
 			| 'AL'
 			| 'AK'

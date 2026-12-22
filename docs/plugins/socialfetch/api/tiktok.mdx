@@ -329,7 +329,7 @@ await corsair.socialfetch.api.tiktok.getProduct({ url: 'https://www.tiktok.com/s
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | Public TikTok Shop product detail page URL for the product to retrieve. |
-| `region` | `US` | No | Optional catalog region. Only `US` is supported, and it is the default when omitted. For products sold in other regions, use `/v1/tiktok/shop/products` with that region. |
+| `region` | `US` | No | Optional catalog region. Only `US` is supported, and it is the default when omitted. For products sold in other regions, use `tiktok.listShopProducts` with that region. |
 
 
 
@@ -410,7 +410,7 @@ await corsair.socialfetch.api.tiktok.getProductReviews({ url: 'https://www.tikto
 |------|------|----------|-------------|
 | `url` | `string` | No | Public TikTok Shop product detail page URL for the product whose reviews should be listed. |
 | `productId` | `string \| number` | No | TikTok Shop product identifier. Provide this instead of `url` when you already know the product id. |
-| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE` | No | Optional country or region code for the product review catalog. When omitted, the default catalog region (US) applies. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
+| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE \| string` | No | Optional country or region code for the product review catalog. When omitted, the default catalog region (US) applies. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
 | `page` | `number` | No | 1-based review page number. Omit to request the first page. |
 | `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
 
@@ -2101,7 +2101,7 @@ await corsair.socialfetch.api.tiktok.listShopProducts({ url: 'https://www.tiktok
 |------|------|----------|-------------|
 | `url` | `string` | Yes | Public TikTok Shop store URL whose products should be listed: a `tiktok.com/shop/store/…` URL, or a store share link from the TikTok app (`vt.tiktok.com/…`). |
 | `cursor` | `string` | No | Pagination cursor from a previous response. Omit to request the first page. |
-| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE` | No | Optional region code for the shop catalog. When omitted, the default catalog region is US. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
+| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE \| string` | No | Optional region code for the shop catalog. When omitted, the default catalog region is US. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
 | `sortBy` | `top \| new-releases` | No | Optional product order: `top` for best-selling products first, or `new-releases` for the newest products first. Default: `top`. Send the same value on every page. |
 
 
@@ -2306,14 +2306,14 @@ await corsair.socialfetch.api.tiktok.searchAdLibraryAds({ advertiserName: 'Nike'
 | `query` | `string` | No | Keyword to search the public TikTok Ads Library. |
 | `advertiserName` | `string` | No | Search the public TikTok Ads Library by advertiser name. |
 | `advertiserBusinessId` | `string \| number` | No | TikTok advertiser business ID, from `advertiserMatches[].businessId` or an ad's `advertiserBusinessId`. Pins an advertiser search to that exact advertiser. Requires `advertiserName`. |
-| `country` | `ALL \| AT \| BE \| BG \| BR \| CH \| CY \| CZ \| DE \| DK \| EE \| ES \| FI \| FR \| GB \| GR \| HR \| HU \| IE \| IS \| IT \| LI \| LT \| LU \| LV \| MT \| NL \| NO \| PL \| PT \| RO \| SE \| SI \| SK \| TR` | No | Country the ad was shown in (its targeting or delivery country, not the advertiser's). Case-insensitive. Omit it, or use `ALL`, for every supported country. The US isn't supported. |
+| `country` | `ALL \| AT \| BE \| BG \| BR \| CH \| CY \| CZ \| DE \| DK \| EE \| ES \| FI \| FR \| GB \| GR \| HR \| HU \| IE \| IS \| IT \| LI \| LT \| LU \| LV \| MT \| NL \| NO \| PL \| PT \| RO \| SE \| SI \| SK \| TR \| string` | No | Country the ad was shown in (its targeting or delivery country, not the advertiser's). Case-insensitive. Omit it, or use `ALL`, for every supported country. The US isn't supported. |
 | `startDate` | `string` | No | Only ads last shown on or after this date (UTC, YYYY-MM-DD). Use with `endDate`. Without both, the search covers the last 30 days. A narrower window means fewer pages to read. |
 | `endDate` | `string` | No | Only ads last shown on or before this date (UTC, YYYY-MM-DD, inclusive). Use with `startDate`. |
 | `sortBy` | `relevance \| last-shown` | No | Order of the ads. `last-shown` lists the most recently shown ads first, by the day each ad was last shown: ads of an earlier day keep TikTok's order within that day, and today's ads are sorted by time within each page. When the full order isn't available, each page is still sorted by last-shown time, newest first, but not across pages; ads without a last-shown time come last. Results are TikTok's live data, so an ad shown again while you page can move. A page can be empty while `hasMore` is true; a page with no ads costs no credits. |
 | `format` | `all \| video \| image \| text` | No | Ad format: `video`, `image` (photo or carousel ads) or `text`. Omit it, or use `all`, for every format. |
 | `status` | `active \| inactive \| all` | No | Delivery status: `active` (the default) for ads TikTok shows as currently delivering, `inactive` for ads no longer delivering, `all` for both. |
-| `ageRanges` | `string` | No | Target age ranges, comma-separated: any of `13-17`, `18-24`, `25-34`, `35-44`, `45-54` and `55+` (send `+` as `%2B`). Omit it, or use `all`, for every age. |
-| `reach` | `string` | No | Unique reach (how many unique users saw the ad), comma-separated: any of `0-10K`, `10K-100K` and `100K+` (send `+` as `%2B`). Case-insensitive. Omit it, or use `all`, for every reach. |
+| `ageRanges` | `string` | No | Target age ranges, comma-separated: any of `13-17`, `18-24`, `25-34`, `35-44`, `45-54` and `55+`. Omit it, or use `all`, for every age. |
+| `reach` | `string` | No | Unique reach (how many unique users saw the ad), comma-separated: any of `0-10K`, `10K-100K` and `100K+`. Case-insensitive. Omit it, or use `all`, for every reach. |
 | `gender` | `all \| female \| male` | No | Target gender: `female` or `male`. Omit it, or use `all`, for every gender. |
 | `keywordOnly` | `boolean` | No | With `query`, match the ads' keywords only, not advertiser names. This can return a different set of ads. Default `false`. |
 | `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
@@ -2614,7 +2614,7 @@ await corsair.socialfetch.api.tiktok.searchShopProducts({ query: 'shoes' });
 |------|------|----------|-------------|
 | `query` | `string` | Yes | Search query text for TikTok Shop products. |
 | `page` | `number` | No | 1-based results page number. Omit to request the first page. Pagination is page-based. |
-| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE` | No | Optional country or region code for the product search catalog. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
+| `region` | `US \| GB \| DE \| FR \| IT \| ID \| MY \| MX \| PH \| SG \| ES \| TH \| VN \| BR \| JP \| IE \| string` | No | Optional country or region code for the product search catalog. Catalogs: US, GB, DE, FR, IT, ID, MY, MX, PH, SG, ES, TH, VN, BR, JP. `IE` is accepted but TikTok Shop has no Irish catalog, so it returns no products. |
 
 
 

@@ -139,11 +139,7 @@ export const gumroadOperations: Record<string, () => unknown> = {
 					description:
 						'Gumroad creator username (the storefront subdomain), e.g. `clifhuman`. A profile URL such as https://clifhuman.gumroad.com/ or https://gumroad.com/clifhuman is also accepted.',
 				},
-				slug: {
-					type: 'string',
-					pattern: '^[A-Za-z0-9._~-]{1,200}$',
-					description: 'Post slug, e.g. `some-post`.',
-				},
+				slug: { type: 'string', description: 'Post slug, e.g. `some-post`.' },
 			},
 			required: [],
 		},
@@ -228,7 +224,6 @@ export const gumroadOperations: Record<string, () => unknown> = {
 				},
 				permalink: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9._~-]{1,200}$',
 					description: 'Product permalink, e.g. `latonc`.',
 				},
 			},
@@ -457,7 +452,6 @@ export const gumroadOperations: Record<string, () => unknown> = {
 				},
 				permalink: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9._~-]{1,200}$',
 					description: 'Product permalink, e.g. `latonc`.',
 				},
 			},
@@ -737,10 +731,7 @@ export const gumroadOperations: Record<string, () => unknown> = {
 						'Gumroad creator username (the storefront subdomain), e.g. `clifhuman`. A profile URL such as https://clifhuman.gumroad.com/ or https://gumroad.com/clifhuman is also accepted.',
 				},
 				sectionId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9_+=-]{1,400}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						"Only this profile section. Omit to walk the creator's product sections in tab order; a product listed in several sections appears once per section. `page.sectionId` names the section whose rows a page holds.",
 				},
@@ -857,10 +848,7 @@ export const gumroadOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				postId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9_+=-]{1,400}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'postId, as returned by the Gumroad endpoint that names it.',
 				},
@@ -964,7 +952,6 @@ export const gumroadOperations: Record<string, () => unknown> = {
 				},
 				permalink: {
 					type: 'string',
-					pattern: '^[A-Za-z0-9._~-]{1,200}$',
 					description: 'Product permalink, e.g. `latonc`.',
 				},
 			},
@@ -1009,18 +996,20 @@ export const gumroadOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				productIds: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 10,
+							items: {
+								anyOf: [{ type: 'string' }, { type: 'integer' }],
+								description:
+									'Product id as returned in `product.id` by the product endpoint, e.g. `bwnHm1v-yDVdtDf4fXYfvg==`.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'One to ten product ids, comma-separated or repeated.',
-					items: {
-						anyOf: [
-							{ type: 'string', pattern: '^[A-Za-z0-9_+=-]{1,400}$' },
-							{ type: 'integer' },
-						],
-						description:
-							'Product id as returned in `product.id` by the product endpoint, e.g. `bwnHm1v-yDVdtDf4fXYfvg==`.',
-					},
 				},
 				limit: {
 					type: 'integer',
@@ -1118,10 +1107,7 @@ export const gumroadOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				productId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9_+=-]{1,400}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'Product id as returned in `product.id` by the product endpoint, e.g. `bwnHm1v-yDVdtDf4fXYfvg==`.',
 				},
@@ -1246,10 +1232,7 @@ export const gumroadOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				wishlistId: {
-					anyOf: [
-						{ type: 'string', pattern: '^[A-Za-z0-9_+=-]{1,400}$' },
-						{ type: 'integer' },
-					],
+					anyOf: [{ type: 'string' }, { type: 'integer' }],
 					description:
 						'wishlistId, as returned by the Gumroad endpoint that names it.',
 				},
@@ -1338,22 +1321,30 @@ export const gumroadOperations: Record<string, () => unknown> = {
 				},
 				category: {
 					type: 'string',
-					maxLength: 200,
-					pattern: '^[a-z0-9-]+(?:\\/[a-z0-9-]+){0,3}$',
 					description:
 						'Category path from the categories endpoint, e.g. `3d/3d-modeling`. An unknown path is not rejected; Gumroad ignores the filter and the results are unfiltered.',
 				},
 				tags: {
-					type: 'array',
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 10,
+							items: { type: 'string', minLength: 1, maxLength: 120 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'Tag names, OR-ed. Up to 10.',
-					items: { type: 'string', minLength: 1, maxLength: 120 },
 				},
 				fileTypes: {
-					type: 'array',
-					maxItems: 10,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 10,
+							items: { type: 'string', minLength: 1, maxLength: 120 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description: 'File types such as `pdf`, OR-ed. Up to 10.',
-					items: { type: 'string', minLength: 1, maxLength: 120 },
 				},
 				minPrice: {
 					type: 'integer',
@@ -1378,15 +1369,12 @@ export const gumroadOperations: Record<string, () => unknown> = {
 					description: 'Only products rated at least this many stars, 1 to 5.',
 				},
 				attributeFilters: {
-					type: 'array',
-					maxItems: 10,
+					anyOf: [
+						{ type: 'array', maxItems: 10, items: { type: 'string' } },
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Category attribute filters of the form `name:value`, e.g. `product_type:script`. Requires `category`; up to 10.',
-					items: {
-						type: 'string',
-						maxLength: 120,
-						pattern: '^[^:\\s]+:[^:\\s]+$',
-					},
 				},
 				page: {
 					type: 'integer',

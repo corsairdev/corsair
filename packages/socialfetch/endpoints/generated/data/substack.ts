@@ -63,8 +63,6 @@ export const substackOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^@?[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'A profile handle, e.g. `dieworkwear` or `@dieworkwear`.',
 				},
@@ -257,7 +255,7 @@ export const substackOperations: Record<string, () => unknown> = {
 				categoryId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 10000000 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description: 'A numeric category id from `substack.listCategories`.',
 				},
@@ -706,8 +704,6 @@ export const substackOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^@?[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'A profile handle, e.g. `dieworkwear` or `@dieworkwear`.',
 				},
@@ -757,8 +753,6 @@ export const substackOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^@?[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'A profile handle, e.g. `dieworkwear` or `@dieworkwear`.',
 				},
@@ -805,8 +799,6 @@ export const substackOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 100,
-					pattern: '^@?[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'A profile handle, e.g. `dieworkwear` or `@dieworkwear`.',
 				},

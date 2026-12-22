@@ -125,25 +125,25 @@ export type CompositesInputs = {
 	};
 	'composites.getProfileEverywhere': {
 		handle: string;
-		platforms?: Array<'tiktok' | 'instagram' | 'youtube'>;
+		platforms?: Array<'tiktok' | 'instagram' | 'youtube'> | string;
 		dryRun?: boolean;
 		maxCredits?: number;
 	};
 	'composites.searchBrandMentions': {
 		brand: string;
-		handles?: Array<string>;
+		handles?: Array<string> | string;
 		domain?: string;
 		days?: number;
-		platforms?: Array<
-			'reddit' | 'x' | 'youtube' | 'tiktok' | 'instagram' | 'threads'
-		>;
+		platforms?:
+			| Array<'reddit' | 'x' | 'youtube' | 'tiktok' | 'instagram' | 'threads'>
+			| string;
 		dryRun?: boolean;
 		maxCredits?: number;
 	};
 	'composites.searchCreators': {
 		topic: string;
 		country?: string;
-		platforms?: Array<'tiktok' | 'instagram' | 'youtube'>;
+		platforms?: Array<'tiktok' | 'instagram' | 'youtube'> | string;
 		minFollowers?: number;
 		maxFollowers?: number;
 		minMedianViews?: number;

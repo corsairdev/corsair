@@ -23,13 +23,11 @@ export const googleMapsOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country to search from, as a two-letter country code (`US`, `GB`, `DE`). Default `US`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$',
 					description:
 						'Language of the answer as a language code (`en`, `en-GB`, `de`). Default `en`. Categories, opening hours and attributes follow it; reviews stay in the language they were written in.',
 				},
@@ -232,21 +230,17 @@ export const googleMapsOperations: Record<string, () => unknown> = {
 				},
 				country: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2}$',
 					description:
 						'Country to search from, as a two-letter country code (`US`, `GB`, `DE`). Default `US`.',
 				},
 				language: {
 					type: 'string',
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,4})?$',
 					description:
 						'Language of the answer as a language code (`en`, `en-GB`, `de`). Default `en`. Categories, opening hours and attributes follow it; reviews stay in the language they were written in.',
 				},
 				cursor: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 2048,
-					pattern: '^[A-Za-z0-9_-]+$',
 					description:
 						'Pass `page.nextCursor` from the previous response to get the next page. It only works with the same query, location, country and language.',
 				},

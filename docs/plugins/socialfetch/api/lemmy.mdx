@@ -302,7 +302,7 @@ await corsair.socialfetch.api.lemmy.getInstance({ instance: 'lemmy.world' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `instance` | `string` | Yes | The Lemmy instance, e.g. `lemmy.world`. A URL on the instance is also accepted. Ids and counts belong to this instance. |
-| `include` | `(emoji \| blockedUrls \| taglines)[]` | No | Extra heavy parts to return: `emoji`, `blockedUrls`, `taglines`, comma-separated. Default: none; the site object can be megabytes of custom emoji. |
+| `include` | `(emoji \| blockedUrls \| taglines)[] \| string` | No | Extra heavy parts to return: `emoji`, `blockedUrls`, `taglines`, comma-separated. Default: none; the site object can be megabytes of custom emoji. |
 
 
 
@@ -1482,11 +1482,11 @@ await corsair.socialfetch.api.lemmy.listModlog({ instance: 'lemmy.world' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `instance` | `string` | Yes | The Lemmy instance, e.g. `lemmy.world`. A URL on the instance is also accepted. Ids and counts belong to this instance. |
-| `kind` | `all \| ModRemovePost \| ModLockPost \| ModFeaturePost \| ModRemoveComment \| ModRemoveCommunity \| ModBanFromCommunity \| ModBan \| ModAddCommunity \| ModTransferCommunity \| ModAdd \| AdminPurgePerson \| AdminPurgeCommunity \| AdminPurgePost \| AdminPurgeComment \| ModHideCommunity` | No | Kind of moderation action. `all` returns every kind in one answer; with it, `limit` applies to each kind and is at most 10. Omit it with `community` to get every kind for that community, up to 20 each. |
+| `kind` | `all \| ModRemovePost \| ModLockPost \| ModFeaturePost \| ModRemoveComment \| ModRemoveCommunity \| ModBanFromCommunity \| ModBan \| ModAddCommunity \| ModTransferCommunity \| ModAdd \| AdminPurgePerson \| AdminPurgeCommunity \| AdminPurgePost \| AdminPurgeComment \| ModHideCommunity` | No | Kind of moderation action. `all` returns every kind in one answer; with it, `limit` applies to each kind and is at most 10. Omit it with `communityId` to get every kind for that community, up to 20 each. |
 | `communityId` | `number \| string` | No | Only this community's moderation log, by its numeric id. |
 | `modPersonId` | `number \| string` | No | Only actions taken by this moderator or administrator. |
 | `otherPersonId` | `number \| string` | No | Only actions whose subject is this person. |
-| `page` | `number` | No | Page number, 1 to 100. Default: 1. An instance refuses pages past 100. Lemmy pages by number over a live order, so new or re-ranked items can shift a row onto the next page. Remove repeats by `id`. |
+| `page` | `number` | No | Page number, 1 to 100. Default: 1. An instance refuses pages past 100. The log keeps growing, so a later page can repeat rows from an earlier one. |
 | `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. It only works with the same filters; do not send it with `page`. |
 | `limit` | `number` | No | Rows per kind, 1 to 50. Default: 10. With `kind=all`, or with no kind or community, at most 10; with a community but no kind, at most 20. One page can carry up to 15 times the limit across the kinds. |
 

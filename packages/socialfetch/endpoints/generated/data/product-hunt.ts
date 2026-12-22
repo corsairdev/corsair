@@ -16,8 +16,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'Category slug, e.g. `design-creative`; case does not matter.',
 				},
@@ -106,8 +104,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description: 'Post slug, e.g. `teamily-ai`; case does not matter.',
 				},
 			},
@@ -271,8 +267,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description: 'Product slug, e.g. `notion`; case does not matter.',
 				},
 			},
@@ -405,8 +399,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'Topic slug, e.g. `artificial-intelligence`; case does not matter.',
 				},
@@ -681,8 +673,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description: 'Post slug, e.g. `teamily-ai`; case does not matter.',
 				},
 				cursor: {
@@ -883,8 +873,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description: 'Product slug, e.g. `notion`; case does not matter.',
 				},
 				order: {
@@ -1032,8 +1020,6 @@ export const productHuntOperations: Record<string, () => unknown> = {
 				slug: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 120,
-					pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$',
 					description:
 						'Topic slug, e.g. `artificial-intelligence`; case does not matter.',
 				},
@@ -1329,7 +1315,7 @@ export const productHuntDefinitions: Record<string, () => unknown> = {
 				type: 'string',
 				nullable: true,
 				description:
-					'Cursor for the next page of this list; pass it to `/v1/product-hunt/users/{username}/posts` with the same `kind`.',
+					'Cursor for the next page of this list; pass it to `productHunt.listUserPosts` with the same `kind`.',
 			},
 		},
 	}),

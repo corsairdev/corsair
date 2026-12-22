@@ -89,7 +89,7 @@ export type GoogleNewsInputs = {
 	'googleNews.resolveArticles': {
 		language?: string;
 		country?: string;
-		ids: Array<string | number>;
+		ids: Array<string | number> | string;
 	};
 	'googleNews.resolveTopic': {
 		language?: string;

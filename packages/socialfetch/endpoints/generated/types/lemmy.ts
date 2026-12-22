@@ -208,7 +208,7 @@ export type LemmyInputs = {
 	};
 	'lemmy.getInstance': {
 		instance: string;
-		include?: Array<'emoji' | 'blockedUrls' | 'taglines'>;
+		include?: Array<'emoji' | 'blockedUrls' | 'taglines'> | string;
 	};
 	'lemmy.getPost': {
 		instance: string;

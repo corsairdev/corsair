@@ -808,7 +808,7 @@ export type LinkedinInputs = {
 		jobId: string | number;
 	};
 	'linkedin.getJobs': {
-		url: Array<string>;
+		url: Array<string> | string;
 	};
 	'linkedin.getOrganization': {
 		slug?: string;
@@ -831,7 +831,7 @@ export type LinkedinInputs = {
 		cursor?: string;
 	};
 	'linkedin.getOrganizations': {
-		url: Array<string>;
+		url: Array<string> | string;
 	};
 	'linkedin.getPost': {
 		url: string;
@@ -866,7 +866,7 @@ export type LinkedinInputs = {
 		cursor?: string;
 	};
 	'linkedin.getProfiles': {
-		url: Array<string>;
+		url: Array<string> | string;
 	};
 	'linkedin.getRecommendations': {
 		entityId: string | number;

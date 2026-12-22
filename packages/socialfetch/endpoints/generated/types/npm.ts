@@ -168,7 +168,7 @@ export type NpmInputs = {
 		name: string;
 	};
 	'npm.getPackagesDownloads': {
-		names: Array<string>;
+		names: Array<string> | string;
 		period?: 'last-day' | 'last-week' | 'last-month' | 'last-year';
 		from?: string;
 		to?: string;

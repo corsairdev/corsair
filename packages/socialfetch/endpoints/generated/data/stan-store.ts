@@ -19,8 +19,6 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 47,
-					pattern: '^[A-Za-z0-9._-]+$',
 					description:
 						'Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters.',
 				},
@@ -40,13 +38,11 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				},
 				startDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						'First day of the window as `YYYY-MM-DD`. Default: today in the requested timezone.',
 				},
 				endDate: {
 					type: 'string',
-					pattern: '^\\d{4}-\\d{2}-\\d{2}$',
 					description:
 						"Last day of the window as `YYYY-MM-DD`. Default: 14 days after `startDate`; the product's booking window caps it.",
 				},
@@ -131,8 +127,6 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 47,
-					pattern: '^[A-Za-z0-9._-]+$',
 					description:
 						'Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters.',
 				},
@@ -226,8 +220,6 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 47,
-					pattern: '^[A-Za-z0-9._-]+$',
 					description:
 						'Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters.',
 				},
@@ -292,8 +284,6 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				prefix: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 47,
-					pattern: '^[A-Za-z0-9._-]+$',
 					description:
 						'Only creators whose handle starts with this prefix (case-insensitive); 1 to 47 letters, digits, dots, underscores or hyphens, e.g. `Al`. A filtered page can be empty while `page.hasMore` is true; follow `nextCursor`.',
 				},
@@ -360,8 +350,6 @@ export const stanStoreOperations: Record<string, () => unknown> = {
 				handle: {
 					type: 'string',
 					minLength: 2,
-					maxLength: 47,
-					pattern: '^[A-Za-z0-9._-]+$',
 					description:
 						'Stan Store handle, with its canonical case. Letters, numbers, dots, underscores and hyphens; 2 to 47 characters.',
 				},

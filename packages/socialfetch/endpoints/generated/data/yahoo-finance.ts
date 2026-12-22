@@ -13,8 +13,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -91,8 +89,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -146,11 +142,16 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 						'Window end, as an ISO 8601 date or time or epoch seconds. It is exclusive: bars before it are returned. It takes precedence over `range`.',
 				},
 				events: {
-					type: 'array',
-					maxItems: 3,
+					anyOf: [
+						{
+							type: 'array',
+							maxItems: 3,
+							items: { type: 'string', enum: ['div', 'split', 'capitalGain'] },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Corporate events to include: `div`, `split`, `capitalGain`, comma-separated. Default: `div,split`.',
-					items: { type: 'string', enum: ['div', 'split', 'capitalGain'] },
 				},
 				includeExtendedHours: {
 					type: 'boolean',
@@ -205,8 +206,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -289,8 +288,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -352,8 +349,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -461,8 +456,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -524,8 +517,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -568,21 +559,16 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
@@ -637,14 +623,11 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 			properties: {
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
@@ -701,8 +684,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -751,8 +732,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -935,8 +914,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -1029,15 +1006,13 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
 				eventId: {
 					anyOf: [
 						{ type: 'integer', minimum: 1, maximum: 9999999999 },
-						{ type: 'string', pattern: '^\\d+$' },
+						{ type: 'string', minLength: 1 },
 					],
 					description:
 						'Transcript event id from the transcripts list, 1 to 9999999999.',
@@ -1118,14 +1093,11 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				},
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
@@ -1181,8 +1153,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -1237,8 +1207,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -1302,18 +1270,21 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
 				metrics: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 100,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 100,
+							items: { type: 'string', minLength: 1, maxLength: 80 },
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Metric names such as `TotalRevenue`, `NetIncome` or `FreeCashFlow`, 1 to 100, comma-separated. Unknown names are refused.',
-					items: { type: 'string', minLength: 1, maxLength: 80 },
 				},
 				period: {
 					type: 'string',
@@ -1365,21 +1336,16 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
@@ -1445,30 +1411,30 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				symbols: {
-					type: 'array',
-					minItems: 1,
-					maxItems: 200,
+					anyOf: [
+						{
+							type: 'array',
+							minItems: 1,
+							maxItems: 200,
+							items: {
+								type: 'string',
+								minLength: 1,
+								description:
+									'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
+							},
+						},
+						{ type: 'string', minLength: 1 },
+					],
 					description:
 						'Symbols, comma-separated, 1 to 200, e.g. `AAPL,MSFT`. Duplicates are dropped.',
-					items: {
-						type: 'string',
-						minLength: 1,
-						maxLength: 40,
-						pattern: '^[A-Za-z0-9^=.-]+$',
-						description:
-							'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
-					},
 				},
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
@@ -1522,8 +1488,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -1668,8 +1632,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				symbol: {
 					type: 'string',
 					minLength: 1,
-					maxLength: 40,
-					pattern: '^[A-Za-z0-9^=.-]+$',
 					description:
 						'Ticker symbol, case-insensitive, e.g. `AAPL`, `^GSPC`, `EURUSD=X`, `BTC-USD`, `7203.T`.',
 				},
@@ -1718,7 +1680,6 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 			properties: {
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
@@ -1849,14 +1810,11 @@ export const yahooFinanceOperations: Record<string, () => unknown> = {
 				},
 				region: {
 					type: 'string',
-					pattern: '^[A-Z]{2}$',
 					description:
 						'Market region, a two-letter code such as `US`, `GB` or `JP`.',
 				},
 				language: {
 					type: 'string',
-					maxLength: 24,
-					pattern: '^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$',
 					description:
 						'Language tag for names and news, e.g. `en-US` or `ja-JP`.',
 				},
