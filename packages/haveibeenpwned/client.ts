@@ -47,6 +47,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);
@@ -155,6 +156,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		if (id === 'domains.listBreaches') return JSON.parse(text);
 		if (method !== 'GET') return text === '' ? null : undefined;
 		return scrub(JSON.parse(text));
 	} catch {

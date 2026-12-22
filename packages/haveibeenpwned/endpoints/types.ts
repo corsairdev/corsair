@@ -27,7 +27,7 @@ const domainName = z
 	.regex(/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i);
 
 export const haveibeenpwnedEndpointInputSchemas = {
-	'subscription.status': z.strictObject({}),
+	'subscription.getStatus': z.strictObject({}),
 	'domains.list': z.strictObject({}),
 	'breaches.list': z.strictObject({
 		domain: z.string().min(1).optional(),
@@ -35,19 +35,19 @@ export const haveibeenpwnedEndpointInputSchemas = {
 		includeUnverified: z.boolean().optional(),
 	}),
 	'breaches.get': z.strictObject({ name: pathId }),
-	'breaches.latest': z.strictObject({}),
+	'breaches.getLatest': z.strictObject({}),
 	'dataClasses.list': z.strictObject({}),
-	'dataClasses.descriptions': z.strictObject({}),
-	'accounts.breaches': z.strictObject({
+	'dataClasses.listDescriptions': z.strictObject({}),
+	'accounts.listBreaches': z.strictObject({
 		account: account,
 		truncateResponse: z.boolean().optional(),
 		domain: z.string().min(1).optional(),
 		includeUnverified: z.boolean().optional(),
 		v1Api: z.boolean().optional(),
 	}),
-	'accounts.pastes': z.strictObject({ account: account }),
-	'domains.breaches': z.strictObject({ domain: domainName }),
-	'accounts.range': z.strictObject({
+	'accounts.listPastes': z.strictObject({ account: account }),
+	'domains.listBreaches': z.strictObject({ domain: domainName }),
+	'accounts.searchRange': z.strictObject({
 		prefix: z.string().regex(/^[a-f0-9]{6}$/i),
 	}),
 	'domains.verifyDns': z.strictObject({
@@ -71,7 +71,7 @@ export const haveibeenpwnedEndpointInputSchemas = {
 	'domains.remove': z.strictObject({ domain: domainName }),
 };
 export const haveibeenpwnedEndpointOutputSchemas = {
-	'subscription.status': z.looseObject({
+	'subscription.getStatus': z.looseObject({
 		SubscriptionName: z.string(),
 		Description: z.string(),
 		SubscribedUntil: z.string(),
@@ -139,7 +139,7 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 		Attribution: z.string().nullable(),
 		DisclosureUrl: z.string().nullable(),
 	}),
-	'breaches.latest': z.looseObject({
+	'breaches.getLatest': z.looseObject({
 		Name: z.string(),
 		Title: z.string(),
 		Domain: z.string(),
@@ -162,14 +162,14 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 		DisclosureUrl: z.string().nullable(),
 	}),
 	'dataClasses.list': z.array(z.string()),
-	'dataClasses.descriptions': z.array(
+	'dataClasses.listDescriptions': z.array(
 		z.looseObject({
 			name: z.string(),
 			description: z.string(),
 			icons: z.looseObject({ bi: z.string(), mdi: z.string() }),
 		}),
 	),
-	'accounts.breaches': z.union([
+	'accounts.listBreaches': z.union([
 		z.array(z.looseObject({ Name: z.string() })),
 		z.array(
 			z.looseObject({
@@ -197,7 +197,7 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 		),
 		z.array(z.string()),
 	]),
-	'accounts.pastes': z.array(
+	'accounts.listPastes': z.array(
 		z.looseObject({
 			Source: z.string(),
 			Id: z.string(),
@@ -206,8 +206,8 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 			EmailCount: numeric,
 		}),
 	),
-	'domains.breaches': z.record(z.string(), z.array(z.string())),
-	'accounts.range': z.array(
+	'domains.listBreaches': z.record(z.string(), z.array(z.string())),
+	'accounts.searchRange': z.array(
 		z.looseObject({ hashSuffix: z.string(), websites: z.array(z.string()) }),
 	),
 	'domains.verifyDns': z.null(),

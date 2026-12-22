@@ -1,5 +1,5 @@
 export const routes = {
-	'subscription.status': {
+	'subscription.getStatus': {
 		method: 'GET',
 		path: '/subscription/status',
 		description: 'Get current subscription status',
@@ -27,7 +27,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'breaches.latest': {
+	'breaches.getLatest': {
 		method: 'GET',
 		path: '/latestbreach',
 		description: 'Get the most recently added breach',
@@ -41,35 +41,35 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dataClasses.descriptions': {
+	'dataClasses.listDescriptions': {
 		method: 'GET',
 		path: '/dataclasses/descriptions',
 		description: 'Get all data classes with descriptions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'accounts.breaches': {
+	'accounts.listBreaches': {
 		method: 'GET',
 		path: '/breachedaccount/{account}',
 		description: 'Get all breaches for an account',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'accounts.pastes': {
+	'accounts.listPastes': {
 		method: 'GET',
 		path: '/pasteaccount/{account}',
 		description: 'Get all pastes for an account',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domains.breaches': {
+	'domains.listBreaches': {
 		method: 'GET',
 		path: '/breacheddomain/{domain}',
 		description: 'List breaches for addresses in a verified domain',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'accounts.range': {
+	'accounts.searchRange': {
 		method: 'GET',
 		path: '/breachedaccount/range/{prefix}',
 		description: 'Get all breached account hashes for a range',
@@ -80,14 +80,14 @@ export const routes = {
 		method: 'POST',
 		path: '/domainverification/verifydnstoken',
 		description: 'Verify a DNS token for a domain',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'domains.verifyMeta': {
 		method: 'POST',
 		path: '/domainverification/verifymetatag',
 		description: 'Verify a home page meta tag',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'domains.sendEmail': {

@@ -23,7 +23,7 @@ if (!key)
 			});
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
-			const result = await account.api.subscription.status({});
+			const result = await account.api.subscription.getStatus({});
 			expect(result).toBeDefined();
 		} finally {
 			cleanup();

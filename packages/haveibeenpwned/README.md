@@ -12,21 +12,21 @@ pnpm add @corsair-dev/haveibeenpwned
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accounts.breaches` | `haveibeenpwned.api.accounts.breaches` | `read` | Get all breaches for an account |
-| `accounts.pastes` | `haveibeenpwned.api.accounts.pastes` | `read` | Get all pastes for an account |
-| `accounts.range` | `haveibeenpwned.api.accounts.range` | `read` | Get all breached account hashes for a range |
+| `accounts.listBreaches` | `haveibeenpwned.api.accounts.listBreaches` | `read` | Get all breaches for an account |
+| `accounts.listPastes` | `haveibeenpwned.api.accounts.listPastes` | `read` | Get all pastes for an account |
+| `accounts.searchRange` | `haveibeenpwned.api.accounts.searchRange` | `read` | Get all breached account hashes for a range |
 | `breaches.get` | `haveibeenpwned.api.breaches.get` | `read` | Get a single breach by name |
-| `breaches.latest` | `haveibeenpwned.api.breaches.latest` | `read` | Get the most recently added breach |
+| `breaches.getLatest` | `haveibeenpwned.api.breaches.getLatest` | `read` | Get the most recently added breach |
 | `breaches.list` | `haveibeenpwned.api.breaches.list` | `read` | Get all breaches in the system |
-| `dataClasses.descriptions` | `haveibeenpwned.api.dataClasses.descriptions` | `read` | Get all data classes with descriptions |
 | `dataClasses.list` | `haveibeenpwned.api.dataClasses.list` | `read` | Get all data classes in the system |
-| `domains.breaches` | `haveibeenpwned.api.domains.breaches` | `read` | List breaches for addresses in a verified domain |
+| `dataClasses.listDescriptions` | `haveibeenpwned.api.dataClasses.listDescriptions` | `read` | Get all data classes with descriptions |
 | `domains.list` | `haveibeenpwned.api.domains.list` | `read` | Get all subscribed domains for API key |
+| `domains.listBreaches` | `haveibeenpwned.api.domains.listBreaches` | `read` | List breaches for addresses in a verified domain |
 | `domains.remove` | `haveibeenpwned.api.domains.remove` | `destructive` | Stop monitoring a domain |
 | `domains.sendEmail` | `haveibeenpwned.api.domains.sendEmail` | `destructive` | Send a domain verification approval email |
-| `domains.verifyDns` | `haveibeenpwned.api.domains.verifyDns` | `write` | Verify a DNS token for a domain |
-| `domains.verifyMeta` | `haveibeenpwned.api.domains.verifyMeta` | `write` | Verify a home page meta tag |
-| `subscription.status` | `haveibeenpwned.api.subscription.status` | `read` | Get current subscription status |
+| `domains.verifyDns` | `haveibeenpwned.api.domains.verifyDns` | `destructive` | Verify a DNS token for a domain |
+| `domains.verifyMeta` | `haveibeenpwned.api.domains.verifyMeta` | `destructive` | Verify a home page meta tag |
+| `subscription.getStatus` | `haveibeenpwned.api.subscription.getStatus` | `read` | Get current subscription status |
 
 ## Auth
 

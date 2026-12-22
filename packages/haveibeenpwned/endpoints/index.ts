@@ -48,10 +48,10 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
-	subscription: { status: operation('subscription.status') },
+	subscription: { getStatus: operation('subscription.getStatus') },
 	domains: {
 		list: operation('domains.list'),
-		breaches: operation('domains.breaches'),
+		listBreaches: operation('domains.listBreaches'),
 		verifyDns: operation('domains.verifyDns'),
 		verifyMeta: operation('domains.verifyMeta'),
 		sendEmail: operation('domains.sendEmail'),
@@ -60,15 +60,15 @@ export const endpoints = {
 	breaches: {
 		list: operation('breaches.list'),
 		get: operation('breaches.get'),
-		latest: operation('breaches.latest'),
+		getLatest: operation('breaches.getLatest'),
 	},
 	dataClasses: {
 		list: operation('dataClasses.list'),
-		descriptions: operation('dataClasses.descriptions'),
+		listDescriptions: operation('dataClasses.listDescriptions'),
 	},
 	accounts: {
-		breaches: operation('accounts.breaches'),
-		pastes: operation('accounts.pastes'),
-		range: operation('accounts.range'),
+		listBreaches: operation('accounts.listBreaches'),
+		listPastes: operation('accounts.listPastes'),
+		searchRange: operation('accounts.searchRange'),
 	},
 };

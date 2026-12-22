@@ -128,7 +128,7 @@ for (const [id, samples] of Object.entries(examples)) {
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'subscription.status') =>
+	const resolve = (s: object, keys?: object, op = 'subscription.getStatus') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -206,14 +206,14 @@ it('checks the saved connection with the same read as the live suite', async () 
 		});
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
-		const result = await account.api.subscription.status({});
+		const result = await account.api.subscription.getStatus({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
 	}
 });
 
-it.each(['accounts.breaches', 'accounts.pastes'] as const)(
+it.each(['accounts.listBreaches', 'accounts.listPastes'] as const)(
 	'escapes reserved mailbox characters in %s',
 	async (id) => {
 		mock.mockResolvedValueOnce(Response.json([]));
@@ -224,8 +224,15 @@ it.each(['accounts.breaches', 'accounts.pastes'] as const)(
 	},
 );
 
+it('preserves mailbox aliases in a verified domain response', async () => {
+	const aliases = { api_key: ['Example'], txtRecordValue: ['Example'] };
+	mock.mockResolvedValueOnce(Response.json(aliases));
+	expect(await api.domains.listBreaches({ domain: 'example.org' })).toEqual(
+		aliases,
+	);
+});
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'subscription.status')!;
+	const c = cases.find((c) => c.id === 'subscription.getStatus')!;
 	const wire = {
 		...(c.response as object),
 		more: { count: 123, api_key: key },
@@ -257,7 +264,7 @@ it('refuses non-printable keys without echoing the value', async () => {
 		plugins: [haveibeenpwned({ key: invalid })],
 	}).haveibeenpwned;
 	const error = await client.api.subscription
-		.status({})
+		.getStatus({})
 		.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
@@ -265,7 +272,7 @@ it('refuses non-printable keys without echoing the value', async () => {
 });
 
 it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'subscription.status')!;
+	const c = cases.find((x) => x.id === 'subscription.getStatus')!;
 	const metadata = { password: 'label', api_key: 'column', token: 'name' };
 	const payload = {
 		...(c.response as object),
