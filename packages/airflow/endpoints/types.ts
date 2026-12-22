@@ -1,3 +1,4 @@
+// DAG configuration and task outputs carry user-defined JSON.
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -2138,7 +2139,7 @@ export const airflowEndpointInputSchemas = {
 	}),
 	'dags.clearDagRunPartitions': z.strictObject({
 		dag_id: z.union([z.string().min(1), z.number().int()]),
-		body: requestClearPartitionsBody,
+		body: requestClearPartitionsBody.extend({ dry_run: z.boolean() }),
 	}),
 	'dagBundles.getFiles': z.strictObject({
 		bundle_name: z.string().min(1),
@@ -2522,19 +2523,7 @@ export const airflowEndpointOutputSchemas = {
 				['queued_events'].every((name) => Array.isArray(Reflect.get(v, name)))),
 		'Missing required collection',
 	),
-	'assets.get': modelAssetResponse.refine(
-		(v) =>
-			v === null ||
-			(typeof v === 'object' &&
-				[
-					'aliases',
-					'consuming_tasks',
-					'producing_tasks',
-					'scheduled_dags',
-					'watchers',
-				].every((name) => Array.isArray(Reflect.get(v, name)))),
-		'Missing required collection',
-	),
+	'assets.get': modelAssetResponse.extend({ id: numeric }),
 	'dags.getAssetQueuedEvents': modelQueuedEventCollectionResponse.refine(
 		(v) =>
 			v === null ||

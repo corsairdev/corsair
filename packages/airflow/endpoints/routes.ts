@@ -923,7 +923,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'destructive',
 		description:
-			'Reset partition_key and partition_date fields on matching Dag Runs.',
+			'Set dry_run to true to preview the affected partitions or false to clear them.',
 		fixed: {},
 		status: 200,
 		form: false,

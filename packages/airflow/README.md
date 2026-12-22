@@ -96,7 +96,7 @@ Use HTTPS or loopback HTTP. Start with dags.list. Use limit and offset for pagin
 | `dags.clearDagRun` | destructive | Clear Dag Run. Set dry_run to true for a preview or false to clear and retry. |
 | `dags.listRunsBatch` | read | Get List Dag Runs Batch. |
 | `dags.clearDagRuns` | destructive | Clear multiple Dag Runs in a single request. Set dry_run to true for a preview or false to clear and retry. |
-| `dags.clearDagRunPartitions` | destructive | Reset partition_key and partition_date fields on matching Dag Runs. |
+| `dags.clearDagRunPartitions` | destructive | Set dry_run to true to preview the affected partitions or false to clear them. |
 | `dagBundles.getFiles` | read | List the files in a Dag bundle, ordered by path. |
 | `dags.update` | destructive | Patch multiple Dags. |
 | `dags.delete` | destructive | Delete the specific Dag. |

@@ -9,6 +9,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { airflow } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -588,6 +589,7 @@ it('omits stored connection and variable values', async () => {
 it.each([
 	'dags.clearDagRun',
 	'dags.clearDagRuns',
+	'dags.clearDagRunPartitions',
 	'dags.clearTaskInstances',
 ] as const)('requires an explicit dry run choice for %s', (id) => {
 	const body = { ...(fixture(id).args.body as object), dry_run: undefined };
@@ -608,3 +610,35 @@ it.each(['assets.getStateStore', 'dags.getTaskStateStore'] as const)(
 		});
 	},
 );
+
+it.each([
+	['3.0', {}],
+	['3.1', { scheduled_dags: [], consuming_tasks: [] }],
+	['3.2', { scheduled_dags: [], consuming_tasks: [], watchers: [] }],
+] as const)('accepts an Airflow %s asset', async (_, extra) => {
+	const asset = {
+		id: 1,
+		name: 'sample',
+		uri: 's3://example/data',
+		aliases: [],
+		producing_tasks: [],
+		...extra,
+	};
+	expect(await receive('assets.get', asset)).toEqual(asset);
+	expect(
+		endpointSchemas['assets.get'].output.safeParse({ id: 1 }).success,
+	).toBe(true);
+});
+it.each([
+	['variables.get', 'variable_key'],
+	['xcom.get', 'xcom_key'],
+] as const)('allows slashes in %s', async (id, field) => {
+	const c = fixture(id);
+	await receive(id, c.response, { ...c.args, [field]: 'region/a b' });
+	expect(String(mock.mock.calls.at(-1)![0])).toContain('/region/a%20b');
+});
+it('reports the missing preview flag', async () => {
+	await expect(
+		call('dags.clearDagRunPartitions', { dag_id: 'test', body: {} }),
+	).rejects.toThrow('body.dry_run');
+});
