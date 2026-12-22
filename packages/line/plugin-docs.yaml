@@ -1,0 +1,196 @@
+displayName: LINE
+domain: line.biz
+category: chat
+description: "Send LINE messages, read bot usage and profiles, manage rich menus and process signed webhook batches."
+recommendedAuth: api_key
+readmeAuthLine: "Open your Messaging API channel in LINE Developers."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Channel access token from LINE Developers, Messaging API"}
+  check:
+    op: bot.getInfo
+    args: {}
+overviewNote: |
+  Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls bot.getInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Download files up to 128 MiB. Upload a PNG or JPEG file up to 1 MiB. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Pass a UUID as retryKey for push, multicast, broadcast or narrowcast. Use audiences.list to find recipients for a narrowcast. Insights report delivery, audience demographics and engagement. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports event IDs, sender, source and message IDs, incoming message content, replyToken and markAsReadToken. Deduplicate retries before acting. Check mode before replying. Standby events must not receive a reply. Postbacks include the selected action and parameters. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
+examples:
+  read:
+    path: bot.getInfo
+    title: "Get bot info."
+    args: {}
+apiExamples:
+  bot.getInfo:
+    args: {}
+  bot.getWebhookEndpoint:
+    args: {}
+  bot.setWebhookEndpoint:
+    args: {"body": {"endpoint": "https://example.org/line/events"}}
+  bot.testWebhookEndpoint:
+    args: {"body": {}}
+  messages.reply:
+    args: {"body": {"replyToken": "sample", "messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.push:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}], "to": "U0123456789abcdef0123456789abcdef"}}
+  messages.multicast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}], "to": ["U0123456789abcdef0123456789abcdef"]}}
+  messages.narrowcast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.getNarrowcastProgress:
+    args: {"requestId": "123456789"}
+  messages.broadcast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.getMessageQuota:
+    args: {}
+  messages.getMessageQuotaConsumption:
+    args: {}
+  messages.getNumberOfSentReplyMessages:
+    args: {"date": "20261201"}
+  messages.getNumberOfSentPushMessages:
+    args: {"date": "20261201"}
+  messages.getNumberOfSentMulticastMessages:
+    args: {"date": "20261201"}
+  messages.getNumberOfSentBroadcastMessages:
+    args: {"date": "20261201"}
+  messages.validateReply:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.validatePush:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.validateMulticast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.validateNarrowcast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.validateBroadcast:
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.getAggregationUnitUsage:
+    args: {}
+  messages.getAggregationUnitNameList:
+    args: {"limit": "sample"}
+  bot.getProfile:
+    args: {"userId": "123456789"}
+  bot.getFollowers:
+    args: {"limit": 1}
+  bot.getGroupMemberProfile:
+    args: {"groupId": "123456789", "userId": "123456789"}
+  bot.getRoomMemberProfile:
+    args: {"roomId": "123456789", "userId": "123456789"}
+  bot.getGroupMembersIds:
+    args: {"groupId": "123456789"}
+  bot.getRoomMembersIds:
+    args: {"roomId": "123456789"}
+  bot.leaveGroup:
+    args: {"groupId": "123456789"}
+  bot.leaveRoom:
+    args: {"roomId": "123456789"}
+  bot.getGroupSummary:
+    args: {"groupId": "123456789"}
+  bot.getGroupMemberCount:
+    args: {"groupId": "123456789"}
+  bot.getRoomMemberCount:
+    args: {"roomId": "123456789"}
+  menus.createRichMenu:
+    args: {"body": {"name": "Opening hours", "size": {"width": 2500, "height": 843}, "selected": false, "chatBarText": "Hours", "areas": [{"bounds": {"x": 0, "y": 0, "width": 2500, "height": 843}, "action": {"type": "message", "text": "Opening hours"}}]}}
+  menus.validateRichMenuObject:
+    args: {"body": {"name": "Opening hours", "size": {"width": 2500, "height": 843}, "selected": false, "chatBarText": "Hours", "areas": [{"bounds": {"x": 0, "y": 0, "width": 2500, "height": 843}, "action": {"type": "message", "text": "Opening hours"}}]}}
+  menus.getRichMenu:
+    args: {"richMenuId": "123456789"}
+  menus.deleteRichMenu:
+    args: {"richMenuId": "123456789"}
+  menus.getRichMenuList:
+    args: {}
+  menus.setDefaultRichMenu:
+    args: {"richMenuId": "123456789"}
+  menus.getDefaultRichMenuId:
+    args: {}
+  menus.cancelDefaultRichMenu:
+    args: {}
+  menus.createRichMenuAlias:
+    args: {"body": {"richMenuAliasId": "123456789", "richMenuId": "123456789"}}
+  menus.getRichMenuAlias:
+    args: {"richMenuAliasId": "123456789"}
+  menus.updateRichMenuAlias:
+    args: {"richMenuAliasId": "123456789", "body": {"richMenuId": "123456789"}}
+  menus.deleteRichMenuAlias:
+    args: {"richMenuAliasId": "123456789"}
+  menus.getRichMenuAliasList:
+    args: {}
+  menus.getRichMenuIdOfUser:
+    args: {"userId": "123456789"}
+  menus.unlinkRichMenuIdFromUser:
+    args: {"userId": "123456789"}
+  menus.linkRichMenuIdToUser:
+    args: {"userId": "123456789", "richMenuId": "123456789"}
+  menus.linkRichMenuIdToUsers:
+    args: {"body": {"richMenuId": "123456789", "userIds": ["123456789"]}}
+  menus.unlinkRichMenuIdFromUsers:
+    args: {"body": {"userIds": ["123456789"]}}
+  menus.applyBatch:
+    args: {"body": {"operations": [{"type": "link", "from": "richmenu-0123456789abcdef0123456789abcdef", "to": "richmenu-abcdef0123456789abcdef0123456789"}]}}
+  menus.validateRichMenuBatchRequest:
+    args: {"body": {"operations": [{"type": "link", "from": "richmenu-0123456789abcdef0123456789abcdef", "to": "richmenu-abcdef0123456789abcdef0123456789"}]}}
+  menus.getRichMenuBatchProgress:
+    args: {"requestId": "123456789"}
+  bot.getMembershipSubscription:
+    args: {"userId": "123456789"}
+  bot.getMembershipList:
+    args: {}
+  bot.getJoinedMembershipUsers:
+    args: {"limit": 1, "membershipId": 1}
+  bot.listCoupon:
+    args: {"limit": 1}
+  bot.createCoupon:
+    args: {"body": {"acquisitionCondition": {"type": "normal"}, "maxUseCountPerTicket": 1, "startTimestamp": 1893456000, "title": "Welcome discount", "visibility": "UNLISTED", "timezone": "ETC_GMT_MINUS_12", "endTimestamp": 1896134400}}
+  bot.getCouponDetail:
+    args: {"couponId": "123456789"}
+  bot.closeCoupon:
+    args: {"couponId": "123456789"}
+  bot.showLoadingAnimation:
+    args: {"body": {"chatId": "123456789"}}
+  bot.markMessagesAsReadByToken:
+    args: {"body": {"markAsReadToken": "sample"}}
+  files.content:
+    args: {"messageId": "12345"}
+  files.preview:
+    args: {"messageId": "12345"}
+  files.richMenuImage:
+    args: {"richMenuId": "12345"}
+  files.uploadRichMenu:
+    args: {"richMenuId": "richmenu-123", "body": {"base64": "iVBORw0KGgoAAAANSUhEUgAACcQAAANLAQAAAABNnjHTAAABFklEQVR42u3BAQEAAACCIP+vbkhAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPBrCjoAAXwnJccAAAAASUVORK5CYII=", "contentType": "image/png"}}
+  files.transcoding:
+    args: {"messageId": "12345"}
+  audiences.create:
+    args: {"body": {}}
+  audiences.addUsers:
+    args: {"body": {}}
+  audiences.createFromClicks:
+    args: {"body": {}}
+  audiences.createFromImpressions:
+    args: {"body": {}}
+  audiences.updateDescription:
+    args: {"audienceGroupId": 1, "body": {}}
+  audiences.delete:
+    args: {"audienceGroupId": 1}
+  audiences.get:
+    args: {"audienceGroupId": 1}
+  audiences.list:
+    args: {"page": 1, "size": 1}
+  audiences.getShared:
+    args: {"audienceGroupId": 1}
+  audiences.listShared:
+    args: {"page": 1, "size": 1}
+  insights.getFriendsDemographics:
+    args: {}
+  insights.getNumberOfMessageDeliveries:
+    args: {"date": "20261201"}
+  insights.getNumberOfFollowers:
+    args: {}
+  insights.getMessageEvent:
+    args: {"requestId": "123456789"}
+  insights.getStatisticsPerUnit:
+    args: {"customAggregationUnit": "sample", "from": "sample", "to": "sample"}
+  insights.getRichMenuInsightSummary:
+    args: {"richMenuId": "123456789", "from": "sample", "to": "sample"}
+  insights.getRichMenuInsightDaily:
+    args: {"richMenuId": "123456789", "from": "sample", "to": "sample"}
+  audiences.createByFile:
+    args: {"body": {"description": "People", "file": {"base64": "VTAwMQo=", "contentType": "text/plain", "filename": "ids.txt"}}}
+  audiences.addByFile:
+    args: {"body": {"audienceGroupId": 1234, "file": {"base64": "VTAwMQo=", "contentType": "text/plain", "filename": "ids.txt"}}}

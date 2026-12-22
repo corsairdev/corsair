@@ -1,0 +1,152 @@
+---
+title: "Pulumi API: Neo"
+sidebarTitle: "Neo"
+description: "Pulumi API reference for Neo: 4 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteUsageCap
+
+`neo.deleteUsageCap`
+
+Removes the monthly Neo usage cap for an organization, returning it to the uncapped default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.neo.deleteUsageCap({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getOrgNeoTokenBudget
+
+`neo.getOrgNeoTokenBudget`
+
+Returns the current Neo-token allowance and consumption for the binding (closest-to-exhaustion) in-force Neo limit for a context.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.neo.getOrgNeoTokenBudget({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `taskId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseAllowanceCents` | `number \| string \| null` | No | — |
+| `consumedCents` | `number \| string \| null` | No | — |
+| `effectiveAllowanceCents` | `number \| string \| null` | No | — |
+| `exhausted` | `boolean \| null` | No | — |
+| `windowEnd` | `number \| string \| null` | No | — |
+| `windowKind` | `string \| null` | No | — |
+
+
+
+---
+
+## getUsageCap
+
+`neo.getUsageCap`
+
+Returns the org admin-configured monthly Neo usage cap for an organization, or 204 (no content) when no cap is configured (the default).
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.neo.getUsageCap({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capCents` | `number \| string \| null` | No | — |
+| `notificationsEnabled` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## updateUsageCap
+
+`neo.updateUsageCap`
+
+Creates or replaces the monthly Neo usage cap for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.neo.updateUsageCap({
+	orgName: 'acme',
+	body: { capCents: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  capCents: number,
+  notificationsEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capCents` | `number \| string \| null` | No | — |
+| `notificationsEnabled` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
