@@ -1044,83 +1044,205 @@ export const codecovEndpointInputSchemas = {
 	}),
 };
 export const codecovEndpointOutputSchemas = {
-	'owners.list': modelPaginatedOwnerList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
-	),
+	'owners.list': modelPaginatedOwnerList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'owners.get': modelOwner,
-	'repositories.list': modelPaginatedRepoList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
-	),
+	'repositories.list': modelPaginatedRepoList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'repositories.get': modelRepo,
-	'branches.list': modelPaginatedBranchList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
-	),
+	'branches.list': modelPaginatedBranchList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'branches.get': modelBranchDetail,
-	'commits.list': modelPaginatedCommitList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
-	),
+	'commits.list': modelPaginatedCommitList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'commits.get': modelCommitDetail,
-	'commits.uploadsList': modelPaginatedCommitUploadsList,
-	'compare.get': modelComparison,
+	'commits.uploadsList': modelPaginatedCommitUploadsList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'compare.get': modelComparison.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['commit_uploads', 'files', 'untracked'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'compare.componentsGet': modelComponentComparison,
-	'compare.fileGet': modelFileComparison,
+	'compare.fileGet': modelFileComparison.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['lines'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'compare.flagsGet': modelFlagComparison,
-	'compare.impactedFilesGet': modelImpactedFilesComparison,
+	'compare.impactedFilesGet': modelImpactedFilesComparison.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['commit_uploads', 'files', 'untracked'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'compare.segmentsGet': modelImpactedFileSegments,
 	'components.list': z.array(modelComponent),
-	'coverage.list': modelPaginatedMeasurementList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
+	'coverage.list': modelPaginatedMeasurementList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'file.reportGet': modelFileReport.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['line_coverage'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'file.reportGet': modelFileReport,
-	'flags.list': modelPaginatedFlagList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
+	'flags.list': modelPaginatedFlagList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
+	'flags.coverageList': modelPaginatedMeasurementList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
-	'flags.coverageList': modelPaginatedMeasurementList,
-	'pulls.list': modelPaginatedPullList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
-	),
+	'pulls.list': modelPaginatedPullList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'pulls.get': modelPull,
 	'report.get': modelCoverageReport,
 	'report.treeGet': modelTree,
-	'test.analyticsList': modelPaginatedTestrunList,
-	'test.resultsList': modelPaginatedTestrunList,
-	'test.resultsGet': modelTestrun,
-	'totals.get': modelCoverageReport,
-	'users.list': modelPaginatedUserList.refine(
-		(value) =>
-			value !== null &&
-			typeof value === 'object' &&
-			Reflect.get(value, 'results') != null,
-		'Missing results list',
+	'test.analyticsList': modelPaginatedTestrunList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
 	),
+	'test.resultsList': modelPaginatedTestrunList.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'test.resultsGet': modelTestrun.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['flags'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
+	'totals.get': modelCoverageReport,
+	'users.list': modelPaginatedUserList
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'results') != null,
+			'Missing results list',
+		)
+		.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['results'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'users.get': modelUser,
 	'users.setActivation': responseUser,
 	'file.downloadReport': FileOutputSchema,

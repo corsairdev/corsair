@@ -29,7 +29,7 @@ Set service to the Git provider, such as github or gitlab. The connection checks
 | `repositories.list` | read | Returns a paginated list of repositories for the specified provider service and owner username. |
 | `repositories.get` | read | Returns a single repository by name. |
 | `branches.list` | read | Returns a paginated list of branches for the specified repository. |
-| `branches.get` | read | Returns a single branch by name. |
+| `branches.get` | read | Read a branch by name. Codecov may reject an encoded slash in a branch name. Use report.get or totals.get with the branch filter in that case. |
 | `commits.list` | read | Returns a paginated list of commits for the specified repository. |
 | `commits.get` | read | Returns a single commit by commitid (SHA). |
 | `commits.uploadsList` | read | Returns a paginated list of uploads for a single commit by commitid (SHA). |

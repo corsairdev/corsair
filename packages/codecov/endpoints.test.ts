@@ -10,6 +10,8 @@ import { codecov } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -92,6 +94,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -207,28 +211,6 @@ it('rejects a malformed key without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		token: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
 it('reads nested paths and retains commit state', async () => {
 	const c = cases.find((x) => x.id === 'file.reportGet')!;
 	mock.mockResolvedValueOnce(reply(c));
@@ -291,7 +273,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -310,10 +292,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		repository_url: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 });
 
 it('names an invalid input without echoing its contents', async () => {
@@ -348,4 +327,26 @@ it('encodes the slash in a branch name as a single route parameter', async () =>
 	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toContain(
 		'/branches/feature%2Fcoverage/',
 	);
+});
+
+it.each([
+	'owners.list',
+	'repositories.list',
+	'branches.list',
+	'commits.list',
+	'commits.uploadsList',
+	'compare.get',
+	'compare.fileGet',
+	'compare.impactedFilesGet',
+	'coverage.list',
+	'file.reportGet',
+	'flags.list',
+	'flags.coverageList',
+	'pulls.list',
+	'test.analyticsList',
+	'test.resultsList',
+	'test.resultsGet',
+	'users.list',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
 });

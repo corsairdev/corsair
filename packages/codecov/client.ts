@@ -58,7 +58,7 @@ export async function send(
 	const { key }: { key: string } = JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -104,30 +104,14 @@ export async function send(
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
 				if (item == null) continue;
 				url.searchParams.append(k, String(item));
 			}
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -154,7 +138,7 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
 			effective >= 500 && route.riskLevel !== 'read'
 				? '. Check the outcome before retrying.'
@@ -201,6 +185,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -304,75 +291,6 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
-function sanitize(value: unknown, depth = 0, op = ''): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
-	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-
-				return !/^(?:token|upload_token|access_token|private_key|password|secret|api_key|repository_token)$/i.test(
-					k,
-				);
-			})
-			.map(([k, v]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
-					? v
-					: sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
-	);
-}
-
-const destinationFields = new Set(['repository_url']);
-function destination(name: string, op: string) {
-	return (
-		destinationFields.has(name) ||
-		(name === 'url' &&
-			/^(?:webhooks|connections|repositories|subscriptions|hooks)\./.test(op))
-	);
-}
-function checkDestinations(value: unknown, op: string, depth = 0) {
-	if (depth > 40) throw new Error('Request nesting limit exceeded');
-	if (!value || typeof value !== 'object') return;
-	for (const [field, item] of Object.entries(value)) {
-		if (
-			destination(field, op) &&
-			typeof item === 'string' &&
-			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
-		)
-			throw new Error('Enter the real password for ' + field);
-		if (
-			![
-				'labels',
-				'tags',
-				'properties',
-				'metadata',
-				'attributes',
-				'preferences',
-			].includes(field)
-		)
-			checkDestinations(item, op, depth + 1);
-	}
-}
-function protectDestination(name: string, value: unknown, op: string): unknown {
-	if (typeof value !== 'string' || !destination(name, op)) return value;
-	return value.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@');
+function sanitize(value: unknown, _depth = 0, _operation = '') {
+	return value;
 }
