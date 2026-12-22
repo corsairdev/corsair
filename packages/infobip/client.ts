@@ -52,7 +52,7 @@ async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
 const privateField =
-	/^(?:apiKey|password|secret|secretKey|accessToken|authorization|clientSecret|credentials|authentication|authToken|signingKey|pin|otp|__proto__|constructor|prototype)$/i;
+	/^(?:campaignVerifyToken|apiKey|password|secret|secretKey|accessToken|authorization|clientSecret|credentials|authentication|authToken|signingKey|pin|otp|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|customAttributes|objectSchema|customData|variables|vars)$/;
 function scrub(value: unknown): unknown {
@@ -206,6 +206,7 @@ export async function send(
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
 				text: false,
+				maxBytes: 128 * 1024 * 1024,
 			});
 		}
 		if (route.empty && (!response.body || response.status === 204)) return null;

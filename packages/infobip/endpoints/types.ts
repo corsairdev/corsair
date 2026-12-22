@@ -17615,7 +17615,6 @@ export const infobipEndpointOutputSchemas = {
 		taxIdIssuingCountry: z.string().nullish(),
 		legalEntityType: z.string().nullish(),
 		businessRegistrationType: z.string().nullish(),
-		campaignVerifyToken: z.string().nullish(),
 		priorityId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'numbers.getCampaign': z.looseObject({
