@@ -323,6 +323,42 @@ it('accepts only a null success error and returns sanitized webhooks', async () 
 	);
 	expect(await api.webhooks.list({})).toEqual({ data: [entry], error: null });
 });
+it.each(['property.hideProperty', 'property.restoreProperty'] as const)(
+	'accepts the live receipt for %s',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json({ data: { ok: true }, error: null }),
+		);
+		expect(await call(id, c.args)).toEqual({ data: { ok: true }, error: null });
+	},
+);
+it('accepts empty typed trace receipts and refuses implicit deployment', async () => {
+	const c = cases.find((c) => c.id === 'trace.logTyped')!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(c.id, c.args)).toBeNull();
+	const draft = cases.find((c) => c.id === 'promptVersions.updatePrompt')!;
+	expect(
+		endpointSchemas['promptVersions.updatePrompt'].input.safeParse({
+			...draft.args,
+			body: { ...(draft.args.body as object), environment: 'production' },
+		}).success,
+	).toBe(false);
+});
+it('supports bare US dashboard hosts and missing optional prompt inputs and tags', async () => {
+	const account = createCorsair({
+		plugins: [helicone({ key, region: 'us.helicone.ai' })],
+	}).helicone;
+	mock.mockResolvedValueOnce(Response.json({ data: null, error: null }));
+	expect(
+		(await account.api.sessions.getTag({ sessionId: '1' })).data,
+	).toBeNull();
+	mock.mockResolvedValueOnce(Response.json({ data: null, error: null }));
+	expect(
+		(await account.api.requests.getInputs({ requestId: '1' })).data,
+	).toBeNull();
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'evaluator.get')!;
 	const wire = {
@@ -360,9 +396,9 @@ it.each([200, 201, 202, 204])(
 	},
 );
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'requests.setFeedback')!;
+	const c = cases.find((x) => x.id === 'property.searchProperties')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, requestId: 'x#?%' });
+	await call(c.id, { ...c.args, propertyKey: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

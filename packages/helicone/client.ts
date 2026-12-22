@@ -99,6 +99,7 @@ export async function send(
 	});
 	const regionName = (region || 'us')
 		.toLowerCase()
+		.replace(/^(us|eu)\.helicone\.ai/, 'https://$&')
 		.replace(
 			/^https:\/\/(?:(us|eu)\.)?(?:www\.|api\.)?helicone\.ai(?:[\/?#].*)?$/,
 			(_, r?: string) => r ?? 'us',
@@ -174,7 +175,9 @@ export async function send(
 		}
 		const text = await read(response);
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
 }

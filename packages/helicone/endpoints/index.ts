@@ -205,4 +205,11 @@ export const endpoints = {
 		listInvoices: operation('credits.listInvoices'),
 		getDiscounts: operation('credits.getDiscounts'),
 	},
+	analytics: {
+		schema: operation('analytics.schema'),
+		listSaved: operation('analytics.listSaved'),
+		getSaved: operation('analytics.getSaved'),
+		query: operation('analytics.query'),
+		download: operation('analytics.download'),
+	},
 };

@@ -50,15 +50,15 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'requests.setFeedback': z.strictObject({
-		requestId: pathId,
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ rating: z.boolean() }),
 	}),
 	'requests.setProperty': z.strictObject({
-		requestId: pathId,
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ value: z.string(), key: z.string().min(1) }),
 	}),
 	'requests.setScore': z.strictObject({
-		requestId: pathId,
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ scores: z.record(z.string(), z.unknown()) }),
 	}),
 	'users.getOverview': z.strictObject({
@@ -370,9 +370,11 @@ export const heliconeEndpointInputSchemas = {
 			last_mile_config: z.unknown().optional(),
 		}),
 	}),
-	'evaluator.get': z.strictObject({ evaluatorId: pathId }),
+	'evaluator.get': z.strictObject({
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'evaluator.update': z.strictObject({
-		evaluatorId: pathId,
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			scoring_type: z.string().min(1).optional(),
 			llm_template: z.unknown().optional(),
@@ -381,18 +383,22 @@ export const heliconeEndpointInputSchemas = {
 			last_mile_config: z.unknown().optional(),
 		}),
 	}),
-	'evaluator.delete': z.strictObject({ evaluatorId: pathId }),
+	'evaluator.delete': z.strictObject({
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'evaluator.search': z.strictObject({
 		body: z.record(z.string(), z.unknown()),
 	}),
-	'evaluator.getOnlineEvaluators': z.strictObject({ evaluatorId: pathId }),
+	'evaluator.getOnlineEvaluators': z.strictObject({
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'evaluator.createOnlineEvaluator': z.strictObject({
-		evaluatorId: pathId,
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ config: z.record(z.string(), z.unknown()) }),
 	}),
 	'evaluator.deleteOnlineEvaluator': z.strictObject({
-		evaluatorId: pathId,
-		onlineEvaluatorId: pathId,
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
+		onlineEvaluatorId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'evaluator.testLlmEvaluator': z.strictObject({
 		body: z.strictObject({
@@ -485,7 +491,9 @@ export const heliconeEndpointInputSchemas = {
 				),
 		}),
 	}),
-	'evaluator.getStats': z.strictObject({ evaluatorId: pathId }),
+	'evaluator.getStats': z.strictObject({
+		evaluatorId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'requests.query': z.strictObject({
 		body: z.looseObject({
 			filter: filter,
@@ -551,10 +559,12 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'requests.get': z.strictObject({
-		requestId: pathId,
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		includeBody: z.boolean().optional(),
 	}),
-	'requests.getInputs': z.strictObject({ requestId: pathId }),
+	'requests.getInputs': z.strictObject({
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'requests.getByIds': z.strictObject({
 		body: z.strictObject({ requestIds: z.array(z.string().min(1)) }),
 	}),
@@ -566,8 +576,12 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'webhooks.list': z.strictObject({}),
-	'webhooks.delete': z.strictObject({ webhookId: pathId }),
-	'webhooks.test': z.strictObject({ webhookId: pathId }),
+	'webhooks.delete': z.strictObject({
+		webhookId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'webhooks.test': z.strictObject({
+		webhookId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'users.list': z.strictObject({
 		body: z.strictObject({
 			userIds: z.array(z.string().min(1)).optional(),
@@ -731,12 +745,14 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'sessions.setFeedback': z.strictObject({
-		sessionId: pathId,
+		sessionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ rating: z.boolean() }),
 	}),
-	'sessions.getTag': z.strictObject({ sessionId: pathId }),
+	'sessions.getTag': z.strictObject({
+		sessionId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'sessions.setTag': z.strictObject({
-		sessionId: pathId,
+		sessionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ tag: z.string() }),
 	}),
 	'property.getHistory': z.strictObject({
@@ -782,23 +798,27 @@ export const heliconeEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'promptVersions.getPrompt': z.strictObject({ promptId: pathId }),
+	'promptVersions.getPrompt': z.strictObject({
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'promptVersions.rename': z.strictObject({
-		promptId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
 	'promptVersions.updateTags': z.strictObject({
-		promptId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ tags: z.array(z.string().min(1)) }),
 	}),
-	'promptVersions.deletePrompt': z.strictObject({ promptId: pathId }),
+	'promptVersions.deletePrompt': z.strictObject({
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'promptVersions.deleteVersion': z.strictObject({
-		promptId: pathId,
-		versionId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
+		versionId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'promptVersions.getInputs': z.strictObject({
-		promptId: pathId,
-		versionId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
+		versionId: z.union([pathId, z.number().int().nonnegative()]),
 		requestId: z.string().min(1),
 	}),
 	'promptVersions.getTags': z.strictObject({}),
@@ -1020,7 +1040,6 @@ export const heliconeEndpointInputSchemas = {
 				functions: z.array(z.unknown()).optional(),
 			}),
 			commitMessage: z.string().min(1),
-			environment: z.string().min(1).optional(),
 			newMajorVersion: z.boolean(),
 			promptVersionId: z.string().min(1),
 			promptId: z.string().min(1),
@@ -1058,7 +1077,9 @@ export const heliconeEndpointInputSchemas = {
 	'promptVersions.getTotalVersions': z.strictObject({
 		body: z.strictObject({ promptId: z.string().min(1) }),
 	}),
-	'promptVersions.getBody': z.strictObject({ promptVersionId: pathId }),
+	'promptVersions.getBody': z.strictObject({
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'promptVersions.getVersion': z.strictObject({
 		body: z.strictObject({ promptVersionId: z.string().min(1) }),
 	}),
@@ -1074,7 +1095,7 @@ export const heliconeEndpointInputSchemas = {
 	'prompt.hasPrompts': z.strictObject({}),
 	'prompt.list': z.strictObject({ body: z.strictObject({ filter: filter }) }),
 	'prompt.get': z.strictObject({
-		promptId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			timeFilter: z.strictObject({
 				end: z.string().min(1),
@@ -1082,7 +1103,9 @@ export const heliconeEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'prompt.delete': z.strictObject({ promptId: pathId }),
+	'prompt.delete': z.strictObject({
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'prompt.create': z.strictObject({
 		body: z.strictObject({
 			metadata: z.record(z.string(), z.unknown()),
@@ -1091,22 +1114,22 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'prompt.updateUserDefinedId': z.strictObject({
-		promptId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ userDefinedId: z.string().min(1) }),
 	}),
 	'prompt.editPromptVersionLabel': z.strictObject({
-		promptVersionId: pathId,
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ label: z.string().min(1) }),
 	}),
 	'prompt.editPromptVersionTemplate': z.strictObject({
-		promptVersionId: pathId,
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			heliconeTemplate: z.unknown(),
 			experimentId: z.string().min(1).optional(),
 		}),
 	}),
 	'prompt.createSubversion': z.strictObject({
-		promptVersionId: pathId,
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			newHeliconeTemplate: z.unknown(),
 			isMajorVersion: z.boolean().optional(),
@@ -1116,24 +1139,28 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'prompt.promotePromptVersionToProduction': z.strictObject({
-		promptVersionId: pathId,
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ previousProductionVersionId: z.string().min(1) }),
 	}),
 	'prompt.getInputs': z.strictObject({
-		promptVersionId: pathId,
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ random: z.boolean().optional(), limit: z.number() }),
 	}),
 	'prompt.getVersions': z.strictObject({
-		promptId: pathId,
+		promptId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			filter: filter.optional(),
 			includeExperimentVersions: z.boolean().optional(),
 		}),
 	}),
-	'prompt.getVersion': z.strictObject({ promptVersionId: pathId }),
-	'prompt.deleteVersion': z.strictObject({ promptVersionId: pathId }),
+	'prompt.getVersion': z.strictObject({
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'prompt.deleteVersion': z.strictObject({
+		promptVersionId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'prompt.compile': z.strictObject({
-		user_defined_id: pathId,
+		user_defined_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			filter: filter.optional(),
 			includeExperimentVersions: z.boolean().optional(),
@@ -1141,7 +1168,7 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'prompt.getTemplates': z.strictObject({
-		user_defined_id: pathId,
+		user_defined_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			filter: filter.optional(),
 			includeExperimentVersions: z.boolean().optional(),
@@ -1163,26 +1190,30 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'datasets.mutateDataset': z.strictObject({
-		datasetId: pathId,
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			addRequests: z.array(z.string().min(1)),
 			removeRequests: z.array(z.string().min(1)),
 		}),
 	}),
 	'datasets.queryRows': z.strictObject({
-		datasetId: pathId,
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ limit: z.number(), offset: z.number() }),
 	}),
-	'datasets.countDatasetRows': z.strictObject({ datasetId: pathId }),
+	'datasets.countDatasetRows': z.strictObject({
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'datasets.query': z.strictObject({
 		body: z.strictObject({ datasetIds: z.array(z.string().min(1)).optional() }),
 	}),
 	'datasets.updateRequest': z.strictObject({
-		datasetId: pathId,
-		requestId: pathId,
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ requestBody: jsonValue, responseBody: jsonValue }),
 	}),
-	'datasets.delete': z.strictObject({ datasetId: pathId }),
+	'datasets.delete': z.strictObject({
+		datasetId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'evals.query': z.strictObject({
 		body: z.strictObject({
 			filter: filter,
@@ -1197,7 +1228,7 @@ export const heliconeEndpointInputSchemas = {
 	}),
 	'evals.getScores': z.strictObject({}),
 	'evals.add': z.strictObject({
-		requestId: pathId,
+		requestId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ score: z.number(), name: z.string().min(1) }),
 	}),
 	'evals.queryScoreDistributions': z.strictObject({
@@ -1224,7 +1255,7 @@ export const heliconeEndpointInputSchemas = {
 		}),
 	}),
 	'customer.getUsage': z.strictObject({
-		customerId: pathId,
+		customerId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'customer.list': z.strictObject({ body: z.record(z.string(), z.unknown()) }),
@@ -1241,6 +1272,27 @@ export const heliconeEndpointInputSchemas = {
 	}),
 	'credits.listInvoices': z.strictObject({}),
 	'credits.getDiscounts': z.strictObject({}),
+	'analytics.schema': z.strictObject({}),
+	'analytics.listSaved': z.strictObject({}),
+	'analytics.getSaved': z.strictObject({
+		queryId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
+	'analytics.query': z.strictObject({
+		body: z.strictObject({
+			sql: z
+				.string()
+				.trim()
+				.regex(/^SELECT\b/i),
+		}),
+	}),
+	'analytics.download': z.strictObject({
+		body: z.strictObject({
+			sql: z
+				.string()
+				.trim()
+				.regex(/^SELECT\b/i),
+		}),
+	}),
 };
 export const heliconeEndpointOutputSchemas = {
 	'requests.count': z.looseObject({ data: numeric, error: z.null() }),
@@ -1670,12 +1722,14 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'requests.getInputs': z.looseObject({
-		data: z.looseObject({
-			environment: z.string().nullable(),
-			version_id: z.string(),
-			prompt_id: z.string(),
-			inputs: z.record(z.string(), z.unknown()),
-		}),
+		data: z
+			.looseObject({
+				environment: z.string().nullable(),
+				version_id: z.string(),
+				prompt_id: z.string(),
+				inputs: z.record(z.string(), z.unknown()),
+			})
+			.nullable(),
 		error: z.null(),
 	}),
 	'requests.getByIds': z.looseObject({
@@ -1766,10 +1820,7 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'trace.logCustom': z.null(),
-	'trace.logTyped': z.looseObject({
-		isValid: z.boolean(),
-		errors: z.array(z.unknown()).nullish(),
-	}),
+	'trace.logTyped': z.null(),
 	'trace.log': z.null(),
 	'trace.logPython': z.null(),
 	'sessions.list': z.looseObject({
@@ -1791,7 +1842,10 @@ export const heliconeEndpointOutputSchemas = {
 		error: z.null(),
 	}),
 	'sessions.setFeedback': z.looseObject({ data: z.null(), error: z.null() }),
-	'sessions.getTag': z.looseObject({ data: z.string(), error: z.null() }),
+	'sessions.getTag': z.looseObject({
+		data: z.string().nullable(),
+		error: z.null(),
+	}),
 	'sessions.setTag': z.looseObject({ data: z.null(), error: z.null() }),
 	'property.getHistory': z.looseObject({
 		data: z.array(
@@ -1808,13 +1862,16 @@ export const heliconeEndpointOutputSchemas = {
 		data: z.array(z.looseObject({ property: z.string() })),
 		error: z.null(),
 	}),
-	'property.hideProperty': z.looseObject({ data: z.null(), error: z.null() }),
+	'property.hideProperty': z.looseObject({
+		data: z.looseObject({ ok: z.literal(true) }),
+		error: z.null(),
+	}),
 	'property.listHidden': z.looseObject({
 		data: z.array(z.looseObject({ property: z.string() })),
 		error: z.null(),
 	}),
 	'property.restoreProperty': z.looseObject({
-		data: z.null(),
+		data: z.looseObject({ ok: z.literal(true) }),
 		error: z.null(),
 	}),
 	'property.searchProperties': z.looseObject({
@@ -2474,4 +2531,49 @@ export const heliconeEndpointOutputSchemas = {
 		),
 		error: z.null(),
 	}),
+	'analytics.schema': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				table_name: z.string(),
+				columns: z.array(z.looseObject({ name: z.string(), type: z.string() })),
+			}),
+		),
+		error: z.null(),
+	}),
+	'analytics.listSaved': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				id: z.string(),
+				organization_id: z.string(),
+				name: z.string(),
+				sql: z.string(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			}),
+		),
+		error: z.null(),
+	}),
+	'analytics.getSaved': z.looseObject({
+		data: z
+			.looseObject({
+				id: z.string(),
+				organization_id: z.string(),
+				name: z.string(),
+				sql: z.string(),
+				created_at: z.string(),
+				updated_at: z.string(),
+			})
+			.nullable(),
+		error: z.null(),
+	}),
+	'analytics.query': z.looseObject({
+		data: z.looseObject({
+			rowCount: numeric,
+			size: numeric,
+			elapsedMilliseconds: numeric,
+			rows: z.array(z.record(z.string(), z.unknown())),
+		}),
+		error: z.null(),
+	}),
+	'analytics.download': z.looseObject({ data: z.string(), error: z.null() }),
 };
