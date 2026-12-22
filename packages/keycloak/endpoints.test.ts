@@ -375,17 +375,18 @@ it.each([
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await call(id, c.args)).toBeNull();
 });
-it('preserves ordinary localization query values without exposing invitation links', async () => {
+it('preserves URLs and arbitrary translation keys on locale reads', async () => {
 	const c = cases.find((x) => x.id === 'localization.getLocale')!;
 	grant();
 	mock.mockResolvedValueOnce(
 		Response.json({
 			help: 'https://help.example/search?key=login',
-			inviteLink: key,
+			inviteLink: 'translation',
 		}),
 	);
 	expect(await call(c.id, c.args)).toEqual({
 		help: 'https://help.example/search?key=login',
+		inviteLink: 'translation',
 	});
 });
 

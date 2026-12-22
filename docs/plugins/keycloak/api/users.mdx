@@ -1,7 +1,7 @@
 ---
 title: "Keycloak API: Users"
 sidebarTitle: "Users"
-description: "Keycloak API reference for Users: 37 `keycloak.api.*` operations with input and output types."
+description: "Keycloak API reference for Users: 40 `keycloak.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -192,6 +192,33 @@ await corsair.keycloak.api.users.createRoleMappingsRealm({
 
 ---
 
+## deleteCredential
+
+`users.deleteCredential`
+
+Delete a user credential by its credential ID. This can remove a sign-in method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.users.deleteCredential({ realm: 'acme', 'user-id': 'sample', credentialId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string \| number` | Yes | — |
+| `credentialId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
 ## get
 
 `users.get`
@@ -300,6 +327,41 @@ await corsair.keycloak.api.users.getFederatedIdentity({ realm: 'acme', 'user-id'
 |------|------|----------|-------------|
 | `realm` | `string` | Yes | — |
 | `user-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getFederatedIdentityLinks
+
+`users.getFederatedIdentityLinks`
+
+Returns the identity providers the user is currently linked to, or the enabled identity providers available for the user to link to, avoiding the need to separately fetch and cross-reference the full list of identity providers in the realm.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getFederatedIdentityLinks({
+	realm: 'acme',
+	'user-id': 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string \| number` | Yes | — |
+| `first` | `number` | No | — |
+| `linked` | `boolean` | No | — |
+| `max` | `number` | No | — |
+| `search` | `string` | No | — |
 
 
 
@@ -1135,6 +1197,50 @@ await corsair.keycloak.api.users.removeRoleMappingsRealm({
 | `realm` | `string` | Yes | — |
 | `user-id` | `string \| number` | Yes | — |
 | `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resetPassword
+
+`users.resetPassword`
+
+Set a password for this user. Set temporary to require a change at the next login.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.users.resetPassword({
+	realm: 'acme',
+	'user-id': 'sample',
+	body: { type: 'password', value: 'replace-with-a-new-password', temporary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: password,
+  value: string,
+  temporary: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

@@ -1,7 +1,7 @@
 ---
 title: "Keycloak API: Clients"
 sidebarTitle: "Clients"
-description: "Keycloak API reference for Clients: 90 `keycloak.api.*` operations with input and output types."
+description: "Keycloak API reference for Clients: 91 `keycloak.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -735,7 +735,7 @@ await corsair.keycloak.api.clients.createPushRevocation({ realm: 'acme', 'client
 
 Create a new role for the realm or client.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.keycloak.api.clients.createRoles({
@@ -2091,11 +2091,51 @@ await corsair.keycloak.api.clients.listAuthzResourceServerScopeResources({ realm
 
 ---
 
+## listAvailableClientScopes
+
+`clients.listAvailableClientScopes`
+
+Get summaries of client scopes that can be assigned to this client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.clients.listAvailableClientScopes({ realm: 'acme', 'client-uuid': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `client-uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  protocol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## listDefaultClientScopes
 
 `clients.listDefaultClientScopes`
 
-Get default client scopes.
+Read the client scope representation.
 
 **Risk:** `read`
 
@@ -2284,7 +2324,7 @@ await corsair.keycloak.api.clients.listEvaluateScopesScopeMappingsNotGranted({ r
 
 `clients.listOptionalClientScopes`
 
-Get optional client scopes.
+Read the client scope representation.
 
 **Risk:** `read`
 
@@ -3255,7 +3295,7 @@ await corsair.keycloak.api.clients.removeScopeMappingsRealm({
 
 `clients.update`
 
-Update the client.
+Replace client settings. Reads omit client.secret.rotated and private.key attributes. Preserve those settings separately when replacing attributes.
 
 **Risk:** `destructive`
 
