@@ -346,10 +346,11 @@ function sanitize(
 	depth = 0,
 	op = '',
 	credential?: string,
+	parent = '',
 ): unknown {
 	if (depth > 48) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value))
-		return value.map((v) => sanitize(v, depth + 1, op, credential));
+		return value.map((v) => sanitize(v, depth + 1, op, credential, parent));
 	if (!value || typeof value !== 'object') return value;
 	const placeholder =
 		Object.hasOwn(value, 'HasValue') && Object.hasOwn(value, 'NewValue');
@@ -368,6 +369,26 @@ function sanitize(
 					return false;
 				if (v && typeof v === 'object' && Object.hasOwn(v, 'HasValue'))
 					return true;
+				if (
+					![
+						'',
+						'Items',
+						'Endpoint',
+						'Account',
+						'Authentication',
+						'Proxy',
+						'Credentials',
+						'GitCredential',
+						'Connection',
+						'ConnectionDetails',
+						'Variables',
+						'SensitiveValue',
+						'SensitiveValues',
+						'Feed',
+						'Server',
+					].includes(parent)
+				)
+					return true;
 				return !/^(Password|ApiKey|Secret|AccessToken|PrivateKey|Passphrase|CertificateData|SecretKey|SharedSecret|AccessKey|ClientSecret|AuthenticationKey|SubscriptionPassword|SigningKey|SensitiveValue|kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
 					k,
 				);
@@ -385,6 +406,7 @@ function sanitize(
 							depth + 1,
 							op,
 							credential,
+							k,
 						),
 			]),
 	);

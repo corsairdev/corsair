@@ -578,3 +578,13 @@ it.each(['', '/app', '/app#/profile/apikeys'])(
 		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
 	},
 );
+
+it('keeps customer-defined fields nested in an editable record', async () => {
+	const c = fixture('actionTemplates.get');
+	expect(
+		await receive(c.id, {
+			...(c.response as object),
+			customerAttributes: customerFields,
+		}),
+	).toMatchObject({ customerAttributes: customerFields });
+});
