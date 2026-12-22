@@ -47,7 +47,10 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
-	actions: { list: operation('actions.list'), get: operation('actions.get') },
+	actions: {
+		list: operation('actions.list'),
+		get: operation('actions.get'),
+	},
 	certificates: {
 		list: operation('certificates.list'),
 		listActions: operation('certificates.listActions'),
@@ -97,7 +100,10 @@ export const endpoints = {
 		listActionsForImage: operation('images.listActionsForImage'),
 		changeProtection: operation('images.changeProtection'),
 	},
-	isos: { list: operation('isos.list'), get: operation('isos.get') },
+	isos: {
+		list: operation('isos.list'),
+		get: operation('isos.get'),
+	},
 	loadBalancerTypes: {
 		list: operation('loadBalancerTypes.list'),
 		get: operation('loadBalancerTypes.get'),
@@ -146,6 +152,7 @@ export const endpoints = {
 		deleteRoute: operation('networks.deleteRoute'),
 		deleteSubnet: operation('networks.deleteSubnet'),
 		listMembers: operation('networks.listMembers'),
+		createWithRoutes: operation('networks.createWithRoutes'),
 	},
 	placementGroups: {
 		list: operation('placementGroups.list'),
@@ -154,7 +161,9 @@ export const endpoints = {
 		update: operation('placementGroups.update'),
 		delete: operation('placementGroups.delete'),
 	},
-	pricing: { get: operation('pricing.get') },
+	pricing: {
+		get: operation('pricing.get'),
+	},
 	primaryIps: {
 		list: operation('primaryIps.list'),
 		create: operation('primaryIps.create'),
